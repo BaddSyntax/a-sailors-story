@@ -4,6 +4,7 @@ import type { Missile } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { hullAt } from './shipdef.ts';
+import { cellOf } from './cells.ts';
 import { radarHorizon } from './sensors.ts';
 import { missileHit, blast } from './damage.ts';
 import type { Plane } from './air.ts';
@@ -36,10 +37,10 @@ export function missileBattery(w: World, s: Ship, bi: number) {
     if (m.hp <= 0) { m.onTarget = false; continue; }
     const face = md.face * DEG, want = tx || ty ? wrap(brg - s.hdg) : (md.stow ?? md.face) * DEG;
     if (mw.train) { const off = clamp(wrap(want - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, mw.train * DEG * DT); m.brg = wrap(face + cur); m.elev = approach(m.elev, ok ? 35 : 0, 25 * DT); m.onTarget = ok && Math.abs(wrap(want - m.brg)) < 0.12; }
-    else m.onTarget = ok && (mw.launcher === 'vls' || mw.launcher === 'tube' || Math.abs(wrap(want - face)) < md.arc * DEG);
+    else { if (mw.raise) m.elev = approach(m.elev, ok && (b.salvo > 0 || w.t - b.lastFire < 6) ? 35 : 0, 9 * DT); m.onTarget = ok && (!mw.raise || m.elev > 34) && (mw.launcher === 'vls' || mw.launcher === 'tube' || Math.abs(wrap(want - face)) <= md.arc * DEG + 0.01); }
     if (b.salvo <= 0 || !m.onTarget || m.load > 0 || m.ammo <= 0 || wet || b.wait > 0) continue;
-    const p = w.toWorld(s, md.x, md.y), h = mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
-    m.cell = mw.rounds - m.ammo; m.ammo--; m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
+    const k = mw.rounds - m.ammo, [cx, cy] = cellOf(mw.id, k), p = w.toWorld(s, md.x + cx, md.y + cy), h = mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
+    m.cell = k; m.ammo--; m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
     m.load = mw.reload && m.ammo % mw.tubes === 0 ? mw.reload : mw.gap;
     launchMissile(w, s, mw, p.x, p.y, below ? 0 : md.z, h, { x: tx, y: ty, id, air: sam }, b.ammo === 'N');
     w.msg(s.side, `${s.name}: ${mw.name.replace(/[,(].*/, '').trim()} away${b.ammo === 'N' && mw.nuke ? ', NUCLEAR' : ''}`, b.ammo === 'N' && mw.nuke ? 2 : sam ? 0 : 1); return;

@@ -19,9 +19,9 @@ export const MODERN: Record<string, Weapon> = {
 
   // ---- Surface-to-surface missiles
   harpoon: msl({ id: 'harpoon', name: 'RGM-84 Harpoon', role: 'ssm', speed: 285, range: 124000, warhead: 222, alt: 25, term: 3, tubes: 4, rounds: 4, size: 2, len: 4.6 }),
-  tasm: msl({ id: 'tasm', name: 'Tomahawk (anti-ship)', role: 'ssm', speed: 245, range: 460000, warhead: 454, alt: 20, term: 5, seek: 22000, tubes: 4, rounds: 4, size: 2.4, len: 6.2, dia: 0.52, nuke: 0 }),
-  tasm61: msl({ id: 'tasm61', name: 'Tomahawk, Mk 41 cells', role: 'ssm', speed: 245, range: 460000, warhead: 454, alt: 20, term: 5, seek: 22000, tubes: 61, rounds: 45, launcher: 'vls', size: 4, len: 6.2, dia: 0.52, gap: 4 }),
-  tasmcap: msl({ id: 'tasmcap', name: 'Tomahawk, bow tubes', role: 'ssm', speed: 245, range: 460000, warhead: 454, alt: 20, term: 5, seek: 22000, tubes: 12, rounds: 12, launcher: 'vls', size: 0.5, len: 6.2, dia: 0.52, gap: 6 }),
+  tasm: msl({ id: 'tasm', name: 'Tomahawk (anti-ship)', role: 'ssm', speed: 245, range: 460000, warhead: 454, alt: 20, term: 5, seek: 22000, tubes: 4, rounds: 4, size: 2.4, len: 6.2, dia: 0.52, raise: true, nuke: 200 }),
+  tasm61: msl({ id: 'tasm61', name: 'Tomahawk, Mk 41 cells', role: 'ssm', speed: 245, range: 460000, warhead: 454, alt: 20, term: 5, seek: 22000, tubes: 61, rounds: 45, launcher: 'vls', size: 4, len: 6.2, dia: 0.52, gap: 4, nuke: 200 }),
+  tasmcap: msl({ id: 'tasmcap', name: 'Tomahawk, bow tubes', role: 'ssm', speed: 245, range: 460000, warhead: 454, alt: 20, term: 5, seek: 22000, tubes: 12, rounds: 12, launcher: 'vls', size: 0.5, len: 6.2, dia: 0.52, gap: 6, nuke: 200 }),
   harpoonsub: msl({ id: 'harpoonsub', name: 'UGM-84 Harpoon, torpedo tubes', role: 'ssm', speed: 285, range: 124000, warhead: 222, alt: 25, term: 3, tubes: 2, rounds: 6, reload: 180, launcher: 'tube', size: 0.4, len: 4.6, gap: 5 }),
   ssn19: msl({ id: 'ssn19', name: 'P-700 Granit (SS-N-19)', role: 'ssm', speed: 750, slow: 520, range: 550000, warhead: 750, alt: 14000, term: 25, seek: 40000, tubes: 20, rounds: 20, launcher: 'vls', size: 6, len: 10, dia: 0.85, rcs: 1.2, gap: 4, nuke: 500 }),
   ssn22: msl({ id: 'ssn22', name: 'P-80 Moskit (SS-N-22)', role: 'ssm', speed: 760, range: 100000, warhead: 300, alt: 20, term: 7, seek: 14000, tubes: 4, rounds: 4, size: 3, len: 9.4, dia: 0.8, rcs: 1, gap: 3, nuke: 120 }),

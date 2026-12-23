@@ -81,7 +81,7 @@ function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass)
 
 interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number }
 const assets = new Map<string, ClassAssets>();
-const mountGeo = new Map<MountModel, { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }>();
+const mountGeo = new Map<MountModel, { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null }>();
 
 /** Strip of foam geometry hugging the waterline; `s` runs 0 at the hull to 1 outboard. */
 function skirtGeo(c: ShipClass) {
@@ -97,7 +97,7 @@ export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
 }
 export const allClasses = () => Object.values(SHIPS);
 
-interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number }
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number }
 
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
@@ -110,24 +110,29 @@ export class ShipModel {
     this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
     const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
     for (const [w, idx] of by) {
-      const model = mountModel(w, a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null }; mountGeo.set(model, g); }
+      const model = mountModel(w, a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
       const sz = WEAPONS[w].size;
-      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
-  pose(ms: { brg: number; elev: number; recoil: number; hp: number }[], mpp: number) {
+  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number) {
     for (const g of this.groups) {
-      const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (!show) continue;
+      const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q;
         o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
+      if (g.lids && g.lids.visible) {
+        const { cells, hinge, lidZ } = g.model, n = cells!.length;
+        g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi]; for (let k = 0; k < n; k++) { const open = (s.cell ?? -1) % n === k && s.cell! >= 0 ? Math.min(1, s.recoil * 3) : 0; this.q.position.set(d.x + cells![k][0] + hinge!, d.y + cells![k][1], d.z + (lidZ ?? 0.03)); this.q.rotation.set(0, open * 1.75, 0); this.q.updateMatrix(); g.lids!.setMatrixAt(i * n + k, this.q.matrix); } });
+        g.lids.instanceMatrix.needsUpdate = true;
+      }
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); } }
+  dispose() { this.mat.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
 }

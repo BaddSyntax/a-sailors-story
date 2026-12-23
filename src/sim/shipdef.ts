@@ -19,6 +19,7 @@ export interface ShipClass {
   searchlights: number; smoke: boolean; /** half-width over sponsons, m, when wider than the hull */ deckBeam?: number; /** multiplies the chance of a magazine explosion */ magRisk?: number;
   /** aircraft carried: type and number */ air?: [string, number][]; /** air search radar range against one fighter, km */ airR?: number;
   /** chance that chaff and jamming defeat one missile */ ecm?: number; chaff?: number; /** torpedo decoys */ decoys?: number; /** extra missiles an attacker should allow for its defenses */ defense?: number;
+  /** height the hull rises at full speed on hydrofoils, m */ foil?: number;
   /** radiated noise relative to a merchant ship at 15 knots */ noise?: number; mounts: MountDef[]; batteries: BatteryDef[];
 }
 

@@ -21,7 +21,7 @@ export interface Missile {
   /** m/s, cruise and terminal */ speed: number; slow?: number; /** m */ range: number; min: number; /** kg */ warhead: number;
   /** cruise and terminal height, m */ alt: number; term: number; /** seeker range, m */ seek: number; /** highest target, m */ ceil: number;
   tubes: number; reload: number; /** seconds between missiles */ gap: number; rounds: number; launcher: 'vls' | 'arm' | 'box' | 'tube';
-  /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
+  /** launcher box lifts before firing */ raise?: boolean; /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
   /** torpedo carried */ payload?: string; /** yield in kt of the nuclear version */ nuke?: number;
   train: number; icon: string; size: number; engage: number; armor: number; len: number; dia: number;
 }

@@ -1,8 +1,9 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
+import { modernMount } from './mounts_mod.ts';
 
 /** A weapon mount: `base` trains, `barrel` also elevates about its trunnion. All face +x. */
-export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number }
+export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
 export interface Paint { steel: V3; roof: V3; dark: V3 }
 export const PAINT: Record<string, Paint> = {
   USA: { steel: hex(0x8592a0), roof: hex(0x748190), dark: hex(0x1d2024) },
@@ -13,6 +14,10 @@ export const PAINT: Record<string, Paint> = {
   merchJ: { steel: hex(0x737877), roof: hex(0x626766), dark: hex(0x1a1b1b) },
   pt: { steel: hex(0x5d6c52), roof: hex(0x55634b), dark: hex(0x181b17) },
   ussub: { steel: hex(0x5f6a71), roof: hex(0x3f464b), dark: hex(0x15171a) },
+  usn80: { steel: hex(0x98a1a6), roof: hex(0x5d666c), dark: hex(0x1a1c1e) },
+  ssn: { steel: hex(0x2b2f33), roof: hex(0x24282b), dark: hex(0x0e1011) },
+  ussr: { steel: hex(0x9aa9b1), roof: hex(0x77868e), dark: hex(0x1a1d1f) },
+  ussrsub: { steel: hex(0x30363a), roof: hex(0x292e31), dark: hex(0x101213) },
   uboat: { steel: hex(0x868f93), roof: hex(0x6c7478), dark: hex(0x191b1d) },
 };
 const mirror = (p: P2[]): P2[] => [...p, ...p.map(([x, y]): P2 => [x, -y]).reverse()];
@@ -108,7 +113,7 @@ export function mountModel(id: string, nation: string): MountModel {
     case 'mk15': m = tubes(p, 5); break;
     case 'dcrail': case 'jprail': { const g = new Geo(); for (const s of [1, -1]) g.box(-1.5, s * 0.5, 0, 6.5, 0.12, 0.9, p.steel, shade(p.steel, 1.1)); for (let i = 0; i < 8; i++) g.tube([1.2 - i * 0.72, -0.42, 0.55], [1.2 - i * 0.72, 0.42, 0.55], 0.33, 0.33, shade(p.dark, 2), 10); m = { base: g, barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 }; break; }
     case 'kgun': case 'jpthrow': { const g = new Geo(); g.box(0, 0, 0, 0.8, 0.8, 0.3, p.steel, p.roof); g.tube([0, 0, 0.3], [0.5, 0, 0.9], 0.14, 0.14, p.steel); g.tube([0.55, -0.42, 1.05], [0.55, 0.42, 1.05], 0.28, 0.28, shade(p.dark, 2), 10); for (let i = 0; i < 3; i++) g.tube([-1, -0.42 + i * 0.0, 0.3 + i * 0.5], [-1, 0.42, 0.3 + i * 0.5], 0.26, 0.26, shade(p.dark, 2), 10); m = { base: g, barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 }; break; }
-    default: m = { base: new Geo(), barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 };
+    default: m = modernMount(id, p) ?? { base: new Geo(), barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 };
   }
   cache.set(key, m);
   return m;

@@ -1,0 +1,11 @@
+/** Launch cell positions within a vertical launcher, in metres from the middle of the mount. Shared by the
+ *  simulation (where the missile leaves the ship) and the models (which hatch swings open). */
+const grid = (nx: number, ny: number, px: number, py: number, gapY = 0): [number, number][] => { const o: [number, number][] = []; for (let i = 0; i < nx; i++) for (let j = 0; j < ny; j++) o.push([(i - (nx - 1) / 2) * px, (j - (ny - 1) / 2) * py + (j < ny / 2 ? -gapY : gapY)]); return o; };
+const mk41 = grid(8, 8, 1.06, 0.72, 0.28).filter((_, i) => i !== 24 && i !== 25 && i !== 32);
+const deal = (c: [number, number][]) => { const n = c.length, step = n > 40 ? 13 : 7; return c.map((_, i) => c[(i * step) % n]); };
+const m41 = deal(mk41);
+export const CELLS: Record<string, [number, number][]> = {
+  tasm61: m41.slice(0, 45), vlasroc: m41.slice(45),
+  tasmcap: grid(6, 2, 1.35, 1.7), ssn7: grid(4, 1, 3.3, 1), ssn19: grid(5, 4, 4.7, 2.9, 0.35), san6: grid(4, 3, 5.4, 4.9), san9: grid(2, 2, 2.9, 2.9),
+};
+export const cellOf = (id: string, k: number): [number, number] => { const c = CELLS[id]; return c ? c[k % c.length] : [0, 0]; };
