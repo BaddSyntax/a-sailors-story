@@ -99,14 +99,35 @@ export function arleighburke(c: ShipClass): Yard {
   two((s) => { for (const x of [12.6, 10.4]) y.fit(iia ? 'nulka' : 'srboc', x, s * 6.2, 11.4, s * half); y.fit('srboc', 14.8, s * 6.2, 11.4, s * half); whip(y, 9.4, s * 8.4, 9.6, 9.5, s); whip(y, -28.4, s * 6.8, 11.3, 9, s); y.light(19.6, s * 5.8, z1); cans(y, 1, s * 7.2, D, 3); }); y.fit('wsc3', 25.4, 4.2, z1, half); y.fit('wsc3', 25.4, -4.2, z1, -half); y.fit('wsc6', -25.8, 4.6, 11.3);
   if (iia) {
     // Twin hangars either side of the after launcher, whose 64 cells lie flush with the hangar roof.
-    const h: P2[] = [edge(-29.4, 0.3), edge(-40, 0.3), edge(-49.8, 0.3)], ht = h.map(([x, w]): P2 => [x < -49 ? x + 0.3 : x, w - 0.75]); block(y, h, D, 11.9, { top: ht, trim: false }); trim(y, sym(h), D + 0.1, 9, { ports: false, step: 5, lean: 0.35 }); two((s) => { rollDoor(y, -49.82, s * 4.4, 6.32, 5.2, 5); g.box(-41, s * (y.hb(-41) - 0.85), 9.4, 6, 0.2, 1.4, DK, S, K.SLAT); }); block(y, [[-45.6, 2], [-49.6, 2]], 11.9, 13.1, { trim: false }); g.box(-38.6, 0, 11.8, 9.7, 7.3, 0.28, S, p.roof, K.DECK); for (const x of [-3.72, 3.72]) for (const w of [-0.45, -1.25, -2.22, -3.02]) { g.box(-38.6 + x, w, 12.08, 0.86, 0.72, 0.1, S, shade(p.roof, 1.1)); } g.box(-49.9, 0, 6.3, 0.3, 1.2, 5.6, lite, S);
+    const h: P2[] = [edge(-29.4, 0.3), edge(-40, 0.3), edge(-49.8, 0.3)], ht = h.map(([x, w]): P2 => [x < -49 ? x + 0.3 : x, w - 0.75]); block(y, h, D, 11.9, { top: ht, trim: false }); trim(y, sym(h), D + 0.1, 9, { ports: false, step: 5, lean: 0.35 }); two((s) => { rollDoor(y, -49.82, s * 4.4, 6.32, 5.2, 5); g.box(-41, s * (y.hb(-41) - 0.85), 9.4, 6, 0.2, 1.4, DK, S, K.SLAT); }); block(y, [[-45.6, 2], [-49.6, 2]], 11.9, 13.1, { trim: false }); g.box(-38.6, 0, 11.8, 9.7, 7.3, 0.28, S, p.roof, K.DECK); g.box(-49.9, 0, 6.3, 0.3, 1.2, 5.6, lite, S);
   } else { g.box(-49.7, 0, 4, 0.16, 5, 1.9, shade(S, 0.72), S, K.SLAT); }
   const f = y.z(-62) + (iia ? 0.1 : 0.06), px = -61; heliDeck(y, px, f, 5.6); two((s) => { line(g, [-74, s * 6.6], [-51.4, s * 7.8], f, 0.2); line(g, [-70, s * 6], [-54, -s * 6], f, 0.14); }); deckNet(y, -75.6, iia ? -51 : -53, f, (x) => y.hb(x));
   y.anchors(60, 69.5, 1, 1.1, 0.65); hullNo(y, iia ? '88' : '51', iia ? 62.6 : 61.6, 5.6, 2.7); hullNo(y, iia ? '88' : '51', -73.4, 2.3, 1.1, false); y.clutter(35, 72, 22, [[40.2, 0, 8], [48.6, 0, 8], [65, 0, 6]]); y.flag('USA', mx(36), 38.6, 2.4); return y;
 }
 
+/** Oliver Hazard Perry: one long slab of deckhouse, flush with the side round the hangars and stepped in forward of the funnel. */
+export function perry(c: ShipClass): Yard {
+  const { y, g, p, S, lite } = usn(c, { rake: [9, 1], flare: 1.4, rails: [-42, 46], keep: () => 0 }), half = Math.PI / 2, D = 4.3, R = 9.95, side = (x: number): P2 => [x, y.hb(x) - 0.02]; bulwark(y, 46.5, 67.4, 1.55);
+  block(y, [side(-21.8), side(-28), side(-35), side(-42.3)], D - 0.2, R, { trim: false }); trim(y, sym([side(-21.8), side(-42.3)]), D + 0.2, 7.2, { ports: false, step: 5 }); block(y, [[3.2, 5.5], [-21.9, 5.5]], D - 0.1, R, { step: 4 }); block(y, [[26, 4.6], [22.4, 5.5], [3, 5.5]], D, 10.5, { step: 4 });
+  // Wheelhouse with its wings carried out on struts to the ship's side.
+  const br: P2[] = [[28.2, 3.7], [27.4, 4.5], [20.6, 4.7]]; block(y, [[27.6, 3.6], [26.8, 4.3], [20.6, 4.6]], 5.2, 10.5, { rail: false }); block(y, br, 10.5, 13.3, { trim: false }); glass(y, sym(br), 11.75, 23, 0.85, 1.05);
+  two((s) => { g.prism([[28, s * 4], [28, s * 6.5], [24, s * 6.9], [22.6, s * 5.4], [22.6, s * 4.4]], 10.4, 10.56, S, p.roof, K.DECK); g.prism([[28, s * 4.2], [28, s * 6.5], [27.9, s * 6.5], [27.9, s * 4.2]], 10.56, 11.6, S, lite); g.prism([[28, s * 6.5], [24, s * 6.9], [24, s * 6.8], [28, s * 6.4]], 10.56, 11.6, S, lite); for (const x of [27.4, 24.6]) pipe(g, [x, s * 6.3, 10.4], [x, s * 4.6, 7.4], 0.12, S); });
+  // Mk 92 egg on its open pedestal over the wheelhouse; the second tracker amidships.
+  truss(y, [20.6, 23.4, 1.3], 13.3, [21, 23, 0.95], 16.2, 2, 0.12); platform(y, 22, 0, 16.1, 3.4, 3.2); y.fit('mk92', 22, 0, 16.3); truss(y, [-7, -4.4, 1.2], R, [-6.7, -4.7, 1], 12, 2, 0.12); platform(y, -5.7, 0, 11.9, 3, 3); y.fit('spg60', -5.7, 0, 12.1, Math.PI);
+  // Foremast with the long-range search radar, mainmast with the surface radar and wide yards.
+  truss(y, [13.1, 16.3, 1.4], 10.5, [13.4, 15.6, 1.1], 19.9, 6); platform(y, 14.8, 0, 19.8, 4.8, 3.8); y.fit('sps49', 14.6, 0, 20); truss(y, [2.9, 7.8, 2.4], 10.5, [2.9, 5, 0.9], 24.4, 7); truss(y, [2.9, 5, 0.9], 24.4, [2.9, 4.8, 0.9], 27.9, 2, 0.13); platform(y, 3.9, 0, 24.4, 6.4, 5); platform(y, 4.2, 0, 27.8, 6.6, 3.6); y.fit('sps55', 6.2, 0, 28); two((s) => { bubble(y, 1.4, s * 1.6, 24.6, 0.55); pipe(g, [3.6, s * 0.9, 25.8], [3.6, s * 6.2, 28.2], 0.12, S); });
+  g.tube([3.7, 0, 27.8], [3.7, 0, 33.4], 0.3, 0.14, S, 8); yard(y, 3.6, 28.3, 6.6, 4); yard(y, 3.7, 31.2, 2.6, 2); y.fit('urn20', 3.7, 0, 33.4);
+  // Low funnel in the roof between uptake louvres, hangar doors, decoys and aerials.
+  g.prism(sym([[-22.6, 2.8], [-28.4, 2.8]]), R - 0.05, 12.1, S, p.roof, K.STEEL, sym([[-22.9, 2.2], [-27.6, 2.2]])); g.prism(sym([[-22.8, 2.35], [-27.8, 2.35]]), 12.1, 12.3, hex(0x1b1d1f), hex(0x101113), K.DARK); for (const x of [-26.5, -25, -23.8]) two((s) => { g.cyl(x, s * 0.95, 12.2, 12.95, 0.6, 0.6, hex(0x1b1d1f), null, K.DARK, 1, 14); g.cyl(x, s * 0.95, 12.75, 12.8, 0.58, 0.58, DK, hex(0x060607), K.DARK, 1, 14); });
+  two((s) => { const w = (x: number) => s * y.hb(x); louvre(y, -23, w(-23), 7.4, 2, 1.8); louvre(y, -25.3, w(-25.3), 7.4, 2, 1.8); louvre(y, -27.5, w(-27.5), 7.4, 1.8, 1.8); rollDoor(y, -42.36, s * 3.1, y.z(-42.4) + 0.05, 5.2, 4.5); bracket(y, 0.6, s * 6.3, 10.6, 2.6, 1.8, 0.6, 2.2, s * 5.5); y.fit('slq32', 0.6, s * 6.3, 10.6, s * half); for (const x of [9.4, 11.2]) y.fit('srboc', x, s * 4.6, 10.5, s * half); cans(y, 13, s * 6, 5.1, 4); cans(y, -18.8, s * 6.1, D + 0.1, 3); whip(y, -41.6, s * 6, R, 11, s); whip(y, -30.4, s * 6, R, 10, s); whip(y, 27.6, s * 3, 13.3, 10); ladder(y, 17.4, s * 6, 5.1, 10.4); });
+  y.fit('wsc3', -9.8, 4.4, R, half); y.fit('wsc3', -34, -4.4, R, -half); gig(y, -12.6, 1, 6.2, 6.4, 6.4, D); g.box(-37.6, 0, R - 0.02, 0.1, 9, 0.12, S); g.cyl(-39.6, 0, R - 0.05, R + 0.3, 1.9, 1.8, S, p.roof, K.STEEL, 1, 18); g.cyl(-14.6, 0, R - 0.05, R + 0.12, 2.3, 2.3, S, p.roof, K.STEEL, 1, 20); g.cyl(37.6, 0, 5.6, 6.65, 2.5, 2.5, S, p.roof, K.STEEL, 1, 22);
+  const f = y.z(-53) + 0.06; heliDeck(y, -53, f, 5.6); two((s) => { line(g, [-65, s * 4.6], [-43, s * 5.8], f, 0.18); line(g, [-60, s * 5], [-46, -s * 5], f, 0.14); }); deckNet(y, -66, -42.6, f, (x) => y.hb(x));
+  y.anchors(54, 61, 0.9, 1, 0.55); hullNo(y, '58', 51.6, 5, 2.5); hullNo(y, '58', -63.8, 2.2, 1, false); y.clutter(30, 60, 14, [[37.6, 0, 6], [57, 0, 6]]); y.flag('USA', 3.2, 29.8, 2); return y;
+}
+
 export const HULLS_US: Record<string, Entry> = {
   bunkerhill: { f: bunkerhill, paint: 'usn80', funnels: [[13.4, 3.2, 25.6], [-19, -3.4, 23.2]] },
   arleighburke: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] }, preble: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] },
+  perry: { f: perry, paint: 'usn80', funnels: [[-25.2, 0, 13]] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };

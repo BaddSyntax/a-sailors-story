@@ -2,8 +2,8 @@
 export interface Shed { /** landing deck height */ z: number; /** middle of the spot */ pad: number; /** hangar door, with a hangar behind each of `ys` */ door?: number; ys: number[]; /** or a lift down to a hangar in the hull */ lift?: number; /** half the beam there */ hb: number; /** door size */ w?: number; h?: number }
 const shed = (z: number, pad: number, door: number, ys: number[], hb: number, w = 5.2, h = 4.4): Shed => ({ z, pad, door, ys, hb, w, h });
 export const SHEDS: Record<string, Shed> = {
-  spruance: shed(9.56, -42.5, -31.1, [0], 8, 6.5, 5), bunkerhill: shed(9.7, -42, -30.5, [3.4, -3.4], 8, 5.4, 4.2), perry: shed(5.28, -53, -40.4, [3.1, -3.1], 6.5), knox: shed(7.37, -42.5, -31.1, [0], 6.4, 6.4, 3.8),
-  preble: shed(6.32, -61, -49.8, [4.4, -4.4], 9, 5.2, 5), zumwalt: shed(7.1, -66, -49, [3.1, -3.1], 9.5, 5.4, 4.7),
+  spruance: shed(9.56, -42.5, -31.1, [0], 8, 6.5, 5), bunkerhill: shed(9.7, -42, -30.5, [3.4, -3.4], 8, 5.4, 4.2), perry: shed(4.29, -53, -42.4, [3.1, -3.1], 6.5), knox: shed(7.37, -42.5, -31.1, [0], 6.4, 6.4, 3.8),
+  preble: shed(6.3, -61, -49.8, [4.4, -4.4], 9, 5.2, 5), zumwalt: shed(7.1, -66, -49, [3.1, -3.1], 9.5, 5.4, 4.7),
   exeter: shed(5.97, -52, -43.7, [0], 6.8, 6, 4), broadsword: shed(6.07, -51.5, -41.7, [3.1, -3.1], 7, 5.2, 5), leander: shed(4.94, -38.6, -30.1, [0], 5.8, 6, 4.2), antrim: shed(7.47, -46, -36.5, [0], 7, 6, 3.6), daring: shed(7.24, -60, -46.4, [0], 9, 8, 5.2),
   bremen: shed(5.48, -50, -38.5, [3, -3], 7, 5, 4.2), sachsen: shed(5.77, -57, -42.9, [3.7, -3.7], 8, 5.4, 4.8), dezeven: shed(5.92, -57, -41.7, [0], 8.5, 7.4, 5.4),
   slava: shed(6.58, -81.5, -72.1, [0], 8.5, 6.6, 3.8), kara: shed(6.1, -75, -65.6, [0], 7.5, 6, 3.8), kronstadt: shed(5.83, -68, -58, [0], 7, 6, 3.8), sovremennyy: shed(6.63, -36, -29.5, [0], 7, 7, 4.4), udaloy: shed(6.57, -71.3, -61.5, [3.5, -3.5], 8.5, 5, 4.6), neustrashimy: shed(5.82, -45.6, -33.7, [0], 7, 6.4, 3.8), gorshkov: shed(5.88, -56, -46.8, [0], 7, 6.6, 5.3),

@@ -22,15 +22,15 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 153.9, B: 20.1, T: 6.3, std: 6630, full: 8315, speed: 31, power: '100,000 shp, 4 gas turbines, 2 shafts', crew: 337, range: '4,400 nm at 20 kts', ...none, turret: 5,
     hull: form({ bow: 0.48, run: 0.24, stern: 0.72, swl: 0.62, z: [4, 6.1, 9.4], step: [0.178, 4], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-42, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17,
     radar: [r('SPS-67 surface search', 45, 36), r('SPY-1D', 40, 18, true)], airR: 370, sonar: { active: 20000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 5, noise: 0.32, searchlights: 0, smoke: false,
-    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), on('sm2b', 40.2, 0, 0.35, 0, 180, 'sm2'), on('vlasroc8', 40.2, 0, 0.36, 0, 180, 'asroc'), on('sm2vls', -40.6, 0, 0.35, 0, 180, 'sm2'), on('tasm16', -40.6, 0, 0.36, 0, 180, 'tlam'), on('harpoon', -31.4, 0.6, 0.05, 90, 180, 'ssm'), on('harpoon', -34, -0.6, 0.05, -90, 180, 'ssm'), { ...on('phalanx', 31.2, 0, 0, 0, 140, 'ciws'), z: 12.85 }, { ...on('phalanx', -27.2, 0, 0, 180, 140, 'ciws'), z: 11.3 }, ...both('mk32', -47.4, 6.8, 0.1, 90, 60, 'tt', true)],
+    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), on('sm2b', 40.2, 0, 0.35, 0, 180, 'sm2'), on('vlasroc8', 40.2, 0, 0.36, 0, 180, 'asroc'), on('sm2vls', -40.6, 0, 0.35, 0, 180, 'sm2'), on('tasm16', -40.6, 0, 0.36, 0, 180, 'tlam'), on('harpoon', -31.4, 0.6, 0.05, 90, 180, 'ssm'), on('harpoon', -34, -0.6, 0.05, -90, 180, 'ssm'), { ...on('phalanx', 31.2, 0, 0, 0, 140, 'ciws'), z: 12.85 }, { ...on('phalanx', -27.2, 0, 0, 180, 140, 'ciws'), z: 11.3 }, ...both('mk32', -47.4, 6.8, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, US),
   perry: build({
     id: 'perry', name: 'USS Samuel B. Roberts', cls: 'Oliver Hazard Perry class', role: 'Frigate', nation: 'USA', era: E, type: 'DD', year: 1988,
     blurb: 'A cheap escort that turned out to be very hard to kill. She broke her keel on an Iranian mine in 1988 and her crew cabled her back together.',
     L: 135.6, B: 13.7, T: 4.5, std: 3010, full: 4100, speed: 29, power: '41,000 shp, 2 gas turbines, 1 shaft', crew: 214, range: '4,500 nm at 20 kts', air: [['sh60', 2]], ...none,
-    hull: form({ bow: 0.48, run: 0.24, stern: 0.7, swl: 0.58, z: [5.1, 5.4, 9.2] }), citadel: [-30, 26], superstr: [-40, 28, 6.4, 12], eye: 20, top: 34, turn: 620, accel: 0.14,
+    hull: form({ bow: 0.48, run: 0.24, stern: 0.7, swl: 0.58, z: [4.1, 4.5, 7.8] }), citadel: [-30, 26], superstr: [-40, 28, 6.4, 12], eye: 20, top: 34, turn: 620, accel: 0.14,
     radar: [r('SPS-55 surface search', 42, 28), r('Mk 92 fire control', 36, 20, true)], airR: 250, sonar: { active: 8000, passive: 12000 }, tow: { name: 'SQR-19 towed array', gain: 4.2, max: 16 }, ecm: 0.38, chaff: 24, decoys: 6, defense: 2, noise: 0.5, searchlights: 0, smoke: false,
-    mounts: [on('sm1mr', 37.6, 0, 0.3, 0, 150, 'sm1'), on('harpoon13', 37.6, 0, 0.3, 0, 180, 'ssm'), { ...on('us76_62', -12.6, 0, 0, 180, 150, 'gun'), z: 10.3 }, { ...on('phalanx', -37.8, 0, 0, 180, 150, 'ciws'), z: 10.45 }, ...both('mk32', -5, 6, 0.2, 90, 60, 'tt', true)],
+    mounts: [{ ...on('sm1mr', 37.6, 0, 0, 0, 150, 'sm1'), z: 6.65 }, { ...on('harpoon13', 37.6, 0, 0, 0, 180, 'ssm'), z: 6.65 }, { ...on('us76_62', -14.6, 0, 0, 180, 150, 'gun'), z: 10.05 }, { ...on('phalanx', -39.6, 0, 0, 180, 150, 'ciws'), z: 10.25 }, ...both('mk32', -8, 6.1, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, { ...US, gun: '76 mm gun' }),
   knox: build({
     id: 'knox', name: 'USS Knox', cls: 'Knox class', role: 'Frigate', nation: 'USA', era: E, type: 'DD', year: 1985,
