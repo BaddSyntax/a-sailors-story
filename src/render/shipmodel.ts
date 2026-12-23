@@ -60,6 +60,12 @@ export function shipMaterial(u: ShipUniforms) {
   return m;
 }
 
+/** Uniforms for a part shown on its own, away from any ship. */
+export function loneUniforms(): ShipUniforms {
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; const v = () => [0, 1, 2, 3].map(() => new THREE.Vector3());
+  return { uAO: { value: t }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 0 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: v() }, uCutB: { value: v() }, uCuts: { value: 0 } };
+}
+
 const aoWidth = (c: ShipClass) => Math.max(c.B, (c.deckBeam ?? 0) * 2) + 6;
 /** Render a top-down height map of the static ship and turn it into ambient occlusion. */
 function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass) {

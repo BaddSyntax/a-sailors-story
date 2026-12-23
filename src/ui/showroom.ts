@@ -1,5 +1,9 @@
 import * as THREE from 'three';
-import { ShipModel } from '../render/shipmodel.ts';
+import { ShipModel, loneUniforms, shipMaterial } from '../render/shipmodel.ts';
+import { mountModel } from '../render/mounts.ts';
+import { gearModel } from '../render/gearkit.ts';
+import { WEAPONS } from '../sim/weapons.ts';
+import type { Geo } from '../render/geo.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { DEG } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
@@ -15,9 +19,17 @@ export class Showroom {
     this.r = r; this.scene.background = new THREE.Color(0x1a2f3b); const hemi = new THREE.HemisphereLight(0xdfeaf2, 0x4a5862, 1.35); hemi.position.set(0, 0, 1); this.scene.add(hemi); this.sun = new THREE.DirectionalLight(0xfff1dc, 3.4); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.06; this.scene.add(this.sun, this.sun.target, this.pool.m);
   }
   private air: DeckShow | null = null;
-  private wipe() { if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); (this.p.children[0] as THREE.Mesh).geometry.dispose(); this.p = null; } this.rot = null; }
+  private wipe() { if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
   showPlane(id: string) {
     if (this.id === id) return; this.id = id; this.wipe(); const t = PLANES[id], g = (this.p = new THREE.Group()), mat = planeMaterial(), m = new THREE.Mesh(plane(id, 'flying').build(), mat); m.castShadow = m.receiveShadow = true; g.add(m); this.rot = new Movers(id, g, mat); this.pool.m.visible = false; this.scene.add(g); this.dim = { L: Math.max(t.len, t.span * 0.9), B: t.span, top: 2.5 }; this.light(this.dim.L * 1.3); this.zoom = 1;
+  }
+  /** A weapon mount by itself, guns raised a little. */
+  showMount(id: string, paint = 'USA') { if (this.id === 'w:' + id) return; const m = mountModel(id, paint), parts: [Geo, number, number, number, number][] = [[m.base, 0, 0, 0, 0]]; if (m.barrel) for (const y of m.ys) parts.push([m.barrel, m.tx, y, m.tz, -8 * DEG]); if (m.lid) for (const [x, y] of m.cells!) parts.push([m.lid, x + m.hinge!, y, m.lidZ ?? 0.03, 0]); this.lone('w:' + id, parts, WEAPONS[id].size); }
+  /** A radar, director or other fitting by itself. */
+  showGear(id: string, paint = 'USA') { if (this.id === 'g:' + id) return; const m = gearModel(id, paint); this.lone('g:' + id, [[m.base, 0, 0, 0, 0], ...(m.top ? [[m.top, 0, 0, m.tz, 0] as [Geo, number, number, number, number]] : [])], 4); }
+  private lone(id: string, parts: [Geo, number, number, number, number][], L: number) {
+    this.id = id; this.wipe(); const g = (this.p = new THREE.Group()), mat = shipMaterial(loneUniforms()); for (const [q, x, y, z, a] of parts) if (q.p.length) { const m = new THREE.Mesh(q.build(), mat); m.position.set(x, y, z); m.rotation.y = a; m.castShadow = m.receiveShadow = true; g.add(m); }
+    this.pool.m.visible = false; this.scene.add(g); this.dim = { L: L * 1.6, B: L, top: L * 0.6 }; this.light(L * 3); this.zoom = 1;
   }
   private light(L: number) { const c = this.sun.shadow.camera; c.left = c.bottom = -L * 0.56; c.right = c.top = L * 0.56; c.near = 1; c.far = L * 4; c.updateProjectionMatrix(); this.sun.position.set(L * 0.45, -L * 0.8, L * 1.05); }
   show(id: string) { if (this.id === id) return; this.id = id; this.wipe(); this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; this.scene.add(this.m.root); if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L); this.pool.m.visible = true; this.light(SHIPS[id].L); }

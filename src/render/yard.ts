@@ -4,6 +4,8 @@ import { openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
 import type { Paint } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
+import { gearModel } from './gearkit.ts';
+import { GEARS } from '../sim/gear.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
 
@@ -12,8 +14,8 @@ export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' 
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
-  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = [];
-  constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); }
+  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** key of the paint scheme */ paint: string;
+  constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
@@ -151,6 +153,11 @@ export class Yard {
   turn(kind: Spin['kind'], x: number, y: number, z: number, w: number, f: () => void, face = 0, rest = face) {
     const g = this.g, t = new Geo(); this.g = t; f(); this.g = g; let s = this.spins.find((q) => q.kind === kind && kind === 'search' && Math.abs(q.x - x) < 1.6 && Math.abs(q.y - y) < 0.5 && Math.abs(q.z - z) < 1.5);
     if (!s) this.spins.push((s = { x, y, z, g: new Geo(), kind, rate: w > 6 ? 0.75 : w > 3 ? 1.2 : 2, face, rest })); s.g.add(t, -s.x, -s.y, -s.z);
+  }
+  /** Fit a radar, director or other electronics from the catalogue in sim/gear.ts, standing on (x, y, z). `face` is where it looks at rest, rad from the bow, to port. */
+  fit(id: string, x: number, y: number, z: number, face = 0) {
+    const m = gearModel(id, this.paint), d = GEARS[id]; this.fitted.push({ id, x, y, z }); this.g.add(m.base, x, y, z, face);
+    if (m.top) { const g = new Geo(); g.add(m.top); this.spins.push({ x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
   offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; }
