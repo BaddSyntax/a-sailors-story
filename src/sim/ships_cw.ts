@@ -20,9 +20,9 @@ export const FLEET_CW: Record<string, ShipClass> = {
     id: 'arleighburke', name: 'USS Arleigh Burke', cls: 'Arleigh Burke class', nation: 'USA', era: E, type: 'DD', year: 1991,
     blurb: 'All-steel, broad in the beam and built around Aegis from the keel. The last major American design of the Cold War, and the pattern for the fleet ever since.',
     L: 153.9, B: 20.1, T: 6.3, std: 6630, full: 8315, speed: 31, power: '100,000 shp, 4 gas turbines, 2 shafts', crew: 337, range: '4,400 nm at 20 kts', ...none, turret: 5,
-    hull: form({ bow: 0.48, run: 0.24, stern: 0.72, swl: 0.62, z: [4.8, 7.2, 11.2], step: [0.195, 5], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-42, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17,
+    hull: form({ bow: 0.48, run: 0.24, stern: 0.72, swl: 0.62, z: [4, 6.1, 9.4], step: [0.178, 4], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-42, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17,
     radar: [r('SPS-67 surface search', 45, 36), r('SPY-1D', 40, 18, true)], airR: 370, sonar: { active: 20000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 5, noise: 0.32, searchlights: 0, smoke: false,
-    mounts: [on('us5_54', 54, 0, 0.2, 0, 150, 'gun'), on('sm2b', 41.5, 0, 0.6, 0, 180, 'sm2'), on('vlasroc8', 41.5, 0, 0.61, 0, 180, 'asroc'), on('sm2vls', -37, 0, 3.1, 0, 180, 'sm2'), on('tasm16', -37, 0, 3.11, 0, 180, 'tlam'), ...both('harpoon', -73.5, 3.2, 0.1, 90, 180, 'ssm', true), on('phalanx', 31.4, 0, 3.3, 0, 140, 'ciws'), on('phalanx', -27.6, 0, 6.6, 180, 140, 'ciws'), ...both('mk32', -48.4, 7.6, 0.2, 90, 60, 'tt', true)],
+    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), on('sm2b', 40.2, 0, 0.35, 0, 180, 'sm2'), on('vlasroc8', 40.2, 0, 0.36, 0, 180, 'asroc'), on('sm2vls', -40.6, 0, 0.35, 0, 180, 'sm2'), on('tasm16', -40.6, 0, 0.36, 0, 180, 'tlam'), on('harpoon', -31.4, 0.6, 0.05, 90, 180, 'ssm'), on('harpoon', -34, -0.6, 0.05, -90, 180, 'ssm'), { ...on('phalanx', 31.2, 0, 0, 0, 140, 'ciws'), z: 12.85 }, { ...on('phalanx', -27.2, 0, 0, 180, 140, 'ciws'), z: 11.3 }, ...both('mk32', -47.4, 6.8, 0.1, 90, 60, 'tt', true)],
   }, US),
   perry: build({
     id: 'perry', name: 'USS Samuel B. Roberts', cls: 'Oliver Hazard Perry class', role: 'Frigate', nation: 'USA', era: E, type: 'DD', year: 1988,
