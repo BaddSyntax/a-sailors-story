@@ -1,7 +1,9 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { DK, badge, cutAt, foil, insignia, loft, mirror, smooth, wings } from './planes_base.ts';
-import type { Fold, Mark, Sec, St } from './planes_base.ts';
+import { DK, badge, blades, cutAt, foil, insignia, loft, mirror, onBody, wings } from './planes_base.ts';
+import type { Fold, Mark, Sec, Skin, St } from './planes_base.ts';
+
+export { blades, onBody } from './planes_base.ts';
 
 /**
  * Propeller aircraft, each measured from its own three-view. In the tables every length is metres AFT of the
@@ -22,16 +24,6 @@ const tip = (l: number, t: number, y: number, z: number, th: number, y1: number,
 /** The same rounding for the top of a fin. */
 const crown = (z: number, l: number, t: number, th: number, z1: number, a = 0.6): [number, number, number, number][] => tip(l, t, z, 0, th, z1, a).map((q) => [q[2], q[0], q[1], q[4]]);
 
-/** Point and half-width lookups on a lofted body, for laying glass, markings and doors on its skin. */
-export function onBody(st: St[], side = 1) {
-  const S = smooth(st, 3, side), dir = Math.sign(S[S.length - 1][0] - S[0][0]);
-  const at = (x: number): number[] => { let i = 0; while (i < S.length - 2 && (x - S[i + 1][0]) * dir > 0) i++; const f = Math.max(0, Math.min(1, (x - S[i][0]) / (S[i + 1][0] - S[i][0]))); return S[i].map((v, j) => v + (S[i + 1][j] - v) * f); };
-  return {
-    at, /** a = 0 at the port side, quarter turn at the top */ ring(x: number, a: number, e = 0): V3 { const [, w, t, b, n, yc] = at(x), c = Math.cos(a), s = Math.sin(a), p = 2 / n; return [x, yc + (w + e) * Math.sign(c) * Math.pow(Math.abs(c), p), (t + b) / 2 + ((t - b) / 2 + e) * Math.sign(s) * Math.pow(Math.abs(s), p)]; },
-    flank(x: number, z: number, s: number, e = 0): V3 { const [, w, t, b, n, yc] = at(x), q = Math.min(0.995, Math.abs((z - (t + b) / 2) / ((t - b) / 2))); return [x, yc + s * (w * Math.pow(1 - Math.pow(q, n), 1 / n) + e), z]; },
-  };
-}
-type Skin = ReturnType<typeof onBody>;
 /** National marking wrapped on the side of a body. */
 export function sideMark(g: Geo, b: Skin, x: number, z: number, r: number, mark: Mark) {
   const t = new Geo(); insignia(t, 0, 0, 0, r, mark);
@@ -49,11 +41,6 @@ export function wrap(g: Geo, b: Skin, x0: number, x1: number, a0: number, a1: nu
 /** Metal frame following the skin through (x, angle) points. */
 export function rib(g: Geo, b: Skin, pts: P2[], r: number, col: V3, n = 6) {
   for (let i = 0; i < pts.length - 1; i++) for (let k = 0; k < n; k++) { const q = (f: number): V3 => b.ring(pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f, pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f, 0.015); g.tube(q(k / n), q((k + 1) / n), r, r, col, 4, K.CANVAS, false); }
-}
-/** Propeller blade: narrow root, broad middle, rounded tip, twisted along its length. */
-export function blades(g: Geo, x: number, y: number, z: number, R: number, n: number, a0: number, tipCol = 0xb59a3c, w = 0.12) {
-  const col = hex(0x24282b), end = hex(tipCol);
-  for (let i = 0; i < n; i++) { const a = a0 + (i * 6.2832) / n, c = Math.cos(a), s = Math.sin(a), P: [number, number, number][] = [[0.08, 0.45, 1.2], [0.3, 0.85, 0.9], [0.55, 1, 0.6], [0.8, 0.85, 0.42], [0.93, 0.62, 0.36], [1, 0.2, 0.34]], e = P.map(([f, k, tw]) => { const q = w * R * 0.75 * k, dx = Math.sin(tw) * q, dt = Math.cos(tw) * q, r = f * R; return [[x + dx, y + c * r - s * dt, z + s * r + c * dt], [x - dx, y + c * r + s * dt, z + s * r - c * dt]] as [V3, V3]; }); for (let k = 0; k < 5; k++) g.quad(e[k][0], e[k][1], e[k + 1][1], e[k + 1][0], k === 4 ? end : col, K.CANVAS); }
 }
 /** Float with a sharp bow, flat deck, vee bottom and step. */
 function floatHull(g: Geo, x0: number, x1: number, y: number, top: number, deep: number, w: number, col: V3, low: V3, s = 1) {

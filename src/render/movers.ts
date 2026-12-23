@@ -20,8 +20,8 @@ export class Movers {
   parts: { o: THREE.Mesh; m: Mover }[] = [];
   constructor(id: string, to: THREE.Object3D, mat: THREE.Material) {
     for (const m of movers(id)) {
-      const o = new THREE.Mesh(moverGeo(m), mat); o.position.set(m.x, m.y, m.z); o.castShadow = m.r > 3 || !m.blades; to.add(o); this.parts.push({ o, m });
-      if (m.blades) { const b = new THREE.Mesh(circle, blur); b.scale.setScalar(m.r); b.position.set(m.x, m.y, m.z); if (m.axis === 'x') b.rotation.y = Math.PI / 2; if (m.axis === 'y') b.rotation.x = Math.PI / 2; to.add(b); }
+      const o = new THREE.Mesh(moverGeo(m), mat); o.position.set(m.x, m.y, m.z); o.rotation.x = m.tilt ?? 0; o.castShadow = m.r > 3 || !m.blades; to.add(o); this.parts.push({ o, m });
+      if (m.blades) { const b = new THREE.Mesh(circle, blur); b.scale.setScalar(m.r); b.position.set(m.x, m.y, m.z); if (m.axis === 'x') b.rotation.y = Math.PI / 2; if (m.axis === 'y') b.rotation.x = Math.PI / 2 + (m.tilt ?? 0); to.add(b); }
     }
   }
   turn(dt: number) { for (const { o, m } of this.parts) o.rotation[m.axis] = (o.rotation[m.axis] + swing(m, dt)) % 6.2832; }
