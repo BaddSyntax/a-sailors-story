@@ -106,7 +106,7 @@ export class Hud {
     const ok = mode === 'radar' ? me.radarOk && me.radarOn && me.depth < 1 : !!me.cls.sonar, modern = me.cls.year > 1950, range = this.zoom[mode] || (mode === 'radar' ? Math.max(20000, ...me.cls.radar.map((r) => r.range * 1000)) : modern ? 40000 : Math.max(me.cls.sonar?.active ? 4000 : 0, me.cls.sonar?.active ? 0 : (me.cls.sonar?.passive ?? 4000)));
     g.strokeStyle = `rgba(${green},.25)`; g.lineWidth = 1.5; for (const k of [0.33, 0.66, 1]) { g.beginPath(); g.arc(m, m, R * k, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(m - R, m); g.lineTo(m + R, m); g.moveTo(m, m - R); g.lineTo(m, m + R); g.stroke();
     g.fillStyle = `rgba(${green},.8)`; g.font = `${S * 0.055}px sans-serif`; g.textAlign = 'center'; g.fillText('N', m, S * 0.085); g.textAlign = 'left'; g.fillText(`${Math.round(range / 1000)} km`, m + 5, m + R - 6);
-    if (!ok) { g.textAlign = 'center'; g.font = `${S * 0.08}px sans-serif`; g.fillText(mode === 'radar' ? (!me.cls.radar.length ? 'NO RADAR' : me.depth >= 1 ? 'SUBMERGED' : me.radarOk ? 'SILENT' : 'OUT OF ACTION') : 'NO SONAR', m, m - 8); return; }
+    if (!ok) { g.textAlign = 'center'; g.font = `${S * 0.08}px sans-serif`; g.fillText(mode === 'radar' ? (me.depth >= 1 ? 'SUBMERGED' : me.radarOk ? 'SILENT' : 'OUT OF ACTION') : '', m, m - 8); return; }
     const old = this.sweep; this.sweep = (this.sweep + dt * (mode === 'radar' ? 1.6 : 1.1)) % 6.2832; const a = this.sweep;
     for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(${green},${0.32 * (1 - i / 26)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.sin(a - i * 0.022) * R, m - Math.cos(a - i * 0.022) * R); g.stroke(); }
     if (mode === 'sonar' && a < old && me.cls.sonar?.active && me.spd / KTS < 26) ping();

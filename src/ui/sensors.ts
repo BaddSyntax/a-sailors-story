@@ -1,12 +1,23 @@
 import { KTS, wrap } from '../sim/math.ts';
 import type { Plane } from '../sim/air.ts';
 import type { Ship, World } from '../sim/world.ts';
+import type { ShipClass } from '../sim/ships.ts';
 import { dipRange, planeRadar, radarRange, sonarRange } from '../sim/sensors.ts';
 
 const GREEN = '120,255,150', AMBER = '255,190,90', TAU = Math.PI * 2;
 const stepsR = [5000, 10000, 20000, 50000, 100000, 200000, 400000], stepsS = [2000, 5000, 10000, 20000, 50000, 100000];
 interface Blip { t: number; b: number; d: number; col: string; w: number }
 const has = (p: Plane) => !p.dead && !!(p.type.radar || p.type.sonar || p.type.buoys);
+
+export type Scope = 'radar' | 'sonar';
+/** The sets a ship carries. A screen is only offered for one she has. */
+export const scopesOf = (c: Pick<ShipClass, 'radar' | 'sonar'>): Scope[] => [...(c.radar.length ? ['radar' as const] : []), ...(c.sonar ? ['sonar' as const] : [])];
+/** The screen to open with: radar, but sonar for a modern submarine. `was` is kept if she has it. */
+export function openScope(c: Pick<ShipClass, 'radar' | 'sonar' | 'maxDepth' | 'year'>, was?: Scope): Scope | null { const l = scopesOf(c); return was && l.includes(was) ? was : l.length > 1 && c.maxDepth && c.year > 1950 ? 'sonar' : (l[0] ?? null); }
+/** What the large sensor panel shows for a ship, or for an aircraft she is linked to. */
+export function screensOf(c: Pick<ShipClass, 'radar' | 'sonar' | 'year'>, p?: { radar?: unknown; sonar?: unknown; buoys?: unknown }, buoys = 0) {
+  return p ? { radar: !!p.radar, sonar: !!(p.sonar || p.buoys), trace: !!p.buoys } : { radar: c.radar.length > 0, sonar: !!c.sonar || (c.year > 1950 && buoys > 0), trace: !!c.sonar };
+}
 
 /** The operators' screens for your ship or any of her side's aircraft: radar, sonar plot, and the paper trace of what is heard. */
 export class SensorPanel {
@@ -20,16 +31,19 @@ export class SensorPanel {
   }
   private q(s: string) { return this.el.querySelector(s) as HTMLElement; }
   private next(l: number[], v: number) { const i = l.findIndex((x) => x > v + 1); return i < 0 ? l[0] : l[i]; }
+  /** anything to look at for this ship or her side's aircraft */
+  get any() { const s = this.ship(); return !!s && (scopesOf(s.cls).length > 0 || this.aircraft(s.side).length > 0); }
   toggle() { this.el.hidden = !this.el.hidden; }
   aircraft(side: number) { return this.w.planes.filter((p) => p.side === side && has(p)); }
 
   tick(dt: number) {
-    if (this.el.hidden) return; const w = this.w, me = this.ship(); if (!me) return; const air = this.aircraft(me.side); let p = air.find((q) => q.uid === this.pick); if (!p) this.pick = -1;
-    this.clock += dt; const opts = `<option value="-1">${me.name}</option>` + air.map((q, i) => `<option value="${q.uid}">${q.type.name.replace(/^\S+ /, '')} ${1 + air.slice(0, i).filter((o) => o.type === q.type).length}, ${w.ships[q.flight.home]?.name ?? 'shore'}</option>`).join('');
+    if (this.el.hidden) return; const w = this.w, me = this.ship(); if (!me) return; const air = this.aircraft(me.side); let p = air.find((q) => q.uid === this.pick); const own = scopesOf(me.cls).length > 0; if (!p && !own) p = air[0]; this.pick = p ? p.uid : -1; if (!p && !own) { this.el.hidden = true; return; }
+    this.clock += dt; const opts = (own ? `<option value="-1">${me.name}</option>` : '') + air.map((q, i) => `<option value="${q.uid}">${q.type.name.replace(/^\S+ /, '')} ${1 + air.slice(0, i).filter((o) => o.type === q.type).length}, ${w.ships[q.flight.home]?.name ?? 'shore'}</option>`).join('');
     const sel = this.q('select') as HTMLSelectElement; if (opts !== this.list && document.activeElement !== sel) { this.list = opts; sel.innerHTML = opts; } if (sel.value !== String(this.pick) && document.activeElement !== sel) sel.value = String(this.pick);
     (this.q('.fo') as HTMLButtonElement).hidden = !p; const key = p ? 'p' + p.uid : 's' + me.id;
     if (key !== this.key) { this.key = key; this.blips.clear(); const g = (this.q('.g') as HTMLCanvasElement).getContext('2d')!; g.fillStyle = '#04100c'; g.fillRect(0, 0, 720, 150); this.rr = p ? (p.type.kind === 'helo' ? 50000 : 100000) : Math.max(20000, ...me.cls.radar.map((r) => r.range * 1000)); this.fit = true; this.sr = p ? 5000 : me.cls.year > 1950 ? 20000 : 5000; }
-    this.radar(me, p, dt); this.sonar(me, p, dt); this.trace(me, p, dt);
+    const on = screensOf(me.cls, p?.type, w.buoys.filter((b) => b.side === me.side).length), figs = this.el.querySelectorAll('figure'); figs[0].hidden = !on.radar; figs[1].hidden = !on.sonar; this.q('.two').classList.toggle('one', on.radar !== on.sonar); this.q('.g').hidden = this.q('.gc').hidden = !on.trace;
+    if (on.radar) this.radar(me, p, dt); if (on.sonar) this.sonar(me, p, dt); if (on.trace) this.trace(me, p, dt);
   }
 
   private face(c: HTMLCanvasElement, rgb: string, range: number) {
@@ -41,7 +55,7 @@ export class SensorPanel {
 
   private radar(me: Ship, p: Plane | undefined, dt: number) {
     const w = this.w, x = p ?? me, { g, m, R } = this.face(this.q('.r') as HTMLCanvasElement, GREEN, this.rr), cap = this.q('.rc'), set = (t: string) => { if (cap.textContent !== t) cap.textContent = t; };
-    const why = p ? (p.type.radar ? '' : 'NO RADAR') : !me.cls.radar.length ? 'NO RADAR' : me.depth >= 1 ? 'SUBMERGED' : !me.radarOk ? 'OUT OF ACTION' : !me.radarOn ? 'SILENT' : ''; if (why) { this.off(g, m, GREEN, why); set(p ? `${p.type.name}` : me.name); return; }
+    const why = p ? '' : me.depth >= 1 ? 'SUBMERGED' : !me.radarOk ? 'OUT OF ACTION' : !me.radarOn ? 'SILENT' : ''; if (why) { this.off(g, m, GREEN, why); set(p ? `${p.type.name}` : me.name); return; }
     this.a = (this.a + dt * 1.6) % TAU; const a = this.a; for (let i = 0; i < 40; i++) { g.strokeStyle = `rgba(${GREEN},${0.3 * (1 - i / 40)})`; g.lineWidth = 4; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.sin(a - i * 0.018) * R, m - Math.cos(a - i * 0.018) * R); g.stroke(); }
     const put = (id: number, ox: number, oy: number, side: number, wd: number) => { const d = Math.hypot(ox - x.x, oy - x.y), b = Math.atan2(ox - x.x, oy - x.y); if (d < this.rr && Math.abs(wrap(a - b)) < 0.1) this.blips.set(id, { t: this.clock, b, d, col: side === me.side ? '143,208,255' : '255,150,110', w: wd }); };
     for (const o of w.ships) { if (o === x || o.sunk) continue; if (p ? planeRadar(w, p, o) : Math.hypot(o.x - me.x, o.y - me.y) < radarRange(w, me, o)) put(o.id, o.x, o.y, o.side, 8); }
@@ -63,7 +77,7 @@ export class SensorPanel {
     const active = p ? p.dip : !!me.cls.sonar?.active && me.spd / KTS < 26; if (active) { this.pa = (this.pa + dt * 0.45) % 1; g.strokeStyle = `rgba(${AMBER},${0.8 * (1 - this.pa)})`; g.lineWidth = 3; g.beginPath(); g.arc(m, m, this.pa * R, 0, TAU); g.stroke();
       for (const o of w.ships) { if (o.side === me.side || o.sunk || o === x) continue; const d = Math.hypot(o.x - x.x, o.y - x.y); if (d > this.sr || (p ? o.depth < 2 || d > dipRange(p, o) : d > sonarRange(w, me, o))) continue; const age = (this.pa - d / this.sr + 1) % 1, b = Math.atan2(o.x - x.x, o.y - x.y); g.strokeStyle = `rgba(${AMBER},${1 - age})`; g.lineWidth = 9; g.lineCap = 'round'; g.beginPath(); g.arc(m, m, d * k, b - Math.PI / 2 - 0.05, b - Math.PI / 2 + 0.05); g.stroke(); } }
     g.restore(); this.own(g, m, R, x.hdg, AMBER);
-    if (p) set(p.dip ? 'Dipping sonar in the water, pinging' : `${n ? `${n} buoy${n === 1 ? '' : 's'} working${hot ? `, ${hot} hot` : ', all quiet'}` : 'No buoys down'}. ${p.buoys} left aboard`); else if (!me.cls.sonar) { this.off(g, m, AMBER, n ? '' : 'NO SONAR'); set(n ? `${n} buoys on the data link${hot ? `, ${hot} hot` : ''}` : me.name); } else set(`${me.cls.sonar.active ? (active ? 'Active' : 'Too fast to ping') : 'Listening'}${me.tow === 1 ? ', array streamed' : ''}${n ? `. ${n} buoys linked${hot ? `, ${hot} hot` : ''}` : ''}`);
+    if (p) set(p.dip ? 'Dipping sonar in the water, pinging' : `${n ? `${n} buoy${n === 1 ? '' : 's'} working${hot ? `, ${hot} hot` : ', all quiet'}` : 'No buoys down'}. ${p.buoys} left aboard`); else if (!me.cls.sonar) set(`${n} buoy${n === 1 ? '' : 's'} on the data link${hot ? `, ${hot} hot` : ''}`); else set(`${me.cls.sonar.active ? (active ? 'Active' : 'Too fast to ping') : 'Listening'}${me.tow === 1 ? ', array streamed' : ''}${n ? `. ${n} buoys linked${hot ? `, ${hot} hot` : ''}` : ''}`);
   }
 
   /** What is heard, newest at the top. Ships: bearing across, a bright line is a noise source. Aircraft: one lane for each buoy. */
@@ -75,6 +89,6 @@ export class SensorPanel {
     for (let i = 0; i < W; i++) for (let y = 0; y < 2; y++) { const v = Math.min(1, lv[i] * (0.55 + Math.random() * 0.9)), k = (y * W + i) * 4; row.data[k] = 40 + 215 * v * v; row.data[k + 1] = 20 + 215 * v; row.data[k + 2] = 14 + 70 * v * v; row.data[k + 3] = 255; }
     g.drawImage(c, 0, top, W, H - top - 2, 0, top + 2, W, H - top - 2); g.putImageData(row, 0, top); g.fillStyle = '#0b1f1a'; g.fillRect(0, 0, W, top); g.fillStyle = `rgba(${AMBER},.95)`; g.font = '600 13px "Segoe UI",sans-serif'; g.textAlign = 'center';
     if (p) { const L = W / Math.max(1, bs.length); bs.forEach((b, i) => { const on = b.heard && w.t - b.heard.t < 6; g.fillStyle = on ? 'rgb(255,120,80)' : `rgba(${AMBER},.8)`; g.fillText(on ? `${b.n}: ${(b.heard!.d / 1000).toFixed(1)} km` : String(b.n), (i + 0.5) * L, 14); }); set(bs.length ? 'Buoy recorder, one lane for each buoy. Steady lines are machinery.' : 'Buoy recorder. Nothing in the water yet.'); }
-    else { for (let i = 0; i <= 12; i++) g.fillText(String(i * 30).padStart(3, '0'), Math.max(14, Math.min(W - 14, (i * W) / 12)), 14); set(me.cls.sonar ? 'Listening trace, by bearing. A bright line is a noise source.' : 'No sonar aboard.'); }
+    else { for (let i = 0; i <= 12; i++) g.fillText(String(i * 30).padStart(3, '0'), Math.max(14, Math.min(W - 14, (i * W) / 12)), 14); set('Listening trace, by bearing. A bright line is a noise source.'); }
   }
 }
