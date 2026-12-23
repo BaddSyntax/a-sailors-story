@@ -20,6 +20,7 @@ export function dudRate(nation: string, year: number) { return year > 1950 ? 0.0
 export const OLD = 4.6;
 
 const sec = (s: Ship, x: number) => clamp(Math.floor((x / s.cls.L + 0.5) * 10), 0, 9);
+export const LIMIT = (s: Ship) => (s.cls.type === 'SS' ? 0.3 : 0.5);
 const flooded = (s: Ship) => s.flood.reduce((a, b) => a + b, 0) / 10;
 
 export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: number, superstructure: boolean, side: boolean, rel: number) {
@@ -52,38 +53,60 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
       dmg = inside(armor, eff);
       if (cit && g.cal > 60 && R.chance(0.22 * Math.min(1, g.cal / 200 + sizeRef * 0.2))) { s.engine = Math.max(0, s.engine - R.range(0.1, 0.35)); w.msg(s.side, `${s.name}: hit in the machinery spaces`, 2); }
       if (cit && g.cal > 200 && R.chance((c.belt > 60 ? 0.006 : c.type === 'AK' ? 0.01 : 0.05) * (c.magRisk ?? 1))) magazine(w, s, x);
-      if (h < 3 && g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.00035 * (g.cal / 100) ** 1.7 * sizeRef);
+      if (h < 2 && side && g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.00035 * (g.cal / 100) ** 1.7 * sizeRef);
       if (x < -c.L * 0.4 && g.cal > 100 && R.chance(0.15)) { s.steering = Math.max(0.05, s.steering - 0.6); w.msg(s.side, `${s.name}: steering gear hit`, 2); }
     } else dmg = pts.stopped * roll();
   }
   if (c.type === 'SS') { dmg *= 2; if (g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.002); }
-  s.hp -= dmg;
+  s.hp -= dmg; if (through && g.cal > 100 && s.deck && Math.abs(y) < 20) burnAircraft(w, s, x, superstructure ? 0 : 1, 6 + Math.sqrt(g.mass) * 0.45);
   if (through && g.cal > 30 && R.chance(p.ap ? 0.18 : 0.32)) s.fire = Math.min(8, s.fire + (g.cal / 160) * (c.type === 'CV' ? 1.6 : 1));
   const q = w.toWorld(s, x, y);
   w.events.push({ k: 'hit', x: q.x, y: q.y, z: h, cal: g.cal, ship: s.id, pen: through });
   if (g.cal >= 200) { w.msg(s.side, `${s.name}: ${Math.round(g.cal / 10)} cm hit, ${where}${through ? '' : ', did not penetrate'}`, through ? 2 : 1); w.msg(1 - s.side, `Hit on ${s.name}!`, 1); }
-  if (s.hp <= 0) sink(w, s);
+  if (s.hp <= 0) wreck(w, s);
 }
 const turretSize = (id: string) => { const w = WEAPONS[id]; return w.kind === 'gun' && w.size > 2.2 ? w.size : 1.3; };
 
-export function hole(s: Ship, x: number, side: number, rate: number) { s.holes.push({ x, side, rate }); }
+/** Open the hull below the waterline. `vol` is how many of the ten watertight sections the sea would fill if nobody fought it, over about `T` seconds. */
+export function flow(s: Ship, x: number, side: number, vol: number, T: number, now = 0) { if (now > 0) flood(s, sec(s, x), side, vol * now); s.holes.push({ x, side, rate: (vol * (1 - now)) / T, left: vol * (1 - now) }); }
+export function hole(s: Ship, x: number, side: number, rate: number) { flow(s, x, side, rate * 110, 160); }
+/** Water in one section; what does not fit spills into the next. */
+function flood(s: Ship, i: number, side: number, q: number) {
+  const asym = s.cls.B < 14 ? 0.4 : 0.7; s.moment += (side * asym * q) / 10; for (let d = 0; d < 10 && q > 1e-6; d++) for (const k of d ? [i - d, i + d] : [i]) { if (k < 0 || k > 9) continue; const room = Math.min(q, 1 - s.flood[k]); s.flood[k] += room; q -= room; }
+}
+/** Fueled and armed aircraft near a burst are lost, and feed the fire. */
+function burnAircraft(w: World, s: Ship, x: number, low: number, r: number) {
+  let n = 0; for (const p of s.deck!.planes.filter((q) => (q.st === 'spot' || q.st === 'hangar') && Math.round(q.low) === low && Math.abs(q.x - x) < r)) { if (!w.rng.chance(0.45)) continue; const g = s.air.find((a) => a.type === p.type); if (!g) continue; if (p.busy > w.t && g.turn.length) g.turn.splice(g.turn.indexOf(Math.min(...g.turn.map((t) => t))), 1); else if (g.ready > 0) g.ready--; else continue; s.deck!.planes.splice(s.deck!.planes.indexOf(p), 1); n++; }
+  if (n) { s.fire = Math.min(10, s.fire + n * 0.35); w.msg(s.side, `${s.name}: ${n} aircraft destroyed ${low ? 'in the hangar' : 'on deck'}`, 2); }
+}
+/** Upper works gone: the ship cannot fight or steam. She may float for a good while yet, but her crew is leaving. */
+export function wreck(w: World, s: Ship) {
+  if (s.sunk || s.out) return; s.hp = 0; if (s.cls.type === 'SS' || s.cls.full < 1000) { sink(w, s); return; }
+  s.out = true; s.outT = w.t; s.engine = 0; s.throttle = 0; s.radarOk = false; s.lightOn = false; s.fire = Math.max(4, s.fire); for (const m of s.mounts) m.hp = Math.min(m.hp, -1); w.msg(s.side, `${s.name}: burning out of control, abandon ship`, 2); w.msg(1 - s.side, `${s.name} is a burning wreck`, 1);
+}
 
 function magazine(w: World, s: Ship, x: number) {
   const q = w.toWorld(s, x, 0);
   w.events.push({ k: 'explode', x: q.x, y: q.y, size: 8, ship: s.id });
-  s.hp -= s.maxHp * w.rng.range(0.6, 1.2); s.fire += 4; hole(s, x, 1, 0.02); hole(s, x, -1, 0.02);
-  w.msg(s.side, `${s.name}: MAGAZINE EXPLOSION`, 2); w.msg(1 - s.side, `${s.name} has blown up!`, 1);
+  s.hp -= s.maxHp * w.rng.range(0.6, 1.2); s.fire += 4; flow(s, x, 1, 1.8, 90, 0.4); flow(s, x, -1, 1.6, 90, 0.4);
+  w.msg(s.side, `${s.name}: MAGAZINE EXPLOSION`, 2); w.msg(1 - s.side, `${s.name} has blown up!`, 1); if (w.rng.chance(0.55)) sink(w, s);
 }
 
 export function torpedoHit(w: World, s: Ship, t: Torpedo, x: number, side: number) {
   const c = s.cls, cit = x > c.citadel[0] && x < c.citadel[1], prot = cit ? 1 - c.tds : 1;
-  s.hp -= Math.max(120, torpedoPoints(t.warhead) * w.rng.range(0.78, 1.3) - (cit ? Math.min(450, 20 + c.belt * 1.1) : 40));
-  hole(s, x, side, 0.16 * prot * Math.pow(t.warhead / c.full, 0.62)); hole(s, x + c.L * 0.08, side, 0.08 * prot * Math.pow(t.warhead / c.full, 0.62));
+  const pts = Math.max(120, torpedoPoints(t.warhead) * w.rng.range(0.78, 1.3) - (cit ? Math.min(450, 20 + c.belt * 1.1) : 40)); s.hp -= pts * 0.2;
+  // The same points that would wreck the ship above water let in as much sea as she can carry.
+  flow(s, x, side, (10 * LIMIT(s) * 1.08 * pts) / hullPoints(c.std), 620, 0.22);
   if (x < -c.L * 0.38) { s.steering = Math.max(0.02, s.steering - 0.8); s.engine *= 0.6; w.msg(s.side, `${s.name}: rudder and shafts hit`, 2); }
   else if (w.rng.chance(0.55 * prot + 0.1)) s.engine *= 0.55;
   if (w.rng.chance(0.4)) s.fire += 1.5;
   w.msg(s.side, `${s.name}: TORPEDO HIT ${side > 0 ? 'port' : 'starboard'} side`, 2); w.msg(1 - s.side, `Torpedo hit on ${s.name}!`, 1);
-  if (s.hp <= 0) sink(w, s);
+  if (s.hp <= 0) wreck(w, s);
+}
+
+/** A bomb bursting in the water beside the hull. */
+export function nearMiss(w: World, s: Ship, kg: number, x: number, side: number, gap: number) {
+  const v = (2.4 * bombPoints(kg, false).burst) / hullPoints(s.cls.std) / Math.max(2, gap) * (1 - s.cls.tds * 0.6); if (v < 0.03) return; flow(s, x, side, Math.min(1.5, v), 240, 0.2); if (w.rng.chance(v * 0.4)) s.engine = Math.max(0.1, s.engine - 0.2); w.msg(s.side, `${s.name}: near miss, plates sprung ${side > 0 ? 'to port' : 'to starboard'}`, 1);
 }
 
 export function depthChargeHit(w: World, s: Ship, c: DepthCharge, d: number, x: number) {
@@ -92,7 +115,7 @@ export function depthChargeHit(w: World, s: Ship, c: DepthCharge, d: number, x: 
   if (k < 0.45) return;
   s.hp -= s.maxHp * 0.16 * Math.pow(k, 1.7);
   if (k > 0.8) { hole(s, x, 1, 0.0025 * k * k); if (w.rng.chance(0.35)) s.engine = Math.max(0.1, s.engine - 0.3); if (w.rng.chance(0.2)) s.steering = Math.max(0.2, s.steering - 0.4); w.msg(s.side, `${s.name}: close depth charge, flooding`, 2); }
-  if (s.hp <= 0) sink(w, s);
+  if (s.hp <= 0) wreck(w, s);
 }
 
 /** An anti-ship missile: a deep, burning wound, usually not below the waterline. */
@@ -107,10 +130,10 @@ export function missileHit(w: World, s: Ship, m: Missile, x: number, y: number, 
     for (const [i, d] of c.mounts.entries()) if (Math.abs(d.x - x) < 5 + Math.sqrt(m.warhead) * 0.35 && R.chance(0.6 * armor) && s.mounts[i].hp > 0) { s.mounts[i].hp -= 1; }
     if (R.chance(0.35)) { s.director = Math.max(0.2, s.director - 0.4); w.msg(s.side, `${s.name}: fire control damaged`, 2); } if (s.radarOk && R.chance(0.3)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar out`, 2); }
     if (cit && R.chance(0.5 * armor)) { s.engine = Math.max(0, s.engine - R.range(0.2, 0.6)); w.msg(s.side, `${s.name}: machinery spaces wrecked`, 2); } if (x < -c.L * 0.38 && R.chance(0.4)) s.steering = Math.max(0.05, s.steering - 0.7);
-    if (R.chance(0.6 * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.02 * Math.pow(m.warhead / c.full, 0.4));
+    if (R.chance((m.speed > 500 ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck) burnAircraft(w, s, x, 1, 8 + Math.sqrt(m.warhead) * 0.5);
     if (armor > 0.8 && R.chance(0.03 * (c.magRisk ?? 1))) magazine(w, s, x);
   }
-  w.msg(s.side, `${s.name}: MISSILE HIT`, 2); w.msg(1 - s.side, `Missile hit on ${s.name}!`, 1); if (s.hp <= 0) sink(w, s);
+  w.msg(s.side, `${s.name}: MISSILE HIT`, 2); w.msg(1 - s.side, `Missile hit on ${s.name}!`, 1); if (s.hp <= 0) wreck(w, s);
 }
 
 /** Peak overpressure in psi from a burst of `kt` at `d` metres, scaled by the cube root of the yield. */
@@ -122,7 +145,7 @@ export function blast(w: World, x: number, y: number, z: number, kt: number, fro
     if (s.sunk) continue; const d = Math.hypot(s.x - x, s.y - y); let f = 0;
     if (s.depth > 5) f = z < 0 ? Math.pow((900 * Math.cbrt(kt / 10)) / Math.max(60, d), 2) : d < 160 * Math.cbrt(kt) ? 1.2 : 0; else { const psi = overpressure(kt, d) * (z < 0 ? 0.45 : 1); f = clamp((psi - 2) / 11, 0, 3); if (z < 0) f += Math.pow((500 * Math.cbrt(kt / 10)) / Math.max(60, d), 2); }
     if (d < 3000 * Math.cbrt(kt) && s.depth < 2 && s.radarOk && w.rng.chance(0.7)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar knocked out by the burst`, 2); }
-    if (f < 0.04) continue; w.credit(from, s, () => { s.hp -= s.maxHp * f; if (s.depth < 2) s.fire = Math.min(10, s.fire + f * 6); s.director = Math.max(0.1, s.director - f); s.engine = Math.max(0, s.engine - f * 0.5); for (const m of s.mounts) if (w.rng.chance(f * 0.8)) m.hp -= 1; if (f > 0.3) { hole(s, s.cls.L * w.rng.range(-0.3, 0.3), w.rng.chance(0.5) ? 1 : -1, 0.03 * f); } w.msg(s.side, `${s.name}: NUCLEAR BLAST DAMAGE`, 2); if (s.hp <= 0) sink(w, s); });
+    if (f < 0.04) continue; w.credit(from, s, () => { s.hp -= s.maxHp * f; if (s.depth < 2) s.fire = Math.min(10, s.fire + f * 6); s.director = Math.max(0.1, s.director - f); s.engine = Math.max(0, s.engine - f * 0.5); for (const m of s.mounts) if (w.rng.chance(f * 0.8)) m.hp -= 1; if (f > 0.3) { hole(s, s.cls.L * w.rng.range(-0.3, 0.3), w.rng.chance(0.5) ? 1 : -1, 0.03 * f); } w.msg(s.side, `${s.name}: NUCLEAR BLAST DAMAGE`, 2); if (s.hp <= 0) wreck(w, s); });
   }
   for (const o of [...w.planes, ...w.missiles]) if (Math.hypot(o.x - x, o.y - y) < 1700 * Math.cbrt(kt)) o.dead = true;
   for (const side of [0, 1]) w.msg(side, `Nuclear detonation, ${kt} kilotons`, 2);
@@ -136,14 +159,14 @@ export function sink(w: World, s: Ship) {
 
 /** How the damage-control parties divide their work. Shares add up to 3, so 1 each is an even split. */
 export function dcShares(s: Ship) {
-  const hands = 0.45 + 0.55 * clamp(s.hp / s.maxHp, 0, 1), broken = s.mounts.filter((m) => m.hp <= 0 && m.hp > -0.6).length + (s.radarOk || !s.cls.radar.length ? 0 : 2) + (1 - s.director) * 3 + (s.engine < 0.75 ? 2 : 0) + (s.steering < 0.6 ? 3 : 0);
-  let f = s.fire * 1.5, w = Math.min(12, s.holes.reduce((a, h) => a + h.rate, 0) * 900 + flooded(s) * 14), r = Math.min(3, broken) * 0.5;
+  const hands = s.out ? 0.12 : 0.45 + 0.55 * clamp(s.hp / s.maxHp, 0, 1), broken = s.mounts.filter((m) => m.hp <= 0 && m.hp > -0.6).length + (s.radarOk || !s.cls.radar.length ? 0 : 2) + (1 - s.director) * 3 + (s.engine < 0.75 ? 2 : 0) + (s.steering < 0.6 ? 3 : 0);
+  let f = s.fire * 1.5, w = Math.min(12, s.holes.reduce((a, h) => a + h.left, 0) * 5 + flooded(s) * 14), r = Math.min(3, broken) * 0.5;
   if (s.dc !== 'auto') { f = s.dc === 'fire' ? 8 : f ? 1 : 0; w = s.dc === 'flood' ? 8 : w ? 1 : 0; r = s.dc === 'repair' ? 8 : r ? 1 : 0; }
   const t = f + w + r || 1; return { fire: (3 * f * hands) / t, flood: (3 * w * hands) / t, repair: (3 * r * hands) / t };
 }
 /** Let water into the high side to bring the ship upright. */
 export function counterflood(w: World, s: Ship) {
-  if (Math.abs(s.list) < 0.02) return; let i = 0; for (let k = 2; k < 8; k++) if (s.flood[k] < s.flood[i || 2]) i = k; s.flood[i || 4] = Math.min(1, s.flood[i || 4] + 0.18); hole(s, (( (i || 4) + 0.5) / 10 - 0.5) * s.cls.L, -Math.sign(s.list), 0.0004); s.list *= 0.55; w.msg(s.side, `${s.name}: counterflooding`, 1);
+  if (Math.abs(s.list) < 0.02 || w.t < s.cfT) return; s.cfT = w.t + 150; let i = 2; for (let k = 2; k < 8; k++) if (s.flood[k] < s.flood[i]) i = k; const q = Math.min(0.45, (Math.abs(s.moment) * 10) / 0.9); flood(s, i, 0, q); s.moment -= Math.sign(s.moment) * q * 0.09; w.msg(s.side, `${s.name}: counterflooding`, 1);
 }
 /** Work through the broken gear: radar, fire control, engines, then mounts that are not beyond saving. */
 function repairs(w: World, s: Ship, k: number) {
@@ -155,26 +178,27 @@ function repairs(w: World, s: Ship, k: number) {
 /** Once a second: flooding, fires and damage control. */
 export function damageTick(w: World, s: Ship, dt: number) {
   const R = w.rng, press = s.depth > 3 ? 1 + s.depth / 40 : 1;
-  const dc = dcShares(s); let side = 0;
-  for (const h of s.holes) {
-    const i = sec(s, h.x); s.flood[i] = Math.min(1, s.flood[i] + h.rate * press * dt);
-    if (s.flood[i] > 0.6) { const f = h.rate * press * dt * 0.12; if (i > 0) s.flood[i - 1] = Math.min(1, s.flood[i - 1] + f); if (i < 9) s.flood[i + 1] = Math.min(1, s.flood[i + 1] + f); }
-    side += h.side * h.rate; h.rate *= 1 - 0.006 * (0.4 + 0.6 * dc.flood) * dt;
-  }
-  s.holes = s.holes.filter((h) => h.rate > 2e-5);
-  for (let i = 0; i < 10; i++) s.flood[i] = Math.max(0, s.flood[i] - 0.00025 * (0.4 + 0.6 * dc.flood) * dt);
-  const f = flooded(s);
+  const dc = dcShares(s);
+  for (const h of s.holes) { const q = Math.min(h.left, h.rate * press * dt); h.left -= q; flood(s, sec(s, h.x), h.side, q); h.left *= 1 - 0.0004 * dc.flood * dt; h.rate *= 1 - 0.0011 * dt; }
+  s.holes = s.holes.filter((h) => h.left > 0.004);
+  // Pumps hold their own against seepage, not against a torpedo.
+  const f0 = flooded(s), pump = 0.00005 * (0.4 + 0.6 * dc.flood) * dt; for (let i = 0; i < 10; i++) s.flood[i] = Math.max(0, s.flood[i] - pump);
+  const f = flooded(s); if (f0 > 0) s.moment *= f / f0;
   let trim = 0; for (let i = 0; i < 10; i++) trim += (s.flood[i] * (i - 4.5)) / 45;
-  s.trim += (trim - s.trim) * 0.05; s.list += (clamp(side * 60, -1, 1) * f * 1.3 - s.list) * 0.02;
+  s.trim += (trim - s.trim) * 0.05; s.list += (clamp(s.moment * 2.5, -1.2, 1.2) - s.list) * 0.02; if (Math.abs(s.list) > 0.15 && f < 0.36 && s.dc !== 'fire' && s.cls.type !== 'SS' && !s.out) counterflood(w, s);
   if (s.fire > 0) {
     s.hp -= s.fire * 0.02 * OLD * Math.pow(s.cls.full / 3000, 0.25) * dt;
     s.fire = Math.max(0, s.fire + (R.next() * 0.03 - 0.012 - 0.01 * dc.fire) * dt * (s.fire > 5 ? 1.2 : 1));
     if (s.fire < 0.05 || s.depth > 3) s.fire = 0;
+    // Fires creep through the upper works and take equipment with them.
+    if (R.chance(0.0009 * s.fire * dt)) { const k = R.next(); if (k < 0.55) { const i = Math.floor(R.next() * s.mounts.length); if (s.mounts[i]?.hp > 0) { s.mounts[i].hp = -0.3; w.msg(s.side, `${s.name}: ${s.cls.batteries.find((b) => b.mounts.includes(i))?.label ?? 'gun'} mount burned out`, 1); } } else if (k < 0.75) s.director = Math.max(0.2, s.director - 0.2); else if (k < 0.9 && s.radarOk) { s.radarOk = false; w.msg(s.side, `${s.name}: fire has cut power to the radar`, 2); } else s.engine = Math.max(0.2, s.engine - 0.1); }
   }
   repairs(w, s, dc.repair * dt);
   // A fire left to itself reaches the ammunition in the end, unless the magazines have been flooded.
   if (s.fire > 5 && !s.magFlooded && s.cls.type !== 'AK' && R.chance(0.00012 * (s.fire - 4) * (s.cls.magRisk ?? 1) * dt)) magazine(w, s, s.cls.L * R.range(-0.25, 0.25));
   if (s.ai && s.fire > 7 && s.hp < s.maxHp * 0.4) s.magFlooded = true; else if (s.ai && s.fire < 3) s.magFlooded = false;
   if (s.steering < 0.6 && R.chance(0.004 * dt)) { s.steering = 0.7; w.msg(s.side, `${s.name}: emergency steering rigged`, 1); }
-  if (s.hp <= 0 || f > (s.cls.type === 'SS' ? 0.3 : 0.5)) sink(w, s);
+  if (s.hp <= 0) wreck(w, s); if (s.sunk) return; s.hp = Math.max(0, s.hp);
+  if (s.out && w.t - s.outT > 480 && s.outT > 0) { s.outT = -1; flow(s, 0, 1, 3.4, 300, 0.1); flow(s, -s.cls.L * 0.2, -1, 3.2, 300, 0.1); w.msg(s.side, `${s.name}: sea valves opened, crew clear`, 1); }
+  if (Math.abs(s.list) > 0.62 && s.cls.type !== 'SS') { s.capsized = Math.sign(s.list); w.msg(s.side, `${s.name} is capsizing`, 2); sink(w, s); } else if (f > LIMIT(s)) sink(w, s);
 }

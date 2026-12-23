@@ -8,7 +8,7 @@ import type { Shot } from './ballistics.ts';
 import { ambient, windMs } from './weather.ts';
 import type { Weather } from './weather.ts';
 import { updateContacts } from './sensors.ts';
-import { OLD, damageTick, depthChargeHit, dudRate, hullPoints, shellHit, torpedoHit } from './damage.ts';
+import { OLD, damageTick, depthChargeHit, dudRate, hullPoints, nearMiss, shellHit, torpedoHit } from './damage.ts';
 import { captain } from './ai.ts';
 import { autoSam, autoSsm, homeTorpedo, missileBattery, moveMissiles } from './missiles.ts';
 import type { AirObj, AirTrack, MslRun } from './missiles.ts';
@@ -23,11 +23,11 @@ export interface BatteryState {
   auto: boolean; targetId: number; /** an area aim point */ aim: { x: number; y: number } | null; salvo: number; ammo: 'AP' | 'HE' | 'N'; airId: number; wait: number;
   /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; /** last launch announced */ saidT: number; nextSpot: number; spread: number; dcDepth: number;
 }
-export interface Hole { x: number; side: number; rate: number }
+export interface Hole { x: number; side: number; /** sections per second */ rate: number; /** sections still to fill */ left: number }
 export interface Ship {
   id: number; cls: ShipClass; name: string; side: number; ai: boolean; x: number; y: number; hdg: number; spd: number; rudder: number;
   throttle: number; orderHdg: number | null; waypoint: { x: number; y: number } | null; helm: number | null; depth: number; orderDepth: number; energy: number;
-  hp: number; maxHp: number; flood: number[]; holes: Hole[]; list: number; trim: number; fire: number;
+  hp: number; maxHp: number; flood: number[]; holes: Hole[]; list: number; /** water to port (+) or starboard (-), as a share of the hull */ moment: number; trim: number; fire: number; /** upper works destroyed: afloat but finished */ out: boolean; outT: number; /** side she rolled over to, or 0 */ capsized: number; cfT: number;
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
   mind: { mode: string; until: number; zig: number; x: number; y: number; /** hold into the wind until */ wind: number }; kills: number; hits: number; shots: number;
@@ -71,7 +71,7 @@ export class World {
       this.ships.push({
         id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1,
-        hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, trim: 0, fire: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
+        hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, moment: 0, trim: 0, fire: 0, out: false, outT: 0, capsized: 0, cfT: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
@@ -93,20 +93,20 @@ export class World {
   msg(side: number, text: string, level: 0 | 1 | 2 = 0) { this.events.push({ k: 'msg', side, text, level }); }
   contact(side: number, id: number) { return this.contacts[side].get(id); }
   air(uid: number): AirObj | null { return this.missiles.find((m) => m.uid === uid) ?? this.planes.find((p) => p.uid === uid) ?? null; }
-  enemies(s: Ship) { return this.ships.filter((o) => o.side !== s.side && !o.sunk); }
+  enemies(s: Ship) { return this.ships.filter((o) => o.side !== s.side && !o.sunk && !o.out); }
 
   step() {
     this.t += DT; this.tick++; this.hour = (this.hour + DT / 3600) % 24;
     if (this.tick % 10 === 0) {
       this.light = ambient(this.hour, this.moon, this.weather.cloud);
       updateContacts(this);
-      for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); }
+      for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); }
       airTick(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
-      if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk)) this.over = 1 - side;
+      if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk && !s.out)) this.over = 1 - side;
       // A battle with nobody aboard to decide it is over once both sides have stopped shooting for a long while: most tonnage left wins.
       if (this.over < 0 && this.t - this.quiet > 1500 && this.ships.every((s) => s.ai)) { const left = [0, 1].map((k) => this.ships.filter((s) => s.side === k).reduce((a, s) => a + (s.sunk ? 0 : (s.cls.full * s.hp) / s.maxHp), 0) / this.ships.filter((s) => s.side === k).reduce((a, s) => a + s.cls.full, 0)); this.over = left[0] >= left[1] ? 0 : 1; }
       if (this.ships.some((s) => this.t - s.lastFired < 5) || this.planes.some((p) => p.flight.phase === 'attack') || !this.ships.some((s) => s.lastFired > 0)) this.quiet = this.t;
-      if (this.over < 0 && this.survive) { const v = this.ships[this.survive.id]; if (v.sunk) this.over = 1 - v.side; else if (this.t > this.survive.minutes * 60) this.over = v.side; }
+      if (this.over < 0 && this.survive) { const v = this.ships[this.survive.id]; if (v.sunk || v.out) this.over = 1 - v.side; else if (this.t > this.survive.minutes * 60) this.over = v.side; }
     }
     for (const s of this.ships) { if (s.sunk) { s.sinkT += DT; s.spd *= 0.995; s.x += Math.sin(s.hdg) * s.spd * DT; s.y += Math.cos(s.hdg) * s.spd * DT; } else { this.move(s); this.weapons(s); } }
     movePlanes(this); moveMissiles(this); this.projectiles();
@@ -197,7 +197,7 @@ export class World {
       let best = -1, bs = -1e9;
       for (const c of this.contacts[s.side].values()) {
         const o = this.ships[c.id];
-        if (o.sunk || !c.live || (o.depth > 2 && !(w.kind === 'torp' && w.asw)) || (w.kind === 'gun' && o.cls.type === 'SS' && o.depth > 1)) continue;
+        if (o.sunk || o.out || !c.live || (o.depth > 2 && !(w.kind === 'torp' && w.asw)) || (w.kind === 'gun' && o.cls.type === 'SS' && o.depth > 1)) continue;
         const d = Math.hypot(c.x - s.x, c.y - s.y);
         if (d > w.engage) continue;
         let score = -d / w.engage + (c.id === s.targetId ? 0.6 : 0) + (c.id === b.targetId ? 0.2 : 0);
@@ -381,8 +381,8 @@ export class World {
   }
 
   credit(from: number, s: Ship, f: () => void) {
-    const was = s.sunk; f(); const a = this.ships[from];
-    if (a && a.side !== s.side) { a.hits++; if (!was && s.sunk) a.kills++; }
+    const was = s.sunk || s.out; f(); const a = this.ships[from];
+    if (a && a.side !== s.side) { a.hits++; if (!was && (s.sunk || s.out)) a.kills++; }
   }
 
   /** Follow the last stretch of the trajectory down and see whether it meets a ship first. */
@@ -404,6 +404,8 @@ export class World {
         }
       }
     }
+    // A heavy bomb close alongside stoves in the side below the waterline.
+    if (p.bomb && p.gun.mass > 150) for (const s of this.ships) { if (s.sunk || s.depth > 12) continue; const l = this.local(s, p.x1, p.y1), gap = Math.abs(l.y) - s.cls.B / 2; if (Math.abs(l.x) < s.cls.L / 2 && gap < 9) this.credit(p.from, s, () => nearMiss(this, s, p.gun.mass / 1.5, l.x, Math.sign(l.y) || 1, Math.max(1, gap))); }
     this.events.push({ k: 'splash', x: p.x1, y: p.y1, cal: p.gun.cal, from: p.from });
   }
 

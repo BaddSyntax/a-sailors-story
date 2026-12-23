@@ -70,7 +70,7 @@ export function autoSam(w: World, s: Ship) {
 export function autoSsm(w: World, s: Ship, bi: number, mw: Missile) {
   const b = s.bats[bi], sub = mw.role === 'asw'; let best = -1, bs = -1e9;
   for (const c of w.contacts[s.side].values()) {
-    const o = w.ships[c.id]; if (o.sunk || w.t - c.t > (sub ? 25 : 60) || (sub ? o.depth < 2 : o.depth > 2)) continue;
+    const o = w.ships[c.id]; if (o.sunk || o.out || w.t - c.t > (sub ? 25 : 60) || (sub ? o.depth < 2 : o.depth > 2)) continue;
     if (!sub && (c.firstT > w.t - 15 || o.cls.full < 150)) continue;
     const d = Math.hypot(c.x - s.x, c.y - s.y); if (d > mw.engage || d < mw.min) continue;
     // Nuclear shots go one at a time and never near a friend.

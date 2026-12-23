@@ -17,7 +17,7 @@ export function captain(w: World, s: Ship) {
 function pickTarget(w: World, s: Ship): Contact | null {
   let best: Contact | null = null, bs = -1e9;
   for (const c of w.contacts[s.side].values()) {
-    const o = w.ships[c.id]; if (o.sunk) continue;
+    const o = w.ships[c.id]; if (o.sunk || o.out) continue;
     const d = Math.hypot(c.x - s.x, c.y - s.y);
     let v = -d / 10000 + (c.id === s.targetId ? 0.5 : 0) - (w.t - c.t) / 200;
     const me = s.cls.type, him = o.cls.type;
@@ -116,7 +116,7 @@ function torpedoBoat(w: World, s: Ship, t: Contact | null) {
 /** Carriers and merchantmen keep clear of surface ships, zigzag, and otherwise hold their course. */
 function flee(w: World, s: Ship) {
   const p = comb(w, s); if (p) return evade(s, p);
-  let x = 0, y = 0, near = 1e9; for (const c of w.contacts[s.side].values()) { const o = w.ships[c.id]; if (o.sunk) continue; const d = Math.max(500, Math.hypot(c.x - s.x, c.y - s.y)); near = Math.min(near, d); x += (s.x - c.x) / (d * d); y += (s.y - c.y) / (d * d); }
+  let x = 0, y = 0, near = 1e9; for (const c of w.contacts[s.side].values()) { const o = w.ships[c.id]; if (o.sunk || o.out) continue; const d = Math.max(500, Math.hypot(c.x - s.x, c.y - s.y)); near = Math.min(near, d); x += (s.x - c.x) / (d * d); y += (s.y - c.y) / (d * d); }
   const m = s.mind; if (!m.mode.startsWith('base')) { m.mode = 'base' + s.hdg; }
   const zig = Math.sin(Math.floor(w.t / 240 + s.side) * 2.4) * 0.35;
   if (near > 28000 && s.mind.wind > w.t) { s.smokeOn = false; return steer(s, w.weather.dir + Math.PI, 0.95); }
