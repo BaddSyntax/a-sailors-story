@@ -14,7 +14,7 @@ export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' 
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
-  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** key of the paint scheme */ paint: string;
+  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
@@ -30,8 +30,9 @@ export class Yard {
       const u = i / N, t = u < 0.12 ? u * u / 0.12 * 0.5 + u * 0.5 : u > 0.88 ? 1 - ((1 - u) * (1 - u) / 0.12 * 0.5 + (1 - u) * 0.5) : u, x = (t - 0.5) * c.L * 0.99999;
       const a = hullAt(c, x), b = hullAt(c, x, true); st.push({ x, d: Math.max(0.03, a.hb), w: Math.max(0.0, b.hb), z: a.z });
     }
+    this.flareB = flare; if (this.steps.length) { for (const q of this.steps) for (const x of [q - 0.26, q + 0.26]) { const h = hullAt(c, x); st.push({ x, d: h.hb, w: hullAt(c, x, true).hb, z: h.z }); } st.sort((a, b) => a.x - b.x); N = st.length - 1; }
     // Smooth the piecewise-linear stations so the outline reads as a fair curve.
-    for (let k = 0; k < 5; k++) for (const f of ['d', 'w', 'z'] as const) { const o = st.map((s) => s[f]); for (let i = 1; i < N; i++) st[i][f] = (o[i - 1] + 2 * o[i] + o[i + 1]) / 4; }
+    for (let k = 0; k < 5; k++) for (const f of ['d', 'w', 'z'] as const) { const o = st.map((s) => s[f]); for (let i = 1; i < N; i++) if (!this.steps.length || f !== 'z' || Math.abs(o[i + 1] - o[i - 1]) < 0.7) st[i][f] = (o[i - 1] + 2 * o[i] + o[i + 1]) / 4; }
     const T = c.T;
     if (nose) {
       const [nl, nw] = nose, x0 = c.L / 2 - nl, end = st[N], k0 = st.findIndex((s) => s.x > x0), base = st[k0 - 1], keep = st.slice(0, k0); st.length = 0; st.push(...keep);

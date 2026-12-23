@@ -17,6 +17,7 @@ import { HULLS_LATE } from './hulls_late.ts';
 import { HULLS_CW } from './hulls_cw.ts';
 import { HULLS_WW2B } from './hulls_ww2b.ts';
 import { HULLS_WW1 } from './hulls_ww1.ts';
+import { HULLS_US } from './hulls_us.ts';
 
 function iowa(c: ShipClass) {
   const p = PAINT.USA, y = new Yard(c, p, hex(0x8a7c66), K.TEAK), g = y.g;
@@ -120,6 +121,6 @@ function typeVII(c: ShipClass) {
 export interface HullModel { spins: Spin[]; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
-  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
+  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_BIG, ...HULLS_US, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
 };
 export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };

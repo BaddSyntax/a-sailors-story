@@ -67,8 +67,8 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 171.7, B: 16.76, T: 6.3, std: 6156, full: 8040, speed: 32.5, power: '80,000 shp, 4 gas turbines, 2 shafts', crew: 324, range: '6,000 nm at 20 kts', air: [['sh60', 2]], belt: 0, deck: 0, turret: 0, tds: 0, hull: sprHull, citadel: [-40, 40], superstr: [-52, 36, 7.5, 16], eye: 26, top: 46, turn: 780, accel: 0.16,
     radar: [{ name: 'SPS-55 surface search', range: 45, h: 36, fc: false }, { name: 'SPQ-9A fire control', range: 37, h: 32, fc: true }], airR: 250, sonar: { active: 18000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.45, chaff: 36, decoys: 6, defense: 2, noise: 0.4, searchlights: 0, smoke: false,
     mounts: [
-      one('us5_54', 54.5, 0, 8.6, 0, 150, 'gun'), one('us5_54', -73, 0, 4.7, 180, 150, 'gun'), one('tasm61', 40.5, 0, 7.55, 0, 180, 'tlam'), one('vlasroc', 40.5, 0, 7.56, 0, 180, 'asroc'), one('ssparrow', -60.5, 0, 9.6, 180, 150, 'sam'),
-      ...two('harpoon', -3.6, 3.2, 10.6, 90, 180, 'ssm'), one('phalanx', 31, -4.4, 19, 50, 150, 'ciws'), one('phalanx', -27, 4.6, 19, -120, 150, 'ciws'), ...two('mk32', -64.5, 6.4, 4.7, 90, 60, 'tt'),
+      one('us5_54', 55, 0, 8.45, 0, 150, 'gun'), one('us5_54', -72.4, 0, 4.6, 180, 150, 'gun'), one('tasm61', 40.8, 0, 7.75, 0, 180, 'tlam'), one('vlasroc', 40.8, 0, 7.76, 0, 180, 'asroc'), one('ssparrow', -58.6, 0, 7.4, 180, 145, 'sam'),
+      ...two('harpoon', 0.6, 2.6, 12.9, 90, 180, 'ssm'), one('phalanx', 21.6, -4.8, 16.25, 60, 145, 'ciws'), one('phalanx', -26.2, 4.8, 16.25, -120, 145, 'ciws'), ...two('mk32', -44, 6.2, 4.5, 90, 45, 'tt'),
     ],
   }, { ...US, gun: '5" guns' }),
 
