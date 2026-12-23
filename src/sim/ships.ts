@@ -14,6 +14,7 @@ export const SHIPS: Record<string, ShipClass> = {
     id: 'iowa', name: 'USS Iowa', cls: 'Iowa class', nation: 'USA', era: 'WW2', type: 'BB', year: 1944,
     blurb: 'Fast battleship built to run with the carriers. Nine 16-inch guns, radar fire control and 33 knots.',
     L: 270.43, B: 32.96, T: 11.02, std: 48110, full: 57540, speed: 32.5, power: '212,000 shp, 4 shafts', crew: 1921, range: '15,000 nm at 15 kts',
+    air: [['kingfisher', 3]],
     belt: 307, deck: 152, turret: 495, tds: 0.55, hull: iowaHull, citadel: [-78, 68], superstr: [-56, 29, 9.5, 21], eye: 40, top: 50, turn: 745, accel: 0.05,
     radar: [{ name: 'SG surface search', range: 41, h: 38, fc: false }, { name: 'Mk 8 fire control', range: 37, h: 35, fc: true }], searchlights: 4, smoke: true,
     mounts: [
@@ -30,6 +31,7 @@ export const SHIPS: Record<string, ShipClass> = {
     id: 'bismarck', name: 'Bismarck', cls: 'Bismarck class', nation: 'Germany', era: 'WW2', type: 'BB', year: 1941,
     blurb: 'Broad, steady and heavily subdivided. Superb optics, but limited radar and weak deck armor by later standards.',
     L: 251, B: 36, T: 9.9, std: 41700, full: 50900, speed: 29, power: '138,000 shp, 3 shafts', crew: 2092, range: '8,525 nm at 19 kts',
+    air: [['ar196', 4]],
     belt: 320, deck: 95, turret: 360, tds: 0.62, hull: bisHull, citadel: [-85, 85], superstr: [-50, 38, 10, 20], eye: 36, top: 48, turn: 870, accel: 0.045,
     radar: [{ name: 'FuMO 23 Seetakt', range: 18, h: 30, fc: false }], sonar: { active: 0, passive: 9000 }, searchlights: 7, smoke: true,
     mounts: [

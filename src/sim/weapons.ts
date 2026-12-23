@@ -1,3 +1,5 @@
+import { MODERN } from './weapons_mod.ts';
+
 export interface Gun {
   kind: 'gun'; id: string; name: string; cal: number; /** calibres */ len: number;
   mass: number; v0: number; maxElev: number; maxRange: number;
@@ -8,12 +10,22 @@ export interface Gun {
 export interface Torpedo {
   kind: 'torp'; id: string; name: string; speed: number; range: number; warhead: number; tubes: number;
   reload: number; rounds: number; wake: boolean; icon: string; size: number; train: number; engage: number; armor: number;
+  /** seeker type and acquisition range, m */ homing?: 'passive' | 'active' | 'wake'; acq?: number; /** can attack submerged boats */ asw?: boolean;
 }
 export interface DepthCharge {
   kind: 'dc'; id: string; name: string; charge: number; sink: number; tubes: number; reload: number; rounds: number;
-  /** m thrown abeam */ throw: number; icon: string; size: number; train: number; engage: number; armor: number;
+  /** m thrown abeam */ throw: number; /** rocket launchers: range ahead, m */ fwd?: number; icon: string; size: number; train: number; engage: number; armor: number;
 }
-export type Weapon = Gun | Torpedo | DepthCharge;
+export interface Missile {
+  kind: 'msl'; id: string; name: string; role: 'ssm' | 'sam' | 'asw' | 'aam' | 'arm';
+  /** m/s, cruise and terminal */ speed: number; slow?: number; /** m */ range: number; min: number; /** kg */ warhead: number;
+  /** cruise and terminal height, m */ alt: number; term: number; /** seeker range, m */ seek: number; /** highest target, m */ ceil: number;
+  tubes: number; reload: number; /** seconds between missiles */ gap: number; rounds: number; launcher: 'vls' | 'arm' | 'box' | 'tube';
+  /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
+  /** torpedo carried */ payload?: string; /** yield in kt of the nuclear version */ nuke?: number;
+  train: number; icon: string; size: number; engage: number; armor: number; len: number; dia: number;
+}
+export type Weapon = Gun | Torpedo | DepthCharge | Missile;
 
 const gun = (g: Omit<Gun, 'kind'>): Gun => ({ kind: 'gun', ...g });
 
@@ -59,4 +71,8 @@ export const WEAPONS: Record<string, Weapon> = {
   t90: { kind: 'torp', id: 't90', name: '61 cm Type 90 triple', speed: 46, range: 7000, warhead: 375, tubes: 3, reload: 1500, rounds: 6, wake: true, icon: 'torp', size: 2.2, train: 8, engage: 7000, armor: 0 },
   jprail: { kind: 'dc', id: 'jprail', name: 'Type 95 charge rail', charge: 100, sink: 1.9, tubes: 1, reload: 5, rounds: 6, throw: 0, icon: 'dc', size: 1, train: 0, engage: 120, armor: 0 },
   jpthrow: { kind: 'dc', id: 'jpthrow', name: 'Type 94 thrower', charge: 100, sink: 1.9, tubes: 1, reload: 25, rounds: 6, throw: 75, icon: 'dc', size: 0.8, train: 0, engage: 120, armor: 0 },
+  mk13: { kind: 'torp', id: 'mk13', name: 'Mk 13 aerial torpedo', speed: 33, range: 3700, warhead: 272, tubes: 1, reload: 0, rounds: 1, wake: true, icon: 'torp', size: 0.4, train: 0, engage: 1500, armor: 0 },
+  fido: { kind: 'torp', id: 'fido', name: 'Mk 24 homing torpedo', speed: 12, range: 3700, warhead: 42, tubes: 1, reload: 0, rounds: 1, wake: false, icon: 'torp', size: 0.4, train: 0, engage: 1500, armor: 0, homing: 'passive', acq: 1200, asw: true },
+  dbomb: { kind: 'dc', id: 'dbomb', name: '147 kg depth bomb', charge: 113, sink: 3.5, tubes: 4, reload: 0, rounds: 4, throw: 0, icon: 'dc', size: 1, train: 0, engage: 200, armor: 0 },
+  ...MODERN,
 };

@@ -1,5 +1,6 @@
 import type { Contact, Ship, World } from './world.ts';
 import { clamp, KTS } from './math.ts';
+import type { AirObj } from './missiles.ts';
 
 /** Geometric horizon in metres for a height in metres, with normal refraction. */
 export const horizon = (h: number) => 3570 * Math.sqrt(Math.max(0, h));
@@ -51,6 +52,7 @@ export function radarRange(w: World, s: Ship, o: Ship) {
 
 export function sonarRange(w: World, s: Ship, o: Ship) {
   const n = s.cls.sonar; if (!n) return 0;
+  if (s.cls.year > 1950 || o.cls.year > 1950) return modernSonar(w, s, o);
   const own = s.spd / KTS, layer = Math.abs(s.depth - o.depth) > 70 && Math.min(s.depth, o.depth) < 60 ? 0.6 : 1, sea = 1 - w.weather.wind * 0.05;
   let r = 0;
   if (n.active && o.depth > 2) r = n.active * clamp(1.6 - own / 18, 0, 1) * layer * sea;
@@ -58,7 +60,38 @@ export function sonarRange(w: World, s: Ship, o: Ship) {
   return r;
 }
 
+/** Radiated noise relative to a merchant ship at 15 knots. */
+export const shipNoise = (o: Ship) => { const v = o.spd / KTS; return (o.cls.noise ?? 1) * (o.cls.maxDepth ? 0.35 + Math.pow(Math.max(0, v - 4) / 12, 1.6) * (o.depth > 150 ? 0.6 : 1) : 0.5 + Math.pow(v / 18, 1.4)); };
+function modernSonar(w: World, s: Ship, o: Ship) {
+  const n = s.cls.sonar!, own = s.spd / KTS, sub = !!s.cls.maxDepth, layer = Math.abs(s.depth - o.depth) > 60 && Math.min(s.depth, o.depth) < 90 ? 0.5 : 1, sea = 1 - w.weather.wind * 0.045; let r = 0;
+  if (n.active && o.depth > 2 && !sub) r = n.active * clamp(1.5 - own / 24, 0, 1) * layer * sea; if (n.passive) r = Math.max(r, n.passive * Math.sqrt(shipNoise(o)) * clamp(1.25 - own / (sub ? 18 : 24), 0.05, 1) * layer * sea); return r;
+}
+
+export const airHorizon = (h: number, o: AirObj) => radarHorizon(h) + radarHorizon(Math.max(1, o.z));
+const airRadar = (s: Ship) => s.cls.airR ?? (s.cls.radar.length ? { USA: s.cls.full > 6000 ? 130 : 75, Britain: 90, Germany: 25, Japan: 30, USSR: 100 }[s.cls.nation] : 0);
+/** Aircraft and missiles each side can see. Tracks are shared by every ship and aircraft on the side. */
+function updateAir(w: World) {
+  const all: AirObj[] = [...w.planes, ...w.missiles];
+  for (const side of [0, 1]) {
+    const map = w.airTracks[side]; for (const c of map.values()) c.live = false;
+    for (const o of all) {
+      if (o.side === side || o.dead) continue; let src: 'visual' | 'radar' | null = null; const big = Math.pow(o.rcs / 3, 0.25), vis = Math.min(w.weather.vis, 18000 * Math.pow(o.rcs / 8, 0.3)) * Math.max(0.06, w.light);
+      for (const s of w.ships) { if (s.side !== side || s.sunk || s.depth > 1) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(s.cls.eye) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (s.radarOk && d < airRadar(s) * 1000 * big && d < airHorizon(s.cls.top, o)) src = 'radar'; }
+      if (!src) for (const p of w.planes) { if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(vis, 9000)) { src = 'visual'; break; } if (p.type.radar && (p.type.job === 'Airborne early warning' || p.type.job.includes('ighter')) && d < p.type.radar * big * (o.z < 200 ? 0.6 : 1) && d < airHorizon(p.z, o)) { src = 'radar'; break; } }
+      const old = map.get(o.uid); if (!src) { if (old && w.t - old.t > 20) map.delete(o.uid); continue; } if (!old && o.kind === 'msl' && w.t > 1) w.msg(side, 'VAMPIRE! Incoming missile', 2); map.set(o.uid, { uid: o.uid, t: w.t, firstT: old?.firstT ?? w.t, src, live: true });
+    }
+    for (const id of map.keys()) if (!w.air(id)) map.delete(id);
+  }
+}
+/** Range at which an aircraft finds a ship, by eye or by radar. */
+function planeSees(w: World, p: World['planes'][number], o: Ship): 'visual' | 'radar' | null {
+  const d = Math.hypot(o.x - p.x, o.y - p.y), size = Math.sqrt(o.cls.L / 250), low = Math.max(20, p.z); if (o.depth > 14) return null;
+  if (o.depth > 1) return d < 1800 * w.light && p.z < 1500 ? 'visual' : null; if (d > horizon(low) + horizon(o.cls.top)) return null;
+  if (d < Math.min(w.weather.vis, 34000 * size) * Math.max(0.08, Math.pow(w.light, 0.8)) * (w.weather.cloud > 0.8 && p.z > 2000 ? 0.7 : 1)) return 'visual'; return p.type.radar && d < p.type.radar * clamp(Math.pow(o.cls.full / 8000, 0.25), 0.2, 1.3) ? 'radar' : null;
+}
+
 export function updateContacts(w: World) {
+  updateAir(w);
   for (const side of [0, 1]) {
     const map = w.contacts[side];
     for (const c of map.values()) c.live = false;
@@ -72,8 +105,13 @@ export function updateContacts(w: World) {
         const see = d < visualRange(w, s, o) && smokeBetween(w, s.x, s.y, o.x, o.y) < 1.3;
         if (see) { src = 'visual'; err = Math.min(err, d * 0.004); }
         if (d < radarRange(w, s, o)) { if (src !== 'visual') src = 'radar'; err = Math.min(err, d * 0.0025 + 15); }
-        if (!src && d < sonarRange(w, s, o)) { src = 'sonar'; err = Math.min(err, s.cls.sonar!.active && o.depth > 2 ? 12 + d * 0.02 : d * 0.09); }
+        if (!src && d < sonarRange(w, s, o)) { src = 'sonar'; err = Math.min(err, s.cls.sonar!.active && o.depth > 2 ? 12 + d * 0.02 : d * (s.cls.year > 1950 ? 0.05 : 0.09)); }
       }
+      for (const p of w.planes) {
+        if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { if (src !== 'visual') src = q; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
+        if (p.dip && p.type.sonar && o.depth > 2 && d < p.type.sonar * Math.min(1, 0.6 + shipNoise(o))) { src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
+      }
+      if (!src && o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }
       if (!src) { const old = map.get(o.id); if (old && w.t - old.t > 900) map.delete(o.id); continue; }
       const old = map.get(o.id), k = old && w.t - old.t < 5 ? 0.25 : 1;
       const vx = Math.sin(o.hdg) * o.spd, vy = Math.cos(o.hdg) * o.spd, noise = err * 0.35;

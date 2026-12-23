@@ -1,5 +1,5 @@
 import type { Shell, Ship, World } from './world.ts';
-import type { DepthCharge, Torpedo } from './weapons.ts';
+import type { DepthCharge, Missile, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { penetration } from './ballistics.ts';
 import { clamp } from './math.ts';
@@ -9,7 +9,7 @@ const flooded = (s: Ship) => s.flood.reduce((a, b) => a + b, 0) / 10;
 
 export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: number, superstructure: boolean, side: boolean, rel: number) {
   const g = p.gun, c = s.cls, R = w.rng, sizeRef = Math.pow(3000 / c.full, 0.3);
-  const base = 0.62 * Math.pow(g.mass, 0.6) * (p.ap ? 1 : 0.85);
+  const base = 0.62 * Math.pow(g.mass, 0.6) * (p.ap ? 1 : 0.85) * (p.bomb && g.id !== 'hvar' ? 1.5 : 1);
   const cit = x > c.citadel[0] && x < c.citadel[1], pen = penetration(g, p.shot.v) * (p.ap ? 1 : 0.25);
   // Half the shells that come down on a flight deck go through it to the hangar and the decks below.
   if (superstructure && c.type === 'CV' && R.chance(0.5)) { superstructure = false; side = false; }
@@ -76,6 +76,39 @@ export function depthChargeHit(w: World, s: Ship, c: DepthCharge, d: number, x: 
   s.hp -= s.maxHp * 0.16 * Math.pow(k, 1.7);
   if (k > 0.8) { hole(s, x, 1, 0.0025 * k * k); if (w.rng.chance(0.35)) s.engine = Math.max(0.1, s.engine - 0.3); if (w.rng.chance(0.2)) s.steering = Math.max(0.2, s.steering - 0.4); w.msg(s.side, `${s.name}: close depth charge, flooding`, 2); }
   if (s.hp <= 0) sink(w, s);
+}
+
+/** An anti-ship missile: a deep, burning wound, usually not below the waterline. */
+export function missileHit(w: World, s: Ship, m: Missile, x: number, y: number, rel: number) {
+  const c = s.cls, R = w.rng, cit = x > c.citadel[0] && x < c.citadel[1], e = m.warhead * (m.speed > 500 ? 1.35 : 1), q = w.toWorld(s, x, y);
+  w.events.push({ k: 'explode', x: q.x, y: q.y, size: 1.5 + Math.pow(m.warhead / 220, 0.4) * 1.6, ship: s.id });
+  // Warheads are semi-armor-piercing: heavy belts and decks keep most of the effect outside.
+  const armor = cit && c.belt > 80 ? clamp(1 - (c.belt - 80) / (m.speed > 500 ? 420 : 260), 0.18, 1) : 1; const dmg = (m.role === 'arm' ? 1.2 : 3.4) * Math.pow(e, 0.6) * armor; s.hp -= dmg;
+  s.fire = Math.min(10, s.fire + (m.role === 'arm' ? 0.4 : 1.6 * Math.pow(m.warhead / 220, 0.5)) * (armor > 0.5 ? 1 : 0.5) * (c.type === 'CV' ? 1.4 : 1));
+  if (m.role === 'arm') { if (s.radarOk && R.chance(0.75)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar destroyed`, 2); } }
+  else {
+    for (const [i, d] of c.mounts.entries()) if (Math.abs(d.x - x) < 5 + Math.sqrt(m.warhead) * 0.35 && R.chance(0.6 * armor) && s.mounts[i].hp > 0) { s.mounts[i].hp -= 1; }
+    if (R.chance(0.35)) { s.director = Math.max(0.2, s.director - 0.4); w.msg(s.side, `${s.name}: fire control damaged`, 2); } if (s.radarOk && R.chance(0.3)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar out`, 2); }
+    if (cit && R.chance(0.5 * armor)) { s.engine = Math.max(0, s.engine - R.range(0.2, 0.6)); w.msg(s.side, `${s.name}: machinery spaces wrecked`, 2); } if (x < -c.L * 0.38 && R.chance(0.4)) s.steering = Math.max(0.05, s.steering - 0.7);
+    if (R.chance(0.6 * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.02 * Math.pow(m.warhead / c.full, 0.4));
+    if (armor > 0.8 && R.chance(0.03 * (c.magRisk ?? 1))) magazine(w, s, x);
+  }
+  w.msg(s.side, `${s.name}: MISSILE HIT`, 2); w.msg(1 - s.side, `Missile hit on ${s.name}!`, 1); if (s.hp <= 0) sink(w, s);
+}
+
+/** Peak overpressure in psi from a burst of `kt` at `d` metres, scaled by the cube root of the yield. */
+export const overpressure = (kt: number, d: number) => 5 * Math.pow((620 * Math.cbrt(kt)) / Math.max(30, d), 1.65);
+/** Nuclear burst. z < 0 is underwater. */
+export function blast(w: World, x: number, y: number, z: number, kt: number, from: number) {
+  w.events.push({ k: 'nuke', x, y, z, kt });
+  for (const s of w.ships) {
+    if (s.sunk) continue; const d = Math.hypot(s.x - x, s.y - y); let f = 0;
+    if (s.depth > 5) f = z < 0 ? Math.pow((900 * Math.cbrt(kt / 10)) / Math.max(60, d), 2) : d < 160 * Math.cbrt(kt) ? 1.2 : 0; else { const psi = overpressure(kt, d) * (z < 0 ? 0.45 : 1); f = clamp((psi - 2) / 11, 0, 3); if (z < 0) f += Math.pow((500 * Math.cbrt(kt / 10)) / Math.max(60, d), 2); }
+    if (d < 3000 * Math.cbrt(kt) && s.depth < 2 && s.radarOk && w.rng.chance(0.7)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar knocked out by the burst`, 2); }
+    if (f < 0.04) continue; w.credit(from, s, () => { s.hp -= s.maxHp * f; if (s.depth < 2) s.fire = Math.min(10, s.fire + f * 6); s.director = Math.max(0.1, s.director - f); s.engine = Math.max(0, s.engine - f * 0.5); for (const m of s.mounts) if (w.rng.chance(f * 0.8)) m.hp -= 1; if (f > 0.3) { hole(s, s.cls.L * w.rng.range(-0.3, 0.3), w.rng.chance(0.5) ? 1 : -1, 0.03 * f); } w.msg(s.side, `${s.name}: NUCLEAR BLAST DAMAGE`, 2); if (s.hp <= 0) sink(w, s); });
+  }
+  for (const o of [...w.planes, ...w.missiles]) if (Math.hypot(o.x - x, o.y - y) < 1700 * Math.cbrt(kt)) o.dead = true;
+  for (const side of [0, 1]) w.msg(side, `Nuclear detonation, ${kt} kilotons`, 2);
 }
 
 export function sink(w: World, s: Ship) {

@@ -6,6 +6,9 @@ import type { World, Ev, Ship } from '../sim/world.ts';
 import { clamp, DEG, lerp, smooth } from '../sim/math.ts';
 import { sun, windMs } from '../sim/weather.ts';
 import { mountModel } from './mounts.ts';
+import { AirLayer } from './airlayer.ts';
+import type { AirObj } from '../sim/missiles.ts';
+import { plane } from './planes.ts';
 
 export interface Quality { pixel: number; shadow: number; particles: number; wakes: boolean; weatherFx: boolean; brightness: number }
 export const QUALITY: Record<string, Quality> = {
@@ -19,7 +22,7 @@ interface Vis { m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Me
 export class View {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600); x = 0; y = 0; mpp = 1; q: Quality;
   sea = new Sea(); parts: Particles; hemi = new THREE.HemisphereLight(0xffffff, 0x203040, 1); sunL = new THREE.DirectionalLight(0xffffff, 3); vis = new Map<number, Vis>(); w = 1; h = 1;
-  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0;
+  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; air = new AirLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
   constructor(canvas: HTMLCanvasElement, q: Quality) {
     this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
@@ -50,7 +53,7 @@ export class View {
     this.resize();
   }
   resize() { this.w = innerWidth; this.h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.pixel)); this.r.setSize(this.w, this.h, false); }
-  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.parts.list.length = 0; }
+  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
   private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); }
   sx(x: number) { return this.w / 2 + (x - this.x) / this.mpp; }
   sy(y: number) { return this.h / 2 - (y - this.y) / this.mpp; }
@@ -83,7 +86,7 @@ export class View {
     return { dir, day };
   }
 
-  render(w: World, seen: (s: Ship) => boolean, dt: number, simDt: number) {
+  render(w: World, seen: (s: Ship) => boolean, dt: number, simDt: number, seenAir: (o: AirObj) => boolean = () => true) {
     this.time += dt; const W = this.w * this.mpp, H = this.h * this.mpp, wv = windMs(w.weather.wind) * 0.55, wx = Math.sin(w.weather.dir) * wv, wy = Math.cos(w.weather.dir) * wv, { dir } = this.sky(w);
     const shx = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * this.mpp * 8 : 0, shy = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * this.mpp * 8 : 0; this.shake *= Math.exp(-dt * 7);
     this.cam.left = -W / 2 + shx; this.cam.right = W / 2 + shx; this.cam.top = H / 2 + shy; this.cam.bottom = -H / 2 + shy; this.cam.position.set(0, 0, 300); this.cam.updateProjectionMatrix();
@@ -105,9 +108,11 @@ export class View {
       v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x, s.y, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, dive > 4 || s.sunk);
       if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
+    this.air.update(w, seenAir, simDt); this.falling(simDt);
     const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
     o.bolt.value *= Math.exp(-dt * 9); if (w.weather.kind === 'storm' && Math.random() < dt * 0.05) o.bolt.value = 0.8;
-    this.overlay.visible = w.weather.fog + w.weather.rain + w.weather.snow > 0.01;
+    this.glare *= Math.exp(-dt * 0.9); if (this.glare > 0.02) o.bolt.value = Math.max(o.bolt.value, this.glare);
+    this.overlay.visible = w.weather.fog + w.weather.rain + w.weather.snow > 0.01 || o.bolt.value > 0.01;
     this.flash.intensity *= Math.exp(-dt * 11);
     this.parts.mat.uniforms.light.value.copy(this.lightC).multiplyScalar(1.25); this.parts.mat.uniforms.sun.value.set(dir.x, dir.y); this.parts.update(simDt, wx, wy, this.x, this.y); this.parts.mesh.visible = this.mpp < 40;
     this.r.render(this.scene, this.cam);
@@ -119,6 +124,19 @@ export class View {
     if (!s.sunk && this.mpp < 3) for (let i = 0; i < n; i++) for (const f of v.m.assets.hull.funnels) { const p = at(f[0], f[1]), g = s.cls.type === 'SS' ? 0.3 : 0.2; this.parts.add(PK.SMOKE, p.x, p.y, big * 0.55, big * (3.5 + Math.random() * 2), 5 + Math.random() * 4, [g, g * 0.98, g * 0.96], 0.13 + 0.1 * Math.abs(s.throttle), { vx: sn * s.spd * 0.6, vy: cs * s.spd * 0.6, drag: 1.1 }); }
     if (s.fire > 0.1) { v.fireAcc += dt * (2 + s.fire * 1.6); const m = Math.min(8, Math.floor(v.fireAcc)); v.fireAcc -= Math.floor(v.fireAcc); for (let i = 0; i < m; i++) { const a = ((s.id * 37 + Math.floor(Math.random() * (1 + s.fire))) * 0.618) % 1, p = at((a - 0.5) * s.cls.L * 0.62 + (Math.random() - 0.5) * 6, (Math.random() - 0.5) * s.cls.B * 0.5), z = s.cls.B * 0.12; this.parts.add(PK.FIRE, p.x, p.y, z * 0.5, z * (0.9 + Math.random()), 0.5 + Math.random() * 0.5, [1, 1, 1], 0.9, { vx: sn * s.spd + wx * 0.4, vy: cs * s.spd + wy * 0.4 }); this.parts.add(PK.SMOKE, p.x, p.y, z, z * (6 + Math.random() * 6), 14 + Math.random() * 12, [0.045, 0.042, 0.04], 0.62, { vx: sn * s.spd * 0.7, vy: cs * s.spd * 0.7, drag: 0.7 }); } }
     if (s.smokeOn && Math.random() < dt * 5) { const p = at(-s.cls.L * 0.3, 0); this.parts.add(PK.SMOKE, p.x, p.y, 6, 80 + Math.random() * 50, 70 + Math.random() * 50, [0.75, 0.75, 0.74], 0.85, { drag: 0.5 }); }
+  }
+
+  /** Shot-down aircraft trail smoke until they hit the water. */
+  private falling(dt: number) { if (dt <= 0) return; const P = this.parts; for (const q of this.wrecks) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z -= (20 + q.t * 14) * dt; if (this.mpp < 12) { P.add(PK.SMOKE, q.x, q.y, 2, 10 + Math.random() * 8, 9 + Math.random() * 6, [0.07, 0.065, 0.06], 0.6, { drag: 0.8 }); P.add(PK.FIRE, q.x, q.y, 1.6, 3, 0.3, [1, 1, 1], 0.9); } if (q.z <= 0) { P.add(PK.SPLASH, q.x, q.y, 3, 11, 3, [0.93, 0.97, 1], 1); P.add(PK.FOAM, q.x, q.y, 5, 16, 40, [0.65, 0.74, 0.76], 0.8); } } this.wrecks = this.wrecks.filter((q) => q.z > 0); }
+
+  private nuke(x: number, y: number, z: number, kt: number) {
+    const P = this.parts, R = Math.random, c = Math.cbrt(kt), f = 75 * Math.pow(kt, 0.4), under = z < 0, warm: [number, number, number] = [0.5, 0.42, 0.36], white: [number, number, number] = [0.9, 0.9, 0.9];
+    if (!under) { this.glare = Math.max(this.glare, Math.min(7, (2500 * c) / Math.max(400, Math.hypot(x - this.x, y - this.y) - this.w * this.mpp * 0.5))); P.add(PK.FLASH, x, y, f * 6, f * 14, 2.6, [1, 0.9, 0.7], 1); for (let i = 0; i < 26; i++) { const a = R() * 6.28, d = R() * f * 0.5; P.add(PK.FIRE, x + Math.cos(a) * d, y + Math.sin(a) * d, f * 0.5, f * (0.9 + R() * 0.7), 4 + R() * 5, [1, 1, 1], 1, { vx: Math.cos(a) * f * 0.08, vy: Math.sin(a) * f * 0.08 }); } }
+    // Shock front over the water, then the cloud and the spreading base surge.
+    P.add(PK.RING, x, y, f, f + 340 * 16, 16, [0.95, 0.97, 1], 0.85, { drag: 0 }); P.add(PK.RING, x, y, f * 0.5, f + 340 * 11, 11, white, 0.5);
+    for (let i = 0; i < 70; i++) { const a = R() * 6.28, d = Math.sqrt(R()) * f * (under ? 1.4 : 1), q = R(), s = f * (0.5 + R() * 0.7), vv = f * 0.035 * (0.4 + R()); P.add(PK.SMOKE, x + Math.cos(a) * d, y + Math.sin(a) * d, s * 0.7, s * (2.4 + R() * 1.4), 160 + R() * 240, under || q > 0.5 ? white : warm, 0.85, { vx: Math.cos(a) * vv, vy: Math.sin(a) * vv, drag: 0.05 }); }
+    for (let i = 0; i < 40; i++) { const a = (i / 40) * 6.283, s = f * 0.7; P.add(PK.SMOKE, x + Math.cos(a) * f, y + Math.sin(a) * f, s * 0.5, s * 2, 60 + R() * 60, white, 0.55, { vx: Math.cos(a) * f * 0.14, vy: Math.sin(a) * f * 0.14, drag: 0.03 }); }
+    if (under) for (let i = 0; i < 8; i++) P.add(PK.SPLASH, x + (R() - 0.5) * f * 0.4, y + (R() - 0.5) * f * 0.4, f * 0.2, f * (1 + R() * 0.8), 14 + R() * 8, [0.96, 0.98, 1], 1); P.add(PK.FOAM, x, y, f, f * 3, 200, [0.7, 0.78, 0.8], 0.9); this.shake = 3;
   }
 
   /** Turn simulation events into effects. */
@@ -143,7 +161,18 @@ export class View {
       P.add(PK.SPLASH, e.x, e.y, k * 2, k * 8, 4, [0.95, 0.98, 1], 1); P.add(PK.SPLASH, e.x, e.y, k, k * 5, 5.5, [1, 1, 1], 1); P.add(PK.FOAM, e.x, e.y, k * 4, k * 12, 30, [0.7, 0.78, 0.8], 0.9); P.add(PK.RING, e.x, e.y, k * 3, k * 26, 2.6, [0.8, 0.88, 0.9], 0.5); P.add(PK.FLASH, e.x, e.y, k * 12, k * 16, 0.4, [1, 0.6, 0.25], 1); this.shake = Math.min(2, this.shake + 0.3 * k);
     } else if (e.k === 'under') {
       const q = clamp(1.4 - e.depth / 160, 0.35, 1.2), r = Math.sqrt(e.charge) * 1.1 * q; P.add(PK.RING, e.x, e.y, r * 0.5, r * 4, 1.2, [0.7, 0.85, 0.88], 0.5); P.add(PK.SPLASH, e.x, e.y, r * 0.4, r * 1.5, 3.4, [0.93, 0.97, 1], 0.95); P.add(PK.SPLASH, e.x, e.y, r * 0.2, r * 0.9, 4.4, [1, 1, 1], 1); P.add(PK.FOAM, e.x, e.y, r, r * 2.2, 40, [0.65, 0.76, 0.78], 0.9); this.shake = Math.min(1, this.shake + 0.12);
-    } else if (e.k === 'launch') { P.add(PK.SPLASH, e.x, e.y, 1, 4, 1.5, [0.9, 0.95, 1], 0.8); }
+    } else if (e.k === 'nuke') this.nuke(e.x, e.y, e.z, e.kt);
+    else if (e.k === 'mlaunch') {
+      if (!this.onScreen(e.x, e.y, 400) || this.mpp > 14) return; const s = w.ships[e.ship], q = Math.sqrt(e.len / 5), bx = -Math.sin(e.dir), by = -Math.cos(e.dir), vx = Math.sin(s.hdg) * s.spd * 0.5, vy = Math.cos(s.hdg) * s.spd * 0.5; if (e.sub) { P.add(PK.SPLASH, e.x, e.y, 2, 9 * q, 2.6, [0.95, 0.98, 1], 1); P.add(PK.FOAM, e.x, e.y, 5, 15, 30, [0.7, 0.8, 0.82], 0.8); }
+      P.add(PK.FLASH, e.x, e.y, 9 * q, 16 * q, 0.5, [1, 0.7, 0.35], 1); for (let i = 0; i < (e.len < 2 ? 4 : 16); i++) { const a = R() * 6.28, sp = (e.vls ? 9 : 5) * R() * q; P.add(PK.SMOKE, e.x, e.y, 1.5 * q, (8 + R() * 9) * q, 7 + R() * 9, [0.88, 0.87, 0.85], 0.75, { vx: vx + (e.vls ? Math.cos(a) * sp : bx * sp * 4 + Math.cos(a) * sp * 0.6), vy: vy + (e.vls ? Math.sin(a) * sp : by * sp * 4 + Math.sin(a) * sp * 0.6), drag: 1.1 }); if (i < 6) P.add(PK.FIRE, e.x, e.y, q, 4 * q, 0.35 + R() * 0.3, [1, 1, 1], 1, { vx: vx + (e.vls ? 0 : bx * 14), vy: vy + (e.vls ? 0 : by * 14) }); }
+      if (this.mpp < 3) { this.flash.position.set(e.x - this.x, e.y - this.y, 12); this.flash.intensity = 1500; }
+    } else if (e.k === 'flak') { if (!this.onScreen(e.x, e.y) || this.mpp > 16) return; const k = e.size; P.add(PK.FLASH, e.x, e.y, 3 + k * 4, 6 + k * 6, 0.14, [1, 0.75, 0.4], 0.9); for (let i = 0; i < 2 + k * 2; i++) P.add(PK.SMOKE, e.x + (R() - 0.5) * k * 4, e.y + (R() - 0.5) * k * 4, 1.5 + k, 4 + k * 4 + R() * 3, 7 + R() * 7, [0.12, 0.12, 0.12], 0.6, { drag: 1 }); }
+    else if (e.k === 'airkill') {
+      if (!this.onScreen(e.x, e.y, 600)) return; const q = e.plane ? 1.4 : 1, vx = Math.sin(e.hdg) * e.v * 0.5, vy = Math.cos(e.hdg) * e.v * 0.5; P.add(PK.FLASH, e.x, e.y, 10 * q, 20 * q, 0.25, [1, 0.7, 0.35], 1); for (let i = 0; i < 10; i++) { const a = R() * 6.28, d = R() * 16; P.add(PK.FIRE, e.x, e.y, 1.5, 4 * q + R() * 5, 0.5 + R() * 0.5, [1, 1, 1], 1, { vx: vx * 0.4 + Math.cos(a) * d, vy: vy * 0.4 + Math.sin(a) * d, drag: 1.5 }); P.add(PK.SMOKE, e.x, e.y, 2, 9 * q + R() * 8, 9 + R() * 8, [0.08, 0.075, 0.07], 0.7, { vx: vx * 0.4 + Math.cos(a) * d * 0.7, vy: vy * 0.4 + Math.sin(a) * d * 0.7, drag: 1.4 }); }
+      if (e.plane) { this.wrecks.push({ x: e.x, y: e.y, z: Math.min(900, e.z), vx, vy, t: 0 }); if (this.mpp < 0.6) { const col = plane(e.type, 'flying').c; for (let i = 0; i < 9; i++) P.add(PK.CASING, e.x, e.y, 0.5 + R(), 0.5 + R(), 5, [col[0] * 1.5, col[1] * 1.5, col[2] * 1.5], 1, { vx: vx + (R() - 0.5) * 40, vy: vy + (R() - 0.5) * 40, spin: (R() - 0.5) * 18, drag: 0.8 }); } }
+    } else if (e.k === 'chaff') { if (!this.onScreen(e.x, e.y, 500) || this.mpp > 12) return; const a0 = R() * 6.28; for (let j = 0; j < 3; j++) { const a = a0 + j * 2.1, d = 90 + R() * 120, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d; for (let i = 0; i < 7; i++) P.add(PK.SMOKE, x + (R() - 0.5) * 26, y + (R() - 0.5) * 26, 4, 17 + R() * 12, 16 + R() * 10, [0.95, 0.96, 0.98], 0.4, { drag: 1 }); P.add(PK.FLASH, x, y, 6, 12, 0.2, [1, 0.8, 0.5], 0.8); } }
+    else if (e.k === 'takeoff') { if (e.jet && this.mpp < 2) for (let i = 0; i < 8; i++) P.add(PK.SMOKE, e.x, e.y, 1.5, 5 + R() * 5, 3 + R() * 3, [0.92, 0.93, 0.95], 0.4, { vx: (R() - 0.5) * 6, vy: (R() - 0.5) * 6 }); }
+    else if (e.k === 'launch') { P.add(PK.SPLASH, e.x, e.y, 1, 4, 1.5, [0.9, 0.95, 1], 0.8); }
     else if (e.k === 'sunk') { const s = w.ships[e.ship]; if (seen(s, this)) for (let i = 0; i < 24; i++) { const a = R() * 6.28, d = R() * s.cls.L * 0.4; P.add(PK.FOAM, s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, 5, 14 + R() * 20, 60 + R() * 60, [0.6, 0.68, 0.7], 0.7); } }
     void wx; void wy;
   }

@@ -4,12 +4,14 @@ import { WEAPONS } from '../sim/weapons.ts';
 import { DEG, KTS, wrap } from '../sim/math.ts';
 import { radarRange, sonarRange, eyeHeight, horizon } from '../sim/sensors.ts';
 import { hullAt } from '../sim/ships.ts';
+import type { MslRun } from '../sim/missiles.ts';
+import type { Plane } from '../sim/air.ts';
 
 const FRIEND = '#8fd0ff', FOE = '#ff7b66', OWN = '#ffd98a';
 
 /** 2D layer: symbols, arcs, tracks. Everything tactical that is not a picture of the sea. */
 export class Hud {
-  c: HTMLCanvasElement; g: CanvasRenderingContext2D; sweep = 0; blips = new Map<number, { t: number; b: number; d: number }>(); lastPing = 0;
+  c: HTMLCanvasElement; g: CanvasRenderingContext2D; sweep = 0; blips = new Map<number, { t: number; b: number; d: number }>(); lastPing = 0; zoom = { radar: 0, sonar: 0 };
   constructor(c: HTMLCanvasElement) { this.c = c; this.g = c.getContext('2d')!; this.resize(); }
   resize() { const d = Math.min(2, devicePixelRatio || 1); this.c.width = innerWidth * d; this.c.height = innerHeight * d; this.g.setTransform(d, 0, 0, d, 0, 0); }
 
@@ -18,7 +20,7 @@ export class Hud {
   private symbol(v: View, s: Ship, x: number, y: number, col: string, label: string, live: boolean) {
     const g = this.g, px = s.cls.L / v.mpp, X = v.sx(x), Y = v.sy(y); if (X < -60 || Y < -60 || X > v.w + 60 || Y > v.h + 60) return;
     g.globalAlpha = live ? 1 : 0.5;
-    if (px < 34) { g.save(); g.translate(X, Y); g.rotate(s.hdg); const n = { BB: 11, CV: 12, CA: 10, CL: 9, DD: 8, PT: 5, SS: 7, AK: 9 }[s.cls.type], w = n * (s.cls.type === 'AK' || s.cls.type === 'CV' ? 0.55 : 0.42); g.beginPath(); g.moveTo(0, -n * 1.25); g.quadraticCurveTo(w * 1.1, -n * 0.2, w * 0.8, n); g.lineTo(-w * 0.8, n); g.quadraticCurveTo(-w * 1.1, -n * 0.2, 0, -n * 1.25); g.fillStyle = col; g.strokeStyle = 'rgba(4,14,20,.9)'; g.lineWidth = 1.5; if (s.cls.type === 'SS') { g.fillStyle = 'rgba(6,18,26,.6)'; g.strokeStyle = col; } g.fill(); g.stroke(); g.restore(); g.strokeStyle = col; g.lineWidth = 1.4; const lead = (s.spd * 90) / v.mpp; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.sin(s.hdg) * lead, Y - Math.cos(s.hdg) * lead); g.stroke(); }
+    if (px < 34) { g.save(); g.translate(X, Y); g.rotate(s.hdg); const n = { BB: 11, CV: 12, CG: 10, PG: 6, CA: 10, CL: 9, DD: 8, PT: 5, SS: 7, AK: 9 }[s.cls.type], w = n * (s.cls.type === 'AK' || s.cls.type === 'CV' ? 0.55 : 0.42); g.beginPath(); g.moveTo(0, -n * 1.25); g.quadraticCurveTo(w * 1.1, -n * 0.2, w * 0.8, n); g.lineTo(-w * 0.8, n); g.quadraticCurveTo(-w * 1.1, -n * 0.2, 0, -n * 1.25); g.fillStyle = col; g.strokeStyle = 'rgba(4,14,20,.9)'; g.lineWidth = 1.5; if (s.cls.type === 'SS') { g.fillStyle = 'rgba(6,18,26,.6)'; g.strokeStyle = col; } g.fill(); g.stroke(); g.restore(); g.strokeStyle = col; g.lineWidth = 1.4; const lead = (s.spd * 90) / v.mpp; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + Math.sin(s.hdg) * lead, Y - Math.cos(s.hdg) * lead); g.stroke(); }
     g.font = '600 12px "Segoe UI",Roboto,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(4,14,20,.75)'; g.fillStyle = col; const dy = Math.max(24, Math.min(px * 0.5 * Math.abs(Math.cos(s.hdg)) + s.cls.B / v.mpp + 14, 200)); if (px < 700) { g.strokeText(label, X, Y + dy); g.fillText(label, X, Y + dy); }
     g.globalAlpha = 1;
   }
@@ -41,6 +43,8 @@ export class Hud {
     // Shells in flight.
     for (const p of w.shells) { if (w.t < p.t0) continue; const k = (w.t - p.t0) / (p.t1 - p.t0), x = p.x0 + (p.x1 - p.x0) * k, y = p.y0 + (p.y1 - p.y0) * k; if (p.gun.cal < 60 && v.mpp > 8) continue; const X = v.sx(x), Y = v.sy(y); if (X < 0 || Y < 0 || X > v.w || Y > v.h) continue; const l = Math.max(3, Math.min(26, (p.shot.v * 0.022) / v.mpp)), a = Math.atan2(p.x1 - p.x0, p.y1 - p.y0); g.strokeStyle = p.gun.cal < 60 ? 'rgba(255,196,110,.85)' : 'rgba(255,240,214,.95)'; g.lineWidth = p.gun.cal > 250 ? 2.4 : 1.3; g.beginPath(); g.moveTo(X, Y); g.lineTo(X - Math.sin(a) * l, Y + Math.cos(a) * l); g.stroke(); }
     for (const p of w.torps) { if (p.aliveT < 0) continue; const own = watch || (me && w.ships[p.from].side === me.side), near = me && Math.hypot(p.x - me.x, p.y - me.y) < (p.w.wake ? 2200 : 700) * Math.max(0.35, w.light); if (!own && !near) continue; const X = v.sx(p.x), Y = v.sy(p.y); g.strokeStyle = own ? '#bfe6ff' : '#ff5a44'; g.lineWidth = 2; const l = Math.max(9, 7 / v.mpp); g.beginPath(); g.moveTo(X, Y); g.lineTo(X - Math.sin(p.hdg) * l, Y + Math.cos(p.hdg) * l); g.stroke(); if (!own && v.mpp > 1) { g.beginPath(); g.arc(X, Y, 9, 0, 7); g.stroke(); } }
+    for (const p of w.tracers) { if (w.t < p.t0 || v.mpp > 6) continue; const k = (w.t - p.t0) / (p.t1 - p.t0); if (k > 1) continue; const l = p.cal < 60 ? 0.12 : 0.03, X = v.sx(p.x0 + (p.x1 - p.x0) * k), Y = v.sy(p.y0 + (p.y1 - p.y0) * k); if (X < -50 || Y < -50 || X > v.w + 50 || Y > v.h + 50) continue; const k2 = Math.max(0, k - l); g.strokeStyle = p.cal < 60 ? 'rgba(255,186,96,.9)' : 'rgba(255,238,210,.8)'; g.lineWidth = p.cal < 60 ? 1.2 : 1.6; g.beginPath(); g.moveTo(X, Y); g.lineTo(v.sx(p.x0 + (p.x1 - p.x0) * k2), v.sy(p.y0 + (p.y1 - p.y0) * k2)); g.stroke(); }
+    this.air(w, v, me, watch);
     // Searchlight beams.
     for (const s of w.ships) if (s.lightOn && !s.sunk && s.targetId >= 0) { const o = w.ships[s.targetId], a = Math.atan2(o.x - s.x, o.y - s.y), L = Math.hypot(o.x - s.x, o.y - s.y), X = v.sx(s.x), Y = v.sy(s.y), R = Math.min(9000, L * 1.15) / v.mpp, gr = g.createRadialGradient(X, Y, 0, X, Y, R); gr.addColorStop(0, 'rgba(225,238,255,.30)'); gr.addColorStop(1, 'rgba(225,238,255,.04)'); g.fillStyle = gr; g.beginPath(); g.moveTo(X, Y); g.arc(X, Y, R, a - Math.PI / 2 - 0.022, a - Math.PI / 2 + 0.022); g.closePath(); g.fill(); }
     for (const s of w.ships) {
@@ -56,8 +60,22 @@ export class Hud {
     const nice = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000].find((q) => q / v.mpp > 70) ?? 100000, L = nice / v.mpp, bx = 14, by = watch ? v.h - 20 : v.w <= 640 && v.h > v.w ? v.h - 285 : v.h < 520 ? v.h - 135 : v.h - 186; g.strokeStyle = 'rgba(233,228,212,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(bx, by - 5); g.lineTo(bx, by); g.lineTo(bx + L, by); g.lineTo(bx + L, by - 5); g.stroke(); g.font = '12px "Segoe UI",sans-serif'; g.textAlign = 'left'; g.fillStyle = 'rgba(233,228,212,.9)'; g.fillText(nice >= 1000 ? `${nice / 1000} km` : `${nice} m`, bx + 5, by - 7);
   }
 
+  /** Aircraft and missile symbols. A flight carries one label. */
+  private air(w: World, v: View, me: Ship | null, watch: boolean) {
+    const g = this.g, side = me?.side ?? 0, labelled = new Set<number>(); g.font = '600 11px "Segoe UI",Roboto,sans-serif'; g.textAlign = 'center';
+    for (const b of w.buoys) if (watch || b.side === side) { const X = v.sx(b.x), Y = v.sy(b.y); if (X < 0 || Y < 0 || X > v.w || Y > v.h || v.mpp < 0.6) continue; g.strokeStyle = 'rgba(143,208,255,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(X, Y, 3, 0, 7); g.stroke(); }
+    for (const o of [...w.planes, ...w.missiles]) {
+      const mine = o.side === side, tr = w.airTracks[side].get(o.uid); if (!watch && !mine && !tr) continue; const X = v.sx(o.x), Y = v.sy(o.y); if (X < -20 || Y < -20 || X > v.w + 20 || Y > v.h + 20) continue; const col = mine ? FRIEND : FOE;
+      if (o.kind === 'plane') {
+        const p = o as Plane, px = p.type.len / v.mpp; if (px < 16) { const s = 6; g.save(); g.translate(X, Y); g.rotate(p.hdg); g.beginPath(); g.moveTo(0, -s * 1.2); g.lineTo(s, s * 0.8); g.lineTo(0, s * 0.25); g.lineTo(-s, s * 0.8); g.closePath(); g.fillStyle = col; g.strokeStyle = 'rgba(4,14,20,.9)'; g.lineWidth = 1.5; g.stroke(); g.fill(); g.restore(); }
+        if (!labelled.has(p.flight.id)) { labelled.add(p.flight.id); const n = w.planes.filter((q) => q.flight === p.flight).length, t = `${mine || tr?.src === 'visual' || watch ? p.type.name.replace(/^\S+ /, '') : 'Aircraft'}${n > 1 ? ' ×' + n : ''}`; g.lineWidth = 3; g.strokeStyle = 'rgba(4,14,20,.75)'; g.fillStyle = col; const dy = Math.max(18, px * 0.6 + 12); g.strokeText(t, X, Y + dy); g.fillText(t, X, Y + dy); }
+      } else { const m = o as MslRun; if (m.w.len / v.mpp < 26) { const l = 7, sn = Math.sin(m.hdg), cs = Math.cos(m.hdg); g.strokeStyle = mine ? '#d6efff' : '#ff4a30'; g.lineWidth = m.air ? 1.6 : 2.6; g.beginPath(); g.moveTo(X, Y); g.lineTo(X - sn * l * 1.6, Y + cs * l * 1.6); g.stroke(); if (!m.air) { g.beginPath(); g.moveTo(X + sn * 3, Y - cs * 3); g.lineTo(X - cs * 4 - sn * 4, Y - sn * 4 + cs * 4); g.lineTo(X + cs * 4 - sn * 4, Y + sn * 4 + cs * 4); g.closePath(); g.fillStyle = g.strokeStyle; g.fill(); } } if (!mine && !m.air && !watch) { g.strokeStyle = 'rgba(255,74,48,.8)'; g.lineWidth = 1.2; g.beginPath(); g.arc(X, Y, 11, 0, 7); g.stroke(); } }
+      if (me && me.airPick === o.uid) { g.strokeStyle = '#ff5a44'; g.lineWidth = 2; g.strokeRect(X - 14, Y - 14, 28, 28); }
+    }
+  }
+
   private arcs(v: View, me: Ship, bi: number, X: number, Y: number) {
-    const g = this.g, def = me.cls.batteries[bi], w = WEAPONS[me.cls.mounts[def.mounts[0]].w], reach = w.kind === 'gun' ? w.maxRange : w.kind === 'torp' ? w.range : 110, R = reach / v.mpp, seen = new Set<string>();
+    const g = this.g, def = me.cls.batteries[bi], w = WEAPONS[me.cls.mounts[def.mounts[0]].w], reach = w.kind === 'gun' ? w.maxRange : w.kind === 'torp' || w.kind === 'msl' ? w.range : w.fwd ?? 110, R = reach / v.mpp, seen = new Set<string>();
     for (const mi of def.mounts) { const m = me.cls.mounts[mi], key = `${m.face}/${m.arc}`; if (seen.has(key)) continue; seen.add(key); if (me.mounts[mi].hp <= 0) continue; const a = me.hdg + m.face * DEG - Math.PI / 2; g.beginPath(); g.moveTo(X, Y); g.arc(X, Y, R, a - m.arc * DEG, a + m.arc * DEG); g.closePath(); g.fillStyle = 'rgba(255,217,138,.045)'; g.fill(); g.strokeStyle = 'rgba(255,217,138,.32)'; g.lineWidth = 1; g.stroke(); }
     g.setLineDash([3, 6]); for (const mi of def.mounts) { const m = me.mounts[mi]; if (m.hp <= 0) continue; const md = me.cls.mounts[mi], sn = Math.sin(me.hdg), cs = Math.cos(me.hdg), px = v.sx(me.x + md.x * sn - md.y * cs), py = v.sy(me.y + md.x * cs + md.y * sn), a = me.hdg + m.brg; g.strokeStyle = m.onTarget ? (m.load <= 0 ? 'rgba(127,230,150,.75)' : 'rgba(255,217,138,.5)') : 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.sin(a) * Math.min(R, 2600), py - Math.cos(a) * Math.min(R, 2600)); g.stroke(); } g.setLineDash([]);
     const b = me.bats[bi]; if (b.aim) { const x = v.sx(b.aim.x), y = v.sy(b.aim.y); g.strokeStyle = '#ff5a44'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 10, 0, 7); g.moveTo(x - 15, y); g.lineTo(x + 15, y); g.moveTo(x, y - 15); g.lineTo(x, y + 15); g.stroke(); }
@@ -66,7 +84,7 @@ export class Hud {
   /** PPI radar or sonar plot, own ship centred, north up. */
   scope(c: HTMLCanvasElement, w: World, me: Ship, mode: 'radar' | 'sonar', dt: number, ping: () => void) {
     const g = c.getContext('2d')!, S = c.width, R = S / 2 - 4, m = S / 2, green = mode === 'radar' ? '120,255,150' : '255,190,90'; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = 'rgba(2,10,8,.9)'; g.beginPath(); g.arc(m, m, R + 3, 0, 7); g.fill();
-    const ok = mode === 'radar' ? me.radarOk && me.depth < 1 : !!me.cls.sonar, range = mode === 'radar' ? Math.max(20000, ...me.cls.radar.map((r) => r.range * 1000)) : Math.max(me.cls.sonar?.active ? 4000 : 0, me.cls.sonar?.active ? 0 : (me.cls.sonar?.passive ?? 4000));
+    const ok = mode === 'radar' ? me.radarOk && me.depth < 1 : !!me.cls.sonar, modern = me.cls.year > 1950, range = this.zoom[mode] || (mode === 'radar' ? Math.max(20000, ...me.cls.radar.map((r) => r.range * 1000)) : modern ? 40000 : Math.max(me.cls.sonar?.active ? 4000 : 0, me.cls.sonar?.active ? 0 : (me.cls.sonar?.passive ?? 4000)));
     g.strokeStyle = `rgba(${green},.25)`; g.lineWidth = 1.5; for (const k of [0.33, 0.66, 1]) { g.beginPath(); g.arc(m, m, R * k, 0, 7); g.stroke(); } g.beginPath(); g.moveTo(m - R, m); g.lineTo(m + R, m); g.moveTo(m, m - R); g.lineTo(m, m + R); g.stroke();
     g.fillStyle = `rgba(${green},.8)`; g.font = `${S * 0.055}px sans-serif`; g.textAlign = 'center'; g.fillText('N', m, S * 0.085); g.textAlign = 'left'; g.fillText(`${Math.round(range / 1000)} km`, m + 5, m + R - 6);
     if (!ok) { g.textAlign = 'center'; g.font = `${S * 0.08}px sans-serif`; g.fillText(me.depth >= 1 ? 'SUBMERGED' : 'OUT OF ACTION', m, m - 8); return; }
@@ -74,7 +92,8 @@ export class Hud {
     for (let i = 0; i < 26; i++) { g.strokeStyle = `rgba(${green},${0.32 * (1 - i / 26)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.sin(a - i * 0.022) * R, m - Math.cos(a - i * 0.022) * R); g.stroke(); }
     if (mode === 'sonar' && a < old && me.cls.sonar?.active && me.spd / KTS < 26) ping();
     for (const o of w.ships) { if (o === me || o.sunk) continue; const d = Math.hypot(o.x - me.x, o.y - me.y), b = Math.atan2(o.x - me.x, o.y - me.y), rr = mode === 'radar' ? radarRange(w, me, o) : sonarRange(w, me, o), crossed = Math.abs(wrap(a - b)) < 0.09; if (crossed && d < rr && d < range) this.blips.set(o.id, { t: performance.now(), b: b + (mode === 'sonar' && !me.cls.sonar?.active ? (Math.random() - 0.5) * 0.06 : 0), d }); }
-    for (const [id, q] of this.blips) { const age = (performance.now() - q.t) / 5200; if (age > 1) { this.blips.delete(id); continue; } const r = (q.d / range) * R, passive = mode === 'sonar' && !me.cls.sonar?.active; g.strokeStyle = `rgba(${green},${1 - age})`; g.lineWidth = passive ? 3 : 7; g.lineCap = 'round'; g.beginPath(); if (passive) { g.moveTo(m + Math.sin(q.b) * R * 0.75, m - Math.cos(q.b) * R * 0.75); g.lineTo(m + Math.sin(q.b) * R, m - Math.cos(q.b) * R); } else g.arc(m, m, r, q.b - Math.PI / 2 - 0.05, q.b - Math.PI / 2 + 0.05); g.stroke(); }
+    if (mode === 'radar') for (const c of w.airTracks[me.side].values()) { if (!c.live) continue; const o = w.air(c.uid); if (!o) continue; const d = Math.hypot(o.x - me.x, o.y - me.y), b = Math.atan2(o.x - me.x, o.y - me.y); if (d < range && Math.abs(wrap(a - b)) < 0.09) this.blips.set(1e6 + o.uid, { t: performance.now(), b, d }); }
+    for (const [id, q] of this.blips) { const age = (performance.now() - q.t) / 5200; if (age > 1) { this.blips.delete(id); continue; } const r = (q.d / range) * R, passive = mode === 'sonar' && !me.cls.sonar?.active; g.strokeStyle = `rgba(${green},${1 - age})`; g.lineWidth = passive ? 3 : id >= 1e6 ? 3.5 : 7; g.lineCap = 'round'; g.beginPath(); if (passive) { g.moveTo(m + Math.sin(q.b) * R * 0.75, m - Math.cos(q.b) * R * 0.75); g.lineTo(m + Math.sin(q.b) * R, m - Math.cos(q.b) * R); } else g.arc(m, m, r, q.b - Math.PI / 2 - 0.05, q.b - Math.PI / 2 + 0.05); g.stroke(); }
     g.fillStyle = `rgb(${green})`; g.beginPath(); g.arc(m, m, 3, 0, 7); g.fill(); g.strokeStyle = `rgba(${green},.6)`; g.lineWidth = 2; g.beginPath(); g.moveTo(m, m); g.lineTo(m + Math.sin(me.hdg) * R * 0.14, m - Math.cos(me.hdg) * R * 0.14); g.stroke();
   }
 }

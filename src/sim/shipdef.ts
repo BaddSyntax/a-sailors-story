@@ -5,10 +5,10 @@ import { WEAPONS } from './weapons.ts';
 export interface MountDef { w: string; x: number; y: number; z: number; face: number; arc: number; b: string; /** bearing when idle, if not `face` */ stow?: number }
 export interface BatteryDef { id: string; label: string; side: 'P' | 'S' | 'C'; mounts: number[] }
 export interface RadarDef { name: string; /** km against a battleship */ range: number; h: number; fc: boolean }
-export type ShipType = 'BB' | 'CV' | 'CA' | 'CL' | 'DD' | 'PT' | 'SS' | 'AK';
-export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CV: 'Aircraft carrier', CA: 'Heavy cruiser', CL: 'Light cruiser', DD: 'Destroyer', PT: 'Torpedo boat', SS: 'Submarine', AK: 'Merchant ship' };
+export type ShipType = 'BB' | 'CV' | 'CG' | 'CA' | 'CL' | 'DD' | 'PG' | 'PT' | 'SS' | 'AK';
+export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CV: 'Aircraft carrier', CG: 'Missile cruiser', CA: 'Heavy cruiser', CL: 'Light cruiser', DD: 'Destroyer', PG: 'Missile boat', PT: 'Torpedo boat', SS: 'Submarine', AK: 'Merchant ship' };
 export interface ShipClass {
-  id: string; name: string; cls: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan'; era: string; type: ShipType; year: number; blurb: string;
+  id: string; name: string; cls: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR'; era: string; type: ShipType; year: number; blurb: string;
   L: number; B: number; T: number; std: number; full: number; speed: number; subSpeed?: number; power: string; crew: number; range: string;
   /** mm */ belt: number; deck: number; turret: number; tds: number;
   /** stern to bow: [fraction of length, deck half-beam, waterline half-beam (fractions of B/2), deck height m] */
@@ -16,7 +16,10 @@ export interface ShipClass {
   /** armored citadel and superstructure extents along x */ citadel: [number, number]; superstr: [number, number, number, number];
   /** lookout / masthead height */ eye: number; top: number; /** tactical diameter, m */ turn: number; accel: number;
   radar: RadarDef[]; sonar?: { active: number; passive: number }; maxDepth?: number; battery?: number;
-  searchlights: number; smoke: boolean; /** half-width over sponsons, m, when wider than the hull */ deckBeam?: number; /** multiplies the chance of a magazine explosion */ magRisk?: number; mounts: MountDef[]; batteries: BatteryDef[];
+  searchlights: number; smoke: boolean; /** half-width over sponsons, m, when wider than the hull */ deckBeam?: number; /** multiplies the chance of a magazine explosion */ magRisk?: number;
+  /** aircraft carried: type and number */ air?: [string, number][]; /** air search radar range against one fighter, km */ airR?: number;
+  /** chance that chaff and jamming defeat one missile */ ecm?: number; chaff?: number; /** torpedo decoys */ decoys?: number; /** extra missiles an attacker should allow for its defenses */ defense?: number;
+  /** radiated noise relative to a merchant ship at 15 knots */ noise?: number; mounts: MountDef[]; batteries: BatteryDef[];
 }
 
 export type Raw = Omit<ShipClass, 'batteries'>;

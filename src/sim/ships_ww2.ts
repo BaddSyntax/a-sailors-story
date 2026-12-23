@@ -20,6 +20,7 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'essex', name: 'USS Essex', cls: 'Essex class', nation: 'USA', era: 'WW2', type: 'CV', year: 1945,
     blurb: 'Backbone of the fast carrier force, with room for more than ninety aircraft. Her own guns are for keeping aircraft away: against a surface ship, run.',
     L: 265.78, B: 28.34, T: 8.38, std: 27208, full: 34881, speed: 32.7, power: '150,000 shp, 4 shafts', crew: 2682, range: '15,000 nm at 15 kts',
+    air: [['hellcat', 36], ['corsair', 36], ['helldiver', 15], ['avenger', 15]],
     belt: 102, deck: 64, turret: 38, tds: 0.45, hull: essexHull, citadel: [-75, 80], superstr: [-131, 128, 16, 21.5], eye: 34, top: 46, turn: 700, accel: 0.05, deckBeam: 27,
     radar: [{ name: 'SG surface search', range: 41, h: 36, fc: false }, { name: 'Mk 12/22 fire control', range: 37, h: 32, fc: true }], searchlights: 4, smoke: true,
     mounts: [
@@ -77,6 +78,7 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'grafspee', name: 'Admiral Graf Spee', cls: 'Deutschland class', nation: 'Germany', era: 'WW2', type: 'CA', year: 1939,
     blurb: 'The pocket battleship: 28 cm guns and diesel endurance on a cruiser hull. Outguns what can catch her, outruns most of what can sink her.',
     L: 186, B: 21.65, T: 7.34, std: 11700, full: 16200, speed: 28, power: '54,000 bhp diesel, 2 shafts', crew: 1150, range: '16,300 nm at 18.7 kts',
+    air: [['ar196', 1]],
     belt: 80, deck: 45, turret: 140, tds: 0.25, hull: speeHull, citadel: [-52, 54], superstr: [-34, 36, 7, 16], eye: 30, top: 40, turn: 700, accel: 0.05,
     radar: [{ name: 'FuMO 22 Seetakt', range: 14, h: 28, fc: false }], sonar: { active: 0, passive: 7000 }, searchlights: 5, smoke: true,
     mounts: [
@@ -106,6 +108,7 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'princewales', name: 'HMS Prince of Wales', cls: 'King George V class', nation: 'Britain', era: 'WW2', type: 'BB', year: 1941,
     blurb: 'New, very well armored and barely worked up. Ten 14-inch guns, two of the turrets quadruple.',
     L: 227.07, B: 31.39, T: 9.93, std: 36727, full: 42076, speed: 28, power: '110,000 shp, 4 shafts', crew: 1422, range: '6,000 nm at 14 kts',
+    air: [['walrus', 2]],
     belt: 374, deck: 149, turret: 324, tds: 0.45, hull: powHull, citadel: [-66, 60], superstr: [-50, 30, 10, 18], eye: 34, top: 46, turn: 850, accel: 0.045,
     radar: [{ name: 'Type 284 gunnery', range: 20, h: 33, fc: true }], searchlights: 6, smoke: true,
     mounts: [

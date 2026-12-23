@@ -1,4 +1,5 @@
 import type { Contact, Ship, TorpRun, World } from './world.ts';
+import { WEAPONS } from './weapons.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -7,7 +8,9 @@ export function captain(w: World, s: Ship) {
   s.targetId = t ? t.id : -1;
   s.lightOn = s.cls.searchlights > 0 && w.light < 0.4 && !!t && w.ships[t.id].depth < 1 && !s.radarOk && Math.hypot(t.x - s.x, t.y - s.y) < 8000;
   const y = s.cls.type;
-  if (y === 'SS') submarine(w, s, t); else if (y === 'DD') destroyer(w, s, t); else if (y === 'PT') torpedoBoat(w, s, t); else if (y === 'CV' || y === 'AK') flee(w, s); else battleship(w, s, t);
+  if (y !== 'SS' && y !== 'CV' && y !== 'AK' && y !== 'PT' && y !== 'PG' && !comb(w, s) && screen(w, s, t)) { avoid(w, s); return; }
+  if (s.cls.year > 1950 && y !== 'CV' && y !== 'AK') { if (y === 'SS') modernSub(w, s, t); else modernShip(w, s, t); }
+  else if (y === 'SS') submarine(w, s, t); else if (y === 'DD') destroyer(w, s, t); else if (y === 'PT') torpedoBoat(w, s, t); else if (y === 'CV' || y === 'AK') flee(w, s); else battleship(w, s, t);
   avoid(w, s);
 }
 
@@ -18,7 +21,7 @@ function pickTarget(w: World, s: Ship): Contact | null {
     const d = Math.hypot(c.x - s.x, c.y - s.y);
     let v = -d / 10000 + (c.id === s.targetId ? 0.5 : 0) - (w.t - c.t) / 200;
     const me = s.cls.type, him = o.cls.type;
-    if (me !== 'DD' && me !== 'SS' && o.depth > 1) continue;
+    if (me !== 'DD' && me !== 'SS' && s.cls.year < 1950 && o.depth > 1) continue;
     if ((me === 'BB' || me === 'CA') && him === 'BB') v += 1.2;
     // Raiders and submarines are after the big prizes, not the escorts.
     if ((me === 'CA' || me === 'BB') && (him === 'AK' || him === 'CV')) v += me === 'CA' ? 1.6 : 0.4;
@@ -44,6 +47,7 @@ function patrol(w: World, s: Ship, throttle: number) {
 
 /** Torpedo tracks seen close aboard: turn to run parallel to them. */
 function comb(w: World, s: Ship): TorpRun | null {
+  for (const p of w.torps) if (p.tgt === s.id && Math.hypot(p.x - s.x, p.y - s.y) < 4000) return p;
   for (const p of w.torps) {
     if (w.ships[p.from].side === s.side || p.aliveT < 0) continue;
     const dx = s.x - p.x, dy = s.y - p.y, d = Math.hypot(dx, dy), seen = (p.w.wake ? 2200 : 700) * Math.max(0.35, w.light);
@@ -51,7 +55,7 @@ function comb(w: World, s: Ship): TorpRun | null {
   }
   return null;
 }
-function evade(s: Ship, p: TorpRun) { const a = wrap(p.hdg - s.hdg); steer(s, Math.abs(a) < Math.PI / 2 ? p.hdg : p.hdg + Math.PI, 1); }
+function evade(s: Ship, p: TorpRun) { if (p.w.homing) return steer(s, Math.atan2(s.x - p.x, s.y - p.y), 1); const a = wrap(p.hdg - s.hdg); steer(s, Math.abs(a) < Math.PI / 2 ? p.hdg : p.hdg + Math.PI, 1); }
 
 function battleship(w: World, s: Ship, t: Contact | null) {
   const p = comb(w, s); if (p) return evade(s, p);
@@ -90,6 +94,14 @@ function destroyer(w: World, s: Ship, t: Contact | null) {
   steer(s, d > 6000 ? b + 0.5 + weave * 0.4 : b + 75 * DEG * (s.id % 2 ? 1 : -1) + weave * 0.3, 0.9);
 }
 
+/** Escorts keep station on a carrier or convoy until something comes close enough to fight. */
+function screen(w: World, s: Ship, t: Contact | null) {
+  const v = w.ships.filter((o) => o.side === s.side && !o.sunk && (o.cls.type === 'CV' || o.cls.type === 'AK')).sort((a, b) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(b.x - s.x, b.y - s.y))[0]; if (!v || s.cls.type === 'BB' && w.ships.some((o) => o.side !== s.side && !o.sunk && o.cls.type === 'BB')) return false;
+  if (t) { const o = w.ships[t.id], d = Math.hypot(t.x - v.x, t.y - v.y); if (d < (o.cls.type === 'SS' ? 9000 : s.cls.year > 1950 ? 22000 : 24000)) return false; }
+  const n = w.ships.filter((o) => o.side === s.side && !o.sunk && o !== v && o.cls.type !== 'SS' && o.cls.type !== 'CV' && o.cls.type !== 'AK'), i = n.indexOf(s), r = (s.cls.year > 1950 ? 3500 : 1700) * (s.cls.type === 'DD' ? 1.2 : 0.8), a = v.hdg + ((i + 0.5) / n.length - 0.5) * 3.6, x = v.x + Math.sin(a) * r + Math.sin(v.hdg) * v.spd * 60, y = v.y + Math.cos(a) * r + Math.cos(v.hdg) * v.spd * 60, d = Math.hypot(x - s.x, y - s.y);
+  steer(s, d < 500 ? v.hdg : bearing(s.x, s.y, x, y), clamp((v.spd + (d - v.spd * 60) / 60) / (s.cls.speed * KTS), 0.25, 1)); s.smokeOn = false; return true;
+}
+
 /** Creep in slowly to stay unseen, fire from close abeam, then run for it behind smoke. */
 function torpedoBoat(w: World, s: Ship, t: Contact | null) {
   const left = s.cls.batteries.some((q) => q.id === 'torp' && q.mounts.some((m) => s.mounts[m].ammo > 0 && s.mounts[m].hp > 0)); s.smokeOn = false;
@@ -107,6 +119,7 @@ function flee(w: World, s: Ship) {
   let x = 0, y = 0, near = 1e9; for (const c of w.contacts[s.side].values()) { const o = w.ships[c.id]; if (o.sunk) continue; const d = Math.max(500, Math.hypot(c.x - s.x, c.y - s.y)); near = Math.min(near, d); x += (s.x - c.x) / (d * d); y += (s.y - c.y) / (d * d); }
   const m = s.mind; if (!m.mode.startsWith('base')) { m.mode = 'base' + s.hdg; }
   const zig = Math.sin(Math.floor(w.t / 240 + s.side) * 2.4) * 0.35;
+  if (near > 28000 && s.mind.wind > w.t) { s.smokeOn = false; return steer(s, w.weather.dir + Math.PI, 0.95); }
   if (near < 45000 && (x || y)) { s.smokeOn = s.cls.smoke && near < 16000; const away = Math.atan2(x, y); return steer(s, away + zig * (near < 9000 ? 0.4 : 1), 1); }
   s.smokeOn = false; steer(s, +m.mode.slice(4) + zig, 0.9);
 }
@@ -129,10 +142,40 @@ function submarine(w: World, s: Ship, t: Contact | null) {
   steer(s, bearing(s.x, s.y, t.x + t.vx * lead, t.y + t.vy * lead), d < 2500 ? 0.45 : 0.85);
 }
 
+/** Furthest range at which any loaded weapon of a kind can reach, m. */
+export function reach(s: Ship, role: 'ssm' | 'asw' | 'gun') {
+  let r = 0; for (const [i, m] of s.cls.mounts.entries()) { const q = WEAPONS[m.w], st = s.mounts[i]; if (st.hp <= 0 || st.ammo <= 0) continue; if (role === 'gun' ? q.kind === 'gun' && q.cal > 70 : q.kind === 'msl' && q.role === role) r = Math.max(r, q.engage); } return r;
+}
+/** Missile-age surface warfare: shoot from as far out as the sensors allow, then decide whether to close. */
+function modernShip(w: World, s: Ship, t: Contact | null) {
+  const p = comb(w, s); if (p) return evade(s, p); const m = s.mind; s.smokeOn = false; if (!t) return patrol(w, s, 0.55);
+  const o = w.ships[t.id], d = Math.hypot(t.x - s.x, t.y - s.y), b = bearing(s.x, s.y, t.x, t.y), side = s.id % 2 ? 1 : -1, weave = Math.sin(w.t / 40 + s.id) * 0.3;
+  if (o.cls.type === 'SS') { const r = Math.max(reach(s, 'asw'), 5000) * 0.6; return steer(s, d > r ? b : d < r * 0.5 ? b + Math.PI : b + 1.5 * side, d > 25000 ? 0.7 : 0.45); }
+  const R = reach(s, 'ssm'), G = reach(s, 'gun'), guns = o.cls.belt > 100 ? 0 : G; if (w.t > m.until) { m.until = w.t + 300; m.zig = side; }
+  if (R > 0) return steer(s, d > R * 0.8 ? b + weave : d > Math.min(R * 0.4, 60000) ? b + 1.35 * side + weave : b + Math.PI - 0.6 * side, d > R ? 0.9 : 0.75);
+  if (guns && s.hp > s.maxHp * 0.45 && (s.cls.full > o.cls.full * 0.5 || o.hp < o.maxHp * 0.5)) return steer(s, d > guns * 0.75 ? b + weave * 0.5 : b + 1.2 * side + weave, 1);
+  steer(s, b + Math.PI + weave, 1);
+}
+
+function modernSub(w: World, s: Ship, t: Contact | null) {
+  const m = s.mind, c = s.cls, p = w.torps.find((q) => w.ships[q.from].side !== s.side && q.aliveT > 0 && Math.hypot(q.x - s.x, q.y - s.y) < 5000);
+  if (p) { s.orderDepth = c.maxDepth! * 0.85; return steer(s, Math.atan2(s.x - p.x, s.y - p.y) + 0.35 * (s.id % 2 ? 1 : -1), 1); }
+  const quiet = clamp(6 / c.subSpeed!, 0.15, 0.4); if (!t) { s.orderDepth = 70; return patrol(w, s, quiet * 1.8); }
+  const o = w.ships[t.id], d = Math.hypot(t.x - s.x, t.y - s.y), b = bearing(s.x, s.y, t.x, t.y), R = reach(s, 'ssm'), sub = o.cls.type === 'SS';
+  if (R > 0 && !sub) { s.orderDepth = d < R ? 40 : 60; return steer(s, d > R * 0.7 ? b : b + 1.4, d < R ? Math.min(quiet, 7 / c.subSpeed!) : quiet * 2); }
+  const lead = clamp(d / 16, 0, 1200); s.orderDepth = sub ? clamp(o.depth || 100, 60, c.maxDepth! * 0.7) : 60; if (m.mode === 'fired') return; steer(s, d > 7000 ? bearing(s.x, s.y, t.x + t.vx * lead, t.y + t.vy * lead) : b + 1.2 * (s.id % 2 ? 1 : -1), d > 15000 ? quiet * 2 : quiet);
+}
+
+/** Rule of the road, roughly: the smaller ship keeps out of the way. */
 function avoid(w: World, s: Ship) {
+  const sx = Math.sin(s.hdg) * s.spd, sy = Math.cos(s.hdg) * s.spd;
   for (const o of w.ships) {
-    if (o === s || o.sunk || Math.abs(o.depth - s.depth) > 15) continue;
-    const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy);
-    if (d < (s.cls.L + o.cls.L) * 1.6 && Math.abs(wrap(Math.atan2(dx, dy) - s.hdg)) < 1.1) { s.orderHdg = wrap(Math.atan2(dx, dy) - 1.4 * (Math.sign(wrap(Math.atan2(dx, dy) - s.hdg)) || 1)); return; }
+    if (o === s || o.sunk || Math.abs(o.depth - s.depth) > 15) continue; const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy); if (d > 3500) continue;
+    if (o.side === s.side && (o.cls.full > s.cls.full * 1.3 || (o.cls.full > s.cls.full * 0.7 && o.id < s.id)) || o.side !== s.side) {
+      const vx = Math.sin(o.hdg) * o.spd - sx, vy = Math.cos(o.hdg) * o.spd - sy, vv = vx * vx + vy * vy, t = vv > 0.01 ? clamp(-(dx * vx + dy * vy) / vv, 0, 150) : 0, cx = dx + vx * t, cy = dy + vy * t, safe = (s.cls.L + o.cls.L) * 0.75 + 50;
+      if (Math.hypot(cx, cy) > safe && d > safe) continue;
+      // Turn toward whichever side of the other ship we will already be on, passing astern when in doubt.
+      const px = Math.hypot(cx, cy) > 30 ? -cx : -Math.sin(o.hdg), py = Math.hypot(cx, cy) > 30 ? -cy : -Math.cos(o.hdg); s.waypoint = null; s.helm = null; s.orderHdg = Math.atan2(px + sx * 4 / (1 + t * 0.03), py + sy * 4 / (1 + t * 0.03)); if (d < safe * 1.2 && Math.abs(wrap(Math.atan2(dx, dy) - s.hdg)) < 1) s.throttle = Math.min(s.throttle, 0.4); return;
+    }
   }
 }
