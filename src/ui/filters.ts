@@ -9,7 +9,7 @@ const lateProp = new Set(['e2', 'p3', 'tu95', 'il38']);
 const planeType = (p: PlaneType) => p.kind === 'helo' ? 'Helicopter' : /patrol|reconn|submarine/i.test(p.job) ? 'Patrol' : /scout|airborne|electronic|tanker/i.test(p.job) ? 'Scout and support' : /fighter/i.test(p.job) ? 'Fighter' : 'Bomber and attack';
 export const ENTRIES: Entry[] = [
   ...Object.values(SHIPS).map((s) => ({ id: s.id, name: className(s), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: TYPE_NAME[s.type], find: `${className(s)} ${s.name} ${s.cls} ${s.role ?? ''}` })),
-  ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: p.name, kind: 'Aircraft', era: p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[1] : ERAS[2], nation: p.nation, type: planeType(p), find: `${p.name} ${p.job}` })),
+  ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: p.name, kind: 'Aircraft', era: p.year ? eraOf(p.year) : p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[1] : ERAS[2], nation: p.nation, type: planeType(p), find: `${p.name} ${p.job}` })),
 ].map((e) => ({ ...e, find: e.find.toLowerCase() }));
 
 type Key = 'kind' | 'era' | 'nation' | 'type';

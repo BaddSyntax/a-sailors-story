@@ -127,13 +127,13 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
     return;
   }
   if (p.mode === 'dive') {
-    const id = p.stores.find((s) => s.n > 0 && isBomb(s.w))?.w; if (!id) { away(w, p, tgt); return; } const b = BOMBS[id], rocket = id === 'hvar', rel = b.guided ? 1e9 : rocket ? 1300 : t.kind === 'jet' ? 1900 : 800; go(p, X + vx * 3, Y + vy * 3, rocket ? 250 : 400, t.kind === 'prop' ? 125 : 230);
+    const id = p.stores.find((s) => s.n > 0 && isBomb(s.w))?.w; if (!id) { away(w, p, tgt); return; } const b = BOMBS[id], rocket = !!b.rocket, rel = b.guided ? 1e9 : rocket ? 1300 : t.kind === 'jet' ? 1900 : 800; go(p, X + vx * 3, Y + vy * 3, rocket ? 250 : 400, t.kind === 'prop' ? 125 : 230);
     if (rocket ? d < rel : p.z < rel || d < 250) { const n = p.stores.reduce((q, s) => q + (isBomb(s.w) ? s.n : 0), 0), k = rocket ? n : t.kind === 'prop' ? n : Math.min(n, 4), ex = w.rng.gauss() * b.cep * 0.85, ey = w.rng.gauss() * b.cep * 0.85, miss = Math.abs(tgt.rudder) * tgt.spd * 1.6; for (let i = 0; i < k; i++) { take(p, isBomb); drop(w, p, b, X + vx * 3.5 + ex + w.rng.gauss() * (b.cep * 0.45 + miss) + (i - (k - 1) / 2) * 14 * Math.sin(p.hdg), Y + vy * 3.5 + ey + w.rng.gauss() * (b.cep * 0.45 + miss) + (i - (k - 1) / 2) * 14 * Math.cos(p.hdg), d, i * 0.12); } away(w, p, tgt); }
     return;
   }
-  const id = p.stores.find((s) => s.n > 0 && isBomb(s.w))!.w, b = BOMBS[id]; if (t.heavy) { level(w, p, b, tgt, X, Y, vx, vy, d); return; } const z = b.guided ? 5500 : id === 'hvar' ? 1500 : t.kind === 'jet' ? 5000 : 3400; go(p, X, Y, z, t.cruise * 1.1);
+  const id = p.stores.find((s) => s.n > 0 && isBomb(s.w))!.w, b = BOMBS[id]; if (t.heavy) { level(w, p, b, tgt, X, Y, vx, vy, d); return; } const z = b.guided ? 5500 : b.rocket ? 1500 : t.kind === 'jet' ? 5000 : 3400; go(p, X, Y, z, t.cruise * 1.1);
   if (b.guided) { if (d < 9000 && w.t > p.until && c.live) { take(p, isBomb); p.until = w.t + 20; drop(w, p, b, X + vx * 32 + w.rng.gauss() * b.cep * (w.weather.cloud > 0.8 ? 6 : 1), Y + vy * 32 + w.rng.gauss() * b.cep * (w.weather.cloud > 0.8 ? 6 : 1), 9000, 0, 32); if (!has(p, isBomb)) away(w, p, tgt); } }
-  else if (d < (id === 'hvar' ? 3500 : z * 0.55)) p.mode = 'dive';
+  else if (d < (b.rocket ? 3500 : z * 0.55)) p.mode = 'dive';
 }
 /** The bomb aimer steers by eye with a joystick. From 1944 most Allied escorts could jam the radio link. */
 function guide(w: World, r: ReturnType<typeof launchMissile>, p: Plane, tgt: Ship) {
@@ -149,7 +149,7 @@ function away(w: World, p: Plane, tgt: Ship) { p.mode = 'egress'; p.passes++; p.
 function strafe(w: World, p: Plane, tgt: Ship) { if (Math.hypot(tgt.x - p.x, tgt.y - p.y) > 2500) return; for (const [i, m] of tgt.mounts.entries()) if (WEAPONS[tgt.cls.mounts[i].w].icon === 'aa' && w.rng.chance(0.03 * p.type.strafe)) m.hp -= 0.6; tgt.hp -= 5.5 * p.type.strafe * Math.min(1, 6000 / tgt.cls.full); }
 /** Bombs and rockets reuse shell impact code. */
 function drop(w: World, p: Plane, b: Bomb, x: number, y: number, d: number, delay: number, tof = 0) {
-  const g: Gun = { kind: 'gun', id: b.id, name: b.name, cal: b.cal, len: 1, mass: b.mass * (b.id === 'hvar' ? 1 : 1.5), v0: b.v, maxElev: 0, maxRange: 1e5, rof: 1, barrels: 1, train: 0, casing: false, ap: b.ap, engage: 0, rounds: 1, icon: '', size: 0, armor: 0 }, fall = b.id === 'hvar' ? 20 * DEG : 62 * DEG, t = tof || (b.id === 'hvar' ? d / 400 : Math.max(2.5, p.z / 190));
+  const g: Gun = { kind: 'gun', id: b.id, name: b.name, cal: b.cal, len: 1, mass: b.mass * (b.rocket ? 1 : 1.5), v0: b.v, maxElev: 0, maxRange: 1e5, rof: 1, barrels: 1, train: 0, casing: false, ap: b.ap, engage: 0, rounds: 1, icon: '', size: 0, armor: 0 }, fall = b.rocket ? 20 * DEG : 62 * DEG, t = tof || (b.rocket ? d / 400 : Math.max(2.5, p.z / 190));
   const s: Shell = { gun: g, from: p.flight.home, ap: b.ap, x0: p.x, y0: p.y, x1: x, y1: y, t0: w.t + delay, t1: w.t + delay + t, shot: { range: d, elev: 0, tof: t, v: b.v, fall, apex: p.z }, bat: -1, seen: false, bomb: true }; w.shells.push(s);
 }
 

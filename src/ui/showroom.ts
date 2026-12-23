@@ -20,8 +20,8 @@ export class Showroom {
   }
   private air: DeckShow | null = null;
   private wipe() { if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
-  showPlane(id: string) {
-    if (this.id === id) return; this.id = id; this.wipe(); const t = PLANES[id], g = (this.p = new THREE.Group()), mat = planeMaterial(), m = new THREE.Mesh(plane(id, 'flying').build(), mat); m.castShadow = m.receiveShadow = true; g.add(m); this.rot = new Movers(id, g, mat); this.pool.m.visible = false; this.scene.add(g); this.dim = { L: Math.max(t.len, t.span * 0.9), B: t.span, top: 2.5 }; this.light(this.dim.L * 1.3); this.zoom = 1;
+  showPlane(id: string, st: 'flying' | 'parked' | 'folded' = 'flying') {
+    if (this.id === id + st) return; this.id = id + st; this.wipe(); const t = PLANES[id], g = (this.p = new THREE.Group()), mat = planeMaterial(), m = new THREE.Mesh(plane(id, st).build(), mat); m.castShadow = m.receiveShadow = true; g.add(m); this.rot = st === 'flying' ? new Movers(id, g, mat) : null; this.pool.m.visible = false; this.scene.add(g); this.dim = { L: Math.max(t.len, t.span * 0.9), B: t.span, top: 2.5 }; this.light(this.dim.L * 1.3); this.zoom = 1;
   }
   /** A weapon mount by itself, guns raised a little. */
   showMount(id: string, paint = 'USA') { if (this.id === 'w:' + id) return; const m = mountModel(id, paint), parts: [Geo, number, number, number, number][] = [[m.base, 0, 0, 0, 0]]; if (m.barrel) for (const y of m.ys) parts.push([m.barrel, m.tx, y, m.tz, -8 * DEG]); if (m.lid) for (const [x, y] of m.cells!) parts.push([m.lid, x + m.hinge!, y, m.lidZ ?? 0.03, 0]); this.lone('w:' + id, parts, WEAPONS[id].size); }

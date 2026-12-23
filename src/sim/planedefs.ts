@@ -1,18 +1,21 @@
+import { AIR_BOMBS } from './weapons_air.ts';
+import { AIR_FLEET } from './planes_all.ts';
+
 /** Aircraft. Speeds in m/s, ranges in m, endurance in s. */
 export type Role = 'strike' | 'asw' | 'cap' | 'scout' | 'tanker';
 export interface Store { w: string; n: number }
 export interface Load { id: string; label: string; role: Role; stores: Store[] }
 export interface PlaneType {
-  id: string; name: string; nation: 'USA' | 'Britain' | 'Germany' | 'Japan' | 'USSR'; kind: 'prop' | 'jet' | 'helo'; job: string; crew: number;
+  id: string; name: string; nation: 'USA' | 'Britain' | 'Germany' | 'Japan' | 'USSR' | 'Italy' | 'France' | 'China' | 'Sweden'; /** first service year */ year?: number; kind: 'prop' | 'jet' | 'helo'; job: string; crew: number;
   cruise: number; max: number; climb: number; ceil: number; endurance: number; /** rad/s */ turn: number; /** toughness, 1 = single-engined fighter */ hp: number; rcs: number;
-  len: number; span: number; radar?: number; sonar?: number; /** sonobuoys carried */ buoys?: number; /** lowers a sonar into the water from the hover */ dips?: boolean; /** chance per second of a gun kill in a dogfight */ guns: number; /** strafing weight */ strafe: number; jam?: number; /** catapult floatplane, recovered alongside */ float?: boolean; /** shore-based and never seen on a ship */ heavy?: boolean; loads: Load[]; blurb: string;
+  len: number; span: number; radar?: number; sonar?: number; /** sonobuoys carried */ buoys?: number; /** lowers a sonar into the water from the hover */ dips?: boolean; /** chance per second of a gun kill in a dogfight */ guns: number; /** strafing weight */ strafe: number; jam?: number; /** catapult floatplane, recovered alongside */ float?: boolean; /** full internal fuel, kg */ gas?: number; /** shore-based and never seen on a ship */ heavy?: boolean; loads: Load[]; blurb: string;
 }
-export interface Bomb { id: string; name: string; mass: number; cal: number; /** CEP in a good attack, m */ cep: number; ap: boolean; v: number; guided?: boolean; nuke?: number }
+export interface Bomb { id: string; name: string; mass: number; cal: number; /** CEP in a good attack, m */ cep: number; ap: boolean; v: number; guided?: boolean; rocket?: boolean; nuke?: number }
 export const BOMBS: Record<string, Bomb> = {
   gp500: { id: 'gp500', name: '500 lb bomb', mass: 227, cal: 270, cep: 32, ap: false, v: 170 },
   ap1000: { id: 'ap1000', name: '1,000 lb AP bomb', mass: 454, cal: 305, cep: 32, ap: true, v: 190 },
   jp250: { id: 'jp250', name: '250 kg AP bomb', mass: 250, cal: 300, cep: 29, ap: true, v: 175 },
-  hvar: { id: 'hvar', name: '5" HVAR rocket', mass: 64, cal: 127, cep: 22, ap: true, v: 420 },
+  hvar: { id: 'hvar', name: '5" HVAR rocket', mass: 64, cal: 127, cep: 22, ap: true, v: 420, rocket: true },
   mk83: { id: 'mk83', name: '1,000 lb Mk 83 bomb', mass: 447, cal: 356, cep: 16, ap: false, v: 240 },
   mk82: { id: 'mk82', name: '500 lb Mk 82 bomb', mass: 241, cal: 273, cep: 20, ap: false, v: 230 },
   sc250: { id: 'sc250', name: 'SC 250 bomb', mass: 248, cal: 368, cep: 32, ap: false, v: 180 },
@@ -20,6 +23,7 @@ export const BOMBS: Record<string, Bomb> = {
   uk250: { id: 'uk250', name: '250 lb bomb', mass: 113, cal: 260, cep: 28, ap: false, v: 160 },
   fab250: { id: 'fab250', name: 'FAB-250 bomb', mass: 250, cal: 325, cep: 22, ap: false, v: 220 },
   gbu10: { id: 'gbu10', name: 'GBU-10 laser-guided bomb', mass: 934, cal: 460, cep: 4, ap: true, v: 260, guided: true },
+  ...AIR_BOMBS,
 };
 const p = (t: PlaneType) => t;
 const cap = (stores: Store[], label = 'Fighter cover'): Load => ({ id: 'cap', label, role: 'cap', stores });
@@ -86,4 +90,5 @@ export const PLANES: Record<string, PlaneType> = {
   condor: p({ id: 'condor', name: 'Fw 200C Condor', nation: 'Germany', kind: 'prop', job: 'Maritime patrol bomber', crew: 5, cruise: 84, max: 100, climb: 4, ceil: 6000, endurance: 42000, turn: 0.13, hp: 2, rcs: 40, len: 23.5, span: 32.8, radar: 30000, guns: 0.008, strafe: 0.4, heavy: true, blurb: 'Airliner pressed into war service. It shadowed convoys for the U-boats and bombed stragglers from low level.', loads: [{ id: 'scout', label: 'Search', role: 'scout', stores: [] }, { id: 'bomb', label: '4 × SC 250 bombs', role: 'strike', stores: [{ w: 'sc250', n: 4 }] }, { id: 'hs293', label: '2 × Hs 293 glide bomb', role: 'strike', stores: [{ w: 'hs293', n: 2 }] }] }),
   do217: p({ id: 'do217', name: 'Do 217K-2', nation: 'Germany', kind: 'prop', job: 'Guided-weapon bomber', crew: 4, cruise: 115, max: 143, climb: 6, ceil: 9500, endurance: 21000, turn: 0.16, hp: 1.7, rcs: 25, len: 17, span: 24.8, guns: 0.01, strafe: 0.3, heavy: true, blurb: 'The first aircraft to sink a warship with guided weapons. Its Fritz X bombs broke the battleship Roma in two and nearly did the same to Warspite and Savannah.', loads: [{ id: 'fritzx', label: '2 × Fritz X guided bomb', role: 'strike', stores: [{ w: 'fritzx', n: 2 }] }, { id: 'hs293', label: '2 × Hs 293 glide bomb', role: 'strike', stores: [{ w: 'hs293', n: 2 }] }, { id: 'scout', label: 'Search', role: 'scout', stores: [] }] }),
   betty: p({ id: 'betty', name: 'G4M1 Betty', nation: 'Japan', kind: 'prop', job: 'Land-based torpedo bomber', crew: 7, cruise: 87, max: 119, climb: 7, ceil: 8800, endurance: 48000, turn: 0.18, hp: 1.3, rcs: 25, len: 20, span: 25, guns: 0.008, strafe: 0.2, heavy: true, blurb: 'Enormous range and unprotected tanks. Bettys and Nells sank Prince of Wales and Repulse in December 1941.', loads: [{ id: 'torp', label: 'Type 91 torpedo', role: 'strike', stores: [{ w: 'type91', n: 1 }] }, { id: 'scout', label: 'Search', role: 'scout', stores: [] }] }),
+  ...AIR_FLEET,
 };
