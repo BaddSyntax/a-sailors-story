@@ -1,4 +1,5 @@
 import type { View } from '../render/view.ts';
+import { spot } from '../sim/command.ts';
 import type { Ship, World } from '../sim/world.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { DEG, KTS, wrap } from '../sim/math.ts';
@@ -36,6 +37,7 @@ export class Hud {
     if (me && !me.sunk) {
       const X = v.sx(me.x), Y = v.sy(me.y);
       if (selected >= 0) this.arcs(v, me, selected, X, Y);
+      const od = w.boss >= 0 && me.order && me.order.kind !== 'withdraw' ? spot(w, me.order) : null; if (od) { const a = v.sx(od.x), b = v.sy(od.y), r = 11; g.strokeStyle = me.order!.done ? 'rgba(125,205,140,.8)' : 'rgba(255,190,80,.95)'; g.lineWidth = 2; g.beginPath(); g.moveTo(a, b - r); g.lineTo(a + r, b); g.lineTo(a, b + r); g.lineTo(a - r, b); g.closePath(); g.stroke(); g.setLineDash([3, 8]); g.lineWidth = 1; g.beginPath(); g.moveTo(X, Y); g.lineTo(a, b); g.stroke(); g.setLineDash([]); }
       if (me.waypoint) { const a = v.sx(me.waypoint.x), b = v.sy(me.waypoint.y); g.strokeStyle = 'rgba(255,217,138,.7)'; g.setLineDash([7, 7]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, Y); g.lineTo(a, b); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(a, b, 7, 0, 7); g.moveTo(a - 11, b); g.lineTo(a + 11, b); g.moveTo(a, b - 11); g.lineTo(a, b + 11); g.stroke(); }
       if (me.depth > 1.5) { this.hull(v, me, me.x, me.y); g.strokeStyle = OWN; g.lineWidth = 1.5; g.stroke(); }
       if (v.mpp > 12) { const r = horizon(eyeHeight(me)) / v.mpp; g.strokeStyle = 'rgba(233,228,212,.16)'; g.lineWidth = 1; g.beginPath(); g.arc(X, Y, r, 0, 7); g.stroke(); }

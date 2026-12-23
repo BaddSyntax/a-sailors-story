@@ -5,6 +5,8 @@ import { flights, recall, redirect } from '../sim/air.ts';
 import type { Flight } from '../sim/air.ts';
 import { DEG, KTS } from '../sim/math.ts';
 import type { AirPanel } from './airpanel.ts';
+import type { FleetPanel } from './fleetpanel.ts';
+import { command } from '../sim/command.ts';
 
 /** 20 nautical miles across the flats. */
 export const HEX = 37040; const ROW = (HEX * Math.sqrt(3)) / 2, NM = 1852;
@@ -19,7 +21,7 @@ const PHASE: Record<Flight['phase'], string> = { form: 'forming up', out: 'outbo
 
 /** The strategic plot: 20-mile hexes, own ships and flights, every contact with its age, and orders for the air group. */
 export class AirMap {
-  el: HTMLElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; w: World; side: number; me: Ship | null; panel: AirPanel | null; log: (t: string, l: number) => void;
+  el: HTMLElement; cv: HTMLCanvasElement; g: CanvasRenderingContext2D; w: World; side: number; me: Ship | null; panel: AirPanel | null; fleet: FleetPanel | null = null; log: (t: string, l: number) => void;
   x = 0; y = 0; mpp = 900; hex: { c: number; r: number } | null = null; target = -1; flight = -1; seen = new Map<string, number>(); private t = 0; private info: HTMLElement; private html = ''; private ptr = new Map<number, { x: number; y: number }>(); private moved = 0; private pinch = 0;
   constructor(w: World, me: Ship | null, side: number, panel: AirPanel | null, log: (t: string, l: number) => void) {
     this.w = w; this.me = me; this.side = side; this.panel = panel; this.log = log; const e = (this.el = document.createElement('div')); e.className = 'amap'; e.hidden = true;
@@ -50,6 +52,8 @@ export class AirMap {
     if (k === 'in') this.zoom(0.7, innerWidth / 2, innerHeight / 2); else if (k === 'out') this.zoom(1.43, innerWidth / 2, innerHeight / 2); else if (k === 'own') { const o = this.base(); this.x = o.x; this.y = o.y; }
     else if (k === 'close') this.el.hidden = true; else if (k === 'tgt') { this.target = +v; if (s) s.targetId = +v; } else if (k === 'fl') this.flight = this.flight === +v ? -1 : +v; else if (k === 'ops') this.panel?.toggle();
     else if (k === 'recall') { const f = this.w.flights.find((q) => q.id === this.flight); if (f) recall(this.w, f); }
+    else if (k === 'ships' && p) { this.fleet!.give('move', p); }
+    else if (k === 'shore' && p) { this.fleet!.openAt(this.target >= 0 ? { id: this.target, x: p.x, y: p.y } : p); this.el.hidden = true; }
     else if (k === 'send' && p) { const f = this.w.flights.find((q) => q.id === this.flight); if (f) { redirect(this.w, f, p); this.log(`${SHORT(f.type)} flight sent to ${this.hex ? hexName(this.hex.c, this.hex.r) : 'the target'}`, 1); } }
     else if (k === 'cap' && p && s) { s.std.capX = p.x - s.x; s.std.capY = p.y - s.y; if (!s.std.cap) s.std.cap = s.cls.year > 1950 ? 2 : 4; s.std.next = 0; this.log(`Combat air patrol over ${hexName(this.hex!.c, this.hex!.r)}`, 1); }
     else if (k === 'role' && p) this.panel?.order(v as Role, p); this.draw();
@@ -90,9 +94,9 @@ export class AirMap {
     if (this.hex && p) {
       const z = this.seen.get(`${this.hex.c},${this.hex.r}`), here = this.contacts().filter((c) => { const q = this.spot(c), k = hexOf(q.x, q.y); return c.id === this.target || (k.c === this.hex!.c && k.r === this.hex!.r); }); out.push(`<small>${dist(p.x, p.y)}. ${z === undefined ? 'Never searched.' : w.t - z < 90 ? 'Under observation.' : `Last searched ${Math.round((w.t - z) / 60)} min ago.`}</small>`);
       for (const c of here.slice(0, 6)) { const age = Math.round((w.t - c.t) / 60); out.push(`<button data-k="tgt" data-v="${c.id}" class="${c.id === this.target ? 'on' : ''}">${this.label(c)}<small>${c.src === 'visual' ? w.ships[c.id].cls.cls + ', ' : ''}${Math.round(Math.hypot(c.vx, c.vy) / KTS)} kts${age ? `, ${age} min old` : ''}</small></button>`); }
-      const act = ([['strike', 'Strike'], ['scout', 'Search'], ['asw', 'Hunt submarines']] as [Role, string][]).filter(([r]) => can(r)).map(([r, n]) => `<button data-k="role" data-v="${r}">${n}</button>`); if (can('cap')) act.push('<button data-k="cap">CAP station</button>'); if (this.flight >= 0) act.push('<button data-k="send">Send flight here</button>'); if (act.length) out.push(`<div class="row wrap">${act.join('')}</div>`);
+      const act = ([['strike', 'Strike'], ['scout', 'Search'], ['asw', 'Hunt submarines']] as [Role, string][]).filter(([r]) => can(r)).map(([r, n]) => `<button data-k="role" data-v="${r}">${n}</button>`); if (can('cap')) act.push('<button data-k="cap">CAP station</button>'); if (this.flight >= 0) act.push('<button data-k="send">Send flight here</button>'); if (this.fleet && command(w, this.fleet.s).length) act.push('<button data-k="ships">Send ships here</button>'); if (this.fleet && w.support.some((q) => q.side === side)) act.push('<button data-k="shore">Shore aircraft</button>'); if (act.length) out.push(`<div class="row wrap">${act.join('')}</div>`);
     } else out.push('<small>Tap a hex or a contact to give orders for it. Lighter hexes have been searched in the last hour.</small>');
-    const mine = this.me ? flights(w, this.me) : w.flights.filter((f) => f.side === side); if (this.me?.air.length) out.push('<button data-k="ops">Flight operations</button>');
+    const mine = this.me ? [...flights(w, this.me), ...w.flights.filter((f) => f.side === side && f.base)] : w.flights.filter((f) => f.side === side); if (this.me?.air.length) out.push('<button data-k="ops">Flight operations</button>');
     for (const f of mine.slice(0, 9)) { const ps = w.planes.filter((q) => q.flight === f && !q.dead), on = f.id === this.flight, fuel = ps.length ? Math.min(...ps.map((q) => q.fuel)) / 60 : 0; out.push(`<button data-k="fl" data-v="${f.id}" class="${on ? 'on' : ''}">${ps.length + f.left} ${SHORT(f.type)}<small>${f.load.label}, ${f.left && !ps.length ? (w.t < f.t0 + (f.prep ?? 0) ? 'briefing' : 'on deck') : PHASE[f.phase]}${ps.length ? `, ${Math.round(fuel)} min fuel` : ''}</small></button>`); if (on && f.phase !== 'home') out.push('<button data-k="recall">Recall this flight</button>'); }
     const t = out.join(''); if (t !== this.html) { this.html = t; this.info.innerHTML = t; }
   }

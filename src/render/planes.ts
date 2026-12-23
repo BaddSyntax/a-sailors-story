@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
+import { HEAVY } from './planes_heavy.ts';
 
-type Mark = 'star' | 'cross' | 'sun' | 'roundel' | 'red';
+export type Mark = 'star' | 'cross' | 'sun' | 'roundel' | 'red';
 export function insignia(g: Geo, x: number, y: number, z: number, r: number, mark: Mark) {
   const w = hex(0xd9d9d2);
   if (mark === 'star') { g.box(x, y, z, r * 0.62, r * 4, 0.012, w, w, K.CANVAS); g.cyl(x, y, z, z + 0.016, r, r, hex(0x24325a), hex(0x24325a), K.CANVAS, 1, 16); const p: P2[] = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832, k = i % 2 ? 0.38 : 0.95; p.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]); } g.prism(p, z, z + 0.024, w, w, K.CANVAS); }
@@ -18,9 +19,9 @@ function badge(g: Geo, wing: Sec[], x: number, y: number, side: number, r: numbe
 }
 const DK = hex(0x1b1f23), GLASS = hex(0x24343d), WHITE = hex(0xd4d5d0);
 /** Body station: x, half width, top, bottom, squareness (2 = ellipse, larger = boxier), centre line y. */
-type St = [number, number, number, number, number?, number?];
+export type St = [number, number, number, number, number?, number?];
 /** Wing station: leading edge x, trailing edge x, y, z, thickness. */
-type Sec = [number, number, number, number, number];
+export type Sec = [number, number, number, number, number];
 const mirror = (f: (s: number) => void) => { f(1); f(-1); };
 /** Smooth body through a list of stations. The colour callback gets x and how far up the side (-1 belly to 1 spine). */
 function loft(g: Geo, st: St[], col: (x: number, up: number) => V3, o: { seg?: number; sub?: number; kind?: number; side?: number; cap?: V3 } = {}) {
@@ -51,8 +52,8 @@ function wings(g: Geo, w: Sec[], top: V3, low: V3, folded: boolean, fold?: Fold,
 }
 
 /** Everything that makes one jet: body stations, lifting surfaces, nacelles, nozzles, colours. */
-interface Jet {
-  top: number; low: number; body: St[]; radome?: [number, number]; canopy: St[]; frames: number[]; wing: Sec[]; swept?: Sec[]; tail: Sec[]; fold?: Fold; mark: [number, number, number];
+export interface Jet {
+  /** national marking, a star if left out */ sign?: Mark; top: number; low: number; body: St[]; radome?: [number, number]; canopy: St[]; frames: number[]; wing: Sec[]; swept?: Sec[]; tail: Sec[]; fold?: Fold; mark: [number, number, number];
   fins: { y: number; root: [number, number, number]; tip: [number, number, number]; cant?: number; t?: number; col?: number; band?: number }[];
   nac?: { st: St[]; dark?: boolean }[]; intake?: [number, number, number, number, number, number, number]; noz?: [number, number, number, number, number][]; stores?: [number, number, number, number, number, number][]; extra?: (g: Geo, c: { top: V3; low: V3 }, state: string) => void;
 }
@@ -74,7 +75,7 @@ function jet(o: Jet, state: string): Geo {
   for (const [x0, x1, y, z, r] of o.noz ?? []) for (const s of y ? [1, -1] : [1]) { const n = 14, pet = hex(0x3b3a39); g.skin([[x0, r], [x0 - (x0 - x1) * 0.5, r * 1.02], [x1, r * 0.8]].map(([x, q]) => Array.from({ length: n }, (_, i): V3 => { const a = (i / n) * 6.2832; return [x, s * y + Math.cos(a) * q, z + Math.sin(a) * q]; })), (_, k) => shade(pet, k % 2 ? 1 : 1.35), K.STEEL); const ring = (x: number, q: number) => Array.from({ length: n }, (_, i): V3 => { const a = (i / n) * 6.2832; return [x, s * y + Math.cos(a) * q, z + Math.sin(a) * q]; }), A = ring(x1 + 0.02, r * 0.78), B = ring(x1 + 0.6, r * 0.6); for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.quad(A[i], A[j], B[j], B[i], hex(0x1a1614), K.DARK); g.quad(B[i], B[j], A[j], A[i], hex(0x1a1614), K.DARK); g.tri([x1 + 0.6, s * y, z], B[i], B[j], hex(0x0c0a09), K.DARK); g.tri([x1 + 0.6, s * y, z], B[j], B[i], hex(0x0c0a09), K.DARK); } }
   // Weapons and tanks: x, y, z, length, radius, colour.
   for (const [x, y, z, l, r, c] of o.stores ?? []) for (const s of y ? [1, -1] : [1]) { if (folded && o.fold && y > o.fold.y) continue; const cl = hex(c); loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK }); if (r < 0.25) for (const a of [0.785, 2.356]) g.prism([[x - l * 0.34, 0], [x - l * 0.48, 1], [x - l * 0.48, -1]].map(([X, k]): P2 => [X, s * y + k * r * 2.6 * Math.cos(a) * (a > 1 ? -1 : 1)]), z - 0.01, z + 0.01, cl, cl, K.CANVAS); }
-  if (!folded) { const [, y] = o.mark, q = cutAt(o.wing, y); badge(g, o.wing, q[0] + (q[1] - q[0]) * 0.42, y, 1, 0.45, 'star'); }
+  if (!folded) { const [, y] = o.mark, q = cutAt(o.wing, y); badge(g, o.wing, q[0] + (q[1] - q[0]) * 0.42, y, 1, o.sign ? o.mark[2] : 0.45, o.sign ?? 'star'); if (o.sign && o.sign !== 'star') badge(g, o.wing, q[0] + (q[1] - q[0]) * 0.42, y, -1, o.mark[2], o.sign); }
   o.extra?.(g, { top, low }, state); return g;
 }
 const GULL = 0xa3aaac, BELLY = 0xd5d7d3, LOWVIS = 0x8a949a, LOWV2 = 0xa2abb0;
@@ -254,7 +255,7 @@ export function planeMaterial() {
 const cache = new Map<string, Geo>();
 /** state: parked on deck, folded for stowage, or flying with a turning propeller. */
 export function plane(id: string, state: 'parked' | 'folded' | 'flying'): Geo {
-  const k = id + state; let g = cache.get(k); if (!g) { g = JETS[id] ? jet(JETS[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(SPEC[id], state); cache.set(k, g); } return g;
+  const k = id + state; let g = cache.get(k); if (!g) { g = JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(SPEC[id], state); cache.set(k, g); } return g;
 }
 /** A missile, nose forward, centred on its middle. */
 export function missileGeo(len: number, dia: number, id = ''): Geo {

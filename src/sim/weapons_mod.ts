@@ -50,6 +50,9 @@ export const MODERN: Record<string, Weapon> = {
   agm84: msl({ id: 'agm84', name: 'AGM-84 Harpoon', role: 'ssm', speed: 285, range: 120000, warhead: 222, alt: 25, term: 3, len: 3.8 }),
   agm88: msl({ id: 'agm88', name: 'AGM-88 HARM', role: 'arm', speed: 680, range: 70000, warhead: 66, alt: 6000, term: 20, seek: 70000, len: 4.2, dia: 0.25 }),
 
+  kh22: msl({ id: 'kh22', name: 'Kh-22 (AS-4 Kitchen)', role: 'ssm', speed: 1000, slow: 700, range: 300000, warhead: 960, alt: 18000, term: 1200, seek: 45000, len: 11.7, dia: 0.92, rcs: 1.5, nuke: 350 }),
+  lrasm: msl({ id: 'lrasm', name: 'AGM-158C LRASM', role: 'ssm', speed: 270, range: 370000, warhead: 454, alt: 30, term: 4, seek: 20000, len: 4.3, dia: 0.55, rcs: 0.03 }),
+
   // ---- Torpedoes
   mk48: torp({ id: 'mk48', name: 'Mk 48 torpedo', speed: 55, range: 35000, warhead: 295, tubes: 4, reload: 240, rounds: 20, engage: 20000, homing: 'active', acq: 2500, asw: true }),
   mk32: torp({ id: 'mk32', name: 'Mk 46 torpedo, Mk 32 tubes', tubes: 3, reload: 0, rounds: 6, engage: 8000, size: 1.4, train: 15, ...mk46 }),
