@@ -10,7 +10,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane'; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {

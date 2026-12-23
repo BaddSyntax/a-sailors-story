@@ -20,6 +20,21 @@ export function form(o: Form): number[][] {
     return [t, Math.max(0.015, d), Math.max(0, w), z];
   });
 }
+/** Hull lines from offsets measured off a drawing, metres from amidships, stern to bow. Half-breadths at the deck and at the waterline, and the height of the deck; a
+ *  height list that gives two values at one place puts a step there. If the breadths stop short of an end, the plan is rounded off elliptically from there. */
+export function lines(L: number, B: number, o: { d: [number, number][]; w: [number, number][]; z: [number, number][] }): number[][] {
+  const E = L / 2, curve = (p: [number, number][], round: boolean) => {
+    const n = p.length, h = p.slice(1).map((q, i) => q[0] - p[i][0]), s = p.slice(1).map((q, i) => (q[1] - p[i][1]) / h[i]), m = p.map((_, i) => (i === 0 ? s[0] : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : (3 * (h[i - 1] + h[i])) / ((2 * h[i] + h[i - 1]) / s[i - 1] + (h[i] + 2 * h[i - 1]) / s[i])));
+    return (x: number) => { const a = p[0], b = p[n - 1]; if (x <= a[0]) { const g = a[0] + E, u = g > 0.01 && round ? Math.min(1, (a[0] - x) / g) : 0; return a[1] * Math.sqrt(1 - u * u); } if (x >= b[0]) { const g = E - b[0], u = g > 0.01 && round ? Math.min(1, (x - b[0]) / g) : 0; return b[1] * Math.sqrt(1 - u * u); } let i = 1; while (p[i][0] < x) i++; const k = h[i - 1], t = (x - p[i - 1][0]) / k, t2 = t * t, t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * p[i - 1][1] + (t3 - 2 * t2 + t) * k * m[i - 1] + (3 * t2 - 2 * t3) * p[i][1] + (t3 - t2) * k * m[i]; };
+  };
+  const D = curve(o.d, true), W = curve(o.w, true), xs = new Set<number>([-E, E]), steps: number[] = [], part: [number, number][][] = [[]];
+  for (const q of o.z) { const c = part[part.length - 1], l = c[c.length - 1]; if (l && Math.abs(l[0] - q[0]) < 0.01) { steps.push(q[0]); part.push([q]); } else c.push(q); }
+  const Z = part.map((q) => (q.length > 1 ? curve(q, false) : () => q[0][1])), put = (x: number) => { if (x > -E && x < E && !steps.some((s) => Math.abs(s - x) < 0.4)) xs.add(x); }, n = 30;
+  for (let i = 1; i < n; i++) put(-E + (L * i) / n);
+  for (const [p, q] of [[o.d[0][0], -1], [o.w[0][0], -1], [o.d[o.d.length - 1][0], 1], [o.w[o.w.length - 1][0], 1]]) { const g = E - Math.abs(p); if (g > 0.05) for (let i = 0; i < 7; i++) put(p + q * g * Math.sin((i / 7) * 1.5708)); } for (const k of [0.006, 0.02, 0.045]) { put(-E + L * k); put(E - L * k); }
+  const e = 5e-5 * L, all: [number, number][] = [...xs].map((x): [number, number] => [x, steps.filter((s) => s < x).length]); steps.forEach((s, i) => all.push([s - e, i], [s + e, i + 1]));
+  return all.sort((a, b) => a[0] - b[0]).filter((q, i, r) => !i || q[0] - r[i - 1][0] > 1e-4).map(([x, k]) => [x / L + 0.5, Math.max(0.03, D(x)) / (B / 2), Math.max(0, W(x)) / (B / 2), Z[k](x)].map((v) => +v.toFixed(5)));
+}
 /** A mount `up` metres above the weather deck where it stands. */
 export const on = (w: string, x: number, y: number, up: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z: up + 1000, face, arc, b });
 /** The same on both sides, as one battery a side, or as one battery in all when `one` is set. */

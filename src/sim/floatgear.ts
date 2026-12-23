@@ -1,7 +1,7 @@
 /* Catapults and cranes of ships with floatplanes, as built in the hull models. A test keeps the two in step. */
 export interface Gear { /** middle of the beam, height of the rails, length, angle at rest */ cats: { x: number; y: number; z: number; l: number; rot: number }[]; /** foot of the boom, its reach, how far the tip is above the foot, angle at rest */ cranes: { x: number; y: number; z: number; l: number; up: number; rot: number }[] }
 export const GEAR: Record<string, Gear> = {
-  iowa: { cats: [{ x: -120.5, y: 6.2, z: 7.83, l: 20.5, rot: 0.06 }, { x: -120.5, y: -6.2, z: 7.83, l: 20.5, rot: -0.06 }], cranes: [{ x: -133.3, y: 0, z: 10.3, l: 8.8, up: 4.3, rot: 0 }] },
+  iowa: { cats: [{ x: -113, y: 9.2, z: 8.03, l: 20.7, rot: 0.25 }, { x: -113, y: -9.2, z: 8.03, l: 20.7, rot: -0.25 }], cranes: [{ x: -132.8, y: 0, z: 9.92, l: 11.2, up: 4.88, rot: 0 }] },
   bismarck: { cats: [{ x: -13, y: 0, z: 10.43, l: 32, rot: 1.57 }], cranes: [{ x: -10.8, y: 11.4, z: 13, l: 9.87, up: 3, rot: -2.96 }, { x: -10.8, y: -11.4, z: 13, l: 9.87, up: 3, rot: 2.96 }] },
   grafspee: { cats: [{ x: 11.5, y: 0, z: 14.03, l: 13, rot: 0.42 }], cranes: [{ x: 9.2, y: 6.9, z: 13.7, l: 11.22, up: 4.3, rot: 3.08 }, { x: 9.2, y: -6.9, z: 13.7, l: 11.22, up: 4.3, rot: -3.08 }] },
   princewales: { cats: [{ x: -10.5, y: 0, z: 11.33, l: 27, rot: 1.57 }], cranes: [{ x: -4.8, y: 9.2, z: 15.2, l: 10.32, up: 3.8, rot: 2.99 }, { x: -4.8, y: -9.2, z: 15.2, l: 10.32, up: 3.8, rot: -2.99 }] },
