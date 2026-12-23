@@ -117,26 +117,47 @@ export function sink(w: World, s: Ship) {
   w.events.push({ k: 'sunk', ship: s.id }); w.msg(s.side, `${s.name} is lost`, 2); w.msg(1 - s.side, `${s.name} is sinking`, 1);
 }
 
+/** How the damage-control parties divide their work. Shares add up to 3, so 1 each is an even split. */
+export function dcShares(s: Ship) {
+  const hands = 0.45 + 0.55 * clamp(s.hp / s.maxHp, 0, 1), broken = s.mounts.filter((m) => m.hp <= 0 && m.hp > -0.6).length + (s.radarOk || !s.cls.radar.length ? 0 : 2) + (1 - s.director) * 3 + (s.engine < 0.75 ? 2 : 0) + (s.steering < 0.6 ? 3 : 0);
+  let f = s.fire * 1.5, w = Math.min(12, s.holes.reduce((a, h) => a + h.rate, 0) * 900 + flooded(s) * 14), r = Math.min(3, broken) * 0.5;
+  if (s.dc !== 'auto') { f = s.dc === 'fire' ? 8 : f ? 1 : 0; w = s.dc === 'flood' ? 8 : w ? 1 : 0; r = s.dc === 'repair' ? 8 : r ? 1 : 0; }
+  const t = f + w + r || 1; return { fire: (3 * f * hands) / t, flood: (3 * w * hands) / t, repair: (3 * r * hands) / t };
+}
+/** Let water into the high side to bring the ship upright. */
+export function counterflood(w: World, s: Ship) {
+  if (Math.abs(s.list) < 0.02) return; let i = 0; for (let k = 2; k < 8; k++) if (s.flood[k] < s.flood[i || 2]) i = k; s.flood[i || 4] = Math.min(1, s.flood[i || 4] + 0.18); hole(s, (( (i || 4) + 0.5) / 10 - 0.5) * s.cls.L, -Math.sign(s.list), 0.0004); s.list *= 0.55; w.msg(s.side, `${s.name}: counterflooding`, 1);
+}
+/** Work through the broken gear: radar, fire control, engines, then mounts that are not beyond saving. */
+function repairs(w: World, s: Ship, k: number) {
+  const R = w.rng; if (k <= 0) return;
+  if (!s.radarOk && s.cls.radar.length && R.chance(0.0011 * k)) { s.radarOk = true; w.msg(s.side, `${s.name}: radar working again`, 1); }
+  if (s.director < 0.9) s.director = Math.min(0.9, s.director + 0.0006 * k); if (s.engine > 0 && s.engine < 0.85) s.engine += 0.0006 * k;
+  for (const [i, m] of s.mounts.entries()) if (m.hp <= 0 && m.hp > -0.6 && R.chance(0.0007 * k)) { m.hp = 0.4; w.msg(s.side, `${s.name}: ${s.cls.batteries.find((b) => b.mounts.includes(i))!.label} mount back in action`, 1); return; }
+}
 /** Once a second: flooding, fires and damage control. */
 export function damageTick(w: World, s: Ship, dt: number) {
   const R = w.rng, press = s.depth > 3 ? 1 + s.depth / 40 : 1;
-  let side = 0;
+  const dc = dcShares(s); let side = 0;
   for (const h of s.holes) {
     const i = sec(s, h.x); s.flood[i] = Math.min(1, s.flood[i] + h.rate * press * dt);
     if (s.flood[i] > 0.6) { const f = h.rate * press * dt * 0.12; if (i > 0) s.flood[i - 1] = Math.min(1, s.flood[i - 1] + f); if (i < 9) s.flood[i + 1] = Math.min(1, s.flood[i + 1] + f); }
-    side += h.side * h.rate; h.rate *= 1 - 0.006 * dt;
+    side += h.side * h.rate; h.rate *= 1 - 0.006 * (0.4 + 0.6 * dc.flood) * dt;
   }
   s.holes = s.holes.filter((h) => h.rate > 2e-5);
-  for (let i = 0; i < 10; i++) s.flood[i] = Math.max(0, s.flood[i] - 0.00025 * dt);
+  for (let i = 0; i < 10; i++) s.flood[i] = Math.max(0, s.flood[i] - 0.00025 * (0.4 + 0.6 * dc.flood) * dt);
   const f = flooded(s);
   let trim = 0; for (let i = 0; i < 10; i++) trim += (s.flood[i] * (i - 4.5)) / 45;
   s.trim += (trim - s.trim) * 0.05; s.list += (clamp(side * 60, -1, 1) * f * 1.3 - s.list) * 0.02;
   if (s.fire > 0) {
     s.hp -= s.fire * 0.02 * Math.pow(s.cls.full / 3000, 0.25) * dt;
-    s.fire = Math.max(0, s.fire + (R.next() * 0.03 - 0.022) * dt * (s.fire > 5 ? 1.2 : 1));
+    s.fire = Math.max(0, s.fire + (R.next() * 0.03 - 0.012 - 0.01 * dc.fire) * dt * (s.fire > 5 ? 1.2 : 1));
     if (s.fire < 0.05 || s.depth > 3) s.fire = 0;
   }
-  if (s.engine > 0 && s.engine < 0.75) s.engine += 0.0006 * dt;
+  repairs(w, s, dc.repair * dt);
+  // A fire left to itself reaches the ammunition in the end, unless the magazines have been flooded.
+  if (s.fire > 5 && !s.magFlooded && s.cls.type !== 'AK' && R.chance(0.00012 * (s.fire - 4) * (s.cls.magRisk ?? 1) * dt)) magazine(w, s, s.cls.L * R.range(-0.25, 0.25));
+  if (s.ai && s.fire > 7 && s.hp < s.maxHp * 0.4) s.magFlooded = true; else if (s.ai && s.fire < 3) s.magFlooded = false;
   if (s.steering < 0.6 && R.chance(0.004 * dt)) { s.steering = 0.7; w.msg(s.side, `${s.name}: emergency steering rigged`, 1); }
   if (s.hp <= 0 || f > (s.cls.type === 'SS' ? 0.3 : 0.5)) sink(w, s);
 }

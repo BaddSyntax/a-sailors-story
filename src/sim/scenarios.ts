@@ -2,12 +2,13 @@ import type { Setup } from './world.ts';
 import { DEG, Rng } from './math.ts';
 import { makeWeather, WEATHER_KINDS } from './weather.ts';
 import type { WeatherKind } from './weather.ts';
+import { MODERN } from './scenarios_mod.ts';
 
-export interface Brief { id: string; title: string; text: string; player: string; make: (seed: number) => Setup }
+export interface Brief { id: string; title: string; text: string; player: string; era?: string; make: (seed: number) => Setup }
 const base = (title: string, seed: number, hour: number, kind: WeatherKind, wind: number, depth: number, ships: Setup['ships'], moon = 0.6): Setup =>
   ({ title, seed, hour, moon, weather: makeWeather(kind, wind, (seed % 360) * DEG), depth, ships });
 
-export const BRIEFS: Brief[] = [
+const WW2: Brief[] = [
   { id: 'duel', title: 'Clash of Giants', player: 'iowa', text: 'What if they had met? Iowa finds Bismarck in the open Atlantic on a bright afternoon.', make: (n) => base('Clash of Giants', n, 14, 'partly', 4, 3500, [{ cls: 'iowa', side: 0, x: 0, y: 0, hdg: 40 * DEG, ai: false }, { cls: 'bismarck', side: 1, x: 17000, y: 18500, hdg: 250 * DEG }]) },
   { id: 'raider', title: 'Break Out', player: 'bismarck', text: 'You command Bismarck. Two Fletchers shadow you while Iowa closes. Fight your way through.', make: (n) => base('Break Out', n, 17.2, 'overcast', 5, 2800, [{ cls: 'bismarck', side: 0, x: 0, y: 0, hdg: 200 * DEG, ai: false }, { cls: 'iowa', side: 1, x: 9000, y: -19000, hdg: 300 * DEG }, { cls: 'fletcher', side: 1, x: -9000, y: -13000, hdg: 40 * DEG }, { cls: 'fletcher', name: 'USS Radford', side: 1, x: -10200, y: -14000, hdg: 40 * DEG }]) },
   { id: 'hunter', title: 'Hunter-Killer', player: 'fletcher', text: 'A U-boat has been reported ahead. Use sonar at low speed, run over it, and drop depth charges.', make: (n) => base('Hunter-Killer', n, 9, 'clear', 3, 900, [{ cls: 'fletcher', side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 15 }, { cls: 'typeVII', side: 1, x: 700, y: 2900, hdg: 200 * DEG, depth: 12, speed: 4 }]) },
@@ -22,6 +23,7 @@ export const BRIEFS: Brief[] = [
   { id: 'strike', title: 'Flight Quarters', player: 'essex', text: 'Bismarck and Graf Spee are out there, over the horizon. Send search planes, then bombers and torpedo planes together, and keep fighters overhead.', make: (n) => base('Flight Quarters', n, 9, 'partly', 4, 3800, [{ cls: 'essex', side: 0, x: 0, y: 0, hdg: (n % 360) * DEG, ai: false, speed: 25 }, { cls: 'atlanta', side: 0, x: 1800, y: 800, hdg: (n % 360) * DEG, speed: 25 }, { cls: 'fletcher', side: 0, x: -1800, y: 1200, hdg: (n % 360) * DEG, speed: 25 }, { cls: 'fletcher', name: 'USS Radford', side: 0, x: 0, y: -2400, hdg: (n % 360) * DEG, speed: 25 }, { cls: 'bismarck', side: 1, x: 52000, y: 60000, hdg: 220 * DEG, speed: 27 }, { cls: 'grafspee', side: 1, x: 53000, y: 61500, hdg: 220 * DEG, speed: 26 }]) },
   { id: 'convoy', title: 'Convoy at Night', player: 'typeVII', text: 'Four merchantmen, one escort, a dark night. On the surface you are faster than they are and very hard to see.', make: (n) => base('Convoy at Night', n, 0.5, 'overcast', 4, 3000, [{ cls: 'typeVII', side: 0, x: 0, y: 0, hdg: 45 * DEG, ai: false, speed: 10 }, ...[[0, 0, 'SS Jeremiah O\'Brien'], [900, 0, 'SS John W. Brown'], [0, -900, 'SS Stephen Hopkins'], [900, -900, 'SS Patrick Henry']].map(([x, y, name]) => ({ cls: 'liberty', name: name as string, side: 1, x: 3500 + (x as number), y: 5200 + (y as number), hdg: 250 * DEG, speed: 9 })), { cls: 'fletcher', side: 1, x: 2000, y: 5800, hdg: 250 * DEG, speed: 12 }], 0.2) },
 ];
+export const BRIEFS: Brief[] = [...WW2, ...MODERN];
 
 /** A random AI-only battle for Watch mode. */
 export function watchBattle(seed: number): Setup {

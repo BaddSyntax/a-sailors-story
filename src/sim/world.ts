@@ -19,14 +19,14 @@ import { assignAA, fireAA } from './aa.ts';
 export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number }
 export interface BatteryState {
   auto: boolean; targetId: number; /** an area aim point */ aim: { x: number; y: number } | null; salvo: number; ammo: 'AP' | 'HE' | 'N'; airId: number; wait: number;
-  /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; nextSpot: number; spread: number; dcDepth: number;
+  /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; /** last launch announced */ saidT: number; nextSpot: number; spread: number; dcDepth: number;
 }
 export interface Hole { x: number; side: number; rate: number }
 export interface Ship {
   id: number; cls: ShipClass; name: string; side: number; ai: boolean; x: number; y: number; hdg: number; spd: number; rudder: number;
   throttle: number; orderHdg: number | null; waypoint: { x: number; y: number } | null; helm: number | null; depth: number; orderDepth: number; energy: number;
   hp: number; maxHp: number; flood: number[]; holes: Hole[]; list: number; trim: number; fire: number;
-  engine: number; steering: number; director: number; radarOk: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
+  engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
   mind: { mode: string; until: number; zig: number; x: number; y: number; /** hold into the wind until */ wind: number }; kills: number; hits: number; shots: number;
   air: AirGroup[]; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; decoys: number;
@@ -36,7 +36,7 @@ export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: nu
 export interface TorpRun { w: Torpedo; from: number; x: number; y: number; hdg: number; run: number; aliveT: number; depth: number; tgt: number; spin: number }
 export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx: number; vy: number; air: number; depth: number; set: number }
 export interface Smoke { x: number; y: number; r: number; age: number; life: number; op: number }
-export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar'; live: boolean; firstT: number }
+export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number }
 export type Ev =
   | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
@@ -48,12 +48,13 @@ export type Ev =
 export interface Setup {
   title: string; seed: number; hour: number; moon: number; weather: Weather; depth: number;
   /** The side of ship `id` wins if that ship is still afloat after this many minutes. */ survive?: { id: number; minutes: number };
+  /** Computer-commanded ships may use their nuclear weapons. */ nukes?: boolean;
   ships: { cls: string; name?: string; side: number; x: number; y: number; hdg: number; speed?: number; ai?: boolean; depth?: number }[];
 }
 export const DT = 0.1;
 
 export class World {
-  t = 0; tick = 0; hour: number; moon: number; weather: Weather; baseDepth: number; title: string;
+  vampT = [-99, -99]; quiet = 0; t = 0; tick = 0; hour: number; moon: number; weather: Weather; baseDepth: number; title: string;
   ships: Ship[] = []; shells: Shell[] = []; torps: TorpRun[] = []; charges: Charge[] = []; smoke: Smoke[] = [];
   contacts: Map<number, Contact>[] = [new Map(), new Map()];
   uid = 1; missiles: MslRun[] = []; planes: Plane[] = []; flights: Flight[] = []; buoys: Buoy[] = []; tracers: Tracer[] = []; airTracks: Map<number, AirTrack>[] = [new Map(), new Map()];
@@ -66,14 +67,15 @@ export class World {
       this.ships.push({
         id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1,
-        hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, trim: 0, fire: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0,
+        hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, trim: 0, fire: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
-        bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
+        bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0, wind: 0 }, kills: 0, hits: 0, shots: 0,
         air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, decoys: c.decoys ?? 0,
       });
     });
+    if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && k.nuke) b.ammo = 'N'; });
     this.light = ambient(this.hour, this.moon, this.weather.cloud);
     updateContacts(this);
   }
@@ -97,6 +99,9 @@ export class World {
       for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); }
       airTick(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
       if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk)) this.over = 1 - side;
+      // A battle with nobody aboard to decide it is over once both sides have stopped shooting for a long while: most tonnage left wins.
+      if (this.over < 0 && this.t - this.quiet > 1500 && this.ships.every((s) => s.ai)) { const left = [0, 1].map((k) => this.ships.filter((s) => s.side === k).reduce((a, s) => a + (s.sunk ? 0 : (s.cls.full * s.hp) / s.maxHp), 0) / this.ships.filter((s) => s.side === k).reduce((a, s) => a + s.cls.full, 0)); this.over = left[0] >= left[1] ? 0 : 1; }
+      if (this.ships.some((s) => this.t - s.lastFired < 5) || this.planes.some((p) => p.flight.phase === 'attack') || !this.ships.some((s) => s.lastFired > 0)) this.quiet = this.t;
       if (this.over < 0 && this.survive) { const v = this.ships[this.survive.id]; if (v.sunk) this.over = 1 - v.side; else if (this.t > this.survive.minutes * 60) this.over = v.side; }
     }
     for (const s of this.ships) { if (s.sunk) { s.sinkT += DT; s.spd *= 0.995; s.x += Math.sin(s.hdg) * s.spd * DT; s.y += Math.cos(s.hdg) * s.spd * DT; } else { this.move(s); this.weapons(s); } }
@@ -231,7 +236,7 @@ export class World {
       let fired = false;
       for (const mi of def.mounts) {
         const m = s.mounts[mi], md = c.mounts[mi];
-        m.load = Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 1.4);
+        m.load = s.magFlooded ? Math.max(1, m.load) : Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 1.4);
         if (m.hp <= 0) { m.onTarget = false; continue; }
         const mw = WEAPONS[md.w] as Gun | Torpedo;
         if (m.air >= 0 && mw.kind === 'gun' && fireAA(this, s, mi, mw)) continue;
@@ -272,7 +277,7 @@ export class World {
     const b = s.bats[bi], m = s.mounts[mi], md = s.cls.mounts[mi], R = this.rng;
     const range = Math.hypot(ax - pos.x, ay - pos.y), light = g.cal < 60;
     if (b.solutionFor !== a.id || a.id < 0) {
-      const radar = s.radarOk && s.cls.radar.some((r) => r.fc), k = (radar ? 0.007 : light ? 0.03 : 0.018) * (2 - s.director);
+      const radar = s.radarOk && s.radarOn && s.cls.radar.some((r) => r.fc), k = (radar ? 0.007 : light ? 0.03 : 0.018) * (2 - s.director);
       if (a.id !== b.solutionFor || this.t - b.lastFire > 60) { b.errR = R.gauss() * range * k; b.errD = R.gauss() * range * k * 0.35; }
       b.solutionFor = a.id;
     } else if (this.t > b.nextSpot) {

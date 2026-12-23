@@ -5,7 +5,7 @@ import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { hullAt } from './shipdef.ts';
 import { cellOf } from './cells.ts';
-import { radarHorizon } from './sensors.ts';
+import { radarHorizon, radarUp } from './sensors.ts';
 import { missileHit, blast } from './damage.ts';
 import type { Plane } from './air.ts';
 
@@ -33,7 +33,7 @@ export function missileBattery(w: World, s: Ship, bi: number) {
   const below = s.depth > 2, wet = below && !(s.cls.maxDepth && s.depth < 60 && s.spd < 9 && mw.role !== 'sam'), brg = bearing(s.x, s.y, tx, ty);
   b.wait = Math.max(0, b.wait - DT);
   for (const mi of def.mounts) {
-    const m = s.mounts[mi], md = s.cls.mounts[mi]; m.load = Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 0.35);
+    const m = s.mounts[mi], md = s.cls.mounts[mi]; m.load = s.magFlooded ? Math.max(1, m.load) : Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 0.35);
     if (m.hp <= 0) { m.onTarget = false; continue; }
     const face = md.face * DEG, want = tx || ty ? wrap(brg - s.hdg) : (md.stow ?? md.face) * DEG;
     if (mw.train) { const off = clamp(wrap(want - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, mw.train * DEG * DT); m.brg = wrap(face + cur); m.elev = approach(m.elev, ok ? 35 : 0, 25 * DT); m.onTarget = ok && Math.abs(wrap(want - m.brg)) < 0.12; }
@@ -43,13 +43,13 @@ export function missileBattery(w: World, s: Ship, bi: number) {
     m.cell = k; m.ammo--; m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
     m.load = mw.reload && m.ammo % mw.tubes === 0 ? mw.reload : mw.gap;
     launchMissile(w, s, mw, p.x, p.y, below ? 0 : md.z, h, { x: tx, y: ty, id, air: sam }, b.ammo === 'N');
-    w.msg(s.side, `${s.name}: ${mw.name.replace(/[,(].*/, '').trim()} away${b.ammo === 'N' && mw.nuke ? ', NUCLEAR' : ''}`, b.ammo === 'N' && mw.nuke ? 2 : sam ? 0 : 1); return;
+    if (!sam || w.t - b.saidT > 40) w.msg(s.side, `${s.name}: ${mw.name.replace(/[,(].*/, '').trim()} away${b.ammo === 'N' && mw.nuke ? ', NUCLEAR' : ''}`, b.ammo === 'N' && mw.nuke ? 2 : sam ? 0 : 1); b.saidT = w.t; return;
   }
 }
 
 /** Which mounts have tracking channels free, and what each should shoot at. Runs once a second. */
 export function autoSam(w: World, s: Ship) {
-  if (s.depth > 1 || !s.radarOk) return;
+  if (s.depth > 1 || !radarUp(s)) return;
   s.cls.batteries.forEach((def, bi) => {
     const mw = WEAPONS[s.cls.mounts[def.mounts[0]].w]; if (mw.kind !== 'msl' || mw.role !== 'sam') return;
     const b = s.bats[bi]; if (!b.auto) { if (b.airId >= 0 && !w.air(b.airId)) b.airId = -1; return; }
@@ -73,7 +73,9 @@ export function autoSsm(w: World, s: Ship, bi: number, mw: Missile) {
     const o = w.ships[c.id]; if (o.sunk || w.t - c.t > (sub ? 25 : 60) || (sub ? o.depth < 2 : o.depth > 2)) continue;
     if (!sub && (c.firstT > w.t - 15 || o.cls.full < 150)) continue;
     const d = Math.hypot(c.x - s.x, c.y - s.y); if (d > mw.engage || d < mw.min) continue;
-    const need = sub ? 2 : Math.ceil(o.maxHp / (3.4 * Math.pow(mw.warhead, 0.6)) * 0.55 + (o.cls.defense ?? 0)), have = sub ? w.torps.filter((q) => q.w.id === mw.payload && Math.hypot(q.x - c.x, q.y - c.y) < 3000).length + inFlight(w, s.side, o.id, false) : inFlight(w, s.side, o.id, false, c.x, c.y);
+    // Nuclear shots go one at a time and never near a friend.
+    if (b.ammo === 'N' && mw.nuke && w.ships.some((q) => q.side === s.side && !q.sunk && Math.hypot(q.x - c.x, q.y - c.y) < 2600 * Math.cbrt(mw.nuke!))) continue;
+    const need = b.ammo === 'N' && mw.nuke ? (sub ? 1 : 3) : sub ? 2 : Math.ceil(o.maxHp / (3.4 * Math.pow(mw.warhead, 0.6)) * 0.55 + (o.cls.defense ?? 0)), have = sub ? w.torps.filter((q) => q.w.id === mw.payload && Math.hypot(q.x - c.x, q.y - c.y) < 3000).length + inFlight(w, s.side, o.id, false) : inFlight(w, s.side, o.id, false, c.x, c.y);
     if (have >= need) continue; const v = (c.id === s.targetId ? 0.5 : 0) + o.cls.full / 60000 - d / mw.range + (o.hp / o.maxHp < 0.3 ? -0.6 : 0); if (v > bs) { bs = v; best = c.id; }
   }
   b.targetId = best; b.aim = null; b.salvo = best >= 0 ? 1 : 0;
@@ -83,7 +85,7 @@ function seekShip(w: World, m: MslRun): Ship | null {
   let best: Ship | null = null, bs = 0;
   for (const s of w.ships) {
     if (s.sunk || s.side === m.side || s.depth > 1.5) continue; const d = Math.hypot(s.x - m.x, s.y - m.y); if (d > m.w.seek || d > radarHorizon(m.z) + radarHorizon(s.cls.top)) continue;
-    if (m.w.role === 'arm' && !s.radarOk) continue; const off = Math.abs(wrap(bearing(m.x, m.y, s.x, s.y) - m.hdg)); if (off > 0.75) continue;
+    if (m.w.role === 'arm' && !radarUp(s)) continue; const off = Math.abs(wrap(bearing(m.x, m.y, s.x, s.y) - m.hdg)); if (off > 0.75) continue;
     // Expected target first, otherwise the biggest echo near the middle of the scan.
     const v = (s.id === m.tgt ? 2 : 1) * Math.pow(s.cls.full / 5000, 0.35) * (1 - off * 0.7) * (0.8 + 0.4 * w.rng.next()); if (v > bs) { bs = v; best = s; }
   }
@@ -119,7 +121,7 @@ export function moveMissiles(w: World) {
 /** Chaff and jamming. A decoyed missile chases the cloud, then may look again. */
 function defend(w: World, s: Ship, m: MslRun) {
   if (s.chaff <= 0 || !s.cls.ecm) return; s.chaff--; w.events.push({ k: 'chaff', x: s.x, y: s.y, ship: s.id });
-  if (w.rng.chance(s.cls.ecm * (s.radarOk ? 1 : 0.7))) { const a = w.rng.range(0, 6.28), d = w.rng.range(250, 600) + s.cls.L; m.tx = s.x + Math.sin(a) * d; m.ty = s.y + Math.cos(a) * d; m.fooled = w.t + 60; w.msg(s.side, `${s.name}: missile decoyed`, 1); }
+  if (w.rng.chance(s.cls.ecm * (radarUp(s) ? 1 : 0.7))) { const a = w.rng.range(0, 6.28), d = w.rng.range(250, 600) + s.cls.L; m.tx = s.x + Math.sin(a) * d; m.ty = s.y + Math.cos(a) * d; m.fooled = w.t + 60; w.msg(s.side, `${s.name}: missile decoyed`, 1); }
 }
 
 function flyAt(w: World, m: MslRun, step: number) {

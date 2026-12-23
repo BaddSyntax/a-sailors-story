@@ -159,7 +159,12 @@ function modernShip(w: World, s: Ship, t: Contact | null) {
 
 function modernSub(w: World, s: Ship, t: Contact | null) {
   const m = s.mind, c = s.cls, p = w.torps.find((q) => w.ships[q.from].side !== s.side && q.aliveT > 0 && Math.hypot(q.x - s.x, q.y - s.y) < 5000);
+  // Answer a torpedo straight down the bearing it came from, then run.
+  if (p && m.mode !== 'snap') { m.mode = 'snap'; for (const [i, d] of c.mounts.entries()) { const q = WEAPONS[d.w], st = s.mounts[i]; if (q.kind !== 'torp' || !q.asw || st.ammo < 1 || st.hp <= 0) continue; const n = Math.min(2, st.ammo), b = bearing(s.x, s.y, p.x, p.y); st.ammo -= n; for (let k = 0; k < n; k++) w.torps.push({ w: q, from: s.id, x: s.x + Math.sin(s.hdg) * c.L * 0.55, y: s.y + Math.cos(s.hdg) * c.L * 0.55, hdg: b + (k - 0.5) * 0.12, run: 0, aliveT: 5, depth: s.depth, tgt: -1, spin: 0 }); w.msg(s.side, `${s.name}: snapshot down the bearing`, 1); break; } }
   if (p) { s.orderDepth = c.maxDepth! * 0.85; return steer(s, Math.atan2(s.x - p.x, s.y - p.y) + 0.35 * (s.id % 2 ? 1 : -1), 1); }
+  // Missiles breaking the surface give the position away, so get well clear of it before listening again.
+  const shot = s.bats.reduce((a, b, i) => (WEAPONS[c.mounts[c.batteries[i].mounts[0]].w].kind === 'msl' ? Math.max(a, b.lastFire) : a), -999);
+  if (w.t - shot > 25 && w.t - shot < 420 && t) { s.orderDepth = c.maxDepth! * 0.6; return steer(s, bearing(s.x, s.y, t.x, t.y) + 1.9 * (s.id % 2 ? 1 : -1), 0.6); }
   const quiet = clamp(6 / c.subSpeed!, 0.15, 0.4); if (!t) { s.orderDepth = 70; return patrol(w, s, quiet * 1.8); }
   const o = w.ships[t.id], d = Math.hypot(t.x - s.x, t.y - s.y), b = bearing(s.x, s.y, t.x, t.y), R = reach(s, 'ssm'), sub = o.cls.type === 'SS';
   if (R > 0 && !sub) { s.orderDepth = d < R ? 40 : 60; return steer(s, d > R * 0.7 ? b : b + 1.4, d < R ? Math.min(quiet, 7 / c.subSpeed!) : quiet * 2); }

@@ -14,6 +14,7 @@ import { ICONS } from './ui/icons.ts';
 import { Sound } from './ui/audio.ts';
 import { Showroom } from './ui/showroom.ts';
 import { AirPanel } from './ui/airpanel.ts';
+import { DamagePanel } from './ui/dcpanel.ts';
 import { PLANES } from './sim/planedefs.ts';
 
 const $ = <T extends HTMLElement>(q: string, r: ParentNode = document) => r.querySelector(q) as T;
@@ -27,7 +28,7 @@ document.documentElement.style.setProperty('--s', String(opts.scale));
 const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r);
 snd.vol = opts.volume;
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60];
-let panel: AirPanel | null = null;
+let panel: AirPanel | null = null, dcp: DamagePanel | null = null;
 let world: World = new World(watchBattle(4)), me: Ship | null = null, mode: 'menu' | 'play' | 'watch' | 'ency' = 'menu', paused = false, speed = 0, follow = true, sel = -1, scope: 'radar' | 'sonar' = 'radar', acc = 0, focus = 0, focusT = 0, ended = false, lastSetup: { make: (seed: number) => Setup } | null = null, targetMpp = 0.6, endedAt = 0, nukes = 0, chase = -1;
 
 const h = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
@@ -45,7 +46,7 @@ function menu() {
 }
 function battles() {
   const p = h(`<div class="page"><div class="bar"><h2>Battle</h2><button id="back">Back</button></div><div class="scroll"><div class="cards"></div><h2 style="margin:1.2em 0 .6em">Custom battle</h2><div class="form"></div><button id="go" class="on" style="margin-top:1.2em;padding:.7em 2em">Start custom battle</button></div></div>`);
-  for (const b of BRIEFS) { const c = h(`<button class="card"><b>${b.title}</b><i>You command: ${SHIPS[b.player].name}</i><span>${b.text}</span></button>`); c.addEventListener('click', () => { snd.start(); play(b); }); $('.cards', p).append(c); }
+  let era = ''; for (const b of BRIEFS) { const e = b.era ?? 'Second World War'; if (e !== era) { era = e; $('.cards', p).append(h(`<h3 class="era">${e}</h3>`)); } const c = h(`<button class="card"><b>${b.title}</b><i>You command: ${SHIPS[b.player].name}</i><span>${b.text}</span></button>`); c.addEventListener('click', () => { snd.start(); play(b); }); $('.cards', p).append(c); }
   const S = Object.values(SHIPS), sl = (id: string, label: string, o: [string, string][], v: string) => `<label>${label}<select id="${id}">${o.map(([a, t]) => `<option value="${a}"${a === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`, ships = S.map((s): [string, string] => [s.id, s.name]);
   $('.form', p).innerHTML = sl('me', 'Your ship', ships, 'iowa') + sl('foe', 'Enemy ship', ships, 'bismarck') + sl('n', 'Number of enemies', ['1', '2', '3', '4'].map((n) => [n, n]), '1') + sl('rng', 'Starting range', [['3000', '3 km'], ['8000', '8 km'], ['15000', '15 km'], ['25000', '25 km'], ['35000', '35 km']], '15000') + sl('wx', 'Weather', WEATHER_KINDS.map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'partly') + sl('bf', 'Wind (Beaufort)', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [String(n), String(n)]), '4') + sl('hr', 'Time of day', [['5.8', 'Dawn'], ['10', 'Morning'], ['14', 'Afternoon'], ['18.2', 'Dusk'], ['23.5', 'Night']], '14') + sl('dp', 'Sea depth', [['40', 'Coastal, 40 m'], ['200', 'Shelf, 200 m'], ['3000', 'Deep ocean']], '3000');
   const val = (i: string) => ($('#' + i, p) as HTMLSelectElement).value;
@@ -98,14 +99,15 @@ function bindTime() { click(ui, '#slow', () => (speed = Math.max(0, speed - 1)))
 
 function gameUi() {
   const s = me!, sub = !!s.cls.maxDepth, tmp = document.createElement('div');
-  tmp.innerHTML = `<div class="tl panel"><b>${s.name}</b><div class="n"><div><em>Heading</em><span id="hd"></span></div><div><em>Speed</em><span id="sp"></span></div>${sub ? '<div><em>Depth</em><span id="dpt"></span></div><div><em>Battery</em><span id="en"></span></div>' : ''}</div><div class="hp"><i id="hp"></i></div><div class="stat" id="stat"></div></div>${timeBar()}
+  tmp.innerHTML = `<div class="tl panel"><b>${s.name}</b><div class="n"><div><em>Heading</em><span id="hd"></span></div><div><em>Speed</em><span id="sp"></span></div>${sub ? '<div><em>Depth</em><span id="dpt"></span></div>' : ''}${sub && s.cls.battery! < 1e9 ? '<div><em>Battery</em><span id="en"></span></div>' : ''}</div><div class="hp"><i id="hp"></i></div><div class="stat" id="stat"></div></div>${timeBar()}
   <div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs">${s.cls.radar.length ? '<button id="rad">Radar</button>' : ''}${s.cls.sonar ? '<button id="son">Sonar</button>' : ''}<button id="quit">Menu</button></div><button class="tgt" id="tgt" title="Tap for the next target"></button></div>
   <div class="log" id="log"></div>
   <div class="bl panel"><div class="col"><span id="thl">Engine</span><input id="th" class="v" type="range" min="-0.3" max="1" step="0.05" aria-label="Engine throttle"></div>${sub ? '<div class="col"><span id="dl">Depth</span><input id="dep" class="v" type="range" min="-200" max="0" step="1" aria-label="Ordered depth"></div>' : ''}<div class="col helm"><span id="rl">Rudder</span><input id="ru" type="range" min="-1" max="1" step="0.1" value="0" aria-label="Rudder"><div><button id="mid" title="Hold this heading">Steady</button><button id="ctr" title="Centre the view on your ship">Centre</button></div></div></div>
   <div class="bats" id="bats"></div><div class="hint panel" id="hint" hidden></div>
-  <div class="br">${s.cls.belt > 60 ? '<button id="ammo">AP</button>' : ''}<button id="auto">All auto</button>${s.air.length ? '<button id="airb">Air ops</button>' : ''}${s.cls.mounts.some((m) => { const q = WEAPONS[m.w]; return q.kind === 'msl' && q.nuke; }) ? '<button id="nuk">Nuclear: locked</button>' : ''}${s.cls.searchlights ? '<button id="lite">Searchlight</button>' : ''}${s.cls.smoke ? '<button id="smk">Smoke</button>' : ''}<button id="fire" class="fire">FIRE</button></div>`;
+  <div class="br">${s.cls.belt > 60 ? '<button id="ammo">AP</button>' : ''}<button id="auto">All auto</button>${s.air.length ? '<button id="airb">Air ops</button>' : ''}<button id="dcb">Damage</button>${s.cls.year > 1950 && s.cls.radar.length && !sub ? '<button id="emc">Radar: on</button>' : ''}${s.cls.mounts.some((m) => { const q = WEAPONS[m.w]; return q.kind === 'msl' && q.nuke; }) ? '<button id="nuk">Nuclear: locked</button>' : ''}${s.cls.searchlights ? '<button id="lite">Searchlight</button>' : ''}${s.cls.smoke ? '<button id="smk">Smoke</button>' : ''}<button id="fire" class="fire">FIRE</button></div>`;
   show(...([...tmp.children] as HTMLElement[])); bindTime();
-  panel = s.air.length ? new AirPanel(world, s, addLog) : null; if (panel) { ui.append(panel.el); click(ui, '#airb', () => panel!.toggle()); }
+  panel = s.air.length ? new AirPanel(world, s, addLog) : null; if (panel) { ui.append(panel.el); click(ui, '#airb', () => { if (dcp) dcp.el.hidden = true; panel!.toggle(); }); }
+  dcp = new DamagePanel(world, s); ui.append(dcp.el); click(ui, '#dcb', () => { if (panel) panel.el.hidden = true; dcp!.toggle(); }); if ($('#emc')) click(ui, '#emc', () => { s.radarOn = !s.radarOn; addLog(s.radarOn ? 'Radars transmitting' : 'Radar silence: harder to find, but SAMs are blind', 1); });
   if ($('#nuk')) click(ui, '#nuk', () => { nukes = (nukes + 1) % 3; s.bats.forEach((b, i) => { const q = WEAPONS[s.cls.mounts[s.cls.batteries[i].mounts[0]].w]; if (q.kind === 'msl' && q.nuke) b.ammo = nukes === 2 ? 'N' : 'AP'; }); if (nukes === 1) addLog('Nuclear release requested. Tap again to arm.', 2); else if (nukes === 2) addLog('Nuclear weapons armed.', 2); });
   $('#scope').addEventListener('click', () => { const o = scope === 'radar' ? [0, 20000, 50000, 100000, 200000, 400000] : [0, 5000, 10000, 20000, 50000, 100000]; hud.zoom[scope] = o[(o.indexOf(hud.zoom[scope]) + 1) % o.length]; hud.blips.clear(); });
   s.cls.batteries.forEach((b, i) => {
@@ -114,7 +116,7 @@ function gameUi() {
   });
   const th = $('#th') as HTMLInputElement; th.value = String(s.throttle); th.addEventListener('input', () => (s.throttle = +th.value));
   const ru = $('#ru') as HTMLInputElement; ru.addEventListener('input', () => { s.waypoint = null; s.orderHdg = null; s.helm = +ru.value; });
-  const dp = $('#dep') as HTMLInputElement | null; if (dp) { dp.value = String(-s.orderDepth); dp.addEventListener('input', () => (s.orderDepth = -dp.value)); }
+  const dp = $('#dep') as HTMLInputElement | null; if (dp) { dp.min = String(-(s.cls.maxDepth ?? 200)); dp.value = String(-s.orderDepth); dp.addEventListener('input', () => (s.orderDepth = -dp.value)); }
   click(ui, '#mid', steady); click(ui, '#ctr', () => { follow = true; chase = -1; }); click(ui, '#tgt', () => { const l = [...world.contacts[s.side].values()].filter((c) => !world.ships[c.id].sunk).map((c) => c.id); if (l.length) setTarget(l[(l.indexOf(s.targetId) + 1) % l.length]); }); click(ui, '#fire', fire); click(ui, '#quit', menu);
   click(ui, '#auto', () => { const all = s.bats.every((b) => b.auto); s.bats.forEach((b) => { b.auto = !all; b.salvo = 0; }); });
   if ($('#ammo')) click(ui, '#ammo', () => { const t = s.bats[0].ammo === 'AP' ? 'HE' : 'AP'; s.bats.forEach((b) => (b.ammo = t)); });
@@ -184,7 +186,7 @@ function drain(simDt: number) {
 let uiT = 0;
 function refresh(dt: number) {
   uiT += dt; const lg = $('#log'); if (lg) { const now = performance.now(), l = log.filter((q) => now - q.t < 9000); lg.replaceChildren(...l.map((q) => { const d = document.createElement('div'); d.className = 'l' + q.level; d.textContent = q.text; return d; })); }
-  panel?.tick(dt); if (me && $('#scope')) hud.scope($('#scope') as HTMLCanvasElement, world, me, scope, paused ? 0 : dt, () => snd.ping());
+  panel?.tick(dt); dcp?.tick(dt); if (me && $('#scope')) hud.scope($('#scope') as HTMLCanvasElement, world, me, scope, paused ? 0 : dt, () => snd.ping());
   if (uiT < 0.15) return; uiT = 0; const hh = Math.floor(world.hour), mm = Math.floor((world.hour % 1) * 60);
   $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${paused ? 'Paused' : SPEEDS[speed] + '×'}`; $('#wxl').textContent = `${world.weather.kind}, force ${world.weather.wind}`; $('#pause').classList.toggle('on', paused);
   if (mode === 'watch') { const s = world.ships[focus]; $('#who').textContent = `${s.name}, ${Math.round(Math.max(0, (100 * s.hp) / s.maxHp))}%`; return; }
@@ -194,7 +196,7 @@ function refresh(dt: number) {
   set('#thl', s.throttle <= -0.05 ? 'Astern' : s.throttle < 0.05 ? 'Stop' : Math.round(s.throttle * 100) + '%'); set('#dl', Math.round(s.orderDepth) + ' m'); const rd = s.helm ?? (s.orderHdg !== null ? null : 0); set('#rl', rd === null ? (s.waypoint ? 'To waypoint' : `Hold ${fmt(s.orderHdg!)}°`) : rd === 0 ? 'Midships' : `${rd < 0 ? 'Port' : 'Stbd'} ${Math.abs(Math.round(rd * 35))}°`);
   [...$('#bats').children].forEach((e, i) => { const b = s.bats[i], d = s.cls.batteries[i], ms = d.mounts.map((m) => s.mounts[m]), alive = ms.filter((m) => m.hp > 0), w = WEAPONS[s.cls.mounts[d.mounts[0]].w], rdy = w.kind === 'dc' ? alive.filter((m) => m.load <= 0 && m.ammo > 0).length : alive.filter((m) => m.onTarget && m.load <= 0 && m.ammo > 0).length, am = alive.reduce((a, m) => a + m.ammo, 0), ld = Math.min(999, ...alive.map((m) => m.load)); e.classList.toggle('sel', sel === i); e.classList.toggle('dead', !alive.length || !am); const q = $('.st', e); q.className = 'st' + (rdy ? ' rdy' : ''); q.textContent = !alive.length ? 'Destroyed' : !am ? 'Empty' : `${rdy ? (w.kind === 'msl' ? 'Ready' : rdy + '/' + d.mounts.length + ' ready') : ld > 1 && ld < 998 ? 'Load ' + Math.ceil(ld) + 's' : (w.kind === 'msl' && w.role === 'sam' ? b.airId < 0 : b.targetId < 0 && !b.aim) ? 'No target' : 'No bearing'} · ${am > 9999 ? Math.round(am / 1000) + 'k' : am}`; const m = $('.mode', e); m.textContent = b.auto ? 'Auto' : 'Manual'; m.classList.toggle('on', b.auto); });
   $('#airb')?.classList.toggle('on', !!panel && !panel.el.hidden); if ($('#nuk')) { set('#nuk', nukes === 0 ? 'Nuclear: locked' : nukes === 1 ? 'Confirm release' : 'NUCLEAR ARMED'); $('#nuk').classList.toggle('on', nukes === 2); }
-  $('#ammo') && set('#ammo', `Shell: ${s.bats[0].ammo}`); $('#lite')?.classList.toggle('on', s.lightOn); $('#smk')?.classList.toggle('on', s.smokeOn); $('#auto').classList.toggle('on', s.bats.every((b) => b.auto)); $('#rad')?.classList.toggle('on', scope === 'radar'); $('#son')?.classList.toggle('on', scope === 'sonar');
+  $('#ammo') && set('#ammo', `Shell: ${s.bats[0].ammo}`); $('#lite')?.classList.toggle('on', s.lightOn); $('#smk')?.classList.toggle('on', s.smokeOn); if ($('#emc')) { set('#emc', s.radarOn ? 'Radar: on' : 'Radar: silent'); $('#emc').classList.toggle('on', s.radarOn); } $('#auto').classList.toggle('on', s.bats.every((b) => b.auto)); $('#rad')?.classList.toggle('on', scope === 'radar'); $('#son')?.classList.toggle('on', scope === 'sonar');
   const c = s.targetId >= 0 ? world.contact(s.side, s.targetId) : undefined, tg = $('#tgt'); if (c && !world.ships[c.id].sunk) { const o = world.ships[c.id], known = c.src === 'visual', d = Math.hypot(c.x - s.x, c.y - s.y), br = (Math.atan2(c.x - s.x, c.y - s.y) + TAU) % TAU; tg.innerHTML = `<b>${known ? o.name : c.src === 'radar' ? 'Radar contact' : 'Sonar contact'}</b><br>${(d / 1000).toFixed(1)} km, bearing ${fmt(br)}°<br>${(Math.hypot(c.vx, c.vy) / KTS).toFixed(0)} kts${c.live ? '' : ', contact lost'}`; } else { s.targetId = -1; tg.textContent = 'No contacts'; const l = [...world.contacts[s.side].values()].filter((q) => !world.ships[q.id].sunk).sort((a, q) => Math.hypot(a.x - s.x, a.y - s.y) - Math.hypot(q.x - s.x, q.y - s.y)); if (l.length) setTarget(l[0].id); }
   const hint = $('#hint'); if (sel >= 0) { hint.hidden = false; hint.textContent = WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w].kind === 'dc' && !s.bats[sel].auto && !(WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w] as { fwd?: number }).fwd ? 'Depth charges: steer over the contact, then press FIRE to drop a pattern.' : s.bats[sel].auto ? `${s.cls.batteries[sel].label}: automatic. Tap an enemy to prioritise it.` : `${s.cls.batteries[sel].label}: tap an enemy to fire, or tap the sea to set an aim point.`; } else hint.hidden = true;
 }

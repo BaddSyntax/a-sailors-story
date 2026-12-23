@@ -1,10 +1,15 @@
 import type { Contact, Ship, World } from './world.ts';
-import { clamp, KTS } from './math.ts';
-import type { AirObj } from './missiles.ts';
+import { clamp, DEG, KTS } from './math.ts';
+import type { AirObj, MslRun } from './missiles.ts';
 
 /** Geometric horizon in metres for a height in metres, with normal refraction. */
 export const horizon = (h: number) => 3570 * Math.sqrt(Math.max(0, h));
 export const radarHorizon = (h: number) => 4120 * Math.sqrt(Math.max(0, h));
+
+/** Radar working and switched on. */
+export const radarUp = (s: Ship) => s.radarOk && s.radarOn && !s.sunk;
+/** Range at which a ship's warning receivers pick up another ship's radar: well beyond the range of the radar itself. */
+export const esmRange = (s: Ship, o: Ship) => (s.cls.year < 1950 || s.depth > 1 || o.depth > 1 || !radarUp(o) || !(s.cls.ecm || s.cls.maxDepth) ? 0 : 1.2 * (radarHorizon(s.cls.top) + radarHorizon(o.cls.top)));
 
 export const eyeHeight = (s: Ship) => (s.depth > 1 ? (s.depth < 14 ? 1 : 0) : s.cls.eye);
 export const topHeight = (s: Ship) => (s.depth > 1 ? (s.depth < 14 ? 0.8 : 0) : s.cls.top);
@@ -41,7 +46,7 @@ export function visualRange(w: World, s: Ship, o: Ship) {
 }
 
 export function radarRange(w: World, s: Ship, o: Ship) {
-  if (!s.radarOk || s.depth > 1 || o.depth > 1) return 0;
+  if (!radarUp(s) || s.depth > 1 || o.depth > 1) return 0;
   let best = 0;
   for (const r of s.cls.radar) {
     const clutter = 1 - w.weather.rain * 0.2 - Math.max(0, w.weather.wind - 4) * (o.cls.full < 5000 ? 0.06 : 0.015);
@@ -63,12 +68,17 @@ export function sonarRange(w: World, s: Ship, o: Ship) {
 /** Radiated noise relative to a merchant ship at 15 knots. */
 export const shipNoise = (o: Ship) => { const v = o.spd / KTS; return (o.cls.noise ?? 1) * (o.cls.maxDepth ? 0.35 + Math.pow(Math.max(0, v - 4) / 12, 1.6) * (o.depth > 150 ? 0.6 : 1) : 0.5 + Math.pow(v / 18, 1.4)); };
 function modernSonar(w: World, s: Ship, o: Ship) {
-  const n = s.cls.sonar!, own = s.spd / KTS, sub = !!s.cls.maxDepth, layer = Math.abs(s.depth - o.depth) > 60 && Math.min(s.depth, o.depth) < 90 ? 0.5 : 1, sea = 1 - w.weather.wind * 0.045; let r = 0;
+  const n = s.cls.sonar!, own = s.spd / KTS, sub = !!s.cls.maxDepth, layer = Math.abs(s.depth - o.depth) > 60 && Math.min(s.depth, o.depth) < 90 ? (sub && o.depth < 3 ? 0.78 : 0.5) : 1, sea = 1 - w.weather.wind * (sub ? 0.025 : 0.045); let r = 0;
   if (n.active && o.depth > 2 && !sub) r = n.active * clamp(1.5 - own / 24, 0, 1) * layer * sea; if (n.passive) r = Math.max(r, n.passive * Math.sqrt(shipNoise(o)) * clamp(1.25 - own / (sub ? 18 : 24), 0.05, 1) * layer * sea); return r;
 }
 
 export const airHorizon = (h: number, o: AirObj) => radarHorizon(h) + radarHorizon(Math.max(1, o.z));
 const airRadar = (s: Ship) => s.cls.airR ?? (s.cls.radar.length ? { USA: s.cls.full > 6000 ? 130 : 75, Britain: 90, Germany: 25, Japan: 30, USSR: 100 }[s.cls.nation] : 0);
+/** One warning per raid, with a bearing from the nearest ship. */
+function vampire(w: World, side: number, o: AirObj) {
+  const n = w.ships.filter((s) => s.side === side && !s.sunk).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0]; if (!n || w.t - w.vampT[side] < 25) return; w.vampT[side] = w.t;
+  const b = Math.round(((Math.atan2(o.x - n.x, o.y - n.y) / DEG + 360) % 360)) % 360; w.msg(side, `VAMPIRE! Missiles inbound, bearing ${String(b).padStart(3, '0')}, ${Math.round(Math.hypot(o.x - n.x, o.y - n.y) / 1000)} km`, 2);
+}
 /** Aircraft and missiles each side can see. Tracks are shared by every ship and aircraft on the side. */
 function updateAir(w: World) {
   const all: AirObj[] = [...w.planes, ...w.missiles];
@@ -76,9 +86,9 @@ function updateAir(w: World) {
     const map = w.airTracks[side]; for (const c of map.values()) c.live = false;
     for (const o of all) {
       if (o.side === side || o.dead) continue; let src: 'visual' | 'radar' | null = null; const big = Math.pow(o.rcs / 3, 0.25), vis = Math.min(w.weather.vis, 18000 * Math.pow(o.rcs / 8, 0.3)) * Math.max(0.06, w.light);
-      for (const s of w.ships) { if (s.side !== side || s.sunk || s.depth > 1) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(s.cls.eye) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (s.radarOk && d < airRadar(s) * 1000 * big && d < airHorizon(s.cls.top, o)) src = 'radar'; }
+      for (const s of w.ships) { if (s.side !== side || s.sunk || s.depth > 1) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(s.cls.eye) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (radarUp(s) && d < airRadar(s) * 1000 * big && d < airHorizon(s.cls.top, o)) src = 'radar'; }
       if (!src) for (const p of w.planes) { if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(vis, 9000)) { src = 'visual'; break; } if (p.type.radar && (p.type.job === 'Airborne early warning' || p.type.job.includes('ighter')) && d < p.type.radar * big * (o.z < 200 ? 0.6 : 1) && d < airHorizon(p.z, o)) { src = 'radar'; break; } }
-      const old = map.get(o.uid); if (!src) { if (old && w.t - old.t > 20) map.delete(o.uid); continue; } if (!old && o.kind === 'msl' && w.t > 1) w.msg(side, 'VAMPIRE! Incoming missile', 2); map.set(o.uid, { uid: o.uid, t: w.t, firstT: old?.firstT ?? w.t, src, live: true });
+      const old = map.get(o.uid); if (!src) { if (old && w.t - old.t > 20) map.delete(o.uid); continue; } if (!old && o.kind === 'msl' && w.t > 1 && (o as MslRun).w.role !== 'sam' && (o as MslRun).w.role !== 'aam') vampire(w, side, o); map.set(o.uid, { uid: o.uid, t: w.t, firstT: old?.firstT ?? w.t, src, live: true });
     }
     for (const id of map.keys()) if (!w.air(id)) map.delete(id);
   }
@@ -107,15 +117,16 @@ export function updateContacts(w: World) {
         if (d < radarRange(w, s, o)) { if (src !== 'visual') src = 'radar'; err = Math.min(err, d * 0.0025 + 15); }
         if (!src && d < sonarRange(w, s, o)) { src = 'sonar'; err = Math.min(err, s.cls.sonar!.active && o.depth > 2 ? 12 + d * 0.02 : d * (s.cls.year > 1950 ? 0.05 : 0.09)); }
       }
+      if (!src) for (const s of w.ships) { if (s.side !== side || s.sunk) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < esmRange(s, o)) { src = 'esm'; err = Math.min(err, 300 + d * 0.05); } }
       for (const p of w.planes) {
-        if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { if (src !== 'visual') src = q; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
+        if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
         if (p.dip && p.type.sonar && o.depth > 2 && d < p.type.sonar * Math.min(1, 0.6 + shipNoise(o))) { src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
       }
       if (!src && o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }
       if (!src) { const old = map.get(o.id); if (old && w.t - old.t > 900) map.delete(o.id); continue; }
       const old = map.get(o.id), k = old && w.t - old.t < 5 ? 0.25 : 1;
       const vx = Math.sin(o.hdg) * o.spd, vy = Math.cos(o.hdg) * o.spd, noise = err * 0.35;
-      if (!old) w.events.push({ k: 'msg', side, level: 1, text: `${src === 'visual' ? 'Lookouts' : src === 'radar' ? 'Radar' : 'Sonar'}: new contact${src === 'visual' ? `, ${o.cls.cls}` : ''}` });
+      if (!old) w.events.push({ k: 'msg', side, level: 1, text: `${src === 'visual' ? 'Lookouts' : src === 'radar' ? 'Radar' : src === 'esm' ? 'Radar warning' : 'Sonar'}: new contact${src === 'visual' ? `, ${o.cls.cls}` : ''}` });
       map.set(o.id, {
         id: o.id, x: o.x + w.rng.gauss() * noise * (src === 'visual' ? 0 : 1), y: o.y + w.rng.gauss() * noise * (src === 'visual' ? 0 : 1),
         vx: old ? old.vx + (vx - old.vx) * k * 0.4 : vx * 0.6, vy: old ? old.vy + (vy - old.vy) * k * 0.4 : vy * 0.6, err, t: w.t, src, live: true, firstT: old?.firstT ?? w.t,
