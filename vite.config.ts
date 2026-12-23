@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 
-// The build is one classic script so game/index.html also works when opened straight from disk.
+// The build is a single file: game/index.html holds the script and styles, and works when opened straight from disk.
 export default defineConfig({
   root: 'src',
   base: './',
@@ -9,7 +9,14 @@ export default defineConfig({
     rollupOptions: { output: { format: 'iife', entryFileNames: 'game.js', assetFileNames: 'game[extname]' } },
   },
   plugins: [{
-    name: 'classic-script', enforce: 'post',
-    transformIndexHtml: (html) => html.replace(/<script type="module" crossorigin/g, '<script defer').replace(/ crossorigin/g, ''),
+    name: 'single-file', enforce: 'post',
+    generateBundle(_, bundle) {
+      const page = bundle['index.html'], tag = /[ \t]*<script[^>]*src="\.\/game\.js"[^>]*><\/script>\n?/;
+      const js = bundle['game.js']; if (page?.type !== 'asset' || js?.type !== 'chunk' || !tag.test(String(page.source))) throw new Error('single-file: nothing to put in the page');
+      // Sequences that would end or confuse an inline script are escaped; both only ever occur inside strings.
+      const code = js.code.replace(/<\/(script)/gi, '<\\/$1').replace(/<!--/g, '<\\!--');
+      page.source = String(page.source).replace(tag, '').replace('</body>', () => `<script>\n${code}</script>\n</body>`); delete bundle['game.js'];
+      const left = Object.keys(bundle).filter((f) => f !== 'index.html'); if (left.length) throw new Error('single-file: extra files ' + left.join(', '));
+    },
   }],
 });

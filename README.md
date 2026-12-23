@@ -23,7 +23,7 @@ What is simulated:
 
 ## Play
 
-Open `game/index.html` in a browser.
+Open `game/index.html` in a browser. The whole game is in that one file.
 
 | Action | Touch / mouse | Key |
 |---|---|---|
@@ -44,7 +44,7 @@ Open `game/index.html` in a browser.
     npm run dev         # live version at http://localhost:5173
     npm test            # simulation tests
     npm run typecheck
-    npm run build       # writes game/
+    npm run build       # writes game/index.html
 
 - `src/sim`: the simulation. No graphics, deterministic for a given seed.
 - `src/render`: procedural ships, sea, wakes, effects. `hulls.ts` builds ships from a kit of parts; `mounts.ts` holds the weapon mounts.
