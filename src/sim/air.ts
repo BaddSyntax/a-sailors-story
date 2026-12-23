@@ -9,7 +9,7 @@ import type { DepthCharge, Gun, Missile, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { windMs } from './weather.ts';
-import { canLand, deckStep, deckTick, trap } from './deck.ts';
+import { canLand, deckStep, deckTick, jumps, trap } from './deck.ts';
 import type { DeckPlane } from './deck.ts';
 import { canArm, draw, giveBack } from './stores.ts';
 import { GIVE, goHome, refuel, supportTick } from './support.ts';
@@ -31,7 +31,7 @@ const prop = (s: Ship) => s.cls.year < 1950;
 /** Why nothing can fly right now, or null. */
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
   if (s.fire > (s.cls.type === 'CV' ? 2.5 : 1)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
-  if (t.kind === 'helo') return null; if (t.float) return w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
+  if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
   const wd = windMs(w.weather.wind), over = s.spd - Math.cos(wrap(w.weather.dir - s.hdg)) * wd; return over < (prop(s) ? 12 : 7) ? 'Needs wind over the deck: speed up or turn into the wind' : null;
 }
 
@@ -55,7 +55,7 @@ export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0) 
 
 function spawn(w: World, s: Ship, f: Flight, q?: DeckPlane) {
   const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
-  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0 });
+  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: q && q.h > 3 ? s.deck!.spec.z + q.h : helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: q && q.h > 3 ? q.v + s.spd : helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0 });
   w.events.push({ k: 'takeoff', x: p.x, y: p.y, jet: t.kind === 'jet' });
 }
 
@@ -200,15 +200,19 @@ function land(w: World, p: Plane, home: Ship) {
   if (p.flight.base) { goHome(w, p); return; }
   const t = p.type; let h = home; if (h.sunk || h.out || Math.abs(h.list) > 0.15) { const o = w.ships.find((s) => !s.sunk && !s.out && s.side === p.side && s.air.length && (t.kind === 'helo' || s.cls.type === 'CV')); if (o) h = o; else { if (p.fuel < 60) { p.dead = true; w.msg(p.side, `${t.name.replace(/^\S+ /, '')} ditched`, 1); } go(p, home.x + Math.sin(w.t / 60) * 3000, home.y + Math.cos(w.t / 60) * 3000, 500, t.cruise * 0.7); return; } }
   const ast = w.toWorld(h, -h.cls.L * 0.5 - (t.kind === 'helo' ? 5 : 40), 0), d = Math.hypot(ast.x - p.x, ast.y - p.y);
-  const queue = !h.deck || (!w.planes.some((q) => q !== p && !q.dead && q.mode === 'land' && q.until !== -1 && q.flight.home === p.flight.home && q.fuel < p.fuel && Math.hypot(q.x - h.x, q.y - h.y) < 9000) && (t.kind === 'helo' || canLand(h.deck))), mine = (w.t >= h.nextLand && queue) || p.until === -1; if (d < 9000 && !mine) { const a = w.t / 40 + p.slot; go(p, h.x + Math.sin(a) * 3500, h.y + Math.cos(a) * 3500, 450 + p.slot * 30, t.cruise * 0.7); return; }
+  const queue = !h.deck || (!w.planes.some((q) => q !== p && !q.dead && q.mode === 'land' && q.until !== -1 && q.flight.home === p.flight.home && q.fuel < p.fuel && Math.hypot(q.x - h.x, q.y - h.y) < 9000) && (t.kind === 'helo' || canLand(h.deck, t.id, w.t, 15))), mine = (w.t >= h.nextLand && queue) || p.until === -1; if (d < 9000 && !mine) { const a = w.t / 40 + p.slot; go(p, h.x + Math.sin(a) * 3500, h.y + Math.cos(a) * 3500, 450 + p.slot * 30, t.cruise * 0.7); return; }
   if (d < 3500 && p.until !== -1) { p.until = -1; h.nextLand = w.t + (t.kind === 'helo' ? 40 : 28); }
-  const slow = t.kind === 'helo' ? 22 : t.kind === 'jet' ? 72 : 45; go(p, d > 600 ? w.toWorld(h, -h.cls.L * 0.5 - Math.min(d * 0.5, 2500), 0).x : ast.x, d > 600 ? w.toWorld(h, -h.cls.L * 0.5 - Math.min(d * 0.5, 2500), 0).y : ast.y, d > 4000 ? 400 : 20 + d * 0.06, d > 5000 ? t.cruise : Math.max(slow, t.cruise * 0.5 * Math.min(1, d / 2500)));
-  if (d < 130 || Math.hypot(h.x - p.x, h.y - p.y) < h.cls.L * 0.5) { if (h.deck && t.kind !== 'helo' && !canLand(h.deck)) { p.until = 0; h.nextLand = w.t + 20; go(p, h.x + Math.sin(h.hdg) * 3000, h.y + Math.cos(h.hdg) * 3000, 400, t.cruise * 0.7); return; } p.dead = true; let g = air(h, t.id); if (!g) h.air.push((g = { type: t.id, ready: 0, turn: [] })); giveBack(h, t, clamp(p.fuel / t.endurance, 0, 1), p.stores); if (h.deck) trap(w, h, p, g, w.t + (t.kind === 'helo' ? 900 : 1200)); else g.turn.push(w.t + (t.kind === 'helo' ? 900 : 1200)); w.events.push({ k: 'landed', uid: p.uid }); }
+  const jump = jumps(h.deck, t.id), slow = t.kind === 'helo' ? 22 : jump ? 38 : t.kind === 'jet' ? 72 : 45; go(p, d > 600 ? w.toWorld(h, -h.cls.L * 0.5 - Math.min(d * 0.5, 2500), 0).x : ast.x, d > 600 ? w.toWorld(h, -h.cls.L * 0.5 - Math.min(d * 0.5, 2500), 0).y : ast.y, d > 4000 ? 400 : 20 + d * 0.06, d > 5000 ? t.cruise : Math.max(slow, t.cruise * 0.5 * Math.min(1, d / 2500)));
+  if (d < 130 || Math.hypot(h.x - p.x, h.y - p.y) < h.cls.L * 0.5) {
+    // Waved off when the deck is foul: once round again.
+    const turn = w.t + (t.kind === 'helo' ? 900 : 1200); if (h.deck && ((t.kind !== 'helo' && !canLand(h.deck, t.id, w.t)) || !trap(w, h, p, turn))) { p.until = 0; h.nextLand = w.t + 20; go(p, h.x + Math.sin(h.hdg) * 3000, h.y + Math.cos(h.hdg) * 3000, 400, t.cruise * 0.7); return; }
+    p.dead = true; let g = air(h, t.id); if (!g) h.air.push((g = { type: t.id, ready: 0, turn: [] })); giveBack(h, t, clamp(p.fuel / t.endurance, 0, 1), p.stores); g.turn.push(turn); w.events.push({ k: 'landed', uid: p.uid });
+  }
 }
 
 /** The officer of the deck turns the ship for flying and brings her back to her course afterwards. */
 function intoWind(w: World, s: Ship) {
-  const o = s.std, fixed = (t: PlaneType) => t.kind !== 'helo' && !t.float; if (w.flights.some((f) => f.home === s.id && f.left > 0 && fixed(PLANES[f.type]) && w.t > f.t0 + (f.prep ?? 0) - 60) || w.planes.some((p) => p.flight.home === s.id && p.mode === 'land' && fixed(p.type) && Math.hypot(p.x - s.x, p.y - s.y) < 12000) || s.deck?.planes.some((p) => p.track >= 0)) o.need = w.t;
+  const o = s.std, fixed = (t: PlaneType) => t.kind !== 'helo' && !t.float && !jumps(s.deck, t.id); if (w.flights.some((f) => f.home === s.id && f.left > 0 && fixed(PLANES[f.type]) && w.t > f.t0 + (f.prep ?? 0) - 60) || w.planes.some((p) => p.flight.home === s.id && p.mode === 'land' && fixed(p.type) && Math.hypot(p.x - s.x, p.y - s.y) < 12000) || s.deck?.planes.some((p) => p.track >= 0 && !jumps(s.deck, p.type))) o.need = w.t;
   if (o.need > 0 && w.t - o.need < 45) { if (o.back === null) { o.back = s.orderHdg ?? s.hdg; w.msg(s.side, `${s.name}: turning into the wind for flight operations`, 1); } s.waypoint = null; s.helm = null; s.orderHdg = wrap(w.weather.dir + Math.PI); s.throttle = Math.max(s.throttle, 0.85); }
   else if (o.back !== null) { s.orderHdg = o.back; o.back = null; w.msg(s.side, `${s.name}: flight operations complete, resuming course`, 0); }
 }
@@ -235,7 +239,7 @@ export function movePlanes(w: World) {
   for (const p of w.planes) {
     if (p.dead) continue; p.fuel -= DT; if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
     const t = p.type, helo = t.kind === 'helo', L = Math.hypot(p.gx - p.x, p.gy - p.y), want = L > 1 ? bearing(p.x, p.y, p.gx, p.gy) : p.hdg, err = wrap(want - p.hdg), turn = t.turn * (t.kind === 'jet' ? 1 : clamp(90 / Math.max(40, p.v), 0.5, 1.4));
-    p.hdg = wrap(p.hdg + clamp(err, -turn * DT, turn * DT)); const vmin = helo ? 0 : t.kind === 'jet' ? 65 : 40; let v = Math.max(vmin, p.gv); if (helo && L < 300) v = Math.min(v, L * 0.15);
+    p.hdg = wrap(p.hdg + clamp(err, -turn * DT, turn * DT)); const vmin = helo ? 0 : t.kind === 'jet' ? (p.mode === 'land' && p.until === -1 && jumps(w.ships[p.flight.home]?.deck, t.id) ? 32 : 65) : 40; let v = Math.max(vmin, p.gv); if (helo && L < 300) v = Math.min(v, L * 0.15);
     p.v = approach(p.v, v, (helo ? 3 : t.kind === 'jet' ? 9 : 4) * DT); const steep = p.mode === 'dive' ? 110 : t.climb * (p.gz < p.z ? 2 : 1); p.vz = approach(p.vz, clamp((p.gz - p.z) * 0.2, -steep, steep), 40 * DT); p.z = Math.max(5, p.z + p.vz * DT); p.x += Math.sin(p.hdg) * p.v * DT; p.y += Math.cos(p.hdg) * p.v * DT;
   }
   w.planes = w.planes.filter((p) => !p.dead);

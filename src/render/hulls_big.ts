@@ -134,7 +134,7 @@ function uptake(y: Yard, x: number, yy: number, z0: number, z1: number, l: numbe
 }
 /** Arleigh Burke: the wide sloped block with four fixed arrays, raked tripod mast, two uptakes and a flight deck one level down. */
 export function arleighburke(c: ShipClass) {
-  const p = { ...PAINT.usn80, roof: hex(0x50585c) }, y = new Yard(c, p, hex(0x4b5357), K.DECK), g = y.g, S = p.steel, lite = shade(S, 1.1), Z = y.z(0), A = Z + 2.9, W = Z + 12; y.hull(hex(0x848e93), BOOT, RED, 0.3, 8, 1); y.rails(36, 74, 2.3); mountsBase(y, (w) => (w === 'phalanx' ? -0.6 : 0));
+  const p = { ...PAINT.usn80, roof: hex(0x50585c) }, y = new Yard(c, p, hex(0x4b5357), K.DECK), g = y.g, S = p.steel, lite = shade(S, 1.1), Z = y.z(0), A = Z + 2.9, W = Z + 12, iia = c.id === 'preble', no = iia ? '88' : '51'; y.hull(hex(0x848e93), BOOT, RED, 0.3, 8, 1); y.rails(36, 74, 2.3); mountsBase(y, (w) => (w === 'phalanx' ? -0.6 : 0));
   const lean = (o: P2[], z0: number, z1: number, t: P2[], roof = p.roof) => g.prism(o, z0, z1, S, roof, K.DECK, t);
   // First level, nearly the full beam, then the bridge block with its cut corners.
   const lo = sym([[33.6, 4.4], [29.4, 8.7], [-1.5, 9]]), lt = sym([[32.8, 4.2], [28.9, 8.2], [-1.5, 8.5]]); lean(lo, Z - 0.1, A, lt); trim(y, lo, Z, A, { lean: 0.3, step: 5, ports: false }); openRail(y, sym([[11, 8.3], [-1.2, 8.3]]), A);
@@ -149,10 +149,13 @@ export function arleighburke(c: ShipClass) {
   // Uptakes, the waist between them with boats and torpedo reload gear, and the after house.
   house(y, box(-2.2, 12, 6.4, 6.4, 0.8), A, A + 3, { lean: 0.3 }); uptake(y, 4.7, 0, A + 3, 21, 5.4, 3.8, 3); house(y, box(-27.6, -8, 6.6, 6.6, 0.8), Z, Z + 5.8, { lean: 0.35 }); uptake(y, -14.6, 0, Z + 5.8, 21, 5.6, 3.8, 3); house(y, box(-27.4, -20.6, 3.8, 3.8, 0.6), Z + 5.8, Z + 8.6, { lean: 0.2 }); dish(y, -22, 0, Z + 8.6, 1.15, Math.PI, 0.9); g.cyl(-27.6, 0, Z + 5.7, Z + 6.2, 2.1, 2.1, S, p.roof, K.STEEL, 1, 20); dish(y, -25.4, 0, Z + 8.6, 1.05, Math.PI, 0.2);
   g.tube([-8.6, 0, Z + 5.8], [-8.6, 0, 31], 0.2, 0.06, S, 6); y.crane(-5.6, 5.4, Z, 5, -7.6, 7.4, Z + 7.6); both((s) => { y.boat(-4.8, s * 7.4, Z + 0.7, 7, 2.2); cans(y, -26, s * 7.9, Z, 5); crt(y, -9.6, s * 5, Z + 5.8); crt(y, -11.4, s * 5.2, Z + 5.8); whip(y, 9.6, s * 6, A + 3, 9, s * 1.4); whip(y, -26, s * 5.8, Z + 5.8, 9, s * 1.4); g.box(-1, s * 5.4, A + 3, 1.6, 1.4, 1.6, S, lite); });
-  // After magazine deck around the 61 cells; the helicopter deck a level lower.
-  const v = sym([[-27.6, 8.3], [-45.8, 8]]), vt = sym([[-27.8, 8], [-45.4, 7.7]]); lean(v, Z - 0.2, A + 0.05, vt); trim(y, v, Z, A, { step: 4.6, ports: false }); openRail(y, sym([[-29.6, 7.8], [-45.2, 7.5]]), A + 0.05); g.box(-46, 0, y.z(-50) + 0.1, 0.3, 5.4, 4, shade(S, 0.75), S, K.SLAT);
+  // After magazine deck around the 61 cells; the helicopter deck a level lower. Flight IIA has twin hangars there with the cells on their roof.
+  if (iia) { const h = sym([[-27.4, 8.5], [-49.8, 8.1]]), H = Z + 6, ht = sym([[-27.6, 7.7], [-49.4, 7.3]]); lean(h, Z - 0.4, H, ht); openRail(y, ht, H); trim(y, h, Z, H, { lean: 0.7, step: 4.6, ports: false }); both((s) => { const x = -49.7, z = y.z(-50) + 0.1; g.box(x, s * 4.4, z, 0.16, 5.2, 5, shade(S, 0.72), S, K.SLAT); g.box(-47.6, s * 5.4, H, 2.6, 2.2, 1.5, S, lite); g.box(-31, s * 6, H, 2.2, 1.4, 1.3, S, lite); g.box(-41, s * 7.95, Z + 1.4, 5, 0.3, 2.2, shade(S, 0.6), S, K.SLAT); }); g.box(-49.7, 0, y.z(-50) + 0.1, 0.18, 1.6, 6.4, lite, S); }
+  else {
+    const v = sym([[-27.6, 8.3], [-45.8, 8]]), vt = sym([[-27.8, 8], [-45.4, 7.7]]); lean(v, Z - 0.2, A + 0.05, vt); trim(y, v, Z, A, { step: 4.6, ports: false }); openRail(y, sym([[-29.6, 7.8], [-45.2, 7.5]]), A + 0.05); g.box(-46, 0, y.z(-50) + 0.1, 0.3, 5.4, 4, shade(S, 0.75), S, K.SLAT);
+  }
   const f = y.z(-62) + 0.06, wl = hex(0xd8dad6); circle(g, -61, 0, f, 5.6, 0.26, wl); line(g, [-68.5, 0], [-50, 0], f, 0.26, wl); line(g, [-61, -7], [-61, 7], f, 0.26, wl); both((s) => { line(g, [-68.5, s * 6.8], [-50, s * 7.6], f, 0.2, wl); for (let x = -70; x < -48; x += 3.6) g.box(x, s * (y.hb(x) + 0.55), f - 0.12, 3.4, 1, 0.06, S, shade(p.roof, 0.9), K.GRATE); });
-  g.box(39, 0, y.z(38) - 0.05, 0.3, 0.3, 0.1, S); y.breakwater(47.6, 3.4, 1); y.anchors(62, 71, 1.1, 1.3, 0.6); sideNo(y, '51', 64, 7.2, 2.3); sideNo(y, '51', -72, 3.4, 1.3); y.clutter(36, 73, 34, [[41.5, 0, 7], [54, 0, 7], [47.6, 0, 4]]); y.flag('USA', 12.4, 38, 2.4); return y;
+  g.box(39, 0, y.z(38) - 0.05, 0.3, 0.3, 0.1, S); y.breakwater(47.6, 3.4, 1); y.anchors(62, 71, 1.1, 1.3, 0.6); sideNo(y, no, 64, 7.2, 2.3); sideNo(y, no, -72, 3.4, 1.3); y.clutter(36, 73, 34, [[41.5, 0, 7], [54, 0, 7], [47.6, 0, 4]]); y.flag('USA', 12.4, 38, 2.4); return y;
 }
 /** Spruance: two tall slab-sided blocks, uptakes offset to port and starboard, and two heavily loaded lattice masts. */
 export function spruance(c: ShipClass) {

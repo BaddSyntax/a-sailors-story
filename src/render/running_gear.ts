@@ -27,7 +27,7 @@ const rudder = (y: Yard, x: number, yy: number, z0: number, z1: number, l: numbe
 export function runningGear(y: Yard) {
   const { c, g } = y, L = c.L, T = c.T, n = shafts(c), spin = (x: number, yy: number, z: number, r: number, b: number, hand: number, skew: number, wide = 1) => y.spins.push({ x, y: yy, z, g: screw(r, b, hand, skew, wide), kind: 'prop', rate: hand * (r > 1.6 ? 3 : 5), face: 0, rest: 0 });
   const body = SUBS[c.id]; if (body) {
-    const z = -body.axis, x = -L / 2 - 0.1, late = c.year > 1965;
+    const z = -(body.tail ?? body.axis), x = -L / 2 - 0.1, late = c.year > 1965;
     if (n === 0) { // Pump jet: a duct round the rotor, on struts from the tail cone.
       const r = c.B * 0.27, ring = 28; for (let i = 0; i < ring; i++) { const a = (i / ring) * 6.2832, b = ((i + 1) / ring) * 6.2832, q = (t: number, X: number, k: number): V3 => [x + X, Math.cos(t) * r * k, z + Math.sin(t) * r * k]; g.quad(q(a, 1.6, 1.06), q(b, 1.6, 1.06), q(b, -2, 0.86), q(a, -2, 0.86), shade(y.p.steel, 0.8), K.CANVAS); g.quad(q(a, -2, 0.8), q(b, -2, 0.8), q(b, 1.6, 0.98), q(a, 1.6, 0.98), shade(y.p.steel, 0.5), K.CANVAS); g.quad(q(a, 1.6, 0.98), q(b, 1.6, 0.98), q(b, 1.6, 1.06), q(a, 1.6, 1.06), y.p.steel, K.CANVAS); }
       for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.3; g.tube([x + 1.2, 0, z], [x + 1.2, Math.cos(a) * r, z + Math.sin(a) * r], 0.16, 0.12, shade(y.p.steel, 0.7), 6); } spin(x - 0.6, 0, z, r * 0.8, 9, 1, 0.2, 1.3); return;

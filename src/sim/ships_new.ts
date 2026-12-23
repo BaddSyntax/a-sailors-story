@@ -121,7 +121,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     blurb: 'Small, slow and built for training. From Malta, Wanklyn used her to sink two troop liners in one attack, steering by eye because the gyro had failed.',
     L: 58.2, B: 4.9, T: 4.6, std: 630, full: 732, speed: 11.25, subSpeed: 9, power: '615 hp diesel-electric', crew: 33, range: '4,500 nm at 11 kts', ...none,
     hull: form({ bow: 0.4, run: 0.42, stern: 0.1, swl: 0.06, z: [1.2, 1.9, 3], full: 2 }), citadel: [0, 0], superstr: [-3, 5, 1.2, 5], eye: 6, top: 9, turn: 260, accel: 0.06, radar: [], sonar: { active: 1500, passive: 9000 }, maxDepth: 60, battery: 115 * 1852, searchlights: 0, smoke: false,
-    mounts: [bow('mk8u', 25), on('uk12pdr', 9, 0, 0.1, 0, 150, 'gun')],
+    mounts: [bow('mk8u', 25), on('uk12pdr', 6.4, 0, 0.1, 0, 150, 'gun')],
   }, L2),
   konigsberg: build({
     id: 'konigsberg', name: 'Köln', cls: 'Königsberg class', nation: 'Germany', era: W2, type: 'CL', year: 1940,
@@ -156,6 +156,6 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     blurb: 'Fired the most destructive salvo of the war: six torpedoes on 15 September 1942 that sank the carrier Wasp and hit North Carolina and O\'Brien ten kilometres beyond.',
     L: 108.7, B: 9.3, T: 5.1, std: 2198, full: 3654, speed: 23.5, subSpeed: 8, power: '12,400 hp diesel / 2,000 hp electric', crew: 94, range: '14,000 nm at 16 kts', ...none,
     hull: form({ bow: 0.36, run: 0.46, stern: 0.08, swl: 0.05, z: [1.4, 2.4, 3.8], full: 2.2 }), citadel: [0, 0], superstr: [-6, 24, 1.8, 7], eye: 9, top: 12, turn: 480, accel: 0.06, radar: [], sonar: { active: 1500, passive: 12000 }, maxDepth: 100, battery: 96 * 1852, searchlights: 0, smoke: false,
-    mounts: [bow('t95', 48), on('jp14_40', -20, 0, 0.2, 180, 150, 'gun'), under({ ...on('jp25t', -4, 0, 0, 180, 130, 'aa25') }, 6.4)],
+    mounts: [bow('t95', 48), on('jp14_40', -20, 0, 0.6, 180, 150, 'gun'), under({ ...on('jp25t', -6, 0, 0, 180, 130, 'aa25') }, 4.9)],
   }, L2),
 };

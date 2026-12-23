@@ -4,6 +4,7 @@ import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
+import { SUBS_FLEET } from './hulls_sub.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, kingfisher, mountsBase } from './yard.ts';
 import type { Spin } from './yard.ts';
@@ -12,6 +13,7 @@ import { HULLS_IJN } from './hulls_ijn.ts';
 import { FLEET_MOD } from './hulls_mod.ts';
 import { HULLS_CV } from './hulls_cv.ts';
 import { HULLS_NEW } from './hulls_new.ts';
+import { HULLS_LATE } from './hulls_late.ts';
 import { HULLS_CW } from './hulls_cw.ts';
 import { HULLS_WW2B } from './hulls_ww2b.ts';
 import { HULLS_WW1 } from './hulls_ww1.ts';
@@ -119,6 +121,6 @@ function typeVII(c: ShipClass) {
 export interface HullModel { spins: Spin[]; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
-  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
+  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
 };
 export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };

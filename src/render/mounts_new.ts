@@ -3,7 +3,7 @@ import type { P2, V3 } from './geo.ts';
 import type { MountModel, Paint } from './mounts.ts';
 import { barrel, light, openGun, scaled, tubes } from './mounts.ts';
 import { house } from './mounts_more.ts';
-import { dome } from './mounts_mod.ts';
+import { dome, quadTubes } from './mounts_mod.ts';
 import { missileGeo } from './planes.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { CELLS } from '../sim/cells.ts';
@@ -55,7 +55,7 @@ export const NEW: Record<string, (p: Paint) => MountModel> = {
   sm2c: (p) => cells(p, 'sm2c', [0.86, 0.66], [9.4, 4.2]), sm6: (p) => cells(p, 'sm6', [0.86, 0.66], [9.4, 2.5]), essm: (p) => cells(p, 'essm', [0.86, 0.66], [9, 0.85]), mst: (p) => cells(p, 'mst', [0.86, 0.72], [7, 1.75]), aster30: (p) => cells(p, 'aster30', [0.8, 0.8], [8.4, 4.7]), aster15: (p) => cells(p, 'aster15', [0.8, 0.6], [8.2, 1.6]),
   redut: (p) => cells(p, 'redut', [0.8, 0.8], [8.4, 4.7]), kalibr: (p) => cells(p, 'kalibr', [0.95, 0.95], [5, 2.6]), tsirkon: (p) => cells(p, 'tsirkon', [0.95, 0.95], [5, 2.6]), oniks: (p) => cells(p, 'oniks', [0.95, 0.95], null, true), hhq9: (p) => cells(p, 'hhq9', [0.95, 0.88], [10, 7.4]), yj18: (p) => cells(p, 'yj18', [0.95, 0.88], [10, 4.5]), yj21: (p) => cells(p, 'yj21', [0.95, 0.88], [10, 1.3]), granit24: (p) => cells(p, 'granit24', [2.8, 2.2], null),
   uran: (p) => { const g = new Geo(), t = 0.55; for (const y of [-0.5, 0.5]) for (const k of [0, 1]) { const z = 0.6 + k * 0.95; g.tube([-1.9, y, z], [1.9, y, z + 3.8 * t], 0.4, 0.4, p.steel, 12); g.tube([1.9, y, z + 3.8 * t], [1.95, y, z + 3.82 * t], 0.34, 0.34, hex(0x8a3b32), 12); for (const f of [0.1, 0.5, 0.9]) { const x = -1.9 + 3.8 * f; g.tube([x, y, z + 3.8 * f * t], [x + 0.14, y, z + (3.8 * f + 0.14) * t], 0.46, 0.46, shade(p.steel, 0.85), 12); } } g.box(0, 0, 0, 2.6, 1.8, 0.5, p.steel, p.roof); return still(g); },
-  rastrub4: (p) => { const g = new Geo(), t = 0.24; for (const y of [-0.8, 0.8]) for (const k of [0, 1]) { const z = 0.2 + k * 1.5; for (let i = 0; i < 8; i++) g.box(-3.3 + i * 0.93, y, z + i * 0.93 * t, 0.94, 1.45, 1.3, p.steel, shade(p.roof, 1.15)); g.box(3.7, y, z + 7 * t + 0.1, 0.1, 1.2, 1.1, shade(p.steel, 0.7), DK); } g.box(0, 0, -0.9, 6, 2.6, 1.1, p.steel, p.roof); return still(g); },
+  rastrub4: (p) => { const g = new Geo(); quadTubes(g, p, [-0.82, 0.82], [0.95, 2.55], 7.6, 0.76, 0.24); g.box(0, 0, -0.6, 6, 3.2, 0.8, p.steel, p.roof); for (const x of [-2.2, 2.2]) g.box(x, 0, 0.1, 0.5, 3.4, 0.55 + (x + 3.8) * 0.24, p.steel, p.roof); return still(g); },
   squid: (p) => mortar(p, false), limbo: (p) => mortar(p, true), paket: (p) => { const g = new Geo(); g.cyl(0, 0, 0, 0.35, 0.8, 0.8, p.steel, p.roof); for (const y of [-0.27, 0.27]) for (const z of [0.7, 1.24]) { g.tube([-1.5, y, z], [1.7, y, z], 0.25, 0.25, p.steel, 10); g.tube([1.7, y, z], [1.72, y, z], 0.2, 0.2, DK, 10, K.DARK); } return still(g); },
   mineema: (p) => mineRail(p, 7, 0.42), minexvii: (p) => mineRail(p, 3, 0.48), mineemc: (p) => mineRail(p, 5, 0.55), minekb: (p) => mineRail(p, 4, 0.44), minelmb: (p) => mineRail(p, 4, 0.4, true), mineamd: (p) => mineRail(p, 3, 0.4, true), captor: (p) => mineRail(p, 3, 0.4, true),
 };

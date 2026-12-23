@@ -1,19 +1,19 @@
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
-import { plane, planeMaterial, rotor, rotorX } from './planes.ts';
+import { plane, planeMaterial, rotor, rotorX, stance } from './planes.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { newDeck, slotAt } from '../sim/deck.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
 const CAP = 96, geos = new Map<string, THREE.BufferGeometry>(); let mat: THREE.MeshStandardMaterial | null = null, plate: THREE.MeshStandardMaterial | null = null;
-const lift0 = (t: string) => (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
+const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
 /** An aircraft standing on its wheels, or with the engine running. */
 function standing(id: string, st: 'parked' | 'folded' | 'run') {
   const k = id + st; let q = geos.get(k); if (q) return q; const g = new Geo(), dark = hex(0x1d2124), z = lift0(id), kind = PLANES[id].kind;
   g.add(plane(id, st === 'run' && kind !== 'prop' ? 'parked' : st), 0, 0, z);
-  if (kind === 'jet') { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); }
+  if (kind === 'jet' && stance(id) === undefined) { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); }
   q = g.build(); geos.set(k, q); return q;
 }
 /** The hangar with the flight deck lifted off: hull outline, side bays, walls, bulkhead tracks and lift wells. */

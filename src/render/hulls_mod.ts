@@ -5,7 +5,6 @@ import { glaze, slab } from './hulls_escort.ts';
 import { sovremennyy, udaloy } from './hulls_soviet.ts';
 import { dome } from './mounts_mod.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { SUBS } from '../sim/ships_mod.ts';
 import { Yard, mountsBase } from './yard.ts';
 import { plane } from './planes.ts';
 import { mesh } from './fittings.ts';
@@ -83,39 +82,7 @@ function longbeach(c: ShipClass) {
 }
 
 
-/** Smooth body of revolution with the axis `axis` metres under water. */
-export function subBody(y: Yard, id: string, col: V3, low: V3) {
-  const { c, g } = y, { axis, r } = SUBS[id], N = 72, M = 28, R = (t: number) => Math.max(0.05, (r(t) * c.B) / 2), X = (t: number) => (t - 0.5) * c.L;
-  const nm = (t: number, a: number): V3 => { const e = 0.004, d = (R(Math.min(1, t + e)) - R(Math.max(0, t - e))) / (2 * e * c.L), l = Math.hypot(1, d); return [-d / l, Math.cos(a) / l, Math.sin(a) / l]; };
-  for (let i = 0; i < N; i++) { const u = (k: number) => { const f = k / N; return f > 0.88 ? 1 - (1 - f) ** 1.6 * 0.12 ** -0.6 : f; }, t0 = u(i), t1 = u(i + 1); for (let j = 0; j < M; j++) { const a = (j / M) * 6.28319, b = ((j + 1) / M) * 6.28319, P = (t: number, q: number): V3 => [X(t), Math.cos(q) * R(t), Math.sin(q) * R(t) - axis], cl = Math.sin((a + b) / 2) * R(t0) - axis < -0.6 ? low : col; g.tri(P(t1, a), P(t1, b), P(t0, b), cl, K.CANVAS, nm(t1, a), nm(t1, b), nm(t0, b)); g.tri(P(t1, a), P(t0, b), P(t0, a), cl, K.CANVAS, nm(t1, a), nm(t0, b), nm(t0, a)); } }
-}
-/** Streamlined fin from an outline of (x, half-width), leaning in toward the top. */
-export function fin(y: Yard, pts: P2[], z0: number, z1: number, topK: number, topShift: number, steps = 6, col = y.p.steel) { const cx = pts.reduce((a, q) => a + q[0], 0) / pts.length, at = (k: number): P2[] => { const s = 1 - (1 - topK) * k * k; const h = pts.map(([a, b]): P2 => [cx + (a - cx) * s + topShift * k, b * Math.sqrt(Math.max(0.05, 1 - 0.75 * k * k * (1 - topK) * 2))]); return [...h, ...h.slice(1, -1).map(([a, b]): P2 => [a, -b]).reverse()]; }; for (let i = 0; i < steps; i++) y.g.prism(at(i / steps), z0 + ((z1 - z0) * i) / steps, z0 + ((z1 - z0) * (i + 1)) / steps, col, shade(col, 1.15), K.CANVAS, at((i + 1) / steps)); }
 export const masts = (y: Yard, list: [number, number, number, number][], z: number) => { for (const [x, yy, r, h] of list) { y.g.tube([x, yy, z], [x, yy, z + h], r, r * 0.75, shade(y.p.steel, 1.35), 9); y.g.tube([x, yy, z + h], [x, yy, z + h + 0.5], r * 0.6, r * 0.45, y.p.dark, 7); } };
-export const hatchRing = (y: Yard, x: number, z: number, r = 0.45) => { y.g.cyl(x, 0, z - 0.1, z + 0.05, r, r, y.p.steel, shade(y.p.steel, 1.5), K.CANVAS, 1, 16); };
-
-function losangeles(c: ShipClass) {
-  const p = PAINT.ssn, y = new Yard(c, p, p.steel, K.CANVAS), g = y.g, blk = hex(0x2a2e32); subBody(y, 'losangeles', blk, hex(0x33272a));
-  fin(y, [[28.8, 0], [28.3, 0.55], [26.6, 0.98], [24.4, 1.08], [21.8, 0.8], [19.2, 0.08], [19, 0]], 1.6, 8.7, 0.94, 0, 4); g.box(24.5, 0, 8.7, 6.2, 1.25, 0.03, blk, shade(blk, 1.3), K.CANVAS); g.box(27.2, 0, 8.6, 1.5, 0.9, 0.16, DK, DK, K.DARK); both((s) => g.prism([[27.3, s * 0.8], [26.7, s * 5.6], [24.9, s * 5.6], [24.7, s * 0.8]], 6.1, 6.4, blk, shade(blk, 1.2), K.CANVAS));
-  masts(y, [[25.6, 0, 0.2, 2.4], [24.7, 0.28, 0.15, 3.0], [23.8, 0, 0.24, 1.6], [22.8, -0.2, 0.15, 1.9]], 8.7); g.box(23.8, 0, 10.6, 0.3, 1.2, 0.4, shade(blk, 1.6), shade(blk, 1.9), K.CANVAS);
-  // Cruciform stern with the towed-array fairing along the starboard side of the casing.
-  g.prism([[-49.4, -0.2], [-49.4, 0.2], [-53.4, 0.16], [-53.4, -0.16]], -2, 4.6, blk, blk, K.CANVAS, [[-50.4, -0.12], [-50.4, 0.12], [-53.4, 0.12], [-53.4, -0.12]]); both((s) => g.prism([[-48.6, s * 1], [-50.6, s * 6], [-53, s * 6], [-53, s * 0.8]], -2.95, -2.6, hex(0x2b2527), blk, K.CANVAS)); g.tube([-48, -1.5, 1.45], [16, -1.9, 1.95], 0.24, 0.24, shade(blk, 1.15), 8, K.CANVAS);
-  for (const x of [38.5, 33, 12, -8, -22]) hatchRing(y, x, y.z(x)); both((s) => { for (let x = -36; x < 40; x += 12.5) g.box(x, s * 0.75, y.z(x) - 0.12, 0.9, 0.16, 0.14, DK, shade(blk, 1.6), K.CANVAS); }); line(g, [36, 0.55], [-30, 0.55], 2.36, 0.05, shade(blk, 1.6)); y.flag('USA', 20.4, 9.8, 0.9); return y;
-}
-function charlie(c: ShipClass) {
-  const p = PAINT.ussrsub, y = new Yard(c, p, p.steel, K.CANVAS), g = y.g, blk = hex(0x30363a); subBody(y, 'charlie', blk, hex(0x38302f));
-  // Broad flat casing over the bow missile tubes, running aft along the hull.
-  const hump: P2[] = [[43.5, 0], [42.4, 1.6], [39, 3.2], [35, 3.75], [24, 3.75], [18, 3.1], [12, 1.7], [-6, 1.35], [-30, 0.7], [-36, 0]]; const T = hump.map(([a, b]): P2 => [a * 0.985, Math.max(0, b - 0.5)]); g.prism([...hump, ...hump.slice(1, -1).map(([a, b]): P2 => [a, -b]).reverse()], 0.2, 2.72, blk, shade(blk, 1.12), K.CANVAS, [...T, ...T.slice(1, -1).map(([a, b]): P2 => [a, -b]).reverse()]);
-  fin(y, [[14.8, 0], [14.2, 0.9], [12, 1.45], [8, 1.5], [3, 1.05], [-2.4, 0.1], [-2.8, 0]], 2.4, 7.3, 0.82, 1.1, 6); g.box(12.2, 0, 7.3, 2.1, 1, 0.14, DK, DK, K.DARK); masts(y, [[9.6, 0, 0.26, 2.6], [8, 0.2, 0.17, 3.2], [6.6, -0.1, 0.22, 2]], 7.2); g.box(9.6, 0, 9.8, 0.3, 1.3, 0.45, shade(blk, 1.5), shade(blk, 1.8), K.CANVAS);
-  both((s) => { for (let x = -30; x < 20; x += 4.4) g.box(x, s * (y.hb(x) + 1.9), 1.1, 1.9, 0.12, 0.3, DK, DK, K.DARK); g.prism([[41.6, s * 2.6], [40.9, s * 6.6], [39.2, s * 6.6], [39, s * 3]], 0.5, 0.75, blk, shade(blk, 1.2), K.CANVAS); g.prism([[-40, s * 0.8], [-42.4, s * 5.6], [-45, s * 5.6], [-45, s * 0.6]], -1.8, -1.5, blk, blk, K.CANVAS); }); g.prism([[-41, -0.22], [-41, 0.22], [-45.6, 0.14], [-45.6, -0.14]], -1.4, 4.2, blk, shade(blk, 1.2), K.CANVAS, [[-42.6, -0.12], [-42.6, 0.12], [-45.6, 0.1], [-45.6, -0.1]]);
-  for (const x of [20, -10, -24]) hatchRing(y, x, 2.75); y.flag('USSR', 1.8, 8.4, 0.9); return y;
-}
-function alfa(c: ShipClass) {
-  const p = PAINT.ussrsub, y = new Yard(c, p, p.steel, K.CANVAS), g = y.g, blk = hex(0x343b3f); subBody(y, 'alfa', blk, hex(0x33302f));
-  fin(y, [[21.5, 0], [20.6, 0.95], [18, 1.65], [13.5, 1.85], [8, 1.35], [2, 0.25], [0.6, 0]], 1.9, 6.2, 0.62, 2.2, 9); g.box(15.6, 0, 6.15, 1.6, 0.9, 0.12, DK, DK, K.DARK); both((s) => g.box(17.6, s * 0.52, 5.7, 1.2, 0.05, 0.35, GLASS, GLASS, K.DARK)); masts(y, [[13.6, 0, 0.22, 2.6], [12.4, 0.15, 0.15, 3.1]], 6.1);
-  both((s) => { g.prism([[-33.4, s * 0.6], [-35.4, s * 4.8], [-37.4, s * 4.8], [-37.2, s * 0.5]], -2.3, -2.05, blk, blk, K.CANVAS); g.tube([-35.2, s * 4.8, -2.2], [-37.8, s * 4.8, -2.2], 0.3, 0.2, blk, 8, K.CANVAS); for (let x = -14; x < 32; x += 6) if (x < 0 || x > 22) g.box(x, s * 1.5, y.z(x) - 0.35, 1.3, 0.1, 0.18, DK, DK, K.DARK); }); g.prism([[-33.6, -0.18], [-33.6, 0.18], [-37.6, 0.13], [-37.6, -0.13]], -1.8, 4, blk, shade(blk, 1.2), K.CANVAS, [[-35, -0.1], [-35, 0.1], [-37.5, 0.1], [-37.5, -0.1]]); for (const x of [27, -8, -18]) hatchRing(y, x, y.z(x)); y.flag('USSR', 5.8, 6.6, 0.8); return y;
-}
-
 const SOVDECK = hex(0x74483c);
 function nanuchka(c: ShipClass) {
   const p = PAINT.ussr, y = new Yard(c, p, SOVDECK, K.DECK), g = y.g;
@@ -130,6 +97,6 @@ function nanuchka(c: ShipClass) {
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 export const FLEET_MOD: Record<string, Entry> = {
   nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
-  losangeles: { f: losangeles, paint: 'ssn', funnels: [] }, charlie: { f: charlie, paint: 'ussrsub', funnels: [] }, alfa: { f: alfa, paint: 'ussrsub', funnels: [] }, sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-13.8, 0, 17.4]] },
+  sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-13.8, 0, 17.4]] },
   udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.8, 2.7, 17.6], [-0.8, -2.7, 17.6], [-21.3, 2.7, 16.6], [-21.3, -2.7, 16.6]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
 };

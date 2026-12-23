@@ -8,6 +8,6 @@ export const CELLS: Record<string, [number, number][]> = {
   sm2vls: m41.slice(0, 45), tasm16: m41.slice(45), sm2b: m29.slice(0, 21), vlasroc8: m29.slice(21), san6s: grid(4, 2, 5, 5),
   tasm61: m41.slice(0, 45), vlasroc: m41.slice(45),
   sm2c: deal(grid(8, 4, 1.06, 0.72, 0.28)), sm6: deal(grid(8, 3, 1.06, 0.72)), essm: grid(8, 1, 1.06, 0.72), mst: grid(6, 2, 1.06, 0.8), aster30: deal(grid(8, 4, 0.95, 0.95, 0.2)), aster15: grid(8, 2, 0.95, 0.7), redut: deal(grid(8, 4, 0.95, 0.95, 0.2)), kalibr: grid(4, 2, 1.1, 1.1), tsirkon: grid(4, 2, 1.1, 1.1), oniks: grid(6, 4, 1.7, 1.2), hhq9: deal(grid(8, 6, 1.15, 1.05, 0.3)), yj18: deal(grid(8, 4, 1.15, 1.05)), yj21: grid(8, 1, 1.15, 1), granit24: grid(12, 2, 3.4, 11.6),
-  tasmcap: grid(6, 2, 1.35, 1.7), ssn7: grid(4, 1, 3.3, 1), ssn19: grid(5, 4, 4.7, 2.9, 0.35), san6: grid(4, 3, 4.2, 4.4), san9: grid(2, 2, 2.9, 2.9),
+  tasmcap: grid(6, 2, 1.35, 1.7), ssn7: grid(4, 1, 3.3, 1), ssn19: grid(5, 4, 4.15, 3.55), san6: grid(4, 3, 3.7, 4.5), san9: grid(2, 2, 2.9, 2.9),
 };
 export const cellOf = (id: string, k: number): [number, number] => { const c = CELLS[id]; return c ? c[k % c.length] : [0, 0]; };
