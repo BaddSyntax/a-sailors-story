@@ -3,6 +3,7 @@ import type { P2, V3 } from './geo.ts';
 import { modernMount } from './mounts_mod.ts';
 import { MORE } from './mounts_more.ts';
 import { NEW } from './mounts_new.ts';
+import { plain } from './mounts_extra.ts';
 
 /** A weapon mount: `base` trains, `barrel` also elevates about its trunnion. All face +x. */
 export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
@@ -124,7 +125,7 @@ export function mountModel(id: string, nation: string): MountModel {
     case 'mk15': m = tubes(p, 5); break;
     case 'dcrail': case 'jprail': { const g = new Geo(); for (const s of [1, -1]) g.box(-1.5, s * 0.5, 0, 6.5, 0.12, 0.9, p.steel, shade(p.steel, 1.1)); for (let i = 0; i < 8; i++) g.tube([1.2 - i * 0.72, -0.42, 0.55], [1.2 - i * 0.72, 0.42, 0.55], 0.33, 0.33, shade(p.dark, 2), 10); m = { base: g, barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 }; break; }
     case 'kgun': case 'jpthrow': { const g = new Geo(); g.box(0, 0, 0, 0.8, 0.8, 0.3, p.steel, p.roof); g.tube([0, 0, 0.3], [0.5, 0, 0.9], 0.14, 0.14, p.steel); g.tube([0.55, -0.42, 1.05], [0.55, 0.42, 1.05], 0.28, 0.28, shade(p.dark, 2), 10); for (let i = 0; i < 3; i++) g.tube([-1, -0.42 + i * 0.0, 0.3 + i * 0.5], [-1, 0.42, 0.3 + i * 0.5], 0.26, 0.26, shade(p.dark, 2), 10); m = { base: g, barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 }; break; }
-    default: m = MORE[id]?.(p) ?? NEW[id]?.(p) ?? modernMount(id, p) ?? { base: new Geo(), barrel: null, ys: [], tx: 0, tz: 0, muzzle: 0 };
+    default: m = MORE[id]?.(p) ?? NEW[id]?.(p) ?? modernMount(id, p) ?? plain(id, p);
   }
   cache.set(key, m);
   return m;
