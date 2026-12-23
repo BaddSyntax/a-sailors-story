@@ -12,9 +12,9 @@ export const FLEET_CW: Record<string, ShipClass> = {
     id: 'bunkerhill', name: 'USS Bunker Hill', cls: 'Ticonderoga class', nation: 'USA', era: E, type: 'CG', year: 1988,
     blurb: 'Aegis at sea. Four fixed radar faces see everything at once, and 122 launch cells answer. Built to stop the regimental missile raid that older ships could not.',
     L: 172.8, B: 16.8, T: 7, std: 8910, full: 9957, speed: 32.5, power: '80,000 shp, 4 gas turbines, 2 shafts', crew: 387, range: '6,000 nm at 20 kts', air: [['sh60', 2]], ...none, turret: 5,
-    hull: form({ bow: 0.46, run: 0.2, stern: 0.76, swl: 0.64, z: [4.4, 7.4, 11.2], step: [0.1, 4.4] }), citadel: [-40, 40], superstr: [-31, 34, 7.8, 19], eye: 28, top: 46, turn: 780, accel: 0.16,
+    hull: form({ bow: 0.46, run: 0.2, stern: 0.76, swl: 0.64, z: [4.4, 7, 10.4], step: [0.14, 4.4] }), citadel: [-40, 40], superstr: [-31, 34, 7.8, 19], eye: 28, top: 46, turn: 780, accel: 0.16,
     radar: [r('SPS-55 surface search', 45, 38), r('SPQ-9A fire control', 37, 32, true)], airR: 370, sonar: { active: 18000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.48, chaff: 48, decoys: 6, defense: 6, noise: 0.4, searchlights: 0, smoke: false,
-    mounts: [on('us5_54', 52.6, 0, 0.2, 0, 150, 'gun'), on('us5_54', -73.4, 0, 0.2, 180, 150, 'gun'), on('sm2vls', 41.4, 0, 0.6, 0, 180, 'sm2'), on('tasm16', 41.4, 0, 0.61, 0, 180, 'tlam'), on('sm2vls', -61.5, 0, 0.6, 0, 180, 'sm2'), { ...on('vlasroc', -61.5, 0, 0.61, 0, 180, 'asroc') }, ...both('harpoon', -82.6, 2.6, 0.1, 150, 180, 'ssm', true), ...both('phalanx', 2.7, 5.2, 8.6, 90, 125, 'ciws', true), ...both('mk32', -55, 6.6, 0.2, 90, 60, 'tt', true)],
+    mounts: [on('us5_54', 53.6, 0, 0.2, 0, 150, 'gun'), on('us5_54', -71.8, 0, 0.2, 180, 150, 'gun'), on('sm2vls', 41.4, 0, 0.35, 0, 180, 'sm2'), on('tasm16', 41.4, 0, 0.36, 0, 180, 'tlam'), on('sm2vls', -57.1, 0, 0.35, 0, 180, 'sm2'), on('vlasroc', -57.1, 0, 0.36, 0, 180, 'asroc'), on('harpoon', -81.4, -0.6, 0.05, -90, 180, 'ssm'), on('harpoon', -84.2, 0.6, 0.05, 90, 180, 'ssm'), ...both('phalanx', 3.5, 5.4, 9, 90, 125, 'ciws', true), ...both('mk32', -43.5, 6, -2.5, 90, 45, 'tt', true)],
   }, US),
   arleighburke: build({
     id: 'arleighburke', name: 'USS Arleigh Burke', cls: 'Arleigh Burke class', nation: 'USA', era: E, type: 'DD', year: 1991,

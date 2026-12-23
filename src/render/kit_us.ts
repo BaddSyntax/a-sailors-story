@@ -76,3 +76,14 @@ export function fitOn(y: Yard, id: string, x: number, yy: number, z: number, fac
 export function coaming(y: Yard, x: number, l: number, w: number, z: number, h: number) { const g = y.g; g.box(x, 0, z, l, w, h, y.p.steel, y.p.roof, K.DECK); }
 /** Ship's boat under a pair of davits. */
 export function gig(y: Yard, x: number, s: number, yy: number, z: number, l = 7.4, dz = z) { y.boat(x, s * yy, z + 0.4, l, l * 0.3); for (const q of [-0.34, 0.34]) { pipe(y.g, [x + q * l, s * (yy - 1.7), dz], [x + q * l, s * (yy - 1.5), z + 2.6], 0.16, y.p.steel); pipe(y.g, [x + q * l, s * (yy - 1.5), z + 2.6], [x + q * l, s * (yy + 0.1), z + 3.1], 0.14, y.p.steel); pipe(y.g, [x + q * l, s * yy, z + 3.1], [x + q * l, s * yy, z + 1.2], 0.03, y.p.dark, 3); } }
+/** Any outline carried up to another, railed round the roof. */
+export function slope(y: Yard, pts: P2[], z0: number, z1: number, top: P2[], rail = true) { y.g.prism(pts, z0, z1, y.p.steel, y.p.roof, K.DECK, top); if (rail) openRail(y, top, z1); }
+/** Hull sides carried aft past a break in the deck and curving down to the lower one. */
+export function wings(y: Yard, x: number, l: number, lo: number, hi: number, cut = 1.6) {
+  const g = y.g, n = Math.ceil(l), h = (X: number) => { const k = Math.min(1, Math.max(0, (X - (x - l)) / cut)); return lo + (hi - lo) * Math.sin(k * Math.PI / 2); };
+  two((s) => { for (let i = 0; i < n; i++) { const a = x - (l * i) / n, b = x - (l * (i + 1)) / n, q = (X: number, z: number, o: number): V3 => [X, s * (y.hb(X) - o), z], A = q(a, lo - 0.1, 0), B = q(b, lo - 0.1, 0), C = q(b, h(b), 0), D = q(a, h(a), 0), a2 = q(a, lo - 0.1, 0.14), b2 = q(b, lo - 0.1, 0.14), c2 = q(b, h(b), 0.14), d2 = q(a, h(a), 0.14), f = (p: V3, r: V3, t: V3, u: V3, k: number) => (s > 0 ? g.quad(p, r, t, u, USN, k) : g.quad(u, t, r, p, USN, k)); f(A, B, C, D, K.HULL); f(b2, a2, d2, c2, K.STEEL); f(D, C, c2, d2, K.STEEL); } });
+}
+/** Solid bulwark along the forecastle edge, `h` high, fading in over the first metres. */
+export function bulwark(y: Yard, x0: number, x1: number, h: number, col: V3 = USN) {
+  const g = y.g, n = 16; two((s) => { for (let i = 0; i < n; i++) { const a = x0 + ((x1 - x0) * i) / n, b = x0 + ((x1 - x0) * (i + 1)) / n, H = (x: number) => h * Math.min(1, (x - x0) / 5 + 0.02), q = (x: number, v: number, o: number): V3 => [x, s * Math.max(0.05, y.hb(x) - o), y.z(x) + v - 0.05], A = q(a, 0, 0), B = q(b, 0, 0), C = q(b, H(b), -0.05), D = q(a, H(a), -0.05), a2 = q(a, 0, 0.12), b2 = q(b, 0, 0.12), c2 = q(b, H(b), 0.07), d2 = q(a, H(a), 0.07), f = (p: V3, r: V3, t: V3, u: V3, c: V3, k: number) => (s > 0 ? g.quad(u, t, r, p, c, k) : g.quad(p, r, t, u, c, k)); f(A, B, C, D, col, K.HULL); f(b2, a2, d2, c2, shade(col, 0.85), K.STEEL); f(D, C, c2, d2, shade(col, 1.15), K.STEEL); } });
+}
