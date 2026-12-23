@@ -11,6 +11,7 @@ export const PAINT: Record<string, Paint> = {
   Germany: { steel: hex(0xa3a9aa), roof: hex(0x82898c), dark: hex(0x1b1d1f) },
   Britain: { steel: hex(0x8a9498), roof: hex(0x757f84), dark: hex(0x1b1e20) },
   Japan: { steel: hex(0x747b7e), roof: hex(0x646b6e), dark: hex(0x191b1c) },
+  SB: { steel: hex(0xb3b8b6), roof: hex(0x9aa09f), dark: hex(0x1d1f20) },
   HSF: { steel: hex(0x9aa1a2), roof: hex(0x767d80), dark: hex(0x1b1d1f) },
   merch: { steel: hex(0x808a8d), roof: hex(0x6c7678), dark: hex(0x1c1e1f) },
   merchJ: { steel: hex(0x737877), roof: hex(0x626766), dark: hex(0x1a1b1b) },

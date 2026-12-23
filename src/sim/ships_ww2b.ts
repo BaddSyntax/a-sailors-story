@@ -1,0 +1,136 @@
+import { both, build, form, on } from './shape.ts';
+import type { MountDef, ShipClass } from './shipdef.ts';
+
+const US = { main: 'Main battery', sec: '5" guns', aa40: '40 mm Bofors', aa20: '20 mm Oerlikon', torp: '21" torpedoes', dc: 'Depth charges', hh: 'Hedgehog' };
+const DE = { main: 'Main battery', sec: '15 cm secondary', flak: '10.5 cm flak', aa37: '3.7 cm flak', aa20: '2 cm flak', torp: 'Torpedoes', dc: 'Depth charges' };
+const UK = { main: 'Main battery', sec: '6" secondary', ha: '4" guns', pom: 'Pom-poms', aa20: '20 mm Oerlikon', torp: '21" torpedoes', dc: 'Depth charges', hh: 'Hedgehog' };
+const JP = { main: 'Main battery', sec: 'Secondary guns', ha: '12.7 cm high-angle', aa25: '25 mm guns', torp: 'Type 93 torpedoes', dc: 'Depth charges' };
+/** Several pairs of one weapon: [x, y, height above the deck], training outboard. */
+const sides = (w: string, b: string, at: [number, number, number][], arc = 80, lean = 0.6): MountDef[] => at.flatMap(([x, y, up]) => both(w, x, y, up, 90 - Math.max(-35, Math.min(35, x * lean)), arc, b));
+const mid = (w: string, x: number, up: number, b: string, stow = 180): MountDef => ({ ...on(w, x, 0, up, 90, 180, b), stow });
+const E = 'WW2', search = (name: string, range: number, h: number, fc = false) => ({ name, range, h, fc });
+export const FLEET_WW2B: Record<string, ShipClass> = {
+  washington: build({
+    id: 'washington', name: 'USS Washington', cls: 'North Carolina class', nation: 'USA', era: E, type: 'BB', year: 1944,
+    blurb: 'The only American battleship to sink an enemy battleship in single combat: Kirishima, at night, by radar, off Savo Island.',
+    L: 222.1, B: 33, T: 10, std: 37484, full: 44377, speed: 28, power: '121,000 shp, 4 shafts', crew: 2339, range: '17,450 nm at 15 kts', air: [['kingfisher', 3]], belt: 305, deck: 140, turret: 406, tds: 0.45,
+    hull: form({ bow: 0.44, run: 0.3, stern: 0.35, swl: 0.12, z: [6.6, 7.6, 10.8], full: 2.2 }), citadel: [-74, 66], superstr: [-36, 30, 9.5, 20], eye: 38, top: 47, turn: 620, accel: 0.045, radar: [search('SG surface search', 41, 36), search('Mk 8 fire control', 37, 33, true)], searchlights: 4, smoke: true,
+    mounts: [on('us16_45', 58, 0, 0.7, 0, 148, 'main'), on('us16_45', 39.5, 0, 3.9, 0, 148, 'main'), on('us16_45', -61, 0, 0.7, 180, 148, 'main'), ...sides('us5_38t', 'sec', [[20, 11.6, 2.6], [11, 9.8, 5.2], [1, 11.9, 2.6], [-9, 9.8, 5.2], [-19, 11.6, 2.6]]),
+      ...sides('us40q', 'aa40', [[29, 6.4, 7.6], [5, 6.4, 8.4], [-3, 6.4, 8.4], [-29, 6, 6.4], [-37, 7.4, 1.4]]), on('us40q', -100, 0, 0.5, 180, 140, 'aa40.S'), on('us40q', 39.5, 0, 8.4, 0, 150, 'aa40.P'), ...sides('us20', 'aa20', [[74, 4.6, 0.2], [70, 5.4, 0.2], [30, 11.4, 0.2], [26, 12, 0.2], [-26, 13, 0.2], [-30, 12.8, 0.2], [-78, 7, 0.2], [-82, 6.6, 0.2], [-86, 6, 0.2]])],
+  }, US),
+  baltimore: build({
+    id: 'baltimore', name: 'USS Baltimore', cls: 'Baltimore class', nation: 'USA', era: E, type: 'CA', year: 1944,
+    blurb: 'A heavy cruiser built with no treaty limits: nine 8-inch guns, a dozen 5-inch and a wall of Bofors.',
+    L: 205.3, B: 21.6, T: 7.3, std: 14472, full: 17031, speed: 33, power: '120,000 shp, 4 shafts', crew: 2039, range: '10,000 nm at 15 kts', air: [['kingfisher', 2]], belt: 152, deck: 64, turret: 203, tds: 0.15,
+    hull: form({ bow: 0.44, run: 0.3, stern: 0.55, swl: 0.3, z: [6.4, 6.6, 9.8] }), citadel: [-52, 60], superstr: [-34, 30, 6, 14], eye: 32, top: 40, turn: 800, accel: 0.07, radar: [search('SG surface search', 38, 32), search('Mk 8 fire control', 35, 26, true)], searchlights: 4, smoke: true,
+    mounts: [on('us8_55', 57, 0, 0.6, 0, 148, 'main'), on('us8_55', 43.5, 0, 3.4, 0, 148, 'main'), on('us8_55', -53, 0, 0.6, 180, 148, 'main'), on('us5_38t', 33, 0, 5.6, 0, 130, 'sec.P'), on('us5_38t', -40, 0, 3.4, 180, 130, 'sec.S'), ...sides('us5_38t', 'sec', [[20, 7.8, 2.4], [-19, 7.8, 2.4]]),
+      ...sides('us40q', 'aa40', [[27, 5, 6.4], [8, 6.6, 2.6], [-8, 6.6, 2.6], [-32, 5, 4.4], [-72, 5, 0.4]]), on('us40q', 78, 0, 0.4, 0, 130, 'aa40.P'), on('us40q', -96, 0, 0.4, 180, 130, 'aa40.S'), ...sides('us20', 'aa20', [[70, 4, 0.2], [30, 8.6, 0.2], [13, 9.4, 0.2], [-2, 9.4, 0.2], [-27, 9, 0.2], [-62, 7.6, 0.2]])],
+  }, { ...US, main: '8" main battery' }),
+  cleveland: build({
+    id: 'cleveland', name: 'USS Cleveland', cls: 'Cleveland class', nation: 'USA', era: E, type: 'CL', year: 1943,
+    blurb: 'Twelve 6-inch guns that never seem to stop firing. The most numerous cruiser class ever built.',
+    L: 186, B: 20.2, T: 7.5, std: 11744, full: 14131, speed: 32.5, power: '100,000 shp, 4 shafts', crew: 1285, range: '11,000 nm at 15 kts', air: [['kingfisher', 2]], belt: 127, deck: 51, turret: 165, tds: 0.1,
+    hull: form({ bow: 0.44, run: 0.3, stern: 0.6, swl: 0.35, z: [6.2, 6.3, 9.2] }), citadel: [-48, 54], superstr: [-28, 28, 6, 13], eye: 30, top: 38, turn: 740, accel: 0.075, radar: [search('SG surface search', 38, 31), search('Mk 8 fire control', 35, 24, true)], searchlights: 4, smoke: true,
+    mounts: [on('us6_47', 53, 0, 0.6, 0, 148, 'main'), on('us6_47', 41, 0, 3.2, 0, 148, 'main'), on('us6_47', -38, 0, 3.2, 180, 148, 'main'), on('us6_47', -50, 0, 0.6, 180, 148, 'main'), on('us5_38t', 31, 0, 5.4, 0, 130, 'sec.P'), on('us5_38t', -27, 0, 5.4, 180, 130, 'sec.S'), ...sides('us5_38t', 'sec', [[17, 7.2, 2.4], [-13, 7.2, 2.4]]),
+      ...sides('us40q', 'aa40', [[5, 6.6, 2.6], [-19, 5.6, 4.6]]), ...sides('us40t', 'aa40', [[24, 5, 5.4], [-84, 3.4, 0.4]]), ...sides('us20', 'aa20', [[64, 4, 0.2], [28, 8, 0.2], [11, 8.8, 0.2], [0, 9, 0.2], [-22, 8.6, 0.2], [-60, 7, 0.2]])],
+  }, { ...US, main: '6" main battery' }),
+  sumner: build({
+    id: 'sumner', name: 'USS Allen M. Sumner', cls: 'Allen M. Sumner class', nation: 'USA', era: E, type: 'DD', year: 1944,
+    blurb: 'Six 5-inch guns in twin mounts, ten torpedoes, twin rudders and Hedgehog. Wetter and heavier than a Fletcher, and turns inside her.',
+    L: 114.8, B: 12.5, T: 4.4, std: 2200, full: 3218, speed: 36.5, power: '60,000 shp, 2 shafts', crew: 336, range: '6,000 nm at 15 kts', belt: 19, deck: 13, turret: 6, tds: 0,
+    hull: form({ bow: 0.45, run: 0.32, stern: 0.55, swl: 0.45, z: [3, 3.3, 6.4] }), citadel: [-22, 20], superstr: [-34, 30, 4, 8], eye: 22, top: 29, turn: 640, accel: 0.14, radar: [search('SG surface search', 36, 25), search('Mk 12 fire control', 33, 16, true)], sonar: { active: 3000, passive: 4200 }, searchlights: 2, smoke: true,
+    mounts: [on('us5_38t', 38, 0, 0.4, 0, 148, 'main'), on('us5_38t', 30, 0, 2.8, 0, 145, 'main'), on('us5_38t', -37, 0, 0.4, 180, 148, 'main'), mid('mk15', -3, 2.6, 'torp', 0), mid('mk15', -17.5, 2.6, 'torp'), ...both('us40q', -24, 2.9, 2.8, 130, 90, 'aa40', true), ...both('us40t', 21, 3.8, 4.8, 80, 85, 'aa40', true), ...sides('us20', 'aa20', [[15, 4.9, 0.2], [2, 5.1, 0.2], [-10, 5.1, 0.2]]), ...both('hedgehog', 25.4, 3.7, 0.2, 0, 10, 'hh', true), ...both('dcrail', -54.6, 2.2, 0.1, 180, 10, 'dc', true), ...both('kgun', -45, 4, 0.1, 90, 10, 'dc', true), ...both('kgun', -48, 3.9, 0.1, 90, 10, 'dc', true)],
+  }, { ...US, main: '5" main battery' }),
+  sanfrancisco: build({
+    id: 'sanfrancisco', name: 'USS San Francisco', cls: 'New Orleans class', nation: 'USA', era: E, type: 'CA', year: 1942,
+    blurb: 'Fought the battleship Hiei at ranges where the shells flew flat, lost her admiral and most of her bridge, and came home.',
+    L: 179.3, B: 18.8, T: 6.9, std: 10136, full: 12463, speed: 32.7, power: '107,000 shp, 4 shafts', crew: 868, range: '10,000 nm at 15 kts', air: [['kingfisher', 4]], belt: 127, deck: 57, turret: 203, tds: 0.05,
+    hull: form({ bow: 0.44, run: 0.32, stern: 0.4, swl: 0.15, z: [4.9, 7.4, 9.4], step: [0.4, 5] }), citadel: [-46, 50], superstr: [-36, 30, 5.5, 12], eye: 30, top: 38, turn: 750, accel: 0.075, radar: [search('SC search', 18, 32), search('Mk 3 fire control', 27, 26, true)], searchlights: 4, smoke: true,
+    mounts: [on('us8_55', 50, 0, 0.6, 0, 148, 'main'), on('us8_55', 38, 0, 3.4, 0, 148, 'main'), on('us8_55', -48, 0, 0.8, 180, 148, 'main'), ...sides('us5_25', 'sec', [[20, 7.2, 2.4], [14, 7.4, 2.4], [6, 7.6, 2.4], [0, 7.6, 2.4]]), ...sides('us11q', 'aa40', [[26, 4.6, 5], [-30, 4.4, 5.6]]), ...sides('us20', 'aa20', [[30, 7.6, 0.2], [-4, 8.2, 0.2], [-10, 8.2, 0.2], [-62, 6, 0.2], [-66, 5.6, 0.2]])],
+  }, { ...US, main: '8" main battery', aa40: '1.1" guns' }),
+  scharnhorst: build({
+    id: 'scharnhorst', name: 'Scharnhorst', cls: 'Scharnhorst class', nation: 'Germany', era: E, type: 'BB', year: 1943,
+    blurb: 'Fast, lucky and strongly built, with eleven-inch guns that fire quickly but hit lightly for her size. Her last fight was against Duke of York in the Arctic night.',
+    L: 234.9, B: 30, T: 9.9, std: 34841, full: 38900, speed: 31.5, power: '160,000 shp, 3 shafts', crew: 1840, range: '7,100 nm at 19 kts', air: [['ar196', 3]], belt: 350, deck: 95, turret: 360, tds: 0.45,
+    hull: form({ bow: 0.44, run: 0.3, stern: 0.35, swl: 0.15, z: [6, 6, 10.6], full: 2.2 }), citadel: [-78, 80], superstr: [-48, 42, 8, 17], eye: 34, top: 46, turn: 900, accel: 0.05, radar: [search('FuMO 27 Seetakt', 22, 34, true)], searchlights: 6, smoke: true,
+    mounts: [on('de28_54', 66, 0, 0.8, 0, 145, 'main'), on('de28_54', 49, 0, 3.9, 0, 145, 'main'), on('de28_54', -60, 0, 0.8, 180, 145, 'main'), ...sides('de15_55', 'sec', [[28, 10.8, 0.5], [-28, 11.2, 0.5]]), ...sides('de15s', 'sec', [[14, 12, 0.3], [4, 12.4, 0.3]]), ...sides('de105_65', 'flak', [[20, 10.2, 3], [-10, 11.2, 3], [-19, 11.2, 3]]), on('de105_65', -44, 0, 5.8, 180, 140, 'flak.S'),
+      ...sides('de37', 'aa37', [[36, 6, 6.4], [10, 9, 3], [-36, 6.8, 3.2], [-42, 6.4, 3.2]]), ...sides('de20', 'aa20', [[32, 7.6, 3.2], [24, 4.4, 9], [-3, 9.8, 3], [-78, 7, 0.2], [80, 5, 0.2]]), ...both('g7a3', -3, 12, 0.3, 90, 60, 'torp')],
+  }, { ...DE, main: '28 cm main battery' }),
+  prinzeugen: build({
+    id: 'prinzeugen', name: 'Prinz Eugen', cls: 'Admiral Hipper class', nation: 'Germany', era: E, type: 'CA', year: 1941,
+    blurb: 'Bismarck\'s consort in the Denmark Strait and the first to hit Hood. Beautiful fire control, temperamental machinery, a dozen torpedo tubes.',
+    L: 212.5, B: 21.7, T: 7.2, std: 16970, full: 19042, speed: 32.5, power: '133,630 shp, 3 shafts', crew: 1400, range: '6,800 nm at 18 kts', air: [['ar196', 3]], belt: 80, deck: 50, turret: 160, tds: 0.25,
+    hull: form({ bow: 0.44, run: 0.3, stern: 0.38, swl: 0.16, z: [5.6, 5.8, 9.6], full: 2.2 }), citadel: [-66, 68], superstr: [-42, 44, 6, 14], eye: 32, top: 42, turn: 780, accel: 0.065, radar: [search('FuMO 27 Seetakt', 20, 31, true)], sonar: { active: 0, passive: 9000 }, searchlights: 6, smoke: true,
+    mounts: [on('de203_60', 67, 0, 0.6, 0, 145, 'main'), on('de203_60', 55, 0, 3.4, 0, 145, 'main'), on('de203_60', -50, 0, 3.4, 180, 145, 'main'), on('de203_60', -63, 0, 0.6, 180, 145, 'main'), ...sides('de105_65', 'flak', [[24, 7.8, 2.8], [5, 8.4, 2.8], [-21, 7.8, 2.8]]), ...sides('de37', 'aa37', [[34, 5.2, 5.4], [-13, 7, 2.8], [-36, 5, 4.4]]), ...sides('de20', 'aa20', [[30, 6.4, 2.8], [14, 7.8, 2.8], [-29, 6.6, 2.8], [-74, 5.6, 0.2]]), ...both('g7a3', 14.5, 8.8, 0.3, 90, 60, 'torp'), ...both('g7a3', -30, 8.6, 0.3, 90, 60, 'torp')],
+  }, { ...DE, main: '20.3 cm main battery' }),
+  z39: build({
+    id: 'z39', name: 'Z 39', cls: 'Type 1936A (Mob) destroyer', nation: 'Germany', era: E, type: 'DD', year: 1943,
+    blurb: 'A destroyer with cruiser guns. Fifteen-centimetre shells hit hard, but the twin turret buries her bow in any sea.',
+    L: 127, B: 12, T: 4.2, std: 2519, full: 3691, speed: 36, power: '70,000 shp, 2 shafts', crew: 332, range: '2,240 nm at 19 kts', belt: 0, deck: 0, turret: 15, tds: 0,
+    hull: form({ bow: 0.44, run: 0.32, stern: 0.45, swl: 0.36, z: [3, 3.3, 7], step: [0.72, 3.3] }), citadel: [-26, 22], superstr: [-38, 36, 4, 9], eye: 22, top: 28, turn: 850, accel: 0.13, radar: [search('FuMO 21 Seetakt', 14, 20, true)], sonar: { active: 2400, passive: 4500 }, searchlights: 2, smoke: true,
+    mounts: [on('de15_48t', 41, 0, 0.4, 0, 145, 'main'), on('de15_48', -23, 0, 2.6, 0, 150, 'main'), on('de15_48', -33, 0, 2.6, 180, 150, 'main'), on('de15_48', -45, 0, 0.2, 180, 150, 'main'), mid('g7a4', -2, 0.3, 'torp'), mid('g7a4', -15.5, 0.3, 'torp'), ...both('de37', 6, 3.6, 2.4, 90, 85, 'aa37', true), ...both('de20', 26, 3.6, 5, 60, 90, 'aa20', true), ...both('de20', 12, 4.6, 0.2, 90, 85, 'aa20', true), ...both('de20', -28, 3.6, 2.6, 110, 85, 'aa20', true), ...both('dcrail', -60, 2, 0.1, 180, 10, 'dc', true), ...both('kgun', -53, 3.6, 0.1, 90, 10, 'dc', true)],
+  }, { ...DE, main: '15 cm guns' }),
+  sboat: build({
+    id: 'sboat', name: 'S 100', cls: 'S 100 class', role: 'Fast torpedo boat', nation: 'Germany', era: E, type: 'PT', year: 1943,
+    blurb: 'Round-bottomed, diesel-driven and at home in a North Sea chop that keeps other boats in harbor. Two tubes and two reloads.',
+    L: 34.9, B: 5.3, T: 1.7, std: 100, full: 117, speed: 42, power: '7,500 bhp, 3 diesels', crew: 30, range: '700 nm at 35 kts', belt: 0, deck: 0, turret: 10, tds: 0,
+    hull: form({ bow: 0.5, run: 0.2, stern: 0.82, swl: 0.74, z: [1.5, 1.8, 3], full: 2.2 }), citadel: [-12, 4], superstr: [-3, 8, 1.4, 3], eye: 4.5, top: 7, turn: 420, accel: 0.5, radar: [], searchlights: 1, smoke: true,
+    mounts: [...both('g7a1', 9.6, 1.45, -0.2, 3, 22, 'torp', true), on('de20', 14.6, 0, 0, 0, 130, 'aa20'), on('de37', -11.4, 0, 0.2, 180, 150, 'aa37'), on('de20', -4.4, 0, 1.3, 180, 130, 'aa20')],
+  }, DE),
+  warspite: build({
+    id: 'warspite', name: 'HMS Warspite', cls: 'Queen Elizabeth class, rebuilt', nation: 'Britain', era: E, type: 'BB', year: 1942,
+    blurb: 'The Grand Old Lady. Jutland, Narvik, Matapan, Salerno: she hit Giulio Cesare at 24 kilometres, one of the longest gun hits ever scored on a moving ship.',
+    L: 196.8, B: 31.7, T: 9.7, std: 31315, full: 36450, speed: 23.5, power: '80,000 shp, 4 shafts', crew: 1124, range: '7,580 nm at 10 kts', belt: 330, deck: 127, turret: 330, tds: 0.35, magRisk: 1.5,
+    hull: form({ bow: 0.4, run: 0.28, stern: 0.26, swl: 0.12, z: [6, 8.2, 9.4], step: [0.34, 6.2], full: 2.4 }), citadel: [-72, 72], superstr: [-38, 38, 8, 17], eye: 34, top: 44, turn: 790, accel: 0.035, radar: [search('Type 271 surface search', 24, 30), search('Type 284 gunnery', 24, 34, true)], searchlights: 6, smoke: true,
+    mounts: [on('uk15_42', 62, 0, 0.7, 0, 148, 'main'), on('uk15_42', 48.5, 0, 3.8, 0, 148, 'main'), on('uk15_42', -45, 0, 2.8, 180, 148, 'main'), on('uk15_42', -59.5, 0, 0.7, 180, 148, 'main'), ...sides('uk6_45c', 'sec', [[35, 13.4, -2.5], [28, 13.8, -2.5], [21, 14, -2.5], [14, 14, -2.5]], 60, 1), ...sides('uk4', 'ha', [[-8, 11, 2.8], [-16, 11, 2.8]]), ...sides('ukpom', 'pom', [[8, 6, 8], [0, 6.4, 8]]), ...sides('us20', 'aa20', [[24, 6, 9], [-24, 9, 2.8], [-28, 8.6, 2.8], [-74, 6.6, 0.2]])],
+  }, { ...UK, main: '15" main battery' }),
+  belfast: build({
+    id: 'belfast', name: 'HMS Belfast', cls: 'Edinburgh class', nation: 'Britain', era: E, type: 'CL', year: 1943,
+    blurb: 'Twelve 6-inch guns and the radar that found Scharnhorst off North Cape. She is still afloat in the Thames.',
+    L: 187, B: 20.2, T: 6.9, std: 11553, full: 14900, speed: 32, power: '80,000 shp, 4 shafts', crew: 850, range: '8,660 nm at 13 kts', belt: 114, deck: 76, turret: 102, tds: 0.1,
+    hull: form({ bow: 0.43, run: 0.3, stern: 0.3, swl: 0.12, z: [5, 7.6, 9.6], step: [0.35, 5.2] }), citadel: [-52, 58], superstr: [-30, 36, 6, 13], eye: 32, top: 42, turn: 780, accel: 0.07, radar: [search('Type 273 surface search', 30, 30), search('Type 284 gunnery', 26, 28, true)], sonar: { active: 2000, passive: 3000 }, searchlights: 4, smoke: true,
+    mounts: [on('uk6_50t', 57, 0, 0.6, 0, 145, 'main'), on('uk6_50t', 45.5, 0, 3.2, 0, 145, 'main'), on('uk6_50t', -37, 0, 1.4, 180, 145, 'main'), on('uk6_50t', -50, 0, 0.8, 180, 145, 'main'), ...sides('uk4', 'ha', [[-2, 7.8, 0.4], [-11, 7.8, 0.4], [-20, 7.6, 0.4]]), ...sides('ukpom', 'pom', [[5.6, 6.8, 2.8]]), ...sides('us20', 'aa20', [[31, 4.4, 8], [25, 6, 5], [-26, 5.4, 2.8], [-62, 5.4, 0.2]]), ...both('ukt3', 10, 8.2, 0.2, 90, 55, 'torp')],
+  }, { ...UK, main: '6" main battery' }),
+  cossack: build({
+    id: 'cossack', name: 'HMS Cossack', cls: 'Tribal class', nation: 'Britain', era: E, type: 'DD', year: 1941,
+    blurb: 'Eight 4.7-inch guns and a taste for close quarters. She boarded Altmark with rifle and cutlass, and harried Bismarck through her last night.',
+    L: 115, B: 11.1, T: 4, std: 1959, full: 2519, speed: 36.25, power: '44,000 shp, 2 shafts', crew: 219, range: '5,700 nm at 15 kts', belt: 0, deck: 0, turret: 3, tds: 0,
+    hull: form({ bow: 0.44, run: 0.32, stern: 0.45, swl: 0.35, z: [2.8, 3.1, 6.8], step: [0.7, 3.1] }), citadel: [-22, 20], superstr: [-34, 34, 3.6, 8], eye: 20, top: 27, turn: 720, accel: 0.14, radar: [search('Type 286 search', 9, 24)], sonar: { active: 2300, passive: 3200 }, searchlights: 1, smoke: true,
+    mounts: [on('uk47_45', 41, 0, 0.3, 0, 145, 'main'), on('uk47_45', 33, 0, 2.7, 0, 145, 'main'), on('uk47_45', -29, 0, 2.6, 180, 145, 'main'), on('uk47_45', -38, 0, 0.3, 180, 145, 'main'), mid('ukt4', -12.5, 0.3, 'torp'), on('ukpom4', -20.5, 0, 2.6, 180, 140, 'pom'), ...both('us20', 21, 3.6, 4, 70, 90, 'aa20', true), ...both('us20', 5, 4.4, 0.2, 90, 85, 'aa20', true), on('dcrail', -54.6, 0, 0.1, 180, 10, 'dc'), ...both('kgun', -46, 3.8, 0.1, 90, 10, 'dc', true)],
+  }, { ...UK, main: '4.7" guns' }),
+  bluebell: build({
+    id: 'bluebell', name: 'HMS Bluebell', cls: 'Flower class', role: 'Corvette', nation: 'Britain', era: E, type: 'DD', year: 1942,
+    blurb: 'A whale-catcher in uniform. Sixteen knots, one gun, and enough depth charges to keep a U-boat down until the convoy has gone. Rolls on wet grass.',
+    L: 62.5, B: 10.1, T: 4.4, std: 925, full: 1170, speed: 16.5, power: '2,750 ihp triple expansion, 1 shaft', crew: 85, range: '3,500 nm at 12 kts', belt: 0, deck: 0, turret: 0, tds: 0,
+    hull: form({ bow: 0.42, run: 0.3, stern: 0.35, swl: 0.2, z: [2.9, 2.8, 6], step: [0.62, 2.7], full: 2.5 }), citadel: [-8, 8], superstr: [-14, 14, 3, 7], eye: 12, top: 18, turn: 230, accel: 0.07, radar: [search('Type 271 surface search', 9, 13)], sonar: { active: 2300, passive: 3000 }, searchlights: 1, smoke: true,
+    mounts: [on('uk4_45s', 16.5, 0, 2, 0, 140, 'main'), on('ukpom1', -11.5, 0, 3, 180, 140, 'pom'), ...both('us20', 7, 3.4, 5, 80, 90, 'aa20', true), on('hedgehog', 12, -2.6, 0.6, 0, 10, 'hh'), ...both('dcrail', -28.5, 1.3, 0.1, 180, 10, 'dc', true), ...both('kgun', -17, 3.9, 0.1, 90, 10, 'dc', true), ...both('kgun', -20.5, 3.6, 0.1, 90, 10, 'dc', true)],
+  }, { ...UK, main: '4" gun', pom: '2 pdr' }),
+  nagato: build({
+    id: 'nagato', name: 'Nagato', cls: 'Nagato class', nation: 'Japan', era: E, type: 'BB', year: 1944,
+    blurb: 'Yamamoto\'s flagship at Pearl Harbor and the first battleship with 16-inch guns. Tall pagoda mast, heavy deck, slow turning.',
+    L: 224.9, B: 34.6, T: 9.5, std: 39130, full: 43580, speed: 25, power: '82,300 shp, 4 shafts', crew: 1368, range: '8,650 nm at 16 kts', belt: 305, deck: 130, turret: 460, tds: 0.35,
+    hull: form({ bow: 0.42, run: 0.3, stern: 0.24, swl: 0.12, z: [6, 8.2, 9.6], step: [0.3, 6.2], full: 2.3 }), citadel: [-82, 82], superstr: [-38, 44, 8, 18], eye: 38, top: 48, turn: 900, accel: 0.034, radar: [search('Type 22 surface search', 28, 36)], searchlights: 8, smoke: true,
+    mounts: [on('jp41_45', 73, 0, 0.7, 0, 148, 'main'), on('jp41_45', 58, 0, 3.9, 0, 148, 'main'), on('jp41_45', -53, 0, 2.9, 180, 148, 'main'), on('jp41_45', -69, 0, 0.7, 180, 148, 'main'), ...sides('jp14_50c', 'sec', [[44, 14.6, -2.5], [36, 15.4, -2.5], [28, 15.8, -2.5], [20, 15.8, -2.5], [12, 15.8, -2.5], [4, 15.8, -2.5], [-4, 15.8, -2.5], [-12, 15.8, -2.5]], 60, 1), ...sides('jp127hl', 'ha', [[14, 9, 5.4], [-22, 9, 5.4]]), ...sides('jp25tr', 'aa25', [[34, 7.4, 8.4], [5, 8.4, 5.4], [-6, 8.4, 5.4], [-34, 8, 2.8], [-40, 9.6, 0.2], [80, 7, 0.2], [-86, 6.6, 0.2]])],
+  }, { ...JP, main: '41 cm main battery' }),
+  kirishima: build({
+    id: 'kirishima', name: 'Kirishima', cls: 'Kongo class', nation: 'Japan', era: E, type: 'BB', year: 1942,
+    blurb: 'A battlecruiser of 1915, twice rebuilt into a 30-knot battleship. Quick enough to run with the carriers, too thin to trade with a modern battleship.',
+    L: 222, B: 31, T: 9.7, std: 31980, full: 36600, speed: 30.5, power: '136,000 shp, 4 shafts', crew: 1360, range: '10,000 nm at 18 kts', belt: 203, deck: 95, turret: 254, tds: 0.25, magRisk: 2,
+    hull: form({ bow: 0.44, run: 0.32, stern: 0.22, swl: 0.1, z: [6, 8, 9.6], step: [0.27, 6.2], full: 2.2 }), citadel: [-78, 82], superstr: [-28, 48, 7, 17], eye: 36, top: 46, turn: 950, accel: 0.045, radar: [], searchlights: 8, smoke: true,
+    mounts: [on('jp36_45', 73, 0, 0.7, 0, 148, 'main'), on('jp36_45', 59, 0, 3.8, 0, 148, 'main'), on('jp36_45', -37, 0, 1, 180, 145, 'main'), on('jp36_45', -66, 0, 0.7, 180, 148, 'main'), ...sides('jp15_50c', 'sec', [[43, 13, -2.5], [35, 13.6, -2.5], [27, 14, -2.5], [19, 14, -2.5], [11, 14, -2.5], [3, 14, -2.5], [-5, 14, -2.5]], 60, 1), ...sides('jp127hl', 'ha', [[14, 8.4, 5.2], [4, 8.6, 5.2]]), ...sides('jp25t', 'aa25', [[36, 6.6, 8], [22, 7.8, 5.2], [-4, 8, 5.2], [-20, 8, 2.8], [-26, 8, 2.8]])],
+  }, { ...JP, main: '36 cm main battery' }),
+  atago: build({
+    id: 'atago', name: 'Atago', cls: 'Takao class', nation: 'Japan', era: E, type: 'CA', year: 1942,
+    blurb: 'Ten 8-inch guns, sixteen Long Lance tubes with a reload for each, and a bridge like a block of flats. The most dangerous cruiser afloat after dark.',
+    L: 203.8, B: 20.7, T: 6.3, std: 13400, full: 15641, speed: 34.2, power: '133,000 shp, 4 shafts', crew: 835, range: '8,500 nm at 14 kts', belt: 102, deck: 35, turret: 25, tds: 0.2,
+    hull: form({ bow: 0.44, run: 0.32, stern: 0.25, swl: 0.12, z: [4.6, 6.8, 9], step: [0.26, 5] }), citadel: [-58, 72], superstr: [-34, 46, 6.5, 15], eye: 34, top: 42, turn: 830, accel: 0.075, radar: [], searchlights: 6, smoke: true,
+    mounts: [on('jp20_50', 75, 0, 0.5, 0, 148, 'main'), on('jp20_50', 64.5, 0, 2.9, 0, 148, 'main'), on('jp20_50', 53.5, 0, 0.6, 180, 60, 'main'), on('jp20_50', -48, 0, 2.7, 180, 145, 'main'), on('jp20_50', -60, 0, 0.8, 180, 148, 'main'), ...sides('jp127hl', 'ha', [[21, 7.8, 3.6], [-2, 7.8, 3.6]]), ...both('t93q', -11, 7.6, 0.4, 90, 60, 'torp'), ...both('t93q', -25, 7.4, 0.4, 90, 60, 'torp'), ...sides('jp25t', 'aa25', [[38, 5, 8.6], [28, 6, 6.4], [7, 6.4, 3.6], [-34, 5, 2.6]]), ],
+  }, { ...JP, main: '20 cm main battery' }),
+  yukikaze: build({
+    id: 'yukikaze', name: 'Yukikaze', cls: 'Kagero class', nation: 'Japan', era: E, type: 'DD', year: 1942,
+    blurb: 'The luckiest destroyer in the Imperial Navy: more than a dozen major actions and hardly a scratch. Eight Long Lances and a full reload.',
+    L: 118.5, B: 10.8, T: 3.8, std: 2033, full: 2490, speed: 35.5, power: '52,000 shp, 2 shafts', crew: 240, range: '5,000 nm at 18 kts', belt: 0, deck: 0, turret: 3, tds: 0,
+    hull: form({ bow: 0.44, run: 0.32, stern: 0.42, swl: 0.32, z: [2.9, 3.2, 6.8], step: [0.68, 3.2] }), citadel: [-24, 20], superstr: [-38, 34, 3.4, 8], eye: 20, top: 26, turn: 750, accel: 0.14, radar: [], sonar: { active: 1700, passive: 3000 }, searchlights: 1, smoke: true,
+    mounts: [on('jp127', 39, 0, 0.3, 0, 145, 'main'), on('jp127', -33.5, 0, 2.7, 180, 140, 'main'), on('jp127', -43, 0, 0.3, 180, 145, 'main'), mid('t93q', 5.5, 0.4, 'torp'), mid('t93q', -13.5, 0.4, 'torp'), ...both('jp25t', -4.5, 2.4, 2.8, 90, 90, 'aa25', true), on('jp25t', 24.5, 0, 5.2, 0, 90, 'aa25'), ...both('jprail', -57, 1.6, 0.1, 180, 10, 'dc', true), ...both('jpthrow', -52, 3, 0.1, 90, 10, 'dc', true)],
+  }, { ...JP, main: '12.7 cm guns' }),
+};

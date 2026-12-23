@@ -8,7 +8,7 @@ export interface RadarDef { name: string; /** km against a battleship */ range: 
 export type ShipType = 'BB' | 'CV' | 'CG' | 'CA' | 'CL' | 'DD' | 'PG' | 'PT' | 'SS' | 'AK';
 export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CV: 'Aircraft carrier', CG: 'Missile cruiser', CA: 'Heavy cruiser', CL: 'Light cruiser', DD: 'Destroyer', PG: 'Missile boat', PT: 'Torpedo boat', SS: 'Submarine', AK: 'Merchant ship' };
 export interface ShipClass {
-  id: string; name: string; cls: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR'; era: string; type: ShipType; year: number; blurb: string;
+  id: string; name: string; cls: string; /** what to call the type, when TYPE_NAME does not fit */ role?: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR'; era: string; type: ShipType; year: number; blurb: string;
   L: number; B: number; T: number; std: number; full: number; speed: number; subSpeed?: number; power: string; crew: number; range: string;
   /** mm */ belt: number; deck: number; turret: number; tds: number;
   /** stern to bow: [fraction of length, deck half-beam, waterline half-beam (fractions of B/2), deck height m] */

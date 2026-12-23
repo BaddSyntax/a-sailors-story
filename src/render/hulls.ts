@@ -7,6 +7,7 @@ import { Yard, kingfisher, mountsBase } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
 import { HULLS_IJN } from './hulls_ijn.ts';
 import { FLEET_MOD } from './hulls_mod.ts';
+import { HULLS_WW2B } from './hulls_ww2b.ts';
 import { HULLS_WW1 } from './hulls_ww1.ts';
 
 function iowa(c: ShipClass) {
@@ -112,6 +113,6 @@ function typeVII(c: ShipClass) {
 export interface HullModel { geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
-  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1,
+  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B,
 };
 export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; return { geo: b.f(c).g, paint: b.paint, funnels: b.funnels }; };
