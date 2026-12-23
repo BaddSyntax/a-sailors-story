@@ -55,7 +55,7 @@ export function watchBattle(seed: number): Setup {
   if (theme < 0.2) {
     // Pacific: battle lines, or carriers trading strikes.
     if (r.chance(0.5)) { line(0, 0, 0, 20, [['iowa'], ...pick(dd, 1 + Math.floor(r.next() * 3))], 900); line(1, 4000, 26000 * vis, 200, [['yamato'], ...pick(jd, 1 + Math.floor(r.next() * 3)), ...(r.chance(0.5) ? [[r.chance(0.5) ? 'nagato' : 'kirishima'] as [string]] : [])], 900); if (r.chance(0.5)) line(0, 2500, -1500, 20, [[r.chance(0.5) ? 'washington' : 'baltimore']], 900); }
-    else { hour = r.range(6, 11); const a = r.range(0, 6.28), X = Math.sin(a) * 85000, Y = Math.cos(a) * 85000; line(0, 0, 0, 90, [['essex'], ['atlanta', 'USS San Diego'], ...pick(dd, 2)], 1700); line(1, X, Y, 270, [['shokaku'], ['shokaku', 'Zuikaku'], ...pick(jd, 2)], 1700); }
+    else { hour = r.range(6, 11); const a = r.range(0, 6.28), X = Math.sin(a) * 85000, Y = Math.cos(a) * 85000; line(0, 0, 0, 90, [[r.chance(0.5) ? 'essex' : 'enterprise'], ['atlanta', 'USS San Diego'], ...pick(dd, 2)], 1700); line(1, X, Y, 270, [['shokaku'], ['shokaku', 'Zuikaku'], ...pick(jd, 2)], 1700); }
   } else if (theme < 0.55) {
     // Atlantic: battle fleets, sometimes with submarines about.
     line(0, 0, 0, 20, pick<[string, string?]>([['washington'], ['hood'], ['princewales'], ['warspite'], ['belfast']], 1 + Math.floor(r.next() * 2)), 900); line(0, -1800, 2500, 10, pick(dd, Math.floor(r.next() * 4)), 700);

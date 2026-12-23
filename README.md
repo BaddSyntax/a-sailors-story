@@ -2,11 +2,11 @@
 
 A real-time, top-down naval combat game for phones and PC. You command one ship or submarine. Sizes, ranges, speeds and shell flight are to scale.
 
-**Status:** playable. 71 ships and submarines, 37 aircraft types, 49 scenarios, AI battles to watch and a mission editor.
+**Status:** playable. 75 ships and submarines, 44 aircraft types, 53 scenarios, AI battles to watch and a mission editor.
 
 - **First World War:** ten British and German ships, from Dreadnought and Lion to Seydlitz, König and the torpedo boat V 29.
-- **Second World War:** 33 American, British, German and Japanese ships, including Iowa, Bismarck, Yamato, Warspite, Scharnhorst, Essex, Shokaku, Belfast, Fletcher, U-96 and PT-109.
-- **Cold War:** 28 NATO and Soviet ships, including Nimitz, Bunker Hill, Arleigh Burke, Broadsword, Exeter, Bremen, Kirov, Slava, Krivak, Osa II, Trafalgar, Akula and Kilo.
+- **Second World War:** 35 American, British, German and Japanese ships, including Iowa, Bismarck, Yamato, Warspite, Scharnhorst, Enterprise, Essex, Illustrious, Shokaku, Belfast, Fletcher, U-96 and PT-109.
+- **Cold War:** 30 NATO and Soviet ships, including Nimitz, Bunker Hill, Arleigh Burke, Broadsword, Exeter, Invincible, Bremen, Kiev, Kirov, Slava, Krivak, Osa II, Trafalgar, Akula and Kilo.
 
 What is simulated:
 

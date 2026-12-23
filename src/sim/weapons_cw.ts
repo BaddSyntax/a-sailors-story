@@ -10,6 +10,7 @@ const SM2 = { role: 'sam' as const, speed: 1100, range: 120000, min: 3000, warhe
 const HOMING = { homing: 'active' as const, acq: 1500, asw: true };
 export const WEAPONS_CW: Record<string, Weapon> = {
   uk45_55: gun({ id: 'uk45_55', name: '4.5"/55 Mk 8', cal: 114, len: 55, mass: 21, v0: 869, maxElev: 45, maxRange: 22000, rof: 25, barrels: 1, rounds: 300, size: 2.5 }),
+  uk45_45: gun({ id: 'uk45_45', name: '4.5"/45 Mk III twin', cal: 114, len: 45, mass: 24.95, v0: 746, maxElev: 45, maxRange: 18970, rof: 12, barrels: 2, rounds: 800, size: 3 }),
   uk30: gun({ id: 'uk30', name: '30 mm Oerlikon twin', cal: 30, len: 75, mass: 0.36, v0: 1080, maxElev: 40, maxRange: 9000, rof: 650, barrels: 2, train: 80, engage: 2500, rounds: 2000, icon: 'aa', size: 1.3, armor: 0 }),
   ru76t: gun({ id: 'ru76t', name: '76 mm AK-726 twin', cal: 76.2, len: 59, mass: 5.9, v0: 902, maxElev: 45, maxRange: 15700, rof: 45, barrels: 2, rounds: 800, size: 2.6 }),
   ru76_59: gun({ id: 'ru76_59', name: '76 mm AK-176', cal: 76.2, len: 59, mass: 5.9, v0: 980, maxElev: 45, maxRange: 15600, rof: 120, barrels: 1, rounds: 316, size: 2.1 }),
@@ -29,6 +30,11 @@ export const WEAPONS_CW: Record<string, Weapon> = {
   san6s: msl({ id: 'san6s', name: 'S-300F Fort (SA-N-6)', role: 'sam', speed: 1500, range: 75000, min: 5000, warhead: 130, ceil: 25000, tubes: 64, rounds: 64, gap: 3, launcher: 'vls', size: 5, icon: 'sam', channels: 6, pk: 0.7, len: 7.3, dia: 0.5 }),
   san3: msl({ id: 'san3', name: 'Shtorm (SA-N-3)', role: 'sam', speed: 750, range: 50000, min: 3500, warhead: 120, ceil: 22000, tubes: 2, rounds: 36, reload: 45, gap: 3, launcher: 'arm', train: 30, size: 3.4, icon: 'sam', channels: 1, pk: 0.5, len: 6.1, dia: 0.6 }),
   ssn16: msl({ id: 'ssn16', name: 'Vodopad (SS-N-16)', role: 'asw', speed: 290, range: 50000, min: 6000, warhead: 100, alt: 500, term: 150, tubes: 2, rounds: 4, reload: 240, launcher: 'tube', size: 0.4, icon: 'asw', payload: 'ut40air', gap: 8, len: 8.2, dia: 0.53, rcs: 0.5, nuke: 10 }),
+
+  seaeagle: msl({ id: 'seaeagle', name: 'Sea Eagle', role: 'ssm', speed: 290, range: 110000, warhead: 230, alt: 15, term: 3, seek: 20000, len: 4.1, dia: 0.4 }),
+  kh23: msl({ id: 'kh23', name: 'Kh-23 (AS-7 Kerry)', role: 'ssm', speed: 600, range: 10000, min: 1500, warhead: 111, alt: 600, term: 60, seek: 9000, len: 3.6, dia: 0.28 }),
+  r60: msl({ id: 'r60', name: 'R-60 (AA-8 Aphid)', role: 'aam', speed: 850, range: 7000, min: 400, warhead: 3, ceil: 18000, pk: 0.55, len: 2.1 }),
+  mk12air: torp({ id: 'mk12air', name: '18" Mk XII aerial torpedo', speed: 40, range: 1400, warhead: 176, tubes: 1, reload: 0, rounds: 1, engage: 1100, wake: true }),
 
   tigerfish: torp({ id: 'tigerfish', name: 'Mk 24 Tigerfish', speed: 35, range: 29000, warhead: 134, tubes: 5, reload: 300, rounds: 20, engage: 16000, homing: 'active', acq: 2000, asw: true }),
   test71: torp({ id: 'test71', name: 'TEST-71 wire-guided torpedo', speed: 40, range: 20000, warhead: 205, tubes: 3, reload: 240, rounds: 10, engage: 13000, homing: 'active', acq: 1800, asw: true }),

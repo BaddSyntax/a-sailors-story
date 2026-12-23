@@ -29,6 +29,28 @@ export const DECKS: Record<string, DeckSpec> = {
     fwd: [...rows(seq(120, 9, -11.4), [6.2, -6.2], ''), ...rows(seq(105, 7, -11.4), [11.8], ''), ...rows(seq(105, 5, -11.4), [-11.8], '')],
     hangar: { z: 8.4, x0: -96, x1: 82, half: 10.8, rows: [-7.9, -2.7, 7.9], lane: 2.6, step: 10.4, r: 0 },
   },
+  enterprise: {
+    z: 16.4, lane: 0, aisle: true, launch: [{ x: -14, y: 1, r: 0, run: 132 }], land: { x: -94, y: 0, r: 0, run: 60 }, helo: [], lifts: [{ x: 60, y: 0, l: 14.6, w: 13.4 }, { x: 6, y: 0, l: 14.6, w: 13.4 }, { x: -52, y: 0, l: 14.6, w: 13.4 }],
+    park: [...rows([-112, -100.5], [-5.8, 5.8], 'avenger', 0, 3), ...rows([-89, -78], [-6, 6, -11, 11], 'dauntless', 0, 4), ...rows([-67], [-6, 6], 'dauntless', 0, 4), ...rows([-41, -31], [-5.6, 5.6, 10.6], 'wildcat', 0, 3)],
+    fwd: [...rows(seq(112, 9, -11.2), [5.8, -5.8], ''), ...rows(seq(96, 5, -11.2), [11], ''), ...rows(seq(96, 4, -11.2), [-11], '')],
+    hangar: { z: 8.4, x0: -92, x1: 74, half: 9.8, rows: [-6.6, 6.6], lane: 0, step: 10.2, r: 0 },
+  },
+  illustrious: {
+    z: 12.8, lane: 0, aisle: true, launch: [{ x: -16, y: 1, r: 0, run: 122 }], land: { x: -88, y: 0, r: 0, run: 56 }, helo: [], lifts: [{ x: 62, y: 0, l: 13.7, w: 6.8 }, { x: -72, y: 0, l: 13.7, w: 13.7 }],
+    park: [...rows([-101, -88], [-5, 5], 'swordfish'), ...rows([-56, -43.5], [-5.6, 5.6], 'swordfish'), ...rows([-30], [-5.8, 5.8], 'fulmar')],
+    fwd: rows(seq(98, 7, -12.4), [5.6, -5.6], ''),
+    hangar: { z: 7.4, x0: -72, x1: 66, half: 9.4, rows: [-5.4, 0, 5.4], lane: 0, step: 12.4, r: 0 },
+  },
+  invincible: {
+    z: 13.8, lane: 0, aisle: true, launch: [{ x: -56, y: 6.4, r: 0, run: 139 }], land: { x: -84, y: 6.4, r: 0, run: 40 }, lifts: [{ x: 27, y: -3.4, l: 16.7, w: 9.7 }, { x: -42, y: -3.4, l: 16.7, w: 9.7 }],
+    helo: [{ x: 50, y: -8, r: 0.2, t: 'seaking' }], park: [-60, -69.5, -79, -88.5].map((x): Spot => ({ x, y: -8.4, r: 1.15, t: 'sharrier' })),
+    hangar: { z: 7.2, x0: -84, x1: 66, half: 11, rows: [-6.4, 6.4], lane: 0, step: 13, r: 0 },
+  },
+  kiev: {
+    z: 13.8, lane: -2, aisle: true, launch: [{ x: -84, y: 7.6, r: 0.08, run: 132 }], land: { x: -114, y: 5.2, r: 0.08, run: 46 }, lifts: [{ x: -56, y: -10.4, l: 18.5, w: 10.4 }, { x: 53, y: -1, l: 14, w: 10 }],
+    helo: [{ x: -108, y: -9, r: 1.3, t: 'ka27' }, { x: -119, y: -8.6, r: 1.3, t: 'ka27' }], park: [-71, -80, -89, -98].map((x): Spot => ({ x, y: -8.6, r: 1.25, t: 'yak38' })),
+    hangar: { z: 7.4, x0: -96, x1: 60, half: 11.4, rows: [-6.8, 0, 6.8], lane: 3.4, step: 13.4, r: 0 },
+  },
   shokaku: {
     z: 14.3, lane: 0, aisle: false, launch: [{ x: -4, y: 0, r: 0, run: 126 }], land: { x: -98, y: 0, r: 0, run: 58 }, helo: [], lifts: [{ x: -21, y: 0, l: 13.1, w: 13 }, { x: 41, y: 0, l: 12.8, w: 16 }, { x: -85.2, y: 0, l: 13.2, w: 13 }],
     park: [...rows([-113, -102], [-5.6, 5.6], 'kate'), ...rows([-90.5, -79.5], [-5.7, 5.7], 'val'), ...rows([-68, -57, -46], [-5.9, 5.9], 'zero')],

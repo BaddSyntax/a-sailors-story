@@ -30,7 +30,7 @@ export function fireAA(w: World, s: Ship, mi: number, g: Gun): boolean {
   const bears = Math.abs(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - m.brg)) < 0.08 && Math.abs(m.elev - el) < 6; m.onTarget = bears && slant < a[0]; if (!m.onTarget || m.load > 0 || m.ammo <= 0) return true;
   const light = g.cal < 57, dt = light ? 0.3 : Math.max(0.1, 60 / g.rof), n = Math.min(m.ammo, light ? Math.max(1, Math.round((g.rof * g.barrels * dt) / 60)) : g.barrels); m.load = dt * w.rng.range(0.95, 1.1); m.ammo -= n; m.recoil = 1; s.lastFired = Math.max(s.lastFired, w.t - (light ? 8 : 0));
   // Proximity fuzes reached US ships during 1943.
-  const vt = g.cal > 70 && s.cls.nation === 'USA' && s.cls.year >= 1943 && s.cls.year < 1950 ? 2.2 : 1, modern = s.cls.year > 1950, fast = o.kind === 'msl' ? (modern ? clamp(330 / o.v, 0.35, 1) : 0.08) : clamp(140 / o.v, 0.3, 1.3) * (modern ? 1.3 : 1);
+  const vt = g.cal > 70 && s.cls.nation === 'USA' && s.cls.year >= 1943 && s.cls.year < 1950 ? 2.2 : s.cls.year < 1943 ? 0.55 : 1, modern = s.cls.year > 1950, fast = o.kind === 'msl' ? (modern ? clamp(330 / o.v, 0.35, 1) : 0.08) : clamp(140 / o.v, 0.3, 1.3) * (modern ? 1.3 : 1);
   const lam = n * a[1] * vt * fast * clamp(1.7 * (1 - slant / a[0]) + 0.15, 0.1, 1.6) * (0.5 + 0.5 * s.director) * (w.light < 0.3 && !(s.radarOk && s.radarOn) ? 0.25 : 1);
   const jx = (w.rng.next() - 0.5) * slant * 0.03, jy = (w.rng.next() - 0.5) * slant * 0.03; w.tracers.push({ x0: p.x, y0: p.y, x1: ax + jx, y1: ay + jy, t0: w.t, t1: w.t + Math.min(tof, 5), cal: g.cal });
   w.events.push({ k: 'muzzle', x: p.x, y: p.y, z: md.z, dir: m.brg + s.hdg, gun: g, ship: s.id, mount: mi, barrel: Math.floor(w.rng.next() * g.barrels), elev: Math.min(45, m.elev) });
