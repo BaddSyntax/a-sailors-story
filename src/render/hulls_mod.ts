@@ -79,29 +79,6 @@ function longbeach(c: ShipClass) {
   y.clutter(-104, 104, 46, [[79, 0, 9], [52, 0, 12], [15, 0, 32], [-30, 0, 34], [-94, 0, 11], [-80, 4, 6], [-80, -4, 6], [-69, 4, 6], [-69, -4, 6], [94, 0, 7]]); y.flag('USA', -47.4, 36, 2.8); return y;
 }
 
-function spruance(c: ShipClass) {
-  const p = PAINT.usn80, y = new Yard(c, p, hex(0x535b60), K.DECK), g = y.g;
-  y.hull(hex(0x808a8f), BOOT, RED, 0.3, 7, 0.8); y.rails(-84, 84, 2.1); mountsBase(y, (w) => (w === 'us5_54' ? -2 : w === 'phalanx' ? -1.5 : w === 'ssparrow' ? -2.2 : 0));
-  // Main block, broken amidships by the boat deck between the two offset stacks.
-  y.tier(8, 35, 6.6, 5.6, 7.2, 12.8, { ch: 1 }); y.tier(8, 34, 6.2, 5.2, 12.8, 15.8, { ch: 1 }); windows(y, 25, 34, 5.2, 14.3); y.tier(24.5, 33, 5, 4.4, 15.8, 16.2, { ch: 0.8 }); y.tier(-8, 8, 5.6, 6, 7.2, 10.2, { ch: 0.8 }); y.tier(-29, -8, 6.6, 6.6, 7.2, 12.8, { ch: 1 }); y.tier(-29, -13, 6.2, 6.2, 12.8, 15.8, { ch: 1 }); y.tier(-51, -29, 7.4, 7.2, 7.2, 9.5, { ch: 0.8 }); y.tier(-33, -29, 6.6, 6.6, 9.5, 14.8, { ch: 0.5 });
-  g.box(-33.05, 0, 9.6, 0.1, 10.6, 4.6, shade(p.roof, 1.3), p.roof); for (let i = 0; i < 6; i++) g.box(-33.1, 0, 9.9 + i * 0.75, 0.1, 10.4, 0.1, DK, DK);
-  const stack = (x: number, yy: number) => { const q = (a: number, b: number): P2[] => [[x - a, yy - b], [x + a, yy - b], [x + a, yy + b], [x - a, yy + b]]; g.prism(q(4.6, 2.6), 15.7, 19.6, p.steel, shade(p.roof, 0.6), K.STEEL, q(4.1, 2.2)); for (const d of [-2.7, -0.9, 0.9, 2.7]) pit(y, x + d, yy, 19.5, 0.85); }; stack(13.4, 2.4); stack(-19.4, -2.4);
-  lattice(y, 26.6, 0, 16, 30, 2.1, 1.1, 4); y.mast(25.6, 28, 45, [[36, 4.4], [31, 5.2], [41, 2]], 0); dome(g, 31.4, 0, 25.6, 1.35, 2.4, WHITE); g.box(30, 0, 25.2, 4.6, 3, 0.35, p.steel, p.roof, K.GRATE); dish(y, 22.4, 0, 16, 1.4, 0, 2.2);
-  lattice(y, -4.6, 0, 10.2, 28, 2.3, 1.2, 5); panel(y, -3.4, 0, 28.8, 5.6, 3.4, 0.2, 0.3); y.mast(-6.8, 26, 42, [[36, 3.6], [31, 4.8]], 0); g.box(-2, 0, 22, 2.6, 5, 0.25, p.steel, p.roof, K.GRATE);
-  heliDeck(y, -42.5, 9.54, 6.2); g.box(-61, 0, 7.2, 6.4, 8, 2.1, p.steel, p.roof); g.box(-70, 0, 4.4, 3, 7.6, 0.3, p.steel, p.roof); dish(y, -31, 4.4, 14.8, 0.8, 3.1, 0.7);
-  both((s) => { boats(y, 3, s * 6.4, 7.4, 7.6); crt(y, 21, s * 5, 15.8); crt(y, 18.6, s * 5, 15.8); g.box(28.4, s * 5.4, 16, 2.4, 1.6, 2.6, p.steel, shade(p.roof, 1.15)); dome(g, -11, s * 4.4, 15.8 - 3, 0.8, 1.1, WHITE); whip(y, 9.6, s * 5.6, 15.8, 10); whip(y, -28, s * 5.6, 15.8, 9); for (let i = 0; i < 5; i++) g.tube([-28 + i * 1.7, s * 7.1, 7.8], [-26.9 + i * 1.7, s * 7.1, 7.8], 0.38, 0.38, WHITE, 10); for (const x of [-49, -44, -39, -34]) g.box(x, s * 7.9, 9.3, 4.6, 1.1, 0.1, p.steel, p.roof, K.GRATE); });
-  digits(g, '963', 73, 0, 8.72, 2.6, WHITE); y.anchors(70, 80, 0.9, 1.3, 0.7); y.breakwater(62, 2.6, 0.9);
-  y.clutter(-83, 82, 40, [[54.5, 0, 8], [40.5, 0, 9], [-73, 0, 8], [20, 0, 20], [-20, 0, 17], [0, 0, 14], [-42, 0, 14], [-61, 0, 8], [-65, 6, 5], [-65, -6, 5], [74, 0, 6]]); y.flag('USA', -8, 34, 2.4); return y;
-}
-
-function pegasus(c: ShipClass) {
-  const p = PAINT.usn80, y = new Yard(c, p, hex(0x596166), K.DECK), g = y.g; y.hullKind = K.CANVAS; y.hull(hex(0x868f94), hex(0x33373a), hex(0x51565a), 0.12, 2.6, 0.2); y.rails(-19.6, 18, 1.7);
-  y.tier(-7.4, 9.2, 3.1, 2.5, 2.5, 4.9, { ch: 0.7, rail: false }); y.tier(1.4, 8, 2.6, 2.1, 4.9, 6.7, { ch: 0.8, rail: false }); windows(y, 2.4, 7.9, 2.1, 5.5, 0.6); g.box(-4.2, 0, 4.9, 4.4, 3.6, 1.1, p.steel, p.roof); pit(y, -5.4, 0, 5.8, 0.95); both((s) => g.box(-2.6, s * 1.5, 5.0, 2.2, 0.5, 0.9, DK, DK, K.GRATE));
-  dome(g, 4.4, 0, 6.7, 1.15, 2.1, WHITE); g.tube([1.2, 0, 6.7], [0.2, 0, 13], 0.24, 0.12, p.steel, 8); both((s) => g.tube([2, s * 1.2, 6.7], [0.6, 0, 10.4], 0.12, 0.1, p.steel, 5)); g.tube([0.4, -1.5, 11], [0.4, 1.5, 11], 0.07, 0.07, p.steel, 4); g.box(0.6, 0, 10.4, 0.35, 1.9, 0.35, WHITE, WHITE, K.CANVAS); crt(y, -9.4, 2.1, 2.5); crt(y, -9.4, -2.1, 2.5);
-  // Foils: a single strut forward, a broad inverted pi aft.
-  g.box(16.6, 0, -3.8, 0.9, 0.28, 6.4, p.steel, p.roof); g.prism([[17.3, 0], [16.9, 3.0], [16.1, 3.0], [15.9, 0], [16.1, -3.0], [16.9, -3.0]], -4, -3.8, hex(0x565d61), hex(0x565d61)); both((s) => g.box(-10.4, s * 4.4, -3.8, 1.3, 0.3, 6.6, p.steel, p.roof)); g.prism([[-9.6, 0], [-9.9, 7.2], [-10.8, 7.2], [-11.2, 0], [-10.8, -7.2], [-9.9, -7.2]], -4, -3.75, hex(0x565d61), hex(0x565d61));
-  g.box(-12, 0, 2.4, 1.8, 2.2, 0.5, p.steel, shade(p.roof, 1.2)); y.light(6.2, 1.7, 6.6); g.cyl(16.6, 0, 3.4, 3.8, 0.5, 0.5, p.steel, p.roof); both((s) => { y.raft(-2, s * 3.3, 2.6); whip(y, 1.6, s * 2, 6.7, 6); }); digits(g, '1', 14.7, 0, 3.52, 1.2, WHITE); y.flag('USA', -0.4, 9.4, 1); return y;
-}
 
 /** Smooth body of revolution with the axis `axis` metres under water. */
 export function subBody(y: Yard, id: string, col: V3, low: V3) {
@@ -174,7 +151,7 @@ function nanuchka(c: ShipClass) {
 
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 export const FLEET_MOD: Record<string, Entry> = {
-  nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, longbeach: { f: longbeach, paint: 'usn80', funnels: [] }, spruance: { f: spruance, paint: 'usn80', funnels: [[13.4, 2.4, 20.6], [-19.4, -2.4, 20.6]] }, pegasus: { f: pegasus, paint: 'usn80', funnels: [[-5.4, 0, 6.8]] },
+  nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
   losangeles: { f: losangeles, paint: 'ssn', funnels: [] }, charlie: { f: charlie, paint: 'ussrsub', funnels: [] }, alfa: { f: alfa, paint: 'ussrsub', funnels: [] }, sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-11.6, 0, 17.6]] },
   udaloy: { f: udaloy, paint: 'ussr', funnels: [[0.6, 2.5, 17.2], [0.6, -2.5, 17.2], [-19.8, 2.5, 15.8], [-19.8, -2.5, 15.8]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
 };

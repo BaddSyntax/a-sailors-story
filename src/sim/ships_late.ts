@@ -123,8 +123,8 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'daring', name: 'HMS Daring', cls: 'Type 45 destroyer', nation: 'Britain', era: M, type: 'DD', year: 2012,
     blurb: 'Everything about her serves the radar in the ball on top of the mast. Her sister Diamond shot down drones and a ballistic missile over the Red Sea.',
     L: 152.4, B: 21.2, T: 5.3, std: 7350, full: 8500, speed: 30, power: '57,700 shp, 2 gas turbines with electric drive, 2 shafts', crew: 191, range: '7,000 nm at 18 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.48, run: 0.2, stern: 0.76, swl: 0.64, z: [6, 7, 10.8] }), citadel: [-34, 32], superstr: [-46, 32, 8, 15], eye: 27, top: 43, turn: 640, accel: 0.16, radar: [r('Type 1048 surface search', 44, 32), r('Sampson', 42, 38, true)], airR: 420, sonar: { active: 8000, passive: 9000 }, ecm: 0.54, chaff: 40, decoys: 6, defense: 8, noise: 0.35,
-    mounts: [on('uk45_55', 56, 0, 0.2, 0, 150, 'gun'), vls('aster30', 42, 0, 1.2, 'a30'), vls('aster15', 42, 3.2, 1.21, 'a15'), ...both('harpoon', 34, 2.6, 0.9, 90, 180, 'ssm', true), ...both('phalanx', -6, 7.4, 6, 90, 125, 'ciws', true), ...both('uk30', 14, 8.2, 3.2, 90, 85, 'aa', true)],
+    hull: form({ bow: 0.42, run: 0.24, stern: 0.83, swl: 0.72, z: [7.2, 7.2, 9.3], full: 2.1 }), citadel: [-34, 32], superstr: [-46, 26, 9, 14], eye: 27, top: 40, turn: 640, accel: 0.16, radar: [r('Type 1048 surface search', 44, 32), r('Sampson', 42, 38, true)], airR: 420, sonar: { active: 8000, passive: 9000 }, ecm: 0.54, chaff: 40, decoys: 6, defense: 8, noise: 0.35,
+    mounts: [on('uk45_55', 51.4, 0, 0.2, 0, 150, 'gun'), vls('aster30', 37, -1.2, 2.9, 'a30'), vls('aster15', 37, 2.4, 2.91, 'a15'), ...both('harpoon', 29.8, 2.6, 0.9, 90, 180, 'ssm', true), ...both('phalanx', -9.3, 9, 4.1, 90, 125, 'ciws', true), ...both('uk30', 2.6, 8.4, 3.4, 90, 85, 'aa', true)],
   }, { ...L, gun: '4.5" gun', aa: '30 mm guns' }),
   gorshkov: build({
     id: 'gorshkov', name: 'Admiral Gorshkov', cls: 'Project 22350', role: 'Frigate', nation: 'Russia', era: M, type: 'DD', year: 2023,

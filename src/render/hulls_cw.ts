@@ -25,15 +25,6 @@ function bunkerhill(c: ShipClass) {
   heliDeck(y, -42.5, z + 0.05, 5.6); net(y, -49, -35, z); two((s) => { crt(y, 14, s * 5.6, z + 9.6); crt(y, -9, s * 4.4, z + 5.4); whip(y, 11, s * 5.6, z + 5.4, 10); whip(y, -31, s * 5.6, z + 9.2, 9); y.boat(3, s * 7.1, z + 0.4, 7.4, 2.2); }); canisters(y, [-26, -24.4, -22.8, 32, 33.6], 7.7, z); digits(g, '52', 72, 0, d(72) + 0.12, 2.8, WHITE); void p;
   return finish(y, [-6.6, z + 27, 2.4], { water: 68, keep: [[-42, 0, 9]] });
 }
-function arleighburke(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'usn80', side: USN, deck: USD, rake: [8, 1] }), z = d(0), sl = (x0: number, x1: number, w0: number, w1: number, z0: number, z1: number, k = 0.86, ch = 3): void => { const o: P2[] = [[x0, -w0], [x1 - ch, -w1], [x1, -w1 + ch], [x1, w1 - ch], [x1 - ch, w1], [x0, w0]], cx = (x0 + x1) / 2; g.prism(o, z0, z1, p.steel, p.roof, K.STEEL, o.map(([a, b]): P2 => [cx + (a - cx) * (1 - (1 - k) * 0.5), b * k])); };
-  sl(8, 34.5, 9, 8.2, z, z + 5.4, 0.92, 4.4); sl(12, 31.5, 8.2, 7.4, z + 5.4, z + 11.4, 0.8, 4.2); g.box(24, 0, z + 11.4, 8, 9, 0.9, p.steel, p.roof); windows(y, 18, 29.6, 5.6, z + 10);
-  // Four fixed radar faces on the corners of the bridge block.
-  two((s) => { for (const [x, yy, rot] of [[28.6, 5.4, 0.785], [13.4, 6.9, 2.3]] as const) { const n = 8, R = 1.95, C = Math.cos(rot * s + Math.PI / 2), S = Math.sin(rot * s + Math.PI / 2), q: V3[] = Array.from({ length: n }, (_, i) => { const a = i * 0.785 + 0.393; return [x + C * Math.cos(a) * R + Math.cos(rot) * 0.35, s * yy + S * Math.cos(a) * R + s * Math.sin(rot) * 0.35, z + 8.2 + Math.sin(a) * R]; }); for (let i = 1; i < n - 1; i++) g.tri(q[0], q[i], q[i + 1], hex(0x6e777b), K.CANVAS); } });
-  g.tube([17, 0, z + 11], [11, 0, z + 30], 0.9, 0.35, p.steel, 10); two((s) => g.tube([11.4, s * 3, z + 11], [12.4, s * 0.3, z + 25], 0.4, 0.3, p.steel, 8)); for (const [zz, w] of [[z + 20, 5], [z + 24, 4], [z + 28, 2.4]]) g.tube([14 - (zz - z - 20) * 0.32, -w, zz], [14 - (zz - z - 20) * 0.32, w, zz], 0.14, 0.14, p.steel, 5); dish(y, 26, 0, z + 12.3, 1.2, 0, 1); dome(g, 20, 3.4, z + 12.2, 1, 1.5, WHITE); dome(g, 20, -3.4, z + 12.2, 1, 1.5, WHITE);
-  stackGT(y, 3, 0, z, z + 12.6, 5.2, 4, 3); stackGT(y, -20, 0, z, z + 12, 5.2, 4, 3); y.tier(-15, -2, 7, 7, z, z + 3.2, { ch: 0.8 }); sl(-44, -14, 8.8, 8.8, z - 0.2, z + 3, 0.96, 0.6); y.tier(-31, -25.6, 4, 4, z + 3, z + 6.2, { ch: 0.8 }); dish(y, -25.4, 0, z + 11.8, 1.2, Math.PI, 0.6); dish(y, -30.4, 0, z + 3, 1.2, Math.PI, 0.6);
-  heliDeck(y, -59, d(-59) + 0.05, 6.6); net(y, -70, -48, d(-59)); two((s) => { crt(y, -10, s * 5.6, z + 3.2); whip(y, -12, s * 5.4, z + 3.2, 9); y.boat(-7.6, s * 8.2, z + 3.4, 7, 2.2); }); canisters(y, [-28, -26.4, -24.8], 8.4, z + 3); digits(g, '51', 64, 0, d(64) + 0.1, 2.8, WHITE); return finish(y, [10.4, z + 27, 2.4], { water: 60, keep: [[-59, 0, 13]] });
-}
 function perry(c: ShipClass) {
   const { y, g, p, d } = lay(c, { paint: 'usn80', side: USN, deck: USD, rake: [6, 0.8] }), z = d(0);
   y.tier(-44, 33, 6.6, 5.4, z, z + 5.6, { ch: 1.4 }); y.tier(20, 31, 4.8, 4.2, z + 5.6, z + 8.4, { ch: 0.9 }); windows(y, 23, 31, 4.2, z + 6.6); dome(g, 24, 0, z + 8.4, 1.7, 3.2, WHITE); g.cyl(24, 0, z + 8.4, z + 9.6, 1.1, 1, p.steel, p.roof); lattice(y, 16.6, 0, z + 5.6, z + 14, 1.8, 1.2, 3); panel(y, 16.6, 0, z + 14.8, 6, 3, 0.2, 0.2); lattice(y, 4.6, 0, z + 5.6, z + 20, 2.4, 1, 5); y.mast(3.8, z + 19, z + 28, [[z + 22, 3.6], [z + 25, 2]], 0);
@@ -115,7 +106,7 @@ const kilo = boat({ id: 'kilo', col: 0x23282b, fin: [[12.6, 0], [12, 0.9], [10, 
 
 const e = (f: Entry['f'], paint: string, funnels: V3[] = []): Entry => ({ f, paint, funnels });
 export const HULLS_CW: Record<string, Entry> = {
-  bunkerhill: e(bunkerhill, 'usn80', [[9.6, 2, 20], [-17.6, -2, 20]]), arleighburke: e(arleighburke, 'usn80', [[3, 0, 19.4], [-20, 0, 18.8]]), perry: e(perry, 'usn80', [[-13.6, 0, 15]]), knox: e(knox, 'usn80', [[-5, 0, 20]]),
+  bunkerhill: e(bunkerhill, 'usn80', [[9.6, 2, 20], [-17.6, -2, 20]]), perry: e(perry, 'usn80', [[-13.6, 0, 15]]), knox: e(knox, 'usn80', [[-5, 0, 20]]),
   exeter: e(exeter, 'rn80', [[-8, 0, 18.8]]), broadsword: e(broadsword, 'rn80', [[-11, 0, 18.4]]), bremen: e(bremen, 'rn80', [[-8.6, 0, 17.2]]), slava: e(slava, 'ussr', [[-13.4, 0, 20.6]]), kara: e(kara, 'ussr', [[-12.6, 0, 22.4]]), krivak: e(krivak, 'ussr', [[-14, 0, 14.8]]),
   osa: e(osa, 'ussr'), tarantul: e(tarantul, 'ussr'), trafalgar: e(trafalgar, 'ssn'), victor3: e(victor3, 'ussrsub'), akula: e(akula, 'ussrsub'), kilo: e(kilo, 'ussrsub'),
 };

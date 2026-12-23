@@ -68,16 +68,16 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'SPS-55 surface search', range: 45, h: 36, fc: false }, { name: 'SPQ-9A fire control', range: 37, h: 32, fc: true }], airR: 250, sonar: { active: 18000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.45, chaff: 36, decoys: 6, defense: 2, noise: 0.4, searchlights: 0, smoke: false,
     mounts: [
       one('us5_54', 54.5, 0, 8.6, 0, 150, 'gun'), one('us5_54', -73, 0, 4.7, 180, 150, 'gun'), one('tasm61', 40.5, 0, 7.55, 0, 180, 'tlam'), one('vlasroc', 40.5, 0, 7.56, 0, 180, 'asroc'), one('ssparrow', -60.5, 0, 9.6, 180, 150, 'sam'),
-      ...two('harpoon', -3.6, 3.2, 10.6, 90, 180, 'ssm'), one('phalanx', 29.5, -4.6, 16.2, 50, 150, 'ciws'), one('phalanx', -27, 4.6, 16.2, -120, 150, 'ciws'), ...two('mk32', -64.5, 6.4, 4.7, 90, 60, 'tt'),
+      ...two('harpoon', -3.6, 3.2, 10.6, 90, 180, 'ssm'), one('phalanx', 31, -4.4, 19, 50, 150, 'ciws'), one('phalanx', -27, 4.6, 19, -120, 150, 'ciws'), ...two('mk32', -64.5, 6.4, 4.7, 90, 60, 'tt'),
     ],
   }, { ...US, gun: '5" guns' }),
 
   pegasus: cls({
     id: 'pegasus', name: 'USS Pegasus', cls: 'Pegasus class hydrofoil', nation: 'USA', era: 'Cold War', type: 'PG', year: 1982,
     blurb: 'Rises out of the water on foils at 48 knots with eight Harpoons on her stern. Nothing chases her down, and she has nothing to stop a missile with.',
-    L: 40, B: 8.6, T: 1.9, std: 198, full: 231, speed: 48, foil: 2.6, power: '18,000 shp gas turbine, water jets', crew: 22, range: '700 nm at 40 kts', belt: 0, deck: 0, turret: 0, tds: 0, hull: phmHull, citadel: [-14, 6], superstr: [-7, 9, 2.4, 6], eye: 9, top: 14, turn: 500, accel: 0.8,
+    L: 40, B: 8.6, T: 1.9, std: 198, full: 231, speed: 48, foil: 2.6, power: '18,000 shp gas turbine, water jets', crew: 22, range: '700 nm at 40 kts', belt: 0, deck: 0, turret: 0, tds: 0, hull: phmHull, citadel: [-14, 6], superstr: [-7, 9, 2.4, 6], eye: 9, top: 15.5, turn: 500, accel: 0.8,
     radar: [{ name: 'SPS-64 surface search', range: 37, h: 12, fc: false }, { name: 'Mk 92 fire control', range: 30, h: 11, fc: true }], airR: 40, ecm: 0.3, chaff: 12, searchlights: 0, smoke: false,
-    mounts: [one('us76_62', 11.6, 0, 3.4, 0, 155, 'gun'), ...two('harpoon', -16, 2.2, 2.7, 125, 180, 'ssm')],
+    mounts: [one('us76_62', 11.1, 0, 2.95, 0, 155, 'gun'), ...two('harpoon', -18, 1.85, 2.4, 20, 180, 'ssm')],
   }, { ...US, gun: '76 mm gun' }),
 
   losangeles: cls({
