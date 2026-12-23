@@ -1,6 +1,7 @@
 import { cls, pair } from './shipdef.ts';
 import type { ShipClass } from './shipdef.ts';
 import { FLEET2 } from './ships_ww2.ts';
+import { FLEET_IJN } from './ships_ijn.ts';
 import { fleet3 } from './ships_mod.ts';
 export { hullAt, TYPE_NAME } from './shipdef.ts';
 export type { BatteryDef, MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
@@ -71,5 +72,5 @@ export const SHIPS: Record<string, ShipClass> = {
       { w: 'de88_45', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
-  ...FLEET2, ...fleet3(iowaHull),
+  ...FLEET2, ...FLEET_IJN, ...fleet3(iowaHull),
 };

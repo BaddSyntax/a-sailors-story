@@ -5,6 +5,7 @@ import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, kingfisher, mountsBase } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
+import { HULLS_IJN } from './hulls_ijn.ts';
 import { FLEET_MOD } from './hulls_mod.ts';
 
 function iowa(c: ShipClass) {
@@ -110,6 +111,6 @@ function typeVII(c: ShipClass) {
 export interface HullModel { geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
-  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...FLEET_MOD,
+  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD,
 };
 export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; return { geo: b.f(c).g, paint: b.paint, funnels: b.funnels }; };

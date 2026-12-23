@@ -102,6 +102,10 @@ export function mountModel(id: string, nation: string): MountModel {
     case 'us37': m = scaled(openGun(p, 3.0, 0.1, 0.8), 0.6); break;
     case 'us50t': m = scaled(light(p, 2, 1.5, 0.045, 0.75, false), 0.85); m.base.ring(0, 0, 0, 0.75, 0.72, 0.07, p.steel, 16); break;
     case 'us11q': m = light(p, 4, 1.9, 0.055, 1.8, true); break;
+    case 'jp46': m = bigTurret(p, { outline: [[6.9, 0], [6.9, 4.7], [5.0, 7.0], [-6.6, 7.3], [-9.6, 5.0], [-9.6, 0]], top: [[4.8, 0], [4.8, 4.2], [3.6, 6.1], [-6.4, 6.7], [-9.2, 4.6], [-9.2, 0]], h: 4.2, ears: [-7.0, 8.2, 1.5], gun: barrel(16.4, 0.74, 0.42, shade(p.steel, 0.95), 1.9), ys: [3.05, 0, -3.05], tx: 4.9, tz: 1.9, muzzle: 16.4, hoods: [[2.4, 5], [2.4, -5], [-4.4, 3.2], [-4.4, -3.2]] }); break;
+    case 'jp155': m = bigTurret(p, { outline: [[3.4, 0], [3.4, 1.9], [2.3, 3.1], [-3.4, 3.3], [-5.2, 2.3], [-5.2, 0]], top: [[2.1, 0], [2.1, 1.7], [1.5, 2.6], [-3.2, 2.9], [-4.8, 2.0], [-4.8, 0]], h: 2.7, ears: [-3.4, 3.9, 0.9], gun: barrel(7.6, 0.25, 0.14, shade(p.steel, 0.95), 0.7), ys: [1.2, 0, -1.2], tx: 2.5, tz: 1.25, muzzle: 7.6, hoods: [[0.6, 1.7], [-2.4, 0]] }); break;
+    case 'jp127hl': m = bigTurret(p, { outline: [[1.7, 0], [1.7, 1.2], [1.1, 1.75], [-1.5, 1.8], [-2.0, 1.2], [-2.0, 0]], top: [[1.1, 0], [1.1, 1.0], [0.7, 1.45], [-1.4, 1.55], [-1.8, 1.0], [-1.8, 0]], h: 2.2, ears: null, gun: barrel(3.9, 0.17, 0.1, shade(p.steel, 0.95), 0.35), ys: [0.42, -0.42], tx: 1.2, tz: 1.25, muzzle: 3.9, hoods: [[-0.6, 1.0]] }); break;
+    case 'jp25tr': m = light(p, 3, 1.7, 0.05, 1.2, false); break;
     case 'jp25t': m = light(p, 2, 1.7, 0.05, 1.1, false); break;
     case 'mk15q': case 'g7a4': m = tubes(p, 4); break;
     case 't90': { m = scaled(tubes(p, 3), 1.12); m.base.prism([[-4.6, -1.5], [0.6, -1.5], [1.4, -0.9], [1.4, 0.9], [0.6, 1.5], [-4.6, 1.5]], 0.5, 2.35, p.steel, p.roof, K.STEEL, [[-4.4, -1.15], [0.4, -1.15], [1.0, -0.7], [1.0, 0.7], [0.4, 1.15], [-4.4, 1.15]]); break; }
