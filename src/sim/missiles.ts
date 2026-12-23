@@ -40,7 +40,7 @@ export function missileBattery(w: World, s: Ship, bi: number) {
     if (mw.train) { const off = clamp(wrap(want - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, mw.train * DEG * DT); m.brg = wrap(face + cur); m.elev = approach(m.elev, ok ? 35 : 0, 25 * DT); m.onTarget = ok && Math.abs(wrap(want - m.brg)) < 0.12; }
     else { if (mw.raise) m.elev = approach(m.elev, ok && (b.salvo > 0 || w.t - b.lastFire < 6) ? 35 : 0, 9 * DT); m.onTarget = ok && (!mw.raise || m.elev > 34) && (mw.launcher === 'vls' || mw.launcher === 'tube' || Math.abs(wrap(want - face)) <= md.arc * DEG + 0.01); }
     if (b.salvo <= 0 || !m.onTarget || m.load > 0 || m.ammo <= 0 || wet || b.wait > 0) continue;
-    const k = (md.rounds ?? mw.rounds) - m.ammo, [cx, cy] = cellOf(mw.id, k), p = w.toWorld(s, md.x + cx, md.y + cy), h = mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
+    const own = WEAPONS[md.w] as Missile, k = (md.rounds ?? own.rounds) - m.ammo, [cx, cy] = cellOf(own.id, k), p = w.toWorld(s, md.x + cx, md.y + cy), h = mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
     m.cell = k; m.ammo--; m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
     m.load = mw.reload && m.ammo % mw.tubes === 0 ? mw.reload : mw.gap;
     launchMissile(w, s, mw, p.x, p.y, below ? 0 : md.z, h, { x: tx, y: ty, id, air: sam }, b.ammo === 'N');

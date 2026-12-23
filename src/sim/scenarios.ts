@@ -2,6 +2,7 @@ import type { Setup } from './world.ts';
 import { DEG, Rng } from './math.ts';
 import { makeWeather, WEATHER_KINDS } from './weather.ts';
 import type { WeatherKind } from './weather.ts';
+import { COLD_WAR_MORE } from './scenarios_cw.ts';
 import { MODERN } from './scenarios_mod.ts';
 import { WW2_MORE } from './scenarios_ww2b.ts';
 import { GREAT_WAR } from './scenarios_ww1.ts';
@@ -28,7 +29,7 @@ const WW2: Brief[] = [
   { id: 'philsea', title: 'Carrier Duel', player: 'essex', text: 'Philippine Sea, June 1944. Shokaku and Zuikaku are somewhere beyond the horizon and their Zeros outrange your fighters. Find them first, keep half your Hellcats overhead, and hit them with everything else.', make: (n) => { const a = ((n * 47) % 360) * DEG, X = Math.sin(a) * 105000, Y = Math.cos(a) * 105000, h = 90 * DEG, g = a + Math.PI + 0.5; return base('Carrier Duel', n, 8, 'partly', 4, 4000, [{ cls: 'essex', side: 0, x: 0, y: 0, hdg: h, ai: false, speed: 25 }, { cls: 'atlanta', name: 'USS San Diego', side: 0, x: 1800, y: 900, hdg: h, speed: 25 }, { cls: 'fletcher', side: 0, x: -1700, y: 1300, hdg: h, speed: 25 }, { cls: 'fletcher', name: 'USS Radford', side: 0, x: 0, y: -2300, hdg: h, speed: 25 }, { cls: 'shokaku', side: 1, x: X, y: Y, hdg: g, speed: 25 }, { cls: 'shokaku', name: 'Zuikaku', side: 1, x: X - 1200, y: Y + 2200, hdg: g, speed: 25 }, { cls: 'fubuki', name: 'Hatsuyuki', side: 1, x: X + 1900, y: Y + 900, hdg: g, speed: 25 }, { cls: 'fubuki', name: 'Akebono', side: 1, x: X - 1900, y: Y - 700, hdg: g, speed: 25 }]); } },
   { id: 'yamato', title: 'The Last Gun Duel', player: 'iowa', text: 'What if Halsey had left the battleships behind at San Bernardino Strait? Yamato outranges you and shrugs off hits. You have radar, speed and the better fire control. Dawn is an hour away.', make: (n) => base('The Last Gun Duel', n, 5, 'partly', 3, 1500, [{ cls: 'iowa', side: 0, x: 0, y: 0, hdg: 40 * DEG, ai: false, speed: 27 }, { cls: 'fletcher', side: 0, x: 1500, y: 1700, hdg: 40 * DEG, speed: 27 }, { cls: 'yamato', side: 1, x: 6000, y: 30000, hdg: 170 * DEG, speed: 24 }, { cls: 'fubuki', name: 'Isonami', side: 1, x: 4200, y: 27800, hdg: 170 * DEG, speed: 24 }], 0.4) },
 ];
-export const BRIEFS: Brief[] = [...WW2, ...WW2_MORE, ...GREAT_WAR, ...MODERN];
+export const BRIEFS: Brief[] = [...WW2, ...WW2_MORE, ...GREAT_WAR, ...MODERN, ...COLD_WAR_MORE];
 
 /** A random AI-only battle for Watch mode. */
 export function watchBattle(seed: number): Setup {
@@ -40,9 +41,9 @@ export function watchBattle(seed: number): Setup {
   if (r.chance(0.5)) {
     // Cold War: surface groups inside missile range, missile boats, or a submarine hunt.
     hour = r.range(5, 20); const sp: [string, string][] = ['USS Spruance', 'USS Kinkaid', 'USS Hewitt', 'USS Elliot'].map((n) => ['spruance', n]), so: [string, string?][] = [['sovremennyy'], ['udaloy'], ['sovremennyy', 'Otchayannyy'], ['udaloy', 'Vitse-Admiral Kulakov']], a = r.range(0, 360), far = (km: number): [number, number] => [Math.sin(a * DEG) * km * 1000, Math.cos(a * DEG) * km * 1000];
-    if (theme < 0.45) { const [x, y] = far(r.range(38, 70)); line(0, 0, 0, a + 20, [...pick<[string, string?]>([['iowa84'], ['longbeach']], 1), ...pick(sp, 1 + Math.floor(r.next() * 2))], 2500); line(1, x, y, a + 200, [...(r.chance(0.6) ? [['kirov'] as [string, string?]] : []), ...pick(so, 1 + Math.floor(r.next() * 2))], 2500); }
-    else if (theme < 0.75) { const [x, y] = far(r.range(26, 40)); line(0, 0, 0, a, r.chance(0.5) ? [['pegasus'], ['pegasus', 'USS Hercules'], ['pegasus', 'USS Taurus']] : pick(sp, 1), 900); line(1, x, y, a + 180, [['nanuchka'], ['nanuchka', 'Volna'], ['nanuchka', 'Grad']], 900); }
-    else { const [x, y] = far(r.range(12, 22)); line(0, 0, 0, a, pick(sp, 2), 4000); ships.push({ cls: r.chance(0.5) ? 'charlie' : 'alfa', side: 1, x, y, hdg: (a + 180) * DEG, depth: 80, speed: 8 }); }
+    if (theme < 0.45) { const [x, y] = far(r.range(38, 70)); line(0, 0, 0, a + 20, [...pick<[string, string?]>([['iowa84'], ['longbeach'], ['bunkerhill'], ['arleighburke']], 1), ...pick<[string, string?]>([...sp, ['perry'], ['knox'], ['broadsword'], ['exeter'], ['bremen']], 1 + Math.floor(r.next() * 2))], 2500); line(1, x, y, a + 200, [...(r.chance(0.6) ? pick<[string, string?]>([['kirov'], ['slava'], ['kara']], 1) : []), ...pick<[string, string?]>([...so, ['krivak'], ['krivak', 'Zharkiy']], 1 + Math.floor(r.next() * 2))], 2500); }
+    else if (theme < 0.75) { const [x, y] = far(r.range(26, 40)); line(0, 0, 0, a, r.chance(0.5) ? [['pegasus'], ['pegasus', 'USS Hercules'], ['pegasus', 'USS Taurus']] : pick(sp, 1), 900); line(1, x, y, a + 180, r.chance(0.4) ? [['nanuchka'], ['nanuchka', 'Volna'], ['nanuchka', 'Grad']] : r.chance(0.5) ? [['osa'], ['osa', 'R-82'], ['osa', 'R-161']] : [['tarantul'], ['tarantul', 'R-60']], 900); }
+    else { const [x, y] = far(r.range(12, 22)); line(0, 0, 0, a, pick(sp, 2), 4000); ships.push({ cls: pick(['charlie', 'alfa', 'victor3', 'akula', 'kilo'], 1)[0], side: 1, x, y, hdg: (a + 180) * DEG, depth: 80, speed: 8 }); }
     return { title: 'Watch', seed, hour, moon: r.next(), weather: makeWeather(kind, kind === 'storm' ? 8 : Math.round(r.range(1, 6)), r.range(0, 6.28)), depth: r.range(400, 4000), ships };
   }
   if (r.chance(0.3)) {
