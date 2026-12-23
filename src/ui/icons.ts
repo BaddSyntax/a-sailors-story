@@ -1,5 +1,6 @@
 const s = (b: string) => `<svg viewBox="0 0 48 32" fill="currentColor" aria-hidden="true">${b}</svg>`;
 export const ICONS: Record<string, string> = {
+  turret4: s('<path d="M3 7l3-3h14l5 5v14l-5 5H6l-3-3z"/><path d="M25 7.6h21v2.2H25zM25 12.6h22v2.2H25zM25 17.4h22v2.2H25zM25 22.4h21v2.2H25z"/>'),
   turret3: s('<path d="M4 9l3-3h13l5 5v10l-5 5H7l-3-3z"/><path d="M25 10h21v2.4H25zM25 14.8h22v2.4H25zM25 19.6h21V22H25z"/>'),
   turret2: s('<path d="M5 10l3-3h11l6 5v8l-6 5H8l-3-3z"/><path d="M25 11.6h21V14H25zM25 18h21v2.4H25z"/>'),
   dual: s('<path d="M10 9h13l4 3v8l-4 3H10z"/><path d="M27 12.4h13v2H27zM27 17.6h13v2H27z"/>'),

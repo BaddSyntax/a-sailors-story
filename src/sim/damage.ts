@@ -1,5 +1,6 @@
 import type { Shell, Ship, World } from './world.ts';
 import type { DepthCharge, Torpedo } from './weapons.ts';
+import { WEAPONS } from './weapons.ts';
 import { penetration } from './ballistics.ts';
 import { clamp } from './math.ts';
 
@@ -10,6 +11,8 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
   const g = p.gun, c = s.cls, R = w.rng, sizeRef = Math.pow(3000 / c.full, 0.3);
   const base = 0.62 * Math.pow(g.mass, 0.6) * (p.ap ? 1 : 0.85);
   const cit = x > c.citadel[0] && x < c.citadel[1], pen = penetration(g, p.shot.v) * (p.ap ? 1 : 0.25);
+  // Half the shells that come down on a flight deck go through it to the hangar and the decks below.
+  if (superstructure && c.type === 'CV' && R.chance(0.5)) { superstructure = false; side = false; }
   let through = false, dmg = 0, where = '';
 
   const mi = c.mounts.findIndex((m, i) => s.mounts[i].hp > 0 && m.z > 0 && Math.hypot(m.x - x, m.y - y) < Math.max(1.2, turretSize(m.w)) && h < m.z + 3.5);
@@ -19,7 +22,7 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
     const m = s.mounts[mi];
     if (through || face < 20) { m.hp -= g.cal > 100 ? 1 : g.cal / 90; dmg = base * 0.7; where = 'mount'; if (m.hp <= 0) w.msg(s.side, `${s.name}: ${c.batteries.find((b) => b.mounts.includes(mi))!.label} mount knocked out`, 2); }
     else { dmg = base * 0.06; where = 'turret armor'; if (R.chance(0.12)) m.load += 40; }
-    if (through && c.type === 'BB' && c.mounts[mi].b === 'main' && R.chance(0.012)) magazine(w, s, x);
+    if (through && (c.type === 'BB' || c.type === 'CA') && c.mounts[mi].b === 'main' && R.chance(0.012 * (c.magRisk ?? 1))) magazine(w, s, x);
   } else if (superstructure) {
     through = g.cal > 30; dmg = base * 0.55; where = 'superstructure';
     if (g.cal > 100 && R.chance(0.1)) { s.director = Math.max(0.2, s.director - 0.35); w.msg(s.side, `${s.name}: fire control damaged`, 2); }
@@ -31,21 +34,20 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
     if (through) {
       dmg = base * (p.ap && c.full < 5000 && g.cal > 250 ? 0.75 : 1) * (cit ? 1.25 : 0.9);
       if (cit && g.cal > 60 && R.chance(0.22 * Math.min(1, g.cal / 200 + sizeRef * 0.2))) { s.engine = Math.max(0, s.engine - R.range(0.1, 0.35)); w.msg(s.side, `${s.name}: hit in the machinery spaces`, 2); }
-      if (cit && g.cal > 200 && R.chance(c.belt > 60 ? 0.006 : 0.05)) magazine(w, s, x);
+      if (cit && g.cal > 200 && R.chance((c.belt > 60 ? 0.006 : c.type === 'AK' ? 0.01 : 0.05) * (c.magRisk ?? 1))) magazine(w, s, x);
       if (h < 3 && g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.00035 * (g.cal / 100) ** 1.7 * sizeRef);
       if (x < -c.L * 0.4 && g.cal > 100 && R.chance(0.15)) { s.steering = Math.max(0.05, s.steering - 0.6); w.msg(s.side, `${s.name}: steering gear hit`, 2); }
     } else dmg = base * 0.08;
   }
   if (c.type === 'SS') { dmg *= 1.3; if (g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.002); }
   s.hp -= dmg;
-  if (through && g.cal > 30 && R.chance(p.ap ? 0.18 : 0.32)) s.fire = Math.min(8, s.fire + g.cal / 160);
+  if (through && g.cal > 30 && R.chance(p.ap ? 0.18 : 0.32)) s.fire = Math.min(8, s.fire + (g.cal / 160) * (c.type === 'CV' ? 1.6 : 1));
   const q = w.toWorld(s, x, y);
   w.events.push({ k: 'hit', x: q.x, y: q.y, z: h, cal: g.cal, ship: s.id, pen: through });
   if (g.cal >= 200) { w.msg(s.side, `${s.name}: ${Math.round(g.cal / 10)} cm hit, ${where}${through ? '' : ', did not penetrate'}`, through ? 2 : 1); w.msg(1 - s.side, `Hit on ${s.name}!`, 1); }
   if (s.hp <= 0) sink(w, s);
 }
-const SIZE: Record<string, number> = { us16_50: 8.6, de38_52: 7.8, de15_55: 4.3, de105_65: 2.6, us5_38t: 2.9, us5_38s: 2.4 };
-const turretSize = (id: string) => SIZE[id] ?? 1.3;
+const turretSize = (id: string) => { const w = WEAPONS[id]; return w.kind === 'gun' && w.size > 2.2 ? w.size : 1.3; };
 
 export function hole(s: Ship, x: number, side: number, rate: number) { s.holes.push({ x, side, rate }); }
 

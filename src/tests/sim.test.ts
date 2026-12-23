@@ -6,6 +6,8 @@ import { rangeTable, solve, penetration } from '../sim/ballistics.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
 import { World } from '../sim/world.ts';
 import { BRIEFS, watchBattle } from '../sim/scenarios.ts';
+import { buildHull } from '../render/hulls.ts';
+import { mountModel } from '../render/mounts.ts';
 import { sun, ambient } from '../sim/weather.ts';
 
 test('every gun reaches its historical range', () => {
@@ -21,7 +23,7 @@ test('16"/50 behaves like the real gun', () => {
   assert.ok(Math.abs(penetration(g, 762) - 829) < 40, `pen ${penetration(g, 762)}`);
 });
 test('all mounts sit on their ship', () => {
-  for (const c of Object.values(SHIPS)) for (const m of c.mounts) assert.ok(Math.abs(m.y) <= hullAt(c, m.x).hb + 0.6, `${c.id} ${m.w} at ${m.x},${m.y} hb ${hullAt(c, m.x).hb.toFixed(1)}`);
+  for (const c of Object.values(SHIPS)) for (const m of c.mounts) assert.ok(Math.abs(m.y) <= Math.max(hullAt(c, m.x).hb + 0.6, c.deckBeam ?? 0), `${c.id} ${m.w} at ${m.x},${m.y} hb ${hullAt(c, m.x).hb.toFixed(1)}`);
 });
 test('sun is up at noon and down at midnight', () => { assert.ok(sun(12).alt > 0.8 && sun(0).alt < -0.5); assert.ok(ambient(0, 0, 1) < 0.1 && ambient(12, 0, 0) > 0.95); });
 test('same seed gives the same battle', () => {
@@ -46,4 +48,10 @@ test('guns hold fire on a submerged submarine', () => {
   const w = new World(BRIEFS[2].make(1)), s = w.ships[0], u = w.ships[1]; u.ai = false; u.bats.forEach((b) => (b.auto = false)); u.x = 0; u.y = 1500; s.bats.forEach((b) => { b.auto = false; b.targetId = 1; b.salvo = 1; });
   for (let i = 0; i < 300; i++) w.step();
   assert.equal(s.shots, 0); assert.equal(w.torps.length, 0);
+});
+test('every ship builds a clean model and every weapon has one', () => {
+  for (const c of Object.values(SHIPS)) {
+    const h = buildHull(c); assert.ok(h.geo.p.length > 9000, c.id); assert.ok(h.geo.p.every(Number.isFinite), `${c.id} geometry`); assert.equal(h.geo.p.length / 3, h.geo.k.length);
+    for (const m of c.mounts) if (m.z > 0) assert.ok(mountModel(m.w, h.paint).base.p.length > 0, `${c.id}: no model for ${m.w}`);
+  }
 });

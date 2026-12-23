@@ -28,7 +28,8 @@ export function visualRange(w: World, s: Ship, o: Ship) {
   const geo = horizon(eye) + horizon(top);
   if (o.depth > 1) return Math.min(geo, 1700 * w.light * Math.max(0.15, 1 - w.weather.wind * 0.12)); // a periscope and its feather
   const size = Math.sqrt(o.cls.L / 250), dark = w.light < 0.95;
-  let night = 40000 * Math.pow(w.light, 1.25) * size;
+  // Low hulls melt into the dark; Japanese lookouts had the best night glasses and the most practice.
+  let night = 40000 * Math.pow(w.light, 1.25) * size * (o.cls.type === 'SS' ? 0.4 : o.cls.type === 'PT' ? 0.55 : 1) * (s.cls.nation === 'Japan' ? 1.35 : 1);
   if (dark) {
     if (w.t - o.lastFired < 12) night = Math.max(night, 22000);
     if (o.fire > 1) night = Math.max(night, 18000);

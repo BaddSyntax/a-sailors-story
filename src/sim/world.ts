@@ -38,6 +38,7 @@ export type Ev =
 
 export interface Setup {
   title: string; seed: number; hour: number; moon: number; weather: Weather; depth: number;
+  /** The side of ship `id` wins if that ship is still afloat after this many minutes. */ survive?: { id: number; minutes: number };
   ships: { cls: string; name?: string; side: number; x: number; y: number; hdg: number; speed?: number; ai?: boolean; depth?: number }[];
 }
 export const DT = 0.1;
@@ -46,10 +47,10 @@ export class World {
   t = 0; tick = 0; hour: number; moon: number; weather: Weather; baseDepth: number; title: string;
   ships: Ship[] = []; shells: Shell[] = []; torps: TorpRun[] = []; charges: Charge[] = []; smoke: Smoke[] = [];
   contacts: Map<number, Contact>[] = [new Map(), new Map()];
-  events: Ev[] = []; rng: Rng; light = 1; over = -1;
+  events: Ev[] = []; rng: Rng; light = 1; over = -1; survive: Setup['survive'];
 
   constructor(s: Setup) {
-    this.rng = new Rng(s.seed); this.hour = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title;
+    this.rng = new Rng(s.seed); this.hour = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive;
     s.ships.forEach((d, i) => {
       const c = SHIPS[d.cls], maxHp = 0.937 * Math.pow(c.full, 0.636);
       this.ships.push({
@@ -57,7 +58,7 @@ export class World {
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1,
         hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, trim: 0, fire: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
-        mounts: c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: WEAPONS[m.w].rounds, recoil: 0, onTarget: false })),
+        mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: WEAPONS[m.w].rounds, recoil: 0, onTarget: false })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', errR: 0, errD: 0, solutionFor: -1, lastFire: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0 }, kills: 0, hits: 0, shots: 0,
       });
@@ -84,6 +85,7 @@ export class World {
       for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); }
       this.smokeTick(1);
       if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk)) this.over = 1 - side;
+      if (this.over < 0 && this.survive) { const v = this.ships[this.survive.id]; if (v.sunk) this.over = 1 - v.side; else if (this.t > this.survive.minutes * 60) this.over = v.side; }
     }
     for (const s of this.ships) { if (s.sunk) { s.sinkT += DT; s.spd *= 0.995; s.x += Math.sin(s.hdg) * s.spd * DT; s.y += Math.cos(s.hdg) * s.spd * DT; } else { this.move(s); this.weapons(s); } }
     this.projectiles();
@@ -92,7 +94,7 @@ export class World {
   maxSpeed(s: Ship) {
     const c = s.cls, under = s.depth > 3 && c.subSpeed;
     const flooded = s.flood.reduce((a, b) => a + b, 0) / 10;
-    let v = under ? c.subSpeed! * (s.energy > 0.02 ? 1 : 0.2) : c.speed * (1 - Math.max(0, this.weather.wind - 4) * (c.full > 20000 ? 0.012 : 0.035));
+    let v = under ? c.subSpeed! * (s.energy > 0.02 ? 1 : 0.2) : c.speed * (1 - Math.max(0, this.weather.wind - 4) * (c.full > 20000 ? 0.012 : c.full < 200 ? 0.09 : 0.035));
     v *= Math.sqrt(clamp(s.engine, 0, 1)) * (1 - 0.7 * flooded);
     return v * KTS;
   }
@@ -105,7 +107,7 @@ export class World {
     let want = 0;
     if (s.helm !== null) want = s.helm; else if (s.orderHdg !== null) { const d = wrap(s.orderHdg - s.hdg); want = clamp(d * 4 - (s.rudder * s.spd) / (c.turn / 2) * 6, -1, 1); }
     want = clamp(want, -s.steering, s.steering);
-    s.rudder = approach(s.rudder, want, DT * 0.12 * (c.full < 5000 ? 1.6 : 1));
+    s.rudder = approach(s.rudder, want, DT * 0.12 * (c.full < 200 ? 5 : c.full < 5000 ? 1.6 : 1));
     const target = vmax * clamp(s.throttle, -0.35, 1) * (1 - 0.3 * Math.abs(s.rudder));
     s.spd += clamp((target - s.spd) * 0.03, -c.accel * 1.6, c.accel) * DT;
     s.hdg = wrap(s.hdg + (s.spd / (c.turn / 2)) * s.rudder * DT);
@@ -168,6 +170,8 @@ export class World {
       const b = s.bats[i], w = WEAPONS[s.cls.mounts[def.mounts[0]].w];
       if (w.kind === 'dc') { if (b.auto) this.autoDepthCharge(s, b); return; }
       if (!b.auto) { if (b.targetId < 0 && !b.aim && s.targetId >= 0) b.targetId = s.targetId; return; }
+      // Boats that live by not being seen keep their guns quiet until they have been.
+      if (w.kind === 'gun' && (s.cls.type === 'SS' || s.cls.type === 'PT') && !this.contact(1 - s.side, s.id)?.live) { b.targetId = -1; return; }
       let best = -1, bs = -1e9;
       for (const c of this.contacts[s.side].values()) {
         const o = this.ships[c.id];
@@ -175,7 +179,7 @@ export class World {
         const d = Math.hypot(c.x - s.x, c.y - s.y);
         if (d > w.engage) continue;
         let score = -d / w.engage + (c.id === s.targetId ? 0.6 : 0) + (c.id === b.targetId ? 0.2 : 0);
-        if (w.kind === 'torp') { if (o.cls.type === 'SS') continue; score += o.cls.full / 60000; }
+        if (w.kind === 'torp') { if (o.cls.type === 'SS' || o.cls.T < 2.2) continue; score += o.cls.full / 60000; }
         const rel = wrap(bearing(s.x, s.y, c.x, c.y) - s.hdg);
         if (!def.mounts.some((m) => Math.abs(wrap(rel - s.cls.mounts[m].face * DEG)) < s.cls.mounts[m].arc * DEG)) score -= 1.5;
         if (score > bs) { bs = score; best = c.id; }
@@ -186,7 +190,7 @@ export class World {
       if (w.kind === 'gun') { b.ammo = o.cls.belt > 60 && w.ap ? 'AP' : 'HE'; b.salvo = 1; }
       else {
         const d = Math.hypot(c.x - s.x, c.y - s.y), sp = Math.hypot(c.vx, c.vy);
-        const good = s.cls.type === 'SS' ? 2600 : 4200;
+        const good = s.cls.type === 'SS' ? 2600 : s.cls.type === 'PT' ? 1500 : Math.min(6000, w.engage * 0.84);
         if (d < good && d > 350 && sp < 18 && this.t - b.lastFire > 60) b.salvo = 1;
       }
     });
@@ -215,7 +219,7 @@ export class World {
         m.load = Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 1.4);
         if (m.hp <= 0) { m.onTarget = false; continue; }
         const mw = WEAPONS[md.w] as Gun | Torpedo;
-        let wantRel = md.face * DEG, wantEl = 0, shot: Shot | null = null, ax = 0, ay = 0, inRange = false;
+        let wantRel = (md.stow ?? md.face) * DEG, wantEl = 0, shot: Shot | null = null, ax = 0, ay = 0, inRange = false;
         const pos = this.toWorld(s, md.x, md.y);
         if (a && this.usable(s, mw)) {
           if (mw.kind === 'gun') {
@@ -260,7 +264,7 @@ export class World {
       b.errR = b.errR * 0.65 + R.gauss() * range * 0.004; b.errD = b.errD * 0.6 + R.gauss() * range * 0.0014;
       b.nextSpot = this.t + Math.max(5, (solve(g, range)?.tof ?? 5) * 0.8);
     }
-    const sea = 1 + Math.max(0, this.weather.wind - 3) * (s.cls.full > 20000 ? 0.07 : 0.16);
+    const sea = (g.cal > 60 && g.cal < 160 ? 1.4 : 1) + Math.max(0, this.weather.wind - 3) * (s.cls.full > 20000 ? 0.07 : 0.16);
     const nx = (ax - pos.x) / range, ny = (ay - pos.y) / range;
     const n = light ? 1 : Math.min(g.barrels, m.ammo);
     for (let k = 0; k < n; k++) {
@@ -315,7 +319,7 @@ export class World {
       const v = p.w.speed * KTS * DT; p.x += Math.sin(p.hdg) * v; p.y += Math.cos(p.hdg) * v; p.run += v;
       if (p.run < 180) continue;
       for (const s of this.ships) {
-        if (s.sunk || s.depth > 9 || Math.hypot(s.x - p.x, s.y - p.y) > s.cls.L * 0.55) continue;
+        if (s.sunk || s.depth > 9 || s.cls.T < 2.2 || Math.hypot(s.x - p.x, s.y - p.y) > s.cls.L * 0.55) continue;
         const l = this.local(s, p.x, p.y);
         if (Math.abs(l.y) <= hullAt(s.cls, l.x, true).hb) {
           p.run = 1e9; this.events.push({ k: 'explode', x: p.x, y: p.y, size: 3, ship: s.id });

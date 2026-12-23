@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export type P2 = [number, number];
 export type V3 = [number, number, number];
 /** Surface kinds understood by the ship shader. */
-export const K = { STEEL: 0, TEAK: 1, DARK: 2, CANVAS: 3, GRATE: 4, DECK: 5, HULL: 6, SLAT: 7, BRASS: 8 };
+export const K = { STEEL: 0, TEAK: 1, DARK: 2, CANVAS: 3, GRATE: 4, DECK: 5, HULL: 6, SLAT: 7, BRASS: 8, FLIGHT: 9 };
 
 export const hex = (h: number): V3 => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 export const shade = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];

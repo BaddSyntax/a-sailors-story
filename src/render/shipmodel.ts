@@ -3,6 +3,7 @@ import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
 import { mountModel } from './mounts.ts';
 import type { MountModel } from './mounts.ts';
+import { WEAPONS } from '../sim/weapons.ts';
 import { DEG } from '../sim/math.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -26,12 +27,12 @@ export function shipMaterial(u: ShipUniforms) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));vec3 c=diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
       float big=fbm(vL.xy*.09+vL.z*.31),fine=fbm(vL.xy*.9+vL.z);
-      if(k==1||k==7){float w=k==1?.17:.13;float r=vL.y/w,id=floor(r),L=7.3,s=vL.x/L+h1(id)*7.,sid=floor(s);
+      if(k==1||k==7||k==9){vec2 pq=k==9?vL.yx:vL.xy;float w=k==7?.13:.17;float r=pq.y/w,id=floor(r),L=7.3,s=pq.x/L+h1(id)*7.,sid=floor(s);
         float near=1.-smoothstep(.05,.22,px);
         float tone=mix(1.,.86+.3*h2(vec2(id,sid)),near);float seam=smoothstep(.0,.09+px*3.,abs(fract(r)-.5)*-1.+.5);
         float butt=smoothstep(0.,.006+px*.3,abs(fract(s)-.5)*-1.+.5);
-        c*=tone*mix(1.,mix(k==1?.5:.15,1.,seam),near)*mix(1.,mix(.55,1.,butt),near);
-        float strip=h2(vec2(floor(vL.y/1.1),floor(vL.x/21.)));c*=.94+.12*strip;
+        c*=tone*mix(1.,mix(k==7?.15:.5,1.,seam),near)*mix(1.,mix(.55,1.,butt),near);
+        float strip=h2(vec2(floor(pq.y/1.1),floor(pq.x/21.)));c*=.94+.12*strip;
         c*=.82+.36*big;c=mix(c,vec3(dot(c,vec3(.33)))*1.08,.28*fine);}
       else if(k==6){float v=vL.z;c*=.86+.28*fbm(vec2(vL.x*.5,v*.12));float st=smoothstep(.55,.9,vn(vec2(vL.x*1.7,v*.25)))*smoothstep(5.,0.,v);c=mix(c,vec3(.2,.095,.05),st*.35);float pl=smoothstep(0.,.02+px,abs(fract(vL.x/7.5)-.5)*-1.+.5);c*=mix(.85,1.,pl);}
       else if(k==4){float g=mix(step(.35,fract(vL.x*3.))*step(.35,fract(vL.y*3.)),.42,smoothstep(.05,.3,px));c*=.45+.75*g;}
@@ -53,9 +54,10 @@ export function shipMaterial(u: ShipUniforms) {
   return m;
 }
 
+const aoWidth = (c: ShipClass) => Math.max(c.B, (c.deckBeam ?? 0) * 2) + 6;
 /** Render a top-down height map of the static ship and turn it into ambient occlusion. */
 function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass) {
-  const W = Math.min(2048, r.capabilities.maxTextureSize), wx = c.L + 6, wy = c.B + 6, H = Math.max(64, Math.round((W * wy) / wx));
+  const W = Math.min(2048, r.capabilities.maxTextureSize), wx = c.L + 6, wy = aoWidth(c), H = Math.max(64, Math.round((W * wy) / wx));
   const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
   const out = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
   const cam = new THREE.OrthographicCamera(-wx / 2, wx / 2, wy / 2, -wy / 2, 0, 120); cam.position.z = 80;
@@ -110,8 +112,8 @@ export class ShipModel {
     for (const [w, idx] of by) {
       const model = mountModel(w, a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null }; mountGeo.set(model, g); }
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
-      const small = ['us20', 'de20'].includes(w);
-      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, model, idx, size: small ? 1 : ['us40q', 'us40t', 'de37', 'kgun', 'dcrail'].includes(w) ? 2 : 4 });
+      const sz = WEAPONS[w].size;
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }

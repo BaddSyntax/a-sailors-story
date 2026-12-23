@@ -1,0 +1,46 @@
+import { WEAPONS } from './weapons.ts';
+
+/** Ship-local axes: +x to the bow, +y to port, z up from the waterline, metres, origin amidships.
+ *  `face` is degrees clockwise from the bow; the mount trains `arc` degrees either side of it. */
+export interface MountDef { w: string; x: number; y: number; z: number; face: number; arc: number; b: string; /** bearing when idle, if not `face` */ stow?: number }
+export interface BatteryDef { id: string; label: string; side: 'P' | 'S' | 'C'; mounts: number[] }
+export interface RadarDef { name: string; /** km against a battleship */ range: number; h: number; fc: boolean }
+export type ShipType = 'BB' | 'CV' | 'CA' | 'CL' | 'DD' | 'PT' | 'SS' | 'AK';
+export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CV: 'Aircraft carrier', CA: 'Heavy cruiser', CL: 'Light cruiser', DD: 'Destroyer', PT: 'Torpedo boat', SS: 'Submarine', AK: 'Merchant ship' };
+export interface ShipClass {
+  id: string; name: string; cls: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan'; era: string; type: ShipType; year: number; blurb: string;
+  L: number; B: number; T: number; std: number; full: number; speed: number; subSpeed?: number; power: string; crew: number; range: string;
+  /** mm */ belt: number; deck: number; turret: number; tds: number;
+  /** stern to bow: [fraction of length, deck half-beam, waterline half-beam (fractions of B/2), deck height m] */
+  hull: number[][];
+  /** armored citadel and superstructure extents along x */ citadel: [number, number]; superstr: [number, number, number, number];
+  /** lookout / masthead height */ eye: number; top: number; /** tactical diameter, m */ turn: number; accel: number;
+  radar: RadarDef[]; sonar?: { active: number; passive: number }; maxDepth?: number; battery?: number;
+  searchlights: number; smoke: boolean; /** half-width over sponsons, m, when wider than the hull */ deckBeam?: number; /** multiplies the chance of a magazine explosion */ magRisk?: number; mounts: MountDef[]; batteries: BatteryDef[];
+}
+
+export type Raw = Omit<ShipClass, 'batteries'>;
+const LABEL: Record<string, string> = {};
+export function cls(r: Raw, labels: Record<string, string>): ShipClass {
+  Object.assign(LABEL, labels);
+  const batteries: BatteryDef[] = [];
+  r.mounts.forEach((m, i) => {
+    let b = batteries.find((q) => q.id === m.b);
+    if (!b) batteries.push((b = { id: m.b, label: labels[m.b.replace(/\.[PS]$/, '')] ?? m.b, side: m.b.endsWith('.P') ? 'P' : m.b.endsWith('.S') ? 'S' : 'C', mounts: [] }));
+    b.mounts.push(i);
+    if (!WEAPONS[m.w]) throw new Error('unknown weapon ' + m.w);
+  });
+  return { ...r, batteries };
+}
+/** A mount and its mirror image. */
+export const pair = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef[] =>
+  [{ w, x, y, z, face: -face, arc, b: b + '.P' }, { w, x, y: -y, z, face, arc, b: b + '.S' }];
+
+/** Half-beam and deck height at a local x, by linear interpolation of the hull stations. */
+export function hullAt(c: ShipClass, x: number, waterline = false): { hb: number; z: number } {
+  const t = x / c.L + 0.5, h = c.hull;
+  if (t <= 0 || t >= 1) return { hb: 0, z: 0 };
+  let i = 1; while (h[i][0] < t) i++;
+  const a = h[i - 1], b = h[i], f = (t - a[0]) / (b[0] - a[0]), k = waterline ? 2 : 1;
+  return { hb: (a[k] + (b[k] - a[k]) * f) * c.B / 2, z: a[3] + (b[3] - a[3]) * f };
+}

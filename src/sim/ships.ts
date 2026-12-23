@@ -1,38 +1,8 @@
-import { WEAPONS } from './weapons.ts';
-
-/** Ship-local axes: +x to the bow, +y to port, z up from the waterline, metres, origin amidships.
- *  `face` is degrees clockwise from the bow; the mount trains `arc` degrees either side of it. */
-export interface MountDef { w: string; x: number; y: number; z: number; face: number; arc: number; b: string }
-export interface BatteryDef { id: string; label: string; side: 'P' | 'S' | 'C'; mounts: number[] }
-export interface RadarDef { name: string; /** km against a battleship */ range: number; h: number; fc: boolean }
-export interface ShipClass {
-  id: string; name: string; cls: string; nation: 'USA' | 'Germany'; era: string; type: 'BB' | 'DD' | 'SS'; year: number; blurb: string;
-  L: number; B: number; T: number; std: number; full: number; speed: number; subSpeed?: number; power: string; crew: number; range: string;
-  /** mm */ belt: number; deck: number; turret: number; tds: number;
-  /** stern to bow: [fraction of length, deck half-beam, waterline half-beam (fractions of B/2), deck height m] */
-  hull: number[][];
-  /** armored citadel and superstructure extents along x */ citadel: [number, number]; superstr: [number, number, number, number];
-  /** lookout / masthead height */ eye: number; top: number; /** tactical diameter, m */ turn: number; accel: number;
-  radar: RadarDef[]; sonar?: { active: number; passive: number }; maxDepth?: number; battery?: number;
-  searchlights: number; smoke: boolean; mounts: MountDef[]; batteries: BatteryDef[];
-}
-
-type Raw = Omit<ShipClass, 'batteries'>;
-const LABEL: Record<string, string> = {};
-function cls(r: Raw, labels: Record<string, string>): ShipClass {
-  Object.assign(LABEL, labels);
-  const batteries: BatteryDef[] = [];
-  r.mounts.forEach((m, i) => {
-    let b = batteries.find((q) => q.id === m.b);
-    if (!b) batteries.push((b = { id: m.b, label: labels[m.b.replace(/\.[PS]$/, '')] ?? m.b, side: m.b.endsWith('.P') ? 'P' : m.b.endsWith('.S') ? 'S' : 'C', mounts: [] }));
-    b.mounts.push(i);
-    if (!WEAPONS[m.w]) throw new Error('unknown weapon ' + m.w);
-  });
-  return { ...r, batteries };
-}
-/** A mount and its mirror image. */
-const pair = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef[] =>
-  [{ w, x, y, z, face: -face, arc, b: b + '.P' }, { w, x, y: -y, z, face, arc, b: b + '.S' }];
+import { cls, pair } from './shipdef.ts';
+import type { ShipClass } from './shipdef.ts';
+import { FLEET2 } from './ships_ww2.ts';
+export { hullAt, TYPE_NAME } from './shipdef.ts';
+export type { BatteryDef, MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
 
 const iowaHull = [[0, 0.30, 0.02, 6.4], [0.012, 0.42, 0.06, 6.4], [0.05, 0.58, 0.32, 6.4], [0.12, 0.76, 0.62, 6.4], [0.22, 0.93, 0.88, 6.4], [0.34, 1, 0.99, 6.5], [0.5, 1, 1, 6.8], [0.6, 0.985, 0.97, 7.2], [0.68, 0.9, 0.83, 7.7], [0.75, 0.72, 0.6, 8.2], [0.82, 0.5, 0.37, 9.0], [0.88, 0.335, 0.22, 9.7], [0.94, 0.2, 0.1, 10.5], [0.98, 0.1, 0.03, 11], [1, 0.015, 0, 11.3]];
 const bisHull = [[0, 0.05, 0.0, 6.3], [0.015, 0.26, 0.05, 6.3], [0.05, 0.47, 0.32, 6.2], [0.1, 0.63, 0.54, 6.1], [0.18, 0.82, 0.77, 6.0], [0.28, 0.96, 0.95, 5.9], [0.38, 1, 1, 5.9], [0.55, 1, 1, 5.9], [0.66, 0.96, 0.92, 6.1], [0.75, 0.84, 0.74, 6.5], [0.83, 0.65, 0.5, 7.1], [0.9, 0.44, 0.27, 7.8], [0.95, 0.27, 0.12, 8.5], [0.985, 0.1, 0.02, 9.2], [1, 0.015, 0, 9.5]];
@@ -79,7 +49,7 @@ export const SHIPS: Record<string, ShipClass> = {
     radar: [{ name: 'SG surface search', range: 36, h: 24, fc: false }, { name: 'Mk 4 fire control', range: 29, h: 16, fc: true }], sonar: { active: 2700, passive: 4000 }, searchlights: 2, smoke: true,
     mounts: [
       { w: 'us5_38s', x: 37.6, y: 0, z: 5.1, face: 0, arc: 148, b: 'main' }, { w: 'us5_38s', x: 30, y: 0, z: 7.4, face: 0, arc: 148, b: 'main' }, { w: 'us5_38s', x: -20.8, y: 0, z: 5.9, face: 180, arc: 145, b: 'main' }, { w: 'us5_38s', x: -31.2, y: 0, z: 5.9, face: 180, arc: 145, b: 'main' }, { w: 'us5_38s', x: -39.3, y: 0, z: 3.2, face: 180, arc: 150, b: 'main' },
-      { w: 'mk15', x: 2.4, y: 0, z: 6.0, face: 90, arc: 180, b: 'torp' }, { w: 'mk15', x: -11.3, y: 0, z: 6.0, face: 90, arc: 180, b: 'torp' },
+      { w: 'mk15', x: 2.4, y: 0, z: 6.0, face: 90, arc: 180, b: 'torp', stow: 0 }, { w: 'mk15', x: -11.3, y: 0, z: 6.0, face: 90, arc: 180, b: 'torp', stow: 180 },
       { w: 'us40t', x: -26, y: 0, z: 8.7, face: 180, arc: 160, b: 'aa40' }, { w: 'us40t', x: 26, y: 0, z: 8.6, face: 0, arc: 130, b: 'aa40' },
       ...pair('us20', 21.5, 4.4, 5.6, 80, 85, 'aa20'), ...pair('us20', 18.5, 4.6, 5.6, 80, 85, 'aa20'), ...pair('us20', -4, 5.1, 3.6, 90, 85, 'aa20'), { w: 'us20', x: -50, y: 0, z: 3.2, face: 180, arc: 120, b: 'aa20.S' },
       { w: 'dcrail', x: -55, y: 2.4, z: 3.1, face: 180, arc: 10, b: 'dc' }, { w: 'dcrail', x: -55, y: -2.4, z: 3.1, face: 180, arc: 10, b: 'dc' },
@@ -98,13 +68,5 @@ export const SHIPS: Record<string, ShipClass> = {
       { w: 'de88_45', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -1.4, y: 0, z: 4.6, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
+  ...FLEET2,
 };
-
-/** Half-beam and deck height at a local x, by linear interpolation of the hull stations. */
-export function hullAt(c: ShipClass, x: number, waterline = false): { hb: number; z: number } {
-  const t = x / c.L + 0.5, h = c.hull;
-  if (t <= 0 || t >= 1) return { hb: 0, z: 0 };
-  let i = 1; while (h[i][0] < t) i++;
-  const a = h[i - 1], b = h[i], f = (t - a[0]) / (b[0] - a[0]), k = waterline ? 2 : 1;
-  return { hb: (a[k] + (b[k] - a[k]) * f) * c.B / 2, z: a[3] + (b[3] - a[3]) * f };
-}

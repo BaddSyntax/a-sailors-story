@@ -18,7 +18,7 @@ export class Showroom {
     const across = Math.max(Math.abs(Math.sin(this.az)), 0.35) * c.L, needW = (across * 1.12) / (2 * half * (vw / h)), needH = (Math.max(c.top * 1.7, c.L * 0.5 * Math.abs(Math.cos(this.az)) * Math.sin(this.el) * 2 + c.B)) / (2 * half * (vh / h)), D = Math.max(needW, needH) / this.zoom;
     const tz = c.top * 0.28 * Math.cos(this.el); this.cam.position.set(Math.cos(this.az) * Math.cos(this.el) * D, Math.sin(this.az) * Math.cos(this.el) * D, Math.sin(this.el) * D + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = D * 0.3; this.cam.far = D * 2; this.cam.lookAt(0, 0, tz);
     this.cam.setViewOffset(w, h, (right - left) / 2, bottom / 2, w, h); this.cam.updateProjectionMatrix();
-    const sw = Math.sin(this.t * 0.35); this.m.pose(c.mounts.map((m, i) => ({ brg: (m.face + (this.mode === 'orbit' ? sw * Math.min(35, m.arc * 0.4) * (i % 2 ? 1 : 0.8) : 0)) * DEG, elev: this.mode === 'orbit' ? 8 + 8 * sw : 0, recoil: 0, hp: 1 })), 0.05);
+    const sw = Math.sin(this.t * 0.35); this.m.pose(c.mounts.map((m, i) => ({ brg: ((m.stow ?? m.face) + (this.mode === 'orbit' ? sw * Math.min(35, m.arc * 0.4) * (i % 2 ? 1 : 0.8) : 0)) * DEG, elev: this.mode === 'orbit' ? 8 + 8 * sw : 0, recoil: 0, hp: 1 })), 0.05);
     this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
   }
 }
