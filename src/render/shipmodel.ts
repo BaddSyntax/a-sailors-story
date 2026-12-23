@@ -1,0 +1,131 @@
+import * as THREE from 'three';
+import { buildHull } from './hulls.ts';
+import type { HullModel } from './hulls.ts';
+import { mountModel } from './mounts.ts';
+import type { MountModel } from './mounts.ts';
+import { DEG } from '../sim/math.ts';
+import { SHIPS, hullAt } from '../sim/ships.ts';
+import type { ShipClass } from '../sim/ships.ts';
+
+const NOISE = /* glsl */ `
+float h1(float n){return fract(sin(n*127.1)*43758.5453);}
+float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)*.08;}`;
+
+export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; uSnow: { value: number } }
+
+/** Standard PBR lighting plus planking, plating, weathering, baked AO and the look of anything under water. */
+export function shipMaterial(u: ShipUniforms) {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, transparent: true, side: THREE.DoubleSide });
+  m.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, u);
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;${NOISE}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>
+      int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));vec3 c=diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
+      float big=fbm(vL.xy*.09+vL.z*.31),fine=fbm(vL.xy*.9+vL.z);
+      if(k==1||k==7){float w=k==1?.17:.13;float r=vL.y/w,id=floor(r),L=7.3,s=vL.x/L+h1(id)*7.,sid=floor(s);
+        float near=1.-smoothstep(.05,.22,px);
+        float tone=mix(1.,.86+.3*h2(vec2(id,sid)),near);float seam=smoothstep(.0,.09+px*3.,abs(fract(r)-.5)*-1.+.5);
+        float butt=smoothstep(0.,.006+px*.3,abs(fract(s)-.5)*-1.+.5);
+        c*=tone*mix(1.,mix(k==1?.5:.15,1.,seam),near)*mix(1.,mix(.55,1.,butt),near);
+        float strip=h2(vec2(floor(vL.y/1.1),floor(vL.x/21.)));c*=.94+.12*strip;
+        c*=.82+.36*big;c=mix(c,vec3(dot(c,vec3(.33)))*1.08,.28*fine);}
+      else if(k==6){float v=vL.z;c*=.86+.28*fbm(vec2(vL.x*.5,v*.12));float st=smoothstep(.55,.9,vn(vec2(vL.x*1.7,v*.25)))*smoothstep(5.,0.,v);c=mix(c,vec3(.2,.095,.05),st*.35);float pl=smoothstep(0.,.02+px,abs(fract(vL.x/7.5)-.5)*-1.+.5);c*=mix(.85,1.,pl);}
+      else if(k==4){float g=mix(step(.35,fract(vL.x*3.))*step(.35,fract(vL.y*3.)),.42,smoothstep(.05,.3,px));c*=.45+.75*g;}
+      else if(k==0||k==5){vec2 q=vL.xy/vec2(4.8,2.2);float pl=min(smoothstep(0.,.012+px*.25,abs(fract(q.x)-.5)*-1.+.5),smoothstep(0.,.02+px*.5,abs(fract(q.y)-.5)*-1.+.5));
+        c*=mix(1.,mix(.84,1.,pl),(1.-smoothstep(.1,.4,px))*up*(k==5?1.:.35));c*=.84+.32*big;c*=.93+.14*fine;
+        float ru=smoothstep(.70,.88,fbm(vL.xy*.55+13.+vL.z))*up;c=mix(c,vec3(.23,.12,.07),ru*(k==5?.16:.12));}
+      else if(k==3){c*=.85+.3*fbm(vL.xy*2.);}
+      float ao=1.;
+      #ifndef USE_INSTANCING
+      ao=texture2D(uAO,(vL.xy-uAORect.xy)*uAORect.zw).r;c*=mix(1.,ao,.35+.65*up);
+      #endif
+      c*=1.-.35*uWet*up;float ch=smoothstep(1.-uChar*.75,1.25-uChar*.6,fbm(vL.xy*.12+3.)+.12*fine);c=mix(c,vec3(.025,.023,.022),ch*step(.01,uChar));
+      c=mix(c,vec3(.8,.84,.88),uSnow*up*smoothstep(.25,.6,big+fine*.4)*ao);
+      diffuseColor.rgb=c;`)
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,uWet*up);`)
+      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit*vec3(1.,.97,.88);`)
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\nif(uWaterFx>.5&&vWZ<0.){float d=-vWZ;gl_FragColor.rgb=mix(uWater,gl_FragColor.rgb*vec3(.55,.85,.9),exp(-d*.42));gl_FragColor.a=exp(-d*.17);}`);
+  };
+  return m;
+}
+
+/** Render a top-down height map of the static ship and turn it into ambient occlusion. */
+function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass) {
+  const W = Math.min(2048, r.capabilities.maxTextureSize), wx = c.L + 6, wy = c.B + 6, H = Math.max(64, Math.round((W * wy) / wx));
+  const rt = new THREE.WebGLRenderTarget(W, H, { minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const out = new THREE.WebGLRenderTarget(W, H, { generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
+  const cam = new THREE.OrthographicCamera(-wx / 2, wx / 2, wy / 2, -wy / 2, 0, 120); cam.position.z = 80;
+  const hm = new THREE.ShaderMaterial({ side: THREE.DoubleSide, vertexShader: 'varying float z;void main(){z=position.z;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'varying float z;void main(){float h=clamp((z+15.)/75.,0.,.9999)*255.;gl_FragColor=vec4(floor(h)/255.,fract(h),0.,1.);}' });
+  const sc = new THREE.Scene(); sc.add(new THREE.Mesh(geo, hm));
+  const ao = new THREE.ShaderMaterial({
+    uniforms: { t: { value: rt.texture }, px: { value: new THREE.Vector2(1 / wx, 1 / wy) } }, depthTest: false,
+    vertexShader: 'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+    fragmentShader: `uniform sampler2D t;uniform vec2 px;varying vec2 v;float H(vec2 u){vec4 c=texture2D(t,u);return c.a<.5?-15.:(floor(c.r*255.+.5)+c.g)/255.*75.-15.;}
+    void main(){float h=H(v),o=0.;for(int i=0;i<20;i++){float a=float(i)*.31416+fract(sin(dot(gl_FragCoord.xy,vec2(12.98,78.2)))*43758.5)*.3;vec2 d=vec2(cos(a),sin(a));float m=0.;
+      for(int j=1;j<=9;j++){float r=.16*pow(1.55,float(j));float e=H(v+d*r*px)-h;m=max(m,e/sqrt(e*e+r*r)*(1.-r/11.));}o+=m;}
+      gl_FragColor=vec4(vec3(pow(clamp(1.-o/20.*.95,0.,1.),1.15)),1.);}`,
+  });
+  const quad = new THREE.Scene(); quad.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), ao));
+  const old = r.getRenderTarget(), cc = new THREE.Color(), ca = r.getClearAlpha(), sh = r.shadowMap.enabled; r.getClearColor(cc); r.shadowMap.enabled = false;
+  r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.render(sc, cam); r.setRenderTarget(out); r.render(quad, cam);
+  r.setRenderTarget(old); r.setClearColor(cc, ca); r.shadowMap.enabled = sh;
+  rt.dispose(); hm.dispose(); ao.dispose();
+  return { tex: out.texture, rect: new THREE.Vector4(-wx / 2, -wy / 2, 1 / wx, 1 / wy) };
+}
+
+interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number }
+const assets = new Map<string, ClassAssets>();
+const mountGeo = new Map<MountModel, { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }>();
+
+/** Strip of foam geometry hugging the waterline; `s` runs 0 at the hull to 1 outboard. */
+function skirtGeo(c: ShipClass) {
+  const p: number[] = [], s: number[] = [], ix: number[] = [], N = 60;
+  for (const side of [1, -1]) for (let i = 0; i <= N; i++) { const x = (i / N - 0.5) * c.L * 0.998, h = hullAt(c, x, true).hb; for (const o of [0, 1]) { p.push(x, side * Math.max(0, h - 0.35), side); s.push(o, i / N); } if (i < N) { const b = (side > 0 ? 0 : (N + 1) * 2) + i * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(s, 2)); g.setIndex(ix); return g;
+}
+
+export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
+  let a = assets.get(c.id);
+  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), skirt: skirtGeo(c), tris: hull.geo.p.length / 9 }; assets.set(c.id, a); }
+  return a;
+}
+export const allClasses = () => Object.values(SHIPS);
+
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number }
+
+/** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
+export class ShipModel {
+  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets;
+  private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
+  constructor(r: THREE.WebGLRenderer, c: ShipClass) {
+    this.c = c; const a = (this.assets = classAssets(r, c));
+    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uSnow: { value: 0 } };
+    this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body);
+    this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
+    const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
+    for (const [w, idx] of by) {
+      const model = mountModel(w, a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null }; mountGeo.set(model, g); }
+      const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
+      const small = ['us20', 'de20'].includes(w);
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, model, idx, size: small ? 1 : ['us40q', 'us40t', 'de37', 'kgun', 'dcrail'].includes(w) ? 2 : 4 });
+    }
+    this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
+  }
+  /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
+  pose(ms: { brg: number; elev: number; recoil: number; hp: number }[], mpp: number) {
+    for (const g of this.groups) {
+      const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (!show) continue;
+      g.idx.forEach((mi, i) => {
+        const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q;
+        o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        if (g.barrel) g.model.ys.forEach((y, k) => { const rc = s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
+      });
+      g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
+    }
+  }
+  dispose() { this.mat.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); } }
+}

@@ -1,0 +1,133 @@
+import * as THREE from 'three';
+import { Rng } from '../sim/math.ts';
+
+/** Tiling sea texture: RG slope, B height, A foam noise. Built from a wind-driven spectrum along +x. */
+export function seaTexture(n = 512) {
+  const r = new Rng(77), re = new Float32Array(n * n), waves = 120, h = new Float32Array(n * n), sx = new Float32Array(n * n), sy = new Float32Array(n * n); void re;
+  const cos = new Float32Array(4096), sin = new Float32Array(4096); for (let i = 0; i < 4096; i++) { cos[i] = Math.cos((i / 4096) * 6.283185); sin[i] = Math.sin((i / 4096) * 6.283185); }
+  for (let w = 0; w < waves; w++) {
+    const k = 3 * Math.pow(26, Math.pow(r.next(), 0.8)), th = r.gauss() * 0.62, kx = Math.round(k * Math.cos(th)), ky = Math.round(k * Math.sin(th)); if (!kx && !ky) continue;
+    const K = Math.hypot(kx, ky), a = Math.pow(K, -1.35), ph = Math.floor(r.next() * 4096), sX = (kx * 4096) / n, sY = (ky * 4096) / n;
+    for (let y = 0; y < n; y++) { const b = ph + y * sY; for (let x = 0; x < n; x++) { const q = (b + x * sX) & 4095, i = y * n + x, s = sin[q], c = cos[q] * a; h[i] += s * a; sx[i] += c * kx; sy[i] += c * ky; } }
+  }
+  let mh = 0, ms = 0; for (let i = 0; i < n * n; i++) { mh = Math.max(mh, Math.abs(h[i])); ms = Math.max(ms, Math.abs(sx[i]), Math.abs(sy[i])); }
+  const lat = (c: number) => { const g = new Float32Array(c * c); for (let i = 0; i < c * c; i++) g[i] = r.next(); return (x: number, y: number) => { const fx = (x / n) * c, fy = (y / n) * c, ix = Math.floor(fx), iy = Math.floor(fy), u = fx - ix, v = fy - iy, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), q = (p: number, o: number) => g[((o % c) * c) + (p % c)]; return (q(ix, iy) * (1 - a) + q(ix + 1, iy) * a) * (1 - b) + (q(ix, iy + 1) * (1 - a) + q(ix + 1, iy + 1) * a) * b; }; };
+  const oct = [lat(8), lat(16), lat(32), lat(64), lat(128)], d = new Uint8Array(n * n * 4);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { const i = y * n + x; d[i * 4] = 127.5 + (sx[i] / ms) * 127; d[i * 4 + 1] = 127.5 + (sy[i] / ms) * 127; d[i * 4 + 2] = 127.5 + (h[i] / mh) * 127; d[i * 4 + 3] = 255 * (oct[0](x, y) * 0.34 + oct[1](x, y) * 0.26 + oct[2](x, y) * 0.19 + oct[3](x, y) * 0.13 + oct[4](x, y) * 0.08); }
+  const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
+  return t;
+}
+const TILES = [38, 131, 467, 1900, 9400];
+
+export class Sea {
+  mesh: THREE.Mesh; mat: THREE.ShaderMaterial; tex: THREE.Texture;
+  constructor() {
+    this.tex = seaTexture();
+    this.mat = new THREE.ShaderMaterial({
+      depthWrite: false, depthTest: false,
+      uniforms: { t: { value: this.tex }, off: { value: TILES.map(() => new THREE.Vector4()) }, size: { value: new THREE.Vector2() }, wind: { value: 4 }, rot: { value: new THREE.Vector2(1, 0) }, sun: { value: new THREE.Vector3(0.4, 0.3, 0.8) }, sunC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, sky: { value: new THREE.Color() }, shallow: { value: 0 }, cloud: { value: 0 }, mpp: { value: 1 } },
+      vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=vec4(position.xy,1.,1.);}',
+      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec4 off[5];uniform vec2 size,rot;uniform float wind,shallow,cloud,mpp;uniform vec3 sun,sunC,amb,sky;varying vec2 v;
+      vec2 W(vec2 p){return vec2(p.x*rot.x+p.y*rot.y,-p.x*rot.y+p.y*rot.x);}
+      vec4 S(vec2 u){return texture2D(t,u);}
+      void main(){vec2 p=W(v*size);float w=clamp(wind/9.,0.05,1.3);
+        vec4 a=S(off[0].xy+p/38.),a2=S(off[0].zw-p.yx/61.),b=S(off[1].xy+p/131.),b2=S(off[1].zw+p/203.+.3),c=S(off[2].xy+p/467.),d=S(off[3].xy+p/1900.),e=S(off[4].xy+p/9400.);
+        float gust=.65+.7*d.a;
+        vec4 z=S(off[0].xy*3.+p/12.667);vec2 s=((a.rg-.5)*.75+(a2.gr-.5)*.4+(z.rg-.5)*.4)*(.4+.6*w)+((b.rg-.5)*.6+(b2.rg-.5)*.35)*(.2+.9*w)+(c.rg-.5)*(.1+.95*w);s*=gust*.95*(1.-.93*smoothstep(3.,14.,mpp));
+        float ff=1.-.95*smoothstep(3.,14.,mpp);float h=ff*((a.b-.5)*.45+(z.b-.5)*.22+(b.b-.5)*.6+(b2.b-.5)*.35+(c.b-.5)*.9*w);
+        vec2 sl=vec2(s.x*rot.x-s.y*rot.y,s.x*rot.y+s.y*rot.x);vec3 n=normalize(vec3(-sl,1.));
+        vec3 deep=mix(vec3(.010,.052,.085),vec3(.03,.21,.23),shallow);deep=mix(deep,vec3(.035,.062,.072),cloud*.55);
+        float sh=mix(1.,1.-smoothstep(.34,.70,texture2D(t,off[4].xy+p/9400.,3.5).a*.75+e.a*.25)*.5,1.-abs(cloud*2.-.9));sh=clamp(sh,0.,1.);
+        vec3 L=amb+sunC*sh*max(0.,sun.z)*.8;
+        vec3 col=deep*L*(1.+h*1.5*(.35+w));
+        col+=deep*sunC*sh*clamp(dot(n.xy,sun.xy)*2.4+.05,-.6,1.4)*1.1;
+        col+=vec3(.02,.09,.085)*L*smoothstep(.12,.55,h)*(.25+w*.9);
+        float fr=.022+.55*pow(1.-n.z,1.5);col+=sky*fr;
+        vec2 need=-sun.xy/(1.+max(.08,sun.z));float rough=.0028+.012*w+mpp*.0004;float gl=exp(-dot(sl-need,sl-need)/rough);col+=sunC*sh*gl*(.30+.5*smoothstep(1.5,.1,mpp))*smoothstep(0.,.15,sun.z);
+        float crest=(b.b*.55+b2.b*.3+c.b*.35+a.b*.12)*gust,cap=smoothstep(2.5,9.5,wind);
+        float th=mix(1.06,.80,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f);
+        vec2 st=vec2(p.x/260.,p.y/21.);float str=smoothstep(.62,.8,S(st*.35+off[1].xy).a)*smoothstep(5.5,10.,wind)*.5*smoothstep(.35,.7,a.a);
+        float far=smoothstep(3.,18.,mpp);f=mix(f,cap*.10*(.6+.8*mix(d.a,.5,smoothstep(10.,40.,mpp))),far);
+        col=mix(col,vec3(.60,.69,.72)*L*.8,clamp(f*(.35+.5*cap)+str*cap*.8,0.,.85));
+        col*=.93+.14*e.a;gl_FragColor=vec4(col,1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }`,
+    });
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;
+  }
+  /** Offsets are wrapped in double precision so the sea stays crisp far from the origin. */
+  update(cx: number, cy: number, w: number, h: number, t: number, windDir: number, wind: number) {
+    const u = this.mat.uniforms, ux = Math.sin(windDir), uy = Math.cos(windDir), rx = cx * ux + cy * uy, ry = -cx * uy + cy * ux, fr = (v: number) => v - Math.floor(v);
+    u.size.value.set(w, h); u.rot.value.set(ux, uy); u.wind.value = wind; u.mpp.value = w / innerWidth;
+    TILES.forEach((T, i) => { const sp = 0.55 * Math.sqrt(T / 38) * 1.6, o = u.off.value[i] as THREE.Vector4; if (i === 0) o.set(fr((rx - t * 1.9) / T), fr(ry / T), fr((-ry - t * 1.2) / 61), fr((-rx - t * 0.8) / 61)); else if (i === 1) o.set(fr((rx - t * 3.6) / T), fr((ry + t * 0.4) / T), fr((rx - t * 4.6) / 203), fr((ry - t * 0.6) / 203)); else o.set(fr((rx - t * (i === 4 ? 9 : sp * 2.4)) / T), fr(ry / T), 0, 0); });
+  }
+}
+
+/** Kelvin wake, evaluated from the classical stationary-phase solution in ship coordinates. */
+export function kelvinMaterial(tex: THREE.Texture) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, uniforms: { v: { value: 10 }, len: { value: 600 }, B: { value: 20 }, L: { value: 200 }, light: { value: new THREE.Color(1, 1, 1) }, curve: { value: 0 }, t: { value: tex }, mpp: { value: 1 }, k: { value: 1 } },
+    vertexShader: 'uniform float len,curve;varying vec2 q;void main(){q=vec2(-position.x*len,position.y*len*.42);vec2 p=vec2(-q.x,q.y+curve*q.x*q.x*.5);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.05,1.);}',
+    fragmentShader: `precision highp float;uniform float v,len,B,L,mpp,k;uniform vec3 light;uniform sampler2D t;varying vec2 q;
+    void main(){float X=q.x+.001,Y=abs(q.y)+.02,D=X*X-8.*Y*Y;float g=9.81/(v*v);float lam=6.283/g;
+      float edge=Y/(X*.3536);if(edge>1.12||X<.5)discard;float s=sqrt(max(D,0.));float a=0.,foam=0.;
+      float t1=(X-s)/(4.*Y),t2=(X+s)/(4.*Y);
+      float p1=g*sqrt(1.+t1*t1)*(X+Y*t1),p2=g*sqrt(1.+t2*t2)*(X+Y*t2);
+      float near=smoothstep(.60,.97,edge)*smoothstep(1.12,.98,edge)*(.45+1.1*texture2D(t,q/310.).a);
+      float dl=6.283/(g*(1.+t2*t2));
+      a+=cos(p2)*near*1.15*smoothstep(mpp*1.5,mpp*4.,dl);a+=cos(p1)*.34*smoothstep(1.05,.5,edge)*smoothstep(mpp*1.5,mpp*4.,lam);
+      float fade=1./sqrt(1.+X/(L*.55))*smoothstep(len,len*.35,X)*smoothstep(0.,B*.6,X);
+      a*=fade*smoothstep(2.5,11.,v)*k;
+      float n=texture2D(t,q/23.).a,n2=texture2D(t,q/7.).a;
+      foam=smoothstep(.86,.98,edge)*smoothstep(1.08,1.,edge)*smoothstep(L*1.1,0.,X)*smoothstep(.40,.62,n*.6+n2*.4+.12*cos(p2))*smoothstep(4.,13.,v)*k;
+      float hi=max(a,0.),lo=max(-a,0.);float al=clamp(hi*.26+lo*.30+foam*.8,0.,.9);vec3 c=mix(mix(vec3(.004,.02,.03),vec3(.42,.52,.55),step(0.,a)),vec3(.8,.86,.88),clamp(foam*1.2,0.,1.))*light;
+      gl_FragColor=vec4(c,al);
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+}
+
+/** Foam clinging to the hull and thrown from the bow. */
+export function skirtMaterial(tex: THREE.Texture) {
+  return new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { v: { value: 10 }, B: { value: 20 }, time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) }, t: { value: tex }, k: { value: 1 }, sea: { value: 0.3 } },
+    vertexShader: 'attribute vec2 s;uniform float v,B,sea;varying vec2 q;varying float o;void main(){q=position.xy;o=s.x;float a=1.-s.y;float bow=exp(-pow((a-.10)/.085,2.))*.42+smoothstep(.02,.9,a)*.24;float w=.5+B*(bow*clamp(v/15.,0.,1.25)+.05*sea);vec2 p=position.xy+vec2(-w*.45*step(.5,s.x),position.z*w*s.x);q=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,.06,1.);}',
+    fragmentShader: `uniform sampler2D t;uniform float v,time,k,sea;uniform vec3 light;varying vec2 q;varying float o;void main(){vec2 f=vec2(q.x+time*v,q.y);float n=texture2D(t,f/19.).a*.6+texture2D(t,f.yx/6.3+.4).a*.4;float th=mix(.30,.68,o);float a=smoothstep(th,th+.2,n)*smoothstep(1.,.55,o)*(clamp(v/9.,0.,1.)*.95+sea*.3);gl_FragColor=vec4(vec3(.82,.88,.9)*light,a*k);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+    }`,
+  });
+}
+
+/** Turbulent wake left along the track actually sailed. */
+export class WakeRibbon {
+  mesh: THREE.Mesh; pts: { x: number; y: number; h: number; t: number; v: number }[] = []; N = 110; pos: Float32Array; at: Float32Array; mat: THREE.ShaderMaterial;
+  constructor(tex: THREE.Texture) {
+    this.pos = new Float32Array(this.N * 6); this.at = new Float32Array(this.N * 8);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('w', new THREE.BufferAttribute(this.at, 4).setUsage(THREE.DynamicDrawUsage));
+    const ix: number[] = []; for (let i = 0; i < this.N - 1; i++) { const b = i * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } g.setIndex(ix);
+    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { t: { value: tex }, light: { value: new THREE.Color(1, 1, 1) }, k: { value: 1 } },
+      vertexShader: 'attribute vec4 w;varying vec4 q;void main(){q=w;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: `uniform sampler2D t;uniform vec3 light;uniform float k;varying vec4 q;void main(){float u=abs(q.x),n=texture2D(t,vec2(q.y/41.,q.x*q.w/17.)).a*.55+texture2D(t,vec2(q.y/13.,q.x*q.w/6.)).a*.45;float a=q.z;
+        float th=mix(.66,.40,a*a);float f=smoothstep(th,th+.16,n)*smoothstep(1.,.62,u)*a;float smoothW=smoothstep(1.,.5,u)*(.16+.2*a)*smoothstep(0.,.2,a);
+        vec3 c=mix(vec3(.16,.33,.37),vec3(.8,.87,.89),clamp(f*1.4,0.,1.))*light;gl_FragColor=vec4(c,clamp(f*.78+smoothW,0.,.9)*k);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -6;
+  }
+  update(x: number, y: number, h: number, v: number, t: number, B: number, L: number, cx: number, cy: number, under: boolean) {
+    const life = 60 + L * 0.9, sx = x - Math.sin(h) * L * 0.44, sy = y - Math.cos(h) * L * 0.44, last = this.pts[0];
+    if (!last && !under) for (let i = 1; i < 40; i++) { const d = i * L * 0.11; this.pts.push({ x: sx - Math.sin(h) * d, y: sy - Math.cos(h) * d, h, t: t - d / Math.max(1, v), v }); }
+    if (!last || Math.hypot(sx - last.x, sy - last.y) > L * 0.11) { this.pts.unshift({ x: sx, y: sy, h, t, v: under ? 0 : v }); if (this.pts.length > this.N - 1) this.pts.pop(); }
+    const P = [{ x: sx, y: sy, h, t, v: under ? 0 : v }, ...this.pts]; let run = -(x * Math.sin(h) + y * Math.cos(h)) % 41000;
+    for (let i = 0; i < this.N; i++) {
+      const p = P[Math.min(i, P.length - 1)], age = t - p.t, a = i >= P.length ? 0 : Math.max(0, 1 - age / life) * Math.min(1, p.v / 7) * Math.min(1, 0.35 + i), hw = B * 0.36 + Math.sqrt(Math.max(0, age * p.v)) * 0.34 * Math.sqrt(B / 12), nx = Math.cos(p.h), ny = -Math.sin(p.h);
+      if (i) { const o = P[Math.min(i, P.length - 1) - 1] ?? p; run += Math.hypot(o.x - p.x, o.y - p.y); }
+      for (const s of [0, 1]) { const k = s ? 1 : -1, j = (i * 2 + s) * 3, m = (i * 2 + s) * 4; this.pos[j] = p.x + nx * hw * k - cx; this.pos[j + 1] = p.y + ny * hw * k - cy; this.pos[j + 2] = 0.03; this.at[m] = k; this.at[m + 1] = run; this.at[m + 2] = a; this.at[m + 3] = hw; }
+    }
+    const g = this.mesh.geometry; g.attributes.position.needsUpdate = true; g.attributes.w.needsUpdate = true;
+  }
+}

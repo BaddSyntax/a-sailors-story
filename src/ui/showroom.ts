@@ -1,0 +1,24 @@
+import * as THREE from 'three';
+import { ShipModel } from '../render/shipmodel.ts';
+import { SHIPS } from '../sim/ships.ts';
+import { DEG } from '../sim/math.ts';
+
+/** Encyclopedia viewer: the same models as in play, seen from any angle. */
+export class Showroom {
+  scene = new THREE.Scene(); cam = new THREE.PerspectiveCamera(12, 1, 10, 9000); m: ShipModel | null = null; id = ''; az = 0.6; el = 0.5; zoom = 1; mode: 'orbit' | 'top' | 'side' = 'orbit'; t = 0; idle = 0; r: THREE.WebGLRenderer; sun: THREE.DirectionalLight;
+  constructor(r: THREE.WebGLRenderer) {
+    this.r = r; this.scene.background = new THREE.Color(0x1a2f3b); const hemi = new THREE.HemisphereLight(0xdfeaf2, 0x4a5862, 1.35); hemi.position.set(0, 0, 1); this.scene.add(hemi); this.sun = new THREE.DirectionalLight(0xfff1dc, 3.4); this.sun.castShadow = true; this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.bias = -0.0006; this.sun.shadow.normalBias = 0.06; this.scene.add(this.sun, this.sun.target);
+  }
+  show(id: string) { if (this.id === id) return; this.id = id; if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); } this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; this.scene.add(this.m.root); this.zoom = 1; const L = SHIPS[id].L, c = this.sun.shadow.camera; c.left = c.bottom = -L * 0.56; c.right = c.top = L * 0.56; c.near = 1; c.far = L * 4; c.updateProjectionMatrix(); this.sun.position.set(L * 0.45, -L * 0.8, L * 1.05); }
+  view(m: 'orbit' | 'top' | 'side') { this.mode = m; this.zoom = 1; if (m === 'top') { this.az = -Math.PI / 2; this.el = 89.9 * DEG; } else if (m === 'side') { this.az = -Math.PI / 2; this.el = 1 * DEG; } else { this.az = -0.9; this.el = 0.5; } }
+  drag(dx: number, dy: number) { this.mode = 'orbit'; this.idle = 0; this.az -= dx * 0.006; this.el = Math.max(-0.35, Math.min(1.55, this.el + dy * 0.006)); }
+  render(dt: number, left: number, right: number, bottom: number) {
+    if (!this.m) return; this.t += dt; this.idle += dt; if (this.mode === 'orbit' && this.idle > 4) this.az += dt * 0.08;
+    const c = this.m.c, w = innerWidth, h = innerHeight, vw = Math.max(120, w - left - right), vh = h - bottom; this.cam.aspect = w / h; const half = Math.tan(6 * DEG);
+    const across = Math.max(Math.abs(Math.sin(this.az)), 0.35) * c.L, needW = (across * 1.12) / (2 * half * (vw / h)), needH = (Math.max(c.top * 1.7, c.L * 0.5 * Math.abs(Math.cos(this.az)) * Math.sin(this.el) * 2 + c.B)) / (2 * half * (vh / h)), D = Math.max(needW, needH) / this.zoom;
+    const tz = c.top * 0.28 * Math.cos(this.el); this.cam.position.set(Math.cos(this.az) * Math.cos(this.el) * D, Math.sin(this.az) * Math.cos(this.el) * D, Math.sin(this.el) * D + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = D * 0.3; this.cam.far = D * 2; this.cam.lookAt(0, 0, tz);
+    this.cam.setViewOffset(w, h, (right - left) / 2, bottom / 2, w, h); this.cam.updateProjectionMatrix();
+    const sw = Math.sin(this.t * 0.35); this.m.pose(c.mounts.map((m, i) => ({ brg: (m.face + (this.mode === 'orbit' ? sw * Math.min(35, m.arc * 0.4) * (i % 2 ? 1 : 0.8) : 0)) * DEG, elev: this.mode === 'orbit' ? 8 + 8 * sw : 0, recoil: 0, hp: 1 })), 0.05);
+    this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
+  }
+}

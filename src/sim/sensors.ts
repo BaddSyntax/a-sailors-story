@@ -1,0 +1,86 @@
+import type { Contact, Ship, World } from './world.ts';
+import { clamp, KTS } from './math.ts';
+
+/** Geometric horizon in metres for a height in metres, with normal refraction. */
+export const horizon = (h: number) => 3570 * Math.sqrt(Math.max(0, h));
+export const radarHorizon = (h: number) => 4120 * Math.sqrt(Math.max(0, h));
+
+export const eyeHeight = (s: Ship) => (s.depth > 1 ? (s.depth < 14 ? 1 : 0) : s.cls.eye);
+export const topHeight = (s: Ship) => (s.depth > 1 ? (s.depth < 14 ? 0.8 : 0) : s.cls.top);
+
+/** Total smoke opacity along a line of sight. */
+export function smokeBetween(w: World, ax: number, ay: number, bx: number, by: number) {
+  const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1; let o = 0;
+  for (const p of w.smoke) {
+    const t = clamp(((p.x - ax) * dx + (p.y - ay) * dy) / L2, 0, 1), d = Math.hypot(ax + dx * t - p.x, ay + dy * t - p.y);
+    if (d < p.r) o += p.op * (1 - d / p.r) * 1.2;
+  }
+  return o;
+}
+
+export function lit(w: World, o: Ship) {
+  return w.ships.some((s) => s.lightOn && !s.sunk && s.side !== o.side && s.depth < 1 && s.targetId === o.id && Math.hypot(s.x - o.x, s.y - o.y) < 9000);
+}
+
+export function visualRange(w: World, s: Ship, o: Ship) {
+  const eye = eyeHeight(s), top = topHeight(o);
+  if (!eye || !top) return 0;
+  const geo = horizon(eye) + horizon(top);
+  if (o.depth > 1) return Math.min(geo, 1700 * w.light * Math.max(0.15, 1 - w.weather.wind * 0.12)); // a periscope and its feather
+  const size = Math.sqrt(o.cls.L / 250), dark = w.light < 0.95;
+  let night = 40000 * Math.pow(w.light, 1.25) * size;
+  if (dark) {
+    if (w.t - o.lastFired < 12) night = Math.max(night, 22000);
+    if (o.fire > 1) night = Math.max(night, 18000);
+    if (o.lightOn) night = Math.max(night, 20000);
+    if (lit(w, o)) night = Math.max(night, 11000);
+  }
+  return Math.min(geo, w.weather.vis * Math.sqrt(size) * (o.cls.type === 'SS' ? 0.6 : 1), night);
+}
+
+export function radarRange(w: World, s: Ship, o: Ship) {
+  if (!s.radarOk || s.depth > 1 || o.depth > 1) return 0;
+  let best = 0;
+  for (const r of s.cls.radar) {
+    const clutter = 1 - w.weather.rain * 0.2 - Math.max(0, w.weather.wind - 4) * (o.cls.full < 5000 ? 0.06 : 0.015);
+    best = Math.max(best, Math.min(r.range * 1000 * clamp(Math.pow(o.cls.full / 45000, 0.22), 0.25, 1.05) * clutter, radarHorizon(r.h) + radarHorizon(o.cls.top)));
+  }
+  return best;
+}
+
+export function sonarRange(w: World, s: Ship, o: Ship) {
+  const n = s.cls.sonar; if (!n) return 0;
+  const own = s.spd / KTS, layer = Math.abs(s.depth - o.depth) > 70 && Math.min(s.depth, o.depth) < 60 ? 0.6 : 1, sea = 1 - w.weather.wind * 0.05;
+  let r = 0;
+  if (n.active && o.depth > 2) r = n.active * clamp(1.6 - own / 18, 0, 1) * layer * sea;
+  if (n.passive) r = Math.max(r, n.passive * clamp(1.15 - own / (s.cls.type === 'SS' ? 9 : 16), 0, 1) * layer * sea * clamp((o.spd / KTS) / (o.depth > 2 ? 22 : 14), 0, 1.3));
+  return r;
+}
+
+export function updateContacts(w: World) {
+  for (const side of [0, 1]) {
+    const map = w.contacts[side];
+    for (const c of map.values()) c.live = false;
+    for (const o of w.ships) {
+      if (o.side === side) continue;
+      if (o.sunk) { map.delete(o.id); continue; }
+      let src: Contact['src'] | null = null, err = 1e9;
+      for (const s of w.ships) {
+        if (s.side !== side || s.sunk) continue;
+        const d = Math.hypot(o.x - s.x, o.y - s.y);
+        const see = d < visualRange(w, s, o) && smokeBetween(w, s.x, s.y, o.x, o.y) < 1.3;
+        if (see) { src = 'visual'; err = Math.min(err, d * 0.004); }
+        if (d < radarRange(w, s, o)) { if (src !== 'visual') src = 'radar'; err = Math.min(err, d * 0.0025 + 15); }
+        if (!src && d < sonarRange(w, s, o)) { src = 'sonar'; err = Math.min(err, s.cls.sonar!.active && o.depth > 2 ? 12 + d * 0.02 : d * 0.09); }
+      }
+      if (!src) { const old = map.get(o.id); if (old && w.t - old.t > 900) map.delete(o.id); continue; }
+      const old = map.get(o.id), k = old && w.t - old.t < 5 ? 0.25 : 1;
+      const vx = Math.sin(o.hdg) * o.spd, vy = Math.cos(o.hdg) * o.spd, noise = err * 0.35;
+      if (!old) w.events.push({ k: 'msg', side, level: 1, text: `${src === 'visual' ? 'Lookouts' : src === 'radar' ? 'Radar' : 'Sonar'}: new contact${src === 'visual' ? `, ${o.cls.cls}` : ''}` });
+      map.set(o.id, {
+        id: o.id, x: o.x + w.rng.gauss() * noise * (src === 'visual' ? 0 : 1), y: o.y + w.rng.gauss() * noise * (src === 'visual' ? 0 : 1),
+        vx: old ? old.vx + (vx - old.vx) * k * 0.4 : vx * 0.6, vy: old ? old.vy + (vy - old.vy) * k * 0.4 : vy * 0.6, err, t: w.t, src, live: true, firstT: old?.firstT ?? w.t,
+      });
+    }
+  }
+}
