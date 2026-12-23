@@ -1,7 +1,7 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { dome } from './planes_dome.ts';
-import { DK, GLASS, WHITE, airscrew, badge, cutAt, foil, insignia, loft, mirror, nosed, office, smooth, wings } from './planes_base.ts';
+import { DK, GLASS, WHITE, airscrew, badge, cutAt, foil, insignia, loft, mirror, nosed, office, onBody, smooth, wings } from './planes_base.ts';
 import type { Fold, Mark, Row, Sec, St } from './planes_base.ts';
 
 /** Fin section: leading edge x, trailing edge x, height. */
@@ -57,9 +57,11 @@ function nozzle(g: Geo, x0: number, x1: number, y: number, z: number, r: number)
   g.skin([ring(x0, r), ring(x0 - (x0 - x1) * 0.45, r * 1.01), ring(x1, r * 0.78)], (_, k) => shade(pet, k % 2 ? 0.85 : 1.25), K.STEEL); const A = ring(x1, r * 0.77), B = ring(x1 + Math.min(0.6, (x0 - x1) * 0.7), r * 0.55), hot = hex(0x1a1614), c: V3 = [B[0][0], y, z]; for (let i = 0; i < n; i++) { const j = (i + 1) % n; g.quad(A[i], A[j], B[j], B[i], hot, K.DARK); g.quad(B[i], B[j], A[j], A[i], hot, K.DARK); g.tri(c, B[i], B[j], hex(0x0c0a09), K.DARK); g.tri(c, B[j], B[i], hex(0x0c0a09), K.DARK); }
 }
 /** Wheels down: tyres, legs and doors. z = 0 is the body axis. */
-export function wheels(g: Geo, o: NonNullable<Jet['gear']>, up: V3) {
+export function wheels(g: Geo, o: NonNullable<Jet['gear']>, up: V3, belly?: (x: number) => number) {
   const leg = hex(0xc9ccc8), tyre = hex(0x16181a), z = -o.h, wheel = (x: number, y: number, r: number, w: number) => { const n = 14; const a = new Geo(); a.tube([x, y - w / 2, z + r], [x, y + w / 2, z + r], r, r, tyre, n); a.tube([x, y - w / 2 - 0.02, z + r], [x, y + w / 2 + 0.02, z + r], r * 0.52, r * 0.52, leg, 10); a.tube([x, y + w / 2 + 0.02, z + r], [x, y - w / 2 - 0.02, z + r], r * 0.52, r * 0.52, leg, 10); g.add(a); };
-  const nr = o.nr ?? o.r * 0.72; g.tube([o.nx, 0, z + nr], [o.nx + 0.1, 0, -0.2], 0.07, 0.1, leg, 7); if (o.out) { wheel(o.nx, 0, nr, 0.24); } else mirror((s) => wheel(o.nx, s * 0.17, nr, 0.15)); g.box(o.nx - 0.5, 0.36, z + nr * 1.7, 0.7, 0.03, Math.max(0.2, o.h - nr * 1.7 - 0.55), up);
+  const nr = o.nr ?? o.r * 0.72, bn = belly?.(o.nx) ?? -0.5; g.tube([o.nx, 0, z + nr], [o.nx + 0.1, 0, bn + 0.15], 0.06, 0.09, leg, 8); g.tube([o.nx + 0.04, 0, z + nr + (bn - z - nr) * 0.55], [o.nx + 0.75, 0, bn + 0.1], 0.04, 0.04, leg, 5); if (o.out) { wheel(o.nx, 0, nr, 0.24); g.box(o.nx, 0, z + nr * 2 + 0.03, 0.16, 0.34, 0.08, leg, leg, K.CANVAS); mirror((s) => g.box(o.nx, s * 0.155, z + nr - 0.04, 0.1, 0.03, nr + 0.1, leg, leg, K.CANVAS)); } else { mirror((s) => wheel(o.nx, s * 0.17, nr, 0.15)); g.tube([o.nx, -0.17, z + nr], [o.nx, 0.17, z + nr], 0.05, 0.05, leg, 6); }
+  // Bay doors hang from the belly on both sides of the leg.
+  mirror((s) => { const h = Math.min(0.42, (bn - z - nr) * 0.6), P = (x: number, q: number): V3 => [x, s * (0.24 + q * 0.12), bn + 0.12 - q * (h + 0.12)]; for (const d of [0, 0.02]) { const e = (v: V3): V3 => [v[0], v[1] + s * d, v[2]]; g.quad(e(P(o.nx - 0.55, 0)), e(P(o.nx + 0.5, 0)), e(P(o.nx + 0.42, 1)), e(P(o.nx - 0.5, 1)), d ? up : leg, K.CANVAS); } });
   if (o.out) { g.tube([o.mx, 0, z + o.r], [o.mx + 0.1, 0, -0.2], 0.1, 0.13, leg, 7); mirror((s) => { wheel(o.mx, s * 0.2, o.r, 0.24); const [x, y, zt] = o.out!; g.tube([x, s * y, z + 0.17], [x, s * y, zt], 0.05, 0.07, leg, 6); wheel(x, s * y, 0.17, 0.1); }); return; }
   mirror((s) => { g.tube([o.mx, s * (o.my - 0.1), z + o.r], [o.mx + 0.25, s * (o.my - 0.35), -0.1], 0.1, 0.12, leg, 7); g.tube([o.mx + 0.1, s * (o.my - 0.12), z + o.r + 0.3], [o.mx + 1.0, s * (o.my - 0.45), -0.25], 0.045, 0.045, leg, 5); for (const d of o.twin ? [-0.22, 0.22] : [0.05]) wheel(o.mx, s * (o.my + d), o.r, o.twin ? 0.26 : 0.28); });
 }
@@ -94,7 +96,7 @@ export function jet(o: Jet, state: string): Geo {
   // Half width of the aircraft's side at a point, so that paint follows the skin.
   const all = [o.body, ...(o.more ?? []), ...(o.pods ?? []).filter((q) => !q.dark || q.st[0][5]! < 1.2).map((q) => q.st)].map((l) => smooth(l, 4)), at = (x: number, z: number) => { let y = 0; for (const l of all) for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1]; if (x > a[0] || x < b[0]) continue; const f = (a[0] - x) / (a[0] - b[0] || 1), m = a.map((v, j) => v + (b[j] - v) * f), v = Math.abs(z - (m[2] + m[3]) / 2) / ((m[2] - m[3]) / 2 || 1); if (v < 1) y = Math.max(y, m[5] + m[1] * Math.pow(1 - Math.pow(v, m[4]), 1 / m[4])); } return y; };
   if (o.side) sideMark(g, o.side[0], at, o.side[2], o.side[3], o.sign ?? 'star'); for (const [t, x, , z, h, c] of o.text ?? []) lettering(g, t, x, at, z, h, hex(c));
-  if (o.gear && !fly) wheels(g, o.gear, low); o.extra?.(g, { top, low }, state); return g;
+  if (o.gear && !fly) wheels(g, o.gear, low, (x) => Math.min(...(o.pods ?? []).filter((q) => q.one && x < q.st[0][0] && x > q.st[q.st.length - 1][0]).map((q) => onBody(q.st).at(x)[3]), onBody(o.body).at(x)[3])); o.extra?.(g, { top, low }, state); return g;
 }
 
 const GULL = 0xa3aaac, BELLY = 0xd8dad6, LOWVIS = 0x89949b, LOWV2 = 0xa6afb4, INK = 0x23282c, AIM = 0xdcdcd4;
@@ -115,7 +117,7 @@ export const JETS: Record<string, Jet> = {
     tail: [w(-5.3, -8.3, 2.0, -0.2, 0.2), w(-5.6, -8.8, 2.5, -0.2, 0.18), w(-8.2, -9.4, 4.75, -0.2, 0.09), w(-8.75, -9.4, 5.0, -0.2, 0.05)],
     fins: [{ y: 1.5, pts: [[-4.6, -8.35, 0.34], [-5.3, -8.45, 0.7], [-7.75, -9.05, 2.62], [-8.1, -9.05, 2.75]], cant: 5, col: 0x1d1f22, band: 0xc9a63a }, { y: 1.62, root: [-4.6, -7.4, -1.1], tip: [-5.4, -7.1, -1.7], cant: 12, t: 0.1 }],
     stores: [[1.4, 0.42, -1.12, 3.98, 0.19, AIM], [-2.8, 0.42, -0.42, 3.98, 0.19, AIM], [1.0, 2.35, -0.42, 3.66, 0.1, 0xd6d6cf], [1.0, 2.62, 0.0, 2.87, 0.064, 0xd6d6cf]],
-    side: [-0.2, 1.86, -0.5, 0.42], text: [['NAVY', -4.0, 2.17, -0.42, 0.42, INK], ['201', 6.45, 0.63, -0.17, 0.36, INK]], gear: { nx: 5.3, mx: -1.4, my: 2.5, r: 0.47, h: 2.05, nr: 0.28 },
+    side: [-0.2, 1.86, -0.5, 0.42], text: [['NAVY', -4.0, 2.17, -0.42, 0.42, INK], ['201', 6.45, 0.63, -0.07, 0.33, INK]], gear: { nx: 5.3, mx: -1.4, my: 2.5, r: 0.47, h: 2.05, nr: 0.28 },
     extra: (g, c) => {
       // Gold trim, spine, beaver tail, chin pod, walkways and glove vents.
       loft(g, [[7.4, 0.13, -0.93, -1.2], [6.9, 0.2, -0.93, -1.34], [5.9, 0.16, -0.93, -1.26]], () => c.low, { seg: 10, sub: 1, cap: DK }); g.tube([9.45, 0, -0.52], [10.1, 0, -0.53], 0.025, 0.012, DK, 5);
@@ -192,7 +194,7 @@ export const JETS: Record<string, Jet> = {
     fins: [{ y: 0, pts: [[-1.6, -7.2, 0.74], [-2.8, -7.2, 0.98], [-4.5, -7.35, 1.18], [-7.0, -8.0, 2.62], [-7.35, -8.1, 2.8], [-7.6, -7.8, 3.02]], t: 0.2 }, { y: 0.34, root: [-3.6, -5.6, -0.6], tip: [-4.4, -5.5, -1.0], cant: 28, t: 0.07 }],
     stores: [[-0.7, 1.45, -0.36, 3.2, 0.14, 0xb8bcb6], [-0.9, 2.0, -0.32, 2.8, 0.1, 0xd6d6cf]], side: undefined, text: [['38', 3.4, 0.98, 0.1, 0.46, 0xd8c24a]], gear: { nx: 5.1, mx: -1.5, my: 1.05, r: 0.36, h: 1.62, nr: 0.28 },
     // Louvred door over the two lift engines, and the swivelling nozzles of the main engine.
-    extra: (g, c) => { g.box(2.45, 0, 0.83, 1.9, 0.78, 0.07, shade(c.top, 0.8), shade(c.top, 0.62), K.CANVAS); for (let i = 0; i < 9; i++) g.box(1.68 + i * 0.19, 0, 0.9, 0.1, 0.66, 0.03, DK, DK, K.DARK); vector(g, c, [[-3.0, 0.72, -0.42]], 0.34); mirror((s) => { for (let i = 0; i < 6; i++) g.box(4.15, s * (0.985 - Math.abs(i - 2.5) * 0.008), -0.66 + i * 0.2, 0.12, 0.04, 0.13, DK, DK, K.DARK); g.box(1.6, s * 0.36, 0.86, 3.6, 0.05, 0.16, c.top, shade(c.top, 1.15), K.CANVAS); }); g.tube([8.1, 0, -0.52], [8.7, 0, -0.5], 0.025, 0.012, WHITE, 5); },
+    extra: (g, c, st) => { if (st === 'flying') for (let i = 0; i < 9; i++) g.box(1.68 + i * 0.19, 0, 0.845, 0.05, 0.66, 0.012, DK, DK, K.CANVAS); else { g.box(2.45, 0, 0.83, 1.9, 0.78, 0.07, shade(c.top, 0.8), shade(c.top, 0.62), K.CANVAS); for (let i = 0; i < 9; i++) g.box(1.68 + i * 0.19, 0, 0.9, 0.1, 0.66, 0.03, DK, DK, K.DARK); } vector(g, c, [[-3.0, 0.72, -0.42]], 0.34); mirror((s) => { for (let i = 0; i < 6; i++) g.box(4.15, s * (0.985 - Math.abs(i - 2.5) * 0.008), -0.66 + i * 0.2, 0.12, 0.04, 0.13, DK, DK, K.DARK); g.box(1.6, s * 0.46, 0.8, 3.2, 0.04, 0.12, c.top, shade(c.top, 1.15), K.CANVAS); }); g.tube([8.1, 0, -0.52], [8.7, 0, -0.5], 0.025, 0.012, WHITE, 5); },
   },
   a7: {
     top: GULL, low: BELLY, radome: [6.05, 0x3a3f42], mark: [-1.5, 4.3, 0.5], glass: 0x24323a,
@@ -221,7 +223,7 @@ export const JETS: Record<string, Jet> = {
       // Rotodome on its pylon, with the diagonal struts behind.
       loft(g, [[-0.35, 0.1, 2.86, 0.6, 3], [-0.7, 0.24, 2.9, 0.55, 3], [-2.4, 0.24, 2.9, 1.5, 3], [-2.9, 0.1, 2.86, 1.7, 3]], () => c.top, { seg: 12, sub: 1, cap: c.top }); mirror((s) => g.tube([-2.6, s * 0.12, 1.85], [-3.6, s * 0.7, 0.4], 0.11, 0.13, c.top, 6));
       if (state !== 'flying') dome(g, 'e2');
-      mirror((s) => { const y = s * 3.34, zz = 0.72; g.tube([3.6, y, zz], [4.05, y, zz], 0.3, 0.27, DK, 12); g.tube([4.05, y, zz], [4.45, y, zz], 0.27, 0.03, DK, 12); if (state === 'flying' || state === 'run') propDisc(g, 4.0, y, zz, 2.05); else for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; g.tube([4.0, y, zz], [4.0, y + Math.cos(a) * 2.05, zz + Math.sin(a) * 2.05], 0.15, 0.12, DK, 5); } });
+mirror((s) => { g.tube([3.62, s * 3.34, 0.72], [4.0, s * 3.34, 0.72], 0.33, 0.32, DK, 14, K.CANVAS); airscrew(g, state, 4.02, s * 3.34, 0.72, 2.05, 4, { hub: 0.32, len: 0.62, paddle: true, w: 0.16, tips: 0xd9d9d2 }); });
     },
   },
   s3: {

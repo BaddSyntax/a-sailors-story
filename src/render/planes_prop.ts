@@ -1,6 +1,6 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { DK, badge, blades, cutAt, foil, insignia, loft, mirror, office, onBody, wings } from './planes_base.ts';
+import { DK, badge, blades, cutAt, foil, insignia, loft, mirror, office, onBody, squat, wings } from './planes_base.ts';
 import type { Fold, Mark, Row, Sec, Skin, St } from './planes_base.ts';
 
 export { blades, onBody } from './planes_base.ts';
@@ -15,7 +15,7 @@ export interface Prop {
   body: St[]; cowl?: St[]; canopy?: St[]; frames?: number[]; /** solid panels in a long canopy */ solid?: [number, number][]; /** rows of panes, as distances aft */ rows?: Row[]; /** seats, metres aft */ seats?: number[];
   wing: Sec[]; low2?: Sec[]; fold?: Fold; tail: Sec[]; /** height, front, back, thickness */ fin: [number, number, number, number][];
   /** distance aft, radius, blades, spinner radius, spinner length */ prop: [number, number, number, number, number]; tips?: number;
-  /** wheel: distance aft, out, bottom, radius, and where the leg starts out and up */ gear?: [number, number, number, number, number, number]; fixed?: boolean; tailwheel?: [number, number];
+  /** wheel: distance aft, out, bottom, radius, and where the leg starts out and up */ gear?: [number, number, number, number, number, number]; fixed?: boolean; /** where fixed wheels drawn in `extra` touch the ground: distance aft, 0, height */ stand?: [number, number, number]; tailwheel?: [number, number];
   guns?: number[]; extra?: (g: Geo, c: Paint, state: string) => void;
 }
 export interface Paint { top: V3; mid: V3; low: V3; X: (d: number) => number; dz: number }
@@ -77,7 +77,7 @@ export function propPlane(o: Prop, state: string): Geo {
   if (air || state === 'run') { const t = new Geo(); blades(t, 0, 0, 0, R, n, n === 4 ? 0.785 : 1.5708, o.tips); g.movers.push({ g: t, x: px, y: 0, z: o.dz, axis: 'x', rate: 60, blades: n, r: R }); } else blades(g, px, 0, o.dz, R, n, n === 4 ? 0.785 : 1.5708, o.tips);
   if (o.gear && (!air || o.fixed)) mirror((s) => { const [d, y, z, r, y0, z0] = o.gear!, x = X(d), a: V3 = [x - 0.1, s * y0, z0 + o.dz], b: V3 = [x, s * y, z + r + o.dz]; g.tube(a, b, 0.085, 0.07, hex(0x9aa1a3), 7); g.tube([x - 0.55, s * y0, z0 + o.dz], [x, s * y, z + r * 2.2 + o.dz], 0.04, 0.04, hex(0x7d8486), 5); g.tube([b[0], b[1] - 0.1 * s, b[2]], [b[0], b[1] + 0.1 * s, b[2]], r, r, hex(0x1d2022), 16, K.DARK); g.tube([b[0], b[1] + 0.1 * s, b[2]], [b[0], b[1] + 0.12 * s, b[2]], r * 0.5, r * 0.45, hex(0xa9afb0), 10); });
   if (o.tailwheel && (!air || o.fixed)) { const [d, z] = o.tailwheel, x = X(d); g.tube([x + 0.2, 0, z + 0.45 + o.dz], [x, 0, z + 0.14 + o.dz], 0.05, 0.04, hex(0x8a9192), 5); g.tube([x, -0.05, z + 0.14 + o.dz], [x, 0.05, z + 0.14 + o.dz], 0.15, 0.15, DK, 10, K.DARK); }
-  o.extra?.(g, c, state); return g;
+  o.extra?.(g, c, state); const mw = o.gear ?? o.stand; if (!air && mw && o.tailwheel) { const [d, , z] = mw, [t, h] = o.tailwheel; squat(g, X(d), z + o.dz, Math.atan2(h - 0.01 - z, t - d)); } return g;
 }
 const mast = (g: Geo, c: Paint, d: number, z: number, h: number, to: [number, number]) => { g.tube([c.X(d), 0, z + c.dz], [c.X(d + 0.08), 0, z + h + c.dz], 0.03, 0.018, DK, 5); g.tube([c.X(d + 0.08), 0, z + h + c.dz], [c.X(to[0]), 0, to[1] + c.dz], 0.008, 0.008, DK, 3, K.CANVAS, false); };
 /** Flexible gun on a ring at the back of the cockpit. */
@@ -174,7 +174,7 @@ export const PROPS: Record<string, Prop> = {
     // Near-elliptical wing with a long rounded tip that folds.
     wing: [[1.72, 5.0, 0.3, -0.5, 0.42], [1.76, 4.66, 0.95, -0.49, 0.4], [1.92, 4.62, 2.2, -0.4, 0.36], [2.1, 4.5, 3.5, -0.26, 0.3], [2.35, 4.28, 4.8, -0.1, 0.23], [2.58, 3.95, 5.8, 0.02, 0.17], [2.68, 3.74, 6.5, 0.1, 0.12], [2.82, 3.52, 6.92, 0.15, 0.08], [2.93, 3.38, 7.1, 0.16, 0.05], [3.08, 3.22, 7.19, 0.17, 0.03]], fold: { y: 5.5, how: 'up', ang: 98 },
     tail: [[8.2, 10.05, 0.1, 0.02, 0.15], [8.35, 10.05, 0.6, 0.02, 0.13], ...tip(8.62, 9.98, 1.3, 0.02, 0.1, 2.38, 0.55)], fin: [[0.05, 8.6, 10.1, 0.1], [0.5, 6.8, 10.08, 0.14], [0.62, 8.05, 10.05, 0.14], [0.9, 8.35, 10.0, 0.13], ...crown(1.2, 8.52, 9.95, 0.11, 1.94, 0.5)],
-    prop: [0.28, 1.55, 3, 0.12, 0.45], tips: 0xa8262a, tailwheel: [9.4, -0.72], fixed: true,
+    prop: [0.28, 1.55, 3, 0.12, 0.45], tips: 0xa8262a, tailwheel: [9.4, -0.72], fixed: true, stand: [2.1, 0, -1.95],
     extra: (g, c) => {
       // Fixed undercarriage in big teardrop spats, dive brakes under the front spar, bomb.
       mirror((s) => { loft(g, ([[1.55, 0.04, -1.3, -1.45], [1.75, 0.16, -1.02, -1.75], [2.1, 0.21, -0.93, -1.86], [2.5, 0.19, -0.98, -1.75], [2.9, 0.1, -1.15, -1.5], [3.2, 0.02, -1.28, -1.36]] as number[][]).map((q): St => [c.X(q[0]), q[1], q[2] + c.dz, q[3] + c.dz, 2, 1.7]), () => c.low, { seg: 14, sub: 2, side: s }); g.tube([c.X(2.1), s * 1.7 - 0.09, -1.62 + c.dz], [c.X(2.1), s * 1.7 + 0.09, -1.62 + c.dz], 0.33, 0.33, DK, 14, K.DARK); loft(g, [[c.X(1.95), 0.13, 0, 0], [c.X(2.45), 0.03, 0, 0]].map((q) => [q[0], q[1], -0.45 + c.dz, -1.05 + c.dz, 3, 1.7] as St), () => c.low, { seg: 10, sub: 1, side: s }); g.box(c.X(2.35), s * 3.1, -0.62 + c.dz, 0.14, 1.9, 0.05, c.low, c.low, K.CANVAS); });

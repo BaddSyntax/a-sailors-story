@@ -4,7 +4,7 @@ import type { P2 } from './geo.ts';
 import type { Mover } from './geo.ts';
 import { plane, planeMaterial, stance } from './planes.ts';
 import { rotors } from './planes_helo.ts';
-import { moverGeo, swing } from './movers.ts';
+import { attitude, moverGeo, swing } from './movers.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
@@ -12,7 +12,7 @@ import { newDeck, slotAt } from '../sim/deck.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
-const EX = new THREE.Vector3(1, 0, 0), WHY = new THREE.Vector3(0, 1, 0), ZED = new THREE.Vector3(0, 0, 1), Q = new THREE.Quaternion();
+const ZED = new THREE.Vector3(0, 0, 1), Q = new THREE.Quaternion();
 const CAP = 96, geos = new Map<string, THREE.BufferGeometry>(); let mat: THREE.MeshStandardMaterial | null = null, plate: THREE.MeshStandardMaterial | null = null;
 const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
 /** An aircraft standing on its wheels, or with the engine running. */
@@ -58,7 +58,7 @@ export class DeckLayer {
   }
   private one(p: DeckPlane, z: number, dt: number) {
     const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.6 * p.low; o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return;
-    const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type); running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z); o.rotation.set(m.axis === 'x' ? a : 0, m.axis === 'y' ? a : 0, p.r + (m.axis === 'z' ? a : 0)); if (m.tilt) o.quaternion.setFromAxisAngle(ZED, p.r).multiply(Q.setFromAxisAngle(EX, m.tilt)).multiply(Q.setFromAxisAngle(WHY, a)); this.put(k, () => moverGeo(m), dim); });
+    const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type); running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z); o.quaternion.setFromAxisAngle(ZED, p.r).multiply(attitude(m, a, Q)); this.put(k, () => moverGeo(m), dim); });
   }
   private done = new Set<string>();
   pose(d: Deck, dt: number) {
