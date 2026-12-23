@@ -8,7 +8,7 @@ import type { Shot } from './ballistics.ts';
 import { ambient, windMs } from './weather.ts';
 import type { Weather } from './weather.ts';
 import { updateContacts } from './sensors.ts';
-import { damageTick, shellHit, torpedoHit, depthChargeHit } from './damage.ts';
+import { OLD, damageTick, depthChargeHit, dudRate, hullPoints, shellHit, torpedoHit } from './damage.ts';
 import { captain } from './ai.ts';
 import { autoSam, autoSsm, homeTorpedo, missileBattery, moveMissiles } from './missiles.ts';
 import type { AirObj, AirTrack, MslRun } from './missiles.ts';
@@ -53,6 +53,8 @@ export interface Setup {
 }
 export const DT = 0.1;
 
+/** Standard deviation of one mount's elevation error, degrees. */
+const LAYING = 0.2;
 export class World {
   vampT = [-99, -99]; quiet = 0; t = 0; tick = 0; hour: number; moon: number; weather: Weather; baseDepth: number; title: string;
   ships: Ship[] = []; shells: Shell[] = []; torps: TorpRun[] = []; charges: Charge[] = []; smoke: Smoke[] = [];
@@ -63,7 +65,7 @@ export class World {
   constructor(s: Setup) {
     this.rng = new Rng(s.seed); this.hour = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive;
     s.ships.forEach((d, i) => {
-      const c = SHIPS[d.cls], maxHp = 0.937 * Math.pow(c.full, 0.636);
+      const c = SHIPS[d.cls], maxHp = hullPoints(c.std);
       this.ships.push({
         id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1,
@@ -146,7 +148,7 @@ export class World {
       if (Math.abs(l.y) < hullAt(b.cls, l.x).hb + a.cls.B * 0.35) {
         const rel = Math.hypot(Math.sin(a.hdg) * a.spd - Math.sin(b.hdg) * b.spd, Math.cos(a.hdg) * a.spd - Math.cos(b.hdg) * b.spd);
         const e = rel * rel * (a.side === b.side ? 0.006 : 0.02), m = a.cls.full / (a.cls.full + b.cls.full);
-        a.hp -= e * (1 - m) * 6; b.hp -= e * m * 6; a.spd *= 0.9; b.spd *= 0.97;
+        a.hp -= e * (1 - m) * 6 * OLD; b.hp -= e * m * 6 * OLD; a.spd *= 0.9; b.spd *= 0.97;
         a.x -= (dx / (d || 1)) * 0.6 * (1 - m); a.y -= (dy / (d || 1)) * 0.6 * (1 - m); b.x += (dx / (d || 1)) * 0.6 * m; b.y += (dy / (d || 1)) * 0.6 * m;
         return;
       }
@@ -288,8 +290,11 @@ export class World {
     const sea = (g.cal > 60 && g.cal < 160 ? 1.4 : 1) + Math.max(0, this.weather.wind - 3) * (s.cls.full > 20000 ? 0.07 : 0.16);
     const nx = (ax - pos.x) / range, ny = (ay - pos.y) / range;
     const n = light ? 1 : Math.min(g.barrels, m.ammo);
+    // Roll and laying error is an angle: on a flat trajectory a tenth of a degree is worth hundreds of metres.
+    const here = light ? null : solve(g, range), on = light ? null : solve(g, range * 1.02), slope = here && on ? Math.min(3500, (range * 0.02) / Math.max(1e-3, on.elev - here.elev)) : 0;
+    const lay = R.gauss() * slope * LAYING * (s.cls.year > 1950 ? 0.35 : 1) * sea;
     for (let k = 0; k < n; k++) {
-      const dr = b.errR + R.gauss() * (25 + range * (light ? 0.02 : 0.0085)) * sea, dd = b.errD + R.gauss() * (3 + range * (light ? 0.006 : 0.0026)) * sea;
+      const dr = lay + b.errR + R.gauss() * (25 + range * (light ? 0.02 : 0.0075)) * sea, dd = b.errD + R.gauss() * (3 + range * (light ? 0.006 : 0.0026)) * sea;
       const x1 = ax + nx * dr + ny * dd, y1 = ay + ny * dr - nx * dd, sh = solve(g, Math.hypot(x1 - pos.x, y1 - pos.y));
       if (!sh) continue;
       const t0 = this.t + (light ? 0 : k * 0.06);
@@ -298,16 +303,19 @@ export class World {
       s.shots++;
     }
     m.ammo -= n; m.recoil = 1;
-    m.load = light ? Math.max(0.1, 60 / (g.rof * g.barrels)) : (60 / g.rof) * R.range(0.97, 1.08);
+    // Until computers and shell-tracking radar, controlled fire waited to see the last salvo land.
+    m.load = light ? Math.max(0.1, 60 / (g.rof * g.barrels)) : Math.max(60 / g.rof, s.cls.year < 1950 && g.cal > 60 ? (here?.tof ?? 0) + 13 : 0) * R.range(0.97, 1.08);
     s.lastFired = Math.max(s.lastFired, light ? s.lastFired : this.t);
     if (light) s.lastFired = Math.max(s.lastFired, this.t - 8);
   }
 
   private fireTorps(s: Ship, mi: number, w: Torpedo, pos: { x: number; y: number }, ax: number, ay: number) {
-    const m = s.mounts[mi], n = Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : w.tubes, m.ammo), h = bearing(pos.x, pos.y, ax, ay);
+    const m = s.mounts[mi], n = Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : w.tubes, m.ammo), tg = this.ships[s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].targetId];
+    // The solution is a guess at course and speed; the faster the target, the worse the guess.
+    const guess = w.homing ? 0 : 0.37 * (1 + 0.28 * ((tg?.spd ?? 8) / KTS)) * DEG, h = bearing(pos.x, pos.y, ax, ay) + this.rng.gauss() * guess * 0.9;
     for (let k = 0; k < n; k++) {
       const off = (k - (n - 1) / 2) * (s.cls.type === 'SS' ? 1.6 : 1.3) * DEG;
-      this.torps.push({ w, from: s.id, x: pos.x, y: pos.y, hdg: h + off + this.rng.gauss() * 0.004, run: 0, aliveT: -k * 1.2, depth: Math.max(3, s.depth), tgt: -1, spin: 0 });
+      this.torps.push({ w, from: s.id, x: pos.x, y: pos.y, hdg: h + off + this.rng.gauss() * (0.004 + guess * 0.4), run: 0, aliveT: -k * 1.2, depth: Math.max(3, s.depth), tgt: -1, spin: 0 });
     }
     m.ammo -= n; m.load = w.reload || 1e9;
     this.events.push({ k: 'launch', x: pos.x, y: pos.y });
@@ -348,6 +356,7 @@ export class World {
         if (s.sunk || (p.w.homing ? Math.abs(s.depth - p.depth) > 9 || s.id === p.from : s.depth > 9) || s.cls.T < 2.2 || Math.hypot(s.x - p.x, s.y - p.y) > s.cls.L * 0.55) continue;
         const l = this.local(s, p.x, p.y);
         if (Math.abs(l.y) <= hullAt(s.cls, l.x, true).hb) {
+          const from = this.ships[p.from]; if (from && this.rng.chance(dudRate(from.cls.nation, from.cls.year))) { p.run = 1e9; this.msg(from.side, `Torpedo hit ${s.name} and failed to explode`, 1); break; }
           p.run = 1e9; this.events.push({ k: 'explode', x: p.x, y: p.y, size: 3, ship: s.id });
           this.credit(p.from, s, () => torpedoHit(this, s, p.w, l.x, Math.sign(l.y) || 1)); break;
         }

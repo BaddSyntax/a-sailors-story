@@ -6,7 +6,7 @@ import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { hullAt } from './shipdef.ts';
 import { cellOf } from './cells.ts';
 import { radarHorizon, radarUp } from './sensors.ts';
-import { missileHit, blast } from './damage.ts';
+import { missileHit, missilePoints, blast } from './damage.ts';
 import type { Plane } from './air.ts';
 
 /** Anything in the air that can be tracked and shot at. */
@@ -75,7 +75,7 @@ export function autoSsm(w: World, s: Ship, bi: number, mw: Missile) {
     const d = Math.hypot(c.x - s.x, c.y - s.y); if (d > mw.engage || d < mw.min) continue;
     // Nuclear shots go one at a time and never near a friend.
     if (b.ammo === 'N' && mw.nuke && w.ships.some((q) => q.side === s.side && !q.sunk && Math.hypot(q.x - c.x, q.y - c.y) < 2600 * Math.cbrt(mw.nuke!))) continue;
-    const need = b.ammo === 'N' && mw.nuke ? (sub ? 1 : 3) : sub ? 2 : Math.ceil(o.maxHp / (3.4 * Math.pow(mw.warhead, 0.6)) * 0.55 + (o.cls.defense ?? 0)), have = sub ? w.torps.filter((q) => q.w.id === mw.payload && Math.hypot(q.x - c.x, q.y - c.y) < 3000).length + inFlight(w, s.side, o.id, false) : inFlight(w, s.side, o.id, false, c.x, c.y);
+    const need = b.ammo === 'N' && mw.nuke ? (sub ? 1 : 3) : sub ? 2 : Math.ceil(o.maxHp / missilePoints(mw.warhead) * 0.55 + (o.cls.defense ?? 0)), have = sub ? w.torps.filter((q) => q.w.id === mw.payload && Math.hypot(q.x - c.x, q.y - c.y) < 3000).length + inFlight(w, s.side, o.id, false) : inFlight(w, s.side, o.id, false, c.x, c.y);
     if (have >= need) continue; const v = (c.id === s.targetId ? 0.5 : 0) + o.cls.full / 60000 - d / mw.range + (o.hp / o.maxHp < 0.3 ? -0.6 : 0); if (v > bs) { bs = v; best = c.id; }
   }
   b.targetId = best; b.aim = null; b.salvo = best >= 0 ? 1 : 0;

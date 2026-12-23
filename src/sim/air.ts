@@ -1,3 +1,4 @@
+import { missilePoints } from './damage.ts';
 import type { Contact, Shell, Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { BOMBS, PLANES } from './planedefs.ts';
@@ -97,7 +98,7 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
   const a = contactAt(w, c), vis = c.live, X = vis ? tgt.x : a.x, Y = vis ? tgt.y : a.y, d = Math.hypot(X - p.x, Y - p.y), vx = Math.sin(tgt.hdg) * tgt.spd, vy = Math.cos(tgt.hdg) * tgt.spd; if (p.mode === 'fly') p.mode = 'run';
   if (has(p, isASM)) {
     go(p, X, Y, has(p, (s) => s === 'agm88') ? 7000 : 300, t.cruise * 1.1); const id = p.stores.find((s) => s.n > 0 && isASM(s.w))!.w, m = WEAPONS[id] as Missile;
-    if (d < m.range * 0.8 && w.t > p.until && Math.abs(wrap(bearing(p.x, p.y, X, Y) - p.hdg)) < 0.6) { const need = Math.ceil(tgt.maxHp / (3.4 * Math.pow(m.warhead, 0.6)) * 0.6 + (tgt.cls.defense ?? 0) * 1.3); if (m.role === 'arm' && !tgt.radarOk || (m.role === 'ssm' && inFlight(w, p.side, tgt.id, false) > need)) { p.mode = 'land'; return; } take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: X + vx * d / m.speed, y: Y + vy * d / m.speed, id: tgt.id }, false, p.v); r.side = p.side; p.until = w.t + 3; w.msg(p.side, `${t.name.replace(/^\S+ /, '')}: ${m.name} away`, 0); if (!has(p, isASM)) { p.mode = 'land'; } }
+    if (d < m.range * 0.8 && w.t > p.until && Math.abs(wrap(bearing(p.x, p.y, X, Y) - p.hdg)) < 0.6) { const need = Math.ceil(tgt.maxHp / missilePoints(m.warhead) * 0.6 + (tgt.cls.defense ?? 0) * 1.3); if (m.role === 'arm' && !tgt.radarOk || (m.role === 'ssm' && inFlight(w, p.side, tgt.id, false) > need)) { p.mode = 'land'; return; } take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: X + vx * d / m.speed, y: Y + vy * d / m.speed, id: tgt.id }, false, p.v); r.side = p.side; p.until = w.t + 3; w.msg(p.side, `${t.name.replace(/^\S+ /, '')}: ${m.name} away`, 0); if (!has(p, isASM)) { p.mode = 'land'; } }
     return;
   }
   if (has(p, isTorp)) {
@@ -117,7 +118,7 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
   else if (d < (id === 'hvar' ? 3500 : z * 0.55)) p.mode = 'dive';
 }
 function away(w: World, p: Plane, tgt: Ship) { p.mode = 'egress'; p.passes++; p.until = w.t + 50; const a = bearing(tgt.x, tgt.y, p.x, p.y) + (p.mode ? 0.4 : 0); go(p, p.x + Math.sin(p.hdg + 0.5 * (p.slot % 2 ? 1 : -1)) * 14000, p.y + Math.cos(p.hdg + 0.5 * (p.slot % 2 ? 1 : -1)) * 14000, p.type.kind === 'jet' ? 150 : 60, p.type.max); void a; if (p.type.strafe) strafe(w, p, tgt); }
-function strafe(w: World, p: Plane, tgt: Ship) { if (Math.hypot(tgt.x - p.x, tgt.y - p.y) > 2500) return; for (const [i, m] of tgt.mounts.entries()) if (WEAPONS[tgt.cls.mounts[i].w].icon === 'aa' && w.rng.chance(0.03 * p.type.strafe)) m.hp -= 0.6; tgt.hp -= 1.2 * p.type.strafe * Math.min(1, 6000 / tgt.cls.full); }
+function strafe(w: World, p: Plane, tgt: Ship) { if (Math.hypot(tgt.x - p.x, tgt.y - p.y) > 2500) return; for (const [i, m] of tgt.mounts.entries()) if (WEAPONS[tgt.cls.mounts[i].w].icon === 'aa' && w.rng.chance(0.03 * p.type.strafe)) m.hp -= 0.6; tgt.hp -= 5.5 * p.type.strafe * Math.min(1, 6000 / tgt.cls.full); }
 /** Bombs and rockets reuse shell impact code. */
 function drop(w: World, p: Plane, b: Bomb, x: number, y: number, d: number, delay: number, tof = 0) {
   const g: Gun = { kind: 'gun', id: b.id, name: b.name, cal: b.cal, len: 1, mass: b.mass * (b.id === 'hvar' ? 1 : 1.5), v0: b.v, maxElev: 0, maxRange: 1e5, rof: 1, barrels: 1, train: 0, casing: false, ap: b.ap, engage: 0, rounds: 1, icon: '', size: 0, armor: 0 }, fall = b.id === 'hvar' ? 20 * DEG : 62 * DEG, t = tof || (b.id === 'hvar' ? d / 400 : Math.max(2.5, p.z / 190));

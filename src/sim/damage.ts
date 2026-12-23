@@ -4,12 +4,29 @@ import { WEAPONS } from './weapons.ts';
 import { penetration } from './ballistics.ts';
 import { clamp } from './math.ts';
 
+/* Hull points, shell, bomb and torpedo effect are curves fitted to published wargame research (hits needed
+   to disable real ships), so one scale serves everything: a 2,000-ton destroyer is worth about 820 points,
+   a 45,000-ton battleship about 3,900. */
+export const hullPoints = (std: number) => 100 * Math.sqrt(0.033 * std);
+/** Average points from one shell that gets in and bursts, one that passes straight through, and one kept out. */
+export function shellPoints(kg: number, ap: boolean) { const f = 13 * Math.pow((kg * 2.2046) / 55, 0.459); return { burst: f * (ap ? 3.7 : 4.7), through: f * 2.15, stopped: f * (ap ? 1.73 : 1.45) }; }
+export function bombPoints(kg: number, ap: boolean) { const b = 400 * Math.pow((kg * 2.2046) / 1000, 0.4) * (ap ? 0.76 : 1); return { burst: b, through: b * 0.57, stopped: b * 0.45 }; }
+/** Contact hit by a warhead of `kg`, before the belt takes its share. */
+export const torpedoPoints = (kg: number) => 599 * Math.pow((kg * 2.2046) / 388, 0.65);
+export const missilePoints = (kg: number) => 15.6 * Math.pow(kg, 0.6);
+/** How often a torpedo runs true, hits, and does nothing. */
+export function dudRate(nation: string, year: number) { return year > 1950 ? 0.04 : nation === 'USA' && year < 1943.7 ? 0.4 : nation === 'Germany' && year < 1942.9 ? 0.25 : 0.15; }
+/** Light automatic fire, collisions and burning keep their older tuning, rescaled to hull points. */
+export const OLD = 4.6;
+
 const sec = (s: Ship, x: number) => clamp(Math.floor((x / s.cls.L + 0.5) * 10), 0, 9);
 const flooded = (s: Ship) => s.flood.reduce((a, b) => a + b, 0) / 10;
 
 export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: number, superstructure: boolean, side: boolean, rel: number) {
   const g = p.gun, c = s.cls, R = w.rng, sizeRef = Math.pow(3000 / c.full, 0.3);
-  const base = 0.62 * Math.pow(g.mass, 0.6) * (p.ap ? 1 : 0.85) * (p.bomb && g.id !== 'hvar' ? 1.5 : 1);
+  const light = g.cal < 60 && !p.bomb, lb = light ? 0.53 * OLD * Math.pow(g.mass, 0.6) : 0, pts = light ? { burst: lb, through: lb, stopped: lb * 0.1 } : p.bomb && g.id !== 'hvar' ? bombPoints(g.mass / 1.5, p.ap) : shellPoints(g.mass, p.ap);
+  // A fuze needs something to set it off: armor-piercing shells mostly go straight through thin plate.
+  const roll = () => R.range(0.75, 1.25), inside = (armor: number, got: number) => (R.chance(armor < 13 ? (p.ap ? 0.2 : 0.9) : got > armor * 2 ? (p.ap ? 0.3 : 0.8) : 1) ? pts.burst : pts.through) * roll();
   const cit = x > c.citadel[0] && x < c.citadel[1], pen = penetration(g, p.shot.v) * (p.ap ? 1 : 0.25);
   // Half the shells that come down on a flight deck go through it to the hangar and the decks below.
   if (superstructure && c.type === 'CV' && R.chance(0.5)) { superstructure = false; side = false; }
@@ -20,11 +37,11 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
     const face = c.mounts[mi].b.startsWith('main') ? c.turret : c.turret * 0.15;
     through = pen * Math.cos(p.shot.fall) > face * R.range(0.8, 1.15);
     const m = s.mounts[mi];
-    if (through || face < 20) { m.hp -= g.cal > 100 ? 1 : g.cal / 90; dmg = base * 0.7; where = 'mount'; if (m.hp <= 0) w.msg(s.side, `${s.name}: ${c.batteries.find((b) => b.mounts.includes(mi))!.label} mount knocked out`, 2); }
-    else { dmg = base * 0.06; where = 'turret armor'; if (R.chance(0.12)) m.load += 40; }
+    if (through || face < 20) { m.hp -= g.cal > 100 ? 1 : g.cal / 90; dmg = inside(face, pen); where = 'mount'; if (m.hp <= 0) w.msg(s.side, `${s.name}: ${c.batteries.find((b) => b.mounts.includes(mi))!.label} mount knocked out`, 2); }
+    else { dmg = pts.stopped * roll(); where = 'turret armor'; if (R.chance(0.12)) m.load += 40; }
     if (through && (c.type === 'BB' || c.type === 'CA') && c.mounts[mi].b === 'main' && R.chance(0.012 * (c.magRisk ?? 1))) magazine(w, s, x);
   } else if (superstructure) {
-    through = g.cal > 30; dmg = base * 0.55; where = 'superstructure';
+    through = g.cal > 30; dmg = inside(0, pen); where = 'superstructure';
     if (g.cal > 100 && R.chance(0.1)) { s.director = Math.max(0.2, s.director - 0.35); w.msg(s.side, `${s.name}: fire control damaged`, 2); }
     if (g.cal > 60 && s.radarOk && R.chance(0.08)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar out`, 2); }
   } else {
@@ -32,14 +49,14 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
     const armor = cit ? (side ? c.belt : c.deck) : side ? 12 : 25, eff = pen * Math.pow(obl, 1.2);
     through = eff > armor * R.range(0.85, 1.12); where = side ? (cit ? 'belt' : 'hull side') : cit ? 'armored deck' : 'deck';
     if (through) {
-      dmg = base * (p.ap && c.full < 5000 && g.cal > 250 ? 0.75 : 1) * (cit ? 1.25 : 0.9);
+      dmg = inside(armor, eff);
       if (cit && g.cal > 60 && R.chance(0.22 * Math.min(1, g.cal / 200 + sizeRef * 0.2))) { s.engine = Math.max(0, s.engine - R.range(0.1, 0.35)); w.msg(s.side, `${s.name}: hit in the machinery spaces`, 2); }
       if (cit && g.cal > 200 && R.chance((c.belt > 60 ? 0.006 : c.type === 'AK' ? 0.01 : 0.05) * (c.magRisk ?? 1))) magazine(w, s, x);
       if (h < 3 && g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.00035 * (g.cal / 100) ** 1.7 * sizeRef);
       if (x < -c.L * 0.4 && g.cal > 100 && R.chance(0.15)) { s.steering = Math.max(0.05, s.steering - 0.6); w.msg(s.side, `${s.name}: steering gear hit`, 2); }
-    } else dmg = base * 0.08;
+    } else dmg = pts.stopped * roll();
   }
-  if (c.type === 'SS') { dmg *= 1.3; if (g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.002); }
+  if (c.type === 'SS') { dmg *= 2; if (g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.002); }
   s.hp -= dmg;
   if (through && g.cal > 30 && R.chance(p.ap ? 0.18 : 0.32)) s.fire = Math.min(8, s.fire + (g.cal / 160) * (c.type === 'CV' ? 1.6 : 1));
   const q = w.toWorld(s, x, y);
@@ -59,8 +76,8 @@ function magazine(w: World, s: Ship, x: number) {
 }
 
 export function torpedoHit(w: World, s: Ship, t: Torpedo, x: number, side: number) {
-  const c = s.cls, prot = x > c.citadel[0] && x < c.citadel[1] ? 1 - c.tds : 1;
-  s.hp -= 2.6 * Math.pow(t.warhead, 0.6) * (0.4 + 0.6 * prot);
+  const c = s.cls, cit = x > c.citadel[0] && x < c.citadel[1], prot = cit ? 1 - c.tds : 1;
+  s.hp -= Math.max(120, torpedoPoints(t.warhead) * w.rng.range(0.78, 1.3) - (cit ? Math.min(450, 20 + c.belt * 1.1) : 40));
   hole(s, x, side, 0.16 * prot * Math.pow(t.warhead / c.full, 0.62)); hole(s, x + c.L * 0.08, side, 0.08 * prot * Math.pow(t.warhead / c.full, 0.62));
   if (x < -c.L * 0.38) { s.steering = Math.max(0.02, s.steering - 0.8); s.engine *= 0.6; w.msg(s.side, `${s.name}: rudder and shafts hit`, 2); }
   else if (w.rng.chance(0.55 * prot + 0.1)) s.engine *= 0.55;
@@ -83,7 +100,7 @@ export function missileHit(w: World, s: Ship, m: Missile, x: number, y: number, 
   const c = s.cls, R = w.rng, cit = x > c.citadel[0] && x < c.citadel[1], e = m.warhead * (m.speed > 500 ? 1.35 : 1), q = w.toWorld(s, x, y);
   w.events.push({ k: 'explode', x: q.x, y: q.y, size: 1.5 + Math.pow(m.warhead / 220, 0.4) * 1.6, ship: s.id });
   // Warheads are semi-armor-piercing: heavy belts and decks keep most of the effect outside.
-  const armor = cit && c.belt > 80 ? clamp(1 - (c.belt - 80) / (m.speed > 500 ? 420 : 260), 0.18, 1) : 1; const dmg = (m.role === 'arm' ? 1.2 : 3.4) * Math.pow(e, 0.6) * armor; s.hp -= dmg;
+  const armor = cit && c.belt > 80 ? clamp(1 - (c.belt - 80) / (m.speed > 500 ? 420 : 260), 0.18, 1) : 1; const dmg = missilePoints(e) * (m.role === 'arm' ? 0.35 : 1) * armor; s.hp -= dmg;
   s.fire = Math.min(10, s.fire + (m.role === 'arm' ? 0.4 : 1.6 * Math.pow(m.warhead / 220, 0.5)) * (armor > 0.5 ? 1 : 0.5) * (c.type === 'CV' ? 1.4 : 1));
   if (m.role === 'arm') { if (s.radarOk && R.chance(0.75)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar destroyed`, 2); } }
   else {
@@ -150,7 +167,7 @@ export function damageTick(w: World, s: Ship, dt: number) {
   let trim = 0; for (let i = 0; i < 10; i++) trim += (s.flood[i] * (i - 4.5)) / 45;
   s.trim += (trim - s.trim) * 0.05; s.list += (clamp(side * 60, -1, 1) * f * 1.3 - s.list) * 0.02;
   if (s.fire > 0) {
-    s.hp -= s.fire * 0.02 * Math.pow(s.cls.full / 3000, 0.25) * dt;
+    s.hp -= s.fire * 0.02 * OLD * Math.pow(s.cls.full / 3000, 0.25) * dt;
     s.fire = Math.max(0, s.fire + (R.next() * 0.03 - 0.012 - 0.01 * dc.fire) * dt * (s.fire > 5 ? 1.2 : 1));
     if (s.fire < 0.05 || s.depth > 3) s.fire = 0;
   }
