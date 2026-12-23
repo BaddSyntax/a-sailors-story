@@ -9,11 +9,11 @@ import type { Entry } from './kit.ts';
 import { Yard } from './yard.ts';
 
 const USN = hex(0x808a8f), USD = hex(0x535b60), RN = hex(0x7d878c), RND = hex(0x4d5a52), BUND = hex(0x7e888b), SOV = hex(0x8697a0), SOVD = hex(0x74483c), GOLD = hex(0xc9b34a);
-const canisters = (y: Yard, xs: number[], yy: number, z: number) => { for (const x of xs) two((s) => y.g.tube([x, s * yy, z + 0.4], [x + 1.15, s * yy, z + 0.4], 0.36, 0.36, WHITE, 10)); };
+export const canisters = (y: Yard, xs: number[], yy: number, z: number) => { for (const x of xs) two((s) => y.g.tube([x, s * yy, z + 0.4], [x + 1.15, s * yy, z + 0.4], 0.36, 0.36, WHITE, 10)); };
 /** Hangar with roll-up doors facing aft. */
-function hangar(y: Yard, x0: number, x1: number, w: number, z: number, h: number, doors = 2) { const g = y.g, p = y.p; y.tier(x0, x1, w, w, z, z + h, { ch: 0.6 }); for (let k = 0; k < doors; k++) { const yy = doors === 1 ? 0 : (k ? -1 : 1) * w * 0.48, dw = doors === 1 ? w * 1.3 : w * 0.84; g.box(x0 - 0.04, yy, z + 0.2, 0.08, dw, h - 0.9, shade(p.steel, 0.72), p.roof); for (let i = 0; i < 6; i++) g.box(x0 - 0.09, yy, z + 0.5 + (i * (h - 1.2)) / 6, 0.06, dw, 0.07, DK, DK); } }
-const stackGT = (y: Yard, x: number, yy: number, z0: number, z1: number, l: number, w: number, n = 3) => { const g = y.g, p = y.p; g.prism(quad(x, yy, l, w), z0, z1, p.steel, shade(p.roof, 0.6), K.STEEL, quad(x, yy, l * 0.88, w * 0.84)); for (let i = 0; i < n; i++) pit(y, x + (i - (n - 1) / 2) * ((l * 1.6) / n), yy, z1 - 0.1, Math.min(0.8, w * 0.42)); };
-const net = (y: Yard, x0: number, x1: number, z: number) => two((s) => { for (let x = x0; x < x1; x += 4.2) y.g.box(x, s * (y.hb(x) + 0.5), z - 0.1, 4, 0.95, 0.06, y.p.steel, shade(y.p.roof, 0.9), K.GRATE); });
+export function hangar(y: Yard, x0: number, x1: number, w: number, z: number, h: number, doors = 2) { const g = y.g, p = y.p; y.tier(x0, x1, w, w, z, z + h, { ch: 0.6 }); for (let k = 0; k < doors; k++) { const yy = doors === 1 ? 0 : (k ? -1 : 1) * w * 0.48, dw = doors === 1 ? w * 1.3 : w * 0.84; g.box(x0 - 0.04, yy, z + 0.2, 0.08, dw, h - 0.9, shade(p.steel, 0.72), p.roof); for (let i = 0; i < 6; i++) g.box(x0 - 0.09, yy, z + 0.5 + (i * (h - 1.2)) / 6, 0.06, dw, 0.07, DK, DK); } }
+export const stackGT = (y: Yard, x: number, yy: number, z0: number, z1: number, l: number, w: number, n = 3) => { const g = y.g, p = y.p; g.prism(quad(x, yy, l, w), z0, z1, p.steel, shade(p.roof, 0.6), K.STEEL, quad(x, yy, l * 0.88, w * 0.84)); for (let i = 0; i < n; i++) pit(y, x + (i - (n - 1) / 2) * ((l * 1.6) / n), yy, z1 - 0.1, Math.min(0.8, w * 0.42)); };
+export const net = (y: Yard, x0: number, x1: number, z: number) => two((s) => { for (let x = x0; x < x1; x += 4.2) y.g.box(x, s * (y.hb(x) + 0.5), z - 0.1, 4, 0.95, 0.06, y.p.steel, shade(y.p.roof, 0.9), K.GRATE); });
 
 function bunkerhill(c: ShipClass) {
   const { y, g, p, d } = lay(c, { paint: 'usn80', side: USN, deck: USD, rake: [7, 0.8] }), z = d(0);
@@ -47,7 +47,7 @@ function knox(c: ShipClass) {
   hangar(y, -38, -22, 5, z, 5.4, 1); heliDeck(y, -46, d(-46) + 0.05, 5); net(y, -53, -39, d(-46)); two((s) => { crt(y, 8, s * 4, z + 2.8); whip(y, 10, s * 4.4, z + 2.8, 9); y.boat(-13, s * 5.4, z + 2.8, 7, 2.2); }); canisters(y, [-24, -26], 5.4, z); digits(g, '1052', 55, 0, d(55) + 0.1, 2, WHITE); return finish(y, [-3, z + 19, 2.1], { water: 52, keep: [[-46, 0, 8]] });
 }
 /** Big weather cover over a tracking radar. */
-const ball = (y: Yard, x: number, yy: number, z: number, r: number) => { y.g.cyl(x, yy, z, z + r * 0.9, r * 0.8, r * 0.95, y.p.steel, null); dome(y.g, x, yy, z + r * 0.85, r, r * 1.25, WHITE); };
+export const ball = (y: Yard, x: number, yy: number, z: number, r: number) => { y.g.cyl(x, yy, z, z + r * 0.9, r * 0.8, r * 0.95, y.p.steel, null); dome(y.g, x, yy, z + r * 0.85, r, r * 1.25, WHITE); };
 function exeter(c: ShipClass) {
   const { y, g, d } = lay(c, { paint: 'rn80', side: RN, deck: RND, rake: [6, 0.8] }), z = d(0);
   y.tier(2, 25, 6, 4.8, z, z + 2.8, { ch: 1.2 }); y.tier(6, 24, 5, 4.2, z + 2.8, z + 6.4, { ch: 1 }); windows(y, 14, 24, 4.2, z + 4.4); ball(y, 17.6, 0, z + 6.4, 1.9); panel(y, 11.6, 0, z + 9, 7, 2.6, 0.15, 0.3); g.cyl(11.6, 0, z + 6.4, z + 9, 0.7, 0.5, y.p.steel, y.p.roof); g.tube([6.6, 0, z + 6], [6.6, 0, z + 27], 1.3, 0.4, y.p.steel, 12); y.mast(6.6, z + 24, z + 32, [[z + 26, 3.6]], 0); g.box(7.6, 0, z + 18, 2.4, 3, 0.3, y.p.steel, y.p.roof, K.GRATE); panel(y, 8.2, 0, z + 18.4, 4, 1.4, 0.1, 0.6);
@@ -98,9 +98,9 @@ function tarantul(c: ShipClass) {
   return finish(y, [0.4, z + 12, 1.2], { water: 22, n: 10 });
 }
 /** Submarine from a few lines: sail outline and height, planes, rudder and an optional array pod. */
-function boat(o: { id: string; col: number; fin: P2[]; z0: number; z1: number; k: number; shift: number; bow?: number; sail?: [number, number]; pod?: number; nation: string; masts: [number, number, number, number][] }) {
+export function boat(o: { id: string; col: number; fin: P2[]; z0: number; z1: number; k: number; shift: number; bow?: number; sail?: [number, number]; pod?: number; nation: string; paint?: string; masts: [number, number, number, number][] }) {
   return (c: ShipClass) => {
-    const p = PAINT[o.nation === 'Britain' ? 'ssn' : 'ussrsub'], y = new Yard(c, p, p.steel, K.CANVAS), g = y.g, col = hex(o.col), L = c.L, B = c.B, ax = y.z(0) - B / 2; subBody(y, o.id, col, hex(0x352c2c));
+    const p = PAINT[o.paint ?? (o.nation === 'Britain' ? 'ssn' : 'ussrsub')], y = new Yard(c, p, p.steel, K.CANVAS), g = y.g, col = hex(o.col), L = c.L, B = c.B, ax = y.z(0) - B / 2; subBody(y, o.id, col, hex(0x352c2c));
     fin(y, o.fin, o.z0, o.z1, o.k, o.shift, 6, col); const x0 = o.fin[0][0], xm = o.fin.reduce((a, q) => a + q[0], 0) / o.fin.length; g.box(x0 - 2, 0, o.z1, 1.7, 0.9, 0.12, DK, DK, K.DARK); masts(y, o.masts, o.z1 - 0.1);
     if (o.bow) two((s) => g.prism([[o.bow! + 1.2, s * B * 0.2], [o.bow! + 0.4, s * (B * 0.5 + 2.4)], [o.bow! - 1.2, s * (B * 0.5 + 2.4)], [o.bow! - 1.6, s * B * 0.2]], ax + 1.4, ax + 1.7, col, shade(col, 1.2), K.CANVAS)); if (o.sail) two((s) => g.prism([[o.sail![0] + 1.1, s * 0.7], [o.sail![0] + 0.4, s * 4.6], [o.sail![0] - 1.3, s * 4.6], [o.sail![0] - 1.5, s * 0.7]], o.sail![1], o.sail![1] + 0.3, col, shade(col, 1.2), K.CANVAS));
     const t = -L * 0.45; g.prism([[t + 2.4, -0.22], [t + 2.4, 0.22], [t - 2.6, 0.16], [t - 2.6, -0.16]], ax, ax + B * 0.68, col, shade(col, 1.2), K.CANVAS, [[t + 0.8, -0.12], [t + 0.8, 0.12], [t - 2.6, 0.12], [t - 2.6, -0.12]]); two((s) => g.prism([[t + 2.6, s * 0.8], [t, s * B * 0.56], [t - 2.4, s * B * 0.56], [t - 2.4, s * 0.6]], ax - 0.15, ax + 0.15, col, shade(col, 1.15), K.CANVAS));

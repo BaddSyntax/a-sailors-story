@@ -153,7 +153,10 @@ export class Yard {
   flag(nation: string, x: number, z: number, s: number) {
     const g = this.g, q = (a: number, b: number, l: number, h: number, col: V3, d: number) => { const f = (u: number, v: number): V3 => [x - 0.2 - u * s, (v - 0.5) * s * 0.45 + d, z + (v - 0.5) * s * 0.42 + d]; g.quad(f(a + l, b), f(a, b), f(a, b + h), f(a + l, b + h), col, K.CANVAS); g.quad(f(a + l, b + h), f(a, b + h), f(a, b), f(a + l, b), col, K.CANVAS); };
     g.tube([x, 0, z - s * 1.4], [x, 0, z + s * 0.4], 0.07, 0.05, this.p.steel, 5);
-    if (nation === 'USA') { for (let i = 0; i < 7; i++) q(0, i / 7, 1.6, 1 / 7, i % 2 ? hex(0xd8d4c8) : hex(0x9c2a2e), 0); q(0, 0.46, 0.65, 0.54, hex(0x25345e), 0.02); }
+    if (nation === 'China') { q(0, 0, 1.6, 1, hex(0xb8262a), 0); q(0, 0, 1.6, 0.4, hex(0xd6d4cb), 0.02); q(0, 0.1, 1.6, 0.1, hex(0x2f5a9a), 0.03); q(0.16, 0.62, 0.22, 0.22, hex(0xe0b83a), 0.03); }
+    else if (nation === 'Netherlands') { q(0, 0.67, 1.6, 0.33, hex(0xa82a2c), 0); q(0, 0.33, 1.6, 0.34, hex(0xd8d6cc), 0); q(0, 0, 1.6, 0.33, hex(0x264a86), 0); }
+    else if (nation === 'Russia') { q(0, 0, 1.6, 1, hex(0xd8d6cc), 0); for (let i = 0; i < 9; i++) { q(0.02 + i * 0.172, i * 0.108, 0.18, 0.12, hex(0x2b4f95), 0.02); q(0.02 + i * 0.172, 0.88 - i * 0.108, 0.18, 0.12, hex(0x2b4f95), 0.02); } }
+    else if (nation === 'USA') { for (let i = 0; i < 7; i++) q(0, i / 7, 1.6, 1 / 7, i % 2 ? hex(0xd8d4c8) : hex(0x9c2a2e), 0); q(0, 0.46, 0.65, 0.54, hex(0x25345e), 0.02); }
     else if (nation === 'Britain') { const w = hex(0xd8d4c8), r = hex(0xa32a2c), u = hex(0x26345f); q(0, 0, 1.6, 1, w, 0); q(0, 0.42, 1.6, 0.16, r, 0.02); q(0.72, 0, 0.16, 1, r, 0.02); q(0, 0.58, 0.72, 0.42, u, 0.02); q(0, 0.74, 0.72, 0.1, w, 0.03); q(0.31, 0.58, 0.1, 0.42, w, 0.03); q(0, 0.765, 0.72, 0.05, r, 0.04); q(0.335, 0.58, 0.05, 0.42, r, 0.04); }
     else if (nation === 'USSR') { q(0, 0, 1.6, 1, hex(0xd6d4cb), 0); q(0, 0, 1.6, 0.2, hex(0x5b86ad), 0.02); q(0.2, 0.42, 0.34, 0.36, hex(0xa8262a), 0.02); q(0.92, 0.4, 0.34, 0.4, hex(0xa8262a), 0.02); }
     else if (nation === 'Japan') { const r = hex(0xb02a28); q(0, 0, 1.6, 1, hex(0xdcd8cc), 0); q(0.5, 0.3, 0.5, 0.4, r, 0.02); q(0.58, 0.2, 0.34, 0.6, r, 0.02); q(0, 0.45, 1.6, 0.1, r, 0.02); q(0.71, 0, 0.09, 1, r, 0.02); }

@@ -8,10 +8,10 @@ import type { Yard } from './yard.ts';
 const USN = hex(0x5e6d7c), USDECK = hex(0x46545f), KM = hex(0x8d9496), RN = hex(0x737f84), IJN = hex(0x62696c);
 const box = (y: Yard, x: number, yy: number, z: number, l: number, w: number, h: number) => y.g.box(x, yy, z, l, w, h, y.p.steel, shade(y.p.roof, 1.1));
 /** Radar aerial: a mattress of rods on the mast. */
-const mattress = (y: Yard, x: number, z: number, w: number, h: number) => { const g = y.g, c = shade(y.p.steel, 0.8); g.box(x, 0, z, 0.12, w, 0.1, c, c); g.box(x, 0, z + h, 0.12, w, 0.1, c, c); for (let i = 0; i <= 6; i++) g.box(x, -w / 2 + (w * i) / 6, z, 0.1, 0.1, h, c, c); g.box(x + 0.1, 0, z, 0.04, w, h, shade(c, 0.8), c, K.GRATE); };
+export const mattress = (y: Yard, x: number, z: number, w: number, h: number) => { const g = y.g, c = shade(y.p.steel, 0.8); g.box(x, 0, z, 0.12, w, 0.1, c, c); g.box(x, 0, z + h, 0.12, w, 0.1, c, c); for (let i = 0; i <= 6; i++) g.box(x, -w / 2 + (w * i) / 6, z, 0.1, 0.1, h, c, c); g.box(x + 0.1, 0, z, 0.04, w, h, shade(c, 0.8), c, K.GRATE); };
 /** Mk 37 director with its radar. */
-const mk37 = (y: Yard, x: number, z: number, up = 1.6) => { const g = y.g, p = y.p; g.cyl(x, 0, z, z + up, 1.5, 1.5, p.steel, p.roof); g.box(x, 0, z + up, 3.2, 3.4, 2, p.steel, shade(p.roof, 1.1)); g.tube([x - 0.3, -2.7, z + up + 1.2], [x - 0.3, 2.7, z + up + 1.2], 0.25, 0.25, p.steel, 7); g.box(x + 0.5, 0, z + up + 2.1, 0.35, 2.6, 1.3, shade(p.steel, 0.8), p.roof, K.GRATE); };
-const mk34 = (y: Yard, x: number, z: number, up: number) => { const g = y.g, p = y.p; g.cyl(x, 0, z, z + up, 1.3, 1.2, p.steel, p.roof); g.box(x, 0, z + up, 2.6, 2.8, 1.7, p.steel, p.roof); g.tube([x, -3.4, z + up + 0.8], [x, 3.4, z + up + 0.8], 0.3, 0.3, p.steel, 7); g.box(x + 0.4, 0, z + up + 1.7, 0.6, 3.2, 0.7, shade(p.steel, 0.85), p.roof, K.GRATE); };
+export const mk37 = (y: Yard, x: number, z: number, up = 1.6) => { const g = y.g, p = y.p; g.cyl(x, 0, z, z + up, 1.5, 1.5, p.steel, p.roof); g.box(x, 0, z + up, 3.2, 3.4, 2, p.steel, shade(p.roof, 1.1)); g.tube([x - 0.3, -2.7, z + up + 1.2], [x - 0.3, 2.7, z + up + 1.2], 0.25, 0.25, p.steel, 7); g.box(x + 0.5, 0, z + up + 2.1, 0.35, 2.6, 1.3, shade(p.steel, 0.8), p.roof, K.GRATE); };
+export const mk34 = (y: Yard, x: number, z: number, up: number) => { const g = y.g, p = y.p; g.cyl(x, 0, z, z + up, 1.3, 1.2, p.steel, p.roof); g.box(x, 0, z + up, 2.6, 2.8, 1.7, p.steel, p.roof); g.tube([x, -3.4, z + up + 0.8], [x, 3.4, z + up + 0.8], 0.3, 0.3, p.steel, 7); g.box(x + 0.4, 0, z + up + 1.7, 0.6, 3.2, 0.7, shade(p.steel, 0.85), p.roof, K.GRATE); };
 function planes(y: Yard, x: number, z: number, w: number, crane: number) { two((s) => { y.catapult(x, s * w, z + 1, 18, s > 0 ? 0.08 : -0.08); y.g.add(kingfisher(hex(0x3c526b), hex(0xb9bfc2)), x - 1, s * w, z + 3.2); }); y.crane(crane, 0, z, 6, crane - 8, 3, z + 9); }
 
 function washington(c: ShipClass) {
@@ -21,7 +21,7 @@ function washington(c: ShipClass) {
   y.funnel(9, z + 5, 27.5, 3.1, 2.5, 0.6, 1.4); y.funnel(-6, z + 5, 27.5, 3.1, 2.5, 0.6, 1.4); y.tier(-31, -14, 4.6, 5, z + 5.2, z + 8, { ch: 1.3 }); mk34(y, -20.5, z + 8, 2.4); mk37(y, -27, z + 8, 0.4); two((s) => { const q = s * 8.6; g.cyl(4.5, q, z + 5.2, z + 9, 1.3, 1.2, p.steel, p.roof); g.box(4.5, q, z + 9, 2.8, 2.8, 1.8, p.steel, p.roof); y.light(-12, s * 3.2, z + 9.6); }); y.mast(-14, z + 5, 40, [[34, 3]], 2);
   planes(y, -96, d(-96), 8.4, -107); rafts(y, [50, 53, -45, -48, -51], 9.6, z + 0.2); vents(y, [14, -2, -11], 3.6, z + 5.2); return finish(y, [-15, 36, 3], { water: 76 });
 }
-function cruiserUS(c: ShipClass, o: { b0: number; b1: number; f: number[]; aft: number; w: number; hi: number; low?: boolean }) {
+export function cruiserUS(c: ShipClass, o: { b0: number; b1: number; f: number[]; aft: number; w: number; hi: number; low?: boolean }) {
   const { y, g, d } = lay(c, { paint: 'USA', side: USN, deck: USDECK, kind: K.DECK, rake: [4, 3] }), z = d(0), w = o.w;
   y.tier(o.aft - 8, o.b1 + 3, w * 0.86, w * 0.7, z, z + 2.5, { ch: 2 }); y.tier(o.b0 - 4, o.b1 + 2, w * 0.66, w * 0.5, z + 2.5, z + 5.1, { ch: 1.6 }); const t = bridge(y, o.b0, o.b1 - 1, w * 0.46, z + 5.1, 2, 2.5); mk34(y, o.b0 + 4, t, 2.2); mk37(y, o.b1 - 3.4, t - 2.5, 0.8);
   y.mast(o.b0 + 0.6, t, 39, [[33, 3.2]], 1.8); mattress(y, o.b0 + 0.6, 34.6, 4.4, 1.9); for (const x of o.f) { y.tier(x - 3.4, x + 3.4, w * 0.42, w * 0.42, z + 2.5, z + 5, { ch: 1 }); y.funnel(x, z + 4.8, o.hi, 2.5, 1.7, 0.4, 1.1); two((s) => y.light(x - 4.4, s * 2.6, z + 6.4)); }

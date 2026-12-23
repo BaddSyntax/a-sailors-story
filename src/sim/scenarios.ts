@@ -1,3 +1,4 @@
+import { NEW_BRIEFS } from './scenarios_new.ts';
 import type { Setup } from './world.ts';
 import { DEG, Rng } from './math.ts';
 import { makeWeather, WEATHER_KINDS } from './weather.ts';
@@ -29,7 +30,8 @@ const WW2: Brief[] = [
   { id: 'philsea', title: 'Carrier Duel', player: 'essex', text: 'Philippine Sea, June 1944. Shokaku and Zuikaku are somewhere beyond the horizon and their Zeros outrange your fighters. Find them first, keep half your Hellcats overhead, and hit them with everything else.', make: (n) => { const a = ((n * 47) % 360) * DEG, X = Math.sin(a) * 105000, Y = Math.cos(a) * 105000, h = 90 * DEG, g = a + Math.PI + 0.5; return base('Carrier Duel', n, 8, 'partly', 4, 4000, [{ cls: 'essex', side: 0, x: 0, y: 0, hdg: h, ai: false, speed: 25 }, { cls: 'atlanta', name: 'USS San Diego', side: 0, x: 1800, y: 900, hdg: h, speed: 25 }, { cls: 'fletcher', side: 0, x: -1700, y: 1300, hdg: h, speed: 25 }, { cls: 'fletcher', name: 'USS Radford', side: 0, x: 0, y: -2300, hdg: h, speed: 25 }, { cls: 'shokaku', side: 1, x: X, y: Y, hdg: g, speed: 25 }, { cls: 'shokaku', name: 'Zuikaku', side: 1, x: X - 1200, y: Y + 2200, hdg: g, speed: 25 }, { cls: 'fubuki', name: 'Hatsuyuki', side: 1, x: X + 1900, y: Y + 900, hdg: g, speed: 25 }, { cls: 'fubuki', name: 'Akebono', side: 1, x: X - 1900, y: Y - 700, hdg: g, speed: 25 }]); } },
   { id: 'yamato', title: 'The Last Gun Duel', player: 'iowa', text: 'What if Halsey had left the battleships behind at San Bernardino Strait? Yamato outranges you and shrugs off hits. You have radar, speed and the better fire control. Dawn is an hour away.', make: (n) => base('The Last Gun Duel', n, 5, 'partly', 3, 1500, [{ cls: 'iowa', side: 0, x: 0, y: 0, hdg: 40 * DEG, ai: false, speed: 27 }, { cls: 'fletcher', side: 0, x: 1500, y: 1700, hdg: 40 * DEG, speed: 27 }, { cls: 'yamato', side: 1, x: 6000, y: 30000, hdg: 170 * DEG, speed: 24 }, { cls: 'fubuki', name: 'Isonami', side: 1, x: 4200, y: 27800, hdg: 170 * DEG, speed: 24 }], 0.4) },
 ];
-export const BRIEFS: Brief[] = [...WW2, ...WW2_MORE, ...GREAT_WAR, ...MODERN, ...COLD_WAR_MORE];
+const ERAS = ['Second World War', 'First World War', 'Cold War', 'Modern'];
+export const BRIEFS: Brief[] = [...WW2, ...WW2_MORE, ...GREAT_WAR, ...MODERN, ...COLD_WAR_MORE, ...NEW_BRIEFS].map((b, i) => ({ b, k: ERAS.indexOf(b.era ?? ERAS[0]) * 1000 + i })).sort((x, y) => x.k - y.k).map((q) => q.b);
 
 /** A random AI-only battle for Watch mode. */
 export function watchBattle(seed: number): Setup {
@@ -41,30 +43,33 @@ export function watchBattle(seed: number): Setup {
   if (r.chance(0.5)) {
     // Cold War: surface groups inside missile range, missile boats, or a submarine hunt.
     hour = r.range(5, 20); const sp: [string, string][] = ['USS Spruance', 'USS Kinkaid', 'USS Hewitt', 'USS Elliot'].map((n) => ['spruance', n]), so: [string, string?][] = [['sovremennyy'], ['udaloy'], ['sovremennyy', 'Otchayannyy'], ['udaloy', 'Vitse-Admiral Kulakov']], a = r.range(0, 360), far = (km: number): [number, number] => [Math.sin(a * DEG) * km * 1000, Math.cos(a * DEG) * km * 1000];
-    if (theme < 0.45) { const [x, y] = far(r.range(38, 70)); line(0, 0, 0, a + 20, [...pick<[string, string?]>([['iowa84'], ['longbeach'], ['bunkerhill'], ['arleighburke']], 1), ...pick<[string, string?]>([...sp, ['perry'], ['knox'], ['broadsword'], ['exeter'], ['bremen']], 1 + Math.floor(r.next() * 2))], 2500); line(1, x, y, a + 200, [...(r.chance(0.6) ? pick<[string, string?]>([['kirov'], ['slava'], ['kara']], 1) : []), ...pick<[string, string?]>([...so, ['krivak'], ['krivak', 'Zharkiy']], 1 + Math.floor(r.next() * 2))], 2500); }
+    if (r.chance(0.35)) {
+      // The present day: two small groups of missile ships.
+      const [x, y] = far(r.range(36, 60)); line(0, 0, 0, a + 20, pick<[string, string?]>([['preble'], ['daring'], ['dezeven'], ['sachsen'], ['zumwalt'], ['arleighburke']], 2), 4000); line(1, x, y, a + 200, r.chance(0.4) ? [['nanchang']] : pick<[string, string?]>([['gorshkov'], ['neustrashimy'], ['gorshkov', 'Admiral Kasatonov']], 2), 4000);
+    } else if (theme < 0.45) { const [x, y] = far(r.range(38, 70)); line(0, 0, 0, a + 20, [...pick<[string, string?]>([['iowa84'], ['longbeach'], ['bunkerhill'], ['arleighburke']], 1), ...pick<[string, string?]>([...sp, ['perry'], ['knox'], ['broadsword'], ['exeter'], ['bremen']], 1 + Math.floor(r.next() * 2))], 2500); line(1, x, y, a + 200, [...(r.chance(0.6) ? pick<[string, string?]>([['kirov'], ['slava'], ['kara']], 1) : []), ...pick<[string, string?]>([...so, ['krivak'], ['krivak', 'Zharkiy']], 1 + Math.floor(r.next() * 2))], 2500); }
     else if (theme < 0.75) { const [x, y] = far(r.range(26, 40)); line(0, 0, 0, a, r.chance(0.5) ? [['pegasus'], ['pegasus', 'USS Hercules'], ['pegasus', 'USS Taurus']] : pick(sp, 1), 900); line(1, x, y, a + 180, r.chance(0.4) ? [['nanuchka'], ['nanuchka', 'Volna'], ['nanuchka', 'Grad']] : r.chance(0.5) ? [['osa'], ['osa', 'R-82'], ['osa', 'R-161']] : [['tarantul'], ['tarantul', 'R-60']], 900); }
     else { const [x, y] = far(r.range(12, 22)); line(0, 0, 0, a, pick(sp, 2), 4000); ships.push({ cls: pick(['charlie', 'alfa', 'victor3', 'akula', 'kilo'], 1)[0], side: 1, x, y, hdg: (a + 180) * DEG, depth: 80, speed: 8 }); }
     return { title: 'Watch', seed, hour, moon: r.next(), weather: makeWeather(kind, kind === 'storm' ? 8 : Math.round(r.range(1, 6)), r.range(0, 6.28)), depth: r.range(400, 4000), ships };
   }
   if (r.chance(0.3)) {
     // The North Sea, 1914 to 1918.
-    hour = r.range(8, 19); const d = r.range(11000, 15000) * vis, big = r.chance(0.5), br: [string, string?][] = big ? [['ironduke'], ['ironduke', 'HMS Benbow'], ['dreadnought']] : [['lion'], ['lion', 'HMS Princess Royal']], ge: [string, string?][] = big ? [['konig'], ['konig', 'SMS Markgraf'], ['konig', 'SMS Kronprinz']] : [['derfflinger'], ['seydlitz']];
+    hour = r.range(8, 19); const d = r.range(11000, 15000) * vis, big = r.chance(0.5), br: [string, string?][] = big ? [['ironduke'], ['ironduke', 'HMS Benbow'], ['barham'], ['dreadnought']] : [['lion'], ['lion', 'HMS Princess Royal']], ge: [string, string?][] = big ? [['konig'], ['konig', 'SMS Markgraf'], ['bayern'], ['konig', 'SMS Kronprinz']] : [['derfflinger'], ['seydlitz']];
     line(0, 0, 0, 40, [...pick(br, 1 + Math.floor(r.next() * br.length)), ['southampton']], 750); line(1, d, r.range(-3000, 3000), 20, [...pick(ge, 1 + Math.floor(r.next() * ge.length)), ['frankfurt']], 750); line(0, 1500, 1500, 40, pick<[string, string?]>([['onslow'], ['onslow', 'HMS Moresby'], ['onslow', 'HMS Nestor']], 2), 500); line(1, d - 1500, 1500, 20, pick<[string, string?]>([['v29'], ['v29', 'SMS V 30'], ['v29', 'SMS S 32']], 2), 500);
     return { title: 'Watch', seed, hour, moon: r.next(), weather: makeWeather(kind, kind === 'storm' ? 8 : Math.round(r.range(1, 5)), r.range(0, 6.28)), depth: r.range(35, 80), ships };
   }
   if (theme < 0.2) {
     // Pacific: battle lines, or carriers trading strikes.
-    if (r.chance(0.5)) { line(0, 0, 0, 20, [['iowa'], ...pick(dd, 1 + Math.floor(r.next() * 3))], 900); line(1, 4000, 26000 * vis, 200, [['yamato'], ...pick(jd, 1 + Math.floor(r.next() * 3)), ...(r.chance(0.5) ? [[r.chance(0.5) ? 'nagato' : 'kirishima'] as [string]] : [])], 900); if (r.chance(0.5)) line(0, 2500, -1500, 20, [[r.chance(0.5) ? 'washington' : 'baltimore']], 900); }
+    if (r.chance(0.5)) { line(0, 0, 0, 20, [[r.chance(0.6) ? 'iowa' : 'southdakota'] as [string], ...pick(dd, 1 + Math.floor(r.next() * 3))], 900); line(1, 4000, 26000 * vis, 200, [['yamato'], ...pick(jd, 1 + Math.floor(r.next() * 3)), ...(r.chance(0.5) ? [[r.chance(0.5) ? 'nagato' : 'kirishima'] as [string]] : [])], 900); if (r.chance(0.5)) line(0, 2500, -1500, 20, [[r.chance(0.5) ? 'washington' : 'baltimore']], 900); }
     else { hour = r.range(6, 11); const a = r.range(0, 6.28), X = Math.sin(a) * 85000, Y = Math.cos(a) * 85000; line(0, 0, 0, 90, [[r.chance(0.5) ? 'essex' : 'enterprise'], ['atlanta', 'USS San Diego'], ...pick(dd, 2)], 1700); line(1, X, Y, 270, [['shokaku'], ['shokaku', 'Zuikaku'], ...pick(jd, 2)], 1700); }
   } else if (theme < 0.55) {
     // Atlantic: battle fleets, sometimes with submarines about.
-    line(0, 0, 0, 20, pick<[string, string?]>([['washington'], ['hood'], ['princewales'], ['warspite'], ['belfast']], 1 + Math.floor(r.next() * 2)), 900); line(0, -1800, 2500, 10, pick(dd, Math.floor(r.next() * 4)), 700);
-    line(1, 3000, 23000 * vis, 200, pick<[string, string?]>([['bismarck'], ['bismarck', 'Tirpitz'], ['grafspee', 'Admiral Scheer'], ['scharnhorst'], ['scharnhorst', 'Gneisenau'], ['prinzeugen']], 1 + Math.floor(r.next() * 3)), 1100);
+    line(0, 0, 0, 20, pick<[string, string?]>([['washington'], ['hood'], ['princewales'], ['warspite'], ['rodney'], ['belfast']], 1 + Math.floor(r.next() * 2)), 900); line(0, -1800, 2500, 10, pick(dd, Math.floor(r.next() * 4)), 700);
+    line(1, 3000, 23000 * vis, 200, pick<[string, string?]>([['bismarck'], ['tirpitz'], ['grafspee', 'Admiral Scheer'], ['scharnhorst'], ['scharnhorst', 'Gneisenau'], ['prinzeugen']], 1 + Math.floor(r.next() * 3)), 1100);
     for (let i = 0; i < Math.floor(r.next() * 3); i++) ships.push({ cls: 'typeVII', name: `U-${96 + i * 101}`, side: 1, x: r.range(-5000, 5000), y: 10000 * vis, hdg: 180 * DEG, depth: 12, speed: 4 });
   } else if (theme < 0.85) {
     // Solomons: destroyers and cruisers at night.
-    hour = r.range(20, 28) % 24; line(0, 0, 0, 320, r.chance(0.7) ? [[r.chance(0.4) ? 'atlanta' : r.chance(0.5) ? 'sanfrancisco' : 'cleveland'], ...pick(dd, 2)] : pick(dd, 3), 650); if (r.chance(0.4)) line(0, -2500, 1500, 320, [['pt109'], ['pt109', 'PT-162'], ['pt109', 'PT-169']], 250);
-    line(1, -9000 * vis, 9500 * vis, 140, [...(r.chance(0.5) ? [['atago'] as [string]] : []), ...pick<[string, string?]>([...jd, ['yukikaze'], ['yukikaze', 'Kagero']], 3)], 600);
+    hour = r.range(20, 28) % 24; line(0, 0, 0, 320, r.chance(0.7) ? [[r.chance(0.4) ? 'atlanta' : r.chance(0.4) ? 'sanfrancisco' : r.chance(0.5) ? 'brooklyn' : 'cleveland'], ...pick(dd, 2)] : pick(dd, 3), 650); if (r.chance(0.4)) line(0, -2500, 1500, 320, [['pt109'], ['pt109', 'PT-162'], ['pt109', 'PT-169']], 250);
+    line(1, -9000 * vis, 9500 * vis, 140, [...(r.chance(0.5) ? [[r.chance(0.5) ? 'atago' : 'mogami'] as [string]] : []), ...pick<[string, string?]>([...jd, ['yukikaze'], ['yukikaze', 'Kagero'], ['akizuki']], 3)], 600);
   } else {
     // A raider finds a convoy.
     line(1, 3000, 15000 * vis, 190, r.chance(0.6) ? [['grafspee']] : [['bismarck']], 900); line(0, 0, 0, 90, [['liberty'], ['liberty', 'SS John W. Brown'], ['liberty', 'SS Patrick Henry']], 900); line(0, 1500, 1800, 90, pick(dd, 2 + Math.floor(r.next() * 2)), 900); if (r.chance(0.5)) line(0, 0, 3200, 90, [['atlanta']], 900);

@@ -5,7 +5,7 @@ import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { hullAt } from './shipdef.ts';
 import { cellOf } from './cells.ts';
-import { radarHorizon, radarUp } from './sensors.ts';
+import { radarHorizon, radarUp, smokeBetween } from './sensors.ts';
 import { cloudEcho, fireChaff, jamming, knows, seduced } from './ew.ts';
 import { missileHit, missilePoints, blast } from './damage.ts';
 import type { Plane } from './air.ts';
@@ -14,6 +14,7 @@ import type { Plane } from './air.ts';
 export interface AirObj { uid: number; kind: 'plane' | 'msl'; side: number; x: number; y: number; z: number; hdg: number; v: number; vz: number; hp: number; rcs: number; dead: boolean }
 export interface MslRun extends AirObj {
   kind: 'msl'; w: Missile; from: number; t: number; run: number; phase: 'boost' | 'cruise' | 'search' | 'term'; tx: number; ty: number; /** ship id being homed on, or air uid */ tgt: number; air: boolean; nuke: boolean; nextJam: number; fooled: number;
+  /** aircraft steering it by radio, and the aimer's error */ ctl?: number; ex?: number; ey?: number;
 }
 export interface AirTrack { uid: number; t: number; firstT: number; src: 'visual' | 'radar'; live: boolean }
 
@@ -23,13 +24,15 @@ export function launchMissile(w: World, s: Ship, m: Missile, x: number, y: numbe
   const r: MslRun = { uid: w.uid++, kind: 'msl', side: s.side, x, y, z, hdg, v: v0, vz: 0, hp: 0.6, rcs: m.rcs, dead: false, w: m, from: s.id, t: 0, run: 0, phase: 'boost', tx: tgt.x, ty: tgt.y, tgt: tgt.id, air: !!tgt.air, nuke: nuke && !!m.nuke, nextJam: 0, fooled: 0 };
   w.missiles.push(r); w.events.push({ k: 'mlaunch', x, y, dir: hdg, len: m.len, ship: s.id, vls: m.launcher === 'vls', sub: s.depth > 2 }); s.shots++; return r;
 }
+/** Can this launcher be used against something in the air at distance `d`? A missile with its own seeker may be sent over the horizon at a target somebody else is holding. */
+const inView = (s: Ship, m: Missile, o: AirObj, d: number) => (!!m.active && s.cls.year >= 2005 && s.depth < 1) || d < radarHorizon(s.cls.top * 0.7) + radarHorizon(Math.max(1, o.z));
 export const inFlight = (w: World, side: number, tgt: number, air: boolean, x = NaN, y = NaN) => w.missiles.filter((q) => q.side === side && q.air === air && !q.dead && (q.tgt === tgt || (!air && Math.hypot(q.tx - x, q.ty - y) < 6000))).length;
 
 /** One battery of missile launchers for one tick. */
 export function missileBattery(w: World, s: Ship, bi: number) {
   const def = s.cls.batteries[bi], b = s.bats[bi], mw = WEAPONS[s.cls.mounts[def.mounts[0]].w] as Missile, sam = mw.role === 'sam';
   const o = sam && b.airId >= 0 ? w.air(b.airId) : null, a = sam ? null : w.aimPoint(s, b); let tx = 0, ty = 0, ok = false, id = -1;
-  if (o && !o.dead) { const d = Math.hypot(o.x - s.x, o.y - s.y), tof = d / mw.speed; tx = o.x + Math.sin(o.hdg) * o.v * tof; ty = o.y + Math.cos(o.hdg) * o.v * tof; const r = Math.hypot(tx - s.x, ty - s.y); ok = r < mw.range && d > mw.min && o.z < mw.ceil && d < radarHorizon(s.cls.top * 0.7) + radarHorizon(Math.max(1, o.z)); id = o.uid; }
+  if (o && !o.dead) { const d = Math.hypot(o.x - s.x, o.y - s.y), tof = d / mw.speed; tx = o.x + Math.sin(o.hdg) * o.v * tof; ty = o.y + Math.cos(o.hdg) * o.v * tof; const r = Math.hypot(tx - s.x, ty - s.y); ok = r < mw.range && d > mw.min && o.z < mw.ceil && inView(s, mw, o, d); id = o.uid; }
   else if (a && (mw.role !== 'ssm' || a.id < 0 || w.ships[a.id].depth < 3)) { const d = Math.hypot(a.x - s.x, a.y - s.y), tof = d / mw.speed; tx = a.x + a.vx * tof; ty = a.y + a.vy * tof; ok = d > mw.min && Math.hypot(tx - s.x, ty - s.y) < mw.range; id = a.id; }
   const below = s.depth > 2, wet = below && !(s.cls.maxDepth && s.depth < 60 && s.spd < 9 && mw.role !== 'sam'), brg = bearing(s.x, s.y, tx, ty);
   b.wait = Math.max(0, b.wait - DT);
@@ -55,10 +58,10 @@ export function autoSam(w: World, s: Ship) {
     const mw = WEAPONS[s.cls.mounts[def.mounts[0]].w]; if (mw.kind !== 'msl' || mw.role !== 'sam') return;
     const b = s.bats[bi]; if (!b.auto) { if (b.airId >= 0 && !w.air(b.airId)) b.airId = -1; return; }
     b.airId = -1; b.salvo = 0; const alive = def.mounts.filter((i) => s.mounts[i].hp > 0 && s.mounts[i].ammo > 0); if (!alive.length) return;
-    const guided = new Set(w.missiles.filter((q) => q.from === s.id && q.w === mw).map((q) => q.tgt)), chan = mw.channels * alive.length * (s.director > 0.5 ? 1 : 0.5); let best = -1, bs = -1e9;
+    const guided = new Set(w.missiles.filter((q) => q.from === s.id && q.w === mw).map((q) => q.tgt)), chan = mw.active ? 99 : mw.channels * alive.length * (s.director > 0.5 ? 1 : 0.5); let best = -1, bs = -1e9;
     for (const c of w.airTracks[s.side].values()) {
       const o = w.air(c.uid); if (!c.live || !o || w.t - c.firstT < 6 || o.z > mw.ceil) continue;
-      const d = Math.hypot(o.x - s.x, o.y - s.y), closing = Math.cos(wrap(bearing(o.x, o.y, s.x, s.y) - o.hdg)); if (d < mw.min || d > mw.range * (closing > 0 ? 1.15 : 0.55) || d > radarHorizon(s.cls.top * 0.7) + radarHorizon(Math.max(1, o.z))) continue;
+      const d = Math.hypot(o.x - s.x, o.y - s.y), closing = Math.cos(wrap(bearing(o.x, o.y, s.x, s.y) - o.hdg)); if (d < mw.min || d > mw.range * (closing > 0 ? 1.15 : 0.55) || !inView(s, mw, o, d)) continue;
       if (!guided.has(o.uid) && guided.size >= chan) continue;
       const msl = o.kind === 'msl', have = inFlight(w, s.side, o.uid, true); if (have >= (msl ? 2 : o.hp > 1.4 ? 2 : 1)) continue;
       const v = (msl ? 2.5 : 1) - (d / Math.max(120, o.v)) / 60 + closing * 0.8 - have * 0.7 + (s.airPick === o.uid ? 3 : 0); if (v > bs) { bs = v; best = o.uid; }
@@ -97,22 +100,24 @@ function seekShip(w: World, m: MslRun): Ship | null {
 
 export function moveMissiles(w: World) {
   for (const m of w.missiles) {
-    if (m.dead) continue; const q = m.w; m.t += DT; const accel = m.air ? 220 : 90, low = m.z < 200 && q.slow ? q.slow : q.speed; m.v = approach(m.v, low, accel * DT); const step = m.v * DT; m.run += step;
+    if (m.dead) continue; const q = m.w; m.t += DT; const dash = !!q.sprint && m.phase === 'term', accel = m.air || dash ? 220 : q.speed > 1500 ? 160 : 90, low = dash ? q.sprint! : m.z < 200 && q.slow ? q.slow : q.speed; m.v = approach(m.v, low, accel * DT); const step = m.v * DT; m.run += step;
     if (m.run > q.range * 1.15 || m.t > 2600) { m.dead = true; continue; }
     if (m.air) { flyAt(w, m, step); continue; }
+    // Without its controller, or with smoke in the way, a radio-guided bomb just falls into the sea.
+    if (q.command) { const p = w.planes.find((o) => o.uid === m.ctl), s = w.ships[m.tgt]; if (!p || p.dead || Math.hypot(p.x - m.x, p.y - m.y) > q.range * 2.2 || smokeBetween(w, p.x, p.y, s.x, s.y) > 1 || m.t > 90) { m.dead = true; w.events.push({ k: 'splash', x: m.x, y: m.y, cal: 380, from: m.from }); continue; } }
     const d = Math.hypot(m.tx - m.x, m.ty - m.y); let hdg = bearing(m.x, m.y, m.tx, m.ty), z = q.alt;
     if (m.phase === 'boost') { z = Math.max(q.alt, 120); if (m.t > 5) m.phase = 'cruise'; }
     if (q.role === 'asw') { if (d < step * 1.5) { drop(w, m); m.dead = true; continue; } }
     else if (m.phase === 'cruise' && d < (q.alt > 5000 ? 60000 : q.seek * 1.15)) m.phase = 'search';
     if (m.phase === 'search') { z = q.alt > 5000 ? Math.max(q.term, 120) : q.alt; if (d < step * 2) { m.tx = m.x + Math.sin(m.hdg) * 30000; m.ty = m.y + Math.cos(m.hdg) * 30000; } if (w.tick % 5 === 0) { const s = seekShip(w, m); if (s) { m.phase = 'term'; m.tgt = s.id; m.nextJam = w.t + 2; } } }
     if (m.phase === 'term') {
-      const s = w.ships[m.tgt]; z = q.term;
+      const s = w.ships[m.tgt]; z = q.command ? Math.max(q.term, (Math.hypot(s.x - m.x, s.y - m.y) - 150) * (q.alt / q.range)) : q.term;
       if (s.sunk || s.depth > 1.5) { m.phase = 'search'; m.tx = m.x + Math.sin(m.hdg) * 20000; m.ty = m.y + Math.cos(m.hdg) * 20000; }
       else {
-        const R = Math.hypot(s.x - m.x, s.y - m.y), tof = R / m.v; if (m.fooled <= w.t) { m.tx = s.x + Math.sin(s.hdg) * s.spd * tof; m.ty = s.y + Math.cos(s.hdg) * s.spd * tof; }
+        const R = Math.hypot(s.x - m.x, s.y - m.y), tof = R / m.v; if (m.fooled <= w.t) { m.tx = s.x + Math.sin(s.hdg) * s.spd * tof; m.ty = s.y + Math.cos(s.hdg) * s.spd * tof; if (q.command) { m.tx += m.ex!; m.ty += m.ey!; } }
         hdg = bearing(m.x, m.y, m.tx, m.ty);
         if (w.t > m.nextJam && m.fooled <= w.t && q.role === 'ssm') { m.nextJam = w.t + 7; defend(w, s, m); }
-        if (R < s.cls.L + step * 2) { for (let k = 1; k <= 12; k++) { const x = m.x + Math.sin(m.hdg) * step * k / 12, y = m.y + Math.cos(m.hdg) * step * k / 12, l = w.local(s, x, y); if (Math.abs(l.x) < s.cls.L / 2 && Math.abs(l.y) <= hullAt(s.cls, l.x).hb + 0.5) { m.dead = true; if (m.nuke) blast(w, x, y, 0, q.nuke!, m.from); else w.credit(m.from, s, () => missileHit(w, s, q, l.x, l.y, wrap(m.hdg - s.hdg))); break; } } if (m.dead) continue; if (m.nuke && R < 350) { m.dead = true; blast(w, m.x, m.y, 30, q.nuke!, m.from); continue; } }
+        if (R < s.cls.L + step * 2) { for (let k = 1; k <= 12; k++) { const x = m.x + Math.sin(m.hdg) * step * k / 12, y = m.y + Math.cos(m.hdg) * step * k / 12, l = w.local(s, x, y); if (Math.abs(l.x) < s.cls.L / 2 && Math.abs(l.y) <= hullAt(s.cls, l.x).hb + 0.5) { m.dead = true; if (m.nuke) blast(w, x, y, 0, q.nuke!, m.from); else w.credit(m.from, s, () => missileHit(w, s, q, l.x, l.y, wrap(m.hdg - s.hdg))); break; } } if (m.dead) continue; if (q.command && Math.hypot(m.tx - m.x, m.ty - m.y) < step * 1.5) { m.dead = true; w.events.push({ k: 'splash', x: m.x, y: m.y, cal: 380, from: m.from }); continue; } if (m.nuke && R < 350) { m.dead = true; blast(w, m.x, m.y, 30, q.nuke!, m.from); continue; } }
       }
     }
     const turn = (m.phase === 'boost' && m.t < 1.5 ? 0.05 : m.phase === 'term' ? 0.35 : 0.22) * DT * 1.6; m.hdg = wrap(m.hdg + clamp(wrap(hdg - m.hdg), -turn, turn));
@@ -132,8 +137,8 @@ function flyAt(w: World, m: MslRun, step: number) {
   const d = Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z), t = d / Math.max(100, m.v), px = o.x + Math.sin(o.hdg) * o.v * t, py = o.y + Math.cos(o.hdg) * o.v * t, L = Math.hypot(px - m.x, py - m.y, o.z - m.z) || 1, k = Math.min(1, step / L);
   m.hdg = bearing(m.x, m.y, px, py); m.x += (px - m.x) * k; m.y += (py - m.y) * k; m.vz = ((o.z - m.z) * k) / DT; m.z += (o.z - m.z) * k;
   if (Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z) > (m.v + o.v) * DT * 1.05) return;
-  m.dead = true; let pk = m.w.pk; if (o.z < 30) pk *= 0.72; if (o.v > 550) pk *= 0.7; if (o.kind === 'plane') { pk *= o.v > 200 ? 0.85 : 1; pk *= 1 - escortJam(w, o); }
-  const hit = w.rng.chance(pk); w.events.push({ k: 'flak', x: m.x, y: m.y, z: m.z, size: 1.6 }); if (hit) hurtAir(w, o, 2, m.from);
+  m.dead = true; let pk = m.w.pk; if (o.z < 30) pk *= 0.72; if (o.v > 550) pk *= 0.7; if (o.v > 1500) pk *= 0.55; if (o.kind === 'plane') { pk *= o.v > 200 ? 0.85 : 1; pk *= 1 - escortJam(w, o); }
+  if (m.nuke) { blast(w, m.x, m.y, m.z, m.w.nuke!, m.from); return; } const hit = w.rng.chance(pk); w.events.push({ k: 'flak', x: m.x, y: m.y, z: m.z, size: 1.6 }); if (hit) hurtAir(w, o, 2, m.from);
 }
 const escortJam = (w: World, o: AirObj) => w.planes.reduce((a, p) => (p.side === o.side && p.type.jam && Math.hypot(p.x - o.x, p.y - o.y) < 60000 ? Math.max(a, p.type.jam) : a), 0);
 

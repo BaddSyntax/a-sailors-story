@@ -2,6 +2,7 @@ import { WEAPONS_CW } from './weapons_cw.ts';
 import { WEAPONS_WW2B } from './weapons_ww2b.ts';
 import { WEAPONS_WW1 } from './weapons_ww1.ts';
 import { MODERN } from './weapons_mod.ts';
+import { WEAPONS_NEW } from './weapons_new.ts';
 
 export interface Gun {
   kind: 'gun'; id: string; name: string; cal: number; /** calibres */ len: number;
@@ -9,15 +10,16 @@ export interface Gun {
   /** rounds per minute per barrel */ rof: number; barrels: number; /** deg/s */ train: number;
   casing: boolean; ap: boolean; /** furthest range the crew will open fire on a surface target */ engage: number;
   rounds: number; icon: string; /** mount radius, m */ size: number; /** mount armor face, mm */ armor: number;
+  /** a laser: burns no ammunition and needs clear air */ beam?: boolean;
 }
 export interface Torpedo {
   kind: 'torp'; id: string; name: string; speed: number; range: number; warhead: number; tubes: number;
   reload: number; rounds: number; wake: boolean; icon: string; size: number; train: number; engage: number; armor: number;
-  /** seeker type and acquisition range, m */ homing?: 'passive' | 'active' | 'wake'; acq?: number; /** can attack submerged boats */ asw?: boolean;
+  /** seeker type and acquisition range, m */ homing?: 'passive' | 'active' | 'wake'; acq?: number; /** can attack submerged boats */ asw?: boolean; /** yield in kt of the nuclear version */ nuke?: number;
 }
 export interface DepthCharge {
   kind: 'dc'; id: string; name: string; charge: number; sink: number; tubes: number; reload: number; rounds: number;
-  /** m thrown abeam */ throw: number; /** rocket launchers: range ahead, m */ fwd?: number; icon: string; size: number; train: number; engage: number; armor: number;
+  /** m thrown abeam */ throw: number; /** rocket launchers: range ahead, m */ fwd?: number; /** nearest they reach, m */ near?: number; /** spread of the pattern, m */ scatter?: number; /** left in the water instead of sinking to a set depth */ mine?: 'contact' | 'influence' | 'captor'; icon: string; size: number; train: number; engage: number; armor: number;
 }
 export interface Missile {
   kind: 'msl'; id: string; name: string; role: 'ssm' | 'sam' | 'asw' | 'aam' | 'arm';
@@ -26,6 +28,7 @@ export interface Missile {
   tubes: number; reload: number; /** seconds between missiles */ gap: number; rounds: number; launcher: 'vls' | 'arm' | 'box' | 'tube';
   /** launcher box lifts before firing */ raise?: boolean; /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
   /** torpedo carried */ payload?: string; /** yield in kt of the nuclear version */ nuke?: number;
+  /** has its own radar seeker, so it ties up no guidance channel */ active?: boolean; /** speed of the final dash, m/s */ sprint?: number; /** steered by radio from its aircraft */ command?: boolean; /** falls steeply enough to go through decks */ plunge?: boolean;
   train: number; icon: string; size: number; engage: number; armor: number; len: number; dia: number;
 }
 export type Weapon = Gun | Torpedo | DepthCharge | Missile;
@@ -82,5 +85,5 @@ export const WEAPONS: Record<string, Weapon> = {
   mk13: { kind: 'torp', id: 'mk13', name: 'Mk 13 aerial torpedo', speed: 33, range: 3700, warhead: 272, tubes: 1, reload: 0, rounds: 1, wake: true, icon: 'torp', size: 0.4, train: 0, engage: 1500, armor: 0 },
   fido: { kind: 'torp', id: 'fido', name: 'Mk 24 homing torpedo', speed: 12, range: 3700, warhead: 42, tubes: 1, reload: 0, rounds: 1, wake: false, icon: 'torp', size: 0.4, train: 0, engage: 1500, armor: 0, homing: 'passive', acq: 1200, asw: true },
   dbomb: { kind: 'dc', id: 'dbomb', name: '147 kg depth bomb', charge: 113, sink: 3.5, tubes: 4, reload: 0, rounds: 4, throw: 0, icon: 'dc', size: 1, train: 0, engage: 200, armor: 0 },
-  ...MODERN, ...WEAPONS_WW1, ...WEAPONS_WW2B, ...WEAPONS_CW,
+  ...MODERN, ...WEAPONS_WW1, ...WEAPONS_WW2B, ...WEAPONS_CW, ...WEAPONS_NEW,
 };

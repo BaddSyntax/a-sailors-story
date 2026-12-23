@@ -7,6 +7,8 @@ import { FLEET_CV } from './ships_cv.ts';
 import { FLEET_CW } from './ships_cw.ts';
 import { FLEET_WW2B } from './ships_ww2b.ts';
 import { FLEET_WW1 } from './ships_ww1.ts';
+import { FLEET_NEW } from './ships_new.ts';
+import { FLEET_LATE } from './ships_late.ts';
 export { hullAt, TYPE_NAME } from './shipdef.ts';
 export type { BatteryDef, MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
 
@@ -76,5 +78,13 @@ export const SHIPS: Record<string, ShipClass> = {
       { w: 'de88_45', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
-  ...FLEET2, ...FLEET_IJN, ...fleet3(iowaHull), ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1,
+  ...FLEET2, ...FLEET_IJN, ...fleet3(iowaHull), ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE,
 };
+// Bismarck's sister, by 1944 with quadruple torpedo tubes, better radar and many more light guns.
+{
+  const { batteries, ...b } = SHIPS.bismarck, L = Object.fromEntries(batteries.map((q) => [q.id.split('.')[0], q.label])), add = pair;
+  SHIPS.tirpitz = cls({
+    ...b, id: 'tirpitz', name: 'Tirpitz', year: 1944, std: 42900, full: 52600, crew: 2608, blurb: 'Bismarck\'s sister hid in Norwegian fjords and never fired at an enemy ship, yet tied down the Home Fleet for two years. It took midget submarines, carrier strikes and five-ton bombs to finish her.', range: '8,870 nm at 19 kts',
+    mounts: [...b.mounts, ...add('g7a4', -14, 13.6, 6.7, 90, 60, 'torp'), ...add('de20', 62, 6, 7.4, 60, 90, 'aa20'), ...add('de20', -66, 8, 7, 120, 90, 'aa20')],
+  }, { ...L, torp: 'Torpedoes' });
+}

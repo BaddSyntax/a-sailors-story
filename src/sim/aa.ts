@@ -10,6 +10,7 @@ const AA: Record<string, [number, number]> = {
   us5_38t: [9000, 0.0022], us5_38s: [9000, 0.0022], us5_38o: [9000, 0.0019], us40q: [3300, 0.0008], us40t: [3300, 0.0008], us20: [1400, 0.00022], us11q: [2600, 0.0006], us37: [2200, 0.0004], us50t: [900, 0.00012], us3_50: [6500, 0.0008],
   de105_65: [9000, 0.0014], de88_45: [6000, 0.0006], de37: [2200, 0.0006], de20: [1300, 0.0002], uk525: [9000, 0.0013], uk4: [8000, 0.0012], ukpom: [2300, 0.0004], jp25t: [1600, 0.00022], jp127: [6000, 0.0004], jp8_40: [5000, 0.0004],
   us5_54: [9000, 0.02], us76_62: [7000, 0.012], ru130_70: [10000, 0.02], ru100_59: [9000, 0.016], ru57t: [5500, 0.006], phalanx: [1700, 0.0055], ak630: [2300, 0.0032],
+  de105_45: [5000, 0.0004], us3_50t: [7000, 0.0045], jp10_65: [11000, 0.0011], ru57_80: [6500, 0.006], us5_62: [10000, 0.024], ru130a: [10000, 0.02], cn130: [11000, 0.022], goalkeeper: [2000, 0.0062], cn1130: [2300, 0.0036], kashtan: [2500, 0.0036], helios: [5500, 0.035],
 };
 export const aaReach = (id: string) => AA[id]?.[0] ?? 0;
 
@@ -28,6 +29,8 @@ export function fireAA(w: World, s: Ship, mi: number, g: Gun): boolean {
   const md = s.cls.mounts[mi], a = AA[g.id], p = w.toWorld(s, md.x, md.y), d0 = Math.hypot(o.x - p.x, o.y - p.y), slant = Math.hypot(d0, o.z), tof = slant / (g.v0 * 0.75), ax = o.x + Math.sin(o.hdg) * o.v * tof, ay = o.y + Math.cos(o.hdg) * o.v * tof;
   const face = md.face * DEG, off = clamp(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, Math.max(20, g.train) * DEG * DT); m.brg = wrap(face + cur); const el = Math.min(80, Math.atan2(o.z, d0) / DEG + 1); m.elev = approach(m.elev, el, 40 * DT);
   const bears = Math.abs(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - m.brg)) < 0.08 && Math.abs(m.elev - el) < 6; m.onTarget = bears && slant < a[0]; if (!m.onTarget || m.load > 0 || m.ammo <= 0) return true;
+  // A laser has to dwell on the target; rain, fog and speed all cost it time.
+  if (g.beam) { const air = 1 - clamp(w.weather.rain + w.weather.snow + w.weather.fog, 0, 1); m.load = 0.3; m.recoil = 0; if (air < 0.3) return true; w.tracers.push({ x0: p.x, y0: p.y, x1: o.x, y1: o.y, t0: w.t, t1: w.t + 0.35, cal: 1 }); if (w.rng.chance(a[1] * air * clamp(1.6 * (1 - slant / a[0]), 0.1, 1.4) * (o.v > 450 ? 0.2 : 1) * (o.kind === 'plane' ? 0.7 : 1))) hurtAir(w, o, w.rng.range(0.4, 1.2), s.id); return true; }
   const light = g.cal < 57, dt = light ? 0.3 : Math.max(0.1, 60 / g.rof), n = Math.min(m.ammo, light ? Math.max(1, Math.round((g.rof * g.barrels * dt) / 60)) : g.barrels); m.load = dt * w.rng.range(0.95, 1.1); m.ammo -= n; m.recoil = 1; s.lastFired = Math.max(s.lastFired, w.t - (light ? 8 : 0));
   // Proximity fuzes reached US ships during 1943.
   const vt = g.cal > 70 && s.cls.nation === 'USA' && s.cls.year >= 1943 && s.cls.year < 1950 ? 2.2 : s.cls.year < 1943 ? 0.55 : 1, modern = s.cls.year > 1950, fast = o.kind === 'msl' ? (modern ? clamp(330 / o.v, 0.35, 1) : 0.08) : clamp(140 / o.v, 0.3, 1.3) * (modern ? 1.3 : 1);

@@ -1,6 +1,7 @@
 import type { Contact, Ship, World } from './world.ts';
 import { clamp, DEG, KTS } from './math.ts';
 import type { AirObj, MslRun } from './missiles.ts';
+import { starlit } from './undersea.ts';
 import { baffled, clearRadar, jamming, linked, towRange } from './ew.ts';
 
 /** Geometric horizon in metres for a height in metres, with normal refraction. */
@@ -41,7 +42,7 @@ export function visualRange(w: World, s: Ship, o: Ship) {
     if (w.t - o.lastFired < 12) night = Math.max(night, 22000);
     if (o.fire > 1) night = Math.max(night, 18000);
     if (o.lightOn) night = Math.max(night, 20000);
-    if (lit(w, o)) night = Math.max(night, 11000);
+    if (starlit(w, o)) night = Math.max(night, 15000); if (lit(w, o)) night = Math.max(night, 11000);
   }
   return Math.min(geo, w.weather.vis * Math.sqrt(size) * (o.cls.type === 'SS' ? 0.6 : 1), night);
 }
@@ -74,7 +75,7 @@ function modernSonar(w: World, s: Ship, o: Ship) {
 }
 
 export const airHorizon = (h: number, o: AirObj) => radarHorizon(h) + radarHorizon(Math.max(1, o.z));
-const airRadar = (s: Ship) => s.cls.airR ?? (s.cls.radar.length ? { USA: s.cls.full > 6000 ? 130 : 75, Britain: 90, Germany: 25, Japan: 30, USSR: 100 }[s.cls.nation] : 0);
+const airRadar = (s: Ship) => s.cls.airR ?? (s.cls.radar.length ? { USA: s.cls.full > 6000 ? 130 : 75, Britain: 90, Germany: 25, Japan: 30, USSR: 100, Russia: 200, China: 250, Netherlands: 200 }[s.cls.nation] : 0);
 /** One warning per raid, with a bearing from the nearest ship. */
 function vampire(w: World, side: number, o: AirObj) {
   const n = w.ships.filter((s) => s.side === side && !s.sunk).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0]; if (!n || w.t - w.vampT[side] < 25) return; w.vampT[side] = w.t;

@@ -1,0 +1,161 @@
+import { both, build, form, on } from './shape.ts';
+import type { MountDef, ShipClass } from './shipdef.ts';
+
+/* First and Second World War ships of the second building programme. */
+const mid = (w: string, x: number, up: number, b: string, stow = 180): MountDef => ({ ...on(w, x, 0, up, 90, 180, b), stow });
+const row = (w: string, xs: number[], y: number, up: number, face: (x: number) => number, arc: number, b: string) => xs.flatMap((x) => both(w, x, y, up, face(x), arc, b));
+/** Tubes and torpedoes below the waterline carry no model. */
+const under = (m: MountDef, z = -3): MountDef => ({ ...m, z });
+const bow = (w: string, x: number, b = 'tube') => under(on(w, x, 0, 0, 0, 45, b)), stern = (w: string, x: number, b = 'stern') => under(on(w, x, 0, 0, 180, 45, b));
+const search = (name: string, range: number, h: number, fc = false) => ({ name, range, h, fc }), none = { belt: 0, deck: 0, turret: 0, tds: 0 };
+const L1 = { main: 'Main battery', sec: 'Secondary guns', aa: 'High-angle guns', torp: 'Torpedoes', tube: 'Bow tubes', stern: 'Stern tubes', gun: 'Deck gun', mine: 'Mines' };
+const L2 = { ...L1, sec: '5" guns', ha: '4" guns', pom: 'Pom-poms', aa40: '40 mm Bofors', aa28: '1.1" guns', aa20: '20 mm guns', aa25: '25 mm guns', aa37: '3.7 cm flak', flak: '8.8 cm flak', dc: 'Depth charges', hh: 'Hedgehog', squid: 'Squid', t5: 'Homing torpedoes' };
+const W1 = 'WW1', W2 = 'WW2';
+
+export const FLEET_NEW: Record<string, ShipClass> = {
+  barham: build({
+    id: 'barham', name: 'HMS Barham', cls: 'Queen Elizabeth class', nation: 'Britain', era: W1, type: 'BB', year: 1916,
+    blurb: 'Oil fuel, 24 knots and eight 15-inch guns: the fast battleship arrives. Barham led the 5th Battle Squadron through the worst of Jutland.',
+    L: 196.8, B: 27.6, T: 9.2, std: 27500, full: 33000, speed: 24, power: '75,000 shp steam turbines, 4 shafts', crew: 1124, range: '5,000 nm at 12 kts', belt: 330, deck: 76, turret: 330, tds: 0.3, magRisk: 1.6,
+    hull: form({ bow: 0.42, run: 0.3, stern: 0.22, swl: 0.1, z: [5.4, 7.8, 9.4], step: [0.3, 5.6], full: 2.2 }), citadel: [-66, 70], superstr: [-34, 38, 6.4, 13], eye: 34, top: 44, turn: 780, accel: 0.034, radar: [], searchlights: 8, smoke: true,
+    mounts: [on('uk15_42', 63, 0, 0.7, 0, 145, 'main'), on('uk15_42', 49, 0, 3.8, 0, 145, 'main'), on('uk15_42', -44, 0, 3.8, 180, 145, 'main'), on('uk15_42', -58, 0, 0.8, 180, 145, 'main'),
+      ...row('uk6_45c', [34, 27, 20, 13, 6], 12.2, -2.5, (x) => 90 - (x - 6) * 1.4, 62, 'sec'), ...both('uk12pdr', 3, 8, 2.8, 90, 85, 'aa'), ...both('ukt1b', 44, 6, 0, 90, 8, 'torp', true).map((m) => under(m))],
+  }, { ...L1, sec: '6" guns' }),
+  bayern: build({
+    id: 'bayern', name: 'SMS Bayern', cls: 'Bayern class', nation: 'Germany', era: W1, type: 'BB', year: 1916,
+    blurb: 'Germany\'s answer to the 15-inch gun, finished six weeks too late for Jutland. British officers who examined her at Scapa Flow came away worried.',
+    L: 180, B: 30, T: 9.4, std: 28530, full: 32200, speed: 22, power: '35,000 shp coal and oil turbines, 3 shafts', crew: 1187, range: '5,000 nm at 12 kts', belt: 350, deck: 60, turret: 350, tds: 0.45,
+    hull: form({ bow: 0.36, run: 0.3, stern: 0.24, swl: 0.12, z: [5.6, 7.6, 8.8], full: 2.6 }), citadel: [-62, 62], superstr: [-34, 36, 6, 12], eye: 34, top: 44, turn: 650, accel: 0.032, radar: [], searchlights: 8, smoke: true,
+    mounts: [on('de38_45', 57, 0, 0.7, 0, 145, 'main'), on('de38_45', 42, 0, 3.8, 0, 145, 'main'), on('de38_45', -39, 0, 3.8, 180, 145, 'main'), on('de38_45', -54, 0, 0.7, 180, 145, 'main'),
+      ...row('de15_45c', [31, 24, 17, 10, 3, -4, -11, -18], 13.7, -2.5, (x) => 90 - x * 0.9, 62, 'sec'), ...both('de88tb', 6, 7, 2.8, 90, 85, 'aa'), ...both('det1b', 36, 6, 0, 90, 8, 'torp', true).map((m) => under(m))],
+  }, { ...L1, sec: '15 cm guns' }),
+  gneisenau14: build({
+    id: 'gneisenau14', name: 'SMS Gneisenau', cls: 'Scharnhorst class (1906)', role: 'Armored cruiser', nation: 'Germany', era: W1, type: 'CA', year: 1914,
+    blurb: 'Gunnery champion of the China station. With her sister Scharnhorst she destroyed Cradock\'s squadron off Coronel, and five weeks later met battlecruisers off the Falklands.',
+    L: 144.6, B: 21.6, T: 8.4, std: 11616, full: 12985, speed: 23.6, power: '27,700 ihp triple expansion, 3 shafts', crew: 764, range: '4,800 nm at 14 kts', belt: 150, deck: 50, turret: 170, tds: 0.1, magRisk: 1.4,
+    hull: form({ bow: 0.42, run: 0.32, stern: 0.2, swl: 0.08, z: [5.4, 7.6, 8.6], full: 2.2 }), citadel: [-46, 46], superstr: [-30, 34, 5, 10], eye: 27, top: 38, turn: 620, accel: 0.034, radar: [], searchlights: 6, smoke: true,
+    mounts: [on('de21_40', 43, 0, 0.7, 0, 145, 'main'), on('de21_40', -42, 0, 0.7, 180, 145, 'main'), ...both('de21_40c', 21, 9.2, 0, 72, 75, 'mid'), ...both('de21_40c', -21, 9.2, 0, 108, 75, 'mid'),
+      ...row('de15_45c', [12, 0, -12], 9.5, -2.6, () => 90, 62, 'sec'), ...both('de88tb', 53, 4.6, 0.1, 40, 90, 'aa'), ...both('de88tb', -54, 4.4, 0.1, 140, 90, 'aa'), ...both('det1b', 30, 5, 0, 90, 8, 'torp', true).map((m) => under(m))],
+  }, { ...L1, mid: '21 cm casemates', sec: '15 cm guns', aa: '8.8 cm guns' }),
+  emden: build({
+    id: 'emden', name: 'SMS Emden', cls: 'Dresden class', nation: 'Germany', era: W1, type: 'CL', year: 1914,
+    blurb: 'One small cruiser alone in the Indian Ocean. In two months she took 23 merchantmen and raided Madras and Penang, some of it under a dummy fourth funnel.',
+    L: 118.3, B: 13.5, T: 5.5, std: 3664, full: 4268, speed: 23.5, power: '13,300 ihp triple expansion, 2 shafts', crew: 361, range: '3,760 nm at 12 kts', belt: 0, deck: 50, turret: 50, tds: 0,
+    hull: form({ bow: 0.44, run: 0.34, stern: 0.24, swl: 0.12, z: [5, 4.6, 6.8], step: [0.72, 4.7], full: 2 }), citadel: [-34, 32], superstr: [-26, 32, 3.6, 7], eye: 22, top: 32, turn: 480, accel: 0.05, radar: [], searchlights: 4, smoke: true,
+    mounts: [...both('de105_45', 36, 2.9, 0.4, 15, 125, 'main', true), ...[17, 0, -17].flatMap((x) => both('de105_45', x, 5.1, 0.3, 90, 75, 'main', true)), ...both('de105_45', -42, 2.6, 0.3, 165, 125, 'main', true), ...both('det1b', 24, 4, 0, 90, 8, 'torp', true).map((m) => under(m, -2))],
+  }, { ...L1, main: '10.5 cm guns' }),
+  bremse: build({
+    id: 'bremse', name: 'SMS Bremse', cls: 'Brummer class', role: 'Minelaying cruiser', nation: 'Germany', era: W1, type: 'CL', year: 1916,
+    blurb: 'Built to look like a British cruiser, sow 400 mines by night and be gone by morning. Her engines had been ordered for a Russian battlecruiser.',
+    L: 140.4, B: 13.2, T: 6, std: 4385, full: 5856, speed: 28, power: '33,000 shp steam turbines, 2 shafts', crew: 309, range: '5,800 nm at 12 kts', belt: 40, deck: 15, turret: 0, tds: 0,
+    hull: form({ bow: 0.46, run: 0.3, stern: 0.4, swl: 0.26, z: [3.9, 4.5, 7.4], step: [0.7, 4.5], full: 2 }), citadel: [-36, 36], superstr: [-30, 36, 3.8, 8], eye: 22, top: 32, turn: 560, accel: 0.06, radar: [], searchlights: 4, smoke: true,
+    mounts: [on('de15_45', 48, 0, 0.3, 0, 145, 'main'), on('de15_45', 2, 0, 2.9, 90, 170, 'main'), on('de15_45', -28, 0, 2.9, 180, 150, 'main'), on('de15_45', -42, 0, 0.3, 180, 150, 'main'), ...both('de88tb', 9, 4.4, 0.2, 90, 85, 'aa', true), ...both('det1', 25, 5, 0.2, 90, 60, 'torp', true),
+      ...both('mineema', -66.5, 1.9, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 100 }))],
+  }, { ...L1, main: '15 cm guns' }),
+  u35: build({
+    id: 'u35', name: 'U 35', cls: 'Type U 31', nation: 'Germany', era: W1, type: 'SS', year: 1916,
+    blurb: 'The most successful submarine there has ever been: 224 ships, nearly all stopped on the surface and sunk with the deck gun after the crew had taken to the boats.',
+    L: 64.7, B: 6.32, T: 3.6, std: 685, full: 878, speed: 16.4, subSpeed: 9.7, power: '1,850 hp diesel / 1,200 hp electric', crew: 35, range: '8,790 nm at 8 kts', ...none,
+    hull: form({ bow: 0.42, run: 0.44, stern: 0.08, swl: 0.04, z: [1.1, 1.9, 2.9], full: 2 }), citadel: [0, 0], superstr: [-3, 6, 1.2, 4.6], eye: 6, top: 9, turn: 300, accel: 0.06, radar: [], sonar: { active: 0, passive: 2500 }, maxDepth: 50, battery: 80 * 1852, searchlights: 0, smoke: false,
+    mounts: [bow('g6b', 28), stern('g6s', -28), on('de105_45', 10.5, 0, 0.1, 0, 150, 'gun')],
+  }, L1),
+  e11: build({
+    id: 'e11', name: 'HMS E11', cls: 'E class', nation: 'Britain', era: W1, type: 'SS', year: 1915,
+    blurb: 'Nasmith took her under the Dardanelles minefields and spent weeks in the Sea of Marmara, torpedoing a ship at the Constantinople arsenal wharf.',
+    L: 55.6, B: 6.9, T: 3.8, std: 667, full: 807, speed: 15, subSpeed: 9, power: '1,600 hp diesel / 840 hp electric', crew: 30, range: '3,000 nm at 10 kts', ...none,
+    hull: form({ bow: 0.4, run: 0.42, stern: 0.08, swl: 0.05, z: [1, 1.8, 2.4], full: 2 }), citadel: [0, 0], superstr: [-2, 5, 1.2, 4.4], eye: 6, top: 9, turn: 280, accel: 0.06, radar: [], sonar: { active: 0, passive: 2300 }, maxDepth: 60, battery: 65 * 1852, searchlights: 0, smoke: false,
+    mounts: [bow('uk18b', 24), on('uk12pdr', 8.5, 0, 0.1, 0, 150, 'gun')],
+  }, L1),
+
+  southdakota: build({
+    id: 'southdakota', name: 'USS South Dakota', cls: 'South Dakota class', nation: 'USA', era: W2, type: 'BB', year: 1942,
+    blurb: 'Short, thick and armored against her own guns. A lucky night off Guadalcanal: 26 hits, no power, and still afloat because Washington was behind her.',
+    L: 207.3, B: 33, T: 10.7, std: 35412, full: 44519, speed: 27.5, power: '130,000 shp, 4 shafts', crew: 1793, range: '15,000 nm at 15 kts', air: [['kingfisher', 3]], belt: 310, deck: 146, turret: 457, tds: 0.5,
+    hull: form({ bow: 0.44, run: 0.3, stern: 0.42, swl: 0.22, z: [6.2, 7, 10.6], full: 2.1 }), citadel: [-52, 54], superstr: [-30, 28, 9, 18], eye: 36, top: 46, turn: 640, accel: 0.05, radar: [search('SG surface search', 35, 34), search('Mk 3 fire control', 36, 31, true)], searchlights: 4, smoke: true,
+    mounts: [on('us16_45', 56, 0, 0.8, 0, 148, 'main'), on('us16_45', 37, 0, 4, 0, 145, 'main'), on('us16_45', -44, 0, 0.8, 180, 148, 'main'), ...row('us5_38t', [21, 5, -11], 12.4, 0.8, (x) => 90 - x * 0.6, 82, 'sec'), ...row('us5_38t', [13, -3], 9.6, 3.4, () => 90, 80, 'sec'), ...both('us40q', 24, 7, 6.6, 70, 90, 'aa40'), ...both('us40q', -21, 6.6, 6.4, 100, 90, 'aa40'), ...both('us40q', -66, 7, 0.3, 160, 100, 'aa40'), ...both('us20', 66, 6, 0.2, 45, 95, 'aa20'), ...both('us20', -26, 11, 0.2, 110, 85, 'aa20'), ...both('us20', 28, 11, 0.2, 60, 85, 'aa20')],
+  }, L2),
+  rodney: build({
+    id: 'rodney', name: 'HMS Rodney', cls: 'Nelson class', nation: 'Britain', era: W2, type: 'BB', year: 1941,
+    blurb: 'All nine 16-inch guns ahead of the bridge, a treaty compromise nicknamed the Cherry Tree class because it was cut down by Washington. She wrecked Bismarck in half an hour.',
+    L: 216.5, B: 32.3, T: 9.6, std: 33730, full: 41250, speed: 23, power: '45,000 shp, 2 shafts', crew: 1361, range: '7,000 nm at 16 kts', air: [['walrus', 1]], belt: 356, deck: 159, turret: 406, tds: 0.45,
+    hull: form({ bow: 0.4, run: 0.28, stern: 0.4, swl: 0.24, z: [7.2, 7.6, 9.8], full: 2.3 }), citadel: [-52, 76], superstr: [-50, 8, 8, 20], eye: 37, top: 48, turn: 600, accel: 0.034, radar: [search('Type 271 surface search', 22, 32), search('Type 284 fire control', 22, 34, true)], searchlights: 4, smoke: true,
+    mounts: [on('uk16_45', 65, 0, 0.8, 0, 148, 'main'), on('uk16_45', 46, 0, 4.4, 0, 145, 'main'), on('uk16_45', 26, 0, 0.8, 90, 155, 'main'), ...row('uk6_50w', [-25, -35, -45], 11.6, 0.8, (x) => 90 - (x + 35) * 1.6, 75, 'sec'), ...row('uk4_45s', [-8, -15, -60], 11.2, 1, () => 90, 85, 'ha'), ...both('ukpom', -4, 7.6, 5.4, 85, 90, 'pom'), on('ukpom', -72, 0, 0.6, 180, 140, 'pom.C'), ...both('us20', 5, 9.6, 0.3, 80, 85, 'aa20'), ...both('us20', -66, 8, 0.3, 120, 85, 'aa20'), ...both('ukt1b', 80, 5, 0, 90, 8, 'torp', true).map((m) => under(m))],
+  }, { ...L2, sec: '6" guns', ha: '4.7" high-angle' }),
+  brooklyn: build({
+    id: 'brooklyn', name: 'USS Brooklyn', cls: 'Brooklyn class', nation: 'USA', era: W2, type: 'CL', year: 1942,
+    blurb: 'Fifteen 6-inch guns, ten rounds a minute each. A Japanese captain who met her sister in the dark asked prisoners about the "six-inch machine gun".',
+    L: 185.4, B: 18.8, T: 6.9, std: 9767, full: 12207, speed: 32.5, power: '100,000 shp, 4 shafts', crew: 868, range: '10,000 nm at 15 kts', air: [['kingfisher', 3]], belt: 127, deck: 51, turret: 165, tds: 0.1,
+    hull: form({ bow: 0.46, run: 0.24, stern: 0.62, swl: 0.46, z: [7, 7.2, 10], full: 2.1 }), citadel: [-46, 50], superstr: [-30, 30, 6, 13], eye: 28, top: 38, turn: 620, accel: 0.08, radar: [search('SG surface search', 30, 30), search('Mk 3 fire control', 30, 24, true)], searchlights: 4, smoke: true,
+    mounts: [on('us6_47', 62, 0, 0.6, 0, 148, 'main'), on('us6_47', 52, 0, 3.4, 0, 145, 'main'), on('us6_47', 42, 0, 0.6, 180, 60, 'main'), on('us6_47', -40, 0, 3.4, 180, 145, 'main'), on('us6_47', -51, 0, 0.6, 180, 148, 'main'), ...row('us5_25', [22, 13, -2, -11], 7.4, 2.7, () => 90, 85, 'sec'), ...both('us11q', 27, 4.4, 5.4, 70, 90, 'aa28'), ...both('us11q', -26, 4.4, 5.2, 110, 90, 'aa28'), ...both('us20', 32, 7, 0.2, 60, 90, 'aa20', true), ...both('us20', -32, 7, 0.2, 120, 90, 'aa20', true)],
+  }, L2),
+  buckley: build({
+    id: 'buckley', name: 'USS Buckley', cls: 'Buckley class', role: 'Destroyer escort', nation: 'USA', era: W2, type: 'DD', year: 1944,
+    blurb: 'A submarine killer turned out by the hundred. Buckley rammed U 66 by moonlight in May 1944 and her crew fought off boarders with coffee mugs.',
+    L: 93.3, B: 11.3, T: 3.4, std: 1422, full: 1740, speed: 23.5, power: '12,000 shp turbo-electric steam, 2 shafts', crew: 213, range: '4,940 nm at 12 kts', ...none,
+    hull: form({ bow: 0.46, run: 0.3, stern: 0.55, swl: 0.42, z: [2.6, 2.9, 5.8], step: [0.62, 3] }), citadel: [-20, 18], superstr: [-24, 24, 3.4, 8], eye: 17, top: 27, turn: 330, accel: 0.12, radar: [search('SL surface search', 22, 25), search('SA air search', 20, 25)], sonar: { active: 3000, passive: 3500 }, searchlights: 2, smoke: true,
+    mounts: [on('us3_50', 33, 0, 0.3, 0, 145, 'main'), on('us3_50', 23.5, 0, 2.8, 0, 145, 'main'), on('us3_50', -32, 0, 0.3, 180, 150, 'main'), on('hedgehog', 28.4, 0, 0.3, 0, 10, 'hh'), mid('mk15t', 2.5, 2.8, 'torp'), on('us11q', -24, 0, 2.8, 180, 140, 'aa28'), ...both('us20', 16, 3.6, 3, 70, 90, 'aa20', true), ...both('us20', -10, 4, 0.2, 90, 85, 'aa20', true), ...both('dcrail', -43.4, 1.6, 0.1, 180, 10, 'dc', true), ...[-28, -36, -39.5].flatMap((x) => both('kgun', x, 3.4, 0.1, 90, 10, 'dc', true))],
+  }, { ...L2, main: '3" guns' }),
+  lochfada: build({
+    id: 'lochfada', name: 'HMS Loch Fada', cls: 'Loch class', role: 'Frigate', nation: 'Britain', era: W2, type: 'DD', year: 1944,
+    blurb: 'Welded in sections like a merchantman and built round two Squid mortars that throw six bombs ahead of the ship, set by the sonar itself.',
+    L: 93.7, B: 11.7, T: 3.8, std: 1435, full: 2260, speed: 20, power: '5,500 ihp triple expansion, 2 shafts', crew: 114, range: '9,500 nm at 12 kts', ...none,
+    hull: form({ bow: 0.4, run: 0.3, stern: 0.5, swl: 0.36, z: [3, 3.2, 6.4], step: [0.6, 3.3] }), citadel: [-18, 18], superstr: [-20, 22, 3.6, 8], eye: 17, top: 28, turn: 330, accel: 0.09, radar: [search('Type 277 search', 28, 25)], sonar: { active: 3200, passive: 3200 }, searchlights: 1, smoke: true,
+    mounts: [on('uk4_45s', 32, 0, 0.3, 0, 145, 'main'), ...both('squid', 23.5, 2.1, 2.7, 0, 60, 'squid', true), on('ukpom4', -20, 0, 2.6, 180, 140, 'pom'), ...both('us20', 13, 4.2, 3, 70, 90, 'aa20', true), ...both('us20', -8, 4.2, 0.2, 90, 85, 'aa20', true), on('dcrail', -43.5, 0, 0.1, 180, 10, 'dc'), ...both('kgun', -36, 3.6, 0.1, 90, 10, 'dc', true)],
+  }, { ...L2, main: '4" gun' }),
+  abdiel: build({
+    id: 'abdiel', name: 'HMS Abdiel', cls: 'Abdiel class', role: 'Fast minelayer', nation: 'Britain', era: W2, type: 'CL', year: 1941,
+    blurb: 'Near enough forty knots with 156 mines on an enclosed deck. When there was nothing to mine she ran ammunition and chocolate to Malta.',
+    L: 127.4, B: 12.2, T: 4.5, std: 2650, full: 4000, speed: 39.75, power: '72,000 shp, 2 shafts', crew: 242, range: '5,500 nm at 15 kts', ...none, deck: 6, turret: 6,
+    hull: form({ bow: 0.44, run: 0.28, stern: 0.6, swl: 0.42, z: [5.4, 5.6, 7.8] }), citadel: [-26, 26], superstr: [-26, 34, 3.8, 9], eye: 22, top: 31, turn: 700, accel: 0.15, radar: [search('Type 286 search', 12, 27), search('Type 285 fire control', 14, 17, true)], sonar: { active: 2300, passive: 3000 }, searchlights: 2, smoke: true,
+    mounts: [on('uk4', 42, 0, 0.4, 0, 145, 'main'), on('uk4', 33.5, 0, 2.9, 0, 145, 'main'), on('uk4', -37, 0, 0.4, 180, 145, 'main'), on('ukpom4', -20, 0, 2.8, 180, 140, 'pom'), ...both('us20', 21, 4, 4.6, 70, 90, 'aa20', true), ...both('us20', -8, 4.6, 0.2, 90, 85, 'aa20', true), ...both('minexvii', -60.6, 2.2, -2, 180, 10, 'mine', true)],
+  }, { ...L2, main: '4" guns' }),
+  algerine: build({
+    id: 'algerine', name: 'HMS Algerine', cls: 'Algerine class', role: 'Fleet minesweeper', nation: 'Britain', era: W2, type: 'DD', year: 1942,
+    blurb: 'Goes first so that nobody else has to. Wire sweeps cut moored mines loose; the electric tail and the hammer box set off the clever ones.',
+    L: 68.6, B: 10.8, T: 2.9, std: 1010, full: 1300, speed: 16.5, power: '2,000 shp steam, 2 shafts', crew: 107, range: '5,000 nm at 10 kts', ...none,
+    hull: form({ bow: 0.42, run: 0.3, stern: 0.6, swl: 0.45, z: [2.6, 2.9, 5.6], step: [0.56, 3] }), citadel: [-14, 12], superstr: [-14, 18, 3.2, 7], eye: 15, top: 23, turn: 260, accel: 0.09, radar: [search('Type 271 search', 18, 15)], sonar: { active: 2300, passive: 2600 }, sweep: { w: 260, max: 12, kinds: ['contact', 'influence'] }, searchlights: 1, smoke: true,
+    mounts: [on('uk4_45s', 23, 0, 0.3, 0, 145, 'main'), ...both('us20', 10, 3.6, 3, 70, 90, 'aa20', true), ...both('us20', -11, 3.4, 2.6, 110, 90, 'aa20', true), ...both('kgun', -20, 3.6, 0.1, 90, 10, 'dc', true), ...both('dcrail', -31.6, 3.4, 0.1, 180, 10, 'dc', true)],
+  }, { ...L2, main: '4" gun' }),
+  upholder: build({
+    id: 'upholder', name: 'HMS Upholder', cls: 'U class', nation: 'Britain', era: W2, type: 'SS', year: 1941,
+    blurb: 'Small, slow and built for training. From Malta, Wanklyn used her to sink two troop liners in one attack, steering by eye because the gyro had failed.',
+    L: 58.2, B: 4.9, T: 4.6, std: 630, full: 732, speed: 11.25, subSpeed: 9, power: '615 hp diesel-electric', crew: 33, range: '4,500 nm at 11 kts', ...none,
+    hull: form({ bow: 0.4, run: 0.42, stern: 0.1, swl: 0.06, z: [1.2, 1.9, 3], full: 2 }), citadel: [0, 0], superstr: [-3, 5, 1.2, 5], eye: 6, top: 9, turn: 260, accel: 0.06, radar: [], sonar: { active: 1500, passive: 9000 }, maxDepth: 60, battery: 115 * 1852, searchlights: 0, smoke: false,
+    mounts: [bow('mk8u', 25), on('uk12pdr', 9, 0, 0.1, 0, 150, 'gun')],
+  }, L2),
+  konigsberg: build({
+    id: 'konigsberg', name: 'Köln', cls: 'Königsberg class', nation: 'Germany', era: W2, type: 'CL', year: 1940,
+    blurb: 'Nine guns, the after six in turrets set off the centerline to either side. Light, fast and fragile, and fitted with rails for 120 mines.',
+    L: 174, B: 15.3, T: 6.3, std: 6750, full: 8130, speed: 32, power: '68,200 shp, 3 shafts', crew: 850, range: '5,700 nm at 19 kts', belt: 50, deck: 40, turret: 30, tds: 0.05,
+    hull: form({ bow: 0.46, run: 0.3, stern: 0.5, swl: 0.36, z: [4.6, 5.2, 8.6], step: [0.62, 5.3] }), citadel: [-48, 44], superstr: [-26, 40, 4.4, 10], eye: 27, top: 37, turn: 680, accel: 0.09, radar: [], searchlights: 4, smoke: true,
+    mounts: [on('de15_60', 57, 0, 0.5, 0, 145, 'main'), on('de15_60', -36, 1.6, 3, 180, 145, 'main'), on('de15_60', -51, -1.4, 0.5, 180, 145, 'main'), ...both('de88_45', -20, 4.2, 5.6, 110, 90, 'flak'), ...both('g7a3', 7, 5.6, 0.3, 90, 65, 'torp'), ...both('g7a3', -7, 5.6, 0.3, 90, 65, 'torp'), ...both('de37', 26, 4, 5.6, 70, 90, 'aa37'), ...both('de37', -26, 3.6, 5.4, 110, 90, 'aa37'), ...both('de20', 34, 5.4, 0.3, 60, 90, 'aa20', true), ...both('mineemc', -83, 2, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 60 }))],
+  }, { ...L2, main: '15 cm guns' }),
+  typeXXI: build({
+    id: 'typeXXI', name: 'U 2511', cls: 'Type XXI', nation: 'Germany', era: W2, type: 'SS', year: 1945,
+    blurb: 'The first true submarine: faster below than above, silent at five knots, able to stay down for days. Two war patrols, both too late.',
+    L: 76.7, B: 8, T: 6.3, std: 1621, full: 1819, speed: 15.6, subSpeed: 17.2, power: '4,000 hp diesel / 5,000 hp electric', crew: 57, range: '15,500 nm at 10 kts', ...none,
+    hull: form({ bow: 0.36, run: 0.5, stern: 0.05, swl: 0.03, z: [0.8, 2, 2.3], full: 2.4 }), citadel: [0, 0], superstr: [-6, 9, 1.4, 6], eye: 7, top: 9, turn: 380, accel: 0.07, radar: [search('FuMO 61 Hohentwiel', 9, 7)], sonar: { active: 4000, passive: 24000 }, maxDepth: 240, battery: 340 * 1852, decoys: 4, searchlights: 0, smoke: false,
+    mounts: [bow('lut21', 34), bow('t5', 34, 't5'), under({ ...on('de20', 6.8, 0, 0, 0, 120, 'aa20') }, 6.1), under({ ...on('de20', -4.6, 0, 0, 180, 120, 'aa20') }, 6.1)],
+  }, L2),
+  akizuki: build({
+    id: 'akizuki', name: 'Akizuki', cls: 'Akizuki class', nation: 'Japan', era: W2, type: 'DD', year: 1944,
+    blurb: 'Escort for the carriers, with eight long 10 cm guns that outranged everything in her class. The best anti-aircraft ship Japan built, and there were never enough.',
+    L: 134.2, B: 11.6, T: 4.2, std: 2701, full: 3700, speed: 33, power: '52,000 shp, 2 shafts', crew: 263, range: '8,300 nm at 18 kts', ...none, turret: 3,
+    hull: form({ bow: 0.44, run: 0.34, stern: 0.4, swl: 0.24, z: [3.2, 3.4, 7.2], step: [0.7, 3.5] }), citadel: [-26, 26], superstr: [-26, 34, 3.4, 9], eye: 21, top: 29, turn: 640, accel: 0.13, radar: [search('Type 13 air search', 14, 25), search('Type 22 surface search', 18, 19, true)], sonar: { active: 2000, passive: 3600 }, searchlights: 1, smoke: true,
+    mounts: [on('jp10_65', 47, 0, 0.4, 0, 148, 'main'), on('jp10_65', 38.5, 0, 2.9, 0, 145, 'main'), on('jp10_65', -34, 0, 2.9, 180, 145, 'main'), on('jp10_65', -43, 0, 0.4, 180, 148, 'main'), mid('t93q', -4, 0.4, 'torp'), ...both('jp25tr', 9, 4, 2.8, 80, 90, 'aa25', true), ...both('jp25tr', -17, 3, 2.8, 100, 90, 'aa25', true), ...both('jprail', -63, 1.7, 0.1, 180, 10, 'dc', true), ...both('jpthrow', -57, 2.6, 0.1, 90, 10, 'dc', true)],
+  }, { ...L2, main: '10 cm guns' }),
+  mogami: build({
+    id: 'mogami', name: 'Mogami', cls: 'Mogami class', nation: 'Japan', era: W2, type: 'CA', year: 1942,
+    blurb: 'Launched as a light cruiser and quietly re-armed with ten 8-inch guns when the treaties lapsed. Beaten to a wreck at Midway, she came back for more.',
+    L: 200.6, B: 20.2, T: 6.2, std: 12200, full: 15057, speed: 35, power: '152,000 shp, 4 shafts', crew: 850, range: '8,000 nm at 14 kts', belt: 100, deck: 35, turret: 25, tds: 0.15, magRisk: 1.6,
+    hull: form({ bow: 0.46, run: 0.32, stern: 0.4, swl: 0.24, z: [4.4, 7, 8.8], full: 2 }), citadel: [-58, 62], superstr: [-40, 38, 5.6, 13], eye: 29, top: 40, turn: 780, accel: 0.1, radar: [], searchlights: 4, smoke: true,
+    mounts: [on('jp20_50', 74, 0, 0.5, 0, 148, 'main'), on('jp20_50', 63.5, 0, 0.6, 0, 100, 'main'), on('jp20_50', 53, 0, 3.2, 0, 145, 'main'), on('jp20_50', -46, 0, 3.2, 180, 145, 'main'), on('jp20_50', -58, 0, 0.5, 180, 148, 'main'), ...row('jp127hl', [6, -7], 7.6, 3, () => 90, 80, 'ha'), ...both('t93t', -20, 7.2, 0.4, 100, 60, 'torp'), ...both('t93t', -31, 7, 0.4, 100, 60, 'torp'), ...both('jp25t', 28, 5, 6, 70, 85, 'aa25'), ...both('jp25t', 14, 6, 3, 85, 85, 'aa25'), ...both('jp25t', -36, 4.6, 3, 110, 85, 'aa25')],
+  }, { ...L2, ha: '12.7 cm high-angle', torp: 'Type 93 torpedoes' }),
+  i19: build({
+    id: 'i19', name: 'I-19', cls: 'Type B1', nation: 'Japan', era: W2, type: 'SS', year: 1942,
+    blurb: 'Fired the most destructive salvo of the war: six torpedoes on 15 September 1942 that sank the carrier Wasp and hit North Carolina and O\'Brien ten kilometres beyond.',
+    L: 108.7, B: 9.3, T: 5.1, std: 2198, full: 3654, speed: 23.5, subSpeed: 8, power: '12,400 hp diesel / 2,000 hp electric', crew: 94, range: '14,000 nm at 16 kts', ...none,
+    hull: form({ bow: 0.36, run: 0.46, stern: 0.08, swl: 0.05, z: [1.4, 2.4, 3.8], full: 2.2 }), citadel: [0, 0], superstr: [-6, 24, 1.8, 7], eye: 9, top: 12, turn: 480, accel: 0.06, radar: [], sonar: { active: 1500, passive: 12000 }, maxDepth: 100, battery: 96 * 1852, searchlights: 0, smoke: false,
+    mounts: [bow('t95', 48), on('jp14_40', -20, 0, 0.2, 180, 150, 'gun'), under({ ...on('jp25t', -4, 0, 0, 180, 130, 'aa25') }, 6.4)],
+  }, L2),
+};

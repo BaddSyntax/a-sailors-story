@@ -113,8 +113,8 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
   if (!armed || !tgt || tgt.sunk || !c || w.t - c.t > 240) { if (tgt && !tgt.sunk && armed && c) { go(p, f.area.x, f.area.y, 1500, t.cruise); return; } p.mode = 'land'; return; }
   const a = contactAt(w, c), vis = c.live, X = vis ? tgt.x : a.x, Y = vis ? tgt.y : a.y, d = Math.hypot(X - p.x, Y - p.y), vx = Math.sin(tgt.hdg) * tgt.spd, vy = Math.cos(tgt.hdg) * tgt.spd; if (p.mode === 'fly') p.mode = 'run';
   if (has(p, isASM)) {
-    go(p, X, Y, has(p, (s) => s === 'agm88') ? 7000 : t.heavy ? (has(p, (s) => s === 'kh22') ? 10000 : 1200) : 300, t.cruise * 1.1); const id = p.stores.find((s) => s.n > 0 && isASM(s.w))!.w, m = WEAPONS[id] as Missile;
-    if (d < m.range * 0.8 && w.t > p.until && Math.abs(wrap(bearing(p.x, p.y, X, Y) - p.hdg)) < 0.6) { const need = Math.ceil(tgt.maxHp / missilePoints(m.warhead) * 0.6 + (tgt.cls.defense ?? 0) * 1.3); if (m.role === 'arm' && !tgt.radarOk || (m.role === 'ssm' && inFlight(w, p.side, tgt.id, false) > need)) { p.mode = 'land'; return; } take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: X + vx * d / m.speed, y: Y + vy * d / m.speed, id: tgt.id }, false, p.v); r.side = p.side; p.until = w.t + 3; w.msg(p.side, `${t.name.replace(/^\S+ /, '')}: ${m.name} away`, 0); if (!has(p, isASM)) { p.mode = 'land'; } }
+    go(p, X, Y, has(p, (s) => s === 'agm88') ? 7000 : t.heavy ? (has(p, (s) => s === 'kh22') ? 10000 : has(p, (s) => s === 'fritzx') ? 5900 : 1200) : 300, t.cruise * 1.1); const id = p.stores.find((s) => s.n > 0 && isASM(s.w))!.w, m = WEAPONS[id] as Missile;
+    if (d < m.range * 0.8 && w.t > p.until && Math.abs(wrap(bearing(p.x, p.y, X, Y) - p.hdg)) < 0.6) { const need = Math.ceil(tgt.maxHp / missilePoints(m.warhead) * 0.6 + (tgt.cls.defense ?? 0) * 1.3); if (m.role === 'arm' && !tgt.radarOk || (m.role === 'ssm' && inFlight(w, p.side, tgt.id, false) > need)) { p.mode = 'land'; return; } take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: X + vx * d / m.speed, y: Y + vy * d / m.speed, id: tgt.id }, false, p.v); r.side = p.side; p.until = w.t + 3; if (m.command) guide(w, r, p, tgt); w.msg(p.side, `${t.name.replace(/^\S+ /, '')}: ${m.name} away`, 0); if (!has(p, isASM)) { p.mode = 'land'; } }
     return;
   }
   if (has(p, isTorp)) {
@@ -132,6 +132,10 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
   const id = p.stores.find((s) => s.n > 0 && isBomb(s.w))!.w, b = BOMBS[id]; if (t.heavy) { level(w, p, b, tgt, X, Y, vx, vy, d); return; } const z = b.guided ? 5500 : id === 'hvar' ? 1500 : t.kind === 'jet' ? 5000 : 3400; go(p, X, Y, z, t.cruise * 1.1);
   if (b.guided) { if (d < 9000 && w.t > p.until && c.live) { take(p, isBomb); p.until = w.t + 20; drop(w, p, b, X + vx * 32 + w.rng.gauss() * b.cep * (w.weather.cloud > 0.8 ? 6 : 1), Y + vy * 32 + w.rng.gauss() * b.cep * (w.weather.cloud > 0.8 ? 6 : 1), 9000, 0, 32); if (!has(p, isBomb)) away(w, p, tgt); } }
   else if (d < (id === 'hvar' ? 3500 : z * 0.55)) p.mode = 'dive';
+}
+/** The bomb aimer steers by eye with a joystick. From 1944 most Allied escorts could jam the radio link. */
+function guide(w: World, r: ReturnType<typeof launchMissile>, p: Plane, tgt: Ship) {
+  const jam = w.ships.some((s) => s.side !== p.side && !s.sunk && !s.out && s.cls.year >= 1944 && s.cls.year < 1950 && s.cls.full > 1200 && Math.hypot(s.x - r.x, s.y - r.y) < 16000) && w.rng.chance(0.6), cep = jam ? 320 : r.w.plunge ? 44 : 46; r.phase = 'term'; r.ctl = p.uid; r.ex = w.rng.gauss() * cep; r.ey = w.rng.gauss() * cep; p.until = w.t + 45; if (jam) w.msg(tgt.side, 'Radio-guided bomb jammed', 1);
 }
 /** Big bombers fly straight over the target and drop a stick along their track: a wide pattern from high up, a tight one from low level. */
 function level(w: World, p: Plane, b: Bomb, tgt: Ship, X: number, Y: number, vx: number, vy: number, d: number) {

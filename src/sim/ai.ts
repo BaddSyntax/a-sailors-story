@@ -1,7 +1,9 @@
 import type { Contact, Ship, TorpRun, World } from './world.ts';
 import { WEAPONS } from './weapons.ts';
+import type { DepthCharge } from './weapons.ts';
 import { obey } from './command.ts';
 import { knows } from './ew.ts';
+import { mineCourse } from './undersea.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -10,6 +12,7 @@ export function captain(w: World, s: Ship) {
   s.targetId = t ? t.id : -1;
   s.lightOn = s.cls.searchlights > 0 && w.light < 0.4 && !!t && w.ships[t.id].depth < 1 && !s.radarOk && Math.hypot(t.x - s.x, t.y - s.y) < 8000;
   const y = s.cls.type;
+  if (s.cls.sweep || s.lay) { if (mineCraft(w, s, t)) { avoid(w, s); return; } }
   if (s.order) { const p = comb(w, s); if (p) { evade(s, p); avoid(w, s); return; } if (obey(w, s, t, steer)) { avoid(w, s); return; } }
   if (!s.order && y !== 'SS' && y !== 'CV' && y !== 'AK' && y !== 'PT' && y !== 'PG' && !comb(w, s) && screen(w, s, t)) { avoid(w, s); return; }
   if (s.cls.year > 1950 && y !== 'CV' && y !== 'AK') { if (y === 'SS') modernSub(w, s, t); else modernShip(w, s, t); }
@@ -153,7 +156,11 @@ export function reach(s: Ship, role: 'ssm' | 'asw' | 'gun') {
 function modernShip(w: World, s: Ship, t: Contact | null) {
   const p = comb(w, s); if (p) return evade(s, p); const m = s.mind; s.smokeOn = false; if (!t) return patrol(w, s, 0.55);
   const o = w.ships[t.id], d = Math.hypot(t.x - s.x, t.y - s.y), b = bearing(s.x, s.y, t.x, t.y), side = s.id % 2 ? 1 : -1, weave = Math.sin(w.t / 40 + s.id) * 0.3;
-  if (o.cls.type === 'SS') { const r = Math.max(reach(s, 'asw'), 5000) * 0.6; return steer(s, d > r ? b : d < r * 0.5 ? b + Math.PI : b + 1.5 * side, d > 25000 ? 0.7 : 0.45); }
+  if (o.cls.type === 'SS') {
+    // With no homing weapon left, close to mortar range and keep the launcher pointing at the contact.
+    const mortar = reach(s, 'asw') ? undefined : s.cls.mounts.find((m, i) => { const q = WEAPONS[m.w]; return q.kind === 'dc' && q.fwd && s.mounts[i].hp > 0 && s.mounts[i].ammo > 0; });
+    if (mortar) { const q = WEAPONS[mortar.w] as DepthCharge, near = q.near ?? 200; return steer(s, d > q.engage! * 0.8 ? b : d < near * 1.3 ? b + Math.PI * 0.75 : b + 1.2 * side, d > q.engage! * 1.6 ? 0.6 : 0.35); }
+    const r = Math.max(reach(s, 'asw'), 5000) * 0.6; return steer(s, d > r ? b : d < r * 0.5 ? b + Math.PI : b + 1.5 * side, d > 25000 ? 0.7 : 0.45); }
   const R = reach(s, 'ssm'), G = reach(s, 'gun'), guns = o.cls.belt > 100 ? 0 : G; if (w.t > m.until) { m.until = w.t + 300; m.zig = side; }
   if (R > 0) return steer(s, d > R * 0.8 ? b + weave : d > Math.min(R * 0.4, 60000) ? b + 1.35 * side + weave : b + Math.PI - 0.6 * side, d > R ? 0.9 : 0.75);
   if (guns && s.hp > s.maxHp * 0.45 && (s.cls.full > o.cls.full * 0.5 || o.hp < o.maxHp * 0.5)) return steer(s, d > guns * 0.75 ? b + weave * 0.5 : b + 1.2 * side + weave, 1);
@@ -174,8 +181,21 @@ function modernSub(w: World, s: Ship, t: Contact | null) {
   const lead = clamp(d / 16, 0, 1200); s.orderDepth = sub ? clamp(o.depth || 100, 60, c.maxDepth! * 0.7) : 60; if (m.mode === 'fired') return; steer(s, d > 7000 ? bearing(s.x, s.y, t.x + t.vx * lead, t.y + t.vy * lead) : b + 1.2 * (s.id % 2 ? 1 : -1), d > 15000 ? quiet * 2 : quiet);
 }
 
+/** Minesweepers clear the way ahead at sweeping speed; minelayers make for the water they are to mine, then get out. Either breaks off for a fight close by. */
+function mineCraft(w: World, s: Ship, t: Contact | null): boolean {
+  const q = s.cls.sweep, m = s.mind; if (comb(w, s) || (t && Math.hypot(t.x - s.x, t.y - s.y) < 9000)) { s.sweepOut = false; return false; }
+  const left = s.cls.mounts.some((d, i) => (WEAPONS[d.w] as { mine?: string }).mine && s.mounts[i].ammo > 0 && s.mounts[i].hp > 0);
+  if (s.lay && left) { const d = Math.hypot(s.lay.x - s.x, s.lay.y - s.y), a = Math.floor(w.t / 420) * 2.2; steer(s, d > s.lay.r * 0.75 ? bearing(s.x, s.y, s.lay.x, s.lay.y) : a, d > s.lay.r ? 0.85 : 0.5); return true; }
+  if (s.lay && !left) { steer(s, bearing(s.lay.x, s.lay.y, s.x, s.y), 0.9); return true; }
+  if (!q) return false; if (!m.mode.startsWith('base')) m.mode = 'base' + s.hdg; s.sweepOut = true;
+  // A minehunter waits short of a mine until the disposal charge has dealt with it.
+  if (q.hunt && w.mines.some((k) => { if (!k.known[s.side]) return false; const l = w.local(s, k.x, k.y); return l.x > 0 && l.x < 330 && Math.abs(l.y) < 90; })) { steer(s, +m.mode.slice(4), 0); s.throttle = s.spd > 1 ? -0.3 : 0; return true; }
+  steer(s, +m.mode.slice(4), clamp(((q.hunt && w.mines.some((k) => k.known[s.side] && Math.hypot(k.x - s.x, k.y - s.y) < 700) ? 5 : q.max * 0.85)) / s.cls.speed, 0.15, 1)); return true;
+}
+
 /** Rule of the road, roughly: the smaller ship keeps out of the way. */
 function avoid(w: World, s: Ship) {
+  const clear = mineCourse(w, s); if (clear !== null) { s.waypoint = null; s.helm = null; s.orderHdg = wrap(clear); s.throttle = Math.min(s.throttle, 0.6); return; }
   const sx = Math.sin(s.hdg) * s.spd, sy = Math.cos(s.hdg) * s.spd;
   for (const o of w.ships) {
     if (o === s || o.sunk || Math.abs(o.depth - s.depth) > 15) continue; const dx = o.x - s.x, dy = o.y - s.y, d = Math.hypot(dx, dy); if (d > 3500) continue;

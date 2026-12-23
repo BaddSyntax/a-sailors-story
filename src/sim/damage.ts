@@ -15,7 +15,7 @@ export function bombPoints(kg: number, ap: boolean) { const b = 400 * Math.pow((
 export const torpedoPoints = (kg: number) => 599 * Math.pow((kg * 2.2046) / 388, 0.65);
 export const missilePoints = (kg: number) => 15.6 * Math.pow(kg, 0.6);
 /** How often a torpedo runs true, hits, and does nothing. */
-export function dudRate(nation: string, year: number) { return year > 1950 ? 0.04 : nation === 'USA' && year < 1943.7 ? 0.4 : nation === 'Germany' && year < 1942.9 ? 0.25 : 0.15; }
+export function dudRate(nation: string, year: number) { return year > 1950 || year < 1920 ? 0.04 : nation === 'USA' && year < 1943.7 ? 0.4 : nation === 'Germany' && year < 1942.9 ? 0.25 : 0.15; }
 /** Light automatic fire, collisions and burning keep their older tuning, rescaled to hull points. */
 export const OLD = 4.6;
 
@@ -100,7 +100,7 @@ export function torpedoHit(w: World, s: Ship, t: Torpedo, x: number, side: numbe
   if (x < -c.L * 0.38) { s.steering = Math.max(0.02, s.steering - 0.8); s.engine *= 0.6; w.msg(s.side, `${s.name}: rudder and shafts hit`, 2); }
   else if (w.rng.chance(0.55 * prot + 0.1)) s.engine *= 0.55;
   if (w.rng.chance(0.4)) s.fire += 1.5;
-  w.msg(s.side, `${s.name}: TORPEDO HIT ${side > 0 ? 'port' : 'starboard'} side`, 2); w.msg(1 - s.side, `Torpedo hit on ${s.name}!`, 1);
+  if (t.id !== 'mine') { w.msg(s.side, `${s.name}: TORPEDO HIT ${side > 0 ? 'port' : 'starboard'} side`, 2); w.msg(1 - s.side, `Torpedo hit on ${s.name}!`, 1); }
   if (s.hp <= 0) wreck(w, s);
 }
 
@@ -120,20 +120,22 @@ export function depthChargeHit(w: World, s: Ship, c: DepthCharge, d: number, x: 
 
 /** An anti-ship missile: a deep, burning wound, usually not below the waterline. */
 export function missileHit(w: World, s: Ship, m: Missile, x: number, y: number, rel: number) {
-  const c = s.cls, R = w.rng, cit = x > c.citadel[0] && x < c.citadel[1], e = m.warhead * (m.speed > 500 ? 1.35 : 1), q = w.toWorld(s, x, y);
+  const c = s.cls, R = w.rng, fast = Math.max(m.speed, m.sprint ?? 0) > 500, cit = x > c.citadel[0] && x < c.citadel[1], e = m.warhead * (fast ? 1.35 : 1), q = w.toWorld(s, x, y);
   w.events.push({ k: 'explode', x: q.x, y: q.y, size: 1.5 + Math.pow(m.warhead / 220, 0.4) * 1.6, ship: s.id });
   // Warheads are semi-armor-piercing: heavy belts and decks keep most of the effect outside.
-  const armor = cit && c.belt > 80 ? clamp(1 - (c.belt - 80) / (m.speed > 500 ? 420 : 260), 0.18, 1) : 1; const dmg = missilePoints(e) * (m.role === 'arm' ? 0.35 : 1) * armor; s.hp -= dmg;
+  const armor = !m.plunge && cit && c.belt > 80 ? clamp(1 - (c.belt - 80) / (fast ? 420 : 260), 0.18, 1) : 1; const dmg = missilePoints(e) * (m.role === 'arm' ? 0.35 : 1) * armor; s.hp -= dmg;
   s.fire = Math.min(10, s.fire + (m.role === 'arm' ? 0.4 : 1.6 * Math.pow(m.warhead / 220, 0.5)) * (armor > 0.5 ? 1 : 0.5) * (c.type === 'CV' ? 1.4 : 1));
   if (m.role === 'arm') { if (s.radarOk && R.chance(0.75)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar destroyed`, 2); } }
   else {
     for (const [i, d] of c.mounts.entries()) if (Math.abs(d.x - x) < 5 + Math.sqrt(m.warhead) * 0.35 && R.chance(0.6 * armor) && s.mounts[i].hp > 0) { s.mounts[i].hp -= 1; }
     if (R.chance(0.35)) { s.director = Math.max(0.2, s.director - 0.4); w.msg(s.side, `${s.name}: fire control damaged`, 2); } if (s.radarOk && R.chance(0.3)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar out`, 2); }
     if (cit && R.chance(0.5 * armor)) { s.engine = Math.max(0, s.engine - R.range(0.2, 0.6)); w.msg(s.side, `${s.name}: machinery spaces wrecked`, 2); } if (x < -c.L * 0.38 && R.chance(0.4)) s.steering = Math.max(0.05, s.steering - 0.7);
-    if (R.chance((m.speed > 500 ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck) burnAircraft(w, s, x, 1, 8 + Math.sqrt(m.warhead) * 0.5);
+    if (R.chance((fast ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck) burnAircraft(w, s, x, 1, 8 + Math.sqrt(m.warhead) * 0.5);
     if (armor > 0.8 && R.chance(0.03 * (c.magRisk ?? 1))) magazine(w, s, x);
   }
-  w.msg(s.side, `${s.name}: MISSILE HIT`, 2); w.msg(1 - s.side, `Missile hit on ${s.name}!`, 1); if (s.hp <= 0) wreck(w, s);
+  // Fritz X went right through a battleship and burst under her.
+  if (m.plunge && R.chance(0.65)) { flow(s, x, 1, 1.5, 300, 0.25); flow(s, x, -1, 1.5, 300, 0.25); if (cit && c.belt > 80 && R.chance(0.07 * (c.magRisk ?? 1))) magazine(w, s, x); }
+  w.msg(s.side, `${s.name}: ${m.command ? 'GUIDED BOMB' : 'MISSILE'} HIT`, 2); w.msg(1 - s.side, `Missile hit on ${s.name}!`, 1); if (s.hp <= 0) wreck(w, s);
 }
 
 /** Peak overpressure in psi from a burst of `kt` at `d` metres, scaled by the cube root of the yield. */

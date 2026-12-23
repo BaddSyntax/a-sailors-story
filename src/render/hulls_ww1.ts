@@ -34,7 +34,7 @@ function lion(c: ShipClass) {
   boats(y, [3, 15], 5.4, z + 2.7, 11); boats(y, [-20, -28], 8.4, z, 9.5); lights(y, [30, 19], 4, z + 2.8); lights(y, [-36, -42], 2.8, z + 5.4); rafts(y, [38, 41], 6.8, z + 2.8); vents(y, [18, 14, 3], 3.4, z + 2.6); vents(y, [-19, -28], 3.6, z); scuttles(y, -70, 50);
   return finish(y, [-103, 12, 3.4], { water: 78 });
 }
-function german(c: ShipClass, o: { block: [number, number]; aft: [number, number]; f: [number, number][]; wide: [number, number]; mast: [number, number]; water: number; boats: number[] }) {
+export function german(c: ShipClass, o: { block: [number, number]; aft: [number, number]; f: [number, number][]; wide: [number, number]; mast: [number, number]; water: number; boats: number[] }) {
   const { y, g, p, d } = lay(c, { paint: 'HSF', side: HSF, rake: [-1.5, 3] }), z = d(0), [a, b] = o.block;
   if (o.wide[1] > o.wide[0]) y.tier(o.wide[0], o.wide[1], 11.4, 9.6, z, z + 2.6, { ch: 3.4, deck: true }); else y.tier(a - 14, b, 6.6, 5.4, z, z + 2.6, { ch: 1.8, deck: true });
   y.tier(a, b, 5.4, 4.4, z + 2.6, z + 5.4, { ch: 1.4 }); g.cyl(b - 3.4, 0, z + 2.6, z + 9.4, 2.7, 2.5, p.steel, p.roof); y.director(b - 3.4, 0, z + 9.2, z + 11.4, 1.5, 3.2); y.tier(a + 0.6, b - 5.5, 4.6, 4.2, z + 5.4, z + 8, { ch: 1 }); y.coam([[a + 0.6, -5.4], [b - 5.5, -5], [b - 5.5, 5], [a + 0.6, 5.4]], z + 8, 1.1);

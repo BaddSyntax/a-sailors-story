@@ -8,14 +8,14 @@ export interface RadarDef { name: string; /** km against a battleship */ range: 
 export type ShipType = 'BB' | 'CV' | 'CG' | 'CA' | 'CL' | 'DD' | 'PG' | 'PT' | 'SS' | 'AK';
 export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CV: 'Aircraft carrier', CG: 'Missile cruiser', CA: 'Heavy cruiser', CL: 'Light cruiser', DD: 'Destroyer', PG: 'Missile boat', PT: 'Torpedo boat', SS: 'Submarine', AK: 'Merchant ship' };
 export interface ShipClass {
-  id: string; name: string; cls: string; /** what to call the type, when TYPE_NAME does not fit */ role?: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR'; era: string; type: ShipType; year: number; blurb: string;
+  id: string; name: string; cls: string; /** what to call the type, when TYPE_NAME does not fit */ role?: string; nation: 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR' | 'Russia' | 'China' | 'Netherlands'; era: string; type: ShipType; year: number; blurb: string;
   L: number; B: number; T: number; std: number; full: number; speed: number; subSpeed?: number; power: string; crew: number; range: string;
   /** mm */ belt: number; deck: number; turret: number; tds: number;
   /** stern to bow: [fraction of length, deck half-beam, waterline half-beam (fractions of B/2), deck height m] */
   hull: number[][];
   /** armored citadel and superstructure extents along x */ citadel: [number, number]; superstr: [number, number, number, number];
   /** lookout / masthead height */ eye: number; top: number; /** tactical diameter, m */ turn: number; accel: number;
-  radar: RadarDef[]; sonar?: { active: number; passive: number }; /** towed array: reach against the hull set, and the best speed to listen at, kts */ tow?: { name: string; gain: number; max: number }; maxDepth?: number; battery?: number;
+  radar: RadarDef[]; sonar?: { active: number; passive: number }; /** towed array: reach against the hull set, and the best speed to listen at, kts */ tow?: { name: string; gain: number; max: number }; maxDepth?: number; battery?: number; /** mine clearance: swept width m, fastest sweeping speed kts, what it can sweep, and minehunting sonar reach m */ sweep?: { w: number; max: number; kinds: string[]; hunt?: number };
   searchlights: number; smoke: boolean; /** half-width over sponsons, m, when wider than the hull */ deckBeam?: number; /** multiplies the chance of a magazine explosion */ magRisk?: number;
   /** aircraft carried: type and number */ air?: [string, number][]; /** air search radar range against one fighter, km */ airR?: number;
   /** chance that chaff and jamming defeat one missile */ ecm?: number; chaff?: number; /** torpedo decoys */ decoys?: number; /** extra missiles an attacker should allow for its defenses */ defense?: number;
