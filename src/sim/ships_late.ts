@@ -66,7 +66,7 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'foxtrot', name: 'B-59', cls: 'Project 641 (Foxtrot)', nation: 'USSR', era: C, type: 'SS', year: 1962,
     blurb: 'Hot, blind and hunted off Cuba on 27 October 1962 with a nuclear torpedo in the tube. Two officers said fire it. Vasily Arkhipov said no.',
     L: 91.3, B: 7.5, T: 5.9, std: 1952, full: 2475, speed: 16.8, subSpeed: 15, power: '6,000 hp diesel-electric, 3 shafts', crew: 78, range: '17,900 nm at 8 kts', ...sub,
-    hull: form({ bow: 0.34, run: 0.46, stern: 0.08, swl: 0.05, z: [1.3, 2.4, 3.4], full: 2.3 }), superstr: [-4, 11, 1.4, 7], eye: 7, top: 10, turn: 420, accel: 0.06, radar: [r('Snoop Tray', 26, 9)], sonar: { active: 0, passive: 14000 }, maxDepth: 280, battery: 380 * 1852, decoys: 2, noise: 0.3,
+    hull: form({ bow: 0.34, run: 0.46, stern: 0.08, swl: 0.05, z: [1.3, 2.4, 3.4], full: 2.3 }), superstr: [-6.6, 8.4, 1.3, 8], eye: 7, top: 10, turn: 420, accel: 0.06, radar: [r('Snoop Tray', 26, 9)], sonar: { active: 0, passive: 14000 }, maxDepth: 280, battery: 380 * 1852, decoys: 2, noise: 0.3,
     mounts: [tube('ru5365k', 40, 'tube'), tube('test71', 40, 'asw'), tube('ru533n', 40, 'nuk')],
   }, L),
   oscar2: build({
@@ -74,7 +74,7 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'Eighteen metres in the beam, with 24 Granit missiles in the gap between two hulls. She was made to kill a carrier group and died in 2000 of a faulty practice torpedo.',
     L: 154, B: 18.2, T: 9.2, std: 14700, full: 23860, speed: 15, subSpeed: 32, power: '98,000 shp, 2 reactors, 2 shafts', crew: 112, range: 'Unlimited by fuel', ...sub, hull: sh('oscar2', 154, 18.2, 0.4),
     superstr: [2, 33, 2.4, 11], eye: 9, top: 13, turn: 900, accel: 0.05, radar: [r('Snoop Head', 30, 11)], sonar: { active: 0, passive: 34000 }, tow: { name: 'Pelamida towed array', gain: 1.6, max: 12 }, maxDepth: 500, battery: NUC, decoys: 8, noise: 0.24,
-    mounts: [under(on('granit24', 16, 0, 0, 0, 180, 'granit'), 4), tube('ru5365k', 66, 'tube'), tube('test71', 66, 'asw'), tube('shkval', 66, 'shkval')],
+    mounts: [under(on('granit24', 11.5, 0, 0, 0, 180, 'granit'), 1), tube('ru5365k', 66, 'tube'), tube('test71', 66, 'asw'), tube('shkval', 66, 'shkval')],
   }, L),
   avenger: build({
     id: 'avenger', name: 'USS Avenger', cls: 'Avenger class', role: 'Mine countermeasures ship', nation: 'USA', era: C, type: 'DD', year: 1991,
@@ -166,6 +166,6 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'Twenty years on the slip and worth the wait. Eight launch shafts behind the sail hold thirty-two Oniks and Kalibr missiles, and she is the quietest boat Russia has built.',
     L: 139.2, B: 13, T: 9.4, std: 8600, full: 13800, speed: 16, subSpeed: 31, power: '43,000 shp, 1 reactor', crew: 90, range: 'Unlimited by fuel', ...sub, hull: sh('severodvinsk', 139.2, 13, 0.24),
     superstr: [14, 34, 1.8, 9], eye: 8, top: 11, turn: 780, accel: 0.06, radar: [r('Snoop Pair', 30, 10)], sonar: { active: 0, passive: 42000 }, tow: { name: 'Towed array', gain: 1.8, max: 12 }, maxDepth: 450, battery: NUC, decoys: 8, noise: 0.1,
-    mounts: [tube('fizik', 56, 'tube'), under(on('oniks', -4, 0, 0, 0, 180, 'oniks'), 3.8), under(on('kalibr', -14, 0, 0, 0, 180, 'kalibr'), 3.8)],
+    mounts: [tube('fizik', 56, 'tube'), under(on('oniks', -6, 0, 0, 0, 180, 'oniks'), 2), under(on('kalibr', -11, 0, 0, 0, 180, 'kalibr'), 2)],
   }, L),
 };

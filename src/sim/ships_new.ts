@@ -56,14 +56,14 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     id: 'u35', name: 'U 35', cls: 'Type U 31', nation: 'Germany', era: W1, type: 'SS', year: 1916,
     blurb: 'The most successful submarine there has ever been: 224 ships, nearly all stopped on the surface and sunk with the deck gun after the crew had taken to the boats.',
     L: 64.7, B: 6.32, T: 3.6, std: 685, full: 878, speed: 16.4, subSpeed: 9.7, power: '1,850 hp diesel / 1,200 hp electric', crew: 35, range: '8,790 nm at 8 kts', ...none,
-    hull: form({ bow: 0.42, run: 0.44, stern: 0.08, swl: 0.04, z: [1.1, 1.9, 2.9], full: 2 }), citadel: [0, 0], superstr: [-3, 6, 1.2, 4.6], eye: 6, top: 9, turn: 300, accel: 0.06, radar: [], sonar: { active: 0, passive: 2500 }, maxDepth: 50, battery: 80 * 1852, searchlights: 0, smoke: false,
-    mounts: [bow('g6b', 28), stern('g6s', -28), on('de105_45', 10.5, 0, 0.1, 0, 150, 'gun')],
+    hull: form({ bow: 0.42, run: 0.44, stern: 0.08, swl: 0.04, z: [1.1, 1.9, 2.9], full: 2 }), citadel: [0, 0], superstr: [-6, 3.2, 1.2, 4.4], eye: 6, top: 9, turn: 300, accel: 0.06, radar: [], sonar: { active: 0, passive: 2500 }, maxDepth: 50, battery: 80 * 1852, searchlights: 0, smoke: false,
+    mounts: [bow('g6b', 28), stern('g6s', -28), on('de105_45', 7, 0, 0.1, 0, 150, 'gun')],
   }, L1),
   e11: build({
     id: 'e11', name: 'HMS E11', cls: 'E class', nation: 'Britain', era: W1, type: 'SS', year: 1915,
     blurb: 'Nasmith took her under the Dardanelles minefields and spent weeks in the Sea of Marmara, torpedoing a ship at the Constantinople arsenal wharf.',
     L: 55.6, B: 6.9, T: 3.8, std: 667, full: 807, speed: 15, subSpeed: 9, power: '1,600 hp diesel / 840 hp electric', crew: 30, range: '3,000 nm at 10 kts', ...none,
-    hull: form({ bow: 0.4, run: 0.42, stern: 0.08, swl: 0.05, z: [1, 1.8, 2.4], full: 2 }), citadel: [0, 0], superstr: [-2, 5, 1.2, 4.4], eye: 6, top: 9, turn: 280, accel: 0.06, radar: [], sonar: { active: 0, passive: 2300 }, maxDepth: 60, battery: 65 * 1852, searchlights: 0, smoke: false,
+    hull: form({ bow: 0.4, run: 0.42, stern: 0.08, swl: 0.05, z: [1, 1.8, 2.4], full: 2 }), citadel: [0, 0], superstr: [-1.8, 4.7, 1.2, 4.2], eye: 6, top: 9, turn: 280, accel: 0.06, radar: [], sonar: { active: 0, passive: 2300 }, maxDepth: 60, battery: 65 * 1852, searchlights: 0, smoke: false,
     mounts: [bow('uk18b', 24), on('uk12pdr', 8.5, 0, 0.1, 0, 150, 'gun')],
   }, L1),
 
@@ -120,8 +120,8 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     id: 'upholder', name: 'HMS Upholder', cls: 'U class', nation: 'Britain', era: W2, type: 'SS', year: 1941,
     blurb: 'Small, slow and built for training. From Malta, Wanklyn used her to sink two troop liners in one attack, steering by eye because the gyro had failed.',
     L: 58.2, B: 4.9, T: 4.6, std: 630, full: 732, speed: 11.25, subSpeed: 9, power: '615 hp diesel-electric', crew: 33, range: '4,500 nm at 11 kts', ...none,
-    hull: form({ bow: 0.4, run: 0.42, stern: 0.1, swl: 0.06, z: [1.2, 1.9, 3], full: 2 }), citadel: [0, 0], superstr: [-3, 5, 1.2, 5], eye: 6, top: 9, turn: 260, accel: 0.06, radar: [], sonar: { active: 1500, passive: 9000 }, maxDepth: 60, battery: 115 * 1852, searchlights: 0, smoke: false,
-    mounts: [bow('mk8u', 25), on('uk12pdr', 6.4, 0, 0.1, 0, 150, 'gun')],
+    hull: form({ bow: 0.4, run: 0.42, stern: 0.1, swl: 0.06, z: [1.2, 1.9, 3], full: 2 }), citadel: [0, 0], superstr: [-6.4, -0.8, 1.2, 5], eye: 6, top: 9, turn: 260, accel: 0.06, radar: [], sonar: { active: 1500, passive: 9000 }, maxDepth: 60, battery: 115 * 1852, searchlights: 0, smoke: false,
+    mounts: [bow('mk8u', 25), on('uk12pdr', 2.4, 0, 0.1, 0, 150, 'gun')],
   }, L2),
   konigsberg: build({
     id: 'konigsberg', name: 'Köln', cls: 'Königsberg class', nation: 'Germany', era: W2, type: 'CL', year: 1940,

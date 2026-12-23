@@ -107,19 +107,19 @@ export const FLEET_CW: Record<string, ShipClass> = {
   trafalgar: build({
     id: 'trafalgar', name: 'HMS Trafalgar', cls: 'Trafalgar class', nation: 'Britain', era: E, type: 'SS', year: 1985,
     blurb: 'Tiled, pump-jetted and probably the quietest nuclear submarine of her day. Spent her life listening to people who did not know she was there.',
-    L: 85.4, B: 9.8, T: 9.5, std: 4740, full: 5208, speed: 20, subSpeed: 30, power: '15,000 shp, PWR reactor', crew: 130, range: 'Unlimited by fuel', ...sub, hull: sh('trafalgar', 85.4, 9.8), superstr: [6, 15, 1, 8], eye: 8, top: 9, turn: 380, accel: 0.11,
+    L: 85.4, B: 9.8, T: 9.5, std: 4740, full: 5208, speed: 20, subSpeed: 30, power: '15,000 shp, PWR reactor', crew: 130, range: 'Unlimited by fuel', ...sub, hull: sh('trafalgar', 85.4, 9.8), superstr: [7, 16, 1, 8], eye: 8, top: 9, turn: 380, accel: 0.11,
     radar: [r('Type 1007', 30, 11)], sonar: { active: 0, passive: 42000 }, tow: { name: 'Type 2026 towed array', gain: 1.6, max: 12 }, maxDepth: 400, battery: 1e12, decoys: 6, noise: 0.14, mounts: [on('tigerfish', 34, 0, 0, 0, 110, 'tube'), on('harpoonsub', 34, 0, 0, 0, 180, 'ssm')].map((m) => ({ ...m, z: -4 })),
   }, UK),
   victor3: build({
     id: 'victor3', name: 'K-324', cls: 'Project 671RTM Shchuka (Victor III)', nation: 'USSR', era: E, type: 'SS', year: 1982,
     blurb: 'The pod on her rudder holds a towed array. In 1983 K-324 surfaced off Carolina with an American array wrapped round her screw.',
-    L: 107.1, B: 10.6, T: 7.4, std: 6990, full: 7250, speed: 12, subSpeed: 30, power: '31,000 shp, 2 reactors', crew: 98, range: 'Unlimited by fuel', ...sub, hull: sh('victor3', 107.1, 10.6, 0.3), superstr: [6, 20, 1.4, 7], eye: 7, top: 8, turn: 400, accel: 0.11,
+    L: 107.1, B: 10.6, T: 7.4, std: 6990, full: 7250, speed: 12, subSpeed: 30, power: '31,000 shp, 2 reactors', crew: 98, range: 'Unlimited by fuel', ...sub, hull: sh('victor3', 107.1, 10.6, 0.3), superstr: [2, 20, 1.4, 7], eye: 7, top: 8, turn: 400, accel: 0.11,
     radar: [r('MRK-50 Snoop Tray', 28, 10)], sonar: { active: 0, passive: 27000 }, tow: { name: 'Skat towed array', gain: 1.5, max: 12 }, maxDepth: 400, battery: 1e12, decoys: 5, noise: 0.36, mounts: [on('ru5365', 45, 0, 0, 0, 100, 'tube'), on('ruset65', 45, 0, 0, 0, 100, 'asw'), on('ssn16', 45, 0, 0, 0, 180, 'vodopad')].map((m) => ({ ...m, z: -3.5 })),
   }, SU),
   akula: build({
     id: 'akula', name: 'K-317 Pantera', cls: 'Project 971 Shchuka-B (Akula)', nation: 'USSR', era: E, type: 'SS', year: 1990,
     blurb: 'The boat that ended NATO\'s easy advantage in silence. Long low sail, teardrop array pod, and eight torpedo tubes of two sizes.',
-    L: 110.3, B: 13.6, T: 9.7, std: 8140, full: 12770, speed: 11, subSpeed: 33, power: '43,000 shp, 1 reactor', crew: 73, range: 'Unlimited by fuel', ...sub, hull: sh('akula', 110.3, 13.6, 0.3), superstr: [-2, 24, 1.6, 8], eye: 8, top: 9, turn: 430, accel: 0.11,
+    L: 110.3, B: 13.6, T: 9.7, std: 8140, full: 12770, speed: 11, subSpeed: 33, power: '43,000 shp, 1 reactor', crew: 73, range: 'Unlimited by fuel', ...sub, hull: sh('akula', 110.3, 13.6, 0.3), superstr: [-6, 19, 1.6, 8], eye: 8, top: 9, turn: 430, accel: 0.11,
     radar: [r('Medyanka', 30, 11)], sonar: { active: 0, passive: 34000 }, tow: { name: 'Skat-3 towed array', gain: 1.6, max: 12 }, maxDepth: 480, battery: 1e12, decoys: 6, noise: 0.2, mounts: [on('ru5365', 46, 0, 0, 0, 100, 'tube'), on('ruset65', 46, 0, 0, 0, 100, 'asw'), on('ru65', 46, 0, 0, 0, 80, 'heavy'), on('ssn16', 46, 0, 0, 0, 180, 'vodopad')].map((m) => ({ ...m, z: -4 })),
   }, SU),
   kilo: build({
