@@ -6,10 +6,10 @@ import type { Brief } from './scenarios.ts';
 
 type S = Setup['ships'][number];
 /** Ship by class, side, position in km and course in degrees. */
-const u = (cls: string, side: number, x: number, y: number, hdg: number, speed: number, o: Partial<S> = {}): S => ({ cls, side, x: x * 1000, y: y * 1000, hdg: hdg * DEG, speed, ...o });
-const me = { ai: false };
-const brief = (id: string, title: string, player: string, text: string, env: [hour: number, kind: WeatherKind, wind: number, depth: number, moon?: number], ships: () => S[], extra: Partial<Setup> = {}): Brief =>
-  ({ id, title, player, text, era: 'Cold War', make: (n) => ({ title, seed: n, hour: env[0], moon: env[4] ?? 0.5, weather: makeWeather(env[1], env[2], (n % 360) * DEG), depth: env[3], ships: ships(), ...extra }) });
+export const u = (cls: string, side: number, x: number, y: number, hdg: number, speed: number, o: Partial<S> = {}): S => ({ cls, side, x: x * 1000, y: y * 1000, hdg: hdg * DEG, speed, ...o });
+export const me = { ai: false };
+export const brief = (id: string, title: string, player: string, text: string, env: [hour: number, kind: WeatherKind, wind: number, depth: number, moon?: number], ships: () => S[], extra: Partial<Setup> = {}, era = 'Cold War'): Brief =>
+  ({ id, title, player, text, era, make: (n) => ({ title, seed: n, hour: env[0], moon: env[4] ?? 0.5, weather: makeWeather(env[1], env[2], (n % 360) * DEG), depth: env[3], ships: ships(), ...extra }) });
 
 export const MODERN: Brief[] = [
   brief('sag', 'Iron Against Granit', 'iowa84', 'Norwegian Sea, 1986. Kirov and Sovremennyy have come out of a rain squall under fifty kilometers away. Ride out the missiles, then get your guns on them.', [10, 'overcast', 4, 2500], () => [u('iowa84', 0, 0, 0, 30, 25, me), u('spruance', 0, 3, 2, 30, 25), u('spruance', 0, -3, 2, 30, 25, { name: 'USS Kinkaid' }), u('kirov', 1, 28, 38, 215, 26), u('sovremennyy', 1, 24, 41, 215, 26)]),

@@ -300,7 +300,7 @@ export class World {
     const b = s.bats[bi], m = s.mounts[mi], md = s.cls.mounts[mi], R = this.rng;
     const range = Math.hypot(ax - pos.x, ay - pos.y), light = g.cal < 60;
     if (b.solutionFor !== a.id || a.id < 0) {
-      const radar = s.radarOk && s.radarOn && s.cls.radar.some((r) => r.fc), k = (radar ? 0.007 : light ? 0.03 : 0.018) * (2 - s.director);
+      const radar = s.radarOk && s.radarOn && s.cls.radar.some((r) => r.fc), k = (radar ? 0.007 : light ? 0.03 : s.cls.year < 1920 ? 0.026 : 0.018) * (2 - s.director);
       if (a.id !== b.solutionFor || this.t - b.lastFire > 60) { b.errR = R.gauss() * range * k; b.errD = R.gauss() * range * k * 0.35; }
       b.solutionFor = a.id;
     } else if (this.t > b.nextSpot) {
@@ -313,7 +313,7 @@ export class World {
     const n = light ? 1 : Math.min(g.barrels, m.ammo);
     // Roll and laying error is an angle: on a flat trajectory a tenth of a degree is worth hundreds of metres.
     const here = light ? null : solve(g, range), on = light ? null : solve(g, range * 1.02), slope = here && on ? Math.min(3500, (range * 0.02) / Math.max(1e-3, on.elev - here.elev)) : 0;
-    const lay = R.gauss() * slope * LAYING * (s.cls.year > 1950 ? 0.35 : 1) * sea;
+    const lay = R.gauss() * slope * LAYING * (s.cls.year > 1950 ? 0.35 : s.cls.year < 1920 ? 1.35 : 1) * sea;
     for (let k = 0; k < n; k++) {
       const dr = lay + b.errR + R.gauss() * (25 + range * (light ? 0.02 : 0.0075)) * sea, dd = b.errD + R.gauss() * (3 + range * (light ? 0.006 : 0.0026)) * sea;
       const x1 = ax + nx * dr + ny * dd, y1 = ay + ny * dr - nx * dd, sh = solve(g, Math.hypot(x1 - pos.x, y1 - pos.y));

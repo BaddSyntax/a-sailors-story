@@ -84,7 +84,7 @@ function options() {
 }
 function encyList(p: HTMLElement, id: string) {
   const L = $('.list', p), sec = (t: string) => { const d = document.createElement('div'); d.className = 'sec'; d.textContent = t; L.append(d); }, add = (i: string, name: string, f: () => void) => { const b = h(`<button class="${i === id ? 'on' : ''}">${name}</button>`); b.addEventListener('click', () => { snd.start(); snd.click(); const y = L.scrollTop, x = L.scrollLeft; f(); const n = $('.ency .list'); if (n) { n.scrollTop = y; n.scrollLeft = x; } }); L.append(b); };
-  for (const [t, f] of [['Second World War', (y: number) => y < 1950], ['Cold War', (y: number) => y >= 1950]] as const) { const S = Object.values(SHIPS).filter((s) => f(s.year)); if (!S.length) continue; sec(t); for (const s of S) add(s.id, s.name, () => ency(s.id)); }
+  for (const [t, f] of [['First World War', (y: number) => y < 1920], ['Second World War', (y: number) => y >= 1920 && y < 1950], ['Cold War', (y: number) => y >= 1950]] as const) { const S = Object.values(SHIPS).filter((s) => f(s.year)); if (!S.length) continue; sec(t); for (const s of S) add(s.id, s.name, () => ency(s.id)); }
   sec('Aircraft'); for (const a of Object.values(PLANES)) add('p:' + a.id, a.name, () => encyPlane(a.id));
 }
 const encyShell = () => h(`<div class="page clear"><div class="bar"><h2>Encyclopedia</h2><button id="back">Back</button></div><div class="ency"><div class="list"></div><div class="info"></div></div><div class="views"><button id="v3">Orbit</button><button id="vt">Top</button><button id="vs">Side</button></div></div>`);

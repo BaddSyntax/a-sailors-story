@@ -9,7 +9,7 @@ export interface Support { side: number; type: string; ready: number; turn: numb
 export type SupportList = [string, number][];
 /** What a navy could usually count on in a given period. */
 export function defaultSupport(nation: string, year: number): SupportList {
-  const ww2 = year < 1950; if (nation === 'USA') return ww2 ? [['catalina', 3], ['liberator', 9]] : [['p3', 3], ['b1', 2], ['b52', 3], ['e3', 1], ['kc135', 2]];
+  if (year < 1920) return []; const ww2 = year < 1950; if (nation === 'USA') return ww2 ? [['catalina', 3], ['liberator', 9]] : [['p3', 3], ['b1', 2], ['b52', 3], ['e3', 1], ['kc135', 2]];
   if (nation === 'Britain') return ww2 ? [['sunderland', 2], ['catalina', 2], ['liberator', 6]] : [['nimrod', 3]]; if (nation === 'Germany') return ww2 ? [['condor', 4]] : []; if (nation === 'Japan') return [['betty', 9]];
   return ww2 ? [] : [['tu95', 1], ['il38', 2], ['tu22m', 6]];
 }

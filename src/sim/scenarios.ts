@@ -3,6 +3,7 @@ import { DEG, Rng } from './math.ts';
 import { makeWeather, WEATHER_KINDS } from './weather.ts';
 import type { WeatherKind } from './weather.ts';
 import { MODERN } from './scenarios_mod.ts';
+import { GREAT_WAR } from './scenarios_ww1.ts';
 
 export interface Brief { id: string; title: string; text: string; player: string; era?: string; make: (seed: number) => Setup }
 const base = (title: string, seed: number, hour: number, kind: WeatherKind, wind: number, depth: number, ships: Setup['ships'], moon = 0.6): Setup =>
@@ -26,7 +27,7 @@ const WW2: Brief[] = [
   { id: 'philsea', title: 'Carrier Duel', player: 'essex', text: 'Philippine Sea, June 1944. Shokaku and Zuikaku are somewhere beyond the horizon and their Zeros outrange your fighters. Find them first, keep half your Hellcats overhead, and hit them with everything else.', make: (n) => { const a = ((n * 47) % 360) * DEG, X = Math.sin(a) * 105000, Y = Math.cos(a) * 105000, h = 90 * DEG, g = a + Math.PI + 0.5; return base('Carrier Duel', n, 8, 'partly', 4, 4000, [{ cls: 'essex', side: 0, x: 0, y: 0, hdg: h, ai: false, speed: 25 }, { cls: 'atlanta', name: 'USS San Diego', side: 0, x: 1800, y: 900, hdg: h, speed: 25 }, { cls: 'fletcher', side: 0, x: -1700, y: 1300, hdg: h, speed: 25 }, { cls: 'fletcher', name: 'USS Radford', side: 0, x: 0, y: -2300, hdg: h, speed: 25 }, { cls: 'shokaku', side: 1, x: X, y: Y, hdg: g, speed: 25 }, { cls: 'shokaku', name: 'Zuikaku', side: 1, x: X - 1200, y: Y + 2200, hdg: g, speed: 25 }, { cls: 'fubuki', name: 'Hatsuyuki', side: 1, x: X + 1900, y: Y + 900, hdg: g, speed: 25 }, { cls: 'fubuki', name: 'Akebono', side: 1, x: X - 1900, y: Y - 700, hdg: g, speed: 25 }]); } },
   { id: 'yamato', title: 'The Last Gun Duel', player: 'iowa', text: 'What if Halsey had left the battleships behind at San Bernardino Strait? Yamato outranges you and shrugs off hits. You have radar, speed and the better fire control. Dawn is an hour away.', make: (n) => base('The Last Gun Duel', n, 5, 'partly', 3, 1500, [{ cls: 'iowa', side: 0, x: 0, y: 0, hdg: 40 * DEG, ai: false, speed: 27 }, { cls: 'fletcher', side: 0, x: 1500, y: 1700, hdg: 40 * DEG, speed: 27 }, { cls: 'yamato', side: 1, x: 6000, y: 30000, hdg: 170 * DEG, speed: 24 }, { cls: 'fubuki', name: 'Isonami', side: 1, x: 4200, y: 27800, hdg: 170 * DEG, speed: 24 }], 0.4) },
 ];
-export const BRIEFS: Brief[] = [...WW2, ...MODERN];
+export const BRIEFS: Brief[] = [...WW2, ...GREAT_WAR, ...MODERN];
 
 /** A random AI-only battle for Watch mode. */
 export function watchBattle(seed: number): Setup {
@@ -42,6 +43,12 @@ export function watchBattle(seed: number): Setup {
     else if (theme < 0.75) { const [x, y] = far(r.range(26, 40)); line(0, 0, 0, a, r.chance(0.5) ? [['pegasus'], ['pegasus', 'USS Hercules'], ['pegasus', 'USS Taurus']] : pick(sp, 1), 900); line(1, x, y, a + 180, [['nanuchka'], ['nanuchka', 'Volna'], ['nanuchka', 'Grad']], 900); }
     else { const [x, y] = far(r.range(12, 22)); line(0, 0, 0, a, pick(sp, 2), 4000); ships.push({ cls: r.chance(0.5) ? 'charlie' : 'alfa', side: 1, x, y, hdg: (a + 180) * DEG, depth: 80, speed: 8 }); }
     return { title: 'Watch', seed, hour, moon: r.next(), weather: makeWeather(kind, kind === 'storm' ? 8 : Math.round(r.range(1, 6)), r.range(0, 6.28)), depth: r.range(400, 4000), ships };
+  }
+  if (r.chance(0.3)) {
+    // The North Sea, 1914 to 1918.
+    hour = r.range(8, 19); const d = r.range(11000, 15000) * vis, big = r.chance(0.5), br: [string, string?][] = big ? [['ironduke'], ['ironduke', 'HMS Benbow'], ['dreadnought']] : [['lion'], ['lion', 'HMS Princess Royal']], ge: [string, string?][] = big ? [['konig'], ['konig', 'SMS Markgraf'], ['konig', 'SMS Kronprinz']] : [['derfflinger'], ['seydlitz']];
+    line(0, 0, 0, 40, [...pick(br, 1 + Math.floor(r.next() * br.length)), ['southampton']], 750); line(1, d, r.range(-3000, 3000), 20, [...pick(ge, 1 + Math.floor(r.next() * ge.length)), ['frankfurt']], 750); line(0, 1500, 1500, 40, pick<[string, string?]>([['onslow'], ['onslow', 'HMS Moresby'], ['onslow', 'HMS Nestor']], 2), 500); line(1, d - 1500, 1500, 20, pick<[string, string?]>([['v29'], ['v29', 'SMS V 30'], ['v29', 'SMS S 32']], 2), 500);
+    return { title: 'Watch', seed, hour, moon: r.next(), weather: makeWeather(kind, kind === 'storm' ? 8 : Math.round(r.range(1, 5)), r.range(0, 6.28)), depth: r.range(35, 80), ships };
   }
   if (theme < 0.2) {
     // Pacific: battle lines, or carriers trading strikes.
