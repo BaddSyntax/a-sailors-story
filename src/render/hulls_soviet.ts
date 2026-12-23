@@ -218,22 +218,3 @@ export function sovremennyy(c: ShipClass) {
   two((s) => { dish(y, 24.6, s * 3, d(26) + 5.4, 0.85, s * 0.4, 1); dish(y, 8, s * 5.6, z + 10.3, 0.85, s * 0.6, 1); dish(y, 0, s * 4.6, z + 10.3, 0.85, s * 1.5, 1); dish(y, -21, s * 4.6, z + 2.6, 0.85, Math.PI - s * 0.7, 2.4); y.boat(-10, s * 7, z + 0.6, 8.4, 2.4); crt(y, 33, s * 4, d(34) + 3.2); crt(y, -6, s * 4.4, z + 2.6); whip(y, 24, s * 3.8, d(26) + 5.4, 9); whip(y, 12, s * 5.4, z + 10.3, 10); whip(y, -23, s * 4.8, z + 2.6, 15); cans(y, -34, s * 7.4, d(-33), 4); y.light(13, s * 5.4, z + 10.3); });
   bulwark(y, 63, 76, 1, SIDE); sideNo(y, '441', 38, 3.9, 2.8, INK); return finish(y, [-20.4, z + 21, 2.2], { water: 60, keep: [[21, 7, 8], [21, -7, 8], [-36, 0, 10]] });
 }
-
-/** Kiev's island: long stepped base with a launcher and gun aft, then one great slab holding the uptakes, crowded with aerials. Drawn on the centreline and shifted out by the caller. */
-export function kievIsland(y: Yard, Z: number) {
-  const g = y.g, p = y.p, S = p.steel;
-  house(y, slab(-46.4, 49, 4.9, 4.4, 1.2), Z, Z + 2.8, { rail: 'open' }); house(y, slab(-37, 47, 4.7, 4.2, 1), Z + 2.8, Z + 7.6, { roof: ROOF }); g.box(-28.7, 0, Z + 7.6, 6, 6, 0.2, S, p.roof);
-  // After director block with its own pilotage windows.
-  const fl = slab(-24.8, -10, 4.3, 4.5, 1); house(y, fl, Z + 7.6, Z + 12.4, { ports: false }); around(fl, 1.2, (x, yy, a) => { if (Math.cos(a) < 0.3) g.box(x + Math.cos(a) * 0.03, yy + Math.sin(a) * 0.03, Z + 11.3, 0.09, 0.95, 0.8, GLASS, GLASS, K.GLASS, a); }); house(y, slab(-21, -11, 3.6, 3.8), Z + 12.4, Z + 15, { lean: 0.2 }); headLights(y, -16, Z + 15, Math.PI); dish(y, -23.4, 0, Z + 12.4, 1, Math.PI, 1);
-  // The slab, its funnel end finished with a sloping black cap.
-  house(y, slab(-10.4, 24.4, 4.6, 4.4, 1), Z + 7.6, Z + 16, { rail: 'none' }); g.prism(slab(-10.4, 24, 4.5, 4.3, 1), Z + 16, Z + 22.8, S, p.roof, K.STEEL, slab(-10.8, 17.4, 3.5, 3.3, 1)); openRail(y, slab(1, 17, 3.4, 3.2, 1), Z + 22.8);
-  { const A: V3[] = [[-11.4, -3.6, Z + 22.7], [0.6, -3.6, Z + 22.7], [0.6, 3.6, Z + 22.7], [-11.4, 3.6, Z + 22.7]], B: V3[] = [[-11.4, -3.6, Z + 23.4], [0.2, -3.6, Z + 25.4], [0.2, 3.6, Z + 25.4], [-11.4, 3.6, Z + 23.4]]; g.quad(B[0], B[1], B[2], B[3], hex(0x0b0b0c), K.DARK); for (let i = 0; i < 4; i++) g.quad(A[i], A[(i + 1) % 4], B[(i + 1) % 4], B[i], i === 1 ? S : DK, i === 1 ? K.STEEL : K.DARK); }
-  two((s) => { for (let i = 0; i < 6; i++) g.box(-5.6 + i * 2.1, s * 4.6, Z + 8.4, 1.6, 0.2, 4.6, shade(S, 0.42), S, K.SLAT); for (let i = 0; i < 6; i++) g.box(-7 + i * 2.6, s * 4.08, Z + 18, 1.8, 0.24, 0.6, DK, S, K.DARK); });
-  globe(y, 10.3, 3.35, Z + 21.4, 1); globe(y, 10.3, 3.8, Z + 19, 1); globe(y, 10.3, 4.6, Z + 13.4, 1); globe(y, 10.3, 4.7, Z + 10.8, 1); platform(y, 10.3, 0, Z + 17.6, 4.4, 10.4); two((s) => { for (const x of [8.6, 12]) dome(g, x, s * 4.6, Z + 17.8, 0.55, 0.9, WHITE); });
-  // Forward: director block, then the bridge with two rows of windows.
-  house(y, slab(23, 37, 4.2, 3.8, 1), Z + 7.6, Z + 15.8, { lean: 0.2 }); headLights(y, 31, Z + 15.8, 0); const b1 = slab(24, 43, 4.8, 3.9, 1.4), b2 = slab(24, 45, 4.6, 3.7, 1.4); house(y, b2, Z + 7.6, Z + 9.6, { rail: 'none', ports: false }); house(y, b1, Z + 9.6, Z + 11.8, { ports: false }); glaze(y, b1, Z + 10.8, 27, 0.95, 1.15); glaze(y, b2, Z + 8.6, 33, 0.8, 1.15); two((s) => popGroup(y, 39.4, s * 2, Z + 11.8, 0)); 
-  // Aerials along the roof.
-  g.cyl(4, 0, Z + 22.8, Z + 26, 0.9, 0.6, S, S); topSteer(y, 4, Z + 26.4); tower4(y, [8.8, 12.9, 1.9], Z + 22.8, [9.8, 11.9, 1.1], Z + 34.4, 5, 0.26); platform(y, 10.8, 0, Z + 34.4, 10, 6.4); two((s) => { for (const x of [6.4, 15.2]) pipe(g, [x, s * 2.4, Z + 34.4], [x > 10 ? 12.2 : 9.6, s * 1.2, Z + 31], 0.18, S); g.cyl(10.8, s * 2.6, Z + 34.6, Z + 36.2, 0.4, 0.4, WHITE, WHITE); dish(y, 14.4, s * 2, Z + 34.6, 0.9, s, 0.6); }); arm(y, 10.8, Z + 30, 5); g.cyl(10.8, 0, Z + 34.6, Z + 36, 0.8, 0.8, S, S); dome(g, 10.8, 0, Z + 36, 2.2, 2.6, WHITE, 20); g.tube([8.4, 0, Z + 34.4], [8.4, 0, Z + 41], 0.18, 0.08, S, 6);
-  taper(y, [17, 20.4, 1.6], Z + 21, [17.8, 19.4, 0.8], Z + 28.6); topPair(y, 18.6, Z + 29.6, 1.04);
-  two((s) => { whip(y, 26, s * 3.6, Z + 15.8, 12); whip(y, -9, s * 3, Z + 22.8, 8); crt(y, 20, s * 3.4, Z + 16); cans(y, 26, s * 5.1, Z + 2.8, 4); cans(y, -34, s * 5, Z + 0.4, 4); bassTilt(y, 44, s * 2.6, Z + 9.6, 0); });
-}

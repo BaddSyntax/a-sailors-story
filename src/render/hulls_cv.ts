@@ -1,4 +1,4 @@
-import { kievIsland } from './hulls_soviet.ts';
+import { kiev } from './hulls_kiev.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -75,13 +75,5 @@ function tarawa(c: ShipClass) {
     y.flag('USA', -14, Z + 28, 2.8);
   }); y.crane(-45, -13, Z, 8, -58, -13, Z + 9); for (let x = 46; x < 108; x += 15) whip(y, x, -18.2, Z - 0.6, 9); for (let x = -112; x < -56; x += 14) whip(y, x, -18.2, Z - 0.6, 9); y.anchors(108, 118, 1.6, 2, 0.9); return y;
 }
-function kiev(c: ShipClass) {
-  const deck = hex(0x566b66), { y, g, p, Z } = flat(c, { paint: 'ussr', side: hex(0x8697a0), deck, fore: hex(0x74483c), kind: K.DECK, box: [[-128, 50, 15.2, 15]], edge: [[-134, -13], [-128, -16.2], [48, -16.2], [60, -9], [62, 14], [48, 22.6], [-104, 22.6], [-134, 13.4]] });
-  dashes(y, -112, 56, 5.4, Z + 0.01, 0.5, 0.08, 9); for (const k of [-6.4, 6.4]) dashes(y, -112, 52, 5.4 + k, Z + 0.01, 0.2, 0.08, 4); for (const x of [-100, -76, -52, -28, -4, 20]) circle(g, x, 5.4 + (x + 112) * 0.08, Z + 0.01, 4.6, 0.35);
-  // Overhang and its supports on the port side.
-  for (let x = -96; x < 46; x += 11.8) g.tube([x, 15, Z - 4.6], [x, 21.4, Z - 1.1], 0.4, 0.34, p.steel, 6);
-  y.offset(-10.8, () => { kievIsland(y, Z); y.flag('USSR', -13, Z + 24, 2.8);
-  }); lattice(y, 48, -8, Z, Z + 6, 1.6, 1, 2); two((s) => { for (const x of [-60, -30]) y.boat(x, s * 15.8, 9, 9, 2.6); }); y.breakwater(108, 5, 1.2); y.anchors(114, 125, 1.6, 2, 0.9); return y;
-}
 const e = (f: Entry['f'], paint: string, funnels: V3[]): Entry => ({ f, paint, funnels });
-export const HULLS_CV: Record<string, Entry> = { enterprise: e(enterprise, 'USA', [[-1.5, -13.6, 32]]), illustrious: e(illustrious, 'Britain', [[4, -13, 26.2]]), invincible: e(invincible, 'rn80', [[13.4, -12.2, 27.4], [-22, -12.2, 27.4]]), tarawa: e(tarawa, 'usn80', [[2.5, -9.6, 35], [-22, -9.6, 35]]), kiev: e(kiev, 'ussr', [[-6, -10.8, 38]]) };
+export const HULLS_CV: Record<string, Entry> = { enterprise: e(enterprise, 'USA', [[-1.5, -13.6, 32]]), illustrious: e(illustrious, 'Britain', [[4, -13, 26.2]]), invincible: e(invincible, 'rn80', [[13.4, -12.2, 27.4], [-22, -12.2, 27.4]]), tarawa: e(tarawa, 'usn80', [[2.5, -9.6, 35], [-22, -9.6, 35]]), kiev: e(kiev, 'ussr', [[1, -6.9, 37]]) };
