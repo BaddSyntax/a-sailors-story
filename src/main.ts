@@ -1,4 +1,4 @@
-import { filterBar } from './ui/filters.ts';
+import { Ency, classLine } from './ui/ency.ts';
 import { View, QUALITY } from './render/view.ts';
 import type { Quality } from './render/view.ts';
 import { World, DT } from './sim/world.ts';
@@ -52,8 +52,6 @@ const show = (...e: HTMLElement[]) => ui.replaceChildren(...e);
 const fmt = (x: number) => String(Math.round(((x / DEG) % 360 + 360) % 360) % 360).padStart(3, '0');
 const click = (el: ParentNode, q: string, f: (e: Event) => void) => $(q, el).addEventListener('click', (e) => { snd.start(); snd.click(); f(e); });
 
-/** "Iowa class", but "Kawasaki tanker" as it is. */
-const classLine = (c: ShipClass) => className(c) + (/ship|tanker|refit|\(/i.test(className(c)) ? '' : ' class');
 let menuShip = '';
 /** A different ship steams past the main menu every time. */
 const menuBattle = (): Setup => {
@@ -65,7 +63,7 @@ const menuBattle = (): Setup => {
 function menu() {
   mode = 'menu'; me = null; sel = -1; paused = false; speed = 0; load(menuBattle()); world.over = 0; view.mpp = targetMpp = clamp((world.ships[0].cls.L * 1.75) / innerWidth, 0.09, 0.8);
   const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav><small class="ver">Version ${__VERSION__}, build ${__BUILD__} (${__BUILT__})</small><small class="who">${world.ships[0].name}<br>${classLine(world.ships[0].cls)}</small></div>`);
-  click(m, '#b', battles); click(m, '#w', watch); click(m, '#ed', () => editor()); click(m, '#e', () => ency('iowa')); click(m, '#o', options); show(m);
+  click(m, '#b', battles); click(m, '#w', watch); click(m, '#ed', () => editor()); click(m, '#e', () => { mode = 'ency'; ency.open('iowa'); }); click(m, '#o', options); show(m);
 }
 /** A player-made mission as something the battle screen can start. */
 const asBrief = (q: Mission): Brief => ({ id: 'mine', title: q.title, text: q.text, player: q.ships[q.you].cls, make: (n) => toSetup(q, n) });
@@ -91,24 +89,10 @@ function options() {
   p.addEventListener('input', () => { opts.preset = ($('#preset', p) as HTMLSelectElement).value; opts.wakes = ($('#wakes', p) as HTMLSelectElement).value === '1'; opts.weatherFx = ($('#fx', p) as HTMLSelectElement).value === '1'; opts.brightness = +($('#br', p) as HTMLInputElement).value; opts.volume = +($('#vol', p) as HTMLInputElement).value; opts.scale = +($('#sc', p) as HTMLInputElement).value; snd.setVol(opts.volume); document.documentElement.style.setProperty('--s', String(opts.scale)); view.setQuality(quality()); try { localStorage.setItem('sailor.opts', JSON.stringify(opts)); } catch { /* not persisted */ } });
   click(p, '#back', menu); show(p);
 }
-const encyList = (p: HTMLElement, id: string) => filterBar($('.list', p), id, (i) => { snd.start(); snd.click(); i.startsWith('p:') ? encyPlane(i.slice(2)) : ency(i); });
-const viewButtons = (p: HTMLElement) => { click(p, '#v3', () => room.view('orbit')); click(p, '#vt', () => room.view('top')); click(p, '#vs', () => room.view('side')); click(p, '#vi', () => room.zoomBy(1.5)); click(p, '#vo', () => room.zoomBy(1 / 1.5)); };
-const encyShell = () => h(`<div class="page clear"><div class="bar"><h2>Encyclopedia</h2><button id="back">Back</button></div><div class="ency"><div class="list"></div><div class="info"></div></div><div class="views"><button id="v3">Orbit</button><button id="vt">Top</button><button id="vs">Side</button><button id="vo" aria-label="Zoom out">−</button><button id="vi" aria-label="Zoom in">+</button><small>Drag to turn. Right-drag or two fingers to move. Wheel, pinch, or + and − to zoom.</small></div></div>`);
-function encyPlane(id: string) {
-  mode = 'ency'; room.showPlane(id); room.view('orbit'); const c = PLANES[id], p = encyShell(); encyList(p, 'p:' + id); const row = (a: string, b: string) => `<tr><th>${a}</th><td>${b}</td></tr>`, k = (v: number) => `${Math.round(v / KTS)} kts`;
-  $('.info', p).innerHTML = `<h2>${c.name}</h2><div style="color:var(--dim)">${c.job}, ${c.nation}</div><p>${c.blurb}</p><table>${row('Length', c.len + ' m')}${row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m')}${row('Crew', String(c.crew))}${row('Cruise', k(c.cruise))}${row('Maximum speed', k(c.max))}${row('Ceiling', c.ceil.toLocaleString() + ' m')}${row('Endurance', (c.endurance / 3600).toFixed(1) + ' h')}${c.radar ? row('Radar', Math.round(c.radar / 1000) + ' km') : ''}${c.sonar ? row('Sonar', Math.round(c.sonar / 1000) + ' km') : ''}</table><h3>Loads</h3><table>${c.loads.map((l) => `<tr><td>${l.label}</td></tr>`).join('')}</table><h3>Carried by</h3><table>${Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id)).map((s) => row(className(s), '× ' + s.air!.find((a) => a[0] === id)![1])).join('')}</table>`;
-  click(p, '#back', menu); viewButtons(p); show(p);
-}
-function ency(id: string) {
-  mode = 'ency'; room.show(id); room.view('orbit'); const c = SHIPS[id], count = new Map<string, number>(); for (const m of c.mounts) count.set(m.w, (count.get(m.w) ?? 0) + 1);
-  const p = encyShell(); encyList(p, id);
-  const row = (a: string, b: string) => `<tr><th>${a}</th><td>${b}</td></tr>`;
-  $('.info', p).innerHTML = `<h2>${className(c)}${/ship|tanker|refit|\(/i.test(className(c)) ? '' : ' class'}</h2><div style="color:var(--dim)">${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}. Shown: ${c.name}, ${c.year}</div><p>${c.blurb}</p><table>${row('Length', c.L.toFixed(1) + ' m')}${row('Beam', c.B.toFixed(1) + ' m')}${row('Draft', c.T.toFixed(1) + ' m')}${row('Displacement', `${c.std.toLocaleString()} t standard, ${c.full.toLocaleString()} t ${c.type === 'SS' ? 'submerged' : 'full load'}`)}${row('Speed', c.speed + ' kts' + (c.subSpeed ? `, ${c.subSpeed} kts submerged` : ''))}${row('Machinery', c.power)}${row('Range', c.range)}${row('Crew', c.crew.toLocaleString())}${c.belt ? row('Armor', `Belt ${c.belt} mm, deck ${c.deck} mm, turrets ${c.turret} mm`) : ''}${c.maxDepth ? row('Diving depth', c.maxDepth + ' m') : ''}</table><h3>Weapons</h3><table>${[...count].map(([w, n]) => { const q = WEAPONS[w]; return row(`${n} ×`, `${q.name}<br><span style="color:var(--dim)">${q.kind === 'gun' ? `${(q.maxRange / 1000).toFixed(1)} km, ${q.v0} m/s, ${q.mass} kg shell, ${q.rof} rpm` : q.kind === 'torp' ? `${(q.range / 1000).toFixed(1)} km at ${q.speed} kts, ${q.warhead} kg warhead` : q.kind === 'msl' ? `${(q.range / 1000).toFixed(0)} km, ${Math.round(q.speed)} m/s, ${q.warhead} kg warhead${q.nuke ? `, or ${q.nuke} kt nuclear` : ''}` : `${q.charge} kg charge${q.fwd ? `, ${(q.fwd / 1000).toFixed(1)} km` : ''}`}</span>`); }).join('')}</table>${c.air ? '<h3>Aircraft</h3><table>' + c.air.map(([a, n]) => row(`${n} ×`, `${PLANES[a].name}, ${PLANES[a].job.toLowerCase()}`)).join('') + '</table>' : ''}${c.radar.length || c.sonar ? '<h3>Sensors</h3><table>' + c.radar.map((r) => row('Radar', `${r.name}, ${r.range} km on a large ship`)).join('') + (c.sonar ? row('Sonar', `${c.sonar.active ? `Active ${(c.sonar.active / 1000).toFixed(1)} km, p` : 'P'}assive up to ${(c.sonar.passive / 1000).toFixed(0)} km`) : '') + '</table>' : ''}`;
-  click(p, '#back', menu); viewButtons(p); show(p);
-}
+const ency = new Ency(room, { menu, tick: () => { snd.start(); snd.click(); }, show: (e) => show(e) });
 
 // ---- Battles -----------------------------------------------------------------------------
-function load(s: Setup) { view.clear(); view.hangarOf = -1; amap = null; world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
+function load(s: Setup) { view.clear(); view.hangarOf = -1; amap = null; world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, get ency() { return ency; }, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
 const seedNow = () => (Date.now() % 1e6) | 0;
 function play(b: Pick<Brief, 'id' | 'title' | 'text' | 'player' | 'make'>) {
   lastSetup = b; load(b.make(seedNow())); mode = 'play'; paused = false; speed = 0; sel = -1; me = world.ships.find((s) => !s.ai) ?? world.ships[0]; view.x = me.x; view.y = me.y; targetMpp = view.mpp = Math.max(0.035, (me.cls.L * 2.2) / innerWidth);
@@ -208,7 +192,7 @@ gl.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'ency') r
 addEventListener('wheel', (e) => { if (mode !== 'ency' || e.target === gl) return; const q = (e.target as HTMLElement).closest?.('.list,.info,select') as HTMLElement | null; if (q && (q.scrollHeight > q.clientHeight + 2 || q.tagName === 'SELECT')) return; e.preventDefault(); room.zoomBy(Math.exp(-e.deltaY * 0.0014), e.clientX, e.clientY); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (mode === 'ency' && !/INPUT|SELECT|TEXTAREA/.test((e.target as HTMLElement).tagName)) {
-    const k = e.key, s = 60; if (k === '+' || k === '=') room.zoomBy(1.25); else if (k === '-') room.zoomBy(0.8); else if (k === 'ArrowLeft') room.pan(s, 0); else if (k === 'ArrowRight') room.pan(-s, 0); else if (k === 'ArrowUp') room.pan(0, s); else if (k === 'ArrowDown') room.pan(0, -s); else if (k === '0') room.view('orbit'); else return; e.preventDefault(); return;
+    const k = e.key, s = 60; if (k === '+' || k === '=') room.zoomBy(1.25); else if (k === '-') room.zoomBy(0.8); else if (k === 'ArrowLeft') room.pan(s, 0); else if (k === 'ArrowRight') room.pan(-s, 0); else if (k === 'ArrowUp') room.pan(0, s); else if (k === 'ArrowDown') room.pan(0, -s); else if (k === '0') room.glide('orbit'); else return; e.preventDefault(); return;
   }
   if (mode !== 'play' && mode !== 'watch') return; const k = e.key.toLowerCase(), s = me;
   if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; } else if (k === 'm' && amap && mode === 'play') amap.toggle();
@@ -255,7 +239,7 @@ function refresh(dt: number) {
 let last = performance.now(), fps = 60;
 function frame(now: number) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; fps += (1 / Math.max(dt, 0.001) - fps) * 0.05; (window as unknown as { fps: number }).fps = fps;
-  if (mode === 'ency') { hud.g.clearRect(0, 0, innerWidth, innerHeight); const por = innerWidth <= 640 && innerHeight > innerWidth, L = $('.ency .list')?.offsetWidth ?? 0, R = $('.ency .info')?.offsetWidth ?? 0; room.render(dt, por ? 0 : L, por ? 0 : R, por ? innerHeight * 0.42 : 0, por ? $('.ency .list')?.getBoundingClientRect().bottom ?? 0 : 0); return; }
+  if (mode === 'ency') { hud.g.clearRect(0, 0, innerWidth, innerHeight); ency.frame(dt); return; }
   let sim = 0; if (!paused) { acc += dt * SPEEDS[speed]; const t0 = performance.now(); while (acc >= DT) { world.step(); acc -= DT; sim += DT; if (performance.now() - t0 > 14) { acc = 0; break; } } }
   drain(paused ? 0 : dt);
   let f: Ship | null = me;

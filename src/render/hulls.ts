@@ -117,9 +117,9 @@ function typeVII(c: ShipClass) {
   y.flag('Germany', -4.4, 5.6, 0.6); return y;
 }
 
-export interface HullModel { spins: Spin[]; geo: Geo; paint: string; funnels: V3[] }
+export interface HullModel { /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
   fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };
