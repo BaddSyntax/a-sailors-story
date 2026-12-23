@@ -32,6 +32,14 @@ export function watchBattle(seed: number): Setup {
   const pick = <T,>(a: T[], n: number) => { const c = [...a], o: T[] = []; while (o.length < n && c.length) o.push(c.splice(Math.floor(r.next() * c.length), 1)[0]); return o; };
   const dd: [string, string][] = ['USS Fletcher', 'USS Radford', 'USS Nicholas', 'USS O\'Bannon'].map((n) => ['fletcher', n]), jd: [string, string][] = ['Amagiri', 'Ayanami', 'Shikinami', 'Uranami', 'Isonami'].map((n) => ['fubuki', n]);
   let hour = r.chance(0.65) ? r.range(6, 18) : r.range(0, 24);
+  if (r.chance(0.5)) {
+    // Cold War: surface groups inside missile range, missile boats, or a submarine hunt.
+    hour = r.range(5, 20); const sp: [string, string][] = ['USS Spruance', 'USS Kinkaid', 'USS Hewitt', 'USS Elliot'].map((n) => ['spruance', n]), so: [string, string?][] = [['sovremennyy'], ['udaloy'], ['sovremennyy', 'Otchayannyy'], ['udaloy', 'Vitse-Admiral Kulakov']], a = r.range(0, 360), far = (km: number): [number, number] => [Math.sin(a * DEG) * km * 1000, Math.cos(a * DEG) * km * 1000];
+    if (theme < 0.45) { const [x, y] = far(r.range(38, 70)); line(0, 0, 0, a + 20, [...pick<[string, string?]>([['iowa84'], ['longbeach']], 1), ...pick(sp, 1 + Math.floor(r.next() * 2))], 2500); line(1, x, y, a + 200, [...(r.chance(0.6) ? [['kirov'] as [string, string?]] : []), ...pick(so, 1 + Math.floor(r.next() * 2))], 2500); }
+    else if (theme < 0.75) { const [x, y] = far(r.range(26, 40)); line(0, 0, 0, a, r.chance(0.5) ? [['pegasus'], ['pegasus', 'USS Hercules'], ['pegasus', 'USS Taurus']] : pick(sp, 1), 900); line(1, x, y, a + 180, [['nanuchka'], ['nanuchka', 'Volna'], ['nanuchka', 'Grad']], 900); }
+    else { const [x, y] = far(r.range(12, 22)); line(0, 0, 0, a, pick(sp, 2), 4000); ships.push({ cls: r.chance(0.5) ? 'charlie' : 'alfa', side: 1, x, y, hdg: (a + 180) * DEG, depth: 80, speed: 8 }); }
+    return { title: 'Watch', seed, hour, moon: r.next(), weather: makeWeather(kind, kind === 'storm' ? 8 : Math.round(r.range(1, 6)), r.range(0, 6.28)), depth: r.range(400, 4000), ships };
+  }
   if (theme < 0.55) {
     // Atlantic: battle fleets, sometimes with submarines about.
     line(0, 0, 0, 20, pick<[string, string?]>([['iowa'], ['hood'], ['princewales']], 1 + Math.floor(r.next() * 2)), 900); line(0, -1800, 2500, 10, pick(dd, Math.floor(r.next() * 4)), 700);

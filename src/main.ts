@@ -14,6 +14,9 @@ import { ICONS } from './ui/icons.ts';
 import { Sound } from './ui/audio.ts';
 import { Showroom } from './ui/showroom.ts';
 import { AirPanel } from './ui/airpanel.ts';
+import { install } from './ui/debug.ts';
+import { Editor, removeSaved, saved, toSetup } from './ui/editor.ts';
+import type { Mission } from './ui/editor.ts';
 import { DamagePanel } from './ui/dcpanel.ts';
 import { PLANES } from './sim/planedefs.ts';
 
@@ -41,12 +44,16 @@ const menuBattle = (): Setup => { const s = BRIEFS[0].make(11); s.hour = 16.4; s
 // ---- Menus -------------------------------------------------------------------------------
 function menu() {
   mode = 'menu'; me = null; sel = -1; paused = false; speed = 0; load(menuBattle()); view.mpp = targetMpp = 0.62;
-  const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="w">Watch</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav></div>`);
-  click(m, '#b', battles); click(m, '#w', watch); click(m, '#e', () => ency('iowa')); click(m, '#o', options); show(m);
+  const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav></div>`);
+  click(m, '#b', battles); click(m, '#w', watch); click(m, '#ed', () => editor()); click(m, '#e', () => ency('iowa')); click(m, '#o', options); show(m);
 }
+/** A player-made mission as something the battle screen can start. */
+const asBrief = (q: Mission): Brief => ({ id: 'mine', title: q.title, text: q.text, player: q.ships[q.you].cls, make: (n) => toSetup(q, n) });
+function editor(q?: Mission, slot = -1) { const e = new Editor(menu, (m) => play(asBrief(m)), q, slot); show(e.el); }
 function battles() {
   const p = h(`<div class="page"><div class="bar"><h2>Battle</h2><button id="back">Back</button></div><div class="scroll"><div class="cards"></div><h2 style="margin:1.2em 0 .6em">Custom battle</h2><div class="form"></div><button id="go" class="on" style="margin-top:1.2em;padding:.7em 2em">Start custom battle</button></div></div>`);
   let era = ''; for (const b of BRIEFS) { const e = b.era ?? 'Second World War'; if (e !== era) { era = e; $('.cards', p).append(h(`<h3 class="era">${e}</h3>`)); } const c = h(`<button class="card"><b>${b.title}</b><i>You command: ${SHIPS[b.player].name}</i><span>${b.text}</span></button>`); c.addEventListener('click', () => { snd.start(); play(b); }); $('.cards', p).append(c); }
+  const mine = saved(); if (mine.length) $('.cards', p).append(h('<h3 class="era">Your missions</h3>')); mine.forEach((q, i) => { const c = h('<div class="mine"><button class="card"><b></b><i></i><span></span></button><div class="row"><button class="ee">Edit</button><button class="dd">Delete</button></div></div>'); $('b', c).textContent = q.title; $('i', c).textContent = `You command: ${q.ships[q.you].name || SHIPS[q.ships[q.you].cls].name}`; $('span', c).textContent = q.text; click(c, '.card', () => play(asBrief(q))); click(c, '.ee', () => editor(q, i)); click(c, '.dd', () => { const b = $('.dd', c); if (b.textContent === 'Delete') b.textContent = 'Really delete?'; else { removeSaved(i); battles(); } }); $('.cards', p).append(c); });
   const S = Object.values(SHIPS), sl = (id: string, label: string, o: [string, string][], v: string) => `<label>${label}<select id="${id}">${o.map(([a, t]) => `<option value="${a}"${a === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`, ships = S.map((s): [string, string] => [s.id, s.name]);
   $('.form', p).innerHTML = sl('me', 'Your ship', ships, 'iowa') + sl('foe', 'Enemy ship', ships, 'bismarck') + sl('n', 'Number of enemies', ['1', '2', '3', '4'].map((n) => [n, n]), '1') + sl('rng', 'Starting range', [['3000', '3 km'], ['8000', '8 km'], ['15000', '15 km'], ['25000', '25 km'], ['35000', '35 km']], '15000') + sl('wx', 'Weather', WEATHER_KINDS.map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'partly') + sl('bf', 'Wind (Beaufort)', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [String(n), String(n)]), '4') + sl('hr', 'Time of day', [['5.8', 'Dawn'], ['10', 'Morning'], ['14', 'Afternoon'], ['18.2', 'Dusk'], ['23.5', 'Night']], '14') + sl('dp', 'Sea depth', [['40', 'Coastal, 40 m'], ['200', 'Shelf, 200 m'], ['3000', 'Deep ocean']], '3000');
   const val = (i: string) => ($('#' + i, p) as HTMLSelectElement).value;
@@ -210,7 +217,8 @@ function frame(now: number) {
   if (mode !== 'play') { focusT += dt; const s = world.ships[focus]; if ((mode === 'watch' && focusT < 1e8 && focusT > 22) || s.sunk && s.sinkT > 25) { const live = world.ships.filter((q) => !q.sunk && q.depth < 2), hot = live.filter((q) => world.t - q.lastFired < 30); const pool = hot.length ? hot : live; if (pool.length) { focus = pool[Math.floor(Math.random() * pool.length)].id; if (focusT < 1e8) targetMpp = 0.18 + Math.random() * 0.7; } focusT = 0; } f = world.ships[focus]; if (mode === 'watch' && world.over >= 0) { endedAt += dt; if (endedAt > 25) { endedAt = 0; watch(); } } else endedAt = 0; if (mode === 'menu' && world.over >= 0 && world.t > 60) load(menuBattle()); }
   const ch = chase >= 0 && mode !== 'menu' ? world.air(chase) : undefined; if (ch) { const lag = acc * ch.v; view.x = ch.x + Math.sin(ch.hdg) * lag; view.y = ch.y + Math.cos(ch.hdg) * lag; } else if (chase >= 0) { chase = -1; follow = false; }
   if (f && follow && !ch) { const lag = acc * f.spd, tx = f.x + Math.sin(f.hdg) * lag - (mode === 'menu' ? view.w * view.mpp * 0.22 : 0), ty = f.y + Math.cos(f.hdg) * lag, k = Math.hypot(tx - view.x, ty - view.y) > 3000 || mode === 'play' ? 1 : 1 - Math.exp(-dt * 4); view.x += (tx - view.x) * k; view.y += (ty - view.y) * k; view.mpp += (targetMpp - view.mpp) * (1 - Math.exp(-dt * 2.5)); }
-  const own = me; view.render(world, (s) => { if (!own || s.side === own.side || world.over >= 0) return true; if (s.sunk) return true; const c = world.contact(own.side, s.id); return !!c && c.live && c.src === 'visual'; }, dt, paused ? 0 : dt * Math.min(SPEEDS[speed], 6), (o) => { if (!own || o.side === own.side) return true; const c = world.airTracks[own.side].get(o.uid); return !!c && c.live && (c.src === 'visual' || o.kind === 'msl'); });
+  view.lag = acc; const own = me; view.render(world, (s) => { if (!own || s.side === own.side || world.over >= 0) return true; if (s.sunk) return true; const c = world.contact(own.side, s.id); return !!c && c.live && c.src === 'visual'; }, dt, paused ? 0 : dt * Math.min(SPEEDS[speed], 6), (o) => { if (!own || o.side === own.side) return true; const c = world.airTracks[own.side].get(o.uid); return !!c && c.live && (c.src === 'visual' || o.kind === 'msl'); });
   if (mode === 'menu') hud.g.clearRect(0, 0, innerWidth, innerHeight); else { hud.draw(world, view, me, sel, mode === 'watch'); refresh(dt); if (me) { snd.setEngine(Math.abs(me.spd) / (me.cls.speed * KTS), clamp(1.4 - view.mpp, 0, 1)); if (!ended && (world.over >= 0 || me.sunk)) { ended = true; setTimeout(() => { if (mode === 'play') endCard(); }, 3500); } } }
 }
+if ((import.meta as unknown as { env?: { DEV: boolean } }).env?.DEV) install(() => world);
 menu(); requestAnimationFrame(frame);

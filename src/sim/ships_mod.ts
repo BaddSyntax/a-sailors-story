@@ -95,7 +95,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'MR-212 surface search', range: 50, h: 40, fc: false }, { name: 'MR-145 fire control', range: 40, h: 28, fc: true }], airR: 300, sonar: { active: 15000, passive: 25000 }, ecm: 0.42, chaff: 40, decoys: 6, defense: 8, noise: 1.2, searchlights: 2, smoke: false,
     mounts: [
       one('ssn19', 62, 0, 9.85, 0, 180, 'granit'), one('san6', 87.5, 0, 11.3, 0, 180, 'fort'), ...two('san4', 41.5, 7.2, 13.1, 60, 130, 'osa'), one('ru100_59', -77.5, 0, 10, 180, 145, 'gun'), one('ru100_59', -69.5, 0, 13, 180, 140, 'gun'),
-      one('ssn14', 106, 0, 13.1, 0, 180, 'metel'), one('rbu6000', 113.5, 0, 14.3, 0, 180, 'rbu'), ...two('rbu1000', -63, 9.6, 12.8, 110, 90, 'rbu1'),
+      { ...one('ssn14', 106, 0, 13.1, 0, 180, 'metel'), rounds: 14 }, one('rbu6000', 113.5, 0, 14.3, 0, 180, 'rbu'), ...two('rbu1000', -63, 9.6, 12.8, 110, 90, 'rbu1'),
       ...pair('ak630', 33, 10.6, 15.6, 60, 110, 'ciws'), ...pair('ak630', 28, 10.9, 15.6, 80, 110, 'ciws'), ...pair('ak630', -58, 9.8, 15.4, 110, 110, 'ciws'), ...pair('ak630', -62.5, 7, 17.4, 120, 110, 'ciws'), ...two('ru533t5', -40, 12.2, 5.4, 90, 70, 'tt'),
     ],
   }, { ...SU, granit: 'Granit (SS-N-19)', fort: 'Fort (SA-N-6)', osa: 'Osa-M (SA-N-4)', metel: 'Metel (SS-N-14)', tt: '53 cm torpedoes' }),
