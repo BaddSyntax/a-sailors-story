@@ -111,6 +111,13 @@ export function canopy(g: Geo, body: Geo, st: St[], rows: Row[], o: { paint: V3;
   for (let i = 0; i < 4; i++) { const p = a + ((z - a) * i) / 4, q = a + ((z - a) * (i + 1)) / 4, W = (x: number) => Math.max(0.05, B.at(x)[1] * k); glaze(body, TOP, [[p, -W(p)], [q, -W(q)], [q, W(q)], [p, W(p)]], { cut: true, rim: 0, ok: (m) => m[2] > o.floor }); g.quad([p, -W(p) - 0.12, o.floor], [q, -W(q) - 0.12, o.floor], [q, W(q) + 0.12, o.floor], [p, W(p) + 0.12, o.floor], hex(0x1c2123), K.CANVAS); }
   g.add(t);
 }
+/** Rounded closing stations ahead of a blunt first one, so that a nose is not left open. */
+export const nosed = (st: St[], l = 0.12): St[] => { const [x, w, t, b, n, y] = st[0], d = Math.sign(x - st[1][0]), m = (t + b) / 2, h = (t - b) / 2, r = (f: number, k: number): St => [x + d * l * f, w * k, m + h * k, m - h * k, n, y]; return [r(1, 0.04), r(0.86, 0.5), r(0.5, 0.86), ...st]; };
+/** The usual raised cockpit from a few numbers: glass from the first row to the last, a man in each seat with his head just under the glass, and his panel ahead of him. seats: x, y. */
+export function office(g: Geo, body: Geo, st: St[], rows: Row[], seats: P2[], o: { paint: V3; glass?: V3; gap?: number; seg?: number; sub?: number; helmet?: number; suit?: number; head?: number; from?: number; to?: number; inset?: number }) {
+  const B = onBody(st), tops = seats.map(([x]) => B.at(x)[2]), low = Math.min(...tops) - 0.98 - (o.head ?? 0.07); canopy(g, body, st, rows, { ...o, floor: low - 0.06 });
+  seats.forEach(([x, y], i) => { const z = tops[i] - 0.93 - (o.head ?? 0.07); crew(g, x, y, z, o); if (y >= 0) dash(g, x + 0.62, Math.min(1.5, B.at(x + 0.62)[1] * 1.55), z + 0.05, z + 0.52, 0.32); });
+}
 /** Propeller blade: narrow root, broad middle, rounded tip, twisted along its length. `w` is the widest chord as a part of the radius, `hand` -1 turns the other way. */
 export function blades(g: Geo, x: number, y: number, z: number, R: number, n: number, a0: number, tipCol = 0xb59a3c, w = 0.12, hand = 1, shape: [number, number, number][] = [[0.08, 0.45, 1.2], [0.3, 0.85, 0.9], [0.55, 1, 0.6], [0.8, 0.85, 0.42], [0.93, 0.62, 0.36], [1, 0.2, 0.34]]) {
   const col = hex(0x24282b), end = hex(tipCol), M = shape.length - 1;
