@@ -125,9 +125,31 @@ export function perry(c: ShipClass): Yard {
   y.anchors(54, 61, 0.9, 1, 0.55); hullNo(y, '58', 51.6, 5, 2.5); hullNo(y, '58', -63.8, 2.2, 1, false); y.clutter(30, 60, 14, [[37.6, 0, 6], [57, 0, 6]]); y.flag('USA', 3.2, 29.8, 2); return y;
 }
 
+/** Knox: sides carried up a deck amidships with a slot for the boats, square bridge on a narrower trunk, and the "mack" that is funnel and mast in one. */
+export function knox(c: ShipClass): Yard {
+  const { y, g, p, S, lite } = usn(c, { rake: [7.4, 1.4], flare: 1.35, rails: [-66, 41], keep: () => 0 }), half = Math.PI / 2, D = 4.35, side = (x: number): P2 => [x, y.hb(x) - 0.02], A = 6.8, B = 9.45; bulwark(y, 41, 66.4, 1.5);
+  // First level flush with the hull, open amidships for the boats.
+  block(y, [[24, 5.4], side(20), side(12), side(4), side(-7)], D, A, { trim: false }); block(y, [side(-20), side(-26), side(-31.5)], D, A, { trim: false }); block(y, [[-6.9, 4.5], [-20.1, 4.5]], D, A); block(y, [[27, 3], [26.4, 3.6], [23.6, 3.8]], 4.9, 8.1);
+  // Second level, the bridge carried forward over it, and the gun director behind.
+  block(y, [[19, 5], [-7, 5]], A, B); block(y, [[-16.4, 3.4], [-23.6, 4]], A, B); block(y, [[19.2, 4.9], [7, 4.9]], B, 11.5); block(y, [[24.6, 3.9], [19, 4.4]], A, 10.1, { trim: false, rail: false });
+  const br: P2[] = [[25.4, 5.6], [24.8, 6.2], [19, 6.2]]; block(y, br, 10.1, 12.8, { trim: false }); glass(y, sym(br), 11.4, 19.4, 0.85, 1.1); two((s) => { pipe(g, [24.6, s * 5.8, 10.1], [24, s * 4, 7.6], 0.13, S); pipe(g, [20, s * 5.8, 10.1], [20, s * 4.4, 7.8], 0.13, S); ladder(y, 16, s * 5.6, A, 11.5); });
+  g.cyl(17.4, 0, 11.45, 13.5, 1.6, 1.5, S, p.roof, K.STEEL, 1, 20); y.fit('spg53', 17.4, 0, 13.5); g.tube([23.4, 0, 12.8], [23.4, 0, 17.6], 0.14, 0.1, S, 7); pipe(g, [21.6, 0, 12.8], [23.4, 0, 15], 0.09, S); y.fit('sps64', 23.4, 0, 17.6); yard(y, 23.4, 16.4, 1.8, 1);
+  // The mack: tapered trunk, plated drum with a gallery, black cap and a lattice topmast.
+  const el = (x: number, a: number, b: number): P2[] => Array.from({ length: 24 }, (_, i) => { const t = (i / 24) * 6.2832, C = Math.cos(t), E = Math.sin(t); return [x + a * Math.sign(C) * Math.pow(Math.abs(C), 0.7), b * Math.sign(E) * Math.pow(Math.abs(E), 0.7)] as P2; });
+  g.prism(el(0, 3.2, 2.7), B, 17, S, p.roof, K.STEEL, el(-0.4, 2.6, 2.2)); g.prism(el(0, 4.2, 3.6), 16.95, 17.12, S, p.roof, K.GRATE); g.prism(el(0, 3.55, 2.9), 17.1, 20, S, p.roof, K.STEEL); g.prism(el(0, 4.4, 4), 20, 20.16, S, p.roof, K.DECK); g.prism(el(0, 1.7, 1.9), 20.1, 21.6, hex(0x1b1d1f), hex(0x0b0b0c), K.DARK, el(0, 1.3, 1.5)); two((s) => { for (const x of [0.7, -0.7]) g.cyl(x, s * 0.75, 21.5, 21.9, 0.5, 0.5, hex(0x1b1d1f), hex(0x060607), K.DARK, 1, 12); g.box(-0.6, s * 2.62, 10.2, 1.7, 0.2, 1.6, DK, S, K.DARK); for (const q of [-2.6, 0, 2.6]) g.box(q, s * 2.95, 17.2, 0.16, 0.16, 2.8, lite, S); });
+  for (let i = 0; i < 24; i += 2) for (const [r0, z] of [[el(0, 4.1, 3.5), 17.12], [el(0, 4.3, 3.9), 20.16]] as [P2[], number][]) { const a = r0[i], b = r0[(i + 2) % 24]; pipe(g, [a[0], a[1], z], [a[0], a[1], z + 1], 0.04, lite, 4); for (const h of [0.5, 1]) pipe(g, [a[0], a[1], z + h], [b[0], b[1], z + h], 0.03, lite, 4); }
+  g.cyl(2.6, 0, 20.1, 22.4, 0.5, 0.42, S, S, K.STEEL, 1, 12); y.fit('sps40', 2.6, 0, 22.4); truss(y, [-3.4, -1.9, 0.9], 20.1, [-3.3, -2, 0.75], 26.2, 6, 0.12); platform(y, -2.2, 0, 26.2, 6, 4.6); pipe(g, [-2.6, 0, 26.3], [-2, 0, 28.8], 0.2, S); g.cyl(-2, 0, 28.7, 28.85, 0.6, 0.6, S, S, K.STEEL, 1, 10); y.fit('sps67', -2, 0, 28.85); g.tube([-4.2, 0, 26.2], [-4.2, 0, 32.6], 0.22, 0.1, S, 8); y.fit('urn20', -4.2, 0, 32.6); yard(y, -4.2, 30.4, 2.4, 2); yard(y, -1.6, 21.2, 6, 3); two((s) => { g.cyl(0.4, s * 1.7, 26.3, 28.6, 0.28, 0.22, WHITE, WHITE, K.CANVAS, 0.8, 10); g.cyl(-4.6, s * 1.7, 26.3, 27.4, 0.3, 0.3, S, lite, K.STEEL, 1, 10); });
+  // Telescoping hangar, opening aft onto a flight deck that stands clear on posts.
+  block(y, [[-23.5, 4.2], [-31.5, 4.2]], A, 12.8, { step: 4 }); block(y, [[-18, 3.8], [-23.6, 3.8]], A, 11.4, { trim: false }); rollDoor(y, -31.55, 0, 6.85, 6.4, 4.4); block(y, [[-31.4, 4.4], [-53, 3.8]], D, 6.5, { rail: false }); g.prism(sym([[-31.3, 6.5], [-52, 6.2], [-54.4, 4.6]]), 6.6, 6.85, S, p.roof, K.DECK); two((s) => { for (let i = 0; i < 6; i++) { pipe(g, [-33 - i * 3.9, s * 6, 6.65], [-33 - i * 3.9, s * Math.min(6, y.hb(-33 - i * 3.9) - 0.15), y.z(-33 - i * 3.9)], 0.1, S); pipe(g, [-33 - i * 3.9, s * 6, 6.6], [-31.4 - i * 3.9, s * 4.2, 5.2], 0.06, S, 4); } line(g, [-52, s * 5.4], [-32, s * 5.9], 6.87, 0.16); }); heliDeck(y, -42.5, 6.87, 4.8); deckNet(y, -52, -32, 6.85, () => 6.3);
+  two((s) => { gig(y, -12.4, s, 5.7, 5.9, 7, D); bracket(y, 13.6, s * 5.9, 11.6, 2.6, 1.8, 13.6, 2.2, s * 4.9); y.fit('slq32', 13.6, s * 5.9, 11.6, s * half); y.fit('srboc', 5.4, s * 3.9, B, s * half); y.fit('srboc', -5.4, s * 3.9, B, s * half); g.box(8.8, s * 5.03, 7, 2.6, 0.1, 2.2, shade(S, 0.62), S, K.CANVAS); cans(y, 15.6, s * 5.7, A, 3); cans(y, -30.6, s * 5.7, A, 3); whip(y, -31, s * 3.6, 12.8, 10); whip(y, -20.8, s * 3.4, 11.4, 10); whip(y, 10, s * 4.4, 11.5, 9); for (const x of [-7.6, -15.6]) { g.cyl(x, s * 3.4, x < -10 ? A : B, (x < -10 ? A : B) + 1.6, 0.45, 0.45, S, p.roof, K.STEEL, 1, 12); } });
+  y.fit('wsc3', -27.6, 2.6, 12.8, half); y.fit('wsc3', -27.6, -2.6, 12.8, -half); g.cyl(30.6, 0, 4.9, 5.75, 2.4, 2.4, S, p.roof, K.STEEL, 1, 22); g.cyl(-59.4, 0, 4.3, 5.3, 1.8, 1.8, S, p.roof, K.STEEL, 1, 18); g.box(-64.6, 0, 4.4, 2.2, 3.4, 1.3, S, p.roof);
+  y.anchors(53, 60, 0.9, 1, 0.55); hullNo(y, '1052', 53.4, 4.9, 2.3); hullNo(y, '1052', -61, 2.5, 1, false); y.clutter(28, 58, 14, [[30.6, 0, 6], [45, 0, 7], [56, 0, 6]]); y.flag('USA', -4.7, 28.4, 2); return y;
+}
+
 export const HULLS_US: Record<string, Entry> = {
   bunkerhill: { f: bunkerhill, paint: 'usn80', funnels: [[13.4, 3.2, 25.6], [-19, -3.4, 23.2]] },
   arleighburke: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] }, preble: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] },
   perry: { f: perry, paint: 'usn80', funnels: [[-25.2, 0, 13]] },
+  knox: { f: knox, paint: 'usn80', funnels: [[0, 0, 22]] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };

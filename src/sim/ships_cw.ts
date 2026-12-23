@@ -36,9 +36,9 @@ export const FLEET_CW: Record<string, ShipClass> = {
     id: 'knox', name: 'USS Knox', cls: 'Knox class', role: 'Frigate', nation: 'USA', era: E, type: 'DD', year: 1985,
     blurb: 'Forty-six of these single-screw ocean escorts carried the convoy war on paper for twenty years. A big bow sonar, ASROC and one long gun.',
     L: 133.5, B: 14.3, T: 4.6, std: 3011, full: 4250, speed: 27, power: '35,000 shp steam, 1 shaft', crew: 283, range: '4,500 nm at 20 kts', air: [['sh2', 1]], ...none,
-    hull: form({ bow: 0.46, run: 0.26, stern: 0.62, swl: 0.5, z: [4.9, 4.9, 8.2] }), citadel: [-26, 26], superstr: [-40, 30, 6, 12], eye: 19, top: 34, turn: 700, accel: 0.11,
+    hull: form({ bow: 0.46, run: 0.26, stern: 0.62, swl: 0.5, z: [4.6, 4.4, 7.6] }), citadel: [-26, 26], superstr: [-40, 30, 6, 12], eye: 19, top: 34, turn: 700, accel: 0.11,
     radar: [r('SPS-67 surface search', 42, 29), r('SPG-53 fire control', 34, 17, true)], airR: 230, sonar: { active: 15000, passive: 15000 }, tow: { name: 'SQR-18 towed array', gain: 2.6, max: 14 }, ecm: 0.36, chaff: 24, decoys: 6, defense: 1, noise: 0.7, searchlights: 0, smoke: false,
-    mounts: [on('us5_54', 44.6, 0, 0.2, 0, 145, 'gun'), on('asroc', 31, 0, 1, 0, 140, 'asroc'), on('harpoon13', 31, 0, 1.4, 0, 180, 'ssm'), on('phalanx', -57.5, 0, 0.8, 180, 150, 'ciws'), ...both('mk32f', -22, 5.6, 0, 45, 40, 'tt', true)].map((m) => (m.w === 'mk32f' ? { ...m, z: -0.1 } : m)),
+    mounts: [on('us5_54', 45, 0, 0.35, 0, 145, 'gun'), { ...on('asroc', 30.6, 0, 0, 0, 140, 'asroc'), z: 5.75 }, { ...on('harpoon13', 30.6, 0, 0, 0, 180, 'ssm'), z: 6.15 }, { ...on('phalanx', -59.4, 0, 0, 180, 150, 'ciws'), z: 5.3 }, ...both('mk32f', 8.4, 4.4, 0, 45, 40, 'tt', true).map((m) => ({ ...m, z: 7 }))],
   }, { ...US, gun: '5" gun' }),
   exeter: build({
     id: 'exeter', name: 'HMS Exeter', cls: 'Type 42 destroyer', nation: 'Britain', era: E, type: 'DD', year: 1987,
