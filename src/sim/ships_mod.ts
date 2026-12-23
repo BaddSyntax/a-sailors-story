@@ -19,8 +19,8 @@ export function subHull(L: number, B: number, axis: number, r: (t: number) => nu
   const o: number[][] = []; for (let i = 0; i <= 20; i++) { const t = i / 20, R = Math.max(0.05, r(t) * B / 2), z = R - axis, wl = z > 0 ? Math.sqrt(Math.max(0, R * R - axis * axis)) : 0.02; o.push([t, z > 0 ? Math.max(0.02, Math.min(flat, (R / (B / 2)) * flat)) : 0.01, Math.max(0.01, wl / (B / 2)), Math.max(0.02, z)]); } return o;
 }
 const round = (nose: number, tail: number) => (t: number) => { const x = 1 - t; return x < nose ? Math.pow(1 - Math.pow(1 - x / nose, 2.2), 0.5) : t < tail ? Math.pow(Math.sin((t / tail) * Math.PI / 2), 0.85) * 0.98 + 0.02 : 1; };
-export const SUBS: Record<string, { axis: number; r: (t: number) => number }> = { losangeles: { axis: 2.75, r: round(0.07, 0.3) }, charlie: { axis: 1.55, r: round(0.11, 0.42) }, alfa: { axis: 2.1, r: round(0.2, 0.42) } };
-const sh = (id: string, L: number, B: number, flat?: number) => subHull(L, B, SUBS[id].axis, SUBS[id].r, flat);
+export const SUBS: Record<string, { axis: number; r: (t: number) => number }> = { losangeles: { axis: 2.75, r: round(0.07, 0.3) }, charlie: { axis: 1.55, r: round(0.11, 0.42) }, alfa: { axis: 2.1, r: round(0.2, 0.42) }, trafalgar: { axis: 2.75, r: round(0.12, 0.38) }, victor3: { axis: 1.6, r: round(0.12, 0.46) }, akula: { axis: 2.2, r: round(0.13, 0.42) }, kilo: { axis: 1.5, r: round(0.11, 0.4) } };
+export const sh = (id: string, L: number, B: number, flat?: number) => subHull(L, B, SUBS[id].axis, SUBS[id].r, flat);
 
 const US = { ciws: 'Phalanx', ssm: 'Harpoon', tlam: 'Tomahawk', tt: 'Mk 46 torpedoes', sam: 'Sea Sparrow', asroc: 'ASROC' };
 const SU = { ciws: 'AK-630', rbu: 'RBU-6000', rbu1: 'RBU-1000', gun: '100 mm guns' };
