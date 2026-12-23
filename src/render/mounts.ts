@@ -4,9 +4,12 @@ import { modernMount } from './mounts_mod.ts';
 import { MORE } from './mounts_more.ts';
 import { NEW } from './mounts_new.ts';
 import { plain } from './mounts_extra.ts';
+import { LIGHT } from './mounts_light.ts';
+import { TURRETS } from './mounts_turret.ts';
+import { MEDIUM } from './mounts_medium.ts';
 
 /** A weapon mount: `base` trains, `barrel` also elevates about its trunnion. All face +x. */
-export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
+export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** nothing runs back when it fires */ rigid?: boolean; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
 export interface Paint { steel: V3; roof: V3; dark: V3 }
 export const PAINT: Record<string, Paint> = {
   USA: { steel: hex(0x8592a0), roof: hex(0x748190), dark: hex(0x1d2024) },
@@ -86,7 +89,7 @@ export function scaled(m: MountModel, k: number): MountModel { const base = new 
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
   const key = id + nation; let m = cache.get(key); if (m) return m;
-  const p = PAINT[nation] ?? PAINT.USA;
+  const p = PAINT[nation] ?? PAINT.USA, drawn = LIGHT[id] ?? TURRETS[id] ?? MEDIUM[id]; if (drawn) { m = drawn(p); cache.set(key, m); return m; }
   switch (id) {
     case 'us16_50': m = bigTurret(p, { outline: [[6.4, 0], [6.4, 4.1], [4.9, 5.6], [-7.2, 5.6], [-9.7, 4.2], [-9.7, 0]], top: [[4.4, 0], [4.4, 3.9], [3.6, 5.0], [-7.0, 5.1], [-9.4, 3.9], [-9.4, 0]], h: 3.7, ears: [-6.3, 6.9, 1.5], gun: barrel(16.4, 0.62, 0.36, shade(p.steel, 0.95), 1.7), ys: [2.97, 0, -2.97], tx: 4.6, tz: 1.75, muzzle: 16.4, hoods: [[2.6, 4.2], [2.6, -4.2], [-5.0, 2.8], [-5.0, -2.8]] }); break;
     case 'de38_52': m = bigTurret(p, { outline: [[5.6, 0], [5.6, 2.9], [3.9, 5.1], [-4.8, 5.4], [-8.2, 3.2], [-8.2, 0]], top: [[3.2, 0], [3.2, 2.6], [2.2, 3.7], [-4.6, 4.0], [-7.4, 2.7], [-7.4, 0]], h: 3.9, ears: [-5.0, 6.0, 1.3], gun: barrel(15.4, 0.6, 0.33, shade(p.steel, 0.95), 1.5), ys: [1.38, -1.38], tx: 4.2, tz: 1.8, muzzle: 15.4, hoods: [[1.2, 3.0], [1.2, -3.0], [-3.2, 2.6], [-3.2, -2.6]] }); break;
