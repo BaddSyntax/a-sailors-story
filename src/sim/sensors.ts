@@ -75,7 +75,7 @@ function modernSonar(w: World, s: Ship, o: Ship) {
 }
 
 export const airHorizon = (h: number, o: AirObj) => radarHorizon(h) + radarHorizon(Math.max(1, o.z));
-const airRadar = (s: Ship) => s.cls.airR ?? (s.cls.radar.length ? { USA: s.cls.full > 6000 ? 130 : 75, Britain: 90, Germany: 25, Japan: 30, USSR: 100, Russia: 200, China: 250, Netherlands: 200 }[s.cls.nation] : 0);
+const airRadar = (s: Ship) => s.cls.airR ?? (s.cls.radar.length ? ({ USA: s.cls.full > 6000 ? 130 : 75, Britain: 90, Germany: 25, Japan: 30, USSR: 100, Russia: 200, China: 250, Netherlands: 200 } as Record<string, number>)[s.cls.nation] ?? (s.cls.year > 1955 ? 180 : 60) : 0);
 /** One warning per raid, with a bearing from the nearest ship. */
 function vampire(w: World, side: number, o: AirObj) {
   const n = w.ships.filter((s) => s.side === side && !s.sunk).sort((a, b) => Math.hypot(a.x - o.x, a.y - o.y) - Math.hypot(b.x - o.x, b.y - o.y))[0]; if (!n || w.t - w.vampT[side] < 25) return; w.vampT[side] = w.t;
