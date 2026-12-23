@@ -58,7 +58,7 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
     } else dmg = pts.stopped * roll();
   }
   if (c.type === 'SS') { dmg *= 2; if (g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.002); }
-  s.hp -= dmg; if (through && g.cal > 100 && s.deck && Math.abs(y) < 20) burnAircraft(w, s, x, superstructure ? 0 : 1, 6 + Math.sqrt(g.mass) * 0.45);
+  s.hp -= dmg; if (through && g.cal > 100 && s.deck && !s.deck.spec.small && Math.abs(y) < 20) burnAircraft(w, s, x, superstructure ? 0 : 1, 6 + Math.sqrt(g.mass) * 0.45);
   if (through && g.cal > 30 && R.chance(p.ap ? 0.18 : 0.32)) s.fire = Math.min(8, s.fire + (g.cal / 160) * (c.type === 'CV' ? 1.6 : 1));
   const q = w.toWorld(s, x, y);
   w.events.push({ k: 'hit', x: q.x, y: q.y, z: h, cal: g.cal, ship: s.id, pen: through });
@@ -130,7 +130,7 @@ export function missileHit(w: World, s: Ship, m: Missile, x: number, y: number, 
     for (const [i, d] of c.mounts.entries()) if (Math.abs(d.x - x) < 5 + Math.sqrt(m.warhead) * 0.35 && R.chance(0.6 * armor) && s.mounts[i].hp > 0) { s.mounts[i].hp -= 1; }
     if (R.chance(0.35)) { s.director = Math.max(0.2, s.director - 0.4); w.msg(s.side, `${s.name}: fire control damaged`, 2); } if (s.radarOk && R.chance(0.3)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar out`, 2); }
     if (cit && R.chance(0.5 * armor)) { s.engine = Math.max(0, s.engine - R.range(0.2, 0.6)); w.msg(s.side, `${s.name}: machinery spaces wrecked`, 2); } if (x < -c.L * 0.38 && R.chance(0.4)) s.steering = Math.max(0.05, s.steering - 0.7);
-    if (R.chance((fast ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck) burnAircraft(w, s, x, 1, 8 + Math.sqrt(m.warhead) * 0.5);
+    if (R.chance((fast ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck && !s.deck.spec.small) burnAircraft(w, s, x, 1, 8 + Math.sqrt(m.warhead) * 0.5);
     if (armor > 0.8 && R.chance(0.03 * (c.magRisk ?? 1))) magazine(w, s, x);
   }
   // Fritz X went right through a battleship and burst under her.

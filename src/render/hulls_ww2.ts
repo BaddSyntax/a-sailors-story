@@ -2,7 +2,7 @@ import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { Yard, kingfisher, mountsBase } from './yard.ts';
+import { Yard, mountsBase } from './yard.ts';
 
 const BOOT = hex(0x1a1c1f), RED = hex(0x6a3029);
 const both = (f: (s: number) => void) => { f(1); f(-1); };
@@ -94,7 +94,7 @@ function grafspee(c: ShipClass) {
   g.cyl(25, 0, 12, 17.4, 2, 1.8, p.steel, p.roof); y.tier(16.5, 25.5, 3.4, 3.0, 14.6, 17, { ch: 1.2 }); g.cyl(20.5, 0, 14, 29, 2.1, 1.8, p.steel, p.roof, K.STEEL, 1, 18); y.tier(16.6, 24.6, 3.4, 2.8, 20.6, 21.2, { ch: 1, rail: false }); y.coam([[16.6, -3.4], [24.6, -2.8], [24.6, 2.8], [16.6, 3.4]], 21.2, 0.9); y.tier(17, 24, 4, 3.4, 25.4, 26, { ch: 1, rail: false }); y.coam([[17, -4], [24, -3.4], [24, 3.4], [17, 4]], 26, 0.9); y.director(20.5, 0, 28, 33.4, 2.0, 5.2, true); g.tube([20.5, 0, 33.4], [20.5, 0, 38], 0.12, 0.06, p.steel);
   y.funnel(3.2, 9.7, 22.5, 3.4, 2.8, 0, 1.4); g.cyl(3.2, 0, 17.4, 17.9, 5, 4.2, p.steel, p.roof, K.GRATE); y.mast(-3, 10, 36, [[27, 3.6]], 0); y.tier(-28, -18.5, 2.8, 2.8, 11.6, 14, { ch: 0.8 }); y.director(-23, 0, 13.6, 18, 1.9, 5, true); g.tube([-23, 0, 18], [-23, 0, 25], 0.14, 0.07, p.steel);
   both((s) => { y.light(3.2, s * 4.2, 17.9); y.director(12.5, s * 5.2, 12, 14.8, 1.2, 1.4); y.crane(9.2, s * 6.9, 9.7, 5, -2, s * 7.6, 18); y.boat(-8, s * 5.4, 10, 9.6, 2.6); y.boat(0.5, s * 7.6, 10.2, 8.4, 2.3); y.boat(-16.6, s * 7.4, 7.2, 7.4, 2.1); for (let i = 0; i < 3; i++) y.raft(34 - i * 2.3, s * 5.2, 9.9); });
-  y.catapult(11.5, 0, 12.9, 13, 0.42); g.add(kingfisher(hex(0x4c5a4a), hex(0x9fb0b6)), 11.8, 0.2, 16.2, 0.42, 0.95);
+  y.catapult(11.5, 0, 12.9, 13, 0.42);
   y.anchors(70, 83, 1.2, 1.9, 0.8); y.breakwater(61, 5, 1.1); y.cross(74, 8, K.TEAK); y.cross(-79, 7.5, K.TEAK);
   y.clutter(-86, 86, 52, [[45.5, 0, 17], [-42.5, 0, 17], [0, 0, 37], [-68, 5.7, 6], [-68, -5.7, 6], [74, 0, 9], [-79, 0, 8]]); y.flag('Germany', -3.8, 31, 2.6); return y;
 }
@@ -121,7 +121,7 @@ function princewales(c: ShipClass) {
   // Slab-sided bridge tower, hangars either side of the fore funnel, catapult deck across the ship.
   y.tier(7, 30, 7.4, 6.6, 10, 13.4, { ch: 1.6 }); y.tier(12, 30, 6.4, 6, 13.4, 19.4, { ch: 1.2 }); y.tier(13, 31, 7.4, 6.6, 19.4, 20.2, { ch: 1.4 }); y.tier(14, 26, 4.6, 4.2, 20.2, 23, { ch: 1 }); y.director(15.5, 0, 23, 29.6, 2.1, 4.4, true); y.director(22.5, 0, 22.6, 27, 1.8, 3.2, true); both((s) => { y.director(14, s * 6, 20.2, 24, 1.5, 1.9, true); y.tier(3, 13, 2.8, 2.8, 10, 15, { ch: 0.4, y: 7.2 * s, rail: false }); });
   y.funnel(2.4, 10, 25.4, 3.7, 3.1, 0, 1.5); y.funnel(-23, 10, 25, 3.7, 3.1, 0, 1.5); both((s) => { y.light(-19.2, s * 4.4, 17.4); y.light(-1.8, s * 4.4, 17.4); }); for (const x of [2.4, -23]) g.cyl(x, 0, 16.6, 17.2, 5, 5.2, p.steel, p.roof, K.GRATE);
-  g.box(-10.5, 0, 9.4, 9, 29, 0.6, p.steel, p.roof, K.DECK); y.catapult(-10.5, 0, 10.2, 27, Math.PI / 2); g.add(kingfisher(hex(0x5a655c), hex(0xa7b2b4)), -10.5, 5, 13.6, Math.PI / 2, 1.1); both((s) => y.crane(-4.8, s * 9.2, 10, 6.5, -15, s * 10.8, 19));
+  g.box(-10.5, 0, 9.4, 9, 29, 0.6, p.steel, p.roof, K.DECK); y.catapult(-10.5, 0, 10.2, 27, Math.PI / 2); both((s) => y.crane(-4.8, s * 9.2, 10, 6.5, -15, s * 10.8, 19));
   y.mast(9.4, 13, 45, [[32, 6], [39, 4.4]], 3.4); y.mast(-42.6, 16, 42, [[31, 5], [36, 3]], 2.4); y.director(-36, 0, 12.6, 17, 1.7, 2.6, true);
   both((s) => { y.boat(-31, s * 4.6, 13.2, 10, 2.7); y.boat(-16.4, s * 3.4, 10.2, 11, 2.8); for (let i = 0; i < 5; i++) { y.raft(25 - i * 2.6, s * 13.2, 7.3); y.raft(-44 + i * 2.6, s * 13.2, 7.3); } });
 

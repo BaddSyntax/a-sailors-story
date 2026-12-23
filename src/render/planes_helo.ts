@@ -1,5 +1,5 @@
 import { Geo, K, hex, shade } from './geo.ts';
-import type { P2, V3 } from './geo.ts';
+import type { Mover, P2, V3 } from './geo.ts';
 import { DK, GLASS, foil, loft, mirror, wings } from './planes_base.ts';
 import type { Mark, Sec, St } from './planes_base.ts';
 import { onBody, pane, rib, sideMark, wrap } from './planes_prop.ts';
@@ -18,25 +18,27 @@ const blade = (g: Geo, x: number, z: number, R: number, a: number, w: number, r0
   g.tube(p(0.1, 0), p(r0 + 0.5, 0), 0.09, 0.06, hex(0x54595b), 5, K.CANVAS, false); for (const [r, q, col] of [[r0 + 0.4, R * 0.5, c], [R * 0.5, R * 0.965, c], [R * 0.965, R, tip]] as [number, number, V3][]) { g.quad(p(r, -w), p(q, -w), p(q, w), p(r, w), shade(col, 1.25), K.CANVAS); g.quad(p(r, w, -0.04), p(q, w, -0.04), p(q, -w, -0.04), p(r, -w, -0.04), col, K.CANVAS); }
 };
 export function helo(o: Helo, state: string): Geo {
-  const g = new Geo(), col = hex(o.col), low = hex(o.low ?? o.col), lite = shade(col, 1.12), X = (d: number) => o.n - d, air = state === 'flying', seg = air ? 24 : 16, sub = air ? 3 : 2, S = (q: St[]): St[] => q.map((a) => [X(a[0]), a[1], a[2] + o.dz, a[3] + o.dz, a[4], a[5]]), Q = (p: P2): P2 => [X(p[0]), p[1] + o.dz];
+  const g = new Geo(), col = hex(o.col), low = hex(o.low ?? o.col), lite = shade(col, 1.12), X = (d: number) => o.n - d, air = state === 'flying' || state === 'run', seg = air ? 24 : 16, sub = air ? 3 : 2, S = (q: St[]): St[] => q.map((a) => [X(a[0]), a[1], a[2] + o.dz, a[3] + o.dz, a[4], a[5]]), Q = (p: P2): P2 => [X(p[0]), p[1] + o.dz];
   const body = S(o.body), B = onBody(body); loft(g, body, (_, up) => (up < -0.35 ? low : col), { seg, sub }); loft(g, S(o.roof), () => col, { seg, sub, cap: DK });
   // Windscreen in three panels with pillars, then doors and cabin windows on both sides.
   const [d0, d1, a0] = o.screen; wrap(g, B, X(d0), X(d1), a0, Math.PI - a0, GLASS, K.GLASS, 0.03, 10); for (const a of [a0, a0 + (Math.PI - 2 * a0) * 0.33, Math.PI / 2, Math.PI - a0 - (Math.PI - 2 * a0) * 0.33, Math.PI - a0]) rib(g, B, [[X(d0), a], [X(d1), a]], 0.035, col); rib(g, B, [[X(d0), a0], [X(d0), Math.PI - a0]], 0.035, col, 10); rib(g, B, [[X(d1), a0], [X(d1), Math.PI - a0]], 0.035, col, 10);
   for (const q of o.panes) mirror((s) => { const p = q.map(Q) as [P2, P2, P2, P2]; pane(g, B, p, s, GLASS); for (let i = 0; i < 4; i++) { const a = p[i], b = p[(i + 1) % 4]; g.tube(B.flank(a[0], a[1], s, 0.02), B.flank(b[0], b[1], s, 0.02), 0.022, 0.022, shade(col, 0.8), 4, K.CANVAS, false); } });
   if (o.fin) foil(g, o.fin.map(([z, l, t, th]) => ({ a: [X(l), 0, z + o.dz] as V3, b: [X(t), 0, z + o.dz] as V3, t: th })), [0, 1, 0], col, col, false);
   const tail: Sec[] = o.tail.map((q) => [X(q[0]), X(q[1]), q[2], q[3] + o.dz, q[4]]); if (o.tailOne) foil(g, tail.map((q) => ({ a: [q[0], o.tailOne! * q[2], q[3]] as V3, b: [q[1], o.tailOne! * q[2], q[3]] as V3, t: q[4] })), [0, 0, 1], lite, low, false); else wings(g, tail, lite, low, false);
-  if (o.tr) { const [d, z, R, n, s] = o.tr, c: V3 = [X(d), s * 0.34, z + o.dz]; g.tube([X(d), 0, z + o.dz], c, 0.16, 0.1, shade(col, 0.7), 8); for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + 0.35, C = Math.cos(a), N = Math.sin(a), p = (r: number, k: number): V3 => [c[0] + C * r - N * k, c[1], c[2] + N * r + C * k]; g.quad(p(0.15, -0.09), p(R * 0.9, -0.09), p(R * 0.9, 0.09), p(0.15, 0.09), hex(0x2c3134), K.CANVAS); g.quad(p(R * 0.9, -0.09), p(R, -0.09), p(R, 0.09), p(R * 0.9, 0.09), hex(0xb59a3c), K.CANVAS); } }
+  if (o.tr) { const [d, z, R, n, s] = o.tr, c: V3 = [X(d), s * 0.34, z + o.dz]; g.tube([X(d), 0, z + o.dz], c, 0.16, 0.1, shade(col, 0.7), 8); if (!air) tailBlades(g, c, R, n); }
   for (const [d, y, z, r, y0, z0] of o.wheels) for (const s of y ? [1, -1] : [1]) { const b: V3 = [X(d), s * y, z + r + o.dz]; g.tube([X(d) + 0.25, s * y0, z0 + o.dz], b, 0.07, 0.06, hex(0x8d9496), 6); g.tube([b[0], b[1] - 0.09, b[2]], [b[0], b[1] + 0.09, b[2]], r, r, hex(0x1d2022), 14, K.DARK); g.tube([b[0], b[1] + s * 0.09, b[2]], [b[0], b[1] + s * 0.11, b[2]], r * 0.5, r * 0.5, hex(0xa9afb0), 8); }
   if (o.side) sideMark(g, B, X(o.side[0]), o.side[1] + o.dz, o.side[2], o.mark); o.extra?.(g, { col, lite, X, dz: o.dz }, state);
   if (!air) { const [d, zs, R, n, w] = o.rotor; g.cyl(X(d), 0, zs[0] - 0.9 + o.dz, zs[zs.length - 1] + 0.1 + o.dz, 0.17, 0.17, DK, DK); for (const z of zs) for (let i = 0; i < n; i++) blade(g, X(d), z + o.dz, R, state === 'folded' ? Math.PI + (i - (n - 1) / 2) * 0.11 : (i / n) * 6.2832 + 0.3, w); }
   return g;
 }
-/** Turning rotor, drawn as its own mesh so it can spin. */
-export function rotor(id: string): Geo | null {
-  const o = HELOS[id]; if (!o) return null; const g = new Geo(), [, zs, R, n, w] = o.rotor, grey = hex(0x3b4144); g.cyl(0, 0, zs[0] - 0.9 + o.dz, zs[zs.length - 1] + 0.12 + o.dz, 0.17, 0.15, grey, grey);
-  zs.forEach((z, k) => { g.cyl(0, 0, z - 0.08 + o.dz, z + 0.1 + o.dz, 0.42, 0.36, grey, hex(0x565d60), K.STEEL, 1, 14); for (let i = 0; i < n; i++) blade(g, 0, z + o.dz, R, ((i + k * 0.5) / n) * 6.2832, w); }); return g;
+/** Tail rotor blades round c, turning about the y axis. */
+function tailBlades(g: Geo, c: V3, R: number, n: number) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + 0.35, C = Math.cos(a), N = Math.sin(a), p = (r: number, k: number): V3 => [c[0] + C * r - N * k, c[1], c[2] + N * r + C * k]; g.quad(p(0.15, -0.09), p(R * 0.9, -0.09), p(R * 0.9, 0.09), p(0.15, 0.09), hex(0x2c3134), K.CANVAS); g.quad(p(R * 0.9, -0.09), p(R, -0.09), p(R, 0.09), p(R * 0.9, 0.09), hex(0xb59a3c), K.CANVAS); } }
+/** The turning rotors, each round its own axis. Rotors that share a mast go opposite ways, as on the Kamovs. */
+export function rotors(id: string): Mover[] {
+  const o = HELOS[id]; if (!o) return []; const [d, zs, R, n, w] = o.rotor, grey = hex(0x3b4144);
+  const l = zs.map((z, k): Mover => { const g = new Geo(), H = z + o.dz; if (!k) g.cyl(0, 0, -0.9, zs[zs.length - 1] - z + 0.12, 0.17, 0.15, grey, grey); g.cyl(0, 0, -0.08, 0.1, 0.42, 0.36, grey, hex(0x565d60), K.STEEL, 1, 14); for (let i = 0; i < n; i++) blade(g, 0, 0, R, (i / n) * 6.2832, w); return { g, x: o.n - d, y: 0, z: H, axis: 'z', rate: k % 2 ? -23 : 23, blades: n, r: R }; });
+  if (o.tr) { const [a, z, r, q, s] = o.tr, g = new Geo(); tailBlades(g, [0, 0, 0], r, q); l.push({ g, x: o.n - a, y: s * 0.34, z: z + o.dz, axis: 'y', rate: 70, blades: q, r }); } return l;
 }
-export const rotorX = (id: string) => { const o = HELOS[id]; return o ? o.n - o.rotor[0] : 0; };
 
 const pods = (g: Geo, X: (d: number) => number, dz: number, col: V3, d: number, y: number, z: number, l: number, r: number, k = 1) => mirror((s) => loft(g, ([[0, 0.12], [0.1, 0.62], [0.3, 1], [0.68, 0.95], [1, 0.12]] as P2[]).map(([f, q]): St => [X(d + l * f), r * q * k, z + r * q + dz, z - r * q + dz, 2.2, y]), () => col, { seg: 14, sub: 2, side: s }));
 const jets = (g: Geo, X: (d: number) => number, dz: number, d: number, y: number, z: number, r: number) => mirror((s) => g.tube([X(d), s * y, z + dz], [X(d) + 0.05, s * y, z + dz], r, r, DK, 12, K.DARK));

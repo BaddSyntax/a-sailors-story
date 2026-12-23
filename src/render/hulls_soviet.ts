@@ -80,7 +80,7 @@ export function kirov(c: ShipClass) {
   // Missile deck.
   house(y, sym([[90.4, 3], [88.6, 5.6], [79.6, 5.6]]), y.z(80) - 0.4, y.z(88) + 1.7, { roof: ROOF, ports: false, rail: 'none' }); two((s) => { line(g, [66, s * 9.2], [46, s * 9], 9.62, 0.24, shade(S, 0.55)); line(g, [-66, s * 11.2], [-86, s * 10.6], 9.56, 0.24, shade(S, 0.55)); }); two((s) => { g.box(84, s * 5.62, y.z(84) + 0.2, 6, 0.1, 1.3, shade(S, 0.75), S, K.GRATE); });
   // Quarterdeck: helicopter spot, lift to the hangar below, towed-sonar door in the stern.
-  g.cyl(-111.5, 0, 7.1, 7.16, 6.6, 6.6, green, hex(0x5a3a33), K.DECK, 1, 8); heliDeck(y, -111.5, 7.2, 6, hex(0xd8d6cc)); circle(g, -111.5, 0, 7.2, 1.6, 0.2, hex(0xd8d6cc)); g.box(-94, 0, 7.12, 12.4, 6.2, 0.05, DK, shade(ROOF, 0.85)); g.add(plane('ka27', 'folded'), -94, 0, 9.35, 0); g.box(-123, 0, 7, 5.4, 11.6, 1.3, S, ROOF); g.box(-125.9, 0, 3.2, 0.5, 6, 3.4, shade(S, 0.8), S); openRail(y, side(-88.2, -87.8, -12, 12), 9.5);
+  g.cyl(-111.5, 0, 7.1, 7.16, 6.6, 6.6, green, hex(0x5a3a33), K.DECK, 1, 8); heliDeck(y, -111.5, 7.2, 6, hex(0xd8d6cc)); circle(g, -111.5, 0, 7.2, 1.6, 0.2, hex(0xd8d6cc)); g.box(-94, 0, 7.12, 12.4, 6.2, 0.05, DK, shade(ROOF, 0.85)); g.box(-123, 0, 7, 5.4, 11.6, 1.3, S, ROOF); g.box(-125.9, 0, 3.2, 0.5, 6, 3.4, shade(S, 0.8), S); openRail(y, side(-88.2, -87.8, -12, 12), 9.5);
   sideNo(y, '181', 60, 5.6, 3.6, INK); y.anchors(106, 118, 1.7, 2.2, 0.9); y.breakwater(69.4, 8, 1.3); y.clutter(-122, 118, 90, [[39, 0, 14], [59.5, 0, 12], [78, 0, 8], [89, 0, 7], [101, 0, 4], [-20, 0, 54], [-78, 0, 9], [-111, 0, 12], [-94, 0, 9], [-122, 0, 7]]); y.flag('USSR', -39.4, 40, 3); return y;
 }
 

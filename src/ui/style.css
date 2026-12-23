@@ -68,4 +68,5 @@ select{background:#12242f;border:1px solid var(--line);border-radius:6px;padding
 @media (max-height:520px) and (orientation:landscape){.sens{top:8px;max-height:calc(100vh - 16px);width:min(520px,calc(100vw - 170px))}.sens .two{max-width:360px;margin:auto}}
 .views{flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}.views small{flex-basis:100%;text-align:center;color:var(--dim)}.views #vo,.views #vi{min-width:40px}
 .views{background:rgba(8,20,30,.82);border-radius:8px;padding:.4em .6em}.ency .list,.ency .info,.page.clear .bar{background:rgba(8,20,30,.9)}
+.menu .who{position:absolute;right:1.6em;bottom:1.2em;text-align:right;line-height:1.45;color:#dfe8ec;text-shadow:0 1px 3px #000;opacity:.85}
 .menu .ver{display:block;margin-top:1.4em;color:var(--dim);opacity:.8}

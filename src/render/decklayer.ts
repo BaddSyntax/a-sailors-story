@@ -1,7 +1,12 @@
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
-import { plane, planeMaterial, rotor, rotorX, stance } from './planes.ts';
+import type { Mover } from './geo.ts';
+import { plane, planeMaterial, stance } from './planes.ts';
+import { rotors } from './planes_helo.ts';
+import { moverGeo, swing } from './movers.ts';
+import type { ShipUniforms } from './shipmodel.ts';
+import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { newDeck, slotAt } from '../sim/deck.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
@@ -12,7 +17,7 @@ const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.
 /** An aircraft standing on its wheels, or with the engine running. */
 function standing(id: string, st: 'parked' | 'folded' | 'run') {
   const k = id + st; let q = geos.get(k); if (q) return q; const g = new Geo(), dark = hex(0x1d2124), z = lift0(id), kind = PLANES[id].kind;
-  g.add(plane(id, st === 'run' && kind !== 'prop' ? 'parked' : st), 0, 0, z);
+  g.add(plane(id, st === 'run' && kind === 'jet' ? 'parked' : st), 0, 0, z);
   if (kind === 'jet' && stance(id) === undefined) { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); }
   q = g.build(); geos.set(k, q); return q;
 }
@@ -27,27 +32,45 @@ function hangarGeo(c: ShipClass, d: Deck) {
   return g.build();
 }
 
+/** Rotors and propellers of an aircraft with its engines running on deck. */
+const live = new Map<string, Mover[]>();
+const running = (id: string) => { let l = live.get(id); if (!l) live.set(id, (l = PLANES[id].kind === 'jet' ? [] : [...rotors(id), ...plane(id, 'run').movers])); return l; };
+/** A lift well or hangar: what is seen through the hole, and the plate that rides up and down. */
+interface Well { cut: [THREE.Vector3, THREE.Vector3]; in: THREE.Group; plate: THREE.Mesh | null; depth: number; open: number }
 interface Batch { m: THREE.InstancedMesh; n: number }
 /** Aircraft on the flight deck, on the lifts, and below when the hangar is open to view. */
 export class DeckLayer {
-  root = new THREE.Group(); c: ShipClass; first: Deck; hangar = false; private batches = new Map<string, Batch>(); private o = new THREE.Object3D(); private col = new THREE.Color(); private wells: THREE.Mesh[]; private room: THREE.Mesh | null = null; private spin = 0;
-  constructor(c: ShipClass) {
-    this.c = c; this.first = newDeck(c.id, c.air)!; mat ??= planeMaterial(); plate ??= new THREE.MeshStandardMaterial({ color: 0x3a4147, roughness: 0.9 });
-    this.wells = this.first.spec.lifts.map((l) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(l.l, l.w), plate!.clone()); m.position.set(l.x, l.y, this.first.spec.z + 0.07); m.receiveShadow = true; m.visible = false; this.root.add(m); return m; }); this.pose(this.first, 0);
+  root = new THREE.Group(); c: ShipClass; first: Deck; hangar = false; private batches = new Map<string, Batch>(); private o = new THREE.Object3D(); private col = new THREE.Color(); private wells: Well[]; private room: THREE.Mesh | null = null; private spin = new Map<string, number>(); private u: ShipUniforms;
+  constructor(c: ShipClass, u: ShipUniforms) {
+    this.c = c; this.u = u; this.o.rotation.order = 'ZYX'; this.first = newDeck(c.id, c.air)!; mat ??= planeMaterial(); plate ??= new THREE.MeshStandardMaterial({ color: 0x3a4147, roughness: 0.9 });
+    const sp = this.first.spec, dark = new THREE.MeshStandardMaterial({ color: 0x1b2024, roughness: 1, side: THREE.BackSide }), V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    this.wells = sp.lifts.map((l) => {
+      const g = new THREE.Group(); g.visible = false; this.root.add(g); const box = (x: number, y: number, z0: number, z1: number, lx: number, ly: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(lx, ly, z1 - z0), dark); m.position.set(x, y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); };
+      if (l.door !== undefined) { const s = SHEDS[c.id], w = s.w! / 2, h = s.h!; box(l.door + 7.6, l.y, sp.z - 0.04, sp.z + h + 0.1, 16.2, w * 2 + 0.2); return { cut: [V(l.door - 1.1, l.y - w, sp.z), V(l.door + 15.6, l.y + w, sp.z + h)], in: g, plate: null, depth: 0, open: 0 }; }
+      const depth = sp.z - sp.hangar.z, side = Math.abs(l.y) + l.w / 2 > sp.hangar.half + 3, m = new THREE.Mesh(new THREE.BoxGeometry(l.l - 0.1, l.w - 0.1, 0.4), plate!); m.receiveShadow = m.castShadow = true; m.position.set(l.x, l.y, sp.z - 0.17); g.add(m);
+      if (!side) box(l.x, l.y, sp.hangar.z - 0.5, sp.z - 0.02, l.l + 0.1, l.w + 0.1); return { cut: [V(l.x - l.l / 2, l.y - l.w / 2, sp.hangar.z - 0.4), V(l.x + l.l / 2, l.y + l.w / 2, sp.z + 0.3)], in: g, plate: m, depth, open: 0 };
+    }); this.pose(this.first, 0);
   }
-  private put(k: string, geo: () => THREE.BufferGeometry, x: number, y: number, z: number, r: number, dim: number) {
+  private put(k: string, geo: () => THREE.BufferGeometry, dim: number) {
     let b = this.batches.get(k); if (!b) { const m = new THREE.InstancedMesh(geo(), mat!, CAP); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.setColorAt(0, this.col.setScalar(1)); this.root.add(m); this.batches.set(k, (b = { m, n: 0 })); } if (b.n >= CAP) return;
-    this.o.position.set(x, y, z); this.o.rotation.set(0, 0, r); this.o.updateMatrix(); b.m.setMatrixAt(b.n, this.o.matrix); b.m.setColorAt(b.n++, this.col.setScalar(dim));
+    this.o.updateMatrix(); b.m.setMatrixAt(b.n, this.o.matrix); b.m.setColorAt(b.n++, this.col.setScalar(dim));
   }
-  private one(p: DeckPlane, z: number) {
-    const s = p.running ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.82 * p.low, kind = p.running && p.folded ? 'folded' : s; this.put(p.type + kind, () => standing(p.type, kind), p.x, p.y, z + p.h, p.r, dim);
-    if (PLANES[p.type].kind === 'helo' && !p.folded) { const q = rotorX(p.type); if (!geos.has('r' + p.type)) geos.set('r' + p.type, rotor(p.type)!.build()); this.put('r' + p.type, () => geos.get('r' + p.type)!, p.x + Math.cos(p.r) * q, p.y + Math.sin(p.r) * q, z + p.h + lift0(p.type), p.running ? this.spin * 2 : p.r, dim); }
+  private one(p: DeckPlane, z: number, dt: number) {
+    const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.6 * p.low; o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return;
+    const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type); running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z); o.rotation.set(m.axis === 'x' ? a : 0, m.axis === 'y' ? a : 0, p.r + (m.axis === 'z' ? a : 0)); this.put(k, () => moverGeo(m), dim); });
   }
+  private done = new Set<string>();
   pose(d: Deck, dt: number) {
-    this.spin += dt * 9; for (const b of this.batches.values()) b.n = 0; const sp = d.spec, h = sp.hangar;
+    this.done.clear(); for (const b of this.batches.values()) b.n = 0; const sp = d.spec, h = sp.hangar, u = this.u; let n = 0;
     if (this.hangar && !this.room) { this.room = new THREE.Mesh(hangarGeo(this.c, d), mat!); this.room.castShadow = this.room.receiveShadow = true; this.root.add(this.room); } if (this.room) this.room.visible = this.hangar;
-    for (const p of d.planes) { if (this.hangar ? p.low < 0.02 : p.low > 0.98) continue; if (this.hangar && p.st === 'hangar' && !slotAt(h, p.slot).shown) continue; this.one(p, this.hangar ? h.z + 0.1 + (1 - p.low) * 6 : sp.z + 0.02); }
-    d.lifts.forEach((l, i) => { const w = this.wells[i]; w.visible = !this.hangar && l.low > 0.01; (w.material as THREE.MeshStandardMaterial).color.setScalar(0.09 * (1 - l.low * 0.88)); });
+    d.lifts.forEach((l, i) => {
+      const w = this.wells[i], shed = !w.plate; w.open = shed ? Math.max(0, Math.min(1, w.open + (l.who >= 0 ? dt : -dt) / 3)) : l.low; w.in.visible = !this.hangar && w.open > 0.005; if (w.plate) w.plate.position.z = sp.z - 0.17 - l.low * w.depth;
+      if (w.in.visible && n < 4) { u.uCutA.value[n].copy(w.cut[0]); u.uCutB.value[n].copy(w.cut[1]); if (shed) u.uCutB.value[n].z = sp.z + (w.cut[1].z - sp.z) * w.open; n++; }
+    }); u.uCuts.value = n;
+    for (const p of d.planes) {
+      if (this.hangar) { if (p.low < 0.02 || (p.st === 'hangar' && !slotAt(h, p.slot).shown)) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
+      const w = this.wells[p.lift]; if (p.low > 0.98 && !(w && w.open > 0.02 && (p.st !== 'hangar' || !w.plate))) continue; this.one(p, sp.z + 0.02 - p.low * (w?.depth ?? 0), dt);
+    }
     for (const b of this.batches.values()) { b.m.count = b.n; b.m.visible = b.n > 0; b.m.instanceMatrix.needsUpdate = true; b.m.instanceColor!.needsUpdate = true; }
   }
   dispose() { for (const b of this.batches.values()) b.m.dispose(); this.room?.geometry.dispose(); }

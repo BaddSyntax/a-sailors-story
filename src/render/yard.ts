@@ -8,7 +8,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop'; rate: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane'; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
@@ -154,8 +154,8 @@ export class Yard {
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
   offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; }
-  catapult(x: number, y: number, z: number, l: number, rot: number) { const { g, p } = this, c = Math.cos(rot), s = Math.sin(rot); g.cyl(x, y, z - 0.6, z, 1.6, 1.6, p.steel, p.roof); g.box(x, y, z, l, 1.7, 1, p.steel, shade(p.roof, 1.1), K.GRATE, rot); for (const d of [0.55, -0.55]) g.box(x - s * d, y + c * d, z + 1, l, 0.16, 0.13, p.dark, shade(p.steel, 1.3), K.STEEL, rot); }
-  crane(x: number, y: number, z: number, h: number, tx: number, ty: number, tz: number) { const { g, p } = this; g.cyl(x, y, z, z + h, 0.7, 0.7, p.steel, p.roof); g.tube([x, y, z + h * 0.8], [tx, ty, tz], 0.32, 0.14, shade(p.steel, 1.12), 6); g.tube([x, y, z + h], [tx, ty, tz], 0.05, 0.05, p.dark, 4); }
+  catapult(x: number, y: number, z: number, l: number, rot: number) { const { p } = this, g = new Geo(); this.g.cyl(x, y, z - 0.6, z, 1.6, 1.6, p.steel, p.roof); g.box(0, 0, 0, l, 1.7, 1, p.steel, shade(p.roof, 1.1), K.GRATE); for (const d of [0.55, -0.55]) g.box(0, d, 1, l, 0.16, 0.13, p.dark, shade(p.steel, 1.3), K.STEEL); this.spins.push({ x, y, z, g, kind: 'cat', rate: 0, face: 0, rest: rot, l }); }
+  crane(x: number, y: number, z: number, h: number, tx: number, ty: number, tz: number) { const { g, p } = this; g.cyl(x, y, z, z + h, 0.7, 0.7, p.steel, p.roof); const l = Math.hypot(tx - x, ty - y), up = tz - z - h * 0.8, b = new Geo(); b.tube([0, 0, 0], [l, 0, up], 0.32, 0.14, shade(p.steel, 1.12), 6); b.tube([0, 0, h * 0.2], [l, 0, up], 0.05, 0.05, p.dark, 4); this.spins.push({ x, y, z: z + h * 0.8, g: b, kind: 'crane', rate: 0, face: 0, rest: Math.atan2(ty - y, tx - x), l, up }); }
   /** Cargo hatch with coaming and tarpaulin. */
   hatch(x: number, z: number, l: number, w: number) { const { g, p } = this; g.box(x, 0, z, l, w, 1, p.steel, shade(p.steel, 1.15)); g.box(x, 0, z + 1, l - 0.4, w - 0.4, 0.14, p.dark, hex(0x6f6a58), K.CANVAS); for (let i = 1; i < 5; i++) g.box(x - l / 2 + (l * i) / 5, 0, z + 1.14, 0.14, w - 0.4, 0.05, p.dark, hex(0x4d493d)); for (const s of [1, -1]) g.box(x, s * (w / 2 - 0.5), z + 1.14, l - 0.5, 0.12, 0.06, p.dark, hex(0x4d493d)); }
   /** Mast or king-post pair with cargo booms lowered over the hatches fore and aft. */
@@ -177,15 +177,6 @@ export class Yard {
     else if (nation === 'Germany' && this.c.year > 1950) { q(0, 0, 1.6, 1, hex(0xc9a23a), 0); q(0, 0.34, 1.6, 0.33, hex(0xa3262a), 0.02); q(0, 0.67, 1.6, 0.33, hex(0x191919), 0.02); }
     else { q(0, 0, 1.6, 1, hex(0xd9d6cb), 0); q(0, 0.41, 1.6, 0.18, hex(0x191919), 0.02); q(0.52, 0, 0.18, 1, hex(0x191919), 0.02); q(0.49, 0.33, 0.24, 0.34, hex(0x191919), 0.03); }
   }
-}
-
-export function kingfisher(col: V3, belly: V3) {
-  const g = new Geo(), dk = hex(0x20262c);
-  g.tube([-4.6, 0, 0], [3.6, 0, 0.1], 0.3, 0.62, col, 10); g.tube([3.6, 0, 0.1], [4.5, 0, 0.1], 0.66, 0.6, belly, 12); g.box(4.55, 0, 0, 0.08, 2.6, 0.12, dk);
-  g.prism([[2.1, 5.45], [1.7, 5.5], [0.4, 5.3], [0.2, 0], [0.4, -5.3], [1.7, -5.5], [2.1, -5.45], [2.4, 0]], 0.05, 0.22, belly, col); g.prism([[-3.6, 1.9], [-4.7, 1.8], [-4.8, 0], [-4.7, -1.8], [-3.6, -1.9], [-3.3, 0]], 0.1, 0.2, belly, col); g.box(-4.4, 0, 0.1, 1.2, 0.1, 1.3, col);
-  g.tube([-1.6, 0, 0.62], [1.5, 0, 0.72], 0.32, 0.36, hex(0x5d7079), 8); g.tube([-3.4, 0, -1.7], [4.2, 0, -1.6], 0.3, 0.42, belly, 8); g.tube([1, 0, -1.6], [1, 0, 0], 0.12, 0.12, dk); 
-  for (const s of [1, -1]) { g.cyl(1.0, s * 3.9, 0.24, 0.25, 0.75, 0.75, hex(0x25345e), hex(0x25345e), K.CANVAS, 1, 14); g.box(1.0, s * 3.9, 0.255, 0.45, 1.9, 0.01, hex(0xd8d8d0), hex(0xd8d8d0), K.CANVAS); }
-  return g;
 }
 
 export function mountsBase(y: Yard, tubs: (w: string) => number) {

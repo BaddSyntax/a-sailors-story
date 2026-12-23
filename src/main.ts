@@ -29,8 +29,9 @@ import { fireChaff, how, jamming, knows } from './sim/ew.ts';
 import { PLANES } from './sim/planedefs.ts';
 import { LIMIT } from './sim/damage.ts';
 import { className } from './sim/classnames.ts';
+import type { ShipClass } from './sim/shipdef.ts';
 
-declare const __BUILT__: string;
+declare const __BUILT__: string, __VERSION__: string, __BUILD__: number;
 
 const $ = <T extends HTMLElement>(q: string, r: ParentNode = document) => r.querySelector(q) as T;
 const ui = $('#ui');
@@ -51,6 +52,8 @@ const show = (...e: HTMLElement[]) => ui.replaceChildren(...e);
 const fmt = (x: number) => String(Math.round(((x / DEG) % 360 + 360) % 360) % 360).padStart(3, '0');
 const click = (el: ParentNode, q: string, f: (e: Event) => void) => $(q, el).addEventListener('click', (e) => { snd.start(); snd.click(); f(e); });
 
+/** "Iowa class", but "Kawasaki tanker" as it is. */
+const classLine = (c: ShipClass) => className(c) + (/ship|tanker|refit|\(/i.test(className(c)) ? '' : ' class');
 let menuShip = '';
 /** A different ship steams past the main menu every time. */
 const menuBattle = (): Setup => {
@@ -61,7 +64,7 @@ const menuBattle = (): Setup => {
 // ---- Menus -------------------------------------------------------------------------------
 function menu() {
   mode = 'menu'; me = null; sel = -1; paused = false; speed = 0; load(menuBattle()); world.over = 0; view.mpp = targetMpp = clamp((world.ships[0].cls.L * 1.75) / innerWidth, 0.09, 0.8);
-  const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav><small class="ver">Version of ${__BUILT__}</small></div>`);
+  const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav><small class="ver">Version ${__VERSION__}, build ${__BUILD__} (${__BUILT__})</small><small class="who">${world.ships[0].name}<br>${classLine(world.ships[0].cls)}</small></div>`);
   click(m, '#b', battles); click(m, '#w', watch); click(m, '#ed', () => editor()); click(m, '#e', () => ency('iowa')); click(m, '#o', options); show(m);
 }
 /** A player-made mission as something the battle screen can start. */

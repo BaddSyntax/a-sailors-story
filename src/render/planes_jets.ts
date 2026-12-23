@@ -1,5 +1,6 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
+import { dome } from './planes_dome.ts';
 import { DK, GLASS, WHITE, badge, cutAt, foil, insignia, loft, mirror, smooth, wings } from './planes_base.ts';
 import type { Fold, Mark, Sec, St } from './planes_base.ts';
 
@@ -215,9 +216,9 @@ export const JETS: Record<string, Jet> = {
     side: [-3.4, 1.02, -0.3, 0.44], text: [['NAVY', -5.3, 0.95, -0.3, 0.46, INK], ['600', 6.4, 0.99, -0.12, 0.4, INK]], gear: { nx: 6.9, mx: 0.2, my: 3.2, r: 0.46, h: 1.95, nr: 0.28 },
     extra: (g, c, state) => {
       // Rotodome on its pylon, with the diagonal struts behind.
-      const x = -1.5, r = 3.66, z = 3.12; loft(g, [[-0.35, 0.1, 2.86, 0.6, 3], [-0.7, 0.24, 2.9, 0.55, 3], [-2.4, 0.24, 2.9, 1.5, 3], [-2.9, 0.1, 2.86, 1.7, 3]], () => c.top, { seg: 12, sub: 1, cap: c.top }); mirror((s) => g.tube([-2.6, s * 0.12, 1.85], [-3.6, s * 0.7, 0.4], 0.11, 0.13, c.top, 6));
-      const prof: P2[] = [[0.02, z + 0.4], [r * 0.45, z + 0.36], [r * 0.8, z + 0.23], [r * 0.97, z + 0.07], [r, z], [r * 0.97, z - 0.08], [r * 0.78, z - 0.24], [r * 0.4, z - 0.36], [0.02, z - 0.4]]; g.skin(prof.map(([q, h]) => Array.from({ length: 40 }, (_, i): V3 => { const a = (i / 40) * 6.2832; return [x + Math.cos(a) * q, Math.sin(a) * q, h]; })), (i) => (i < 4 ? shade(c.top, 1.05) : c.low), K.CANVAS); g.box(x, 0, z + 0.36, 0.95, r * 1.1, 0.045, shade(c.top, 0.7), shade(c.top, 0.72), K.CANVAS); g.box(x, 0, z + 0.39, 0.5, 0.5, 0.05, DK, DK);
-      mirror((s) => { const y = s * 3.34, zz = 0.72; g.tube([3.6, y, zz], [4.05, y, zz], 0.3, 0.27, DK, 12); g.tube([4.05, y, zz], [4.45, y, zz], 0.27, 0.03, DK, 12); if (state === 'flying') propDisc(g, 4.0, y, zz, 2.05); else for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; g.tube([4.0, y, zz], [4.0, y + Math.cos(a) * 2.05, zz + Math.sin(a) * 2.05], 0.15, 0.12, DK, 5); } });
+      loft(g, [[-0.35, 0.1, 2.86, 0.6, 3], [-0.7, 0.24, 2.9, 0.55, 3], [-2.4, 0.24, 2.9, 1.5, 3], [-2.9, 0.1, 2.86, 1.7, 3]], () => c.top, { seg: 12, sub: 1, cap: c.top }); mirror((s) => g.tube([-2.6, s * 0.12, 1.85], [-3.6, s * 0.7, 0.4], 0.11, 0.13, c.top, 6));
+      if (state !== 'flying') dome(g, 'e2');
+      mirror((s) => { const y = s * 3.34, zz = 0.72; g.tube([3.6, y, zz], [4.05, y, zz], 0.3, 0.27, DK, 12); g.tube([4.05, y, zz], [4.45, y, zz], 0.27, 0.03, DK, 12); if (state === 'flying' || state === 'run') propDisc(g, 4.0, y, zz, 2.05); else for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.5; g.tube([4.0, y, zz], [4.0, y + Math.cos(a) * 2.05, zz + Math.sin(a) * 2.05], 0.15, 0.12, DK, 5); } });
     },
   },
   s3: {
@@ -234,7 +235,10 @@ export const JETS: Record<string, Jet> = {
 };
 /** Fixed refuelling probe ahead of the windscreen. */
 function refuel(g: Geo, x: number, y: number, c: V3) { g.tube([x, y, 0.85], [x + 0.5, y * 1.3, 1.5], 0.09, 0.07, c, 7); g.tube([x + 0.5, y * 1.3, 1.5], [x + 1.15, y * 1.4, 1.62], 0.06, 0.045, WHITE, 7); }
-export function propDisc(g: Geo, x: number, y: number, z: number, r: number, n = 4) { const t = new Geo(), N = 28; for (let i = 0; i < N; i++) { const a = (i / N) * 6.2832, b = ((i + 1) / N) * 6.2832, bl = (i * n) % N < n, cl = hex(bl ? 0x3a3f42 : 0x5d666a); if (!bl) continue; t.tri([x, y, z], [x, y + Math.cos(a) * r, z + Math.sin(a) * r], [x, y + Math.cos(b) * r, z + Math.sin(b) * r], cl, K.GRATE); t.tri([x, y, z], [x, y + Math.cos(b) * r, z + Math.sin(b) * r], [x, y + Math.cos(a) * r, z + Math.sin(a) * r], cl, K.GRATE); } g.add(t); }
+export function propDisc(g: Geo, x: number, y: number, z: number, r: number, n = 4, rate = 60) {
+  const t = new Geo(), dk = hex(0x2f3437), tip = hex(0xc9b13a); for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, c = Math.cos(a), s = Math.sin(a), P = (q: number, k: number, d: number): V3 => [d, c * q - s * k, s * q + c * k]; for (const [a0, a1, w0, w1, col] of [[0.1, 0.45, 0.06, 0.09, dk], [0.45, 0.9, 0.09, 0.075, dk], [0.9, 1, 0.075, 0.05, tip]] as [number, number, number, number, V3][]) { const A = P(r * a0, -r * w0, 0.04), B = P(r * a1, -r * w1, 0.04), C = P(r * a1, r * w1, -0.04), D = P(r * a0, r * w0, -0.04); t.quad(A, B, C, D, col, K.CANVAS); t.quad(D, C, B, A, col, K.CANVAS); } }
+  g.movers.push({ g: t, x, y, z, axis: 'x', rate, blades: n, r });
+}
 /** Swivelling exhaust nozzles on the sides, turned aft. */
 function vector(g: Geo, c: { top: V3 }, l: [number, number, number][], r = 0.3) { mirror((s) => { for (const [x, y, z] of l) { const m = hex(0x55514c); g.tube([x, s * (y - 0.3), z], [x, s * (y + 0.12), z], r * 1.05, r * 0.98, shade(c.top, 0.85), 12); g.tube([x + 0.1, s * (y + 0.1), z], [x - 0.34, s * (y + 0.2), z - 0.03], r * 0.95, r * 0.9, m, 12); g.tube([x - 0.34, s * (y + 0.2), z - 0.03], [x - 0.62, s * (y + 0.24), z - 0.05], r * 0.9, r * 0.82, m, 12); g.tube([x - 0.6, s * (y + 0.24), z - 0.05], [x - 0.64, s * (y + 0.24), z - 0.05], r * 0.72, r * 0.72, DK, 12, K.DARK); for (let i = -1; i < 2; i++) g.box(x - 0.45, s * (y + 0.23) + i * r * 0.4, z - r * 0.7, 0.3, 0.03, r * 1.3, DK, DK); } }); }
 /** Ring of auxiliary doors behind a big intake lip. */

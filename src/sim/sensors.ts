@@ -134,7 +134,7 @@ export function updateContacts(w: World) {
         if (p.dip && p.type.sonar && o.depth > 2 && d < dipRange(p, o)) { link = true; src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
       }
       if (o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && w.t - b.t0 > 20 && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { b.heard = { id: o.id, t: w.t, d }; if (src && src !== 'sonar') continue; link = true; src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }
-      if (!src) { const old = map.get(o.id); if (old && w.t - old.t > (w.ships.some((s) => s.side === side && s.deck && !s.sunk) ? 3600 : 900)) map.delete(o.id); continue; }
+      if (!src) { const old = map.get(o.id); if (old && w.t - old.t > (w.ships.some((s) => s.side === side && s.deck && !s.deck.spec.small && !s.sunk) ? 3600 : 900)) map.delete(o.id); continue; }
       const old = map.get(o.id), k = old && w.t - old.t < 5 ? 0.25 : 1;
       const vx = Math.sin(o.hdg) * o.spd, vy = Math.cos(o.hdg) * o.spd, noise = err * 0.35;
       if (!old) w.events.push({ k: 'msg', side, level: 1, text: `${src === 'visual' ? 'Lookouts' : src === 'radar' ? 'Radar' : src === 'esm' ? 'Radar warning' : 'Sonar'}: new contact${src === 'visual' ? `, ${o.cls.cls}` : ''}` });

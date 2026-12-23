@@ -5,7 +5,6 @@ import { JETS, jet } from './planes_jets.ts';
 export type { Jet } from './planes_jets.ts';
 import { PROPS, propPlane } from './planes_prop.ts';
 import { HELOS, helo } from './planes_helo.ts';
-export { rotor, rotorX } from './planes_helo.ts';
 
 export { insignia } from './planes_base.ts';
 export type { Mark, St, Sec } from './planes_base.ts';

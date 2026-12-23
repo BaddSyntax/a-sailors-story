@@ -6,7 +6,7 @@ import { PAINT } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
 import { SUBS_FLEET } from './hulls_sub.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { Yard, kingfisher, mountsBase } from './yard.ts';
+import { Yard, mountsBase } from './yard.ts';
 import type { Spin } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
 import { HULLS_IJN } from './hulls_ijn.ts';
@@ -33,8 +33,8 @@ function iowa(c: ShipClass) {
   y.director(18, 0, 20, 25.4, 1.9, 2.4, true); y.director(-49.5, 0, 12.2, 18.6, 1.9, 2.4, true); for (const s of [1, -1]) y.director(-10, s * 8.3, 12.2, 19.6, 1.9, 2.2, true);
   g.cyl(-43.5, 0, 12.2, 21.5, 3.6, 3.6, p.steel, p.roof, K.STEEL, 0.55, 20); y.director(-43.5, 0, 21, 25, 2.2, 4, true);
   for (const s of [1, -1]) { y.light(-3.8, s * 5.2, 21); y.light(-28.5, s * 5.2, 19.5); y.boat(-17, s * 7.8, 12.5, 8.5, 2.4); for (let i = 0; i < 4; i++) y.raft(-41 + i * 2.6, s * 6.4, 12.4); for (let i = 0; i < 3; i++) y.raft(18 + i * 2.6, s * 8.6, 9.6); }
-  for (const s of [1, -1]) { g.box(-120.5, s * 6.2, 6.6, 20.5, 1.7, 1.1, p.steel, shade(p.roof, 1.1), K.GRATE, s * 0.06); for (const d of [0.55, -0.55]) g.box(-120.5, s * 6.2 + d, 7.7, 20.5, 0.16, 0.14, p.dark, shade(p.steel, 1.3), K.STEEL, s * 0.06); g.cyl(-120.5, s * 6.2, 6.3, 6.7, 1.9, 1.9, p.steel, p.roof); g.add(kingfisher(hex(0x3d5063), hex(0x9aa3a8)), -118, s * 6.2, 9.8, s * 0.06); }
-  g.cyl(-133.3, 0, 6.3, 10.5, 0.7, 0.7, p.steel); g.tube([-133.3, 0, 10.3], [-124.5, 0, 14.6], 0.35, 0.15, shade(p.steel, 1.1), 6); g.tube([-133.3, 0, 7.5], [-126, 0, 13.8], 0.12, 0.12, p.steel, 5);
+  for (const s of [1, -1]) { y.catapult(-120.5, s * 6.2, 6.7, 20.5, s * 0.06); }
+  y.crane(-133.3, 0, 6.3, 5, -124.5, 0, 14.6);
   y.iowaBow(false);
   y.clutter(-128, 128, 95, [[59.5, 0, 22], [39, 0, 20], [-64, 0, 22], [-20, 0, 46], [15, 0, 24], [-120, 6, 11], [-120, -6, 11], [111, 0, 9], [-128, 0, 5]]);
   y.flag('USA', -33.6, 35, 3.2);
@@ -55,9 +55,8 @@ function bismarck(c: ShipClass) {
   y.director(-26.5, 0, 14, 19.4, 1.8, 2.2); y.director(-47, 0, 12, 16.4, 1.7, 2.2);
   y.funnel(-2.5, 9.2, 25.4, 5.4, 3.9, 0, 1.5);
   // Hangars either side of the funnel, the athwartships catapult, cranes and boats.
-  for (const s of [1, -1]) { y.tier(-9.6, 3.4, 3, 3, 9.2, 14.4, { ch: 0.4, y: 7.4 * s, rail: false }); y.light(-2.5, s * 5.2, 18); y.light(4.6, s * 5.2, 18.6); g.cyl(-10.8, s * 11.4, 9.2, 13, 0.9, 0.9, p.steel); g.tube([-10.8, s * 11.4, 13], [-20.5, s * 9.6, 16], 0.35, 0.15, shade(p.steel, 1.1), 6); y.boat(-15.5, s * 6.4, 13, 11, 2.9); y.boat(-26.5, s * 8.9, 9.8, 9, 2.6); y.boat(3.5, s * 9.6, 14.7, 10, 2.6); for (let i = 0; i < 3; i++) y.raft(30 + i * 2.4, s * 8.2, 9.4); }
-  g.box(-13, 0, 9.2, 2.2, 32, 1.1, p.steel, shade(p.roof, 1.1), K.GRATE); for (const d of [0.6, -0.6]) g.box(-13 + d, 0, 10.3, 0.16, 32, 0.12, p.dark, shade(p.steel, 1.3));
-  g.add(kingfisher(hex(0x4a5548), hex(0x9fb0b6)), -13, 4, 12.6, Math.PI / 2, 1);
+  for (const s of [1, -1]) { y.tier(-9.6, 3.4, 3, 3, 9.2, 14.4, { ch: 0.4, y: 7.4 * s, rail: false }); y.light(-2.5, s * 5.2, 18); y.light(4.6, s * 5.2, 18.6); y.crane(-10.8, s * 11.4, 9.2, 4.75, -20.5, s * 9.6, 16); y.boat(-15.5, s * 6.4, 13, 11, 2.9); y.boat(-26.5, s * 8.9, 9.8, 9, 2.6); y.boat(3.5, s * 9.6, 14.7, 10, 2.6); for (let i = 0; i < 3; i++) y.raft(30 + i * 2.4, s * 8.2, 9.4); }
+  y.catapult(-13, 0, 9.3, 32, Math.PI / 2);
   y.mast(6.6, 18, 44, [[35, 4]], 0); y.mast(-21.8, 12, 47, [[30, 5.4], [37, 3]], 4); g.tube([-21.8, 0, 28], [-31.5, 0, 38], 0.13, 0.09, p.steel, 5);
   y.anchors(94, 112, 1.6, 2.6, 1); y.breakwater(86, 7, 1.2); y.breakwater(98, 4, 0.9);
   y.cross(103.5, 10, K.TEAK); y.cross(-104, 11, K.TEAK);

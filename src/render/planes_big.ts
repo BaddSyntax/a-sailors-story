@@ -2,6 +2,7 @@ import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import { DK, GLASS, WHITE, loft, mirror } from './planes_base.ts';
 import type { Sec, St } from './planes_base.ts';
+import { dome } from './planes_dome.ts';
 import { propDisc } from './planes_jets.ts';
 import type { Jet, Pod } from './planes_jets.ts';
 import { onBody, rib, wrap } from './planes_prop.ts';
@@ -23,7 +24,7 @@ const fan = (x: number, l: number, r: number, y: number, z: number): Pod => ({ w
 /** Propellers with spinners; `contra` adds a second one turning the other way. */
 export const props = (g: Geo, state: string, l: [number, number, number][], r: number, o: { n?: number; contra?: boolean; hub?: number } = {}) => mirror((s) => { const n = o.n ?? 4, h = o.hub ?? 0.38; for (const [x, y, z] of l) {
   const len = o.contra ? 1.75 : 1.15; g.tube([x - 0.1, s * y, z], [x + len * 0.55, s * y, z], h, h * 0.86, DK, 14); g.tube([x + len * 0.55, s * y, z], [x + len, s * y, z], h * 0.86, 0.04, DK, 14);
-  for (const k of o.contra ? [0.25, 0.85] : [0.3]) if (state === 'flying') propDisc(g, x + k, s * y, z, r, n); else for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + 0.4 + k; g.tube([x + k, s * y, z], [x + k, s * y + Math.cos(a) * r * 0.92, z + Math.sin(a) * r * 0.92], 0.2, 0.15, DK, 5); g.tube([x + k, s * y + Math.cos(a) * r * 0.92, z + Math.sin(a) * r * 0.92], [x + k, s * y + Math.cos(a) * r, z + Math.sin(a) * r], 0.15, 0.13, hex(0xc9b13a), 5); }
+  for (const k of o.contra ? [0.25, 0.85] : [0.3]) if (state === 'flying') propDisc(g, x + k, s * y, z, r, n, k > 0.5 ? -60 : 60); else for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + 0.4 + k; g.tube([x + k, s * y, z], [x + k, s * y + Math.cos(a) * r * 0.92, z + Math.sin(a) * r * 0.92], 0.2, 0.15, DK, 5); g.tube([x + k, s * y + Math.cos(a) * r * 0.92, z + Math.sin(a) * r * 0.92], [x + k, s * y + Math.cos(a) * r, z + Math.sin(a) * r], 0.15, 0.13, hex(0xc9b13a), 5); }
 } });
 /** Pylon carrying an engine under the wing. */
 const pylon = (g: Geo, y: number, x0: number, x1: number, z0: number, z1: number, back: number, c: V3) => mirror((s) => { const a = s * y - 0.13, b = s * y + 0.13; const P: V3[] = [[x0, a, z0], [x0 - back, a, z1], [x1 - back, a, z1], [x1, a, z0]], Q = P.map(([x, , z]): V3 => [x, b, z]); g.quad(P[0], P[1], P[2], P[3], c, K.CANVAS); g.quad(P[3], P[2], P[1], P[0], c, K.CANVAS); g.quad(Q[0], Q[1], Q[2], Q[3], c, K.CANVAS); g.quad(Q[3], Q[2], Q[1], Q[0], c, K.CANVAS); g.quad(P[0], Q[0], Q[1], P[1], shade(c, 1.1), K.CANVAS); g.quad(P[1], Q[1], Q[0], P[0], shade(c, 1.1), K.CANVAS); });
@@ -36,6 +37,7 @@ const BEAR: St[] = [[22.1, 0.12, 0.15, -0.35], [21.7, 0.55, 0.45, -0.8], [20.8, 
 const BUFF: St[] = [[24.0, 0.05, 0.4, 0.15], [23.6, 0.5, 0.85, -0.25], [22.8, 0.95, 1.3, -0.75], [21.9, 1.2, 1.72, -1.3, 2.3], [20.8, 1.38, 2.12, -1.8, 2.6], [18, 1.47, 2.2, -2.05, 3], [6, 1.48, 2.05, -2.15, 3.2], [-6, 1.46, 1.88, -2.2, 3.2], [-13, 1.06, 1.78, -1.55, 2.8], [-18, 0.72, 1.68, -0.95, 2.5], [-22.4, 0.52, 1.6, -0.55, 2.4], [-23.1, 0.42, 1.45, -0.45, 2.4]];
 const STRATO: St[] = [[20.75, 0.06, -0.3, -0.5], [20.3, 0.66, 0.25, -1.05], [19.4, 1.12, 0.72, -1.5], [18.4, 1.45, 1.35, -1.8], [17.2, 1.66, 1.85, -1.98], [15, 1.82, 2.08, -2.08], [5, 1.84, 2.1, -2.1], [-6, 1.84, 2.1, -2.0], [-11, 1.5, 2.06, -1.4], [-15.5, 0.95, 1.86, -0.45], [-18.8, 0.5, 1.6, 0.25], [-20.4, 0.12, 1.3, 0.75]];
 const SENTRY: St[] = STRATO.map((q): St => [q[0] > 0 ? q[0] + 2.45 : q[0] * 1.03, q[1] * 1.02, q[2], q[3], 2]);
+const CANDID: St[] = [[22.3, 0.06, -0.9, -1.1], [21.9, 0.68, -0.3, -1.6], [21.0, 1.25, 0.3, -2.05], [20.0, 1.68, 1.05, -2.28], [18.8, 2.02, 1.9, -2.38], [17.2, 2.28, 2.3, -2.42], [14.5, 2.4, 2.4, -2.42], [-4, 2.4, 2.4, -2.4], [-8, 2.28, 2.4, -1.85], [-12, 1.85, 2.38, -0.7], [-16, 1.25, 2.25, 0.5], [-19, 0.8, 2.0, 1.1], [-20.9, 0.42, 1.75, 1.35]];
 const NIM: St[] = [[19.2, 0.06, -0.8, -1.05], [18.8, 0.5, -0.4, -1.5], [18, 0.95, 0.02, -1.85], [17, 1.24, 0.72, -2.1, 2.1], [15.8, 1.42, 1.18, -2.25, 2.2], [14, 1.52, 1.58, -2.35, 2.3], [8, 1.54, 1.62, -2.4, 2.5], [-1, 1.54, 1.6, -2.3, 2.5], [-6.5, 1.36, 1.5, -1.6, 2.2], [-11, 0.9, 1.25, -0.6], [-14.6, 0.5, 1.08, 0.18], [-15.6, 0.28, 1.06, 0.55], [-19.3, 0.14, 0.98, 0.72]];
 const BONE: St[] = [[22.3, 0.04, -0.02, -0.14], [21.2, 0.42, 0.42, -0.45], [19.8, 0.74, 0.86, -0.62], [18, 0.98, 1.45, -0.72, 2.1], [16.4, 1.14, 2.1, -0.76, 2.2], [14.2, 1.3, 2.46, -0.8, 2.3], [11, 1.42, 2.3, -0.82, 2.4], [6, 1.5, 1.85, -0.84, 2.5], [0, 1.6, 1.78, -0.85, 2.6], [-6, 1.6, 1.98, -0.85, 2.5], [-11.5, 1.3, 2.15, -0.8, 2.3], [-16, 0.95, 1.7, -0.7, 2.2], [-19.4, 0.68, 1.05, -0.5], [-21, 0.36, 0.7, -0.15], [-21.4, 0.1, 0.4, 0.1]];
 const FIRE: St[] = [[21.1, 0.04, -0.62, -0.76], [19.5, 0.36, -0.25, -1.0], [17.4, 0.68, 0.15, -1.25], [15.4, 0.9, 0.55, -1.38, 2.1], [14.4, 0.98, 1.05, -1.4, 2.2], [13.2, 1.03, 1.38, -1.4, 2.3], [9, 1.08, 1.45, -1.4, 2.5], [4, 1.3, 1.55, -1.35, 2.8], [-3, 1.5, 1.6, -1.2, 3], [-11, 1.6, 1.5, -1.1, 3], [-17, 1.55, 1.42, -0.85, 3], [-18.6, 1.3, 1.35, -0.6, 3]];
@@ -88,12 +90,22 @@ export const BIG: Record<string, Jet> = {
     top: 0xa3aaac, low: 0xb4babb, radome: [22.35, 0x6d777b], body: SENTRY, canopy: [], frames: [], mark: [0, 17.5, 0.85],
     wing: [w(9.1, -2.7, 1.2, -1.05, 1.2), w(8.5, -2.6, 2.0, -1.0, 1.15), w(7.0, -2.6, 4, -0.8, 1.02), w(2.2, -3.4, 10.3, -0.2, 0.66), w(-2.4, -6.7, 16.3, 0.35, 0.44), w(-6.7, -9.9, 21.8, 0.85, 0.26), w(-7.6, -10.1, 22.2, 0.88, 0.12)], tail: [w(-15.2, -20.5, 0.4, 1.0, 0.48), w(-15.9, -20.6, 1.1, 1.06, 0.44), w(-20.3, -22.8, 6.6, 1.6, 0.2), w(-20.8, -22.9, 7.0, 1.63, 0.09)],
     fins: [{ y: 0, pts: [[-11.8, -20.4, 2.0], [-14.2, -20.45, 2.7], [-15.4, -20.6, 3.8], [-18.9, -21.6, 8.4], [-19.3, -21.8, 8.95]], t: 0.5 }], pods: [fan(6.4, 5.2, 0.82, 10.3, -1.35), fan(1.9, 5.2, 0.82, 16.3, -0.75)], text: [['USAF', 9.8, 1.86, 0.7, 0.9, 0x3b4448]], side: [-10.4, 1.7, 0.4, 0.62],
-    extra: (g, c) => {
+    extra: (g, c, state) => {
       cockpit(g, SENTRY, 21.7, 20.7, 0.42, c.top, 6); pylon(g, 10.3, 5.4, 2.2, -0.6, -0.2, 1.6, c.top); pylon(g, 16.3, 0.8, -2.4, 0.0, 0.35, 1.6, c.top);
       // Rotodome: black disc with the pale antenna strip across it.
-      const x = -6.7, R = 4.57, z = 6.15; mirror((s) => { const P = (q: number, k: number): V3 => [x + k, s * (0.95 - q * 0.55), 1.7 + q * 3.8]; for (const [a, b] of [[0.7, -0.7], [-0.7, 0.7]]) { g.quad(P(0, a), P(1, a), P(1, b), P(0, b), c.top, K.CANVAS); g.quad([P(0, a)[0], P(0, a)[1] - s * 0.3, 1.7], [P(1, a)[0], P(1, a)[1] - s * 0.3, 5.5], [P(1, b)[0], P(1, b)[1] - s * 0.3, 5.5], [P(0, b)[0], P(0, b)[1] - s * 0.3, 1.7], c.top, K.CANVAS); } for (const k of [0.7, -0.7]) g.tube([x + k, s * 0.8, 1.7], [x + k, s * 0.25, 5.5], 0.15, 0.15, c.top, 8, K.CANVAS); });
-      const pr: P2[] = [[0.02, z + 0.92], [R * 0.4, z + 0.84], [R * 0.75, z + 0.55], [R * 0.95, z + 0.2], [R, z], [R * 0.95, z - 0.2], [R * 0.75, z - 0.55], [R * 0.4, z - 0.84], [0.02, z - 0.92]], dk = hex(0x2f3436); g.skin(pr.map(([q, h]) => Array.from({ length: 48 }, (_, i): V3 => { const a = (i / 48) * 6.2832; return [x + Math.cos(a) * q, Math.sin(a) * q, h]; })), () => dk, K.CANVAS);
-      const st: P2[] = pr.slice(0, 5), W = hex(0xc9ccc8); for (let i = 0; i < 4; i++) for (const s of [1, -1]) { const [a, za] = st[i], [b, zb] = st[i + 1], q = 0.75, A: V3 = [x + q, s * a, za + 0.03], B: V3 = [x + q, s * b, zb + 0.03], D: V3 = [x - q, s * a, za + 0.03], E: V3 = [x - q, s * b, zb + 0.03]; if (s > 0) g.quad(A, B, E, D, W, K.CANVAS); else g.quad(D, E, B, A, W, K.CANVAS); }
+      const x = -6.7; mirror((s) => { const P = (q: number, k: number): V3 => [x + k, s * (0.95 - q * 0.55), 1.7 + q * 3.8]; for (const [a, b] of [[0.7, -0.7], [-0.7, 0.7]]) { g.quad(P(0, a), P(1, a), P(1, b), P(0, b), c.top, K.CANVAS); g.quad([P(0, a)[0], P(0, a)[1] - s * 0.3, 1.7], [P(1, a)[0], P(1, a)[1] - s * 0.3, 5.5], [P(1, b)[0], P(1, b)[1] - s * 0.3, 5.5], [P(0, b)[0], P(0, b)[1] - s * 0.3, 1.7], c.top, K.CANVAS); } for (const k of [0.7, -0.7]) g.tube([x + k, s * 0.8, 1.7], [x + k, s * 0.25, 5.5], 0.15, 0.15, c.top, 8, K.CANVAS); });
+      if (state !== 'flying') dome(g, 'e3');
+    },
+  },
+  a50: {
+    top: 0xb0b8bb, low: 0xc2c8c9, radome: [21.6, 0x7d868a], body: CANDID, canopy: [], frames: [], mark: [0, 19, 0.95], sign: 'red',
+    wing: [w(6.8, -4.2, 1.2, 2.55, 1.3), w(6.2, -4.05, 2.6, 2.5, 1.25), w(2.9, -4.1, 9, 2.2, 0.8), w(-1.6, -6.6, 17.5, 1.8, 0.5), w(-5.4, -9.0, 24.8, 1.45, 0.25), w(-5.9, -9.1, 25.25, 1.42, 0.12)], tail: [w(-17.9, -22.7, 0.4, 9.85, 0.5), w(-18.3, -22.8, 1.2, 9.8, 0.46), w(-22.2, -24.6, 8.1, 9.5, 0.22), w(-22.5, -24.7, 8.7, 9.47, 0.1)],
+    fins: [{ y: 0, pts: [[-9.6, -18.6, 2.2], [-13.2, -19.3, 3.5], [-14.2, -19.7, 4.7], [-18.1, -22.4, 9.6], [-18.4, -22.7, 9.95]], t: 0.6 }], pods: [fan(8.0, 5.2, 0.8, 6.35, 0.5), fan(5.8, 5.2, 0.8, 10.6, 0.3)], side: [-9.2, 1.9, 0.6, 0.6],
+    extra: (g, c, state) => {
+      cockpit(g, CANDID, 20.35, 19.2, 0.4, c.top, 6); pylon(g, 6.35, 6.6, 3.4, 1.0, 1.95, 2.2, c.top); pylon(g, 10.6, 4.4, 1.2, 0.8, 1.75, 2.2, c.top);
+      // Wheel fairings with the strakes that only this version has, satellite aerial ahead of the wing, and the two legs of the dish.
+      blob(g, 4.4, -7.4, 2.35, -1.85, 1.0, c.low, { both: true, h: 0.85, n: 2.6 }); blob(g, 11.6, 7.6, 0, 2.55, 0.85, hex(0xd3d6d3), { h: 0.7 }); mirror((s) => { g.prism([[-3.6, s * 2.6], [-7.2, s * 4.2], [-9.4, s * 4.2], [-9.4, s * 2.0]], -1.75, -1.62, c.low, c.top, K.CANVAS); });
+      mirror((s) => { const x = -7.6, P = (q: number, k: number, d: number): V3 => [x + k, s * (1.35 - q * 0.75) + d, 2.1 + q * 3.5]; for (const d of [0.16, -0.16]) { g.quad(P(0, 1.2, d), P(1, 0.8, d), P(1, -0.8, d), P(0, -1.2, d), c.top, K.CANVAS); g.quad(P(0, -1.2, d), P(1, -0.8, d), P(1, 0.8, d), P(0, 1.2, d), c.top, K.CANVAS); } for (const k of [1, -1]) g.tube(P(0, 1.2 * k, 0), P(1, 0.8 * k, 0), 0.17, 0.17, c.top, 8, K.CANVAS); }); if (state !== 'flying') dome(g, 'a50');
     },
   },
   nimrod: {

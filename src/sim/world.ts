@@ -24,6 +24,8 @@ import type { Cloud } from './ew.ts';
 import type { Order } from './command.ts';
 import type { Aviation } from './stores.ts';
 import type { Deck } from './deck.ts';
+import { newFloats } from './floats.ts';
+import type { Floats } from './floats.ts';
 import { assignAA, fireAA } from './aa.ts';
 import { autoStar, layField, mineTick, newMine, torpedoDefense } from './undersea.ts';
 import type { FieldDef, Mine, Star } from './undersea.ts';
@@ -41,7 +43,7 @@ export interface Ship {
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
   mind: { mode: string; until: number; zig: number; x: number; y: number; /** hold into the wind until */ wind: number }; kills: number; hits: number; shots: number; order: Order | null; /** guns and missiles held unless she is attacked */ tight: boolean;
-  air: AirGroup[]; deck: Deck | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; chaffT: number; /** jammers switched on by hand */ jamOn: boolean; /** last time missiles were seen coming */ alarmT: number; /** towed array ordered out, and how much of it is */ towOut: boolean; tow: number; decoys: number; /** sweep ordered out, and how much of it is */ /** mine racks running */ laying: boolean; sweepOut: boolean; swept: number; cleared: number; huntT: number; /** next hard-kill shot at a torpedo */ hardT: number; torpKills: number; starT: number; /** water to be mined */ lay: { x: number; y: number; r: number } | null;
+  air: AirGroup[]; deck: Deck | null; /** catapults, crane and floatplanes */ floats: Floats | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; chaffT: number; /** jammers switched on by hand */ jamOn: boolean; /** last time missiles were seen coming */ alarmT: number; /** towed array ordered out, and how much of it is */ towOut: boolean; tow: number; decoys: number; /** sweep ordered out, and how much of it is */ /** mine racks running */ laying: boolean; sweepOut: boolean; swept: number; cleared: number; huntT: number; /** next hard-kill shot at a torpedo */ hardT: number; torpKills: number; starT: number; /** water to be mined */ lay: { x: number; y: number; r: number } | null;
 }
 export interface Shell { gun: Gun; from: number; ap: boolean; x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; shot: Shot; bat: number; seen: boolean; bomb?: boolean }
 export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; cal: number }
@@ -90,7 +92,7 @@ export class World {
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0, wind: 0 }, kills: 0, hits: 0, shots: 0, order: null, tight: false,
-        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, c.air), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0, laying: false, sweepOut: false, swept: 0, cleared: 0, huntT: 0, hardT: 0, torpKills: 0, starT: 0, lay: d.lay ?? null,
+        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, c.air), floats: newFloats(c.id, c.air), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0, laying: false, sweepOut: false, swept: 0, cleared: 0, huntT: 0, hardT: 0, torpKills: 0, starT: 0, lay: d.lay ?? null,
       });
     });
     if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [] }); }

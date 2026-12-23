@@ -9,7 +9,10 @@ export const hex = (h: number): V3 => { const c = new THREE.Color(h); return [c.
 export const shade = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Collects flat-shaded triangles with a color and a surface kind. x bow, y port, z up. */
+/** A part that turns, built round its own axis and placed on the aircraft. `rate` in rad/s; blades 0 for a radar dish. */
+export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y' | 'z'; rate: number; blades: number; r: number }
 export class Geo {
+  movers: Mover[] = [];
   p: number[] = []; n: number[] = []; c: number[] = []; k: number[] = [];
 
   tri(a: V3, b: V3, d: V3, col: V3, kind: number, na?: V3, nb?: V3, nd?: V3) {

@@ -31,21 +31,21 @@ export class Sea {
       vec2 W(vec2 p){return vec2(p.x*rot.x+p.y*rot.y,-p.x*rot.y+p.y*rot.x);}
       vec4 S(vec2 u){return texture2D(t,u);}
       void main(){vec2 p=W(v*size);float w=clamp(wind/9.,0.05,1.3);
-        vec4 a=S(off[0].xy+p/38.),a2=S(off[0].zw-p.yx/61.),b=S(off[1].xy+p/131.),b2=S(off[1].zw+p/203.+.3),c=S(off[2].xy+p/467.),d=S(off[3].xy+p/1900.),e=S(off[4].xy+p/9400.);
+        vec2 Q=vec2(1.,.5);vec4 a=S(off[0].xy+p*Q/38.),a2=S(off[0].zw-p.yx/61.),b=S(off[1].xy+p*Q/131.),b2=S(off[1].zw+p/203.+.3),c=S(off[2].xy+p/467.),d=S(off[3].xy+p/1900.),e=S(off[4].xy+p/9400.);
         float gust=.65+.7*d.a;
-        vec4 z=S(off[0].xy*3.+p/12.667);vec2 s=((a.rg-.5)*.75+(a2.gr-.5)*.4+(z.rg-.5)*.4)*(.4+.6*w)+((b.rg-.5)*.6+(b2.rg-.5)*.35)*(.2+.9*w)+(c.rg-.5)*(.1+.95*w);s*=gust*.95*(1.-.93*smoothstep(3.,14.,mpp));
-        float ff=1.-.95*smoothstep(3.,14.,mpp);float h=ff*((a.b-.5)*.45+(z.b-.5)*.22+(b.b-.5)*.6+(b2.b-.5)*.35+(c.b-.5)*.9*w);
+        vec4 z=S(off[0].xy*3.+p*Q/12.667);vec2 s=((a.rg-.5)*.5+(a2.gr-.5)*.45+(z.rg-.5)*.6)*(.45+.4*w)+((b.rg-.5)*.22+(b2.rg-.5)*.2)*(.2+.8*w)+(c.rg-.5)*.16*w;s*=gust*.95*(1.-.93*smoothstep(3.,14.,mpp));
+        float ff=1.-.95*smoothstep(3.,14.,mpp);float h=ff*((a.b-.5)*.4+(a2.b-.5)*.35+(z.b-.5)*.3+(b.b-.5)*.22+(b2.b-.5)*.2+(c.b-.5)*.2*w);
         vec2 sl=vec2(s.x*rot.x-s.y*rot.y,s.x*rot.y+s.y*rot.x);vec3 n=normalize(vec3(-sl,1.));
         vec3 deep=mix(vec3(.010,.052,.085),vec3(.03,.21,.23),shallow);deep=mix(deep,vec3(.035,.062,.072),cloud*.55);
         float sh=mix(1.,1.-smoothstep(.34,.70,texture2D(t,off[4].xy+p/9400.,3.5).a*.75+e.a*.25)*.5,1.-abs(cloud*2.-.9));sh=clamp(sh,0.,1.);
         vec3 L=amb+sunC*sh*max(0.,sun.z)*.8;
-        vec3 col=deep*L*(1.+h*1.5*(.35+w));
-        col+=deep*sunC*sh*clamp(dot(n.xy,sun.xy)*2.4+.05,-.6,1.4)*1.1;
-        col+=vec3(.02,.09,.085)*L*smoothstep(.12,.55,h)*(.25+w*.9);
+        vec3 col=deep*L*(1.+h*(.5+.5*w))*(.92+.16*d.a);
+        col+=deep*sunC*sh*clamp(dot(n.xy,sun.xy)*3.4+.02,-.7,1.6)*1.1;
+        col+=vec3(.012,.055,.055)*L*smoothstep(.08,.5,h)*(.3+w*.6);
         float fr=.022+.55*pow(1.-n.z,1.5);col+=sky*fr;
         vec2 need=-sun.xy/(1.+max(.08,sun.z));float rough=.0028+.012*w+mpp*.0004;float gl=exp(-dot(sl-need,sl-need)/rough);col+=sunC*sh*gl*(.30+.5*smoothstep(1.5,.1,mpp))*smoothstep(0.,.15,sun.z);
         float crest=(b.b*.55+b2.b*.3+c.b*.35+a.b*.12)*gust,cap=smoothstep(2.5,9.5,wind);
-        float th=mix(1.06,.80,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f);
+        float th=mix(1.06,.80,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p*Q/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f);
         vec2 st=vec2(p.x/260.,p.y/21.);float str=smoothstep(.62,.8,S(st*.35+off[1].xy).a)*smoothstep(5.5,10.,wind)*.5*smoothstep(.35,.7,a.a);
         float far=smoothstep(3.,18.,mpp);f=mix(f,cap*.10*(.6+.8*mix(d.a,.5,smoothstep(10.,40.,mpp))),far);
         col=mix(col,vec3(.60,.69,.72)*L*.8,clamp(f*(.35+.5*cap)+str*cap*.8,0.,.85));
@@ -60,7 +60,9 @@ export class Sea {
   update(cx: number, cy: number, w: number, h: number, t: number, windDir: number, wind: number) {
     const u = this.mat.uniforms, ux = Math.sin(windDir), uy = Math.cos(windDir), rx = cx * ux + cy * uy, ry = -cx * uy + cy * ux, fr = (v: number) => v - Math.floor(v);
     u.size.value.set(w, h); u.rot.value.set(ux, uy); u.wind.value = wind; u.mpp.value = w / innerWidth;
-    TILES.forEach((T, i) => { const sp = 0.55 * Math.sqrt(T / 38) * 1.6, o = u.off.value[i] as THREE.Vector4; if (i === 0) o.set(fr((rx - t * 1.9) / T), fr(ry / T), fr((-ry - t * 1.2) / 61), fr((-rx - t * 0.8) / 61)); else if (i === 1) o.set(fr((rx - t * 3.6) / T), fr((ry + t * 0.4) / T), fr((rx - t * 4.6) / 203), fr((ry - t * 0.6) / 203)); else o.set(fr((rx - t * (i === 4 ? 9 : sp * 2.4)) / T), fr(ry / T), 0, 0); });
+    // The surface stays where it is and only shimmers: matching layers slide slowly against each other. A pattern that
+    // travels with the wind makes every ship look as if she were being dragged sideways.
+    TILES.forEach((T, i) => { const o = u.off.value[i] as THREE.Vector4; if (i === 0) o.set(fr((rx - t * 0.6) / T), fr(ry * 0.5 / T), fr((-ry + t * 0.12) / 61), fr((-rx - t * 0.6) / 61)); else if (i === 1) o.set(fr((rx - t * 0.7) / T), fr((ry * 0.5 + t * 0.15) / T), fr((rx + t * 0.7) / 203), fr((ry - t * 0.15) / 203)); else o.set(fr(rx / T), fr(ry / T), 0, 0); });
   }
 }
 
@@ -77,7 +79,7 @@ export function kelvinMaterial(tex: THREE.Texture) {
       float near=smoothstep(.60,.97,edge)*smoothstep(1.12,.98,edge)*(.45+1.1*texture2D(t,q/310.).a);
       float dl=6.283/(g*(1.+t2*t2));
       a+=cos(p2)*near*1.15*smoothstep(mpp*1.5,mpp*4.,dl);a+=cos(p1)*.34*smoothstep(1.05,.5,edge)*smoothstep(mpp*1.5,mpp*4.,lam);
-      float fade=1./sqrt(1.+X/(L*.55))*smoothstep(len,len*.35,X)*smoothstep(0.,B*.6,X);
+      float fade=(1.+.8*smoothstep(L*.6,0.,X))/sqrt(1.+X/(L*.55))*smoothstep(len,len*.35,X)*smoothstep(0.,B*.6,X);
       a*=fade*smoothstep(2.5,11.,v)*k;
       float n=texture2D(t,q/23.).a,n2=texture2D(t,q/7.).a;
       foam=smoothstep(.86,.98,edge)*smoothstep(1.08,1.,edge)*smoothstep(L*1.1,0.,X)*smoothstep(.40,.62,n*.6+n2*.4+.12*cos(p2))*smoothstep(4.,13.,v)*k;
@@ -93,7 +95,7 @@ export function kelvinMaterial(tex: THREE.Texture) {
 export function skirtMaterial(tex: THREE.Texture) {
   return new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { v: { value: 10 }, B: { value: 20 }, time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) }, t: { value: tex }, k: { value: 1 }, sea: { value: 0.3 } },
-    vertexShader: 'attribute vec2 s;uniform float v,B,sea;varying vec2 q;varying float o;void main(){q=position.xy;o=s.x;float a=1.-s.y;float bow=exp(-pow((a-.10)/.085,2.))*.42+smoothstep(.02,.9,a)*.24;float w=.5+B*(bow*clamp(v/15.,0.,1.25)+.05*sea);vec2 p=position.xy+vec2(-w*.45*step(.5,s.x),position.z*w*s.x);q=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,.06,1.);}',
+    vertexShader: 'attribute vec2 s;uniform float v,B,sea;varying vec2 q;varying float o;void main(){q=position.xy;o=s.x;float a=1.-s.y;float bow=exp(-pow((a-.09)/.10,2.))*.62+smoothstep(.02,.9,a)*.24;float w=.5+B*(bow*clamp(v/15.,0.,1.25)+.05*sea);vec2 p=position.xy+vec2(-w*.45*step(.5,s.x),position.z*w*s.x);q=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,.06,1.);}',
     fragmentShader: `uniform sampler2D t;uniform float v,time,k,sea;uniform vec3 light;varying vec2 q;varying float o;void main(){vec2 f=vec2(q.x+time*v,q.y);float n=texture2D(t,f/19.).a*.6+texture2D(t,f.yx/6.3+.4).a*.4;float th=mix(.30,.68,o);float a=smoothstep(th,th+.2,n)*smoothstep(1.,.55,o)*(clamp(v/9.,0.,1.)*.95+sea*.3);gl_FragColor=vec4(vec3(.82,.88,.9)*light,a*k);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -110,8 +112,8 @@ export class WakeRibbon {
     const ix: number[] = []; for (let i = 0; i < this.N - 1; i++) { const b = i * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } g.setIndex(ix);
     this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { t: { value: tex }, light: { value: new THREE.Color(1, 1, 1) }, k: { value: 1 } },
       vertexShader: 'attribute vec4 w;varying vec4 q;void main(){q=w;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-      fragmentShader: `uniform sampler2D t;uniform vec3 light;uniform float k;varying vec4 q;void main(){float u=abs(q.x),n=texture2D(t,vec2(q.y/41.,q.x*q.w/17.)).a*.55+texture2D(t,vec2(q.y/13.,q.x*q.w/6.)).a*.45;float a=q.z;
-        float th=mix(.66,.40,a*a);float f=smoothstep(th,th+.16,n)*smoothstep(1.,.62,u)*a;float smoothW=smoothstep(1.,.5,u)*(.16+.2*a)*smoothstep(0.,.2,a);
+      fragmentShader: `uniform sampler2D t;uniform vec3 light;uniform float k;varying vec4 q;void main(){float u=abs(q.x),n=texture2D(t,vec2(q.y/41.,q.x*q.w/17.)).a*.42+texture2D(t,vec2(q.y/13.,q.x*q.w/6.)).a*.34+texture2D(t,vec2(q.y/4.6,q.x*q.w/2.3)).a*.24;float a=q.z;
+        float th=mix(.66,.40,a*a);float f=smoothstep(th-.04,th+.26,n)*smoothstep(1.,.5,u)*a;float smoothW=smoothstep(1.,.5,u)*(.16+.2*a)*smoothstep(0.,.2,a);
         vec3 c=mix(vec3(.16,.33,.37),vec3(.8,.87,.89),clamp(f*1.4,0.,1.))*light;gl_FragColor=vec4(c,clamp(f*.78+smoothW,0.,.9)*k);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

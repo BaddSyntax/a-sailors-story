@@ -1,10 +1,15 @@
+import { execSync } from 'node:child_process';
 import { defineConfig } from 'vite';
+import pkg from './package.json' with { type: 'json' };
+
+/** Builds are numbered by the commit that will hold them. */
+const build = () => { try { return 1 + Number(execSync('git rev-list --count HEAD').toString()); } catch { return 0; } };
 
 // The build is a single file: game/index.html holds the script and styles, and works when opened straight from disk.
 export default defineConfig({
   root: 'src',
   base: './',
-  define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
+  define: { __VERSION__: JSON.stringify(pkg.version), __BUILD__: String(build()), __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
   build: {
     outDir: '../game', emptyOutDir: true, target: 'es2022', modulePreload: false, chunkSizeWarningLimit: 1500,
     rollupOptions: { output: { format: 'iife', entryFileNames: 'game.js', assetFileNames: 'game[extname]' } },
