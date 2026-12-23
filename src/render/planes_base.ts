@@ -89,14 +89,20 @@ export function glaze(g: Geo, map: (p: V3) => P2, poly: P2[], o: { s?: number; o
   }
   g.p = t.p; g.n = t.n; g.c = t.c; g.k = t.k;
 }
+/** Take out of `g` the triangles that lie on this body between two stations, so that they can be worked on alone and put back. */
+export function lift(g: Geo, b: Skin, x0: number, x1: number): Geo {
+  const t = new Geo(), q = new Geo(), lo = Math.min(x0, x1), hi = Math.max(x0, x1), on = (x: number, y: number, z: number) => { const [, w, a, c, n, yc] = b.at(x), v = Math.pow(Math.abs((y - yc) / (w || 1e-6)), n) + Math.pow(Math.abs((z - (a + c) / 2) / ((a - c) / 2 || 1e-6)), n); return v > 0.8 && v < 1.25; };
+  for (let i = 0; i < g.p.length; i += 9) { const p = g.p, a = Math.min(p[i], p[i + 3], p[i + 6]), z = Math.max(p[i], p[i + 3], p[i + 6]), r = a < hi && z > lo && g.k[i / 3] < 9.5 && [0, 3, 6].every((j) => on(p[i + j], p[i + j + 1], p[i + j + 2])) ? t : q; for (let j = 0; j < 9; j++) { r.p.push(p[i + j]); r.n.push(g.n[i + j]); r.c.push(g.c[i + j]); } for (let j = 0; j < 3; j++) r.k.push(g.k[i / 3 + j]); }
+  g.p = q.p; g.n = q.n; g.c = q.c; g.k = q.k; return t;
+}
 /** Panes of a greenhouse, blister or flush cockpit, unrolled round the body: each row is x from, x to and the angles of the bars that divide it (first and last are the sills). `gap` is the width of the metal between panes. */
 export type Row = [number, number, number[]];
 export function panes(g: Geo, st: St[], rows: Row[], o: { gap?: number; col?: V3; rim?: number; rimCol?: V3; ok?: (m: V3) => boolean } = {}) {
-  const b = onBody(st), m = round(b), e = (o.gap ?? 0.05) / 2; for (const [x0, x1, a] of rows) { const d = Math.sign(x1 - x0), r = b.at((x0 + x1) / 2), k = e / Math.max(0.12, (r[1] + (r[2] - r[3]) / 2) / 2); for (let i = 0; i < a.length - 1; i++) glaze(g, m, [[x0 + d * e, a[i] + k], [x1 - d * e, a[i] + k], [x1 - d * e, a[i + 1] - k], [x0 + d * e, a[i + 1] - k]], { col: o.col, rim: o.rim ?? 0, rimCol: o.rimCol, ok: o.ok }); }
+  const b = onBody(st), m = round(b), e = (o.gap ?? 0.05) / 2, xs = rows.flatMap((r) => [r[0], r[1]]), whole = g, L = lift(g, b, Math.min(...xs), Math.max(...xs)); g = L; for (const [x0, x1, a] of rows) { const d = Math.sign(x1 - x0), r = b.at((x0 + x1) / 2), k = e / Math.max(0.12, (r[1] + (r[2] - r[3]) / 2) / 2); for (let i = 0; i < a.length - 1; i++) glaze(g, m, [[x0 + d * e, a[i] + k], [x1 - d * e, a[i] + k], [x1 - d * e, a[i + 1] - k], [x0 + d * e, a[i + 1] - k]], { col: o.col, rim: o.rim ?? 0, rimCol: o.rimCol, ok: o.ok }); } whole.add(L);
 }
 /** Seated airman in his seat. (x, y) is his back, z the seat pan; the top of the head is 0.92 above it. */
 export function crew(g: Geo, x: number, y: number, z: number, o: { helmet?: number; suit?: number; seat?: number; back?: number; k?: number } = {}) {
-  const k = o.k ?? 1, suit = hex(o.suit ?? 0x5b6148), seat = hex(o.seat ?? 0x2a2e30), hat = hex(o.helmet ?? 0xd8d8d2), t = new Geo(); t.box(-0.12, 0, 0, 0.09, 0.42, o.back ?? 0.82, seat, seat, K.CANVAS); t.box(0.14, 0, -0.08, 0.46, 0.42, 0.1, seat, seat, K.CANVAS);
+  const k = o.k ?? 1, suit = hex(o.suit ?? 0x747a5c), seat = hex(o.seat ?? 0x2a2e30), hat = hex(o.helmet ?? 0xe6e6e0), t = new Geo(); t.box(-0.12, 0, 0, 0.09, 0.42, o.back ?? 0.82, seat, seat, K.CANVAS); t.box(0.14, 0, -0.08, 0.46, 0.42, 0.1, seat, seat, K.CANVAS);
   t.prism([[-0.07, -0.21], [0.13, -0.17], [0.13, 0.17], [-0.07, 0.21]], 0.02, 0.56, suit, shade(suit, 1.15), K.CANVAS, [[-0.07, -0.23], [0.09, -0.16], [0.09, 0.16], [-0.07, 0.23]], K.CANVAS); mirror((s) => t.tube([0.02, s * 0.23, 0.48], [0.34, s * 0.16, 0.22], 0.055, 0.045, suit, 5, K.CANVAS));
   loft(t, [[0.17, 0.05, 0.7, 0.66], [0.13, 0.1, 0.8, 0.6], [0.04, 0.135, 0.9, 0.58], [-0.07, 0.125, 0.89, 0.62], [-0.13, 0.05, 0.8, 0.7]], (q, up) => (q > 0.07 && up < 0.45 ? hex(0x24282a) : hat), { seg: 10, sub: 1 }); g.add(t, x, y, z, 0, k);
 }
@@ -113,6 +119,8 @@ export function canopy(g: Geo, body: Geo, st: St[], rows: Row[], o: { paint: V3;
 }
 /** Rounded closing stations ahead of a blunt first one, so that a nose is not left open. */
 export const nosed = (st: St[], l = 0.12): St[] => { const [x, w, t, b, n, y] = st[0], d = Math.sign(x - st[1][0]), m = (t + b) / 2, h = (t - b) / 2, r = (f: number, k: number): St => [x + d * l * f, w * k, m + h * k, m - h * k, n, y]; return [r(1, 0.04), r(0.86, 0.5), r(0.5, 0.86), ...st]; };
+/** Round off a nose given as a point and one station behind it: two more stations on a parabola between them. */
+export const blunt = (st: St[]): St[] => { const [a, b] = st, m = (f: number): St => { const k = Math.sqrt(f); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k, b[4], b[5]]; }; return [a, m(0.08), m(0.35), ...st.slice(1)]; };
 /** The usual raised cockpit from a few numbers: glass from the first row to the last, a man in each seat with his head just under the glass, and his panel ahead of him. seats: x, y. */
 export function office(g: Geo, body: Geo, st: St[], rows: Row[], seats: P2[], o: { paint: V3; glass?: V3; gap?: number; seg?: number; sub?: number; helmet?: number; suit?: number; head?: number; from?: number; to?: number; inset?: number }) {
   const B = onBody(st), tops = seats.map(([x]) => B.at(x)[2]), low = Math.min(...tops) - 0.98 - (o.head ?? 0.07); canopy(g, body, st, rows, { ...o, floor: low - 0.06 });

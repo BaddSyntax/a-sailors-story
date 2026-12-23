@@ -58,13 +58,13 @@ export function propPlane(o: Prop, state: string): Geo {
     const cw = S(o.cowl), f = cw[0], b = cw[cw.length - 1], zc = (f[2] + f[3]) / 2, r = (f[2] - f[3]) / 2, col = o.nose === undefined ? skin : () => hex(o.nose!); loft(g, cw, col, { seg, sub: 2 });
     const lip = Array.from({ length: 21 }, (_, i): V3 => { const a = (i / 20) * 6.2832; return [f[0], Math.cos(a) * f[1], zc + Math.sin(a) * r]; }); for (let i = 0; i < 20; i++) { g.tube(lip[i], lip[i + 1], 0.045, 0.045, col(0, Math.sin((i / 20) * 6.28)), 5, K.CANVAS, false); g.tri([f[0] - 0.4, 0, zc], lip[i], lip[i + 1], hex(0x15181a), K.DARK); }
     for (let i = 0; i < 9; i++) for (const k of [0, 1]) { const a = ((i + k / 2) / 9) * 6.2832, x = f[0] - 0.12 - k * 0.14, q = (e: number): V3 => [x, Math.cos(a) * f[1] * e, zc + Math.sin(a) * r * e]; g.tube(q(0.3), q(0.9), 0.085, 0.1, hex(k ? 0x3b3d3d : 0x5a5d5c), 5); } g.tube([f[0] - 0.25, 0, 0 + o.dz], [f[0] + 0.12, 0, 0 + o.dz], f[1] * 0.36, f[1] * 0.2, hex(0x6f7573), 10);
-    const bz = (b[2] + b[3]) / 2, br = (b[2] - b[3]) / 2; for (let i = 0; i < 16; i++) { const a = ((i + 0.5) / 16) * 6.2832; if (Math.sin(a) < -0.75) continue; const q = (x: number, e: number, k: number): V3 => [x, Math.cos(a + k) * b[1] * e, bz + Math.sin(a + k) * br * e]; g.quad(q(b[0] + 0.06, 1.005, -0.17), q(b[0] + 0.06, 1.005, 0.17), q(b[0] - 0.2, 1.06, 0.17), q(b[0] - 0.2, 1.06, -0.17), shade(o.nose === undefined ? top : hex(o.nose), 0.82), K.CANVAS); }
+    const bz = (b[2] + b[3]) / 2, br = (b[2] - b[3]) / 2; for (let i = 0; i < 16; i++) { const a = ((i + 0.5) / 16) * 6.2832; if (Math.sin(a) < -0.75) continue; const q = (x: number, e: number, k: number): V3 => [x, Math.cos(a + k) * b[1] * e, bz + Math.sin(a + k) * br * e]; g.quad(q(b[0] + 0.05, 1.025, -0.17), q(b[0] + 0.05, 1.025, 0.17), q(b[0] - 0.2, 1.075, 0.17), q(b[0] - 0.2, 1.075, -0.17), shade(o.nose === undefined ? top : hex(o.nose), 0.82), K.CANVAS); }
     mirror((s) => { g.tube([b[0] + 0.02, s * b[1] * 0.86, bz - br * 0.52], [b[0] - 0.42, s * b[1] * 0.93, bz - br * 0.56], 0.09, 0.08, DK, 7, K.DARK); });
   }
   if (o.canopy) {
     const cp = S(o.canopy), n = cp.length, f = [X(o.canopy[0][0] + 0.12), ...(o.frames ?? []).map(X)], sol = o.solid ?? []; let e = X(o.canopy[n - 1][0]); for (const [p, q] of sol) if (q >= o.canopy[n - 1][0]) e = X(p); if (f[f.length - 1] - e > 0.15) f.push(e);
     const rows: Row[] = o.rows?.map(([p, q, l]): Row => [X(p), X(q), l]) ?? f.slice(1).map((x, i): Row => [f[i], x, i ? [0.1, 0.75, 2.39, 3.04] : [0.1, 1.1, 2.04, 3.04]]).filter(([p, q]) => !sol.some(([u, v]) => o.n - (p + q) / 2 > u && o.n - (p + q) / 2 < v)), seats: P2[] = (o.seats ?? [(o.frames?.[1] ?? o.canopy[1][0]) + 0.75]).map((d) => [X(d), 0]);
-    office(g, hull, cp, rows, seats, { paint: shade(top, 1.08), glass: hex(0x3a4d55), seg: air ? 20 : 14, sub: 2, gap: 0.05, helmet: 0x4a3524, suit: o.mark === 'sun' ? 0x6b5a3a : o.mark === 'cross' ? 0x4c5548 : 0x6e6a4c });
+    office(g, hull, cp, rows, seats, { paint: shade(top, 1.08), glass: hex(0x3a4d55), seg: air ? 20 : 14, sub: 2, gap: 0.05, helmet: 0x7a5636, suit: o.mark === 'sun' ? 0x8a7449 : o.mark === 'cross' ? 0x66705f : 0x8a8560 });
   }
   g.add(hull);
   const wing = W(o.wing), upLow = low; wings(g, wing, shade(top, 1.03), upLow, folded, o.fold, shade(top, 1.12)); if (o.low2) wings(g, W(o.low2), top, low, folded, o.fold);
@@ -95,7 +95,7 @@ export const PROPS: Record<string, Prop> = {
     wing: [[2.15, 5.35, 0.5, -0.42, 0.46], [2.2, 5.3, 0.95, -0.42, 0.44], [2.27, 4.98, 2.0, -0.4, 0.42], [2.45, 4.62, 4.3, -0.12, 0.33], ...tip(2.62, 4.35, 6.0, 0.08, 0.22, 6.53, 0.35, 0.12)], fold: { y: 1.98, how: 'back' },
     tail: [[8.3, 10.05, 0.1, 0.4, 0.18], ...tip(8.85, 9.98, 2.0, 0.42, 0.12, 2.82, 0.75)], fin: [[-0.2, 9.0, 10.08, 0.14], [0.55, 8.2, 10.14, 0.2], [0.9, 8.5, 10.12, 0.17], ...crown(1.45, 8.78, 10.05, 0.13, 2.02, 0.6)],
     prop: [0.32, 2.0, 3, 0.14, 0.3], gear: [2.9, 1.65, -2.1, 0.4, 1.75, -0.45], tailwheel: [8.9, -0.95], guns: [2.4, 2.62, 2.84],
-    extra: (g, c, st) => { mast(g, c, 4.75, 1.2, 0.75, [9.4, 2.0]); if (st !== 'folded') drop(g, c, 2.3, 0, -1.42, 2.9, 0.3, INT); },
+    extra: (g, c, st) => { mast(g, c, 4.75, 1.2, 0.75, [9.4, 2.0]); if (st !== 'folded') { drop(g, c, 2.3, 0, -1.32, 2.9, 0.3, INT); mirror((s) => { for (const d of [2.9, 4.1]) g.tube([c.X(d), s * 0.28, -0.88 + c.dz], [c.X(d), s * 0.16, -1.12 + c.dz], 0.025, 0.025, DK, 4); }); } },
   },
   wildcat: {
     n: 3.75, dz: 0.3, top: BLUEGREY, low: WHT, mark: 'star', badge: [4.2, 0.62], side: [5.4, -0.05, 0.4],
@@ -164,7 +164,7 @@ export const PROPS: Record<string, Prop> = {
     wing: [[1.62, 4.3, 0.3, -0.42, 0.34], [1.65, 4.18, 0.8, -0.4, 0.33], [1.78, 3.9, 2.6, -0.2, 0.26], ...tip(1.92, 3.45, 4.85, 0.06, 0.17, 6.0, 0.48, 0.18)], fold: { y: 5.5, how: 'up', ang: 175 },
     tail: [[6.6, 8.2, 0.1, 0.2, 0.13], ...tip(7.1, 7.98, 1.7, 0.2, 0.09, 2.25, 0.55)], fin: [[-0.05, 7.6, 9.0, 0.09], [0.4, 7.1, 9.08, 0.14], [0.85, 7.55, 8.98, 0.12], ...crown(1.2, 7.88, 8.88, 0.09, 1.74, 0.5)],
     prop: [0.28, 1.45, 3, 0.29, 0.5], tips: 0xa8262a, gear: [2.0, 1.72, -2.0, 0.3, 1.8, -0.35], tailwheel: [8.4, -0.62], guns: [2.15],
-    extra: (g, c, st) => { mast(g, c, 4.55, 0.7, 0.85, [8.3, 1.7]); if (st !== 'folded') drop(g, c, 1.9, 0, -1.05, 1.9, 0.27, NAVYGREY); g.box(c.X(1.15), 0, -0.86 + c.dz, 0.7, 0.34, 0.2, hex(0x1f2329), DK, K.CANVAS); mirror((s) => g.tube([c.X(0.95), s * 0.16, 0.62 + c.dz], [c.X(2.0), s * 0.16, 0.7 + c.dz], 0.03, 0.03, DK, 5)); },
+    extra: (g, c, st) => { mast(g, c, 4.55, 0.7, 0.85, [8.3, 1.7]); if (st !== 'folded') { drop(g, c, 1.9, 0, -0.99, 1.9, 0.27, NAVYGREY); g.box(c.X(2.7), 0, -0.8 + c.dz, 0.5, 0.1, 0.16, c.low, c.low, K.CANVAS); } g.box(c.X(1.15), 0, -0.86 + c.dz, 0.7, 0.34, 0.2, hex(0x1f2329), DK, K.CANVAS); mirror((s) => g.tube([c.X(0.95), s * 0.16, 0.62 + c.dz], [c.X(2.0), s * 0.16, 0.7 + c.dz], 0.03, 0.03, DK, 5)); },
   },
   val: {
     n: 4.4, dz: 0.2, top: IJN, low: 0xa9ada0, nose: 0x1f2329, mark: 'sun', badge: [5.6, 0.62], side: [6.2, 0.0, 0.42],
@@ -178,11 +178,11 @@ export const PROPS: Record<string, Prop> = {
     extra: (g, c) => {
       // Fixed undercarriage in big teardrop spats, dive brakes under the front spar, bomb.
       mirror((s) => { loft(g, ([[1.55, 0.04, -1.3, -1.45], [1.75, 0.16, -1.02, -1.75], [2.1, 0.21, -0.93, -1.86], [2.5, 0.19, -0.98, -1.75], [2.9, 0.1, -1.15, -1.5], [3.2, 0.02, -1.28, -1.36]] as number[][]).map((q): St => [c.X(q[0]), q[1], q[2] + c.dz, q[3] + c.dz, 2, 1.7]), () => c.low, { seg: 14, sub: 2, side: s }); g.tube([c.X(2.1), s * 1.7 - 0.09, -1.62 + c.dz], [c.X(2.1), s * 1.7 + 0.09, -1.62 + c.dz], 0.33, 0.33, DK, 14, K.DARK); loft(g, [[c.X(1.95), 0.13, 0, 0], [c.X(2.45), 0.03, 0, 0]].map((q) => [q[0], q[1], -0.45 + c.dz, -1.05 + c.dz, 3, 1.7] as St), () => c.low, { seg: 10, sub: 1, side: s }); g.box(c.X(2.35), s * 3.1, -0.62 + c.dz, 0.14, 1.9, 0.05, c.low, c.low, K.CANVAS); });
-      drop(g, c, 2.4, 0, -0.98, 1.7, 0.18, 0x3b3f3f); rearGun(g, c, 4.65, 0.85); mast(g, c, 3.9, 1.0, 0.45, [9.3, 1.92]);
+      drop(g, c, 2.4, 0, -0.95, 1.7, 0.18, 0x3b3f3f); mirror((s) => { for (const d of [2.7, 3.4]) g.tube([c.X(d), s * 0.2, -0.66 + c.dz], [c.X(d), s * 0.14, -0.88 + c.dz], 0.025, 0.025, DK, 4); }); rearGun(g, c, 4.65, 0.85); mast(g, c, 3.9, 1.0, 0.45, [9.3, 1.92]);
     },
   },
   kate: {
-    n: 4.4, dz: 0.4, top: IJN, low: 0xa9ada0, nose: 0x1f2329, mark: 'sun', badge: [5.6, 0.68], side: [7.2, 0.1, 0.4],
+    n: 4.4, dz: 0.4, top: IJN, low: 0xa9ada0, nose: 0x1f2329, mark: 'sun', badge: [5.6, 0.68], side: [7.0, 0.08, 0.34],
     cowl: [[0.2, 0.44, 0.42, -0.48], [0.32, 0.52, 0.52, -0.56], [0.65, 0.56, 0.57, -0.62], [1.05, 0.56, 0.59, -0.63]],
     body: [[0.95, 0.52, 0.54, -0.6], [1.9, 0.55, 0.68, -0.68], [3.2, 0.55, 0.74, -0.68], [4.8, 0.53, 0.72, -0.62], [6.2, 0.41, 0.62, -0.47], [7.6, 0.28, 0.5, -0.32], [9, 0.13, 0.34, -0.14], [10.25, 0.02, 0.03, -0.03]],
     seats: [2.95, 3.9, 5.0], canopy: [[1.9, 0.08, 0.68, 0.4], [2.2, 0.31, 0.88, 0.4], [2.45, 0.36, 1.05, 0.4], [3.6, 0.37, 1.04, 0.4], [4.8, 0.35, 0.98, 0.4], [5.45, 0.32, 0.92, 0.4], [6.0, 0.08, 0.64, 0.4]], frames: [2.18, 2.48, 3.05, 3.65, 4.25, 4.85, 5.4],
@@ -255,7 +255,7 @@ export const PROPS: Record<string, Prop> = {
     tail: [[8.75, 10.2, 0.1, 0.38, 0.14], ...tip(9.05, 10.05, 1.9, 0.38, 0.1, 2.7, 0.6)], fin: [[0.3, 8.7, 10.1, 0.12], [0.8, 7.9, 10.0, 0.17], [1.4, 8.25, 9.85, 0.14], ...crown(1.75, 8.45, 9.72, 0.11, 2.42, 0.45)],
     prop: [0.28, 1.3, 2, 0.12, 0.2],
     extra: (g, c) => {
-      const X = c.X, z = c.dz; floatHull(g, X(-1.25), X(8.1), 0, -1.48 + z, 0.92, 0.46, c.top, c.low); for (const d of [1.85, 4.4]) { g.box(X(d), 0, -1.55 + z, 0.42, 0.1, 0.95, c.low, c.low, K.CANVAS); mirror((s) => strut(g, [X(d), s * 0.45, -0.55 + z], [X(d + (d < 3 ? 1.6 : -1.6)), s * 0.12, -1.5 + z], c.low, 0.04)); } g.box(X(7.0), 0, -1.55 + z, 0.6, 0.06, 1.25, c.low, c.low, K.CANVAS); g.box(X(8.15), 0, -2.0 + z, 0.36, 0.04, 0.6, c.top, c.top, K.CANVAS);
+      const X = c.X, z = c.dz; floatHull(g, X(-1.25), X(8.1), 0, -1.48 + z, 0.92, 0.46, c.top, c.low); for (const d of [1.95, 4.5]) { g.prism([[X(d) + 0.42, 0], [X(d) + 0.15, 0.075], [X(d) - 0.42, 0.02], [X(d) - 0.42, -0.02], [X(d) + 0.15, -0.075]], -1.55 + z, -0.6 + z, c.mid, c.mid, K.CANVAS); mirror((s) => strut(g, [X(d), s * 0.45, -0.55 + z], [X(d + (d < 3 ? 1.6 : -1.6)), s * 0.12, -1.5 + z], c.low, 0.04)); } g.box(X(8.15), 0, -2.0 + z, 0.36, 0.04, 0.6, c.top, c.top, K.CANVAS);
       mirror((s) => { floatHull(g, X(2.05), X(4.55), 4.25, -1.25 + z, 0.5, 0.26, c.top, c.low, s); strut(g, [X(2.95), s * 4.25, 0.15 + z], [X(2.95), s * 4.25, -1.3 + z], c.low, 0.05); strut(g, [X(3.7), s * 4.25, 0.15 + z], [X(3.7), s * 4.25, -1.3 + z], c.low, 0.05); strut(g, [X(3.2), s * 3.4, 0.08 + z], [X(3.2), s * 4.2, -1.25 + z], c.low, 0.035); }); mast(g, c, 1.85, 0.68, 1.0, [8.9, 2.4]);
     },
   },
