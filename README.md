@@ -2,10 +2,20 @@
 
 A real-time, top-down naval combat game for phones and PC. You command one ship or submarine. Sizes, ranges, speeds and shell flight are to scale.
 
-**Status:** playable. 28 ships and submarines from both eras, carrier air groups, missiles, radar, sonar, damage control, 27 scenarios, AI battles to watch and a mission editor.
+**Status:** playable. 71 ships and submarines, 37 aircraft types, 49 scenarios, AI battles to watch and a mission editor.
 
-- **Second World War:** USS Iowa, Bismarck, USS Fletcher, U-96 (Type VIIC), USS Essex, USS Atlanta, PT-109, USS Gato, Admiral Graf Spee, HMS Hood, HMS Prince of Wales, Amagiri, Shokaku, Yamato, a Liberty ship and a Japanese tanker.
-- **Cold War:** USS Iowa (1984), USS Nimitz, USS Long Beach, USS Spruance, USS Pegasus, USS Providence, Kirov, Sovremennyy, Udaloy, K-43 (Charlie), K-123 (Alfa) and Burya (Nanuchka).
+- **First World War:** ten British and German ships, from Dreadnought and Lion to Seydlitz, König and the torpedo boat V 29.
+- **Second World War:** 33 American, British, German and Japanese ships, including Iowa, Bismarck, Yamato, Warspite, Scharnhorst, Essex, Shokaku, Belfast, Fletcher, U-96 and PT-109.
+- **Cold War:** 28 NATO and Soviet ships, including Nimitz, Bunker Hill, Arleigh Burke, Broadsword, Exeter, Bremen, Kirov, Slava, Krivak, Osa II, Trafalgar, Akula and Kilo.
+
+What is simulated:
+
+- Shell flight from real muzzle velocities, armour penetration, torpedoes, missiles, point defence.
+- Damage above the waterline (fires, wrecked systems) kept apart from flooding below it, which is what sinks or capsizes a ship.
+- Radar, sonar, towed arrays, sonobuoys, chaff, jamming and data links.
+- Fuel by speed and engine type, ammunition by mount, aviation fuel and ordnance on carriers.
+- Carrier air groups with deck and hangar handling, an air operations map, tankers, and shore-based aircraft on call.
+- Command of a group, or service in one: a flagship gives you orders and can relieve you.
 
 ## Play
 
@@ -36,7 +46,7 @@ Open `game/index.html` in a browser.
 - `src/ui`: menus, overlay, sound (all synthesised in code), encyclopedia.
 - `src/tests/balance.ts`: runs AI battles from the command line, e.g. `node src/tests/balance.ts duel 5`.
 
-To add a ship: give it an entry in `src/sim/ships.ts` and a builder in `src/render/hulls.ts`.
+To add a ship: give it an entry in one of the `src/sim/ships_*.ts` files and a builder in the matching `src/render/hulls_*.ts`. `src/sim/ships_cw.ts` and `src/render/hulls_cw.ts` are the shortest examples.
 
 ## License
 

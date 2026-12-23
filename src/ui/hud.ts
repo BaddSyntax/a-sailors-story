@@ -29,7 +29,7 @@ export class Hud {
 
   /** Where a contact sits on screen, pinned to the edge with an arrow when it is out of view. */
   static pin(v: View, x: number, y: number) {
-    const X = v.sx(x), Y = v.sy(y), small = v.w < 1000 || v.h < 520, port = v.w <= 640 && v.h > v.w, l = port ? 45 : small ? 175 : 215, r = v.w - (port ? 45 : small ? 185 : 285), t = port ? 250 : 74, b = v.h - (port ? 300 : small ? 165 : 215); if (X > 0 && X < v.w && Y > 0 && Y < v.h) return { x: X, y: Y, off: false, a: 0 };
+    const X = v.sx(x), Y = v.sy(y), small = v.w < 1000 || v.h < 520, port = v.w <= 640 && v.h > v.w, l = port ? 45 : small ? 250 : 252, r = v.w - (port ? 45 : small ? 185 : 285), t = port ? 250 : 74, b = v.h - (port ? 300 : small ? 165 : 215); if (X > 0 && X < v.w && Y > 0 && Y < v.h) return { x: X, y: Y, off: false, a: 0 };
     const cx = v.w / 2, cy = v.h / 2, dx = X - cx, dy = Y - cy, k = Math.min(dx > 0 ? (r - cx) / dx : dx < 0 ? (l - cx) / dx : 9e9, dy > 0 ? (b - cy) / dy : dy < 0 ? (t - cy) / dy : 9e9); return { x: cx + dx * k, y: cy + dy * k, off: true, a: Math.atan2(dy, dx) };
   }
 
