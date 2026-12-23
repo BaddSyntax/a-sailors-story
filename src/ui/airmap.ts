@@ -7,6 +7,7 @@ import { DEG, KTS } from '../sim/math.ts';
 import type { AirPanel } from './airpanel.ts';
 import type { FleetPanel } from './fleetpanel.ts';
 import { command } from '../sim/command.ts';
+import { knows } from '../sim/ew.ts';
 
 /** 20 nautical miles across the flats. */
 export const HEX = 37040; const ROW = (HEX * Math.sqrt(3)) / 2, NM = 1852;
@@ -38,7 +39,7 @@ export class AirMap {
   private sy(y: number) { return innerHeight / 2 - (y - this.y) / this.mpp; }
   private base() { return this.me ?? this.w.ships.find((s) => s.side === this.side && !s.sunk) ?? this.w.ships[0]; }
   toggle() { this.el.hidden = !this.el.hidden; if (!this.el.hidden) { const c = [...this.w.contacts[this.side].values()], s = this.base(), far = c.reduce((a, q) => Math.max(a, Math.hypot(q.x - s.x, q.y - s.y)), 4.2 * HEX); this.x = s.x; this.y = s.y; this.mpp = Math.min(3000, (far * 2.3) / Math.min(innerWidth, innerHeight)); this.draw(); } }
-  private contacts() { return [...this.w.contacts[this.side].values()].filter((c) => !this.w.ships[c.id].sunk); }
+  private contacts() { return [...this.w.contacts[this.side].values()].filter((c) => !this.w.ships[c.id].sunk && (!this.me || knows(this.me, c))); }
   private spot(c: Contact) { const a = Math.min(this.w.t - c.t, 900); return { x: c.x + c.vx * a, y: c.y + c.vy * a }; }
   private label(c: Contact) { const o = this.w.ships[c.id]; return c.src === 'visual' ? o.name : { radar: 'Radar contact', sonar: 'Sonar contact', esm: 'Radar emitter', visual: '' }[c.src]; }
   private tap(px: number, py: number) {

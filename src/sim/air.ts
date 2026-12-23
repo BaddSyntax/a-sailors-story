@@ -176,7 +176,7 @@ function station(w: World, p: Plane, f: Flight) {
   }
   if (!has(p, () => true)) { p.mode = 'land'; return; }
   if (helo && t.sonar) { if (p.dip) { go(p, p.x, p.y, 20, 0); if (w.t > p.until) { p.dip = false; p.passes++; p.until = 0; } } else { const a = p.passes * 2.4 + p.slot * 3.1, r = 2500 + p.passes * 1300, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, 60, t.cruise); if (Math.hypot(x - p.x, y - p.y) < 250) { p.dip = true; p.until = w.t + 150; } } return; }
-  const k = p.passes, a = k * 2.4 + p.slot, r = 1500 + 1100 * Math.sqrt(k) * 1.6, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, t.kind === 'jet' ? 300 : 250, t.cruise * 0.85); if (Math.hypot(x - p.x, y - p.y) < 500) { p.passes++; if (t.sonar || t.id === 'avenger') w.buoys.push({ x: p.x, y: p.y, side: p.side, until: w.t + 3600, range: t.sonar ? t.sonar * 0.7 : 1500 }); }
+  const k = p.passes, a = k * 2.4 + p.slot, r = 1500 + 1100 * Math.sqrt(k) * 1.6, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, t.kind === 'jet' ? 300 : 250, t.cruise * 0.85); if (Math.hypot(x - p.x, y - p.y) < 500) { p.passes++; if ((t.sonar || t.id === 'avenger') && p.passes <= (t.heavy ? 48 : t.id === 's3' ? 40 : 16)) w.buoys.push({ x: p.x, y: p.y, side: p.side, until: w.t + 3600, range: t.sonar ? t.sonar * 0.7 : 1500 }); }
 }
 
 function land(w: World, p: Plane, home: Ship) {

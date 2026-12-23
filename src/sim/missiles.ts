@@ -6,6 +6,7 @@ import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { hullAt } from './shipdef.ts';
 import { cellOf } from './cells.ts';
 import { radarHorizon, radarUp } from './sensors.ts';
+import { cloudEcho, fireChaff, jamming, knows, seduced } from './ew.ts';
 import { missileHit, missilePoints, blast } from './damage.ts';
 import type { Plane } from './air.ts';
 
@@ -70,7 +71,7 @@ export function autoSam(w: World, s: Ship) {
 export function autoSsm(w: World, s: Ship, bi: number, mw: Missile) {
   const b = s.bats[bi], sub = mw.role === 'asw'; let best = -1, bs = -1e9;
   for (const c of w.contacts[s.side].values()) {
-    const o = w.ships[c.id]; if (o.sunk || o.out || w.t - c.t > (sub ? 25 : 60) || (sub ? o.depth < 2 : o.depth > 2)) continue;
+    const o = w.ships[c.id]; if (o.sunk || o.out || !knows(s, c) || w.t - c.t > (sub ? 25 : 60) || (sub ? o.depth < 2 : o.depth > 2)) continue;
     if (!sub && (c.firstT > w.t - 15 || o.cls.full < 150)) continue;
     const d = Math.hypot(c.x - s.x, c.y - s.y); if (d > mw.engage || d < mw.min) continue;
     // Nuclear shots go one at a time and never near a friend.
@@ -89,6 +90,8 @@ function seekShip(w: World, m: MslRun): Ship | null {
     // Expected target first, otherwise the biggest echo near the middle of the scan.
     const v = (s.id === m.tgt ? 2 : 1) * Math.pow(s.cls.full / 5000, 0.35) * (1 - off * 0.7) * (0.8 + 0.4 * w.rng.next()); if (v > bs) { bs = v; best = s; }
   }
+  // Chaff laid before the seeker woke up can pull it away from the ship altogether.
+  if (m.w.role === 'ssm') { const c = seduced(w, m, bs); if (c) { m.tx = c.x; m.ty = c.y; return null; } }
   return best;
 }
 
@@ -120,8 +123,8 @@ export function moveMissiles(w: World) {
 
 /** Chaff and jamming. A decoyed missile chases the cloud, then may look again. */
 function defend(w: World, s: Ship, m: MslRun) {
-  if (s.chaff <= 0 || !s.cls.ecm) return; s.chaff--; w.events.push({ k: 'chaff', x: s.x, y: s.y, ship: s.id });
-  if (w.rng.chance(s.cls.ecm * (radarUp(s) ? 1 : 0.7))) { const a = w.rng.range(0, 6.28), d = w.rng.range(250, 600) + s.cls.L; m.tx = s.x + Math.sin(a) * d; m.ty = s.y + Math.cos(a) * d; m.fooled = w.t + 60; w.msg(s.side, `${s.name}: missile decoyed`, 1); }
+  if (!s.cls.ecm) return; if (w.t - s.chaffT > 12) fireChaff(w, s); const cover = Math.min(1, w.clouds.reduce((a, c) => a + (c.side === s.side && Math.hypot(c.x - s.x, c.y - s.y) < 1500 ? cloudEcho(w, c) + 0.25 : 0), 0)), jam = jamming(w, s) ? 0.3 : 0;
+  if (w.rng.chance(clamp(s.cls.ecm * (0.75 * cover + jam) * (radarUp(s) ? 1 : 0.85), 0, 0.7))) { const a = w.rng.range(0, 6.28), d = w.rng.range(250, 600) + s.cls.L; m.tx = s.x + Math.sin(a) * d; m.ty = s.y + Math.cos(a) * d; m.fooled = w.t + 60; w.msg(s.side, `${s.name}: missile decoyed`, 1); }
 }
 
 function flyAt(w: World, m: MslRun, step: number) {
@@ -129,14 +132,16 @@ function flyAt(w: World, m: MslRun, step: number) {
   const d = Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z), t = d / Math.max(100, m.v), px = o.x + Math.sin(o.hdg) * o.v * t, py = o.y + Math.cos(o.hdg) * o.v * t, L = Math.hypot(px - m.x, py - m.y, o.z - m.z) || 1, k = Math.min(1, step / L);
   m.hdg = bearing(m.x, m.y, px, py); m.x += (px - m.x) * k; m.y += (py - m.y) * k; m.vz = ((o.z - m.z) * k) / DT; m.z += (o.z - m.z) * k;
   if (Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z) > (m.v + o.v) * DT * 1.05) return;
-  m.dead = true; let pk = m.w.pk; if (o.z < 30) pk *= 0.72; if (o.v > 550) pk *= 0.7; if (o.kind === 'plane') { pk *= o.v > 200 ? 0.85 : 1; pk *= 1 - jamming(w, o); }
+  m.dead = true; let pk = m.w.pk; if (o.z < 30) pk *= 0.72; if (o.v > 550) pk *= 0.7; if (o.kind === 'plane') { pk *= o.v > 200 ? 0.85 : 1; pk *= 1 - escortJam(w, o); }
   const hit = w.rng.chance(pk); w.events.push({ k: 'flak', x: m.x, y: m.y, z: m.z, size: 1.6 }); if (hit) hurtAir(w, o, 2, m.from);
 }
-const jamming = (w: World, o: AirObj) => w.planes.reduce((a, p) => (p.side === o.side && p.type.jam && Math.hypot(p.x - o.x, p.y - o.y) < 60000 ? Math.max(a, p.type.jam) : a), 0);
+const escortJam = (w: World, o: AirObj) => w.planes.reduce((a, p) => (p.side === o.side && p.type.jam && Math.hypot(p.x - o.x, p.y - o.y) < 60000 ? Math.max(a, p.type.jam) : a), 0);
 
 export function hurtAir(w: World, o: AirObj, dmg: number, from: number) {
   if (o.dead) return; o.hp -= dmg; if (o.hp > 0) return; o.dead = true; w.events.push({ k: 'airkill', x: o.x, y: o.y, z: o.z, hdg: o.hdg, v: o.v, plane: o.kind === 'plane', type: o.kind === 'plane' ? (o as Plane).type.id : '' });
   const s = w.ships[from]; if (s) s.airKills++;
+  // A missile broken up close aboard still showers its target with wreckage and burning fuel.
+  if (o.kind === 'msl' && !(o as MslRun).air) { const m = o as MslRun, t = m.phase === 'term' && m.tgt >= 0 ? w.ships[m.tgt] : null; if (t && !t.sunk && Math.hypot(t.x - o.x, t.y - o.y) < 450 && w.rng.chance(o.v > 500 ? 0.45 : 0.2)) { t.hp -= t.maxHp * 0.02 * clamp((m.w.warhead / t.cls.full) * 12, 0.2, 2); t.fire = Math.min(10, t.fire + 0.5); if (w.rng.chance(0.15)) t.radarOk = false; w.msg(t.side, `${t.name}: hit by missile fragments`, 1); } }
   if (o.kind === 'plane') { const p = o as Plane; w.msg(1 - o.side, `${p.type.name.replace(/^\S+ /, '')} shot down`, 1); w.msg(o.side, `${p.type.name.replace(/^\S+ /, '')} lost`, 1); } else if ((o as MslRun).w.role === 'ssm') w.msg(1 - o.side, 'Incoming missile destroyed', 1);
 }
 

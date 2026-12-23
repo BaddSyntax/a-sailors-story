@@ -1,5 +1,6 @@
 import type { View } from '../render/view.ts';
 import { spot } from '../sim/command.ts';
+import { cloudEcho, knows } from '../sim/ew.ts';
 import type { Ship, World } from '../sim/world.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { DEG, KTS, wrap } from '../sim/math.ts';
@@ -53,7 +54,7 @@ export class Hud {
     for (const s of w.ships) {
       if (s.sunk) continue; const nm = s.name.replace(/^USS /, '');
       if (watch || (me && s.side === me.side)) { this.symbol(v, s, s.x, s.y, s === me ? OWN : s.side === 0 ? FRIEND : FOE, nm, true); if (watch && s.depth > 1.5) { this.hull(v, s, s.x, s.y); g.strokeStyle = s.side ? FOE : FRIEND; g.lineWidth = 1; g.stroke(); } continue; }
-      if (!me) continue; const c = w.contact(me.side, s.id); if (!c) continue; const age = w.t - c.t, x = c.x + c.vx * Math.min(age, 60), y = c.y + c.vy * Math.min(age, 60);
+      if (!me) continue; const c = w.contact(me.side, s.id); if (!c || !knows(me, c)) continue; const age = w.t - c.t, x = c.x + c.vx * Math.min(age, 60), y = c.y + c.vy * Math.min(age, 60);
       const vis = c.src === 'visual' && c.live; this.symbol(v, s, vis ? s.x : x, vis ? s.y : y, FOE, vis ? nm : c.live ? `${c.src === 'radar' ? 'Radar' : c.src === 'esm' ? 'Radar emission' : 'Sonar'} contact` : `Lost ${Math.round(age / 60)} min`, c.live);
       const e = Hud.pin(v, x, y); if (e.off) { g.save(); g.translate(e.x, e.y); g.rotate(e.a); g.beginPath(); g.moveTo(13, 0); g.lineTo(-7, 9); g.lineTo(-3, 0); g.lineTo(-7, -9); g.closePath(); g.fillStyle = me.targetId === s.id ? '#ff5a44' : 'rgba(255,123,102,.65)'; g.strokeStyle = 'rgba(4,14,20,.8)'; g.lineWidth = 2; g.stroke(); g.fill(); g.restore(); g.font = '600 12px "Segoe UI",sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; const tx = `${vis ? nm + ' ' : ''}${(Math.hypot(x - me.x, y - me.y) / 1000).toFixed(1)} km`; let ly = e.y + 25; while (edge.some((q) => Math.abs(q.x - e.x) < 90 && Math.abs(q.y - ly) < 14)) ly += 14; edge.push({ x: e.x, y: ly }); g.strokeText(tx, e.x, ly); g.fillStyle = FOE; g.fillText(tx, e.x, ly); }
       if (!vis) { g.strokeStyle = 'rgba(255,123,102,.4)'; g.setLineDash([4, 5]); g.beginPath(); g.arc(v.sx(x), v.sy(y), Math.max(16, (c.err + (c.live ? 0 : age * 5)) / v.mpp), 0, 7); g.stroke(); g.setLineDash([]); }
@@ -66,6 +67,10 @@ export class Hud {
   /** Aircraft and missile symbols. A flight carries one label. */
   private air(w: World, v: View, me: Ship | null, watch: boolean) {
     const g = this.g, side = me?.side ?? 0, labelled = new Set<number>(); g.font = '600 11px "Segoe UI",Roboto,sans-serif'; g.textAlign = 'center';
+    // Chaff clouds, towed arrays and refueling hoses.
+    for (const c of w.clouds) if (watch || c.side === side) { const X = v.sx(c.x), Y = v.sy(c.y), r = Math.max(7, 70 / v.mpp); g.strokeStyle = `rgba(226,232,240,${0.15 + 0.5 * cloudEcho(w, c)})`; g.lineWidth = 1.2; g.setLineDash([2, 5]); g.beginPath(); g.arc(X, Y, r, 0, 7); g.stroke(); g.setLineDash([]); }
+    for (const s of w.ships) if (s.tow > 0 && !s.sunk && (watch || s.side === side) && v.mpp < 14) { const a = w.toWorld(s, -s.cls.L / 2, 0), b = w.toWorld(s, -s.cls.L / 2 - 1700 * s.tow, 0), swing = (s.rudder ?? 0) * 220, X = v.sx(a.x), Y = v.sy(a.y); g.strokeStyle = 'rgba(160,214,240,.55)'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(X, Y); g.quadraticCurveTo((X + v.sx(b.x)) / 2 + Math.cos(s.hdg) * swing / v.mpp, (Y + v.sy(b.y)) / 2 + Math.sin(s.hdg) * swing / v.mpp, v.sx(b.x), v.sy(b.y)); g.stroke(); }
+    if (v.mpp < 2.5) for (const p of w.planes) if (p.hose && (watch || p.side === side)) { const t = w.planes.find((q) => q.uid === p.tanker); if (!t) continue; const nose = p.type.len * 0.45, tail = t.type.len * 0.5; g.strokeStyle = 'rgba(20,26,30,.9)'; g.lineWidth = Math.max(1, 0.25 / v.mpp); g.beginPath(); g.moveTo(v.sx(p.x + Math.sin(p.hdg) * nose), v.sy(p.y + Math.cos(p.hdg) * nose)); g.lineTo(v.sx(t.x - Math.sin(t.hdg) * tail), v.sy(t.y - Math.cos(t.hdg) * tail)); g.stroke(); }
     for (const b of w.buoys) if (watch || b.side === side) { const X = v.sx(b.x), Y = v.sy(b.y); if (X < 0 || Y < 0 || X > v.w || Y > v.h || v.mpp < 0.6) continue; g.strokeStyle = 'rgba(143,208,255,.6)'; g.lineWidth = 1; g.beginPath(); g.arc(X, Y, 3, 0, 7); g.stroke(); }
     for (const o of [...w.planes, ...w.missiles]) {
       const mine = o.side === side, tr = w.airTracks[side].get(o.uid); if (!watch && !mine && !tr) continue; const X = v.sx(o.x), Y = v.sy(o.y); if (X < -20 || Y < -20 || X > v.w + 20 || Y > v.h + 20) continue; const col = mine ? FRIEND : FOE;

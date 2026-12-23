@@ -65,7 +65,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     id: 'spruance', name: 'USS Spruance', cls: 'Spruance class', nation: 'USA', era: 'Cold War', type: 'DD', year: 1987,
     blurb: 'Quiet gas-turbine submarine hunter with a towed array and two Seahawks. The 61-cell launcher forward holds a cruiser’s worth of Tomahawks.',
     L: 171.7, B: 16.76, T: 6.3, std: 6156, full: 8040, speed: 32.5, power: '80,000 shp, 4 gas turbines, 2 shafts', crew: 324, range: '6,000 nm at 20 kts', air: [['sh60', 2]], belt: 0, deck: 0, turret: 0, tds: 0, hull: sprHull, citadel: [-40, 40], superstr: [-52, 36, 7.5, 16], eye: 26, top: 46, turn: 780, accel: 0.16,
-    radar: [{ name: 'SPS-55 surface search', range: 45, h: 36, fc: false }, { name: 'SPQ-9A fire control', range: 37, h: 32, fc: true }], airR: 250, sonar: { active: 18000, passive: 45000 }, ecm: 0.45, chaff: 36, decoys: 6, defense: 2, noise: 0.4, searchlights: 0, smoke: false,
+    radar: [{ name: 'SPS-55 surface search', range: 45, h: 36, fc: false }, { name: 'SPQ-9A fire control', range: 37, h: 32, fc: true }], airR: 250, sonar: { active: 18000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.45, chaff: 36, decoys: 6, defense: 2, noise: 0.4, searchlights: 0, smoke: false,
     mounts: [
       one('us5_54', 54.5, 0, 8.6, 0, 150, 'gun'), one('us5_54', -73, 0, 4.7, 180, 150, 'gun'), one('tasm61', 40.5, 0, 7.55, 0, 180, 'tlam'), one('vlasroc', 40.5, 0, 7.56, 0, 180, 'asroc'), one('ssparrow', -60.5, 0, 9.6, 180, 150, 'sam'),
       ...two('harpoon', -3.6, 3.2, 10.6, 90, 180, 'ssm'), one('phalanx', 29.5, -4.6, 16.2, 50, 150, 'ciws'), one('phalanx', -27, 4.6, 16.2, -120, 150, 'ciws'), ...two('mk32', -64.5, 6.4, 4.7, 90, 60, 'tt'),
@@ -84,7 +84,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     id: 'losangeles', name: 'USS Providence', cls: 'Los Angeles class (VLS)', nation: 'USA', era: 'Cold War', type: 'SS', year: 1986,
     blurb: 'Fast, very quiet and armed for everything: Mk 48 torpedoes, Harpoon, and twelve Tomahawks in vertical tubes ahead of the sail.',
     L: 109.8, B: 10.1, T: 9.8, std: 6000, full: 6900, speed: 20, subSpeed: 32, power: '30,000 shp, S6G reactor', crew: 141, range: 'Unlimited by fuel', belt: 0, deck: 0, turret: 0, tds: 0, hull: sh('losangeles', 109.8, 10.1), citadel: [0, 0], superstr: [18, 29, 1, 9], eye: 8, top: 9, turn: 420, accel: 0.12,
-    radar: [{ name: 'BPS-15', range: 30, h: 12, fc: false }], sonar: { active: 0, passive: 60000 }, maxDepth: 450, battery: 1e12, decoys: 6, noise: 0.16, searchlights: 0, smoke: false,
+    radar: [{ name: 'BPS-15', range: 30, h: 12, fc: false }], sonar: { active: 0, passive: 44000 }, tow: { name: 'TB-16 towed array', gain: 1.6, max: 12 }, maxDepth: 450, battery: 1e12, decoys: 6, noise: 0.16, searchlights: 0, smoke: false,
     mounts: [one('mk48', 32, 0, -4, 0, 120, 'tube'), one('harpoonsub', 32, 0, -4, 0, 180, 'ssm'), one('tasmcap', 45.5, 0, 2.35, 0, 180, 'tlam')],
   }, { ...US, tube: 'Mk 48 torpedoes' }),
 
@@ -115,7 +115,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     id: 'udaloy', name: 'Udaloy', cls: 'Project 1155 Fregat', nation: 'USSR', era: 'Cold War', type: 'DD', year: 1985,
     blurb: 'The Soviet answer to Spruance: big sonar, two Helix helicopters, and Rastrub rockets that drop a torpedo on a submarine fifty kilometres away.',
     L: 163.5, B: 19.3, T: 6.2, std: 6930, full: 7900, speed: 32, power: '120,000 shp, 4 gas turbines, 2 shafts', crew: 249, range: '10,500 nm at 14 kts', air: [['ka27', 2]], belt: 0, deck: 0, turret: 5, tds: 0, hull: udaHull, citadel: [-40, 40], superstr: [-62, 32, 8, 14], eye: 25, top: 38, turn: 800, accel: 0.15,
-    radar: [{ name: 'MR-212 surface search', range: 45, h: 28, fc: false }, { name: 'MR-145 fire control', range: 36, h: 18, fc: true }], airR: 230, sonar: { active: 16000, passive: 28000 }, ecm: 0.38, chaff: 30, decoys: 6, defense: 4, noise: 0.6, searchlights: 1, smoke: false,
+    radar: [{ name: 'MR-212 surface search', range: 45, h: 28, fc: false }, { name: 'MR-145 fire control', range: 36, h: 18, fc: true }], airR: 230, sonar: { active: 16000, passive: 22000 }, tow: { name: 'MG-345 towed sonar', gain: 1.7, max: 15 }, ecm: 0.38, chaff: 30, decoys: 6, defense: 4, noise: 0.6, searchlights: 1, smoke: false,
     mounts: [
       one('ru100_59', 46.9, 0, 8.7, 0, 145, 'gun'), one('ru100_59', 37.7, 0, 10.8, 0, 142, 'gun'), ...two('ssn14', 22.5, 7.6, 9.6, 8, 180, 'metel'), one('san9', 60, 0, 9.2, 0, 180, 'kinzhal'), one('san9', -36.5, 0, 9.3, 0, 180, 'kinzhal'),
       ...pair('ak630', -6.5, 7.2, 9.2, 100, 110, 'ciws'), ...pair('ak630', -10.5, 7.2, 9.2, 100, 110, 'ciws'), ...two('rbu6000', -42, 5.6, 12.2, 150, 170, 'rbu'), ...two('ru533t4', -28.5, 7.2, 6.3, 90, 75, 'tt'),

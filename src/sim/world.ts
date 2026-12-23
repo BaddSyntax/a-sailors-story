@@ -19,6 +19,8 @@ import { aviation, burn, plant } from './stores.ts';
 import { airfield, defaultSupport } from './support.ts';
 import type { Support, SupportList } from './support.ts';
 import { admiral } from './command.ts';
+import { ewTick, knows, relayErr, towLimit } from './ew.ts';
+import type { Cloud } from './ew.ts';
 import type { Order } from './command.ts';
 import type { Aviation } from './stores.ts';
 import type { Deck } from './deck.ts';
@@ -37,14 +39,14 @@ export interface Ship {
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
   mind: { mode: string; until: number; zig: number; x: number; y: number; /** hold into the wind until */ wind: number }; kills: number; hits: number; shots: number; order: Order | null; /** guns and missiles held unless she is attacked */ tight: boolean;
-  air: AirGroup[]; deck: Deck | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; decoys: number;
+  air: AirGroup[]; deck: Deck | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; chaffT: number; /** jammers switched on by hand */ jamOn: boolean; /** last time missiles were seen coming */ alarmT: number; /** towed array ordered out, and how much of it is */ towOut: boolean; tow: number; decoys: number;
 }
 export interface Shell { gun: Gun; from: number; ap: boolean; x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; shot: Shot; bat: number; seen: boolean; bomb?: boolean }
 export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; cal: number }
 export interface TorpRun { w: Torpedo; from: number; x: number; y: number; hdg: number; run: number; aliveT: number; depth: number; tgt: number; spin: number }
 export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx: number; vy: number; air: number; depth: number; set: number }
 export interface Smoke { x: number; y: number; r: number; age: number; life: number; op: number }
-export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number }
+export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number; /** ships holding it on their own sensors */ own: number[]; /** at least one of those can pass it on */ linked: boolean }
 export type Ev =
   | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
@@ -69,7 +71,7 @@ export class World {
   vampT = [-99, -99]; quiet = 0; t = 0; tick = 0; hour: number; moon: number; weather: Weather; baseDepth: number; title: string;
   ships: Ship[] = []; shells: Shell[] = []; torps: TorpRun[] = []; charges: Charge[] = []; smoke: Smoke[] = [];
   contacts: Map<number, Contact>[] = [new Map(), new Map()];
-  support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
+  clouds: Cloud[] = []; support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
   uid = 1; missiles: MslRun[] = []; planes: Plane[] = []; flights: Flight[] = []; buoys: Buoy[] = []; tracers: Tracer[] = []; airTracks: Map<number, AirTrack>[] = [new Map(), new Map()];
   events: Ev[] = []; rng: Rng; light = 1; over = -1; survive: Setup['survive'];
 
@@ -85,7 +87,7 @@ export class World {
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0, wind: 0 }, kills: 0, hits: 0, shots: 0, order: null, tight: false,
-        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, c.air), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, decoys: c.decoys ?? 0,
+        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, c.air), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0,
       });
     });
     if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [] }); }
@@ -111,7 +113,7 @@ export class World {
       this.light = ambient(this.hour, this.moon, this.weather.cloud);
       updateContacts(this);
       for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; this.fuelTick(s); if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); }
-      airTick(this); if (this.tick % 100 === 0) admiral(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
+      airTick(this); ewTick(this); if (this.tick % 100 === 0) admiral(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
       if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk && !s.out)) this.over = 1 - side;
       // A battle with nobody aboard to decide it is over once both sides have stopped shooting for a long while: most tonnage left wins.
       if (this.over < 0 && this.t - this.quiet > 1500 && this.ships.every((s) => s.ai)) { const left = [0, 1].map((k) => this.ships.filter((s) => s.side === k).reduce((a, s) => a + (s.sunk ? 0 : (s.cls.full * s.hp) / s.maxHp), 0) / this.ships.filter((s) => s.side === k).reduce((a, s) => a + s.cls.full, 0)); this.over = left[0] >= left[1] ? 0 : 1; }
@@ -132,7 +134,7 @@ export class World {
     let v = under ? c.subSpeed! * (s.energy > 0.02 ? 1 : 0.2) : c.speed * (1 - Math.max(0, this.weather.wind - 4) * (c.full > 20000 ? 0.012 : c.full < 200 ? 0.09 : 0.035));
     if (!under && s.fuel <= 0 && plant(c).bunkers) v = c.battery ? 3 : 0;
     v *= Math.sqrt(clamp(s.engine, 0, 1)) * (1 - 0.7 * flooded);
-    return v * KTS;
+    return Math.min(v, towLimit(s)) * KTS;
   }
 
   private move(s: Ship) {
@@ -186,9 +188,9 @@ export class World {
   aimPoint(s: Ship, b: BatteryState): { x: number; y: number; vx: number; vy: number; id: number; err: number } | null {
     if (b.targetId >= 0) {
       const c = this.contact(s.side, b.targetId), o = this.ships[b.targetId];
-      if (!c || o.sunk || this.t - c.t > 45) return null;
+      if (!c || o.sunk || this.t - c.t > 45 || !knows(s, c)) return null;
       const dt = this.t - c.t;
-      return { x: c.x + c.vx * dt, y: c.y + c.vy * dt, vx: c.vx, vy: c.vy, id: b.targetId, err: c.live ? c.err : c.err + 40 };
+      return { x: c.x + c.vx * dt, y: c.y + c.vy * dt, vx: c.vx, vy: c.vy, id: b.targetId, err: (c.live ? c.err : c.err + 40) + relayErr(s, c) };
     }
     return b.aim ? { ...b.aim, vx: 0, vy: 0, id: -1, err: 0 } : null;
   }
@@ -213,7 +215,7 @@ export class World {
       let best = -1, bs = -1e9;
       for (const c of this.contacts[s.side].values()) {
         const o = this.ships[c.id];
-        if (o.sunk || o.out || !c.live || (o.depth > 2 && !(w.kind === 'torp' && w.asw)) || (w.kind === 'gun' && o.cls.type === 'SS' && o.depth > 1)) continue;
+        if (o.sunk || o.out || !c.live || !knows(s, c) || (o.depth > 2 && !(w.kind === 'torp' && w.asw)) || (w.kind === 'gun' && o.cls.type === 'SS' && o.depth > 1)) continue;
         const d = Math.hypot(c.x - s.x, c.y - s.y);
         if (d > w.engage) continue;
         let score = -d / w.engage + (c.id === s.targetId ? 0.6 : 0) + (c.id === b.targetId ? 0.2 : 0);
@@ -237,6 +239,7 @@ export class World {
   private autoDepthCharge(s: Ship, b: BatteryState) {
     if (this.t - b.lastFire < 9) return; const bi = s.bats.indexOf(b), dw = WEAPONS[s.cls.mounts[s.cls.batteries[bi].mounts[0]].w] as DepthCharge;
     for (const c of this.contacts[s.side].values()) {
+      if (!knows(s, c)) continue;
       const o = this.ships[c.id];
       if (o.sunk || !o.cls.maxDepth || (c.src === 'visual' && o.depth < 4) || this.t - c.t > 40) continue;
       if (dw.fwd) { const d = Math.hypot(c.x - s.x, c.y - s.y); if (o.depth > 2 && d < dw.engage && d > 250) { b.dcDepth = clamp(o.depth + this.rng.gauss() * 12, 15, 400); b.salvo = 1; b.targetId = o.id; b.aim = null; return; } continue; }

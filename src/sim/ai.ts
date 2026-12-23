@@ -1,6 +1,7 @@
 import type { Contact, Ship, TorpRun, World } from './world.ts';
 import { WEAPONS } from './weapons.ts';
 import { obey } from './command.ts';
+import { knows } from './ew.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -19,7 +20,7 @@ export function captain(w: World, s: Ship) {
 function pickTarget(w: World, s: Ship): Contact | null {
   let best: Contact | null = null, bs = -1e9;
   for (const c of w.contacts[s.side].values()) {
-    const o = w.ships[c.id]; if (o.sunk || o.out) continue;
+    const o = w.ships[c.id]; if (o.sunk || o.out || !knows(s, c)) continue;
     const d = Math.hypot(c.x - s.x, c.y - s.y);
     let v = -d / 10000 + (c.id === s.targetId ? 0.5 : 0) - (w.t - c.t) / 200;
     const me = s.cls.type, him = o.cls.type;

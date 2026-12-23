@@ -15,7 +15,7 @@ export interface ShipClass {
   hull: number[][];
   /** armored citadel and superstructure extents along x */ citadel: [number, number]; superstr: [number, number, number, number];
   /** lookout / masthead height */ eye: number; top: number; /** tactical diameter, m */ turn: number; accel: number;
-  radar: RadarDef[]; sonar?: { active: number; passive: number }; maxDepth?: number; battery?: number;
+  radar: RadarDef[]; sonar?: { active: number; passive: number }; /** towed array: reach against the hull set, and the best speed to listen at, kts */ tow?: { name: string; gain: number; max: number }; maxDepth?: number; battery?: number;
   searchlights: number; smoke: boolean; /** half-width over sponsons, m, when wider than the hull */ deckBeam?: number; /** multiplies the chance of a magazine explosion */ magRisk?: number;
   /** aircraft carried: type and number */ air?: [string, number][]; /** air search radar range against one fighter, km */ airR?: number;
   /** chance that chaff and jamming defeat one missile */ ecm?: number; chaff?: number; /** torpedo decoys */ decoys?: number; /** extra missiles an attacker should allow for its defenses */ defense?: number;

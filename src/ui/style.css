@@ -62,3 +62,4 @@ select{background:#12242f;border:1px solid var(--line);border-radius:6px;padding
 @media (max-height:520px) and (orientation:landscape){.amap .info{width:220px}}
 .airp .lv{color:var(--gold);font-size:.85em;margin-top:.15em}.hp.bu{height:4px;margin-top:0}.hp.bu i{background:#4f9fd4}
 .tl .ord{color:var(--gold);font-size:.85em;max-width:15em}.tl .ord:empty{display:none}
+@media (max-height:520px) and (orientation:landscape){.br{grid-template-columns:1fr 1fr 1fr;width:206px}.br button{min-height:30px;font-size:.8em}.br .fire{min-height:40px}.bats{left:auto;right:222px;transform:none;max-width:calc(100vw - 392px)}}
