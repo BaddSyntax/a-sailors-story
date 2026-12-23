@@ -11,9 +11,9 @@ export class Particles {
     this.A = new Float32Array(max * 4); this.B = new Float32Array(max * 4); this.C = new Float32Array(max * 4);
     for (const [n, a] of [['pA', this.A], ['pB', this.B], ['pC', this.C]] as const) g.setAttribute(n, new THREE.InstancedBufferAttribute(a, 4).setUsage(THREE.DynamicDrawUsage));
     this.mat = new THREE.ShaderMaterial({
-      transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
+      /* foam and rings lie on the water and pass under ships; the rest is in the air above everything */ transparent: true, depthWrite: false, depthTest: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
       uniforms: { t: { value: tex }, light: { value: new THREE.Color(1, 1, 1) }, sun: { value: new THREE.Vector2(0.5, 0.5) } },
-      vertexShader: 'attribute vec4 pA,pB,pC;varying vec2 v;varying vec4 c;varying vec4 d;void main(){v=position.xy;c=pB;d=pC;float a=pC.y,s=sin(a),k=cos(a);vec2 e=position.xy*vec2(1.,pC.x==3.?.24:1.);vec2 q=vec2(e.x*k-e.y*s,e.x*s+e.y*k)*pA.w;gl_Position=projectionMatrix*viewMatrix*vec4(pA.xy+q,0.,1.);gl_Position.z=0.;}',
+      vertexShader: 'attribute vec4 pA,pB,pC;varying vec2 v;varying vec4 c;varying vec4 d;void main(){v=position.xy;c=pB;d=pC;float a=pC.y,s=sin(a),k=cos(a);vec2 e=position.xy*vec2(1.,pC.x==3.?.24:1.);vec2 q=vec2(e.x*k-e.y*s,e.x*s+e.y*k)*pA.w;gl_Position=projectionMatrix*viewMatrix*vec4(pA.xy+q,.04,1.);if(pC.x<3.5||pC.x>5.5)gl_Position.z=-1.;}',
       fragmentShader: `uniform sampler2D t;uniform vec3 light;uniform vec2 sun;varying vec2 v;varying vec4 c;varying vec4 d;
       void main(){float r=length(v),k=d.x,age=d.z,s=d.w;if(r>1.&&k!=3.)discard;vec2 u=v*(k<.5?.085:.17)+vec2(s,s*1.7);float n=texture2D(t,u).a,n2=texture2D(t,u*2.7+.3).a;vec3 col=c.rgb;float a=0.;
         if(k<.5){float e=1.-r+(n-.5)*.95+(n2-.5)*.3;a=smoothstep(.05,.95,e)*smoothstep(1.,.55,r)*c.a;float g1=texture2D(t,u+sun*.035).a;float sh=.72+clamp((n-g1)*4.,-.4,.5)+dot(v,sun)*.22;col*=sh*light;gl_FragColor=vec4(col*a,a);}
