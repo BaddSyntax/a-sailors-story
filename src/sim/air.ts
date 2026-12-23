@@ -19,7 +19,7 @@ export interface Flight { id: number; side: number; home: number; type: string; 
 /** Standing orders: what the ship keeps in the air or on deck without being asked. */
 export interface Standing { /** fighters on station */ cap: number; /** fighters manned on deck, for launch in minutes */ alert: number; aew: boolean; asw: boolean; scout: boolean; tank: boolean; /** patrol station, metres east and north of the ship */ capX: number; capY: number; next: number; /** turn into the wind by itself whenever flying needs it */ wind: boolean; need: number; back: number | null }
 export const PREP = 120;
-export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number }
+export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; /** rolling off the deck of this ship after missing the wires */ bolt?: number; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number }
 /** `heard` is the last boat this buoy picked up, when, and how far off. */
 export interface Buoy { n: number; x: number; y: number; side: number; t0: number; until: number; range: number; heard: { id: number; t: number; d: number } | null }
 /** What a ship has in the hangar and on deck. */
@@ -198,6 +198,7 @@ function station(w: World, p: Plane, f: Flight) {
 }
 
 function land(w: World, p: Plane, home: Ship) {
+  if (p.bolt !== undefined) return;
   if (p.flight.base) { goHome(w, p); return; }
   const t = p.type; let h = home; if (h.sunk || h.out || Math.abs(h.list) > 0.15) { const o = w.ships.find((s) => !s.sunk && !s.out && s.side === p.side && s.air.length && (t.kind === 'helo' || s.cls.type === 'CV')); if (o) h = o; else { if (p.fuel < 60) { p.dead = true; w.msg(p.side, `${t.name.replace(/^\S+ /, '')} ditched`, 1); } go(p, home.x + Math.sin(w.t / 60) * 3000, home.y + Math.cos(w.t / 60) * 3000, 500, t.cruise * 0.7); return; } }
   const afloat = !!t.float && !!h.floats, hover = afloat || !!h.deck && (t.kind === 'helo' || jumps(h.deck, t.id)), side = afloat ? waterside(h) : h.cls.B * 0.5 + 26, ast = hover ? w.toWorld(h, -h.cls.L * 0.5 - 30, side) : w.toWorld(h, -h.cls.L * 0.5 - (t.kind === 'helo' ? 5 : 40), 0), d = Math.hypot(ast.x - p.x, ast.y - p.y);
@@ -207,6 +208,7 @@ function land(w: World, p: Plane, home: Ship) {
   if (d < (hover ? 70 : 130) || (!hover && Math.hypot(h.x - p.x, h.y - p.y) < h.cls.L * 0.5)) {
     // Waved off when the deck is foul: once round again.
     const turn = w.t + (t.kind === 'helo' ? 900 : 1200); if ((h.deck && ((t.kind !== 'helo' && !canLand(h.deck, t.id, w.t)) || !trap(w, h, p, turn))) || (afloat && !fetch(w, h, p))) { p.until = 0; h.nextLand = w.t + 20; go(p, h.x + Math.sin(h.hdg) * 3000, h.y + Math.cos(h.hdg) * 3000, 400, t.cruise * 0.7); return; }
+    if (p.bolt !== undefined) { go(p, h.x + Math.sin(h.hdg) * 3000, h.y + Math.cos(h.hdg) * 3000, 400, t.cruise * 0.7); return; }
     p.dead = true; let g = air(h, t.id); if (!g) h.air.push((g = { type: t.id, ready: 0, turn: [] })); giveBack(h, t, clamp(p.fuel / t.endurance, 0, 1), p.stores); g.turn.push(turn); w.events.push({ k: 'landed', uid: p.uid });
   }
 }
@@ -238,7 +240,7 @@ function standing(w: World, s: Ship) {
 export function movePlanes(w: World) {
   for (const s of w.ships) if (s.deck && !s.sunk) deckStep(w, s, (type) => !!deckState(w, s, PLANES[type]), (f, p) => spawn(w, s, f, p)); else if (s.floats && !s.sunk) floatStep(w, s, (type) => !!deckState(w, s, PLANES[type]), (f, p) => spawn(w, s, f, p, 0));
   for (const p of w.planes) {
-    if (p.dead) continue; p.fuel -= DT; if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
+    if (p.dead) continue; if (p.bolt !== undefined) { if (w.ships[p.bolt].sunk) p.bolt = undefined; else continue; } p.fuel -= DT; if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
     const t = p.type, helo = t.kind === 'helo', L = Math.hypot(p.gx - p.x, p.gy - p.y), want = L > 1 ? bearing(p.x, p.y, p.gx, p.gy) : p.hdg, err = wrap(want - p.hdg), turn = t.turn * (t.kind === 'jet' ? 1 : clamp(90 / Math.max(40, p.v), 0.5, 1.4));
     p.hdg = wrap(p.hdg + clamp(err, -turn * DT, turn * DT)); const vmin = helo ? 0 : t.kind === 'jet' ? (p.mode === 'land' && p.until === -1 && jumps(w.ships[p.flight.home]?.deck, t.id) ? 32 : 65) : 40; let v = Math.max(vmin, p.gv); if (helo && L < 300) v = Math.min(v, L * 0.15 + (p.mode === 'land' ? w.ships[p.flight.home]?.spd ?? 0 : 0));
     p.v = approach(p.v, v, (helo ? 3 : t.kind === 'jet' ? 9 : 4) * DT); const steep = p.mode === 'dive' ? 110 : t.climb * (p.gz < p.z ? 2 : 1); p.vz = approach(p.vz, clamp((p.gz - p.z) * 0.2, -steep, steep), 40 * DT); p.z = Math.max(5, p.z + p.vz * DT); p.x += Math.sin(p.hdg) * p.v * DT; p.y += Math.cos(p.hdg) * p.v * DT;

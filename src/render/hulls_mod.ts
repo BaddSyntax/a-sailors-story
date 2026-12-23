@@ -8,6 +8,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
 import { plane } from './planes.ts';
 import { mesh } from './fittings.ts';
+import { DECKS, JBD } from '../sim/deck.ts';
 
 const BOOT = hex(0x1b1d1f), RED = hex(0x6a3029), WHITE = hex(0xc3c7c5), DK = hex(0x17191b), GLASS = hex(0x27343b);
 const both = (f: (s: number) => void) => { f(1); f(-1); };
@@ -38,20 +39,30 @@ const boats = (y: Yard, x: number, yy: number, z: number, l = 8) => { y.boat(x, 
 /** Hull number painted on the deck edge plating. */
 export function digits(g: Geo, d: string, x: number, yy: number, z: number, h: number, col: V3) { const w = h * 0.55, t = h * 0.15, seg: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' }; [...d].forEach((c, i) => { const cy = yy - (i - (d.length - 1) / 2) * (w + h * 0.24), bar = (dx: number, dy: number, l: number, b: number) => g.box(x + dx, cy + dy, z, l, b, 0.02, col, col, K.CANVAS); for (const s of seg[c]) { if (s === 'a') bar(h / 2 - t / 2, 0, t, w); else if (s === 'd') bar(-h / 2 + t / 2, 0, t, w); else if (s === 'g') bar(0, 0, t, w); else if (s === 'b') bar(h / 4, -w / 2 + t / 2, h / 2, t); else if (s === 'c') bar(-h / 4, -w / 2 + t / 2, h / 2, t); else if (s === 'e') bar(-h / 4, w / 2 - t / 2, h / 2, t); else bar(h / 4, w / 2 - t / 2, h / 2, t); } }); }
 
+/** Hull number on the side of an island, the right way round from either beam. `at` gives y of the wall at x; its sign is the side. */
+export function sideDigits(g: Geo, d: string, x: number, at: (x: number) => number, z: number, h: number, col: V3) {
+  const w = h * 0.56, t = h * 0.16, sd = Math.sign(at(x)), seg: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' };
+  [...d].forEach((c, i) => { const o = (i - (d.length - 1) / 2) * (w + h * 0.24), bar = (u0: number, u1: number, z0: number, z1: number) => { const P = (u: number, v: number): V3 => { const X = x - sd * (o + u), Y = at(X); return [X, Y + sd * 0.07, z + v]; }; if (sd > 0) g.quad(P(u1, z0), P(u0, z0), P(u0, z1), P(u1, z1), col, K.CANVAS); else g.quad(P(u0, z0), P(u1, z0), P(u1, z1), P(u0, z1), col, K.CANVAS); }, a = w / 2, m = h / 2;
+    for (const q of seg[c]) { if (q === 'a') bar(-a, a, h - t, h); else if (q === 'd') bar(-a, a, 0, t); else if (q === 'g') bar(0 - a, a, m - t / 2, m + t / 2); else if (q === 'b') bar(a - t, a, m, h); else if (q === 'c') bar(a - t, a, 0, m); else if (q === 'e') bar(-a, -a + t, 0, m); else bar(-a, -a + t, m, h); } });
+}
+/** Catapult tracks, the pits of their blast deflectors and the sheaves of the arresting wires, from the deck rules. */
+export function catapults(g: Geo, id: string) {
+  const s = DECKS[id], Z = s.z;
+  for (const t of s.launch) { if (!t.cat) continue; const C = Math.cos(t.r), N = Math.sin(t.r), q = (d: number, w: number): P2 => [t.x + C * d - N * w, t.y + N * d + C * w], a = q(4.5, 0), b = q(t.run - 1, 0); line(g, a, b, Z + 0.016, 2.6, hex(0x565b5e)); line(g, a, b, Z + 0.02, 1.3, hex(0x2c2f31)); line(g, a, b, Z + 0.03, 0.22, hex(0x86898a)); line(g, q(-JBD.d - JBD.l / 2, -JBD.w / 2 - 0.2), q(-JBD.d - JBD.l / 2, JBD.w / 2 + 0.2), Z + 0.012, JBD.l + 0.4, DK); }
+  const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r); for (const d of s.wires ?? []) for (const k of [1, -1]) g.box(l.x + C * d - N * k * 17.4, l.y + N * d + C * k * 17.4, Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163), K.STEEL, l.r);
+}
+
 function nimitz(c: ShipClass) {
   const p = PAINT.usn80, y = new Yard(c, p, hex(0x4e5559), K.DECK), g = y.g, Z = 20, deck = hex(0x43484b), pale = hex(0xb9bcb8);
   y.hull(hex(0x7d868b), BOOT, RED, 0.5, 14, 4); y.tier(-160, 118, 18.5, 18.5, 11, 17.6, { ch: 3, rail: false }); y.tier(118, 146, 14, 9, 12, 17.6, { ch: 2, rail: false });
   // Flight deck outline taken from the deck plan: angled deck to port, four lifts on the edges.
   const out: P2[] = [[-165, -16.5], [-154, -17], [-147, -24], [-120, -26.5], [-118, -33.2], [-91, -35], [-36, -36], [66, -36.8], [90, -18.9], [166, -13.4], [166, 13.4], [92, 20.4], [62, 43.4], [32, 43.6], [12, 39.2], [-93, 41], [-95, 43], [-125, 43.4], [-131, 23.8], [-165, 21]];
   g.prism(out, 17.4, Z, shade(p.steel, 0.9), deck, K.FLIGHT); const under: P2[] = [[-126, 20], [-122, 41], [60, 41.5], [88, 20]]; g.prism(under, 13.5, 17.4, shade(p.steel, 0.8), p.roof, K.STEEL, under.map(([a, b]): P2 => [a, b])); g.prism([[-117, -20], [-117, -31], [64, -34], [86, -19]], 13.5, 17.4, shade(p.steel, 0.8), p.roof);
-  // Lifts, catapults, jet-blast deflectors, wires.
+  // Lifts and catapults where the deck rules have them. Blast deflectors, wires and tractors move, so the deck layer draws those.
   const lift = (x0: number, x1: number, y0: number, y1: number) => { const s = Math.sign(y0); for (const [a, b] of [[[x0, y0], [x1, y0]], [[x0, y0], [x0, y1]], [[x1, y0], [x1 + 2.5, y1 - s * 6]], [[x1 + 2.5, y1 - s * 6], [x1 + 2.5, y1]]] as [P2, P2][]) { line(g, a, b, Z + 0.02, 0.28, DK); line(g, a, b, Z + 0.015, 0.8, hex(0x8b7a35)); } };
-  lift(12, 36, -19.2, -36.3); lift(-35, -12, -18.4, -35.6); lift(-117, -92, -17, -34.4); lift(-122, -97, 26, 43);
-  const cats: [P2, P2][] = [[[60, -15.8], [164, -8.2]], [[55, 5.8], [160, 7.7]], [[-37, 24.6], [66, 31.4]], [[-58, 36.4], [48, 34.8]]];
-  cats.forEach(([a, b], i) => { line(g, a, b, Z + 0.02, 1.3, hex(0x2c2f31)); line(g, a, b, Z + 0.03, 0.22, hex(0x86898a)); const dx = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]), dy = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]); line(g, a, b, Z + 0.016, 2.6, hex(0x565b5e)); const q = (d: number, w: number): P2 => [a[0] - dx * d - dy * w, a[1] - dy * d + dx * w]; const J = [q(20, -5.4), q(16.4, -5.4), q(16.4, 5.4), q(20, 5.4)]; g.prism(J, Z, Z + 0.05, DK, hex(0x5f6365)); if (i === 0) { const [P, Q, R, S] = [...flat([J[1], J[2]], Z + 0.1), ...flat([q(18.6, 5.4), q(18.6, -5.4)], Z + 3.4)]; g.quad(P, Q, R, S, hex(0x7d8284), K.GRATE); } });
+  lift(9, 33, -19.2, -36.3); lift(-37.5, -14.5, -18.4, -35.6); lift(-118, -95.5, -17, -34.4); lift(-122, -96.5, 26, 43); catapults(g, c.id);
   const A0: P2 = [-162, -3.4], ang = 0.158, along = (d: number, w: number): P2 => [A0[0] + Math.cos(ang) * d - Math.sin(ang) * w, A0[1] + Math.sin(ang) * d + Math.cos(ang) * w];
   for (let d = 4; d < 222; d += 9) line(g, along(d, 0), along(d + 5, 0), Z + 0.02, 0.5, hex(0xc9a83c)); both((s) => line(g, along(2, s * 12.2), along(228, s * 12.2), Z + 0.02, 0.45, pale)); line(g, along(2, -12.2), along(2, 12.2), Z + 0.02, 0.6, pale); both((s) => line(g, along(0, s * 15.5), along(228, s * 15), Z + 0.018, 0.3, hex(0xb08a30)));
-  for (let i = 0; i < 4; i++) { const d = 44 + i * 12.5; line(g, along(d, -17), along(d, 17), Z + 0.05, 0.12, hex(0x16181a)); both((s) => { const e = along(d, s * 17.4); g.box(e[0], e[1], Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163)); }); }
   digits(g, '68', 148, 0, Z + 0.02, 11, pale); for (let x = 70; x < 162; x += 8) line(g, [x, -1.5], [x + 4, -1.4], Z + 0.02, 0.35, pale);
   // Catwalks and sponsons.
   for (let i = 0; i < out.length - 1; i++) { const [a, b] = out[i], [d, e] = out[i + 1]; if (Math.abs(a - d) < 12 || i === 9) continue; const n = Math.hypot(d - a, e - b), nx = (e - b) / n, ny = -(d - a) / n; g.prism([[a, b], [d, e], [d + nx * 1.6, e + ny * 1.6], [a + nx * 1.6, b + ny * 1.6]], 18, 18.3, p.steel, p.roof, K.GRATE); g.prism([[a + nx * 1.5, b + ny * 1.5], [d + nx * 1.5, e + ny * 1.5], [d + nx * 1.65, e + ny * 1.65], [a + nx * 1.65, b + ny * 1.65]], 18.3, 19.2, p.steel, shade(p.steel, 1.2)); }
@@ -60,10 +71,9 @@ function nimitz(c: ShipClass) {
   y.offset(-27.5, () => {
     const g = y.g;
     y.tier(-70, -45.5, 5, 4.4, Z, 27, { ch: 1 }); y.tier(-70.5, -45, 5.6, 5, 27, 30.5, { ch: 1.2 }); y.tier(-66, -44.5, 5.8, 5.6, 30.5, 33.6, { ch: 1.2 }); windows(y, -58, -44.6, 5.5, 32); y.tier(-64, -44.8, 5.4, 5.2, 33.6, 36.8, { ch: 1.2 }); windows(y, -57, -44.9, 5.1, 35); glaze(y, slab(-64, -44.7, 5.5, 5.3, 1.2), 35.4, -61, 0.95, 1.25); glaze(y, slab(-66, -44.4, 5.9, 5.7, 1.2), 32.2, -57, 0.9, 1.25); g.box(-69, 6, 33, 5, 3.4, 3.4, p.steel, p.roof); g.box(-69.2, 7.75, 34.6, 4.4, 0.08, 1.2, GLASS, GLASS, K.DARK);
-    digits(g, '68', -56, 0, 36.85, 6, WHITE); panel(y, -50, -2.2, 38.5, 5, 5.4, 0.25, 0.4); g.tube([-59, 0, 36.8], [-59, 0, 60], 0.6, 0.25, p.steel, 8); both((s) => g.tube([-63, s * 2.6, 36.8], [-59, 0, 48], 0.32, 0.26, p.steel, 6)); y.mast(-59, 50, 62, [[53, 5.6], [57, 4]], 0); g.box(-58, 0, 46, 4, 5, 0.3, p.steel, p.roof, K.GRATE); panel(y, -56.6, 0, 47, 4.2, 2, 0.2, -0.3); both((s) => { dome(g, -66, s * 3.4, 36.8, 1.2, 1.4, WHITE); whip(y, -46, s * 4.8, 36.8, 9); g.box(-53, s * 4.4, 36.8, 2.2, 1.2, 1.6, p.steel, p.roof); });
+    both((s) => sideDigits(g, '68', -57.4, (x) => s * (5 - (0.6 * (x + 70)) / 24.5), 21.5, 4.8, WHITE)); panel(y, -50, -2.2, 38.5, 5, 5.4, 0.25, 0.4); g.tube([-59, 0, 36.8], [-59, 0, 60], 0.6, 0.25, p.steel, 8); both((s) => g.tube([-63, s * 2.6, 36.8], [-59, 0, 48], 0.32, 0.26, p.steel, 6)); y.mast(-59, 50, 62, [[53, 5.6], [57, 4]], 0); g.box(-58, 0, 46, 4, 5, 0.3, p.steel, p.roof, K.GRATE); panel(y, -56.6, 0, 47, 4.2, 2, 0.2, -0.3); both((s) => { dome(g, -66, s * 3.4, 36.8, 1.2, 1.4, WHITE); whip(y, -46, s * 4.8, 36.8, 9); g.box(-53, s * 4.4, 36.8, 2.2, 1.2, 1.6, p.steel, p.roof); });
     lattice(y, -80.5, 0, Z, 40, 1.9, 1.0, 5); panel(y, -80.5, 0, 41, 12.5, 4.6, 0.12, 0.9); g.tube([-80.5, 0, 46], [-80.5, 0, 50], 0.16, 0.08, p.steel, 5); y.flag('USA', -64, 52, 3.4);
   });
-  for (const [x, yy, r] of [[-30, -16, 0.2], [28, -17, 1.2], [52, -4, 0.4], [-68, -17.5, 0], [8, -14.5, -0.5]]) { g.box(x, yy, Z, 3.4, 1.7, 0.9, hex(0x9a8432), hex(0xc7a93d), K.CANVAS, r); g.box(x - 0.8, yy, Z + 0.9, 0.8, 1.2, 0.5, DK, hex(0x4a4a44), K.CANVAS, r); }
   return y;
 }
 
