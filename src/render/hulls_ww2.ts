@@ -3,7 +3,6 @@ import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, kingfisher, mountsBase } from './yard.ts';
-import { plane } from './planes.ts';
 
 const BOOT = hex(0x1a1c1f), RED = hex(0x6a3029);
 const both = (f: (s: number) => void) => { f(1); f(-1); };
@@ -42,11 +41,6 @@ function essex(c: ShipClass) {
     both((s) => { y.light(6, s * 2.4, 26); for (let i = 0; i < 4; i++) y.raft(-2 + i * 2.6, s * 3.1, 20.2); }); y.flag('USA', 7.6, 42, 2.8);
   });
   g.tube([-20, -16.8, 15], [-20, -16.8, 27], 0.5, 0.3, p.steel, 8); for (const x of [-70, -92, 88, 104]) g.tube([x, -17.6, 14.6], [x, -21.5, 25], 0.12, 0.05, p.steel, 5);
-  // Deck park: strike aircraft ranged aft with wings folded, a few fighters spotted forward.
-  const put = (id: string, x: number, yy: number, rot: number, st: 'parked' | 'folded' = 'folded') => { g.add(plane(id, st), x, yy, Z + 1.75, rot); both((s) => g.tube([x + Math.cos(rot) * 1.2 - Math.sin(rot) * s * 1.5, yy + Math.sin(rot) * 1.2 + Math.cos(rot) * s * 1.5, Z + 0.35], [x + Math.cos(rot) * 1.2 - Math.sin(rot) * s * 1.72, yy + Math.sin(rot) * 1.2 + Math.cos(rot) * s * 1.72, Z + 0.35], 0.36, 0.36, p.dark, 8)); };
-  for (let i = 0; i < 4; i++) for (const yy of [-11, -5.4, 0.2, 5.8, 11.2]) put(i < 2 ? 'avenger' : 'helldiver', -118 + i * 12.6 + (Math.abs(yy) > 8 ? 2 : 0), yy, y.r.range(-0.04, 0.04));
-  for (let i = 0; i < 3; i++) for (const yy of [-10.6, -5.2, 0.2, 5.6, 11]) put('hellcat', -67 + i * 10.6, yy, y.r.range(-0.04, 0.04));
-  for (const [x, yy, r] of [[56, -12, 0.5], [66, -12, 0.5], [76, -12, 0.5], [22, 11.6, -0.5], [34, 11.6, -0.5]] as const) put('hellcat', x, yy, r); put('hellcat', 90, 2.8, 0, 'parked');
   for (const [x, yy] of [[48, -5], [70, -7], [-32, 9], [14, 9]]) { g.box(x, yy, Z, 2.2, 1.2, 0.9, hex(0xa58a2c), hex(0xb89a36)); }
   y.anchors(112, 122, 1.4, 2, 0.8); y.clutter(110, 128, 8, [[129, 0, 5]]);
   return y;

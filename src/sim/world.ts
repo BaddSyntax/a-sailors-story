@@ -13,7 +13,9 @@ import { captain } from './ai.ts';
 import { autoSam, autoSsm, homeTorpedo, missileBattery, moveMissiles } from './missiles.ts';
 import type { AirObj, AirTrack, MslRun } from './missiles.ts';
 import { airTick, movePlanes } from './air.ts';
-import type { AirGroup, Buoy, Flight, Plane } from './air.ts';
+import type { AirGroup, Buoy, Flight, Plane, Standing } from './air.ts';
+import { newDeck } from './deck.ts';
+import type { Deck } from './deck.ts';
 import { assignAA, fireAA } from './aa.ts';
 
 export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number }
@@ -29,7 +31,7 @@ export interface Ship {
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
   mind: { mode: string; until: number; zig: number; x: number; y: number; /** hold into the wind until */ wind: number }; kills: number; hits: number; shots: number;
-  air: AirGroup[]; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; decoys: number;
+  air: AirGroup[]; deck: Deck | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; decoys: number;
 }
 export interface Shell { gun: Gun; from: number; ap: boolean; x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; shot: Shot; bat: number; seen: boolean; bomb?: boolean }
 export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; cal: number }
@@ -74,7 +76,7 @@ export class World {
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0, wind: 0 }, kills: 0, hits: 0, shots: 0,
-        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, decoys: c.decoys ?? 0,
+        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, c.air), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, decoys: c.decoys ?? 0,
       });
     });
     if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && k.nuke) b.ammo = 'N'; });

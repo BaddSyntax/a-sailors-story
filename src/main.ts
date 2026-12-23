@@ -14,6 +14,7 @@ import { ICONS } from './ui/icons.ts';
 import { Sound } from './ui/audio.ts';
 import { Showroom } from './ui/showroom.ts';
 import { AirPanel } from './ui/airpanel.ts';
+import { AirMap } from './ui/airmap.ts';
 import { install } from './ui/debug.ts';
 import { Editor, removeSaved, saved, toSetup } from './ui/editor.ts';
 import type { Mission } from './ui/editor.ts';
@@ -30,8 +31,8 @@ document.documentElement.style.setProperty('--s', String(opts.scale));
 
 const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r);
 snd.vol = opts.volume;
-const SPEEDS = [1, 2, 4, 8, 15, 30, 60];
-let panel: AirPanel | null = null, dcp: DamagePanel | null = null;
+const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
+let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null;
 let world: World = new World(watchBattle(4)), me: Ship | null = null, mode: 'menu' | 'play' | 'watch' | 'ency' = 'menu', paused = false, speed = 0, follow = true, sel = -1, scope: 'radar' | 'sonar' = 'radar', acc = 0, focus = 0, focusT = 0, ended = false, lastSetup: { make: (seed: number) => Setup } | null = null, targetMpp = 0.6, endedAt = 0, nukes = 0, chase = -1;
 
 const h = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
@@ -39,11 +40,16 @@ const show = (...e: HTMLElement[]) => ui.replaceChildren(...e);
 const fmt = (x: number) => String(Math.round(((x / DEG) % 360 + 360) % 360) % 360).padStart(3, '0');
 const click = (el: ParentNode, q: string, f: (e: Event) => void) => $(q, el).addEventListener('click', (e) => { snd.start(); snd.click(); f(e); });
 
-const menuBattle = (): Setup => { const s = BRIEFS[0].make(11); s.hour = 16.4; s.ships[0].ai = true; return s; };
+let menuShip = '';
+/** A different ship steams past the main menu every time. */
+const menuBattle = (): Setup => {
+  const ids = Object.keys(SHIPS).filter((k) => k !== menuShip && SHIPS[k].type !== 'AK'), c = SHIPS[(menuShip = ids[Math.floor(Math.random() * ids.length)])], n = seedNow();
+  return { title: '', seed: n, hour: 7 + Math.random() * 10, moon: 0.6, weather: makeWeather((['clear', 'partly', 'partly', 'overcast'] as WeatherKind[])[n % 4], 2 + (n % 3), n % 6), depth: 3500, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: (50 + (n % 50)) * DEG, ai: true, speed: c.speed * 0.7 }] };
+};
 
 // ---- Menus -------------------------------------------------------------------------------
 function menu() {
-  mode = 'menu'; me = null; sel = -1; paused = false; speed = 0; load(menuBattle()); view.mpp = targetMpp = 0.62;
+  mode = 'menu'; me = null; sel = -1; paused = false; speed = 0; load(menuBattle()); world.over = 0; view.mpp = targetMpp = clamp((world.ships[0].cls.L * 1.75) / innerWidth, 0.09, 0.8);
   const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav></div>`);
   click(m, '#b', battles); click(m, '#w', watch); click(m, '#ed', () => editor()); click(m, '#e', () => ency('iowa')); click(m, '#o', options); show(m);
 }
@@ -91,7 +97,7 @@ function ency(id: string) {
 }
 
 // ---- Battles -----------------------------------------------------------------------------
-function load(s: Setup) { view.clear(); world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
+function load(s: Setup) { view.clear(); view.hangarOf = -1; amap = null; world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
 const seedNow = () => (Date.now() % 1e6) | 0;
 function play(b: Pick<Brief, 'id' | 'title' | 'text' | 'player' | 'make'>) {
   lastSetup = b; load(b.make(seedNow())); mode = 'play'; paused = false; speed = 0; sel = -1; me = world.ships.find((s) => !s.ai) ?? world.ships[0]; view.x = me.x; view.y = me.y; targetMpp = view.mpp = Math.max(0.035, (me.cls.L * 2.2) / innerWidth);
@@ -107,7 +113,7 @@ function bindTime() { click(ui, '#slow', () => (speed = Math.max(0, speed - 1)))
 function gameUi() {
   const s = me!, sub = !!s.cls.maxDepth, tmp = document.createElement('div');
   tmp.innerHTML = `<div class="tl panel"><b>${s.name}</b><div class="n"><div><em>Heading</em><span id="hd"></span></div><div><em>Speed</em><span id="sp"></span></div>${sub ? '<div><em>Depth</em><span id="dpt"></span></div>' : ''}${sub && s.cls.battery! < 1e9 ? '<div><em>Battery</em><span id="en"></span></div>' : ''}</div><div class="hp"><i id="hp"></i></div><div class="stat" id="stat"></div></div>${timeBar()}
-  <div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs">${s.cls.radar.length ? '<button id="rad">Radar</button>' : ''}${s.cls.sonar ? '<button id="son">Sonar</button>' : ''}<button id="quit">Menu</button></div><button class="tgt" id="tgt" title="Tap for the next target"></button></div>
+  <div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs">${s.cls.radar.length ? '<button id="rad">Radar</button>' : ''}${s.cls.sonar ? '<button id="son">Sonar</button>' : ''}<button id="mapb">Map</button><button id="quit">Menu</button></div><button class="tgt" id="tgt" title="Tap for the next target"></button></div>
   <div class="log" id="log"></div>
   <div class="bl panel"><div class="col"><span id="thl">Engine</span><input id="th" class="v" type="range" min="-0.3" max="1" step="0.05" aria-label="Engine throttle"></div>${sub ? '<div class="col"><span id="dl">Depth</span><input id="dep" class="v" type="range" min="-200" max="0" step="1" aria-label="Ordered depth"></div>' : ''}<div class="col helm"><span id="rl">Rudder</span><input id="ru" type="range" min="-1" max="1" step="0.1" value="0" aria-label="Rudder"><div><button id="mid" title="Hold this heading">Steady</button><button id="ctr" title="Centre the view on your ship">Centre</button></div></div></div>
   <div class="bats" id="bats"></div><div class="hint panel" id="hint" hidden></div>
@@ -115,6 +121,7 @@ function gameUi() {
   show(...([...tmp.children] as HTMLElement[])); bindTime();
   const br = $('.br'); new ResizeObserver(() => { if (br.isConnected) ui.style.setProperty('--br', `${br.offsetHeight}px`); }).observe(br); // phone portrait stacks the batteries above the action buttons
   panel = s.air.length ? new AirPanel(world, s, addLog) : null; if (panel) { ui.append(panel.el); click(ui, '#airb', () => { if (dcp) dcp.el.hidden = true; panel!.toggle(); }); }
+  amap = new AirMap(world, s, s.side, panel, addLog); ui.append(amap.el); click(ui, '#mapb', () => amap!.toggle()); if (panel) { panel.map = () => amap!.toggle(); panel.look = (hangar) => { view.hangarOf = hangar ? s.id : -1; amap!.el.hidden = true; follow = true; chase = -1; targetMpp = Math.max((s.cls.L * 1.15) / innerWidth, (s.cls.L * 1.25) / innerHeight); }; }
   dcp = new DamagePanel(world, s); ui.append(dcp.el); click(ui, '#dcb', () => { if (panel) panel.el.hidden = true; dcp!.toggle(); }); if ($('#emc')) click(ui, '#emc', () => { s.radarOn = !s.radarOn; addLog(s.radarOn ? 'Radars transmitting' : 'Radar silence: harder to find, but SAMs are blind', 1); });
   if ($('#nuk')) click(ui, '#nuk', () => { nukes = (nukes + 1) % 3; s.bats.forEach((b, i) => { const q = WEAPONS[s.cls.mounts[s.cls.batteries[i].mounts[0]].w]; if (q.kind === 'msl' && q.nuke) b.ammo = nukes === 2 ? 'N' : 'AP'; }); if (nukes === 1) addLog('Nuclear release requested. Tap again to arm.', 2); else if (nukes === 2) addLog('Nuclear weapons armed.', 2); });
   $('#scope').addEventListener('click', () => { const o = scope === 'radar' ? [0, 20000, 50000, 100000, 200000, 400000] : [0, 5000, 10000, 20000, 50000, 100000]; hud.zoom[scope] = o[(o.indexOf(hud.zoom[scope]) + 1) % o.length]; hud.blips.clear(); });
@@ -170,7 +177,7 @@ gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 gl.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'ency') room.zoom = clamp(room.zoom * Math.exp(-e.deltaY * 0.001), 0.6, 9); else zoomAt(Math.exp(e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
 addEventListener('keydown', (e) => {
   if (mode !== 'play' && mode !== 'watch') return; const k = e.key.toLowerCase(), s = me;
-  if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; }
+  if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; } else if (k === 'm' && amap && mode === 'play') amap.toggle();
   if (!s) return; const th = $('#th') as HTMLInputElement, ru = $('#ru') as HTMLInputElement;
   if (k === 'w' || k === 's') { s.throttle = clamp(s.throttle + (k === 'w' ? 0.1 : -0.1), -0.3, 1); th.value = String(s.throttle); } else if (k === 'a' || k === 'd') { s.waypoint = null; s.orderHdg = null; s.helm = clamp((s.helm ?? 0) + (k === 'd' ? 0.25 : -0.25), -1, 1); ru.value = String(s.helm); } else if (k === 'x') steady(); else if (k === 'f') fire(); else if (k >= '1' && k <= '9' && +k <= s.bats.length) sel = sel === +k - 1 ? -1 : +k - 1; else if (k === 'escape') sel = -1;
 });
@@ -194,13 +201,14 @@ function drain(simDt: number) {
 let uiT = 0;
 function refresh(dt: number) {
   uiT += dt; const lg = $('#log'); if (lg) { const now = performance.now(), l = log.filter((q) => now - q.t < 9000); lg.replaceChildren(...l.map((q) => { const d = document.createElement('div'); d.className = 'l' + q.level; d.textContent = q.text; return d; })); }
-  panel?.tick(dt); dcp?.tick(dt); if (me && $('#scope')) hud.scope($('#scope') as HTMLCanvasElement, world, me, scope, paused ? 0 : dt, () => snd.ping());
+  panel?.tick(dt); dcp?.tick(dt); if (mode === 'play') amap?.tick(dt); if (me && $('#scope')) hud.scope($('#scope') as HTMLCanvasElement, world, me, scope, paused ? 0 : dt, () => snd.ping());
   if (uiT < 0.15) return; uiT = 0; const hh = Math.floor(world.hour), mm = Math.floor((world.hour % 1) * 60);
   $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${paused ? 'Paused' : SPEEDS[speed] + '×'}`; $('#wxl').textContent = `${world.weather.kind}, force ${world.weather.wind}`; $('#pause').classList.toggle('on', paused);
   if (mode === 'watch') { const s = world.ships[focus]; $('#who').textContent = `${s.name}, ${Math.round(Math.max(0, (100 * s.hp) / s.maxHp))}%`; return; }
   if (!me) return; const s = me, set = (q: string, t: string) => { const e = $(q); if (e && e.textContent !== t) e.textContent = t; };
   set('#hd', fmt(s.hdg) + '°'); set('#sp', (s.spd / KTS).toFixed(0) + ' kts'); set('#dpt', s.depth.toFixed(0) + ' m'); set('#en', Math.round(s.energy * 100) + '%'); const hp = clamp(s.hp / s.maxHp, 0, 1); $('#hp').style.width = hp * 100 + '%'; $('#hp').style.background = hp > 0.6 ? 'var(--green)' : hp > 0.3 ? 'var(--gold)' : 'var(--red)';
   const fl = s.flood.reduce((a, b) => a + b, 0) * 10, st = [s.fire > 0.1 ? (s.fire > 3 ? 'Major fire' : 'Fire') : '', fl > 1 ? `Flooding ${fl.toFixed(0)}%` : '', s.steering < 0.7 ? 'Steering damaged' : '', s.engine < 0.7 ? 'Engines damaged' : '', s.cls.radar.length && !s.radarOk ? 'Radar out' : ''].filter(Boolean); set('#stat', st.join(', '));
+  { const th = $('#th') as HTMLInputElement; if (document.activeElement !== th && Math.abs(+th.value - s.throttle) > 0.03) th.value = String(s.throttle); }
   set('#thl', s.throttle <= -0.05 ? 'Astern' : s.throttle < 0.05 ? 'Stop' : Math.round(s.throttle * 100) + '%'); set('#dl', Math.round(s.orderDepth) + ' m'); const rd = s.helm ?? (s.orderHdg !== null ? null : 0); set('#rl', rd === null ? (s.waypoint ? 'To waypoint' : `Hold ${fmt(s.orderHdg!)}°`) : rd === 0 ? 'Midships' : `${rd < 0 ? 'Port' : 'Stbd'} ${Math.abs(Math.round(rd * 35))}°`);
   [...$('#bats').children].forEach((e, i) => { const b = s.bats[i], d = s.cls.batteries[i], ms = d.mounts.map((m) => s.mounts[m]), alive = ms.filter((m) => m.hp > 0), w = WEAPONS[s.cls.mounts[d.mounts[0]].w], rdy = w.kind === 'dc' ? alive.filter((m) => m.load <= 0 && m.ammo > 0).length : alive.filter((m) => m.onTarget && m.load <= 0 && m.ammo > 0).length, am = alive.reduce((a, m) => a + m.ammo, 0), ld = Math.min(999, ...alive.map((m) => m.load)); e.classList.toggle('sel', sel === i); e.classList.toggle('dead', !alive.length || !am); const q = $('.st', e); q.className = 'st' + (rdy ? ' rdy' : ''); q.textContent = !alive.length ? 'Destroyed' : !am ? 'Empty' : `${rdy ? (w.kind === 'msl' ? 'Ready' : rdy + '/' + d.mounts.length + ' ready') : ld > 1 && ld < 998 ? 'Load ' + Math.ceil(ld) + 's' : (w.kind === 'msl' && w.role === 'sam' ? b.airId < 0 : b.targetId < 0 && !b.aim) ? 'No target' : 'No bearing'} · ${am > 9999 ? Math.round(am / 1000) + 'k' : am}`; const m = $('.mode', e); m.textContent = b.auto ? 'Auto' : 'Manual'; m.classList.toggle('on', b.auto); });
   $('#airb')?.classList.toggle('on', !!panel && !panel.el.hidden); if ($('#nuk')) { set('#nuk', nukes === 0 ? 'Nuclear: locked' : nukes === 1 ? 'Confirm release' : 'NUCLEAR ARMED'); $('#nuk').classList.toggle('on', nukes === 2); }

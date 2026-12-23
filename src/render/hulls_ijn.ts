@@ -3,7 +3,6 @@ import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
-import { plane } from './planes.ts';
 
 const both = (f: (s: number) => void) => { f(1); f(-1); }, BOOT = hex(0x1f2022), RED = hex(0x6a2f2a), WHITE = hex(0xc6c8c2), CRIMSON = hex(0x97322c);
 
@@ -34,9 +33,6 @@ function shokaku(c: ShipClass) {
   both((s) => { for (const [a, b] of s > 0 ? [[-110, -80], [-50, -45], [8, 48], [64, 71], [84, 98]] : [[-110, -98], [-66, -60], [-36, -12], [64, 71], [84, 98]]) { const yy = s * (a > 50 || a < -60 ? 13.2 : 14.9); g.box((a + b) / 2, yy, 12.7, b - a, 1.9, 0.3, p.steel, p.roof, K.GRATE); g.box((a + b) / 2, yy + s * 0.9, 13, b - a, 0.1, 0.9, p.steel, shade(p.steel, 1.25)); } });
   for (const [x, s] of [[-78, 1], [-47.7, 1], [-66, -1], [-34, -1]]) { g.tube([x, s * 14.6, 13.6], [x - 1.5, s * 25, 14.8], 0.26, 0.1, p.steel, 6); g.box(x - 1, s * 21.5, 14.4, 0.12, 0.12, 0.1, p.steel); g.tube([x - 1.1, s * 20.6, 14.5], [x + 1.4, s * 20.8, 14.5], 0.07, 0.07, p.steel, 4); }
   for (const x of [-119.5, -116.5]) both((s) => y.boat(x, s * 7.8, 8.2, 8, 2.2));
-  // Deck park: Vals and Kates warmed up aft, Zeros ahead of them.
-  const put = (id: string, x: number, yy: number, rot: number, st: 'parked' | 'folded') => { g.add(plane(id, st), x, yy, Z + 1.75, rot); both((s) => g.tube([x + 1.1 * Math.cos(rot) - Math.sin(rot) * s * 1.5, yy + 1.1 * Math.sin(rot) + Math.cos(rot) * s * 1.5, Z + 0.34], [x + 1.1 * Math.cos(rot) - Math.sin(rot) * s * 1.7, yy + 1.1 * Math.sin(rot) + Math.cos(rot) * s * 1.7, Z + 0.34], 0.34, 0.34, p.dark, 8)); };
-  for (let i = 0; i < 3; i++) for (const yy of [-8, 0, 8]) put('kate', -112 + i * 10.6 + (yy ? 3 : 0), yy, y.r.range(-0.03, 0.03), 'folded'); for (let i = 0; i < 3; i++) for (const s of [1, -1]) put('val', -76 + i * 11 + (s > 0 ? 0 : 5), s * 6.2, y.r.range(-0.03, 0.03), 'folded'); for (let i = 0; i < 3; i++) both((s) => put('zero', -42 + i * 10 + (s > 0 ? 0 : 5), s * 5.8, y.r.range(-0.03, 0.03), 'parked'));
   y.anchors(110, 121.5, 1.3, 1.6, 0.8); y.flag('Japan', X0 + 1, 15.4, 2.2); return y;
 }
 

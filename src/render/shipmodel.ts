@@ -7,6 +7,8 @@ import { WEAPONS } from '../sim/weapons.ts';
 import { DEG } from '../sim/math.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
+import { DECKS } from '../sim/deck.ts';
+import { DeckLayer } from './decklayer.ts';
 
 const NOISE = /* glsl */ `
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -101,7 +103,7 @@ interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | 
 
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
-  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets;
+  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null;
   private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
@@ -115,6 +117,7 @@ export class ShipModel {
       const sz = WEAPONS[w].size;
       this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
+    if (DECKS[c.id]) { this.deck = new DeckLayer(c); this.body.add(this.deck.root); }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
@@ -134,5 +137,5 @@ export class ShipModel {
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
+  dispose() { this.mat.dispose(); this.deck?.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
 }

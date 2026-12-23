@@ -9,8 +9,13 @@ import type { DepthCharge, Gun, Missile, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { windMs } from './weather.ts';
+import { canLand, deckStep, deckTick, trap } from './deck.ts';
+import type { DeckPlane } from './deck.ts';
 
-export interface Flight { id: number; side: number; home: number; type: string; load: Load; targetId: number; area: { x: number; y: number }; phase: 'form' | 'out' | 'attack' | 'station' | 'home'; size: number; left: number; t0: number; lost: number; /** strike flight these fighters guard */ escort?: number }
+export interface Flight { id: number; side: number; home: number; type: string; load: Load; targetId: number; area: { x: number; y: number }; phase: 'form' | 'out' | 'attack' | 'station' | 'home'; size: number; left: number; t0: number; lost: number; /** when a strike began searching for its target */ hunt?: number; /** strike flight these fighters guard */ escort?: number; /** seconds of briefing and arming before the first aircraft moves */ prep?: number; /** sent up by a standing order */ std?: 'cap' | 'aew' | 'asw' | 'scout' | 'alert' }
+/** Standing orders: what the ship keeps in the air or on deck without being asked. */
+export interface Standing { /** fighters on station */ cap: number; /** fighters manned on deck, for launch in minutes */ alert: number; aew: boolean; asw: boolean; scout: boolean; /** patrol station, metres east and north of the ship */ capX: number; capY: number; next: number; /** turn into the wind by itself whenever flying needs it */ wind: boolean; need: number; back: number | null }
+export const PREP = 120;
 export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land'; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number }
 export interface Buoy { x: number; y: number; side: number; until: number; range: number }
 /** What a ship has in the hangar and on deck. */
@@ -32,19 +37,21 @@ export function launch(w: World, s: Ship, type: string, loadId: string, n: numbe
   const g = air(s, type), t = PLANES[type]; if (!g || !t) return 'No such aircraft aboard'; n = Math.min(n, g.ready); if (n <= 0) return 'None ready';
   const load = t.loads.find((l) => l.id === loadId) ?? t.loads[0], c = tgt.id !== undefined && tgt.id >= 0 ? w.contact(s.side, tgt.id) : undefined, x = c?.x ?? tgt.x, y = c?.y ?? tgt.y; if (x === undefined || y === undefined) return 'Choose a target or an area';
   if (Math.hypot(x - s.x, y - s.y) > t.cruise * t.endurance * 0.4) return 'Out of range';
-  g.ready -= n; w.flights.push({ id: w.uid++, side: s.side, home: s.id, type, load, targetId: c ? tgt.id! : -1, area: { x, y }, phase: 'form', size: n, left: n, t0: w.t, lost: 0 });
+  g.ready -= n; w.flights.push({ id: w.uid++, side: s.side, home: s.id, type, load, targetId: c ? tgt.id! : -1, area: { x, y }, phase: 'form', size: n, left: n, t0: w.t, lost: 0, prep: s.deck ? PREP : 0 });
   w.msg(s.side, `${s.name}: ${n} × ${t.name}: ${load.label}`, 0); return null;
 }
 /** Strike with fighters flown off first to guard it. Returns the reason if the strike cannot be flown. */
 export function launchStrike(w: World, s: Ship, type: string, loadId: string, n: number, tgt: { id?: number; x?: number; y?: number }, escorts: number): string | null {
   const err = launch(w, s, type, loadId, n, tgt); if (err || escorts < 1) return err; const f = w.flights[w.flights.length - 1], g = s.air.filter((q) => q.ready > 0 && PLANES[q.type].loads.some((l) => l.role === 'cap')).sort((a, b) => b.ready - a.ready)[0]; if (!g) return null;
-  const t = PLANES[g.type], k = Math.min(escorts, g.ready); g.ready -= k; w.flights.splice(w.flights.indexOf(f), 0, { id: w.uid++, side: s.side, home: s.id, type: g.type, load: { ...t.loads.find((l) => l.role === 'cap')!, label: 'Strike escort' }, targetId: -1, area: { ...f.area }, phase: 'form', size: k, left: k, t0: w.t, lost: 0, escort: f.id }); w.msg(s.side, `${s.name}: ${k} × ${t.name}: Strike escort`, 0); return null;
+  const t = PLANES[g.type], k = Math.min(escorts, g.ready); g.ready -= k; w.flights.splice(w.flights.indexOf(f), 0, { id: w.uid++, side: s.side, home: s.id, type: g.type, load: { ...t.loads.find((l) => l.role === 'cap')!, label: 'Strike escort' }, targetId: -1, area: { ...f.area }, phase: 'form', size: k, left: k, t0: w.t, lost: 0, escort: f.id, prep: f.prep }); w.msg(s.side, `${s.name}: ${k} × ${t.name}: Strike escort`, 0); return null;
 }
+/** Send a flight somewhere else, or at something else. */
+export function redirect(w: World, f: Flight, tgt: { id?: number; x: number; y: number }) { if (f.phase === 'home') return; f.targetId = tgt.id ?? -1; f.area = { x: tgt.x, y: tgt.y }; f.hunt = undefined; if (f.phase !== 'form') f.phase = 'out'; void w; }
 export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0) { const g = air(w.ships[f.home], f.type); if (g) g.ready += f.left; f.left = 0; } }
 
-function spawn(w: World, s: Ship, f: Flight) {
-  const t = PLANES[f.type], helo = t.kind === 'helo', p = w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
-  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: helo ? 10 : 18, hdg: s.hdg, v: helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18 });
+function spawn(w: World, s: Ship, f: Flight, q?: DeckPlane) {
+  const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
+  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18 });
   w.events.push({ k: 'takeoff', x: p.x, y: p.y, jet: t.kind === 'jet' });
 }
 
@@ -53,7 +60,8 @@ export function airTick(w: World) {
   for (const s of w.ships) {
     if (!s.air.length) continue; if (s.sunk) { continue; }
     for (const g of s.air) { const n = g.turn.filter((q) => q <= w.t).length; if (n) { g.ready += n; g.turn = g.turn.filter((q) => q > w.t); } }
-    const f = w.flights.find((q) => q.home === s.id && q.left > 0 && !deckState(w, s, PLANES[q.type])); if (f && w.t >= s.nextLaunch) spawn(w, s, f);
+    if (s.deck) deckTick(w, s, (type) => !!deckState(w, s, PLANES[type])); else { const f = w.flights.find((q) => q.home === s.id && q.left > 0 && !deckState(w, s, PLANES[q.type])); if (f && w.t >= s.nextLaunch) spawn(w, s, f); }
+    if (w.tick % 50 === s.id % 5 * 10) standing(w, s); if (!s.ai && s.std.wind) intoWind(w, s);
     if ((s.ai || s.airAuto) && w.tick % 100 === s.id % 10 * 10) airBoss(w, s);
   }
   for (const f of w.flights) { const ps = w.planes.filter((p) => p.flight === f && !p.dead); if (w.ships[f.home].sunk) f.left = 0; brain(w, f, ps); }
@@ -71,13 +79,16 @@ function brain(w: World, f: Flight, ps: Plane[]) {
   if (!ps.length) return; const t = PLANES[f.type], home = w.ships[f.home], lead = ps[0], helo = t.kind === 'helo', c = f.targetId >= 0 ? w.contact(f.side, f.targetId) : undefined;
   if (c) f.area = contactAt(w, c); if (f.targetId >= 0 && w.ships[f.targetId].sunk) { f.targetId = -1; if (f.load.role === 'strike') f.phase = 'home'; }
   const cruiseZ = helo ? 300 : f.load.role === 'strike' && has(lead, isTorp) ? 1200 : t.kind === 'jet' ? (f.load.role === 'cap' ? 9000 : f.load.role === 'asw' ? 600 : 6000) : f.load.role === 'asw' ? 450 : t.id === 'e2' ? 7500 : 3600;
-  if (f.phase === 'form' && f.escort === undefined && (f.left === 0 || w.t - f.t0 > 420) && w.t - f.t0 > 20) f.phase = 'out';
+  if (f.phase === 'form' && f.escort === undefined && (f.left === 0 || w.t - f.t0 > (w.ships[f.home].deck ? 1100 : 420)) && w.t - f.t0 > 20 && w.planes.some((p) => p.flight === f)) f.phase = 'out';
   if (f.escort !== undefined) { const q = w.flights.find((o) => o.id === f.escort), head = q && w.planes.find((p) => p.flight === q && !p.dead); if (!q || q.phase === 'home' || (!head && q.phase !== 'form')) f.phase = 'home'; else if (f.phase !== 'home') { f.phase = q.phase === 'form' ? 'form' : 'station'; if (head) f.area = { x: head.x + Math.sin(head.hdg) * 1800, y: head.y + Math.cos(head.hdg) * 1800 }; } }
   const dist = Math.hypot(f.area.x - lead.x, f.area.y - lead.y);
   if (f.phase === 'out' && f.load.role !== 'strike' && dist < 4000) { f.phase = 'station'; if (f.load.role === 'asw') lead.until = 0; }
-  if (f.phase === 'out' && f.load.role === 'strike') { const far = strikeRange(lead); if (dist < far + 800) { f.phase = 'attack'; } }
+  if (f.load.role === 'strike' && f.phase === 'out' && dist < 60000 && (f.targetId < 0 || !c)) { let b: Contact | null = null, bs = 55000; for (const q of w.contacts[f.side].values()) { const o = w.ships[q.id]; if (o.sunk || o.depth > 3 || w.t - q.t > 400) continue; const v = Math.hypot(q.x - f.area.x, q.y - f.area.y) - Math.sqrt(o.cls.full) * 60; if (v < bs) { bs = v; b = q; } } if (b) { f.targetId = b.id; f.hunt = undefined; f.area = contactAt(w, b); w.msg(f.side, `${t.name.replace(/^\S+ /, '')} strike: target in sight, ${b.src === 'visual' ? w.ships[b.id].cls.cls : 'radar contact'}`, 1); } }
+  if (f.load.role === 'strike' && f.phase === 'out' && !c && dist < 9000) { f.hunt ??= w.t; if (w.t - f.hunt > 1200) { f.phase = 'home'; w.msg(f.side, `${t.name.replace(/^\S+ /, '')} strike: nothing found, returning`, 1); } }
+  if (f.phase === 'station' && f.load.role === 'scout' && t.job !== 'Airborne early warning') { f.hunt ??= w.t; if (w.t - f.hunt > 2100) { f.phase = 'home'; if (f.std === undefined) w.msg(f.side, `${t.name.replace(/^\S+ /, '')} search: sector clear, returning`, 0); } }
+  if (f.phase === 'out' && f.load.role === 'strike' && (c || f.hunt === undefined && f.targetId >= 0)) { const far = strikeRange(lead); if (dist < far + 800) { f.phase = 'attack'; } }
   for (const p of ps) {
-    const back = Math.hypot(home.x - p.x, home.y - p.y) / t.cruise; if (p.fuel < back * 1.2 + 420 && p.mode !== 'land') p.mode = 'land'; if (f.phase === 'home' && p.mode !== 'land' && p.mode !== 'dive') p.mode = 'land';
+    const back = Math.hypot(home.x - p.x, home.y - p.y) / t.cruise; if (p.fuel < back * 1.2 + (home.deck ? 1000 : 420) && p.mode !== 'land') p.mode = 'land'; if (f.phase === 'home' && p.mode !== 'land' && p.mode !== 'dive') p.mode = 'land';
     if (p.mode === 'climb') { go(p, p.x + Math.sin(p.hdg) * 5000, p.y + Math.cos(p.hdg) * 5000, 200, t.cruise); if (w.t > p.until) p.mode = 'fly'; continue; }
     if (p.mode === 'land') { land(w, p, home); continue; }
     if (p.ammo <= 0 && f.load.role === 'cap' && !has(p, isAAM)) { p.mode = 'land'; continue; }
@@ -85,7 +96,7 @@ function brain(w: World, f: Flight, ps: Plane[]) {
     if (f.phase === 'form') { const a = w.t / 45 + p.slot * 0.25, r = helo ? 1200 : t.kind === 'jet' ? 6000 : 2600; go(p, home.x + Math.sin(a) * r, home.y + Math.cos(a) * r, Math.min(cruiseZ, 900), t.cruise * 0.85); continue; }
     if (f.phase === 'attack' && p.mode !== 'fly' || (f.phase === 'attack' && w.t > p.until)) { attack(w, p, f, c); continue; }
     if (f.phase === 'station') { station(w, p, f); continue; }
-    if (p === lead) go(p, f.area.x, f.area.y, cruiseZ, t.cruise); else { const i = ps.indexOf(p), row = Math.ceil(i / 2), side = i % 2 ? 1 : -1, sp = t.span * (t.kind === 'jet' ? 4 : 2.6), lx = -row * sp, ly = side * row * sp, sn = Math.sin(lead.hdg), cs = Math.cos(lead.hdg), ax = lead.x + lx * sn + ly * cs, ay = lead.y + lx * cs - ly * sn, ahead = (ax - p.x) * sn + (ay - p.y) * cs; go(p, ax + sn * 1500, ay + cs * 1500, lead.z, clamp(lead.v + ahead * 0.08, t.cruise * 0.7, t.max * 0.95)); }
+    if (p === lead) { const a = w.t / 150, r = f.hunt === undefined ? 0 : 14000 + (w.t - f.hunt) * 12; go(p, f.area.x + Math.sin(a) * r, f.area.y + Math.cos(a) * r, cruiseZ, t.cruise); } else { const i = ps.indexOf(p), row = Math.ceil(i / 2), side = i % 2 ? 1 : -1, sp = t.span * (t.kind === 'jet' ? 4 : 2.6), lx = -row * sp, ly = side * row * sp, sn = Math.sin(lead.hdg), cs = Math.cos(lead.hdg), ax = lead.x + lx * sn + ly * cs, ay = lead.y + lx * cs - ly * sn, ahead = (ax - p.x) * sn + (ay - p.y) * cs; go(p, ax + sn * 1500, ay + cs * 1500, lead.z, clamp(lead.v + ahead * 0.08, t.cruise * 0.7, t.max * 0.95)); }
     if (f.phase === 'attack' && p.mode === 'fly' && p.until < w.t - 60) p.until = w.t + p.slot * 2.5;
   }
 }
@@ -159,14 +170,37 @@ function station(w: World, p: Plane, f: Flight) {
 function land(w: World, p: Plane, home: Ship) {
   const t = p.type; let h = home; if (h.sunk || Math.abs(h.list) > 0.15) { const o = w.ships.find((s) => !s.sunk && s.side === p.side && s.air.length && (t.kind === 'helo' || s.cls.type === 'CV')); if (o) h = o; else { if (p.fuel < 60) { p.dead = true; w.msg(p.side, `${t.name.replace(/^\S+ /, '')} ditched`, 1); } go(p, home.x + Math.sin(w.t / 60) * 3000, home.y + Math.cos(w.t / 60) * 3000, 500, t.cruise * 0.7); return; } }
   const ast = w.toWorld(h, -h.cls.L * 0.5 - (t.kind === 'helo' ? 5 : 40), 0), d = Math.hypot(ast.x - p.x, ast.y - p.y);
-  const mine = w.t >= h.nextLand || p.until === -1; if (d < 9000 && !mine) { const a = w.t / 40 + p.slot; go(p, h.x + Math.sin(a) * 3500, h.y + Math.cos(a) * 3500, 450 + p.slot * 30, t.cruise * 0.7); return; }
+  const queue = !h.deck || (!w.planes.some((q) => q !== p && !q.dead && q.mode === 'land' && q.until !== -1 && q.flight.home === p.flight.home && q.fuel < p.fuel && Math.hypot(q.x - h.x, q.y - h.y) < 9000) && (t.kind === 'helo' || canLand(h.deck))), mine = (w.t >= h.nextLand && queue) || p.until === -1; if (d < 9000 && !mine) { const a = w.t / 40 + p.slot; go(p, h.x + Math.sin(a) * 3500, h.y + Math.cos(a) * 3500, 450 + p.slot * 30, t.cruise * 0.7); return; }
   if (d < 3500 && p.until !== -1) { p.until = -1; h.nextLand = w.t + (t.kind === 'helo' ? 40 : 28); }
   const slow = t.kind === 'helo' ? 22 : t.kind === 'jet' ? 72 : 45; go(p, d > 600 ? w.toWorld(h, -h.cls.L * 0.5 - Math.min(d * 0.5, 2500), 0).x : ast.x, d > 600 ? w.toWorld(h, -h.cls.L * 0.5 - Math.min(d * 0.5, 2500), 0).y : ast.y, d > 4000 ? 400 : 20 + d * 0.06, d > 5000 ? t.cruise : Math.max(slow, t.cruise * 0.5 * Math.min(1, d / 2500)));
-  if (d < 130 || Math.hypot(h.x - p.x, h.y - p.y) < h.cls.L * 0.5) { p.dead = true; let g = air(h, t.id); if (!g) h.air.push((g = { type: t.id, ready: 0, turn: [] })); g.turn.push(w.t + (t.kind === 'helo' ? 900 : 1200)); w.events.push({ k: 'landed', uid: p.uid }); }
+  if (d < 130 || Math.hypot(h.x - p.x, h.y - p.y) < h.cls.L * 0.5) { if (h.deck && t.kind !== 'helo' && !canLand(h.deck)) { p.until = 0; h.nextLand = w.t + 20; go(p, h.x + Math.sin(h.hdg) * 3000, h.y + Math.cos(h.hdg) * 3000, 400, t.cruise * 0.7); return; } p.dead = true; let g = air(h, t.id); if (!g) h.air.push((g = { type: t.id, ready: 0, turn: [] })); if (h.deck) trap(w, h, p, g, w.t + (t.kind === 'helo' ? 900 : 1200)); else g.turn.push(w.t + (t.kind === 'helo' ? 900 : 1200)); w.events.push({ k: 'landed', uid: p.uid }); }
+}
+
+/** The officer of the deck turns the ship for flying and brings her back to her course afterwards. */
+function intoWind(w: World, s: Ship) {
+  const o = s.std, fixed = (t: PlaneType) => t.kind !== 'helo' && !t.float; if (w.flights.some((f) => f.home === s.id && f.left > 0 && fixed(PLANES[f.type]) && w.t > f.t0 + (f.prep ?? 0) - 60) || w.planes.some((p) => p.flight.home === s.id && p.mode === 'land' && fixed(p.type) && Math.hypot(p.x - s.x, p.y - s.y) < 12000) || s.deck?.planes.some((p) => p.track >= 0)) o.need = w.t;
+  if (o.need > 0 && w.t - o.need < 45) { if (o.back === null) { o.back = s.orderHdg ?? s.hdg; w.msg(s.side, `${s.name}: turning into the wind for flight operations`, 1); } s.waypoint = null; s.helm = null; s.orderHdg = wrap(w.weather.dir + Math.PI); s.throttle = Math.max(s.throttle, 0.85); }
+  else if (o.back !== null) { s.orderHdg = o.back; o.back = null; w.msg(s.side, `${s.name}: flight operations complete, resuming course`, 0); }
+}
+/** Keep the standing orders filled. Scrambles the ready fighters when hostile aircraft come close. */
+function standing(w: World, s: Ship) {
+  const o = s.std, jet = !prop(s), mine = flights(w, s); if (s.ai || s.airAuto) o.alert = s.cls.type === 'CV' ? (jet ? 2 : 4) : 0; if (w.t < o.next) return;
+  const hold = (t: PlaneType) => { const q = deckState(w, s, t); if (q?.startsWith('Needs')) { o.need = w.t; return true; } return !!q; };
+  const best = (r: Role, ok = (_: PlaneType) => true) => { let b: { g: AirGroup; t: PlaneType; l: Load } | null = null; for (const g of s.air) { const t = PLANES[g.type], l = t.loads.find((q) => q.role === r); if (l && ok(t) && g.ready > 0 && !hold(t) && (!b || g.ready > b.g.ready)) b = { g, t, l }; } return b; };
+  const up = (std: Flight['std']) => mine.filter((f) => f.std === std && f.phase !== 'home').reduce((a, f) => a + f.left + w.planes.filter((p) => p.flight === f && p.mode !== 'land').length, 0);
+  const send = (std: Flight['std'], r: Role, n: number, x: number, y: number, prep: number, ok?: (t: PlaneType) => boolean) => { const b = best(r, ok); if (!b || launch(w, s, b.t.id, b.l.id, n, { x, y })) return false; const f = w.flights[w.flights.length - 1]; f.std = std; f.prep = s.deck ? prep : 0; o.next = w.t + 30; return true; };
+  if (o.alert) { let raid: AirObj | null = null, rd = jet ? 260000 : 70000; for (const c of w.airTracks[s.side].values()) { const q = w.air(c.uid); if (!q || !c.live || q.kind !== 'plane') continue; const d = Math.hypot(q.x - s.x, q.y - s.y); if (d < rd) { rd = d; raid = q; } } if (raid && !up('alert')) { const a = bearing(s.x, s.y, raid.x, raid.y), r = Math.min(rd * 0.4, jet ? 60000 : 12000); if (send('alert', 'cap', o.alert, s.x + Math.sin(a) * r, s.y + Math.cos(a) * r, 0)) { w.msg(s.side, `${s.name}: Raid at ${Math.round(rd / 1000)} km. Ready fighters launching`, 2); return; } } }
+  if (s.ai || s.airAuto) return;
+  if (o.cap && up('cap') < o.cap && send('cap', 'cap', Math.min(o.cap - up('cap'), jet ? 2 : 4), s.x + o.capX, s.y + o.capY, PREP)) return;
+  const h = s.hdg, at = (d: number): [number, number] => [s.x + Math.sin(h) * d, s.y + Math.cos(h) * d];
+  if (o.aew && !up('aew') && send('aew', 'scout', 1, ...at(30000), PREP, (t) => t.job === 'Airborne early warning')) return;
+  if (o.asw && !up('asw') && send('asw', 'asw', jet ? 1 : 2, ...at(12000), PREP)) return;
+  if (o.scout && !up('scout')) { const a = h + (Math.floor(w.t / 600) % 8) * 0.785, d = jet ? 110000 : 130000; send('scout', 'scout', jet ? 1 : 2, s.x + Math.sin(a) * d, s.y + Math.cos(a) * d, PREP, (t) => t.job !== 'Airborne early warning'); }
 }
 
 /** Every simulation step. */
 export function movePlanes(w: World) {
+  for (const s of w.ships) if (s.deck && !s.sunk) deckStep(w, s, (type) => !!deckState(w, s, PLANES[type]), (f, p) => spawn(w, s, f, p));
   for (const p of w.planes) {
     if (p.dead) continue; p.fuel -= DT; if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
     const t = p.type, helo = t.kind === 'helo', L = Math.hypot(p.gx - p.x, p.gy - p.y), want = L > 1 ? bearing(p.x, p.y, p.gx, p.gy) : p.hdg, err = wrap(want - p.hdg), turn = t.turn * (t.kind === 'jet' ? 1 : clamp(90 / Math.max(40, p.v), 0.5, 1.4));
@@ -183,7 +217,7 @@ function airBoss(w: World, s: Ship) {
   if (mine.some((f) => f.left > 0)) { s.mind.wind = w.t + 60; return; } const foes = [...w.contacts[s.side].values()].filter((c) => !w.ships[c.id].sunk && w.t - c.t < 300), ships = foes.filter((c) => w.ships[c.id].depth < 3 && w.ships[c.id].cls.type !== 'SS'), subs = foes.filter((c) => w.ships[c.id].cls.maxDepth); const threat = foes.length ? bearing(s.x, s.y, foes[0].x, foes[0].y) : s.mind.x || s.mind.y ? bearing(s.x, s.y, s.mind.x, s.mind.y) : s.hdg;
   const near = (d: number) => ({ x: s.x + Math.sin(threat) * d, y: s.y + Math.cos(threat) * d });
   if (s.cls.type === 'CV') { const c = ready('cap'); if (c && up('cap').filter((f) => f.escort === undefined).length < 2) { launch(w, s, c.g.type, c.l.id, prop(s) ? 6 : 2, near(prop(s) ? 6000 : 90000)); return; } }
-  const sc = ready('scout'), aew = up('scout').length; if (sc && !aew) { const e = w.enemies(s), o = e.length ? e[Math.floor(w.rng.next() * e.length)] : null, far = prop(s) && s.cls.type === 'CV' ? Math.min((o ? Math.hypot(o.x - s.x, o.y - s.y) : 90000) * w.rng.range(0.8, 1.2), sc.t.cruise * sc.t.endurance * 0.3) / 0.6 : Math.min(sc.t.cruise * 1500, prop(s) ? 90000 : 120000), b = o ? bearing(s.x, s.y, o.x, o.y) + w.rng.gauss() * (prop(s) ? 0.35 : 0.5) : threat; launch(w, s, sc.g.type, sc.l.id, sc.t.id === 'e2' ? 1 : prop(s) ? 2 : 1, sc.t.id === 'e2' ? near(30000) : { x: s.x + Math.sin(b) * far * 0.6, y: s.y + Math.cos(b) * far * 0.6 }); return; }
+  const sc = ready('scout'), aew = up('scout').length; if (sc && aew < (prop(s) && s.cls.type === 'CV' && !ships.length ? 3 : 1)) { const e = w.enemies(s), o = e.length ? e[Math.floor(w.rng.next() * e.length)] : null, far = prop(s) && s.cls.type === 'CV' ? Math.min((o ? Math.hypot(o.x - s.x, o.y - s.y) : 90000) * w.rng.range(0.8, 1.2), sc.t.cruise * sc.t.endurance * 0.3) / 0.6 : Math.min(sc.t.cruise * 1500, prop(s) ? 90000 : 120000), b = o ? bearing(s.x, s.y, o.x, o.y) + w.rng.gauss() * (prop(s) ? 0.35 : 0.5) : threat; launch(w, s, sc.g.type, sc.l.id, sc.t.id === 'e2' ? 1 : prop(s) ? 2 : 1, sc.t.id === 'e2' ? near(30000) : { x: s.x + Math.sin(b) * far * 0.6, y: s.y + Math.cos(b) * far * 0.6 }); return; }
   if (subs.length || (up('asw').length === 0 && w.enemies(s).some((o) => o.cls.type === 'SS'))) { const a = ready('asw'); if (a && up('asw').length < (subs.length ? 3 : 1)) { const c = subs[0]; launch(w, s, a.g.type, a.l.id, prop(s) ? 4 : 1, c ? { id: c.id } : near(a.t.kind === 'helo' ? 9000 : 16000)); return; } }
   if (ships.length && up('strike').length < 4) { const c = ships.sort((a, b) => w.ships[b.id].cls.full - w.ships[a.id].cls.full)[0]; const jam = ready('strike', (t) => !!t.jam), a = ready('strike', (t, l) => !t.jam && (w.ships[c.id].cls.belt < 100 || !/rocket/.test(l.id)) && !(l.id === 'gp' || (l.id === 'bomb' && prop(s)))); if (jam && !prop(s) && !mine.some((f) => f.type === jam.g.type)) { launch(w, s, jam.g.type, jam.l.id, 1, { id: c.id }); return; } if (a && a.g.ready >= (prop(s) ? 4 : 2)) launchStrike(w, s, a.g.type, a.l.id, Math.min(a.g.ready, prop(s) ? 9 : 4), { id: c.id }, prop(s) ? 6 : 0); }
 }
