@@ -128,21 +128,6 @@ export function kara(c: ShipClass) {
 }
 
 /** Krivak: "hot dog pack, smokestack, guns in back" — missile box on the bow, low flat outline, single squat funnel well aft. */
-export function krivak(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'ussr', side: SIDE, deck: DECK, rake: [9, 0.8], flare: 1.4 }), S = p.steel, z = d(0);
-  const o: P2[] = []; for (let i = 0; i <= 10; i++) { const x = 21 - i * 2.4; o.push([x, Math.max(1, y.hb(x) - (i ? 0.15 : 2))]); } house(y, sym(o), z - 0.3, z + 2.6, { roof: ROOF }); house(y, slab(20.6, 25.6, 4.4, 3.4), d(22) - 0.3, d(22) + 2, { roof: ROOF });
-  // Bridge, set well forward and low, with the radar gantry reaching back over the deckhouse.
-  const br = sym([[19.6, 2.4], [19, 4.4], [17, 5.4], [8, 5.4]]); house(y, br, z + 2.6, z + 5.2, { ports: false }); glaze(y, br, z + 4.1, 10, 0.85, 1.1); house(y, slab(1.8, 8.4, 4.4, 4.4), z + 2.6, z + 5.8); taper(y, [14.4, 18.4, 1.7], z + 5.2, [15, 17.8, 1.3], z + 6.8); popGroup(y, 16.4, 0, z + 6.6, 0); two((s) => dish(y, 12.6, s * 2.2, z + 5.2, 0.95, s * 0.2, 1.3));
-  tower4(y, [3.2, 8, 1.6], z + 5.8, [3.2, 5.6, 1.2], z + 11.6, 3, 0.18); g.prism(rect(-2, 8.6, -1.9, 1.9), z + 11.6, z + 11.9, S, p.roof, K.GRATE); openRail(y, rect(-2, 8.6, -1.9, 1.9), z + 11.9); headNet(y, 4.4, z + 13.8); g.cyl(4.4, 0, z + 11.9, z + 13.8, 0.7, 0.5, S, S); dish(y, 7.6, 0, z + 11.9, 0.55, 0, 0.4); platform(y, 10.8, 0, z + 9, 3.6, 3); tower4(y, [9.6, 11.6, 0.9], z + 5.4, [10, 11.4, 0.7], z + 9, 2, 0.12);
-  tower4(y, [-1.4, 1.4, 1.1], z + 2.6, [-2.4, -1.4, 0.4], z + 19.4, 9, 0.14); arm(y, -1.6, z + 17, 3.4); arm(y, -1.4, z + 13.4, 4.4); g.cyl(-2, 0, z + 19.4, z + 20.4, 0.5, 0.5, WHITE, WHITE);
-  // After control house, then the squat funnel with its overhanging grille.
-  house(y, slab(-11, -4, 3.4, 3), z - 0.2, z + 3.6, { roof: ROOF }); taper(y, [-6.4, -3.6, 1.5], z + 3.4, [-6, -4, 1.3], z + 6.4); platform(y, -5, 0, z + 6.4, 3.6, 3.8); dish(y, -5, 0, z + 6.6, 0.9, Math.PI, 0.9); popGroup(y, -9, 0, z + 3.6, Math.PI);
-  house(y, slab(-20.4, -11.6, 4.4, 4.2), z - 0.2, z + 1.2, { rail: 'none' }); stack(y, [-19.6, -12.8, 3.4], z + 1.2, [-19.2, -13.2, 3], z + 4.8, 3); g.prism(slab(-22, -12.6, 3.3, 3.3), z + 5.4, z + 5.7, S, hex(0x0a0a0b), K.GRATE); for (let i = 0; i < 6; i++) two((s) => g.box(-18.8 + i * 1.1, s * 3.42, z + 1.6, 0.7, 0.1, 0.7, DK, DK, K.DARK));
-  // Low houses for the launcher and the guns, towed-sonar house on the stern.
-  house(y, slab(-29, -21.4, 4.2, 4.2), z - 0.3, z + 0.9, { roof: ROOF, ports: false }); house(y, slab(-37, -29.6, 3.6, 3.6), d(-34) - 0.2, d(-34) + 2.4, { rail: 'none', roof: ROOF }); g.box(-56.6, 0, d(-56), 7, 5.6, 2, S, p.roof); g.box(-60.4, 0, d(-60), 1, 3.6, 1.5, DK, S);
-  two((s) => { crt(y, 9, s * 4.4, z + 5.2); whip(y, 6, s * 4.4, z + 5.8, 9); whip(y, -12, s * 3.8, z + 1.2, 10); y.boat(-15, s * 5.6, z + 1.6, 6.8, 2.1); cans(y, 3, s * 6.4, z + 2.6, 3); cans(y, -28, s * 5.6, z, 3); y.light(17.6, s * 4, z + 5.2); g.box(-7, s * 4, z, 2.4, 1.4, 1.2, S, p.roof); });
-  bulwark(y, 47, 58, 0.9, SIDE); sideNo(y, '702', 36, 3.6, 2.3, INK); return finish(y, [-2.6, z + 15, 2.1], { water: 50 });
-}
 
 /** Kashin: four low splayed funnels in two pairs, two lattice masts and open launchers at both ends. */
 export function kashin(c: ShipClass) {
@@ -202,19 +187,3 @@ export function udaloy(c: ShipClass) {
 }
 /** Cross Sword: director of the Kinzhal missile, two flat search dishes over one tracking face. */
 function cross(y: Yard, x: number, z: number, rot: number) { const S = y.p.steel, d = Math.cos(rot); y.g.cyl(x, 0, z, z + 0.7, 1.5, 1.3, S, S); y.turn('track', x, 0, z + 0.7, 2, () => { const q = y.g; q.prism(rect(x - 1.5, x + 1.5, -1.6, 1.6), z + 0.7, z + 3, S, shade(S, 1.1), K.STEEL, rect(x - 0.7, x + 0.7, -1, 1)); q.tube([x + d * 1, 0, z + 1.8], [x + d * 1.7, 0, z + 1.9], 0.9, 1.15, WHITE, 16); two((s) => q.tube([x - d * 0.2, s * 1, z + 3.6], [x + d * 0.5, s * 1.15, z + 3.8], 0.25, 0.8, shade(S, 0.7), 14, K.GRATE)); q.cyl(x, 0, z + 3, z + 3.6, 0.35, 0.3, S, S); }, rot); }
-
-/** Sovremennyy: heavy guns at each end, one broad funnel amidships with a lattice mast behind it, rounded missile-control dome over the bridge. */
-export function sovremennyy(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'ussr', side: SIDE, deck: DECK, rake: [12, 1.4], flare: 1.4 }), S = p.steel, z = d(0);
-  house(y, slab(27, 41, 5, 4, 1), d(34) - 0.8, d(34) + 3.2, { roof: ROOF }); house(y, slab(21.6, 29.4, 4.6, 4.2), d(26) - 0.6, d(26) + 5.4, { roof: ROOF });
-  // Bridge block between the Moskit boxes.
-  house(y, slab(-3, 22, 5.8, 5.2, 1), z - 0.2, z + 6.6, { rail: 'none' }); const br = sym([[19.8, 2.6], [19, 4.8], [16.4, 6.8], [11, 6.8], [-1.6, 5.4]]); house(y, br, z + 6.6, z + 10.3, { ports: false, lean: 0.2 }); glaze(y, br, z + 9.3, 10, 0.95, 1.1); two((s) => pipe(g, [14, s * 6.4, z + 6.6], [14, s * 5.4, z + 4], 0.2, S)); house(y, slab(1.4, 13.4, 4.2, 4), z + 10.3, z + 12.7, { lean: 0.2, roof: ROOF }); g.cyl(16.8, 0, z + 10.3, z + 11.6, 1.7, 1.9, S, null, K.STEEL, 1, 20); dome(g, 16.8, 0, z + 11.6, 1.95, 2.6, shade(WHITE, 1.04), 24); dish(y, 12.2, 0, z + 12.7, 1.35, 0, 1.4);
-  // Solid tower mast with Top Steer.
-  taper(y, [-2.6, 3, 2.6], z + 10.3, [-2, 2, 1.7], z + 17.4); platform(y, 0.6, 0, z + 17.4, 9, 6.4); platform(y, 1, 0, z + 14, 6.6, 7); globe(y, 0, 2.2, z + 12.8, 0.8); taper(y, [-0.8, 1.2, 0.8], z + 17.6, [-0.5, 0.9, 0.6], z + 20); topSteer(y, 0.2, z + 20.2, 1); arm(y, -1.8, z + 18.6, 5.4); two((s) => { dome(g, 3.8, s * 2.2, z + 17.6, 0.7, 1.1, WHITE); dome(g, -3, s * 2.2, z + 17.6, 0.7, 1.1, WHITE); });
-  // Funnel, lattice mast rising from the hangar end, telescoping hangar, raised pad.
-  house(y, slab(-20.6, -3, 5.4, 5.4), z - 0.2, z + 2.6, { roof: ROOF }); g.prism(slab(-17.6, -9.4, 4.4, 3.8, 1), z + 2.6, z + 12, S, DK, K.STEEL, slab(-16.8, -10.8, 3.6, 3, 1)); g.prism(slab(-16.9, -10.7, 3.7, 3.1, 1), z + 11.9, z + 12.8, DK, hex(0x08080a), K.DARK); for (const [x, v] of [[-15.2, 1.6], [-15.2, -1.6], [-12.4, 1.4], [-12.4, -1.4]]) pit(y, x, v, z + 12.75, 1.05); two((s) => { g.box(-13.4, s * 4.2, z + 4.4, 3.4, 0.3, 2.6, shade(S, 0.5), S, K.SLAT); g.tube([-7.4, s * 2, z + 10.8], [-11, s * 2.4, z + 10], 0.25, 0.25, S, 7); });
-  house(y, slab(-23, -17.4, 3.6, 3.6), z + 2.6, z + 10.8); tower4(y, [-21.8, -17.8, 1.7], z + 10.8, [-20.4, -19, 0.7], z + 23, 6, 0.18); platform(y, -19.7, 0, z + 23, 3.4, 3.2); y.turn('search', -19.7, 0, z + 23.2, 3, () => { y.g.cyl(-19.7, 0, z + 23.2, z + 24, 0.3, 0.3, S, S); y.g.box(-19.7, 0, z + 24, 0.4, 3.4, 0.7, WHITE, WHITE, K.CANVAS); }); arm(y, -19.7, z + 20, 4.4); arm(y, -19.7, z + 16, 5.2); g.tube([-20.4, 0, z + 23], [-20.4, 0, z + 28], 0.14, 0.06, S, 5);
-  house(y, slab(-52, -20, 5.4, 5.8), d(-36) - 0.2, d(-36) + 2.5, { rail: 'none', roof: ROOF }); house(y, slab(-29.4, -23, 4.2, 4.2), d(-26) + 2.4, d(-26) + 7.6, { rail: 'none', lean: 0.2 }); for (const x of [-28, -26.2, -24.4]) g.box(x, 0, d(-26) + 7.6, 0.25, 7.8, 0.18, S, shade(p.roof, 1.3)); doorsAft(y, -29.46, 0, d(-26) + 2.6, 7, 4.4); g.prism(slab(-42.6, -29.4, 6, 7, 1.4), d(-36) + 2.4, d(-36) + 2.8, S, hex(0x4f5c52), K.DECK); heliDeck(y, -36, d(-36) + 2.85, 5.6, GOLD); house(y, slab(-52, -43, 4.4, 4.8), d(-47) + 2.4, d(-47) + 3.3, { rail: 'none', roof: ROOF });
-  two((s) => { dish(y, 24.6, s * 3, d(26) + 5.4, 0.85, s * 0.4, 1); dish(y, 8, s * 5.6, z + 10.3, 0.85, s * 0.6, 1); dish(y, 0, s * 4.6, z + 10.3, 0.85, s * 1.5, 1); dish(y, -21, s * 4.6, z + 2.6, 0.85, Math.PI - s * 0.7, 2.4); y.boat(-10, s * 7, z + 0.6, 8.4, 2.4); crt(y, 33, s * 4, d(34) + 3.2); crt(y, -6, s * 4.4, z + 2.6); whip(y, 24, s * 3.8, d(26) + 5.4, 9); whip(y, 12, s * 5.4, z + 10.3, 10); whip(y, -23, s * 4.8, z + 2.6, 15); cans(y, -34, s * 7.4, d(-33), 4); y.light(13, s * 5.4, z + 10.3); });
-  bulwark(y, 63, 76, 1, SIDE); sideNo(y, '441', 38, 3.9, 2.8, INK); return finish(y, [-20.4, z + 21, 2.2], { water: 60, keep: [[21, 7, 8], [21, -7, 8], [-36, 0, 10]] });
-}

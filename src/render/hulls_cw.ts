@@ -9,7 +9,8 @@ import type { Entry } from './kit.ts';
 import { Yard } from './yard.ts';
 import { bunkerhill, knox, perry } from './hulls_escort.ts';
 import { bremen, broadsword, exeter } from './hulls_nato.ts';
-import { kara, krivak, slava } from './hulls_soviet.ts';
+import { kara, slava } from './hulls_soviet.ts';
+import { krivak } from './hulls_rus.ts';
 
 const USN = hex(0x808a8f), USD = hex(0x535b60), RN = hex(0x7d878c), RND = hex(0x4d5a52), BUND = hex(0x7e888b), SOV = hex(0x8697a0), SOVD = hex(0x74483c), GOLD = hex(0xc9b34a);
 export const canisters = (y: Yard, xs: number[], yy: number, z: number) => { for (const x of xs) two((s) => y.g.tube([x, s * yy, z + 0.4], [x + 1.15, s * yy, z + 0.4], 0.36, 0.36, WHITE, 10)); };

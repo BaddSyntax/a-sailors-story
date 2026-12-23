@@ -84,9 +84,9 @@ export const FLEET_CW: Record<string, ShipClass> = {
     id: 'krivak', name: 'Bditelnyy', cls: 'Project 1135 Burevestnik (Krivak)', role: 'Frigate', nation: 'USSR', era: E, type: 'DD', year: 1977,
     blurb: 'NATO sailors knew her by the rhyme: hot dog pack, smokestack, guns in back. A capable escort with four Rastrubs on the bow.',
     L: 123.5, B: 14.2, T: 4.6, std: 2810, full: 3200, speed: 32, power: '46,000 shp, 4 gas turbines, 2 shafts', crew: 197, range: '5,000 nm at 14 kts', ...none,
-    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.46, z: [3.8, 5.4, 9], step: [0.12, 3.9] }), citadel: [-30, 26], superstr: [-34, 28, 5.6, 11], eye: 19, top: 33, turn: 600, accel: 0.14,
+    hull: [[0, 0.8, 0.55, 2.4], [0.02, 0.84, 0.62, 2.4], [0.08, 0.9, 0.75, 2.3], [0.16, 0.95, 0.87, 2.3], [0.235, 0.98, 0.94, 2.3], [0.252, 0.985, 0.95, 4.2], [0.36, 1, 1, 4.2], [0.52, 1, 0.98, 4.2], [0.62, 0.98, 0.88, 4.3], [0.7, 0.92, 0.72, 4.6], [0.77, 0.82, 0.54, 4.95], [0.83, 0.7, 0.38, 5.35], [0.89, 0.54, 0.22, 5.8], [0.94, 0.35, 0.09, 6.2], [0.975, 0.19, 0.025, 6.55], [0.992, 0.09, 0.005, 6.7], [1, 0.03, 0, 6.8]], citadel: [-30, 26], superstr: [-34, 28, 5.6, 11], eye: 19, top: 33, turn: 600, accel: 0.14,
     radar: [r('Volga surface search', 42, 25), r('Turel fire control', 34, 14, true)], airR: 190, sonar: { active: 8000, passive: 10000 }, tow: { name: 'Vega variable-depth sonar', gain: 1.6, max: 14 }, ecm: 0.32, chaff: 16, decoys: 4, defense: 2, noise: 0.8, searchlights: 1, smoke: false,
-    mounts: [on('ssn14l', 40.5, 0, 0.5, 0, 180, 'metel'), on('san4', 29.4, 0, 0.6, 0, 145, 'osa'), on('san4', -25.4, 0, 1.1, 180, 145, 'osa'), ...both('rbu6000', 23, 2.4, 2.6, 0, 150, 'rbu', true), on('ru76t', -33.4, 0, 2.5, 180, 145, 'g76'), on('ru76t', -44, 0, 0.4, 180, 150, 'g76'), ...both('ru533t4', -2, 5.6, 0.2, 90, 60, 'tt', true)],
+    mounts: [on('ssn14l', 38.6, 0, 0.5, 0, 180, 'metel'), on('san4', 28.1, 0, 1.75, 0, 145, 'osa'), on('san4', -27.2, 0, 1.7, 180, 145, 'osa'), ...both('rbu6000', 22.7, 2.6, 1.85, 0, 150, 'rbu', true), on('ru76t', -33.8, 0, 1.9, 180, 145, 'g76'), on('ru76t', -40.6, 0, 0.2, 180, 150, 'g76'), ...both('ru533t4', -4.2, 5.4, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, SU),
   osa: build({
     id: 'osa', name: 'R-113', cls: 'Project 205U (Osa II)', nation: 'USSR', era: E, type: 'PG', year: 1974,
