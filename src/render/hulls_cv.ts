@@ -32,7 +32,7 @@ function enterprise(c: ShipClass) {
     const g = y.g;
     y.tier(-13, 38, 3, 2.8, Z, Z + 2.9, { ch: 1 }); y.tier(8, 30, 2.8, 2.4, Z + 2.9, Z + 5.8, { ch: 1 }); y.tier(12, 28, 2.6, 2.2, Z + 5.8, Z + 8.6, { ch: 1 }); y.tier(14, 27, 3, 2.4, Z + 8.6, Z + 11.2, { ch: 1 }); windows(y, 17, 27, 2.3, Z + 9.4); y.coam([[15, -2.6], [26, -2.2], [26, 2.2], [15, 2.6]], Z + 11.2, 1);
     y.funnel(-1.5, Z + 2.6, Z + 15.4, 7.4, 2.3, 0.2, 1.1); y.director(24, 0, Z + 11.2, Z + 14.6, 1.5, 2, true); y.director(-10, 0, Z + 5, Z + 8.6, 1.5, 2, true); y.tub(34, 0, Z, Z + 2.9, 2.7); y.tub(-9, 0, Z, Z + 2.9, 2.7);
-    two((s) => { g.tube([18, s * 1.6, Z + 11], [16, 0, Z + 22], 0.28, 0.22, p.steel, 7); y.light(10, s * 2.2, Z + 5.9); }); y.mast(16, Z + 11, Z + 27, [[Z + 18, 3.6], [Z + 22, 2.4]], 0); g.box(17, 0, Z + 20, 0.4, 4.8, 4.4, shade(p.steel, 0.85), shade(p.steel, 1.25), K.GRATE); y.flag('USA', 14.6, Z + 24, 2.4);
+    two((s) => { g.tube([18, s * 1.6, Z + 11], [16, 0, Z + 22], 0.28, 0.22, p.steel, 7); y.light(10, s * 2.2, Z + 5.9); }); y.mast(16, Z + 11, Z + 27, [[Z + 18, 3.6], [Z + 22, 2.4]], 0); y.turn('search', 17, 0, Z + 20, 4.8, () => y.g.box(17, 0, Z + 20, 0.4, 4.8, 4.4, shade(p.steel, 0.85), shade(p.steel, 1.25), K.GRATE)); y.flag('USA', 14.6, Z + 24, 2.4);
   }); y.crane(-20, -13, Z, 7, 8, 0, Z + 9); y.anchors(104, 113, 1.4, 2, 0.8); return y;
 }
 function illustrious(c: ShipClass) {

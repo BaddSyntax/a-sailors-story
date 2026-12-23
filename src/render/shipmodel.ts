@@ -8,6 +8,7 @@ import { DEG } from '../sim/math.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { DECKS } from '../sim/deck.ts';
+import type { Spin } from './yard.ts';
 import { DeckLayer } from './decklayer.ts';
 
 const NOISE = /* glsl */ `
@@ -81,7 +82,7 @@ function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass)
   return { tex: out.texture, rect: new THREE.Vector4(-wx / 2, -wy / 2, 1 / wx, 1 / wy) };
 }
 
-interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number }
+interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number; spins: { s: Spin; geo: THREE.BufferGeometry }[] }
 const assets = new Map<string, ClassAssets>();
 const mountGeo = new Map<MountModel, { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null }>();
 
@@ -94,16 +95,19 @@ function skirtGeo(c: ShipClass) {
 
 export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
   let a = assets.get(c.id);
-  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), skirt: skirtGeo(c), tris: hull.geo.p.length / 9 }; assets.set(c.id, a); }
+  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: s.g.build() })), tris: hull.geo.p.length / 9 }; assets.set(c.id, a); }
   return a;
 }
 export const allClasses = () => Object.values(SHIPS);
 
 interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number }
 
+/** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
+export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
+
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
-  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null;
+  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number }[] = [];
   private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
@@ -117,16 +121,27 @@ export class ShipModel {
       const sz = WEAPONS[w].size;
       this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
+    for (const { s, geo } of a.spins) { const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face }); } this.turn(0, false, [], 0.1);
     if (DECKS[c.id]) { this.deck = new DeckLayer(c); this.body.add(this.deck.root); }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
+  }
+  /** Search aerials go round while the radars are up; directors follow `aims`, bearings from the bow. */
+  turn(dt: number, up: boolean, aims: number[], mpp: number) {
+    let n = 0; for (const q of this.spins) {
+      q.im.visible = mpp < 1.8; if (!q.im.visible) continue;
+      if (q.s.kind === 'search') { if (up) q.a = (q.a - q.s.rate * dt) % 6.2832; }
+      else { n++; let d = (aims.length ? -aims[(n - 1) % aims.length] : q.s.rest) - q.s.face - q.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; q.a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d)); }
+      this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, q.a); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true;
+    }
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
   pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number) {
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
+      const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
-        const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q;
-        o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
+        o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.lids && g.lids.visible) {
@@ -137,5 +152,5 @@ export class ShipModel {
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); this.deck?.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
+  dispose() { this.mat.dispose(); this.deck?.dispose(); for (const q of this.spins) q.im.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
 }

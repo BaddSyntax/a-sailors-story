@@ -24,7 +24,7 @@ function shokaku(c: ShipClass) {
   // The small island, to starboard, bridge windows and masthead radar.
   y.offset(-15.4, () => {
     y.tier(31, 48, 2.6, 2.4, 12.6, 16.6, { ch: 1 }); y.tier(33, 46.5, 2.3, 2.1, 16.6, 19.2, { ch: 0.9 }); y.tier(35, 46, 2.5, 2, 19.2, 21.8, { ch: 1 }); y.tier(36, 44, 1.9, 1.7, 21.8, 23.4, { ch: 0.8 }); g.box(45.9, 0, 20.4, 0.12, 2.9, 0.65, hex(0x2c3a42), hex(0x2c3a42), K.GLASS); y.director(41.5, 0, 23.4, 26.6, 1.35, 2.3, false);
-    y.mast(36.6, 21, 37, [[29, 4.2], [32.5, 2.6]], 1.5); g.box(38.2, 0, 26.6, 0.35, 3.4, 1.8, shade(p.steel, 0.85), shade(p.steel, 1.35), K.GRATE); y.light(33.8, 0, 19.3); y.light(44.4, 1.9, 23.4);
+    y.mast(36.6, 21, 37, [[29, 4.2], [32.5, 2.6]], 1.5); y.turn('search', 38.2, 0, 26.6, 3.4, () => y.g.box(38.2, 0, 26.6, 0.35, 3.4, 1.8, shade(p.steel, 0.85), shade(p.steel, 1.35), K.GRATE)); y.light(33.8, 0, 19.3); y.light(44.4, 1.9, 23.4);
   });
   // Two funnels curving out and down below the flight deck.
   for (const x of [-5.4, 6.2]) { const pts: V3[] = [[x, -11.6, 10.6], [x, -15, 12.3], [x - 0.4, -18, 11.9], [x - 0.9, -20.2, 9.8]]; for (let i = 0; i < 3; i++) g.tube(pts[i], pts[i + 1], 2.5, 2.4, i === 2 ? hex(0x1c1d1f) : p.steel, 18, K.STEEL); for (const q of [-1.2, 0, 1.2]) g.tube([x + q, -15.2, 14.6], [x + q, -18.4, 14.1], 0.1, 0.1, p.steel, 5); g.tube(pts[3], [x - 0.95, -20.3, 9.7], 2.1, 2.1, hex(0x0b0b0c), 18, K.DARK); }

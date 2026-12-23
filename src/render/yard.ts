@@ -1,14 +1,18 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
+import { openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
 import type { Paint } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
 
+/** A part that turns: a search aerial going round, or a director that follows its target. */
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track'; rate: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
-  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number;
+  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = [];
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); }
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
@@ -54,11 +58,12 @@ export class Yard {
   }
   /** Superstructure tier with chamfered corners; hw may differ fore and aft. */
   tier(x0: number, x1: number, h0: number, h1: number, z0: number, z1: number, o: { ch?: number; deck?: boolean; y?: number; both?: boolean; rail?: boolean; kind?: number; col?: V3 } = {}) {
-    const ch = o.ch ?? 1, y = o.y ?? 0, roof = o.col ?? (o.deck ? this.deck : this.p.roof), kd = o.kind ?? (o.deck ? this.deckKind : K.DECK);
+    const ch = o.ch ?? 1, y = o.y ?? 0, late = this.c.year >= 1950, red = this.c.nation === 'USSR' || this.c.nation === 'Russia', roof = o.col ?? (o.deck ? this.deck : !late ? this.p.roof : red ? hex(0x60463d) : shade(this.p.roof, 0.72)), kd = o.kind ?? (o.deck ? this.deckKind : K.DECK);
     for (const s of o.both ? [1, -1] : [1]) {
       const pts: P2[] = [[x0 + ch, -h0], [x1 - ch, -h1], [x1, -h1 + ch], [x1, h1 - ch], [x1 - ch, h1], [x0 + ch, h0], [x0, h0 - ch], [x0, -h0 + ch]].map(([a, b]): P2 => [a, b + y * s]);
       this.g.prism(pts, z0, z1, this.p.steel, roof, kd);
-      if (o.rail !== false && z1 - z0 > 1.5) this.coam(pts, z1, 0.75);
+      if (o.rail !== false && z1 - z0 > 1.5) { if (late) openRail(this, pts, z1); else this.coam(pts, z1, 0.75); }
+      if (z1 - z0 > 1.9) trim(this, pts, z0, z1, { ports: late, step: late ? 2.7 : 4.6 }); if (late) continue;
       // Portholes and doors along the sides.
       for (let x = x0 + 1.6; x < x1 - 1.4; x += 2.3) { const f = (x - x0) / (x1 - x0), h = h0 + (h1 - h0) * f; for (const q of [1, -1]) this.g.box(x, s * y + q * (h + 0.01), z0 + (z1 - z0) * 0.55, 0.35, 0.04, 0.35, this.p.dark, this.p.dark, K.DARK); }
     }
@@ -87,11 +92,11 @@ export class Yard {
   }
   /** Gun director or rangefinder tower. */
   director(x: number, y: number, z0: number, z1: number, r: number, arm: number, dish = false) {
-    const { g, p } = this;
-    g.cyl(x, y, z0, z1 - r * 0.9, r * 0.8, r * 0.8, p.steel, p.roof); g.cyl(x, y, z1 - r * 0.9, z1, r, r, p.steel, shade(p.roof, 1.1), K.STEEL, 0.86);
+    const { p } = this; this.g.cyl(x, y, z0, z1 - r * 0.9, r * 0.8, r * 0.8, p.steel, p.roof);
+    this.turn('track', x, y, z1, r, () => { const { g } = this; g.cyl(x, y, z1 - r * 0.9, z1, r, r, p.steel, shade(p.roof, 1.1), K.STEEL, 0.86);
     g.tube([x, y - arm, z1 - r * 0.45], [x, y + arm, z1 - r * 0.45], 0.36, 0.36, shade(p.steel, 1.05), 8); for (const s of [1, -1]) g.box(x + 0.05, y + s * arm, z1 - r * 0.45 - 0.45, 0.95, 0.5, 0.9, p.steel, shade(p.roof, 0.9));
     if (dish) { g.box(x + r * 0.35, y, z1, 0.4, r * 1.7, 1.2, shade(p.steel, 0.8), shade(p.steel, 1.2), K.GRATE); }
-    g.cyl(x - r * 0.25, y, z1, z1 + 0.25, 0.4, 0.4, p.steel, shade(p.roof, 0.7));
+    g.cyl(x - r * 0.25, y, z1, z1 + 0.25, 0.4, 0.4, p.steel, shade(p.roof, 0.7)); }, 0, x < -8 && this.c.type !== 'CV' ? Math.PI : 0);
   }
   tub(x: number, y: number, z0: number, z1: number, r: number) { this.g.cyl(x, y, z0, z1, r * 0.92, r * 0.92, this.p.steel, this.p.roof, K.DECK); this.g.ring(x, y, z1 - 0.1, z1 + 1.05, r, 0.12, this.p.steel); }
   boat(x: number, y: number, z: number, l: number, w: number, cover = true) {
@@ -138,8 +143,13 @@ export class Yard {
     }
     for (let x = x0; x < x1; x += 14) for (const s of [1, -1]) { const y = s * (this.hb(x) - 0.55); if (Math.abs(y) < 0.5) continue; for (const d of [-0.45, 0.45]) g.cyl(x + d, y, this.z(x), this.z(x) + 0.55, 0.2, 0.2, p.dark, shade(p.roof, 0.7)); }
   }
+  /** Build a part in place, but on its own turntable at (x, y). Aerials sharing a mast share the turntable. */
+  turn(kind: Spin['kind'], x: number, y: number, z: number, w: number, f: () => void, face = 0, rest = face) {
+    const g = this.g, t = new Geo(); this.g = t; f(); this.g = g; let s = this.spins.find((q) => q.kind === kind && kind === 'search' && Math.abs(q.x - x) < 1.6 && Math.abs(q.y - y) < 0.5 && Math.abs(q.z - z) < 1.5);
+    if (!s) this.spins.push((s = { x, y, z, g: new Geo(), kind, rate: w > 6 ? 0.75 : w > 3 ? 1.2 : 2, face, rest })); s.g.add(t, -s.x, -s.y, -s.z);
+  }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
-  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(); this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); }
+  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; }
   catapult(x: number, y: number, z: number, l: number, rot: number) { const { g, p } = this, c = Math.cos(rot), s = Math.sin(rot); g.cyl(x, y, z - 0.6, z, 1.6, 1.6, p.steel, p.roof); g.box(x, y, z, l, 1.7, 1, p.steel, shade(p.roof, 1.1), K.GRATE, rot); for (const d of [0.55, -0.55]) g.box(x - s * d, y + c * d, z + 1, l, 0.16, 0.13, p.dark, shade(p.steel, 1.3), K.STEEL, rot); }
   crane(x: number, y: number, z: number, h: number, tx: number, ty: number, tz: number) { const { g, p } = this; g.cyl(x, y, z, z + h, 0.7, 0.7, p.steel, p.roof); g.tube([x, y, z + h * 0.8], [tx, ty, tz], 0.32, 0.14, shade(p.steel, 1.12), 6); g.tube([x, y, z + h], [tx, ty, tz], 0.05, 0.05, p.dark, 4); }
   /** Cargo hatch with coaming and tarpaulin. */

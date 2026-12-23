@@ -1,9 +1,11 @@
+import { HULLS_BIG } from './hulls_big.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, kingfisher, mountsBase } from './yard.ts';
+import type { Spin } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
 import { HULLS_IJN } from './hulls_ijn.ts';
 import { FLEET_MOD } from './hulls_mod.ts';
@@ -23,7 +25,7 @@ function iowa(c: ShipClass) {
   g.cyl(23, 0, 9, 21, 2.9, 2.7, p.steel, p.roof, K.STEEL, 1, 24); y.tier(14, 27, 8.2, 5.4, 17.6, 20, { ch: 2.6 }); y.tier(3, 14.5, 4.2, 3.4, 17.6, 25, { ch: 1.2 }); y.tier(4, 13.5, 4.8, 4.2, 25, 25.6, { ch: 1.4, rail: false }); y.coam([[4, -4.8], [13.5, -4.2], [13.5, 4.2], [4, 4.8]], 25.6, 0.9);
   g.cyl(8.4, 0, 25, 32, 2.6, 2.6, p.steel, p.roof, K.STEEL, 0.85, 20); y.director(8.4, 0, 31.4, 35.4, 2.4, 4.1, true);
   y.funnel(-4.2, 12, 28, 4.6, 3.3, 1.2, 1.6); y.funnel(-29.5, 12, 26, 4.6, 3.3, 1.2, 1.6);
-  y.mast(1.6, 25, 46, [[36, 5.2], [40, 3]], 0); g.cyl(1.6, 0, 41.5, 41.8, 2.7, 2.7, shade(p.steel, 0.8), shade(p.steel, 1.2), K.GRATE, 1, 24); g.tube([1.6, 0, 41.8], [2.5, 0, 42.6], 0.12, 0.05, p.steel);
+  y.mast(1.6, 25, 46, [[36, 5.2], [40, 3]], 0); g.cyl(1.6, 0, 41, 42.2, 0.4, 0.3, p.steel); y.turn('search', 1.6, 0, 42.2, 5.2, () => { const g = y.g; g.tube([1.8, 0, 44.6], [2.6, 0, 44.6], 1.5, 2.6, shade(p.steel, 0.85), 20, K.GRATE); g.tube([1.6, 0, 42.2], [1.8, 0, 44.6], 0.3, 0.3, p.steel); g.tube([2.6, 0, 44.6], [4.1, 0, 44.6], 0.08, 0.18, p.steel); });
   y.mast(-34.6, 14, 38, [[33, 3.6]], 0);
   y.director(18, 0, 20, 25.4, 1.9, 2.4, true); y.director(-49.5, 0, 12.2, 18.6, 1.9, 2.4, true); for (const s of [1, -1]) y.director(-10, s * 8.3, 12.2, 19.6, 1.9, 2.2, true);
   g.cyl(-43.5, 0, 12.2, 21.5, 3.6, 3.6, p.steel, p.roof, K.STEEL, 0.55, 20); y.director(-43.5, 0, 21, 25, 2.2, 4, true);
@@ -69,7 +71,7 @@ function fletcher(c: ShipClass) {
   y.tier(13.5, 27.4, 3.5, 3.2, 5.8, 8.4, { ch: 1 }); y.tier(15.5, 24.4, 3.1, 2.9, 8.4, 11, { ch: 1 }); y.tier(16.2, 25, 4.3, 3.2, 11, 11.4, { ch: 1.2, rail: false }); y.coam([[16.2, -4.3], [23.4, -4.3], [25, -2.4], [25, 2.4], [23.4, 4.3], [16.2, 4.3]], 11.4, 1); g.cyl(22.2, 0, 11.3, 13.4, 1.3, 1.3, p.steel, p.roof);
   y.director(19.6, 0, 11.4, 16, 1.75, 2.1, true); y.tier(-28.5, -23.4, 2.1, 2.1, 5.8, 8.4, { ch: 0.7 });
   y.funnel(8.8, 5.6, 14.8, 2.1, 1.45, 0.7, 0.9); y.funnel(-5.6, 5.4, 14.2, 2.1, 1.45, 0.7, 0.9);
-  y.mast(14.3, 8, 29, [[21, 3.4], [25, 1.8]], 0); g.box(14.3, 0, 26, 0.35, 2.6, 1.5, shade(p.steel, 0.9), shade(p.steel, 1.3), K.GRATE); g.box(14.3, 0, 29, 0.3, 1.1, 0.5, p.steel, shade(p.steel, 1.4));
+  y.mast(14.3, 8, 29, [[21, 3.4], [25, 1.8]], 0); y.turn('search', 14.3, 0, 26, 2.6, () => y.g.box(14.3, 0, 26, 0.35, 2.6, 1.5, shade(p.steel, 0.9), shade(p.steel, 1.3), K.GRATE)); y.turn('search', 14.3, 0, 29, 1.1, () => y.g.box(14.3, 0, 29, 0.3, 1.1, 0.5, p.steel, shade(p.steel, 1.4)));
   for (const s of [1, -1]) { y.light(-3.4, s * 2.3, 9); y.boat(9.6, s * 4.3, 6.3, 7.6, 2.0); y.raft(4.6, s * 3.6, 4.0, 0); y.raft(-15, s * 4.3, 3.2); y.raft(-24.5, s * 3.9, 3.2); y.raft(-34.8, s * 3.7, 3.2); for (let i = 0; i < 3; i++) g.cyl(-6 - i * 1.2, s * 2.7, 5.6, 6.7, 0.32, 0.32, p.steel, shade(p.roof, 1.3)); g.tube([-54.5, s * 1.4, 3.2], [-52.2, s * 1.4, 3.2], 0.45, 0.45, hex(0x8a8d8a), 10); }
   y.anchors(44, 50.5, 0.8, 0.9, 0.55); y.breakwater(42.5, 1.6, 0.8);
   y.clutter(-50, 50, 26, [[37.6, 0, 7], [30, 0, 7], [2.4, 0, 6], [-11.3, 0, 6], [-31, 0, 6], [-39.3, 0, 7], [18, 0, 11], [-20, 0, 7], [47, 0, 3]]);
@@ -113,9 +115,9 @@ function typeVII(c: ShipClass) {
   y.flag('Germany', -4.4, 5.6, 0.6); return y;
 }
 
-export interface HullModel { geo: Geo; paint: string; funnels: V3[] }
+export interface HullModel { spins: Spin[]; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
-  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
+  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; return { geo: b.f(c).g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };

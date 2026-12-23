@@ -52,7 +52,7 @@ export interface Contact { id: number; x: number; y: number; vx: number; vy: num
 export type Ev =
   | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
-  | { k: 'explode'; x: number; y: number; size: number; ship: number } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number }
+  | { k: 'explode'; x: number; y: number; size: number; ship: number } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number } | { k: 'buoy'; x: number; y: number }
   | { k: 'mlaunch'; x: number; y: number; dir: number; len: number; ship: number; vls: boolean; sub: boolean } | { k: 'flak'; x: number; y: number; z: number; size: number } | { k: 'chaff'; x: number; y: number; ship: number }
   | { k: 'airkill'; x: number; y: number; z: number; hdg: number; v: number; plane: boolean; type: string } | { k: 'takeoff'; x: number; y: number; jet: boolean } | { k: 'landed'; uid: number } | { k: 'nuke'; x: number; y: number; z: number; kt: number }
   | { k: 'sunk'; ship: number } | { k: 'msg'; side: number; text: string; level: 0 | 1 | 2 } | { k: 'ping'; x: number; y: number; ship: number };

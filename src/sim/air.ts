@@ -18,8 +18,9 @@ export interface Flight { id: number; side: number; home: number; type: string; 
 /** Standing orders: what the ship keeps in the air or on deck without being asked. */
 export interface Standing { /** fighters on station */ cap: number; /** fighters manned on deck, for launch in minutes */ alert: number; aew: boolean; asw: boolean; scout: boolean; tank: boolean; /** patrol station, metres east and north of the ship */ capX: number; capY: number; next: number; /** turn into the wind by itself whenever flying needs it */ wind: boolean; need: number; back: number | null }
 export const PREP = 120;
-export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number }
-export interface Buoy { x: number; y: number; side: number; until: number; range: number }
+export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number }
+/** `heard` is the last boat this buoy picked up, when, and how far off. */
+export interface Buoy { n: number; x: number; y: number; side: number; t0: number; until: number; range: number; heard: { id: number; t: number; d: number } | null }
 /** What a ship has in the hangar and on deck. */
 export interface AirGroup { type: string; ready: number; turn: number[] }
 
@@ -54,7 +55,7 @@ export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0) 
 
 function spawn(w: World, s: Ship, f: Flight, q?: DeckPlane) {
   const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
-  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0 });
+  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0 });
   w.events.push({ k: 'takeoff', x: p.x, y: p.y, jet: t.kind === 'jet' });
 }
 
@@ -163,6 +164,13 @@ function intercept(w: World, p: Plane): boolean {
   return true;
 }
 
+const short = (t: PlaneType) => t.name.replace(/^\S+ /, '');
+/** One sonobuoy over the side. */
+function dropBuoy(w: World, p: Plane) {
+  if (p.buoys <= 0) return; p.buoys--; const n = 1 + w.buoys.reduce((m, b) => (b.side === p.side ? Math.max(m, b.n) : m), 0), t = p.type;
+  w.buoys.push({ n, x: p.x, y: p.y, side: p.side, t0: w.t, until: w.t + 3600, range: t.sonar ? t.sonar * 0.7 : 1500, heard: null }); w.events.push({ k: 'buoy', x: p.x, y: p.y }); w.msg(p.side, `${short(t)}: sonobuoy ${n} away`, 0);
+}
+
 function station(w: World, p: Plane, f: Flight) {
   const t = p.type, helo = t.kind === 'helo', home = w.ships[f.home];
   if (f.escort !== undefined) { const side = p.slot % 2 ? 1 : -1, wv = Math.sin(w.t / 25 + p.slot) * 500, h = bearing(p.x, p.y, f.area.x, f.area.y); go(p, f.area.x + Math.cos(h) * side * (500 + wv), f.area.y - Math.sin(h) * side * (500 + wv), 4200, clamp(Math.hypot(f.area.x - p.x, f.area.y - p.y) * 0.03, t.cruise * 0.7, t.max * 0.95)); return; }
@@ -171,6 +179,11 @@ function station(w: World, p: Plane, f: Flight) {
   if (f.load.role === 'tanker') { const a = w.t / 200 + p.slot, r = 9000; go(p, f.area.x + Math.sin(a) * r, f.area.y + Math.cos(a) * r, 6500, Math.min(t.cruise, 200) * 0.85); return; }
   // Submarine hunt.
   let c: Contact | null = null, bd = 25000; for (const q of w.contacts[p.side].values()) { const o = w.ships[q.id]; if (o.sunk || !o.cls.maxDepth || w.t - q.t > 420) continue; const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; c = q; } }
+  // Fix the boat first: buoys in a ring round the datum, unless enough are already there.
+  if (c && p.buoys > 0 && bd < 7000) {
+    const a = contactAt(w, c), near = w.buoys.filter((b) => b.side === p.side && Math.hypot(b.x - a.x, b.y - a.y) < 2600).length;
+    if (near < 4) { p.dip = false; const q = near * 1.571 + 0.785 + (p.slot % 2) * 3.1416, x = a.x + Math.sin(q) * 1300, y = a.y + Math.cos(q) * 1300; go(p, x, y, helo ? 60 : 150, helo ? t.max : t.cruise); if (Math.hypot(x - p.x, y - p.y) < (helo ? 220 : 500)) dropBuoy(w, p); return; }
+  }
   if (c && has(p, () => true)) {
     p.dip = false; const a = contactAt(w, c), o = w.ships[c.id], busy = w.torps.filter((q) => q.w.asw && Math.hypot(q.x - a.x, q.y - a.y) < 2500).length; if (busy >= 2) { go(p, a.x + Math.sin(w.t / 30 + p.slot) * 1500, a.y + Math.cos(w.t / 30 + p.slot) * 1500, 120, t.cruise * 0.8); return; }
     const run = bd / Math.max(20, p.v); go(p, a.x + c.vx * run, a.y + c.vy * run, 60, helo ? t.max : t.cruise * 1.1); if (bd < (helo ? 700 : 450) && w.t - c.t < 60 && w.t > p.until) {
@@ -179,8 +192,8 @@ function station(w: World, p: Plane, f: Flight) {
     } return;
   }
   if (!has(p, () => true)) { p.mode = 'land'; return; }
-  if (helo && t.sonar) { if (p.dip) { go(p, p.x, p.y, 20, 0); if (w.t > p.until) { p.dip = false; p.passes++; p.until = 0; } } else { const a = p.passes * 2.4 + p.slot * 3.1, r = 2500 + p.passes * 1300, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, 60, t.cruise); if (Math.hypot(x - p.x, y - p.y) < 250) { p.dip = true; p.until = w.t + 150; } } return; }
-  const k = p.passes, a = k * 2.4 + p.slot, r = 1500 + 1100 * Math.sqrt(k) * 1.6, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, t.kind === 'jet' ? 300 : 250, t.cruise * 0.85); if (Math.hypot(x - p.x, y - p.y) < 500) { p.passes++; if ((t.sonar || t.id === 'avenger') && p.passes <= (t.heavy ? 48 : t.id === 's3' ? 40 : 16)) w.buoys.push({ x: p.x, y: p.y, side: p.side, until: w.t + 3600, range: t.sonar ? t.sonar * 0.7 : 1500 }); }
+  if (t.dips) { if (p.dip) { go(p, p.x, p.y, 20, 0); if (w.t > p.until) { p.dip = false; p.passes++; p.until = 0; if (p.passes % 2) dropBuoy(w, p); } } else { const a = p.passes * 2.4 + p.slot * 3.1, r = 2500 + p.passes * 1300, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, 60, t.cruise); if (Math.hypot(x - p.x, y - p.y) < 250) { p.dip = true; p.until = w.t + 150; w.msg(p.side, `${short(t)}: sonar in the dip`, 0); } } return; }
+  const k = p.passes, a = k * 2.4 + p.slot, r = 1500 + 1100 * Math.sqrt(k) * 1.6, x = f.area.x + Math.sin(a) * r, y = f.area.y + Math.cos(a) * r; go(p, x, y, helo ? 90 : t.kind === 'jet' ? 300 : 250, t.cruise * (helo ? 1 : 0.85)); if (Math.hypot(x - p.x, y - p.y) < (helo ? 220 : 500)) { p.passes++; dropBuoy(w, p); }
 }
 
 function land(w: World, p: Plane, home: Ship) {

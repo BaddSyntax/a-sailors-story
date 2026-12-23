@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { ShipModel } from '../render/shipmodel.ts';
+import { ShipModel, fixedMount } from '../render/shipmodel.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { DEG } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
@@ -19,13 +19,13 @@ export class Showroom {
   show(id: string) { if (this.id === id) return; this.id = id; this.wipe(); this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; this.scene.add(this.m.root); this.zoom = 1; this.dim = SHIPS[id]; this.light(SHIPS[id].L); }
   view(m: 'orbit' | 'top' | 'side') { this.mode = m; this.zoom = 1; if (m === 'top') { this.az = -Math.PI / 2; this.el = 89.9 * DEG; } else if (m === 'side') { this.az = -Math.PI / 2; this.el = 1 * DEG; } else { this.az = -0.9; this.el = 0.5; } }
   drag(dx: number, dy: number) { this.mode = 'orbit'; this.idle = 0; this.az -= dx * 0.006; this.el = Math.max(-0.35, Math.min(1.55, this.el + dy * 0.006)); }
-  render(dt: number, left: number, right: number, bottom: number) {
+  render(dt: number, left: number, right: number, bottom: number, top = 0) {
     if (!this.m && !this.p) return; this.t += dt; this.idle += dt; if (this.mode === 'orbit' && this.idle > 4) this.az += dt * 0.08;
-    const c = this.dim, w = innerWidth, h = innerHeight, vw = Math.max(120, w - left - right), vh = h - bottom; this.cam.aspect = w / h; const half = Math.tan(6 * DEG);
+    const c = this.dim, w = innerWidth, h = innerHeight, vw = Math.max(120, w - left - right), vh = h - bottom - top; this.cam.aspect = w / h; const half = Math.tan(6 * DEG);
     const across = Math.max(Math.abs(Math.sin(this.az)), 0.35) * c.L, needW = (across * 1.12) / (2 * half * (vw / h)), needH = (Math.max(c.top * 1.7, c.L * 0.5 * Math.abs(Math.cos(this.az)) * Math.sin(this.el) * 2 + c.B)) / (2 * half * (vh / h)), D = Math.max(needW, needH) / this.zoom;
     const tz = c.top * 0.28 * Math.cos(this.el); this.cam.position.set(Math.cos(this.az) * Math.cos(this.el) * D, Math.sin(this.az) * Math.cos(this.el) * D, Math.sin(this.el) * D + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = D * 0.3; this.cam.far = D * 2; this.cam.lookAt(0, 0, tz);
-    this.cam.setViewOffset(w, h, (right - left) / 2, bottom / 2, w, h); this.cam.updateProjectionMatrix();
-    const sw = Math.sin(this.t * 0.35), m0 = this.m; if (this.rot && this.mode === 'orbit') this.rot.rotation.z += dt * 9; if (m0) m0.pose(m0.c.mounts.map((m, i) => ({ brg: ((m.stow ?? m.face) + (this.mode === 'orbit' ? sw * Math.min(35, m.arc * 0.4) * (i % 2 ? 1 : 0.8) : 0)) * DEG, elev: this.mode === 'orbit' ? 8 + 8 * sw : 0, recoil: 0, hp: 1 })), 0.05);
+    this.cam.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h); this.cam.updateProjectionMatrix();
+    const sw = Math.sin(this.t * 0.35), m0 = this.m; if (this.rot && this.mode === 'orbit') this.rot.rotation.z += dt * 9; if (m0) m0.turn(dt, true, this.mode === 'orbit' ? [sw * 0.9, -sw * 0.7, Math.PI + sw * 0.6] : [], 0.05); if (m0) m0.pose(m0.c.mounts.map((m, i) => ({ brg: ((m.stow ?? m.face) + (this.mode === 'orbit' && !fixedMount(m.w) ? sw * Math.min(35, m.arc * 0.4) * (i % 2 ? 1 : 0.8) : 0)) * DEG, elev: this.mode === 'orbit' && !fixedMount(m.w) ? 8 + 8 * sw : 0, recoil: 0, hp: 1 })), 0.05);
     this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
   }
 }

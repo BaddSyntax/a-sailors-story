@@ -103,6 +103,13 @@ function planeSees(w: World, p: World['planes'][number], o: Ship): 'visual' | 'r
   if (d < Math.min(w.weather.vis, 34000 * size) * Math.max(0.08, Math.pow(w.light, 0.8)) * (w.weather.cloud > 0.8 && p.z > 2000 ? 0.7 : 1)) return 'visual'; return p.type.radar && d < p.type.radar * clamp(Math.pow(o.cls.full / 8000, 0.25), 0.2, 1.3) ? 'radar' : null;
 }
 
+/** Whether an aircraft's radar shows a ship. */
+export function planeRadar(w: World, p: World['planes'][number], o: Ship) {
+  const d = Math.hypot(o.x - p.x, o.y - p.y); return !!p.type.radar && o.depth < 1 && !o.sunk && d < horizon(Math.max(20, p.z)) + horizon(o.cls.top) && d < p.type.radar * clamp(Math.pow(o.cls.full / 8000, 0.25), 0.2, 1.3);
+}
+/** How far a dipping sonar hears a boat. */
+export const dipRange = (p: World['planes'][number], o: Ship) => (p.type.sonar ?? 0) * Math.min(1, 0.6 + shipNoise(o));
+
 export function updateContacts(w: World) {
   updateAir(w);
   for (const side of [0, 1]) {
@@ -124,9 +131,9 @@ export function updateContacts(w: World) {
       if (!src) for (const s of w.ships) { if (s.side !== side || s.sunk) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < esmRange(w, s, o)) { own.push(s.id); link ||= linked(s); src = 'esm'; err = Math.min(err, 300 + d * 0.05); } }
       for (const p of w.planes) {
         if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { link = true; if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
-        if (p.dip && p.type.sonar && o.depth > 2 && d < p.type.sonar * Math.min(1, 0.6 + shipNoise(o))) { link = true; src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
+        if (p.dip && p.type.sonar && o.depth > 2 && d < dipRange(p, o)) { link = true; src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
       }
-      if (!src && o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { link = true; src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }
+      if (o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && w.t - b.t0 > 20 && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { b.heard = { id: o.id, t: w.t, d }; if (src && src !== 'sonar') continue; link = true; src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }
       if (!src) { const old = map.get(o.id); if (old && w.t - old.t > (w.ships.some((s) => s.side === side && s.deck && !s.sunk) ? 3600 : 900)) map.delete(o.id); continue; }
       const old = map.get(o.id), k = old && w.t - old.t < 5 ? 0.25 : 1;
       const vx = Math.sin(o.hdg) * o.spd, vy = Math.cos(o.hdg) * o.spd, noise = err * 0.35;

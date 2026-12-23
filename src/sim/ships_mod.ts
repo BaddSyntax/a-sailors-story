@@ -34,7 +34,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     mounts: [
       one('us16_50', 59.5, 0, 7.9, 0, 150, 'main'), one('us16_50', 39, 0, 11, 0, 150, 'main'), one('us16_50', -64, 0, 7, 180, 150, 'main'),
       ...pair('us5_38t', 10, 12.2, 9.4, 90, 80, 'sec'), ...pair('us5_38t', 0.5, 10.2, 12.2, 90, 80, 'sec'), ...pair('us5_38t', -31, 12.2, 9.4, 90, 80, 'sec'),
-      ...two('tasm', -12.5, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -20, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -41, 3.2, 12.5, 90, 180, 'tlam'), ...two('tasm', -50, 4.2, 12.4, 90, 180, 'tlam'),
+      ...two('tasm', -12.5, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -20, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -42.6, 7.7, 12.5, 90, 180, 'tlam'), ...two('tasm', -48.6, 5.9, 12.5, 90, 180, 'tlam'),
       ...two('harpoon', -27.5, 7.8, 15.2, 90, 180, 'ssm'), ...two('harpoon', -32, 7.8, 15.2, 90, 180, 'ssm'),
       ...pair('phalanx', 21, 6.6, 20.6, 60, 120, 'ciws'), ...pair('phalanx', -26, 9.2, 15.2, 110, 110, 'ciws'),
     ],
@@ -91,12 +91,12 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
   kirov: cls({
     id: 'kirov', name: 'Kirov', cls: 'Project 1144 Orlan', nation: 'USSR', era: 'Cold War', type: 'CG', year: 1981,
     blurb: 'Largest surface combatant built since the war apart from carriers. Twenty supersonic Granit missiles forward, and 96 long-range air-defense missiles to live long enough to fire them.',
-    L: 252, B: 28.5, T: 9.1, std: 24100, full: 28000, speed: 32, power: '150,000 shp, 2 reactors plus oil-fired superheat', crew: 727, range: '14,000 nm at 30 kts', air: [['ka27', 2], ['ka25', 1]], belt: 60, deck: 40, turret: 10, tds: 0.35, hull: kirovHull, citadel: [-70, 90], superstr: [-74, 48, 11, 22], eye: 40, top: 58, turn: 1000, accel: 0.06,
+    L: 252, B: 28.5, T: 9.1, std: 24100, full: 28000, speed: 32, power: '150,000 shp, 2 reactors plus oil-fired superheat', crew: 727, range: '14,000 nm at 30 kts', air: [['ka27', 2], ['ka25', 1]], belt: 60, deck: 40, turret: 10, tds: 0.35, hull: kirovHull, citadel: [-70, 90], superstr: [-73, 28, 11, 22], eye: 40, top: 55, turn: 1000, accel: 0.06,
     radar: [{ name: 'MR-212 surface search', range: 50, h: 40, fc: false }, { name: 'MR-145 fire control', range: 40, h: 28, fc: true }], airR: 300, sonar: { active: 15000, passive: 25000 }, ecm: 0.42, chaff: 40, decoys: 6, defense: 8, noise: 1.2, searchlights: 2, smoke: false,
     mounts: [
-      one('ssn19', 62, 0, 9.85, 0, 180, 'granit'), one('san6', 87.5, 0, 11.3, 0, 180, 'fort'), ...two('san4', 41.5, 7.2, 13.1, 60, 130, 'osa'), one('ru100_59', -77.5, 0, 10, 180, 145, 'gun'), one('ru100_59', -69.5, 0, 13, 180, 140, 'gun'),
-      { ...one('ssn14', 106, 0, 13.1, 0, 180, 'metel'), rounds: 14 }, one('rbu6000', 113.5, 0, 14.3, 0, 180, 'rbu'), ...two('rbu1000', -63, 9.6, 12.8, 110, 90, 'rbu1'),
-      ...pair('ak630', 33, 10.6, 15.6, 60, 110, 'ciws'), ...pair('ak630', 28, 10.9, 15.6, 80, 110, 'ciws'), ...pair('ak630', -58, 9.8, 15.4, 110, 110, 'ciws'), ...pair('ak630', -62.5, 7, 17.4, 120, 110, 'ciws'), ...two('ru533t5', -40, 12.2, 5.4, 90, 70, 'tt'),
+      one('ssn19', 39.4, 0, 9.9, 0, 180, 'granit'), one('san6', 60.6, 0, 10.5, 0, 180, 'fort'), ...two('san4', 17, 9.4, 13.4, 60, 130, 'osa'), one('ru100_59', -79.5, 0, 10, 180, 145, 'gun'), one('ru100_59', -67, 0, 13, 180, 140, 'gun'),
+      { ...one('ssn14', 77.6, 0, 10.9, 0, 180, 'metel'), rounds: 14 }, one('rbu6000', 101, 0, 13.6, 0, 180, 'rbu'), ...two('rbu1000', -64, 9, 10.7, 110, 90, 'rbu1'),
+      ...pair('ak630', 40.6, 11.3, 11.8, 60, 110, 'ciws'), ...pair('ak630', 34, 11.3, 11.8, 80, 110, 'ciws'), ...pair('ak630', -92, 9.3, 9.8, 110, 110, 'ciws'), ...pair('ak630', -98, 9.3, 9.8, 120, 110, 'ciws'), ...two('ru533t5', -40, 12.2, 5.4, 90, 70, 'tt'),
     ],
   }, { ...SU, granit: 'Granit (SS-N-19)', fort: 'Fort (SA-N-6)', osa: 'Osa-M (SA-N-4)', metel: 'Metel (SS-N-14)', tt: '53 cm torpedoes' }),
 
