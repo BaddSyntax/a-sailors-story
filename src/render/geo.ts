@@ -3,7 +3,7 @@ import * as THREE from 'three';
 export type P2 = [number, number];
 export type V3 = [number, number, number];
 /** Surface kinds understood by the ship shader. */
-export const K = { STEEL: 0, TEAK: 1, DARK: 2, CANVAS: 3, GRATE: 4, DECK: 5, HULL: 6, SLAT: 7, BRASS: 8, FLIGHT: 9 };
+export const K = { STEEL: 0, TEAK: 1, DARK: 2, CANVAS: 3, GRATE: 4, DECK: 5, HULL: 6, SLAT: 7, BRASS: 8, FLIGHT: 9, GLASS: 10 };
 
 export const hex = (h: number): V3 => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 export const shade = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
@@ -23,6 +23,20 @@ export class Geo {
   }
   quad(a: V3, b: V3, c: V3, d: V3, col: V3, kind: number) { this.tri(a, b, c, col, kind); this.tri(a, c, d, col, kind); }
 
+  /** Smooth surface through a grid of points; rows run along the body, each row goes round it. */
+  skin(rows: V3[][], col: (i: number, k: number) => V3, kind: number | ((i: number, k: number) => number) = K.STEEL, closed = true) {
+    const R = rows.length, M = rows[0].length, nr: V3[][] = rows.map((r) => r.map((): V3 => [0, 0, 0])), last = closed ? M : M - 1; let out = 0;
+    const mid = rows.map((r) => r.reduce((a, q): V3 => [a[0] + q[0] / M, a[1] + q[1] / M, a[2] + q[2] / M], [0, 0, 0] as V3));
+    for (let i = 0; i < R - 1; i++) for (let k = 0; k < last; k++) {
+      const j = (k + 1) % M, a = rows[i][k], b = rows[i + 1][k], c = rows[i + 1][j], d = rows[i][j], ux = c[0] - a[0], uy = c[1] - a[1], uz = c[2] - a[2], vx = d[0] - b[0], vy = d[1] - b[1], vz = d[2] - b[2];
+      const n: V3 = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx]; out += n[0] * (a[0] - mid[i][0]) + n[1] * (a[1] - mid[i][1]) + n[2] * (a[2] - mid[i][2]);
+      for (const q of [nr[i][k], nr[i + 1][k], nr[i + 1][j], nr[i][j]]) { q[0] += n[0]; q[1] += n[1]; q[2] += n[2]; }
+    }
+    const f = out < 0 ? -1 : 1; for (const r of nr) for (const q of r) { const l = Math.hypot(q[0], q[1], q[2]) || 1; q[0] *= f / l; q[1] *= f / l; q[2] *= f / l; }
+    const flat = (a: V3, b: V3, c: V3) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2]; return Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) < 1e-7; };
+    const put = (a: V3, b: V3, c: V3, na: V3, nb: V3, nc: V3, cl: V3, kd: number) => { if (flat(a, b, c)) return; if (f > 0) this.tri(a, b, c, cl, kd, na, nb, nc); else this.tri(a, c, b, cl, kd, na, nc, nb); };
+    for (let i = 0; i < R - 1; i++) for (let k = 0; k < last; k++) { const j = (k + 1) % M, cl = col(i, k), kd = typeof kind === 'number' ? kind : kind(i, k); put(rows[i][k], rows[i + 1][k], rows[i + 1][j], nr[i][k], nr[i + 1][k], nr[i + 1][j], cl, kd); put(rows[i][k], rows[i + 1][j], rows[i][j], nr[i][k], nr[i + 1][j], nr[i][j], cl, kd); }
+  }
   /** Extrude a counter-clockwise outline. `top` optionally gives a different outline for the roof. */
   prism(pts: P2[], z0: number, z1: number, side: V3, roof: V3, kRoof = K.STEEL, top?: P2[], kSide = K.STEEL, slopeX = 0) {
     let area = 0; for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }

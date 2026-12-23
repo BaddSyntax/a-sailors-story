@@ -4,4 +4,14 @@ export function install(get: () => World) {
   const W = window as unknown as Record<string, unknown>, B = (t: string) => [...document.querySelectorAll('button')].find((b) => b.textContent!.trim() === t), wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   W.go = async (name: string) => { B('Menu')?.click(); await wait(200); B('Battle')!.click(); await wait(200); ([...document.querySelectorAll('.card')] as HTMLElement[]).find((b) => b.textContent!.includes(name))!.click(); await wait(1000); };
   W.run = (s: number, f?: (w: World) => boolean) => { const w = get(); for (let i = 0; i < s * 10; i++) { w.step(); if (f?.(w)) break; } };
+  // Contact sheet of models: [id or 'p:plane', azimuth, elevation, metres across, look-at x, z, y] per cell.
+  W.sheet = (shots: [string, number, number, number, number?, number?, number?][], cols: number) => {
+    const R = (W.game as { room: import('./showroom.ts').Showroom }).room, gl = document.querySelector('#gl') as HTMLCanvasElement, rows = Math.ceil(shots.length / cols), w = 1600 / cols, h = 900 / rows, D = Math.PI / 180; B('Encyclopedia')?.click();
+    let c = document.querySelector('#sh') as HTMLCanvasElement | null; if (!c) { c = document.createElement('canvas'); c.id = 'sh'; c.style.cssText = 'position:fixed;inset:0;width:100vw;height:100vh;z-index:9999'; document.body.append(c); } c.width = 1600; c.height = 900; const g = c.getContext('2d')!;
+    shots.forEach(([id, az, el, span, tx = 0, tz = 0, ty = 0], i) => {
+      if (id.startsWith('p:')) R.showPlane(id.slice(2)); else R.show(id); R.view('orbit'); R.idle = 0; R.render(0, 0, 0, 0); const a = w / h, cam = R.cam, k = span / a / 2 / Math.tan(6 * D) / Math.min(1, 16 / 9 / a), E = el * D, A = az * D;
+      cam.clearViewOffset(); cam.aspect = 16 / 9; cam.position.set(tx + Math.cos(A) * Math.cos(E) * k, ty + Math.sin(A) * Math.cos(E) * k, tz + Math.sin(E) * k); if (el > 85) cam.up.set(0, 1, 0); else cam.up.set(0, 0, 1); cam.near = k * 0.3; cam.far = k * 3; cam.lookAt(tx, ty, tz); cam.updateProjectionMatrix(); R.r.render(R.scene, cam);
+      const cw = Math.min(gl.width, gl.height * a), ch = cw / a; g.drawImage(gl, (gl.width - cw) / 2, (gl.height - ch) / 2, cw, ch, (i % cols) * w, Math.floor(i / cols) * h, w - 3, h - 3);
+    });
+  };
 }

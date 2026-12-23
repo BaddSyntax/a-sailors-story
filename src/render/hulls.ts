@@ -1,6 +1,7 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
+import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, kingfisher, mountsBase } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
@@ -8,7 +9,7 @@ import { FLEET_MOD } from './hulls_mod.ts';
 
 function iowa(c: ShipClass) {
   const p = PAINT.USA, y = new Yard(c, p, hex(0x8a7c66), K.TEAK), g = y.g;
-  y.hull(hex(0x6a7784), hex(0x1a1c1f), hex(0x6e322b), 0.9, 8, 2.5); y.rails(-132, 130, 2.6);
+  y.deckAt = (x) => (x > 107 ? [shade(p.roof, 1), K.DECK] : [y.deck, y.deckKind]); y.hull(hex(0x6a7784), hex(0x1a1c1f), hex(0x6e322b), 0.9, 6.5, 2.5, 1.8, [3.2, 2.6]); y.rails(-132, 130, 2.6);
   mountsBase(y, (w) => (w === 'us16_50' ? -5.7 : w === 'us40q' ? 2.9 : w === 'us5_38t' ? -2.2 : 0));
   y.tier(-56, 31, 9.6, 8.2, 6.4, 9.4, { ch: 2.5 }); y.tier(-37, 16, 14.2, 14.2, 6.4, 9.4, { ch: 3 }); y.tier(-51, 28, 7.6, 7.2, 9.4, 12.2, { ch: 2 }); y.tier(-26, 6, 11.9, 11.9, 9.4, 12.2, { ch: 2 });
   y.tier(-36, 26, 5.6, 6, 12.2, 15.0, { ch: 2 }); y.tier(-10, 20, 5, 5, 15, 17.6, { ch: 1.6 });
@@ -23,7 +24,7 @@ function iowa(c: ShipClass) {
   for (const s of [1, -1]) { y.light(-3.8, s * 5.2, 21); y.light(-28.5, s * 5.2, 19.5); y.boat(-17, s * 7.8, 12.5, 8.5, 2.4); for (let i = 0; i < 4; i++) y.raft(-41 + i * 2.6, s * 6.4, 12.4); for (let i = 0; i < 3; i++) y.raft(18 + i * 2.6, s * 8.6, 9.6); }
   for (const s of [1, -1]) { g.box(-120.5, s * 6.2, 6.6, 20.5, 1.7, 1.1, p.steel, shade(p.roof, 1.1), K.GRATE, s * 0.06); for (const d of [0.55, -0.55]) g.box(-120.5, s * 6.2 + d, 7.7, 20.5, 0.16, 0.14, p.dark, shade(p.steel, 1.3), K.STEEL, s * 0.06); g.cyl(-120.5, s * 6.2, 6.3, 6.7, 1.9, 1.9, p.steel, p.roof); g.add(kingfisher(hex(0x3d5063), hex(0x9aa3a8)), -118, s * 6.2, 9.8, s * 0.06); }
   g.cyl(-133.3, 0, 6.3, 10.5, 0.7, 0.7, p.steel); g.tube([-133.3, 0, 10.3], [-124.5, 0, 14.6], 0.35, 0.15, shade(p.steel, 1.1), 6); g.tube([-133.3, 0, 7.5], [-126, 0, 13.8], 0.12, 0.12, p.steel, 5);
-  y.anchors(98, 124, 1.5, 1.9, 1); y.breakwater(84, 8, 1.4);
+  y.iowaBow(false);
   y.clutter(-128, 128, 95, [[59.5, 0, 22], [39, 0, 20], [-64, 0, 22], [-20, 0, 46], [15, 0, 24], [-120, 6, 11], [-120, -6, 11], [111, 0, 9], [-128, 0, 5]]);
   y.flag('USA', -33.6, 35, 3.2);
   return y;
@@ -70,18 +71,40 @@ function fletcher(c: ShipClass) {
   return y;
 }
 
+/** Type VIIC from the builder's general plan: a slim planked casing riding on wide saddle tanks that are nearly awash. */
 function typeVII(c: ShipClass) {
-  const p = PAINT.uboat, y = new Yard(c, p, hex(0x55524b), K.SLAT), g = y.g;
-  y.hull(hex(0x6b7377), hex(0x4b5154), hex(0x2f3335), 0.18, 2.6, 2);
-  // Saddle tanks bulging either side of the pressure hull.
-  for (const s of [1, -1]) { const n = 24; for (let i = 0; i < n; i++) { const f = (t: number) => Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 2.6)), 0.7), a = i / n, b = (i + 1) / n, X = (t: number) => -21 + 43 * t; g.tube([X(a), s * 1.7, -0.75], [X(b), s * 1.7, -0.75], 0.25 + 1.12 * f(a), 0.25 + 1.12 * f(b), hex(0x5c6467), 10, K.HULL, false); } }
-  const tower: P2[] = [[5.2, 0], [4.8, 0.75], [3.4, 1.15], [0.6, 1.25], [-0.2, 1.1]], t = [...tower, ...tower.slice(1).map(([a, b]): P2 => [a, -b]).reverse()];
-  g.prism(t, 1.4, 4.6, p.steel, hex(0x4b453b), K.SLAT); y.coam(t, 4.6, 1.15); y.tier(-3.2, 0.2, 1.6, 1.3, 4.2, 4.6, { ch: 0.8, rail: false, kind: K.SLAT, col: hex(0x4b453b) }); g.ring(-1.4, 0, 4.6, 5.5, 1.75, 0.06, shade(p.steel, 1.1), 16, 1.2, 5.08);
-  g.tube([2.2, 0, 4.6], [2.2, 0, 7.4], 0.16, 0.1, p.dark, 8); g.tube([1.4, 0.05, 4.6], [1.4, 0.05, 6.6], 0.16, 0.12, p.steel, 8); g.box(3.7, 0, 4.6, 0.5, 0.5, 1.2, p.steel, p.dark); g.cyl(2.9, -0.55, 4.6, 4.75, 0.36, 0.36, p.dark, shade(p.steel, 1.1));
-  for (const x of [-22, -13.5, -7, 12, 21]) { g.cyl(x, 0, y.z(x), y.z(x) + 0.12, 0.45, 0.45, p.steel, shade(p.roof, 1.1)); }
-  for (const s of [1, -1]) { for (let x = -26; x < 28; x += 9) for (const d of [-0.25, 0.25]) g.cyl(x + d, s * (y.hb(x) - 0.25), y.z(x), y.z(x) + 0.3, 0.1, 0.1, p.dark, p.steel); g.tube([5.5, s * 0.4, 5.6], [32, s * 0.05, 2.7], 0.03, 0.03, p.dark, 4); g.tube([-3, s * 0.9, 5.2], [-32.5, s * 0.05, 1.2], 0.03, 0.03, p.dark, 4); g.prism([[27.5, s * 0.8], [29.5, s * 0.8], [29.2, s * 2.4], [28.1, s * 2.4]], -1.4, -1.2, hex(0x3b4042), hex(0x3b4042)); g.prism([[-29.5, s * 0.4], [-27.5, s * 0.6], [-27.8, s * 2.7], [-29, s * 2.7]], -2.2, -2, hex(0x3b4042), hex(0x3b4042)); }
-  g.tube([31, 0, 2.3], [33.2, 0, 3.3], 0.06, 0.06, p.dark, 5); y.flag('Germany', -3.2, 6.6, 0.8);
-  return y;
+  const p = PAINT.uboat, y = new Yard(c, p, hex(0x4a4a46), K.SLAT), g = y.g, L = c.L, low = hex(0x3d4448), side = hex(0x707a7f), wet = hex(0x566065), both = (f: (s: number) => void) => { f(1); f(-1); };
+  // Keel line: long flat keel, raked stem, cut-up stern.
+  const keel = (x: number) => (x > 18 ? -4.8 + 6.6 * Math.pow((x - 18) / 15.55, 2.4) : x < -16 ? -4.8 + 1.1 * Math.min(1, (-16 - x) / 2) + 3.9 * Math.pow(Math.max(0, (-18 - x) / 15.55), 1.4) : -4.8);
+  const N = 90, st: { x: number; d: number; w: number; z: number }[] = []; for (let i = 0; i <= N; i++) { const u = i / N, x = (0.5 - 0.5 * Math.cos(u * Math.PI) - 0.5) * L * 0.9999, a = hullAt(c, x), b = hullAt(c, x, true); st.push({ x, d: Math.max(0.03, a.hb), w: Math.max(0.03, b.hb), z: a.z }); }
+  for (let n = 0; n < 6; n++) for (const f of ['d', 'w', 'z'] as const) { const o = st.map((s) => s[f]); for (let i = 1; i < N; i++) st[i][f] = (o[i - 1] + 2 * o[i] + o[i + 1]) / 4; }
+  const ring = (o: typeof st[0], s: number): V3[] => { const k = o.w / 3.1, q = (o.z - keel(o.x)) / (o.z + 4.8), Z = (z: number) => o.z - (o.z - z) * q, base = Math.min(o.w * 0.97, o.d * 1.34), P = (yy: number, z: number): V3 => [o.x, s * yy, Z(z)];
+    return [P(0, -4.8), P(0.28 * k, -4.8), P(0.3 * k, -4.3), P(1.35 * k, -3.95), P(2.25 * k, -3.1), P(2.9 * k, -2.0), P(3.1 * k, -1.1), P(3.0 * k, -0.45), P(2.65 * k, 0.05), P(Math.max(base, 2.2 * k), 0.3), P(base, 0.42), P(base * 0.95, 0.62), P(o.d + 0.1, o.z - 0.22), P(o.d, o.z)]; };
+  both((s) => g.skin(st.map((o) => ring(o, s)), (_, k) => (k < 6 ? low : k < 8 ? wet : side), K.HULL, false));
+  for (let i = 0; i < N; i++) { const a = st[i], b = st[i + 1]; g.quad([a.x, -a.d, a.z], [b.x, -b.d, b.z], [b.x, b.d, b.z], [a.x, a.d, a.z], y.deck, K.SLAT); both((s) => g.tube([a.x, s * a.d, a.z], [b.x, s * b.d, b.z], 0.05, 0.05, shade(side, 1.15), 4, K.STEEL, false)); }
+  // Rows of free-flooding slots along the casing, the class trademark.
+  both((s) => { for (let x = -29; x < 31; x += 0.62) { if (x > -7 && x < 7.5) continue; const hb = y.hb(x), z = y.z(x); g.box(x, s * (hb * 1.13 + 0.05), z - 0.62, 0.34, 0.12, 0.2, p.dark, p.dark, K.DARK); if (x > 13) g.box(x + 0.3, s * (hb * 1.08 + 0.07), z - 0.3, 0.3, 0.1, 0.14, p.dark, p.dark, K.DARK); } });
+  // Conning tower: faired front, waist, and the round railed gun platform behind.
+  const half = (pts: P2[]): P2[] => [...pts, ...[...pts].reverse().map(([a, b]): P2 => [a, -b])], tw = half([[4.85, 0.02], [4.75, 0.5], [4.35, 0.88], [3.6, 1.06], [2.2, 1.12], [0.6, 1.08], [-0.55, 0.98], [-0.6, 0.02]]), dz = 1.5, slat = hex(0x45423b), rim = shade(p.steel, 1.2);
+  g.prism(half([[6.2, 0.02], [5.7, 0.36], [4.6, 0.62], [4.5, 0.02]]), dz, 2.35, p.steel, shade(p.steel, 1.1), K.STEEL); g.cyl(5.35, 0, 2.3, 2.75, 0.3, 0.3, p.steel, rim);
+  g.prism(tw, dz, 3.7, p.steel, slat, K.SLAT); y.coam(tw, 3.7, 1.3);
+  for (let i = 0; i < 6; i++) { const f = tw[i], h = tw[i + 1]; both((s) => { g.quad([f[0], s * f[1], 5], [f[0] + 0.16, s * (f[1] + 0.14), 5.12], [h[0] + 0.1, s * (h[1] + 0.16), 5.12], [h[0], s * h[1], 5], rim, K.STEEL); g.quad([f[0], s * f[1], 3.95], [f[0] + 0.12, s * (f[1] + 0.1), 3.88], [h[0] + 0.06, s * (h[1] + 0.12), 3.88], [h[0], s * h[1], 3.95], rim, K.STEEL); }); }
+  g.cyl(-2.6, 0, 3.5, 3.66, 1.72, 1.6, p.steel, slat, K.SLAT, 1, 28); g.box(-0.7, 0, 3.5, 1.5, 1.9, 0.16, p.steel, slat, K.SLAT); g.cyl(-2.6, 0, dz, 3.5, 0.42, 0.42, p.steel, null); both((s) => { g.tube([-3.6, s * 0.7, dz], [-3.2, s * 0.6, 3.5], 0.06, 0.06, p.steel, 5); g.tube([-1.6, s * 0.7, dz], [-1.9, s * 0.8, 3.5], 0.06, 0.06, p.steel, 5); });
+  for (const zz of [4.15, 4.65]) { const n = 22; for (let i = 0; i < n; i++) { const q = (j: number): V3 => { const a = 1.05 + (4.18 * j) / n; return [-2.6 + Math.cos(a) * 1.68, Math.sin(a) * 1.56, zz]; }; g.tube(q(i), q(i + 1), 0.03, 0.03, rim, 4, K.STEEL, false); if (i % 3 === 0) { const a = q(i); g.tube([a[0], a[1], 3.6], [a[0], a[1], 4.65], 0.03, 0.03, rim, 4); } } }
+  // Bridge fittings: both periscopes, aiming sight, hatch, compass, direction finder.
+  g.cyl(1.55, 0, 3.7, 5.1, 0.24, 0.2, p.steel, rim); g.tube([1.55, 0, 5.1], [1.55, 0, 6.1], 0.11, 0.07, p.dark, 8); g.cyl(3.95, 0, 3.7, 4.7, 0.2, 0.17, p.steel, rim); g.tube([3.95, 0, 4.7], [3.95, 0, 5.35], 0.09, 0.05, p.dark, 8);
+  g.cyl(2.75, 0, 3.7, 4.75, 0.09, 0.09, p.steel, rim); g.box(2.75, 0, 4.75, 0.34, 0.26, 0.16, p.dark, shade(p.steel, 0.7)); g.cyl(2.35, 0.55, 3.7, 3.8, 0.34, 0.34, p.dark, shade(p.steel, 1.05), K.STEEL, 1, 16); g.cyl(0.55, -0.45, 3.7, 4.1, 0.3, 0.3, p.steel, rim); g.box(0.1, 0.55, 3.7, 0.7, 0.5, 0.35, p.steel, rim);
+  for (let i = 0; i < 12; i++) { const q = (j: number): V3 => { const a = (j / 12) * 6.2832; return [3.3, -0.8 + Math.cos(a) * 0.26, 5.35 + Math.sin(a) * 0.26]; }; g.tube(q(i), q(i + 1), 0.03, 0.03, rim, 4, K.STEEL, false); } both((s) => g.tube([1.0, s * 1.18, dz], [1.0, s * 1.18, 4.9], 0.1, 0.1, p.steel, 7)); both((s) => g.box(3.9, s * 1.02, 4.2, 0.3, 0.1, 0.3, s > 0 ? hex(0x7c2b26) : hex(0x2d6a45)));
+  // Deck: gun platform, loading hatches, storage lids, capstan, bollards, stanchions and cleats.
+  g.cyl(8.6, 0, y.z(8.6) - 0.05, y.z(8.6) + 0.06, 1.05, 1.05, p.steel, shade(p.steel, 0.8), K.DECK, 1, 24); const lid = (x: number, yy: number, l: number, w: number) => { const z = y.z(x); g.box(x, yy, z - 0.05, l + 0.08, w + 0.08, 0.06, p.dark, p.dark, K.DARK); g.box(x, yy, z, l, w, 0.03, y.deck, shade(y.deck, 1.18), K.SLAT); };
+  lid(14.4, 0, 2.3, 0.8); lid(-15.4, 0, 2.3, 0.75); for (const x of [18, 19.2, 20.4, 21.6]) lid(x, 0.42, 1, 0.5); for (const x of [-8.5, -10, -19, -20.4]) both((s) => lid(x, s * 0.55, 1.1, 0.5)); lid(23.8, -0.3, 1.5, 0.45);
+  for (const x of [11.8, -12.2, -23]) { g.cyl(x, 0, y.z(x), y.z(x) + 0.1, 0.4, 0.4, p.steel, shade(p.steel, 1.05), K.STEEL, 1, 18); g.box(x, 0, y.z(x) + 0.1, 0.5, 0.06, 0.05, p.dark); }
+  g.cyl(26.2, 0, y.z(26.2), y.z(26.2) + 0.45, 0.24, 0.2, p.steel, rim); g.cyl(28.2, 0.22, y.z(28.2), y.z(28.2) + 0.5, 0.13, 0.13, p.dark, p.steel); both((s) => { for (const x of [-26, -21, -11, 11, 17, 25]) for (const d of [-0.22, 0.22]) g.cyl(x + d, s * (y.hb(x) - 0.16), y.z(x), y.z(x) + 0.26, 0.08, 0.08, p.dark, p.steel); });
+  // Bow plane and stern gear guards showing through clear water.
+  both((s) => { g.prism([[25.2, s * 0.5], [27.6, s * 0.4], [27.2, s * 2.1], [26.6, s * 2.4], [25.5, s * 2.4]], -1.75, -1.6, low, low); g.prism([[-29.9, s * 0.4], [-27.2, s * 0.6], [-27.5, s * 2.4], [-29.5, s * 2.4]], -2.5, -2.35, low, low); g.tube([-26, s * 1.5, -3], [-28.6, s * 1.5, -3], 0.18, 0.12, low, 7); g.cyl(-28.75, s * 1.5, -3.6, -2.4, 0.06, 0.6, hex(0x7a5a34)); g.box(-30.4, s * 0.7, -3.8, 1.3, 0.1, 2.2, low); });
+  // Net-cutter stem and jumping wires with their insulators.
+  g.tube([31.6, 0, 2.2], [33.2, 0, 3.1], 0.05, 0.05, p.dark, 5); g.tube([32.8, 0, 2.3], [33.2, 0, 3.1], 0.05, 0.05, p.dark, 5); g.tube([4.6, 0, 5.3], [33.1, 0, 3.05], 0.022, 0.022, p.dark, 4); both((s) => { g.tube([-4.1, s * 0.8, 4.65], [-25.4, 0, 2.7], 0.022, 0.022, p.dark, 4); g.tube([-25.9, s * 0.3, 1.1], [-25.4, 0, 2.7], 0.05, 0.04, p.steel, 5); }); g.tube([-25.4, 0, 2.7], [-32.8, 0, 0.9], 0.022, 0.022, p.dark, 4); for (const t of [0.06, 0.09, 0.12]) g.tube([4.6 + 28.5 * t, 0, 5.3 - 2.25 * t], [4.75 + 28.5 * t, 0, 5.29 - 2.25 * t], 0.07, 0.07, hex(0xc9c5b8), 6);
+  y.flag('Germany', -4.4, 5.6, 0.6); return y;
 }
 
 export interface HullModel { geo: Geo; paint: string; funnels: V3[] }

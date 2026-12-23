@@ -13,8 +13,9 @@ export class Yard {
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
 
-  hull(side: V3, boot: V3, bottom: V3, margin = 0.7, rakeBow = 4, rakeStern = 2) {
-    const { c, g } = this, N = 96, st: { x: number; d: number; w: number; z: number }[] = [];
+  /** `flare` above 1 hollows the bow sections; `nose` [length, half width] rounds the deck off at the stem. */
+  hull(side: V3, boot: V3, bottom: V3, margin = 0.7, rakeBow = 4, rakeStern = 2, flare = 1, nose?: [number, number]) {
+    const { c, g } = this; let N = 96; const st: { x: number; d: number; w: number; z: number }[] = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N, t = u < 0.12 ? u * u / 0.12 * 0.5 + u * 0.5 : u > 0.88 ? 1 - ((1 - u) * (1 - u) / 0.12 * 0.5 + (1 - u) * 0.5) : u, x = (t - 0.5) * c.L * 0.99999;
       const a = hullAt(c, x), b = hullAt(c, x, true); st.push({ x, d: Math.max(0.03, a.hb), w: Math.max(0.0, b.hb), z: a.z });
@@ -22,15 +23,21 @@ export class Yard {
     // Smooth the piecewise-linear stations so the outline reads as a fair curve.
     for (let k = 0; k < 5; k++) for (const f of ['d', 'w', 'z'] as const) { const o = st.map((s) => s[f]); for (let i = 1; i < N; i++) st[i][f] = (o[i - 1] + 2 * o[i] + o[i + 1]) / 4; }
     const T = c.T;
+    if (nose) {
+      const [nl, nw] = nose, x0 = c.L / 2 - nl, end = st[N], k0 = st.findIndex((s) => s.x > x0), base = st[k0 - 1], keep = st.slice(0, k0); st.length = 0; st.push(...keep);
+      for (let i = 0; i <= 10; i++) { const a = (i / 10) * Math.PI / 2, f = Math.sin(a), x = x0 + nl * f * 0.9999, u = (x - base.x) / (end.x - base.x); st.push({ x, d: Math.max(0.03, nw * Math.pow(Math.cos(a), 0.8)), w: base.w * (1 - u), z: base.z + (end.z - base.z) * u }); }
+      for (let k = k0 - 5; k < k0; k++) { const t = (k - (k0 - 6)) / 6; st[k].d = st[k].d * (1 - t) + Math.max(st[k].d, nw) * t; } N = st.length - 1;
+    }
+    const rings: V3[][][] = [[], []];
     for (let i = 0; i < N; i++) {
       const a = st[i], b = st[i + 1], full = (s: typeof a) => s.w * Math.pow(Math.max(0, 1 - Math.pow(Math.abs(s.x / c.L) * 2, 4)), 0.8);
       for (const s of [1, -1]) {
         const q = (A: V3, B: V3, C: V3, D: V3, col: V3, k: number) => (s > 0 ? g.quad(A, B, C, D, col, k) : g.quad(D, C, B, A, col, k));
         // Stem and stern slope in below the deck edge; the forefoot is cut away further down.
-        const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * dn * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
-        const ring = (o: typeof a): V3[] => { const p = (y: number, z: number): V3 => [X(o, z), y, z]; return [p(0, -T), p(s * full(o) * 0.82, -T * 0.96), p(s * (full(o) * 0.5 + o.w * 0.5), -T * 0.45), p(s * o.w, -0.4), p(s * (o.w + (o.d - o.w) * 0.1), 0.6), p(s * (o.w + (o.d - o.w) * 0.5), 0.6 + (o.z - 0.6) * 0.55), p(s * o.d, o.z)]; };
-        const A = ring(a), B = ring(b), cols = [bottom, bottom, bottom, boot, side, side];
-        for (let k = 0; k < 6; k++) q(B[k], A[k], A[k + 1], B[k + 1], cols[k], this.hullKind);
+        const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, ds = nose ? (z < 0 ? 1 : 1 - Math.pow(z / o.z, 2.4)) : z < 0 ? 1 + 0.5 * (-z / T) : e, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * ds * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
+        const fl = 1 + (flare - 1) * Math.min(1, Math.max(0, (a.x / c.L - 0.08) / 0.2)), up = (o: typeof a, h: number): V3 => { const z = 0.5 + (o.z - 0.5) * h; return [X(o, z), s * (o.w + (o.d - o.w) * Math.pow(0.06 + 0.94 * h, fl)), z]; };
+        const ring = (o: typeof a): V3[] => { const p = (y: number, z: number): V3 => [X(o, z), y, z]; return [p(0, -T), p(s * full(o) * 0.82, -T * 0.96), p(s * (full(o) * 0.5 + o.w * 0.5), -T * 0.45), p(s * o.w, -0.4), up(o, 0), up(o, 0.25), up(o, 0.5), up(o, 0.75), up(o, 1)]; };
+        rings[s > 0 ? 0 : 1].push(ring(a)); if (i === N - 1) rings[s > 0 ? 0 : 1].push(ring(b));
         // Deck: planked centre with a painted steel waterway along the edge.
         const ma = Math.max(0, a.d - margin), mb = Math.max(0, b.d - margin);
         const [dc, dk] = this.deckAt?.((a.x + b.x) / 2) ?? [this.deck, this.deckKind];
@@ -39,6 +46,7 @@ export class Yard {
         g.tube([a.x, s * (a.d - 0.06), a.z + 0.05], [b.x, s * (b.d - 0.06), b.z + 0.05], 0.07, 0.07, shade(side, 1.25), 4, K.STEEL, false);
       }
     }
+    for (const r of rings) g.skin(r, (_, k) => (k < 3 ? bottom : k === 3 ? boot : side), this.hullKind, false);
     const t = st[0]; if (t.d > 0.5) for (const s of [1, -1]) { const A: V3 = [t.x, 0, t.z], B: V3 = [t.x, s * t.d, t.z], C: V3 = [t.x + rakeStern, s * t.w, 0], D: V3 = [t.x + rakeStern, 0, 0]; if (s > 0) g.quad(D, A, B, C, side, this.hullKind); else g.quad(C, B, A, D, side, this.hullKind); }
   }
   rails(x0: number, x1: number, step = 2.4) {
@@ -102,6 +110,18 @@ export class Yard {
       g.cyl(x0, s * y0, this.z(x0), this.z(x0) + 1.1, cap, cap, p.steel, shade(p.roof, 1.2), K.STEEL, 0.7); g.cyl(x0, s * y0, this.z(x0) + 1.1, this.z(x0) + 1.3, cap * 0.9, cap * 0.9, p.steel, p.dark);
       g.cyl(x1, s * y1, this.z(x1), this.z(x1) + 0.25, 0.6, 0.45, p.steel, p.dark, K.DARK);
     }
+  }
+  /** The Iowa class forecastle: bare steel ahead of the windlasses, chains, hawsepipes and a rounded, railed stem. */
+  iowaBow(modern: boolean) {
+    const { g, p } = this, tip = this.c.L / 2, rust = hex(0x3a3330), lite = shade(p.steel, 1.2); this.anchors(107, 129.5, 1.9, 1.25, 1.0);
+    for (const s of [1, -1]) {
+      g.box(103.5, s * 2, this.z(103.5), 2.6, 1.7, 0.9, p.steel, shade(p.roof, 1.15)); g.cyl(113, s * 3.4, this.z(113), this.z(113) + 0.7, 0.35, 0.35, p.steel, lite); g.cyl(120, s * 2.6, this.z(120), this.z(120) + 0.5, 0.3, 0.3, p.dark, lite);
+      g.tube([126.4, s * 1.5, 8.9], [127.7, s * 2.62, 8.4], 0.85, 0.95, p.steel, 14); g.tube([127.5, s * 2.5, 8.45], [127.8, s * 2.7, 8.37], 0.62, 0.62, p.dark, 12, K.DARK); g.box(127.7, s * 2.95, 6.7, 0.35, 0.35, 1.7, rust); g.box(127.7, s * 2.85, 6.3, 2.2, 0.5, 0.55, rust, shade(rust, 1.4)); for (const d of [-0.9, 0.9]) g.box(127.7 + d, s * 2.95, 6.7, 0.35, 0.5, 1.0, rust, shade(rust, 1.4));
+      let a: V3 | null = null; for (let i = 0; i <= 8; i++) { const t = (i / 8) * Math.PI / 2, x = tip - 3.2 + 3.05 * Math.sin(t), y = s * 2.45 * Math.pow(Math.cos(t), 0.8), z = this.z(x), b: V3 = [x, y, z + 1.05]; g.tube([x, y, z], b, 0.045, 0.045, lite, 4); if (a) { g.tube(a, b, 0.035, 0.035, lite, 4, K.STEEL, false); if (modern) g.quad([a[0], a[1], a[2] - 1.05], [x, y, z], b, a, p.steel, K.STEEL); } a = b; }
+    }
+    g.tube([tip - 1.2, 0, 10.7], [tip + 0.12, 0, 10.75], 0.42, 0.5, p.steel, 14); g.tube([tip + 0.1, 0, 10.75], [tip + 0.14, 0, 10.75], 0.3, 0.3, p.dark, 12, K.DARK); g.tube([tip - 2.2, 0, 11.2], [tip - 1.7, 0, 16.5], 0.07, 0.04, lite, 5);
+    for (let i = -7; i < 7; i++) { const q = (j: number, r: number): P2 => { const a = (j / 7) * 0.62; return [59 + Math.cos(a) * r, Math.sin(a) * r]; }, a = q(i, 21), b = q(i + 1, 21); g.prism([a, b, q(i + 1, 21.25), q(i, 21.25)], this.z(76) - 0.4, this.z(79) + 1.35, p.steel, lite); }
+    g.box(116, 0, this.z(116), 1.8, 1.4, 0.35, p.steel, shade(p.roof, 1.2));
   }
   breakwater(x: number, reach: number, h = 1.2) { for (const s of [1, -1]) { const y = s * (this.hb(x - reach) - 1.2), a: V3 = [x, 0, 0], b: V3 = [x - reach, y, 0]; const z0 = this.z(x), n = Math.hypot(reach, y), nx = Math.abs(y) / n, ny = (s * reach) / n; this.g.prism([[a[0], a[1]], [b[0], b[1]], [b[0] - nx * 0.22, b[1] - ny * 0.22], [a[0] - 0.24, a[1]]], z0 - 0.4, z0 + h, this.p.steel, shade(this.p.steel, 1.3)); } }
   /** Scatter hatches, lockers, vents and bollards on clear deck. `clear` lists occupied circles. */

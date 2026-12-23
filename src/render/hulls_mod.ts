@@ -38,7 +38,7 @@ function digits(g: Geo, d: string, x: number, yy: number, z: number, h: number, 
 
 function iowa84(c: ShipClass) {
   const p = PAINT.usn80, y = new Yard(c, p, hex(0x8a7c66), K.TEAK), g = y.g;
-  y.hull(hex(0x7f888d), BOOT, RED, 0.9, 8, 2.5); y.rails(-132, 130, 2.6); mountsBase(y, (w) => (w === 'us16_50' ? -5.7 : w === 'us5_38t' ? -2.2 : w === 'phalanx' ? -1.6 : 0));
+  y.deckAt = (x) => (x > 107 ? [shade(p.roof, 1), K.DECK] : [y.deck, y.deckKind]); y.hull(hex(0x7f888d), BOOT, RED, 0.9, 6.5, 2.5, 1.8, [3.2, 2.6]); y.rails(-132, 130, 2.6); mountsBase(y, (w) => (w === 'us16_50' ? -5.7 : w === 'us5_38t' ? -2.2 : w === 'phalanx' ? -1.6 : 0));
   y.tier(-56, 31, 9.6, 8.2, 6.4, 9.4, { ch: 2.5 }); y.tier(-37, 16, 14.2, 14.2, 6.4, 9.4, { ch: 3 }); y.tier(-54, 28, 7.6, 7.2, 9.4, 12.2, { ch: 2 }); y.tier(-26, 6, 12.2, 11.9, 9.4, 12.2, { ch: 2 });
   y.tier(-36, 26, 5.6, 6, 12.2, 15.0, { ch: 2 }); y.tier(-34, -22, 10.6, 10.6, 12.2, 15, { ch: 1.5 }); y.tier(-10, 20, 5, 5, 15, 17.6, { ch: 1.6 });
   g.cyl(23, 0, 9, 21, 2.9, 2.7, p.steel, p.roof, K.STEEL, 1, 24); y.tier(12, 27.5, 8.4, 6, 17.6, 20.4, { ch: 2.6 }); windows(y, 17, 27.4, 5.6, 18.9); y.tier(3, 14.5, 5, 4.4, 17.6, 25, { ch: 1.2 }); y.tier(4, 13.5, 5.2, 4.6, 25, 25.6, { ch: 1.4, rail: false }); y.coam([[4, -5.2], [13.5, -4.6], [13.5, 4.6], [4, 5.2]], 25.6, 0.9);
@@ -51,7 +51,7 @@ function iowa84(c: ShipClass) {
   both((s) => { dome(g, 6, s * 6.4, 21, 1.1, 1.3, WHITE); g.box(3, s * 6.2, 17.6, 2.4, 1.6, 3.2, p.steel, p.roof); g.box(10, s * 6, 21, 1.6, 1.4, 2, p.steel, shade(p.roof, 1.2)); crt(y, -4, s * 10.4, 12.2); crt(y, -7, s * 10.4, 12.2); boats(y, 21, s * 9.6, 9.4, 9); for (let i = 0; i < 5; i++) g.tube([-34 + i * 1.6, s * 9.9, 9.9], [-33 + i * 1.6, s * 9.9, 9.9], 0.42, 0.42, WHITE, 10); whip(y, 26, s * 5, 20.4, 10); });
   // Helicopter spot on the fantail, where the catapults stood.
   heliDeck(y, -112, 6.5, 7, hex(0xc9c6ba)); g.cyl(-133.3, 0, 6.3, 10.5, 0.6, 0.6, p.steel); g.tube([-133.3, 0, 10.3], [-127, 0, 13], 0.3, 0.14, p.steel, 6);
-  y.anchors(98, 124, 1.5, 1.9, 1); y.breakwater(84, 8, 1.4); digits(g, '61', 126, 0, 11.35, 3, WHITE);
+  y.iowaBow(true); digits(g, '61', 126, 0, 11.35, 3, WHITE);
   y.clutter(-128, 128, 80, [[59.5, 0, 22], [39, 0, 20], [-64, 0, 22], [-20, 0, 46], [15, 0, 24], [-112, 0, 14], [111, 0, 9], [-128, 0, 5]]); y.flag('USA', -33.6, 31, 3.2); return y;
 }
 

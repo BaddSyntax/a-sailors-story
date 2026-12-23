@@ -2,7 +2,10 @@
 
 A real-time, top-down naval combat game for phones and PC. You command one ship or submarine. Sizes, ranges, speeds and shell flight are to scale.
 
-**Status:** first playable slice. Ships: USS Iowa (1944), Bismarck (1941), USS Fletcher (1943), Type VIIC U-boat (1941).
+**Status:** playable. 26 ships and submarines from both eras, carrier air groups, missiles, radar, sonar, damage control, 25 scenarios, AI battles to watch and a mission editor.
+
+- **Second World War:** USS Iowa, Bismarck, USS Fletcher, U-96 (Type VIIC), USS Essex, USS Atlanta, PT-109, USS Gato, Admiral Graf Spee, HMS Hood, HMS Prince of Wales, Amagiri, a Liberty ship and a Japanese tanker.
+- **Cold War:** USS Iowa (1984), USS Nimitz, USS Long Beach, USS Spruance, USS Pegasus, USS Providence, Kirov, Sovremennyy, Udaloy, K-43 (Charlie), K-123 (Alfa) and Burya (Nanuchka).
 
 ## Play
 
