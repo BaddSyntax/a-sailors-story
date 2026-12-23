@@ -1,6 +1,7 @@
 import { K, hex, shade } from './geo.ts';
 import type { Geo, V3 } from './geo.ts';
-import type { Jet, Mark, Sec, St } from './planes.ts';
+import type { Jet } from './planes.ts';
+import type { Mark, Sec, St } from './planes_base.ts';
 
 /** Measurements of a big multi-engined aircraft, metres. Everything is built round the middle of the fuselage. */
 interface Big {

@@ -2,54 +2,14 @@ import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { HEAVY } from './planes_heavy.ts';
+import { DK, GLASS, WHITE, badge, cutAt, foil, loft, mirror, wings } from './planes_base.ts';
+import type { Fold, Mark, Sec, St } from './planes_base.ts';
+import { PROPS, propPlane } from './planes_prop.ts';
+import { HELOS, helo } from './planes_helo.ts';
+export { rotor, rotorX } from './planes_helo.ts';
 
-export type Mark = 'star' | 'cross' | 'sun' | 'roundel' | 'red';
-export function insignia(g: Geo, x: number, y: number, z: number, r: number, mark: Mark) {
-  const w = hex(0xd9d9d2);
-  if (mark === 'star') { g.box(x, y, z, r * 0.62, r * 4, 0.012, w, w, K.CANVAS); g.cyl(x, y, z, z + 0.016, r, r, hex(0x24325a), hex(0x24325a), K.CANVAS, 1, 16); const p: P2[] = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832, k = i % 2 ? 0.38 : 0.95; p.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]); } g.prism(p, z, z + 0.024, w, w, K.CANVAS); }
-  else if (mark === 'red') { const star = (k0: number, z0: number, c: V3) => { const p: P2[] = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832, k = (i % 2 ? 0.4 : 1) * k0 * r; p.push([x + Math.cos(a) * k, y + Math.sin(a) * k]); } g.prism(p, z, z0, c, c, K.CANVAS); }; star(1.45, z + 0.012, w); star(1.2, z + 0.024, hex(0xb3262a)); }
-  else if (mark === 'cross') { const b = hex(0x1b1b1b); g.box(x, y, z, r * 2, r * 0.7, 0.01, w, w, K.CANVAS); g.box(x, y, z, r * 0.7, r * 2, 0.01, w, w, K.CANVAS); g.box(x, y, z + 0.01, r * 2, r * 0.36, 0.01, b, b, K.CANVAS); g.box(x, y, z + 0.01, r * 0.36, r * 2, 0.01, b, b, K.CANVAS); }
-  else { const rings: [number, number][] = mark === 'sun' ? [[1, 0xa8262a]] : [[1.2, 0xc9b23a], [1, 0x24325a], [0.62, 0xd9d9d2], [0.36, 0xa8262a]]; rings.forEach(([k, c], i) => g.cyl(x, y, z, z + 0.012 + i * 0.006, r * k, r * k, hex(c), hex(c), K.CANVAS, 1, 16)); }
-}
-
-/** National marking laid flat on a wing that slopes up or down towards the tip. */
-function badge(g: Geo, wing: Sec[], x: number, y: number, side: number, r: number, mark: Mark) {
-  const a = cutAt(wing, Math.max(0.1, y - r * 2)), b = cutAt(wing, y + r * 2), m = cutAt(wing, y), sl = ((b[3] + b[4] * 0.5) - (a[3] + a[4] * 0.5)) / (b[2] - a[2]), t = new Geo(); insignia(t, 0, 0, 0.02, r, mark);
-  for (let i = 0; i < t.p.length; i += 3) t.p[i + 2] += t.p[i + 1] * side * sl; g.add(t, x, y * side, m[3] + m[4] * 0.5);
-}
-const DK = hex(0x1b1f23), GLASS = hex(0x24343d), WHITE = hex(0xd4d5d0);
-/** Body station: x, half width, top, bottom, squareness (2 = ellipse, larger = boxier), centre line y. */
-export type St = [number, number, number, number, number?, number?];
-/** Wing station: leading edge x, trailing edge x, y, z, thickness. */
-export type Sec = [number, number, number, number, number];
-const mirror = (f: (s: number) => void) => { f(1); f(-1); };
-/** Smooth body through a list of stations. The colour callback gets x and how far up the side (-1 belly to 1 spine). */
-function loft(g: Geo, st: St[], col: (x: number, up: number) => V3, o: { seg?: number; sub?: number; kind?: number; side?: number; cap?: V3 } = {}) {
-  const seg = o.seg ?? 20, sub = o.sub ?? 3, side = o.side ?? 1, S: number[][] = [], full = st.map((q) => [q[0], q[1], q[2], q[3], q[4] ?? 2, (q[5] ?? 0) * side]);
-  for (let i = 0; i < full.length - 1; i++) { const p0 = full[Math.max(0, i - 1)], p1 = full[i], p2 = full[i + 1], p3 = full[Math.min(full.length - 1, i + 2)]; for (let k = 0; k < sub; k++) { const t = k / sub; S.push(p1.map((_, j) => { if (j === 0) return p1[0] + (p2[0] - p1[0]) * t; const d = p2[0] - p1[0] || 1e-6, m1 = ((p2[j] - p0[j]) / ((p2[0] - p0[0]) || 1e-6)) * d, m2 = ((p3[j] - p1[j]) / ((p3[0] - p1[0]) || 1e-6)) * d, a = t * t, b = a * t; const lo = Math.min(p1[j], p2[j]), hi = Math.max(p1[j], p2[j]); return Math.max(lo, Math.min(hi, (2 * b - 3 * a + 1) * p1[j] + (b - 2 * a + t) * m1 + (3 * a - 2 * b) * p2[j] + (b - a) * m2)); })); } } S.push(full[full.length - 1]);
-  const rows = S.map(([x, w, zt, zb, n, yc]) => Array.from({ length: seg }, (_, i): V3 => { const a = ((i + 0.5) / seg) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), e = 2 / n; return [x, yc + w * Math.sign(c) * Math.pow(Math.abs(c), e), (zt + zb) / 2 + ((zt - zb) / 2) * Math.sign(s) * Math.pow(Math.abs(s), e)]; }));
-  g.skin(rows, (i, k) => col((S[i][0] + S[i + 1][0]) / 2, Math.sin(((k + 1) / seg) * Math.PI * 2)), o.kind ?? K.CANVAS);
-  if (o.cap) for (const r of [rows[0], rows[rows.length - 1]]) { const m = r.reduce((a, q): V3 => [a[0] + q[0] / seg, a[1] + q[1] / seg, a[2] + q[2] / seg], [0, 0, 0] as V3), dir = r === rows[0] ? 1 : -1; for (let i = 0; i < seg; i++) { const a = r[i], b = r[(i + 1) % seg]; if (dir * (rows[0][0][0] - rows[rows.length - 1][0][0]) > 0) g.tri(m, a, b, o.cap, K.DARK); else g.tri(m, b, a, o.cap, K.DARK); } }
-}
-const CH: [number, number][] = [[0, 0], [0.03, 0.42], [0.12, 0.78], [0.35, 1], [0.71, 0.55], [0.735, 0.5], [1, 0.04]];
-/** Aerofoil surface: rounded leading edge, sharp trailing edge and a hinge line for the flaps. `up` is the thickness direction. */
-function foil(g: Geo, secs: { a: V3; b: V3; t: number; up?: V3 }[], up: V3, top: V3, low: V3, hinge = true, lead?: V3) {
-  const rows = secs.map((s) => { const u = s.up ?? up, at = (f: number, h: number): V3 => [0, 1, 2].map((i) => s.a[i] + (s.b[i] - s.a[i]) * f + u[i] * s.t * 0.5 * h) as V3; return [...CH.map(([f, h]) => at(f, h)), ...CH.slice(1).reverse().map(([f, h]) => at(f, -h * 0.7))]; });
-  g.skin(rows, (_, k) => { const upper = k < 6, seg = upper ? k : 12 - k, c = upper ? top : low; return hinge && seg === 4 ? shade(c, 0.45) : seg === 0 ? lead ?? shade(c, 1.12) : seg === 5 ? shade(c, 0.94) : c; }, K.CANVAS);
-  const e = rows[rows.length - 1]; for (let k = 1; k < e.length - 1; k++) g.tri(e[0], e[k], e[k + 1], top, K.CANVAS);
-}
-/** Spanwise interpolation, used to cut a wing at its fold. */
-const cutAt = (w: Sec[], y: number): Sec => { for (let i = 0; i < w.length - 1; i++) if (y <= w[i + 1][2]) { const f = (y - w[i][2]) / (w[i + 1][2] - w[i][2]); return w[i].map((v, j) => v + (w[i + 1][j] - v) * f) as Sec; } return w[w.length - 1]; };
-type Fold = { y: number; how: 'up' | 'back'; ang?: number };
-function wings(g: Geo, w: Sec[], top: V3, low: V3, folded: boolean, fold?: Fold, lead?: V3) {
-  mirror((s) => {
-    const flat = (q: Sec) => ({ a: [q[0], s * q[2], q[3]] as V3, b: [q[1], s * q[2], q[3]] as V3, t: q[4] });
-    if (!folded || !fold) { foil(g, w.map(flat), [0, 0, 1], top, low, true, lead); return; }
-    const h = cutAt(w, fold.y), inner = [...w.filter((q) => q[2] < fold.y - 0.02), h], outer = [h, ...w.filter((q) => q[2] > fold.y + 0.02)]; foil(g, inner.map(flat), [0, 0, 1], top, low, true, lead);
-    if (fold.how === 'up') { const a = ((fold.ang ?? 95) + (s > 0 ? 3 : 0)) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), M = (x: number, y: number, z: number): V3 => [x, s * (fold.y + (y - fold.y) * c - (z - h[3]) * n), h[3] + 0.08 + (y - fold.y) * n + (z - h[3]) * c]; foil(g, outer.map((q) => ({ a: M(q[0], q[2], q[3]), b: M(q[1], q[2], q[3]), t: q[4] })), [0, -s * n, c], top, low, true, lead); }
-    else { const hx = h[1] + (h[0] - h[1]) * 0.6, M = (x: number, y: number): V3 => [hx - 0.35 - (y - fold.y) * 0.985, s * (fold.y + 0.22 + (y - fold.y) * 0.03), h[3] + 0.2 - (x - hx) * 0.96]; foil(g, outer.map((q) => ({ a: M(q[0], q[2]), b: M(q[1], q[2]), t: q[4] })), [0, s, 0], low, top, true, lead); }
-  });
-}
+export { insignia } from './planes_base.ts';
+export type { Mark, St, Sec } from './planes_base.ts';
 
 /** Everything that makes one jet: body stations, lifting surfaces, nacelles, nozzles, colours. */
 export interface Jet {
@@ -182,87 +142,6 @@ const JETS: Record<string, Jet> = {
   },
 };
 
-/** Propeller aircraft. Stations are generated from a handful of measurements. Metres. */
-interface Prop { len: number; span: number; chord: number; tip: number; body: number; tail: number; nose: 'radial' | 'inline'; col: V3; mid?: V3; belly: V3; canopy: [number, number]; fold: 'back' | 'up' | 'none'; foldAt: number; gull?: boolean; high?: number; round?: number; mark: Mark; floats?: 'one' | 'two' | 'boat'; razor?: boolean; blades?: number; cowl?: V3; spats?: boolean; /** biplane with open cockpits and fixed wheels */ bi?: boolean }
-function propPlane(o: Prop, state: string): Geo {
-  const g = new Geo(), folded = state === 'folded', flying = state === 'flying', L = o.len, n = L * 0.4, b = o.body, h = o.span / 2, wx = L * 0.13, seg = flying ? 20 : 14, sub = flying ? 3 : 2, boat = o.floats === 'boat', mid = o.mid ?? o.col;
-  const skin = (_: number, up: number): V3 => (up > 0.35 ? o.col : up > -0.45 ? mid : o.belly);
-  if (boat) loft(g, [[n + 0.9, 0.06, 0.1, -0.1], [n + 0.4, 0.5, 0.42, -0.55], [n - 0.8, 0.72, 0.62, -0.95, 2.4], [0.6, 0.76, 0.6, -1.05, 2.6], [-1.4, 0.6, 0.55, -0.8, 2.4], [-3.4, 0.34, 0.6, -0.05], [-L * 0.55, 0.12, 0.72, 0.42]], skin, { seg, sub });
-  else loft(g, [[n - 0.95, b * 0.96, b * 0.95, -b * 1.0], [n * 0.45, b * 0.93, b * 1.06, -b * 1.12, 2.2], [0.6, b * 0.86, b * 1.12, -b * 1.1, 2.2], [-L * 0.14, b * 0.68, b * 1.02, -b * 0.82], [-L * 0.32, b * 0.42, b * 0.78, -b * 0.36], [-L * 0.48, b * 0.2, b * 0.6, 0], [-L * 0.57, 0.04, b * 0.42, b * 0.24]], skin, { seg, sub });
-  if (o.nose === 'radial') {
-    // Ring cowl with a dark face, cylinders behind it, cowl flaps and exhaust stains.
-    loft(g, [[n, b * 0.84, b * 0.84, -b * 0.86], [n - 0.1, b * 0.99, b * 0.99, -b * 1.02], [n - 0.5, b * 1.08, b * 1.08, -b * 1.12], [n - 1.15, b * 1.04, b * 1.04, -b * 1.08]], o.cowl ? () => o.cowl! : skin, { seg, sub: 2 }); g.cyl(n - 1.15, 0, 0, 0.001, 0.01, 0.01, DK);
-    for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.2832; g.tube([n - 0.18, Math.cos(a) * b * 0.25, Math.sin(a) * b * 0.25], [n - 0.18, Math.cos(a) * b * 0.8, Math.sin(a) * b * 0.8], 0.09, 0.09, hex(0x4a4c4c), 5); } g.tube([n - 0.32, 0, 0], [n - 0.3, 0, 0], b * 0.95, b * 0.95, DK, 16, K.DARK); g.tube([n - 0.3, 0, 0], [n + 0.12, 0, 0], b * 0.3, b * 0.2, hex(0x6a6d6d), 10);
-    for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.2832 + 0.13; if (Math.sin(a) < -0.7) continue; g.tube([n - 1.12, Math.cos(a) * b * 1.05, Math.sin(a) * b * 1.05], [n - 1.42, Math.cos(a) * b * 1.13, Math.sin(a) * b * 1.13], 0.07, 0.05, shade(o.col, 0.75), 4, K.CANVAS); }
-    mirror((s) => { g.tube([n - 1.2, s * b * 0.92, -b * 0.5], [n - 1.7, s * b * 0.98, -b * 0.55], 0.1, 0.08, DK, 7, K.DARK); });
-  }
-  else if (!boat) { loft(g, [[n + 0.1, b * 0.3, b * 0.3, -b * 0.3], [n - 0.1, b * 0.5, b * 0.52, -b * 0.7], [n - 1, b * 0.8, b * 0.84, -b * 1.05, 2.3], [n - 2.2, b * 0.95, b * 1.02, -b * 1.12, 2.2]], skin, { seg, sub: 2 }); loft(g, [[wx - 0.4, 0.1, -b * 1.05, -b * 1.2], [wx + 0.6, 0.42, -b, -b * 1.72], [wx + 1.4, 0.4, -b, -b * 1.72], [wx + 1.5, 0.36, -b, -b * 1.66]].reverse() as St[], () => o.belly, { seg: 12, sub: 1, cap: DK }); mirror((s) => { for (let i = 0; i < 6; i++) g.tube([n - 0.8 - i * 0.28, s * b * 0.74, b * 0.34], [n - 0.95 - i * 0.28, s * b * 0.92, b * 0.38], 0.05, 0.05, DK, 5, K.DARK); }); }
-  if (o.bi) {
-    for (const [x, r] of [[0.9, 0.42], [-0.6, 0.4], [-1.9, 0.36]]) { g.cyl(x, 0, b * 0.95, b * 1.1, r, r * 0.95, shade(o.col, 0.9), hex(0x2a2620), K.CANVAS, 1, 14); g.box(x + r, 0, b * 1.08, 0.05, 0.5, 0.24, GLASS, GLASS, K.GLASS); }
-    const zl = -b * 0.7, zh = b * 2.15, up = (yy: number): V3 => [wx + 0.5, yy, zh], lo = (yy: number): V3 => [wx + 0.15, yy, zl]; mirror((s) => { for (const yy of [1.1, 4.7]) for (const dx of [0.75, -0.75]) { const a = lo(s * yy), c = up(s * yy); g.tube([a[0] + dx, a[1], a[2]], [c[0] + dx, c[1], c[2]], 0.055, 0.055, mid, 5, K.CANVAS); } g.tube(lo(s * 1.1), up(s * 4.7), 0.02, 0.02, DK, 4); g.tube(up(s * 1.1), lo(s * 4.7), 0.02, 0.02, DK, 4); g.tube([wx + 0.6, s * 0.6, -b], [wx + 0.6, s * 1.5, -b - 1], 0.1, 0.08, mid, 6, K.CANVAS); g.tube([wx + 0.6, s * 1.42, -b - 1], [wx + 0.6, s * 1.66, -b - 1], 0.4, 0.4, DK, 12, K.DARK); });
-  }
-  // Greenhouse canopy with close-set frames.
-  if (!boat && !o.bi) { const [c0, c1] = o.canopy, l = c1 - c0, zt = b * (o.razor ? 1.75 : 1.62), cw = b * 0.6; loft(g, [[c1 + 0.45, 0.08, b * 1.04, b * 0.7], [c1 + 0.05, cw * 0.86, zt * 0.93, b * 0.6], [c1 - l * 0.3, cw, zt, b * 0.55], [c0 + l * 0.25, cw * 0.94, zt * 0.96, b * 0.55], [c0, cw * 0.55, b * 1.18, b * 0.55]], () => hex(0x4b626c), { seg, sub: 2, kind: K.GLASS }); const f = Math.max(2, Math.round(l / 0.6)); for (let i = 0; i <= f; i++) { const x = c1 - (l * 0.88 * i) / f, q = 1 - 0.07 * i / f, W = cw * (i ? q : 0.87), Z = zt * (i ? q : 0.935), m = (Z + b * 0.55) / 2, r = (Z - b * 0.55) / 2; for (let k = 0; k < 8; k++) { const p = (j: number): V3 => { const a = (j / 8) * Math.PI; return [x, Math.cos(a) * W * 1.03, m + Math.sin(a) * r * 1.04]; }; g.tube(p(k), p(k + 1), 0.034, 0.034, shade(o.col, 1.5), 4, K.CANVAS, false); } } mirror((s) => g.tube([c1, s * cw * 0.72, zt * 0.86], [c0 + l * 0.2, s * cw * 0.72, zt * 0.84], 0.022, 0.022, o.col, 4, K.CANVAS, false)); }
-  // Wings, with rounded tips and dihedral outboard; the Corsair gets its cranked gull.
-  const zw = boat ? 1.75 : o.high ?? -b * 0.5, ch = (y: number) => o.chord + (o.tip - o.chord) * Math.pow(y / h, 1.15), rd = o.round ?? 0.9, sec = (y: number): Sec => { const k = y > h * rd ? Math.sqrt(Math.max(0.04, 1 - Math.pow((y - h * rd) / (h * (1.001 - rd)), 2))) : 1, c = ch(y) * k, z = o.gull ? (y < 2 ? zw - (y - 0.4) * 0.34 : zw - 0.54 + (y - 2) * 0.17) : zw + Math.max(0, y - h * 0.25) * 0.075; return [wx + c * 0.42 - ch(y) * (1 - k) * 0.08, wx - c * 0.58 - ch(y) * (1 - k) * 0.02, y, z, ch(y) * 0.145 * (0.4 + 0.6 * k)]; };
-  const ys = [o.bi ? 0.02 : b * 0.4, ...(o.gull ? [1.2, 2] : [h * 0.25]), h * 0.5, h * 0.75, h * rd, h * (rd + (1 - rd) * 0.5), h * (rd + (1 - rd) * 0.85), h * 0.999], W = ys.map(sec); wings(g, W, o.col, o.belly, folded && o.fold !== 'none', { y: h * o.foldAt, how: o.fold === 'back' ? 'back' : 'up', ang: 98 });
-  if (o.bi) wings(g, W.map((q): Sec => [q[0] - 0.35, q[1] - 0.35, q[2], -b * 0.7 + q[2] * 0.03, q[4]]), o.col, o.belly, folded && o.fold !== 'none', { y: h * o.foldAt, how: 'back' });
-  if (boat) { const low: Sec[] = W.map((q) => [q[0] - 0.15, q[1] - 0.15, q[2], q[3] - 1.9, q[4]]); wings(g, low, o.col, o.belly, false); mirror((s) => { for (const y of [2.2, 5.3]) for (const d of [0.55, -0.6]) g.tube([wx + d - 0.1, s * y, zw - 1.75], [wx + d, s * y, zw + 0.1], 0.05, 0.05, mid, 5); loft(g, [[1.9, 0.04, -0.75, -0.8, 2, 4.9], [1.3, 0.28, -0.5, -1.02, 2, 4.9], [-0.6, 0.08, -0.55, -0.75, 2, 4.9]], () => o.belly, { seg: 10, sub: 2, side: s }); }); loft(g, [[2.0, 0.42, 1.55, 0.75], [1.2, 0.56, 1.7, 0.6], [-0.4, 0.42, 1.5, 0.75], [-1.3, 0.12, 1.2, 1.0]], () => mid, { seg: 14, sub: 2, cap: DK }); loft(g, [[3.9, 0.45, 0.7, 0.3, 3], [3.4, 0.6, 1.16, 0.3, 3], [2.2, 0.62, 1.2, 0.3, 3], [1.6, 0.4, 0.8, 0.3, 3]], () => GLASS, { seg: 14, sub: 1, kind: K.GLASS }); for (const x of [3.3, 2.75, 2.2]) g.box(x, 0, 1.17, 0.07, 1.1, 0.03, o.col, o.col, K.CANVAS); }
-  const t = o.tail / 2, tx = -L * 0.44, tz = boat ? 1.75 : b * 0.42; wings(g, [w(tx, tx - L * 0.13, 0.05, tz, 0.16), w(tx - 0.1, tx - L * 0.13, t * 0.5, tz, 0.13), w(tx - 0.28, tx - L * 0.125, t * 0.85, tz, 0.09), w(tx - 0.6, tx - L * 0.105, t, tz, 0.05)], o.col, o.belly, false);
-  const fz = b * 0.3 + (boat ? 0.3 : 0), ft = fz + (boat ? 2 : L * 0.155); foil(g, [{ a: [-L * 0.36, 0, fz], b: [-L * 0.575, 0, fz], t: 0.18 }, { a: [-L * 0.44, 0, fz + (ft - fz) * 0.45], b: [-L * 0.585, 0, fz + (ft - fz) * 0.45], t: 0.14 }, { a: [-L * 0.475, 0, fz + (ft - fz) * 0.85], b: [-L * 0.575, 0, fz + (ft - fz) * 0.85], t: 0.09 }, { a: [-L * 0.51, 0, ft], b: [-L * 0.555, 0, ft], t: 0.05 }], [0, 1, 0], mid, mid);
-  if (o.spats) mirror((s) => { loft(g, [[wx + 1.1, 0.05, -1.05, -1.15, 2, 1.75], [wx + 0.6, 0.2, -0.75, -1.5, 2, 1.75], [wx - 0.2, 0.17, -0.75, -1.4, 2, 1.75], [wx - 0.9, 0.04, -0.9, -1.0, 2, 1.75]], () => mid, { seg: 10, sub: 2, side: s }); g.tube([wx + 0.2, s * 1.75, zw], [wx + 0.2, s * 1.75, -0.9], 0.2, 0.18, mid, 7, K.CANVAS); });
-  if (o.floats === 'one') { loft(g, [[n + 0.6, 0.05, -1.55, -1.65], [n - 0.2, 0.36, -1.4, -1.95], [0.5, 0.46, -1.38, -2.1], [-2.2, 0.32, -1.42, -1.85], [-4.0, 0.08, -1.5, -1.6]], () => mid, { seg: 12, sub: 2 }); for (const x of [1.6, -0.6]) g.tube([x, 0, -b], [x, 0, -1.5], 0.16, 0.2, mid, 7, K.CANVAS); mirror((s) => loft(g, [[1.6, 0.04, -0.95, -1.0, 2, h * 0.72], [1.1, 0.16, -0.82, -1.12, 2, h * 0.72], [-0.5, 0.05, -0.88, -1.0, 2, h * 0.72]], () => mid, { seg: 8, sub: 2, side: s })); }
-  if (o.floats === 'two') mirror((s) => { loft(g, [[n + 0.3, 0.05, -1.75, -1.85, 2, 1.75], [n - 0.6, 0.38, -1.55, -2.15, 2, 1.75], [0.3, 0.42, -1.55, -2.25, 2, 1.75], [-2.8, 0.1, -1.65, -1.85, 2, 1.75]], () => mid, { seg: 12, sub: 2, side: s }); for (const x of [2.0, 0.2]) { g.tube([x, s * b * 0.7, -b * 0.6], [x, s * 1.75, -1.6], 0.08, 0.1, mid, 6, K.CANVAS); g.tube([x - 0.6, s * 2.1, zw], [x, s * 1.75, -1.6], 0.06, 0.06, mid, 6, K.CANVAS); } });
-  const px = boat ? -1.5 : n + 0.28, pz = boat ? 1.1 : 0, R = L * (boat ? 0.12 : 0.18); if (!boat) loft(g, [[px + 0.32, 0.02, 0.02, -0.02], [px + 0.12, 0.17, 0.17, -0.17], [px - 0.2, 0.2, 0.2, -0.2]], () => shade(DK, 1.6), { seg: 10, sub: 2 });
-  if (flying) { g.cyl(px, 0, pz - 0.02, pz, 0.1, R, hex(0x3a3f42), hex(0x4c5254), K.GRATE, 1, 18); mirror((s) => g.box(px, s * R * 0.96, pz, 0.12, R * 0.07, 0.02, hex(0xb59a3c), hex(0xb59a3c), K.CANVAS)); }
-  else for (let i = 0; i < (o.blades ?? 3); i++) { const a = (i * 6.2832) / (o.blades ?? 3) + 0.4, q = (r: number): V3 => [px, Math.cos(a) * r, pz + Math.sin(a) * r]; g.tube(q(0), q(R * 0.92), 0.13, 0.1, DK, 5); g.tube(q(R * 0.92), q(R), 0.1, 0.05, hex(0xb59a3c), 5); }
-  if (!folded) { const y = h * 0.68, q = sec(y), both = o.mark !== 'star'; for (const s of both ? [1, -1] : [1]) badge(g, W, q[0] + (q[1] - q[0]) * 0.42, y, s, Math.min(0.75, ch(y) * 0.36), o.mark); }
-  return g;
-}
-const BLUE = hex(0x2b3d54), MID = hex(0x4d6780), GREY = hex(0xaab3b6), W0 = hex(0xc9cdcb);
-const SPEC: Record<string, Prop> = {
-  hellcat: { len: 10.2, span: 13.06, chord: 3.1, tip: 1.9, body: 0.78, tail: 5.6, nose: 'radial', col: BLUE, mid: MID, belly: W0, canopy: [-0.7, 1.0], fold: 'back', foldAt: 0.3, mark: 'star' },
-  helldiver: { len: 11.2, span: 15.16, chord: 3.4, tip: 1.9, body: 0.8, tail: 6.0, nose: 'radial', col: BLUE, mid: MID, belly: W0, canopy: [-2.6, 1.5], fold: 'up', foldAt: 0.42, mark: 'star', blades: 4 },
-  avenger: { len: 12.2, span: 16.5, chord: 3.9, tip: 2.1, body: 0.95, tail: 6.6, nose: 'radial', col: BLUE, mid: MID, belly: W0, canopy: [-2.8, 1.9], fold: 'back', foldAt: 0.3, mark: 'star' },
-  wildcat: { len: 8.8, span: 11.6, chord: 2.6, tip: 1.7, body: 0.74, tail: 4.2, nose: 'radial', col: hex(0x4c6275), belly: W0, canopy: [-0.9, 0.8], fold: 'back', foldAt: 0.32, high: 0.05, mark: 'star', round: 0.95 },
-  dauntless: { len: 10.1, span: 12.66, chord: 3.0, tip: 1.6, body: 0.72, tail: 5.5, nose: 'radial', col: hex(0x4c6275), belly: W0, canopy: [-2.7, 1.1], fold: 'none', foldAt: 1, mark: 'star' },
-  swordfish: { len: 10.9, span: 13.9, chord: 1.95, tip: 1.85, body: 0.66, tail: 4.2, nose: 'radial', col: hex(0x59635a), mid: hex(0x7f8b8d), belly: hex(0x9fb0b4), canopy: [0, 1], fold: 'back', foldAt: 0.2, high: 1.42, mark: 'roundel', bi: true, round: 0.94 },
-  fulmar: { len: 12.2, span: 14.1, chord: 3.0, tip: 1.6, body: 0.72, tail: 5.0, nose: 'inline', col: hex(0x59635a), belly: hex(0xa4b2b4), canopy: [-2.9, 1.0], fold: 'back', foldAt: 0.28, mark: 'roundel' },
-  corsair: { len: 10.2, span: 12.5, chord: 3.0, tip: 1.9, body: 0.75, tail: 5.0, nose: 'radial', col: BLUE, mid: MID, belly: W0, canopy: [-1.7, -0.1], fold: 'up', foldAt: 0.42, gull: true, mark: 'star' },
-  zero: { len: 9.06, span: 12, chord: 2.75, tip: 1.5, body: 0.64, tail: 4.5, nose: 'radial', col: hex(0x9fa394), belly: hex(0xa9ada0), canopy: [-1.7, 0.9], fold: 'none', foldAt: 1, mark: 'sun', cowl: hex(0x22252b), round: 0.86 },
-  val: { len: 10.2, span: 14.4, chord: 3.2, tip: 1.7, body: 0.72, tail: 5, nose: 'radial', col: hex(0x3f4f3c), belly: hex(0xa5aaa0), canopy: [-2.6, 1.2], fold: 'up', foldAt: 0.76, mark: 'sun', cowl: hex(0x22252b), round: 0.72, spats: true },
-  kate: { len: 10.3, span: 15.5, chord: 3.4, tip: 1.8, body: 0.72, tail: 5.4, nose: 'radial', col: hex(0x3b4b38), belly: hex(0xa0a59c), canopy: [-3.0, 1.2], fold: 'up', foldAt: 0.42, mark: 'sun', cowl: hex(0x2a3029), round: 0.82 },
-  ar196: { len: 11.0, span: 12.4, chord: 2.6, tip: 2.1, body: 0.7, tail: 4.4, nose: 'radial', col: hex(0x46543f), belly: hex(0x9fb4bb), canopy: [-2.5, 1.1], fold: 'none', foldAt: 1, mark: 'cross', floats: 'two' },
-  walrus: { len: 11.5, span: 14.0, chord: 1.9, tip: 1.7, body: 0.75, tail: 4.6, nose: 'inline', col: hex(0x57635c), belly: hex(0xa7b2b4), canopy: [1.0, 3.2], fold: 'none', foldAt: 1, mark: 'roundel', floats: 'boat', blades: 4 },
-  kingfisher: { len: 10.2, span: 10.95, chord: 2.0, tip: 1.6, body: 0.62, tail: 3.8, nose: 'radial', col: hex(0x3a4d60), mid: MID, belly: GREY, canopy: [-2.0, 1.4], fold: 'none', foldAt: 1, mark: 'star', floats: 'one' },
-};
-
-interface Helo { len: number; w: number; rotor: number; blades: number; col: number; boom: number; coax?: boolean; fold: boolean; mark: number; radome?: boolean; sponson?: boolean }
-function helo(o: Helo, state: string): Geo {
-  const g = new Geo(), c = hex(o.col), lite = shade(c, 1.08), L = o.len, nose = L * 0.42, cab = L * 0.55, wd = o.w, tail = -L * 0.58, seg = state === 'flying' ? 20 : 14, body = (_: number, up: number) => (up < -0.4 ? shade(c, 1.15) : c), rx = nose - cab * 0.5;
-  const end: St[] = o.coax ? [[tail + 1.6, wd * 0.4, wd * 0.5, -wd * 0.1], [tail, wd * 0.2, wd * 0.4, wd * 0.05]] : [[nose - cab * 1.25, wd * 0.36, wd * 0.62, -wd * 0.02], [tail + 0.6, 0.2, o.boom + 0.24, o.boom - 0.2], [tail, 0.1, o.boom + 0.15, o.boom - 0.1]];
-  loft(g, [[nose, wd * 0.22, -wd * 0.12, -wd * 0.5], [nose - 0.45, wd * 0.66, wd * 0.3, -wd * 0.86, 2.4], [nose - 1.3, wd * 0.95, wd * 0.86, -wd, 2.8], [nose - cab * 0.4, wd, wd * 0.96, -wd, 3.4], [nose - cab * 0.8, wd * 0.95, wd * 0.95, -wd * 0.92, 3.2], [nose - cab * 1.02, wd * 0.68, wd * 0.84, -wd * 0.45, 2.6], ...end], body, { seg, sub: 2 });
-  // Cockpit glass, wrapping round the nose, with pillars.
-  loft(g, [[nose - 0.22, wd * 0.4, wd * 0.12, -wd * 0.2, 2.4], [nose - 0.6, wd * 0.8, wd * 0.52, -wd * 0.12, 2.8], [nose - 1.2, wd * 0.99, wd * 0.84, -wd * 0.05, 3.2], [nose - 1.95, wd * 1.012, wd * 0.88, wd * 0.05, 3.6]], () => GLASS, { seg, sub: 1, kind: K.GLASS }); for (const y of [0, wd * 0.6, -wd * 0.6]) g.tube([nose - 0.2, y * 0.6, wd * 0.12], [nose - 1.25, y, wd * 0.88], 0.05, 0.05, c, 5, K.CANVAS); g.box(nose - 1.5, 0, wd * 0.86, 0.6, wd * 1.5, 0.05, c, lite, K.CANVAS);
-  // Engines and gearbox on the roof, cabin door and windows, exhausts.
-  loft(g, [[rx + 1.8, wd * 0.5, wd * 1.1, wd * 0.8, 3], [rx + 1.1, wd * 0.74, wd * 1.42, wd * 0.8, 3], [rx - 0.6, wd * 0.72, wd * 1.5, wd * 0.8, 3], [rx - 2.2, wd * 0.34, wd * 1.05, wd * 0.7, 2.4]], () => c, { seg, sub: 2 });
-  mirror((s) => { g.tube([rx + 1.75, s * wd * 0.42, wd * 1.12], [rx + 1.55, s * wd * 0.42, wd * 1.12], 0.24, 0.24, DK, 10, K.DARK); g.tube([rx - 1.0, s * wd * 0.6, wd * 1.15], [rx - 1.5, s * wd * 0.88, wd * 1.2], 0.2, 0.22, DK, 10, K.DARK); for (const d of [0.9, 0, -0.9]) g.box(rx + d, s * wd * 0.995, wd * 0.12, 0.5, 0.05, 0.42, GLASS, GLASS, K.GLASS); if (o.sponson) loft(g, [[rx + 0.9, 0.1, -0.75, -0.9, 2, wd + 0.72], [rx + 0.4, 0.42, -0.42, -1.2, 2, wd + 0.72], [rx - 1.2, 0.36, -0.5, -1.15, 2, wd + 0.72], [rx - 1.9, 0.08, -0.7, -0.9, 2, wd + 0.72]], () => c, { seg: 12, sub: 2, side: s }); else g.tube([rx + 0.9, s * wd * 0.9, -wd * 0.7], [rx + 0.7, s * (wd + 0.45), -wd * 1.15], 0.07, 0.07, c, 6, K.CANVAS); });
-  if (o.coax) { wings(g, [w(tail + 1.2, tail + 0.1, 0.1, 0.35, 0.12), w(tail + 1.2, tail + 0.1, 1.8, 0.35, 0.1)], lite, c, false); mirror((s) => foil(g, [{ a: [tail + 1.4, s * 1.8, -0.35], b: [tail - 0.2, s * 1.8, -0.35], t: 0.12 }, { a: [tail + 1.1, s * 1.8, 1.45], b: [tail - 0.2, s * 1.8, 1.45], t: 0.1 }], [0, 1, 0], c, c)); }
-  else { foil(g, [{ a: [tail + 1.5, 0, o.boom], b: [tail - 0.2, 0, o.boom], t: 0.24 }, { a: [tail + 0.5, 0, o.boom + 1.8], b: [tail - 0.6, 0, o.boom + 1.8], t: 0.16 }], [0, 1, 0], c, c); wings(g, [w(tail + 1.0, tail - 0.1, 0.05, o.boom + 0.1, 0.12), w(tail + 0.8, tail - 0.1, 2.0, o.boom + 0.1, 0.07)], lite, c, false); g.cyl(tail - 0.15, -0.28, o.boom + 0.2, o.boom + 3, 0.02, 0.02, DK); for (let i = 0; i < 4; i++) { const a = i * 1.571 + 0.4; g.tube([tail - 0.15, -0.28, o.boom + 1.6], [tail - 0.15 + Math.cos(a) * 1.45, -0.28, o.boom + 1.6 + Math.sin(a) * 1.45], 0.1, 0.07, DK, 4); } }
-  if (o.radome) loft(g, [[nose - 0.3, 0.1, -wd * 0.9, -wd * 1.1], [nose - 0.9, 0.7, -wd * 0.8, -wd * 1.32], [nose - 1.7, 0.7, -wd * 0.8, -wd * 1.32], [nose - 2.2, 0.1, -wd * 0.9, -wd * 1.05]], () => shade(c, 0.7), { seg: 14, sub: 2 }); insignia(g, nose - cab * 0.98, 0, wd * 0.88, 0.42, o.mark === 2 ? 'roundel' : o.mark ? 'red' : 'star');
-  if (state !== 'flying') { const zs = o.coax ? [1.95, 2.95] : [2.0]; g.cyl(rx, 0, 0.9, zs[zs.length - 1] + 0.15, 0.24, 0.2, DK, DK); for (const z of zs) for (let i = 0; i < o.blades; i++) { const a = o.fold ? Math.PI + (i - (o.blades - 1) / 2) * 0.1 : (i / o.blades) * 6.283; g.prism([[0.4, -0.2], [o.rotor * 0.98, -0.2], [o.rotor * 0.98, 0.2], [0.4, 0.2]].map(([x, yy]): P2 => [rx + x * Math.cos(a) - yy * Math.sin(a), x * Math.sin(a) + yy * Math.cos(a)]), z, z + 0.06, DK, hex(0x33393c), K.CANVAS); } }
-  return g;
-}
-/** Turning rotor, drawn as its own mesh so it can spin. */
-export function rotor(id: string): Geo | null { const o = HELOS[id]; if (!o) return null; const g = new Geo(); for (const [z, off] of o.coax ? [[1.95, 0], [2.95, 0.5]] : [[2.0, 0]]) for (let i = 0; i < o.blades; i++) { const a = ((i + off) / o.blades) * 6.283; g.prism([[0.3, -0.22], [o.rotor, -0.26], [o.rotor, 0.26], [0.3, 0.22]].map(([x, yy]): P2 => [x * Math.cos(a) - yy * Math.sin(a), x * Math.sin(a) + yy * Math.cos(a)]), z, z + 0.05, hex(0x2c3134), hex(0x3a4043), K.CANVAS); } g.cyl(0, 0, 0.9, 2, 0.28, 0.22, hex(0x24292c), hex(0x24292c)); return g; }
-export const rotorX = (id: string) => { const o = HELOS[id]; return o ? o.len * 0.42 - o.len * 0.275 : 0; };
-const HELOS: Record<string, Helo> = {
-  sh3: { len: 16.7, w: 1.15, rotor: 9.45, blades: 5, col: 0x8d9599, boom: 1.0, fold: true, mark: 0, sponson: true },
-  sh60: { len: 15.3, w: 1.15, rotor: 8.2, blades: 4, col: 0x767f85, boom: 0.8, fold: true, mark: 0, radome: true },
-  lynx: { len: 11.9, w: 0.95, rotor: 6.4, blades: 4, col: 0x4a5860, boom: 0.8, fold: true, mark: 2 }, seaking: { len: 16.7, w: 1.15, rotor: 9.45, blades: 5, col: 0x4a5a6a, boom: 1.0, fold: true, mark: 2, sponson: true }, sh2: { len: 12.3, w: 0.98, rotor: 6.7, blades: 4, col: 0x767f85, boom: 0.8, fold: true, mark: 0, radome: true },
-  ka27: { len: 11.3, w: 1.2, rotor: 7.95, blades: 3, col: 0x7f949c, boom: 0.3, coax: true, fold: true, mark: 1, radome: true },
-  ka25: { len: 9.8, w: 1.1, rotor: 7.85, blades: 3, col: 0x7b9097, boom: 0.3, coax: true, fold: true, mark: 1, radome: true },
-};
 /** Painted metal with panel lines, exhaust grime and a little wear. */
 export function planeMaterial() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.08, side: THREE.DoubleSide });
@@ -279,9 +158,9 @@ export function planeMaterial() {
   }; return m;
 }
 const cache = new Map<string, Geo>();
-/** state: parked on deck, folded for stowage, or flying with a turning propeller. */
-export function plane(id: string, state: 'parked' | 'folded' | 'flying'): Geo {
-  const k = id + state; let g = cache.get(k); if (!g) { g = JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(SPEC[id], state); cache.set(k, g); } return g;
+/** state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
+export function plane(id: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
+  const k = id + state; let g = cache.get(k); if (!g) { g = JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state); cache.set(k, g); } return g;
 }
 /** A missile, nose forward, centred on its middle. */
 export function missileGeo(len: number, dia: number, id = ''): Geo {

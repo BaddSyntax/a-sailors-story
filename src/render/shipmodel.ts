@@ -126,9 +126,10 @@ export class ShipModel {
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }
   /** Search aerials go round while the radars are up; directors follow `aims`, bearings from the bow. */
-  turn(dt: number, up: boolean, aims: number[], mpp: number) {
+  turn(dt: number, up: boolean, aims: number[], mpp: number, /** shaft speed, 1 for full ahead */ shaft = 1) {
     let n = 0; for (const q of this.spins) {
-      q.im.visible = mpp < 1.8; if (!q.im.visible) continue;
+      q.im.visible = mpp < (q.s.kind === 'prop' ? 0.4 : 1.8); if (!q.im.visible) continue;
+      if (q.s.kind === 'prop') { q.a = (q.a + q.s.rate * shaft * dt) % 6.2832; this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(q.a, 0, 0); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; continue; }
       if (q.s.kind === 'search') { if (up) q.a = (q.a - q.s.rate * dt) % 6.2832; }
       else { n++; let d = (aims.length ? -aims[(n - 1) % aims.length] : q.s.rest) - q.s.face - q.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; q.a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d)); }
       this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, q.a); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true;
@@ -146,7 +147,7 @@ export class ShipModel {
       });
       if (g.lids && g.lids.visible) {
         const { cells, hinge, lidZ } = g.model, n = cells!.length;
-        g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi]; for (let k = 0; k < n; k++) { const open = (s.cell ?? -1) % n === k && s.cell! >= 0 ? Math.min(1, s.recoil * 3) : 0; this.q.position.set(d.x + cells![k][0] + hinge!, d.y + cells![k][1], d.z + (lidZ ?? 0.03)); this.q.rotation.set(0, open * 1.75, 0); this.q.updateMatrix(); g.lids!.setMatrixAt(i * n + k, this.q.matrix); } });
+        g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], a = -(fix ? (d.stow ?? d.face) * DEG : s.brg), ca = Math.cos(a), sa = Math.sin(a); for (let k = 0; k < n; k++) { const open = (s.cell ?? -1) % n === k && s.cell! >= 0 ? Math.min(1, s.recoil * 3) : 0; const X = cells![k][0] + hinge!, Y = cells![k][1]; this.q.position.set(d.x + X * ca - Y * sa, d.y + X * sa + Y * ca, d.z + (lidZ ?? 0.03)); this.q.rotation.set(0, open * 1.75, a); this.q.updateMatrix(); g.lids!.setMatrixAt(i * n + k, this.q.matrix); } });
         g.lids.instanceMatrix.needsUpdate = true;
       }
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;

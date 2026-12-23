@@ -95,7 +95,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'MR-212 surface search', range: 50, h: 40, fc: false }, { name: 'MR-145 fire control', range: 40, h: 28, fc: true }], airR: 300, sonar: { active: 15000, passive: 25000 }, ecm: 0.42, chaff: 40, decoys: 6, defense: 8, noise: 1.2, searchlights: 2, smoke: false,
     mounts: [
       one('ssn19', 39.4, 0, 9.9, 0, 180, 'granit'), one('san6', 60.6, 0, 10.5, 0, 180, 'fort'), ...two('san4', 17, 9.4, 13.4, 60, 130, 'osa'), one('ru100_59', -79.5, 0, 10, 180, 145, 'gun'), one('ru100_59', -67, 0, 13, 180, 140, 'gun'),
-      { ...one('ssn14', 77.6, 0, 10.9, 0, 180, 'metel'), rounds: 14 }, one('rbu6000', 101, 0, 13.6, 0, 180, 'rbu'), ...two('rbu1000', -64, 9, 10.7, 110, 90, 'rbu1'),
+      { ...one('ssn14l', 77.6, 0, 10.6, 0, 180, 'metel'), rounds: 14 }, one('rbu6000', 101, 0, 13.6, 0, 180, 'rbu'), ...two('rbu1000', -64, 9, 10.7, 110, 90, 'rbu1'),
       ...pair('ak630', 40.6, 11.3, 11.8, 60, 110, 'ciws'), ...pair('ak630', 34, 11.3, 11.8, 80, 110, 'ciws'), ...pair('ak630', -92, 9.3, 9.8, 110, 110, 'ciws'), ...pair('ak630', -98, 9.3, 9.8, 120, 110, 'ciws'), ...two('ru533t5', -40, 12.2, 5.4, 90, 70, 'tt'),
     ],
   }, { ...SU, granit: 'Granit (SS-N-19)', fort: 'Fort (SA-N-6)', osa: 'Osa-M (SA-N-4)', metel: 'Metel (SS-N-14)', tt: '53 cm torpedoes' }),
@@ -117,7 +117,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 163.5, B: 19.3, T: 6.2, std: 6930, full: 7900, speed: 32, power: '120,000 shp, 4 gas turbines, 2 shafts', crew: 249, range: '10,500 nm at 14 kts', air: [['ka27', 2]], belt: 0, deck: 0, turret: 5, tds: 0, hull: udaHull, citadel: [-40, 40], superstr: [-62, 32, 8, 14], eye: 25, top: 38, turn: 800, accel: 0.15,
     radar: [{ name: 'MR-212 surface search', range: 45, h: 28, fc: false }, { name: 'MR-145 fire control', range: 36, h: 18, fc: true }], airR: 230, sonar: { active: 16000, passive: 22000 }, tow: { name: 'MG-345 towed sonar', gain: 1.7, max: 15 }, ecm: 0.38, chaff: 30, decoys: 6, defense: 4, noise: 0.6, searchlights: 1, smoke: false,
     mounts: [
-      one('ru100_59', 46.9, 0, 8.7, 0, 145, 'gun'), one('ru100_59', 37.7, 0, 10.8, 0, 142, 'gun'), ...two('ssn14', 22.5, 7.6, 9.6, 8, 180, 'metel'), one('san9', 60, 0, 9.2, 0, 180, 'kinzhal'), one('san9', -36.5, 0, 9.3, 0, 180, 'kinzhal'),
+      one('ru100_59', 46, 0, 8.4, 0, 145, 'gun'), one('ru100_59', 35.4, 0, 10.4, 0, 142, 'gun'), ...two('ssn14', 22.5, 7.6, 9.6, 8, 180, 'metel'), one('san9', 60, 0, 9.2, 0, 180, 'kinzhal'), one('san9', -36.5, 0, 9.3, 0, 180, 'kinzhal'),
       ...pair('ak630', -6.5, 7.2, 9.2, 100, 110, 'ciws'), ...pair('ak630', -10.5, 7.2, 9.2, 100, 110, 'ciws'), ...two('rbu6000', -42, 5.6, 12.2, 150, 170, 'rbu'), ...two('ru533t4', -28.5, 7.2, 6.3, 90, 75, 'tt'),
     ],
   }, { ...SU, metel: 'Rastrub (SS-N-14)', kinzhal: 'Kinzhal (SA-N-9)', tt: '53 cm torpedoes' }),

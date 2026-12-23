@@ -4,6 +4,7 @@ import { defineConfig } from 'vite';
 export default defineConfig({
   root: 'src',
   base: './',
+  define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
   build: {
     outDir: '../game', emptyOutDir: true, target: 'es2022', modulePreload: false, chunkSizeWarningLimit: 1500,
     rollupOptions: { output: { format: 'iife', entryFileNames: 'game.js', assetFileNames: 'game[extname]' } },

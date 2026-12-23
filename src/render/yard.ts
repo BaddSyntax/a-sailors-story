@@ -8,7 +8,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track'; rate: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop'; rate: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
@@ -16,10 +16,14 @@ export class Yard {
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); }
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
+  /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
+  /** how far the stem slopes back, m */ rakeB = 4;
+  /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
+  keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }
 
   /** `flare` above 1 hollows the bow sections; `nose` [length, half width] rounds the deck off at the stem. */
   hull(side: V3, boot: V3, bottom: V3, margin = 0.7, rakeBow = 4, rakeStern = 2, flare = 1, nose?: [number, number]) {
-    const { c, g } = this; let N = 96; const st: { x: number; d: number; w: number; z: number }[] = [];
+    const { c, g } = this; let N = 96; this.rakeB = rakeBow; const st: { x: number; d: number; w: number; z: number }[] = [];
     for (let i = 0; i <= N; i++) {
       const u = i / N, t = u < 0.12 ? u * u / 0.12 * 0.5 + u * 0.5 : u > 0.88 ? 1 - ((1 - u) * (1 - u) / 0.12 * 0.5 + (1 - u) * 0.5) : u, x = (t - 0.5) * c.L * 0.99999;
       const a = hullAt(c, x), b = hullAt(c, x, true); st.push({ x, d: Math.max(0.03, a.hb), w: Math.max(0.0, b.hb), z: a.z });
@@ -40,7 +44,7 @@ export class Yard {
         // Stem and stern slope in below the deck edge; the forefoot is cut away further down.
         const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, ds = nose ? (z < 0 ? 1 : 1 - Math.pow(z / o.z, 2.4)) : z < 0 ? 1 + 0.5 * (-z / T) : e, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * ds * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
         const fl = 1 + (flare - 1) * Math.min(1, Math.max(0, (a.x / c.L - 0.08) / 0.2)), up = (o: typeof a, h: number): V3 => { const z = 0.5 + (o.z - 0.5) * h; return [X(o, z), s * (o.w + (o.d - o.w) * Math.pow(0.06 + 0.94 * h, fl)), z]; };
-        const ring = (o: typeof a): V3[] => { const p = (y: number, z: number): V3 => [X(o, z), y, z]; return [p(0, -T), p(s * full(o) * 0.82, -T * 0.96), p(s * (full(o) * 0.5 + o.w * 0.5), -T * 0.45), p(s * o.w, -0.4), up(o, 0), up(o, 0.25), up(o, 0.5), up(o, 0.75), up(o, 1)]; };
+        const ring = (o: typeof a): V3[] => { const p = (y: number, z: number): V3 => [X(o, z), y, z]; const D = Math.max(0.6, this.keel(o.x)); return [p(0, -D), p(s * full(o) * 0.82, -D * 0.96), p(s * (full(o) * 0.5 + o.w * 0.5), -D * 0.45), p(s * o.w, -0.4), up(o, 0), up(o, 0.25), up(o, 0.5), up(o, 0.75), up(o, 1)]; };
         rings[s > 0 ? 0 : 1].push(ring(a)); if (i === N - 1) rings[s > 0 ? 0 : 1].push(ring(b));
         // Deck: planked centre with a painted steel waterway along the edge.
         const ma = Math.max(0, a.d - margin), mb = Math.max(0, b.d - margin);

@@ -1,4 +1,5 @@
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
+import { className } from '../sim/classnames.ts';
 import { PLANES, type PlaneType } from '../sim/planedefs.ts';
 
 /** One entry of the encyclopedia, with what it can be filtered by. Aircraft ids start with "p:". */
@@ -7,7 +8,7 @@ const ERAS = ['First World War', 'Second World War', 'Cold War', 'Modern'], eraO
 const lateProp = new Set(['e2', 'p3', 'tu95', 'il38']);
 const planeType = (p: PlaneType) => p.kind === 'helo' ? 'Helicopter' : /patrol|reconn|submarine/i.test(p.job) ? 'Patrol' : /scout|airborne|electronic|tanker/i.test(p.job) ? 'Scout and support' : /fighter/i.test(p.job) ? 'Fighter' : 'Bomber and attack';
 export const ENTRIES: Entry[] = [
-  ...Object.values(SHIPS).map((s) => ({ id: s.id, name: s.name + (/\([^)]+\)/.exec(s.cls)?.[0] ? ' ' + /\([^)]+\)/.exec(s.cls)![0] : ''), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: TYPE_NAME[s.type], find: `${s.name} ${s.cls} ${s.role ?? ''}` })),
+  ...Object.values(SHIPS).map((s) => ({ id: s.id, name: className(s), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: TYPE_NAME[s.type], find: `${className(s)} ${s.name} ${s.cls} ${s.role ?? ''}` })),
   ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: p.name, kind: 'Aircraft', era: p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[1] : ERAS[2], nation: p.nation, type: planeType(p), find: `${p.name} ${p.job}` })),
 ].map((e) => ({ ...e, find: e.find.toLowerCase() }));
 
@@ -30,7 +31,7 @@ export function filterBar(el: HTMLElement, id: string, open: (id: string) => voi
     el.querySelectorAll<HTMLSelectElement>('[data-f]').forEach((s) => { const k = s.dataset.f as 'era' | 'nation' | 'type', n = new Map<string, number>(); for (const e of matches(pick, k)) n.set(e[k], (n.get(e[k]) ?? 0) + 1); const vals = [...n.keys()]; vals.sort((a, b) => k === 'era' ? ERAS.indexOf(a) - ERAS.indexOf(b) : a.localeCompare(b)); s.replaceChildren(opt('', LABEL[k], !pick[k]), ...vals.map((v) => opt(v, `${v} (${n.get(v)})`, pick[k] === v))); if (pick[k] && !n.has(pick[k])) s.append(opt(pick[k], `${pick[k]} (0)`, true)); s.classList.toggle('set', !!pick[k]); });
     names.replaceChildren(...(here ? [] : [opt('', hits.length ? 'Choose…' : 'Nothing matches', true)])); const groups = new Map<string, HTMLOptGroupElement>();
     for (const e of [...hits].sort((a, b) => a.name.localeCompare(b.name))) { let g = groups.get(e.type); if (!g) { g = document.createElement('optgroup'); g.label = e.type; groups.set(e.type, g); } g.append(opt(e.id, e.name, e.id === id)); } names.append(...[...groups.keys()].sort().map((k) => groups.get(k)!));
-    $('.cnt').textContent = `${hits.length} ${pick.kind === 'Ships' ? (hits.length === 1 ? 'ship' : 'ships') : 'aircraft'}`;
+    $('.cnt').textContent = `${hits.length} ${pick.kind === 'Ships' ? (hits.length === 1 ? 'class' : 'classes') : 'aircraft'}`;
     $('.hits').replaceChildren(...(hits.length <= 12 ? hits : []).map((e) => { const b = document.createElement('button'); b.textContent = b.title = e.name; b.classList.toggle('on', e.id === id); b.addEventListener('click', () => open(e.id)); return b; }));
     return hits;
   };

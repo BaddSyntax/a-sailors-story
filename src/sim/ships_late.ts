@@ -31,8 +31,8 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'antrim', name: 'HMS Antrim', cls: 'County class', nation: 'Britain', era: C, type: 'DD', year: 1982,
     blurb: 'A handsome ship round a missile the size of a car. She led the recapture of South Georgia, and off San Carlos took a bomb through the Sea Slug magazine that did not go off.',
     L: 158.7, B: 16.5, T: 6.3, std: 5440, full: 6200, speed: 30, power: '60,000 shp, steam and gas turbines, 2 shafts', crew: 471, range: '3,500 nm at 28 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [5, 7.4, 10], step: [0.17, 5] }), citadel: [-34, 34], superstr: [-46, 36, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.12, radar: [r('Type 992 search', 45, 34), r('Type 901 guidance', 34, 18, true)], airR: 220, sonar: { active: 6500, passive: 7000 }, ecm: 0.34, chaff: 24, decoys: 2, defense: 1, noise: 0.8, searchlights: 1,
-    mounts: [on('uk45_45', 56, 0, 0.4, 0, 145, 'gun'), ...both('exocet', 43.5, 2.2, 0.5, 6, 180, 'exo', true), on('seaslug', -72, 0, 0.6, 180, 130, 'slug'), ...both('seacat', -33, 6.4, 3.2, 100, 110, 'cat', true), ...both('us20', 26, 6, 3, 80, 90, 'aa', true)],
+    hull: form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [5, 7.4, 10], step: [0.145, 5] }), citadel: [-34, 34], superstr: [-46, 36, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.12, radar: [r('Type 992 search', 45, 34), r('Type 901 guidance', 34, 18, true)], airR: 220, sonar: { active: 6500, passive: 7000 }, ecm: 0.34, chaff: 24, decoys: 2, defense: 1, noise: 0.8, searchlights: 1,
+    mounts: [on('uk45_45', 56, 0, 0.4, 0, 145, 'gun'), ...both('exocet', 43.5, 2.2, 0.5, 6, 180, 'exo', true), on('seaslug', -65, 0, 0.6, 180, 130, 'slug'), ...both('seacat', -23, 6.6, 0.4, 100, 110, 'cat', true), ...both('us20', 24, 5.4, 5.7, 80, 90, 'aa', true)],
   }, L),
   leander: build({
     id: 'leander', name: 'HMS Leander', cls: 'Leander class, Ikara conversion', role: 'Frigate', nation: 'Britain', era: C, type: 'DD', year: 1976,
@@ -46,14 +46,14 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'The first big warships to run on gas turbines alone. The whistle carried for miles and sailors called them the singing frigates.',
     L: 144, B: 15.8, T: 4.6, std: 3400, full: 4390, speed: 36, power: '72,000 shp, 4 gas turbines, 2 shafts', crew: 266, range: '3,500 nm at 18 kts', ...none,
     hull: form({ bow: 0.44, run: 0.28, stern: 0.6, swl: 0.46, z: [4.4, 5.4, 8.8] }), citadel: [-32, 32], superstr: [-40, 38, 5, 12], eye: 22, top: 36, turn: 640, accel: 0.16, radar: [r('Head Net search', 40, 28), r('Peel Group guidance', 32, 18, true)], airR: 160, sonar: { active: 4500, passive: 4500 }, ecm: 0.24, chaff: 12, decoys: 2, defense: 1.6, noise: 1.5, searchlights: 2,
-    mounts: [on('ru76t', 54.5, 0, 0.3, 0, 145, 'gun'), on('san1', 43.5, 0, 2.6, 0, 140, 'volna'), on('san1', -46, 0, 2.6, 180, 140, 'volna'), on('ru76t', -57, 0, 0.3, 180, 145, 'gun'), { ...on('ru533t5', -2, 0, 0.3, 90, 180, 'tt53'), stow: 180 }, ...both('rbu6000', 34, 4.4, 2.6, 15, 150, 'rbu', true), ...both('rbu1000', -39, 5, 2.6, 165, 140, 'rbu1', true)],
+    mounts: [on('ru76t', 52, 0, 0.3, 0, 145, 'gun'), on('san1', 41, 0, 2.6, 0, 140, 'volna'), on('san1', -38.4, 0, 2.4, 180, 140, 'volna'), on('ru76t', -48.6, 0, 0.3, 180, 145, 'gun'), { ...on('ru533t5', -2, 0, 0.3, 90, 180, 'tt53'), stow: 180 }, ...both('rbu6000', 28.6, 3.4, 4.9, 15, 150, 'rbu', true), ...both('rbu1000', -31, 4, 2.4, 165, 140, 'rbu1', true)],
   }, { ...L, gun: '76 mm guns' }),
   kronstadt: build({
     id: 'kronstadt', name: 'Kronshtadt', cls: 'Project 1134A (Kresta II)', nation: 'USSR', era: C, type: 'CG', year: 1973,
     blurb: 'Built to find American missile submarines. For years NATO took her two boxes of Metel rockets for anti-ship missiles and planned accordingly.',
     L: 158.9, B: 16.8, T: 6, std: 5600, full: 7535, speed: 34, power: '91,000 shp steam, 2 shafts', crew: 380, range: '5,200 nm at 18 kts', air: [['ka25', 1]], ...none,
     hull: form({ bow: 0.42, run: 0.26, stern: 0.62, swl: 0.48, z: [4.8, 6, 10] }), citadel: [-38, 36], superstr: [-44, 42, 5.6, 14], eye: 26, top: 44, turn: 720, accel: 0.13, radar: [r('Volga surface search', 44, 32), r('Head Lights guidance', 36, 22, true)], airR: 230, sonar: { active: 9000, passive: 8000 }, ecm: 0.32, chaff: 24, decoys: 4, defense: 3, noise: 1.1, searchlights: 2,
-    mounts: [on('san3', 52, 0, 2.6, 0, 145, 'shtorm'), on('san3', -46, 0, 2.6, 180, 145, 'shtorm'), ...both('rastrub4', 27, 6.4, 1.2, 6, 180, 'metel', true), ...both('ru57_80', -12, 6.6, 3, 90, 85, 'gun'), ...both('ak630', 6, 6, 5.4, 85, 110, 'ak'), ...both('ru533t5', -26, 6.4, 0.3, 90, 60, 'tt53', true), ...both('rbu6000', 61, 3, 0.4, 15, 150, 'rbu', true), ...both('rbu1000', -56, 5, 0.4, 165, 140, 'rbu1', true)],
+    mounts: [on('san3', 45, 0, 2.8, 0, 145, 'shtorm'), on('san3', -42, 0, 2.8, 180, 145, 'shtorm'), ...both('rastrub4', 20.6, 6.8, 0.6, 6, 180, 'metel', true), ...both('ru57_80', -17, 5, 2.9, 90, 85, 'gun'), ...both('ak630', 8.6, 5, 2.9, 85, 110, 'ak'), ...both('ru533t5', -26, 7, 0.3, 90, 60, 'tt53', true), ...both('rbu6000', 61, 3, 0.4, 15, 150, 'rbu', true), ...both('rbu1000', -56, 5, 0.4, 165, 140, 'rbu1', true)],
   }, { ...L, gun: '57 mm guns' }),
   grisha: build({
     id: 'grisha', name: 'MPK-44', cls: 'Project 1124 Albatros (Grisha)', role: 'Corvette', nation: 'USSR', era: C, type: 'DD', year: 1977,

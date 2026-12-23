@@ -32,6 +32,7 @@ export const MODERN: Record<string, Weapon> = {
   asroc: msl({ id: 'asroc', name: 'ASROC, Mk 16 launcher', role: 'asw', speed: 300, range: 10000, min: 800, warhead: 44, alt: 900, term: 300, tubes: 8, rounds: 16, reload: 60, launcher: 'arm', train: 20, size: 3, icon: 'asw', payload: 'mk46air', gap: 4, len: 4.6, nuke: 10 }),
   vlasroc: msl({ id: 'vlasroc', name: 'ASROC, Mk 41 cells', role: 'asw', speed: 300, range: 12000, min: 1000, warhead: 44, alt: 900, term: 300, tubes: 16, rounds: 16, launcher: 'vls', size: 0.5, icon: 'asw', payload: 'mk46air', gap: 4, len: 4.9 }),
   ssn14: msl({ id: 'ssn14', name: 'Rastrub (SS-N-14)', role: 'asw', nuke: 5, speed: 290, range: 50000, min: 5000, warhead: 185, alt: 400, term: 150, tubes: 4, rounds: 4, size: 2.8, icon: 'asw', payload: 'ut40air', gap: 5, len: 7.2, dia: 0.57, rcs: 0.6 }),
+  ssn14l: msl({ id: 'ssn14l', name: 'Rastrub (SS-N-14), deck launcher', role: 'asw', nuke: 5, speed: 290, range: 50000, min: 5000, warhead: 185, alt: 400, term: 150, tubes: 4, rounds: 4, size: 2.8, icon: 'asw', payload: 'ut40air', gap: 5, len: 7.2, dia: 0.57, rcs: 0.6 }),
   rbu6000: { kind: 'dc', id: 'rbu6000', name: 'RBU-6000 rocket launcher', charge: 23, sink: 11, tubes: 12, reload: 60, rounds: 96, throw: 0, fwd: 5800, icon: 'dc', size: 1.7, train: 30, engage: 5500, armor: 0 } as DepthCharge,
   rbu1000: { kind: 'dc', id: 'rbu1000', name: 'RBU-1000 rocket launcher', charge: 55, sink: 11, tubes: 6, reload: 120, rounds: 48, throw: 0, fwd: 1000, icon: 'dc', size: 1.6, train: 20, engage: 1000, armor: 0 } as DepthCharge,
 

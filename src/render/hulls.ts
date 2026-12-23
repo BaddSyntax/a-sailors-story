@@ -1,3 +1,4 @@
+import { aerials, runningGear } from './running_gear.ts';
 import { HULLS_BIG } from './hulls_big.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
@@ -109,7 +110,7 @@ function typeVII(c: ShipClass) {
   for (const x of [11.8, -12.2, -23]) { g.cyl(x, 0, y.z(x), y.z(x) + 0.1, 0.4, 0.4, p.steel, shade(p.steel, 1.05), K.STEEL, 1, 18); g.box(x, 0, y.z(x) + 0.1, 0.5, 0.06, 0.05, p.dark); }
   g.cyl(26.2, 0, y.z(26.2), y.z(26.2) + 0.45, 0.24, 0.2, p.steel, rim); g.cyl(28.2, 0.22, y.z(28.2), y.z(28.2) + 0.5, 0.13, 0.13, p.dark, p.steel); both((s) => { for (const x of [-26, -21, -11, 11, 17, 25]) for (const d of [-0.22, 0.22]) g.cyl(x + d, s * (y.hb(x) - 0.16), y.z(x), y.z(x) + 0.26, 0.08, 0.08, p.dark, p.steel); });
   // Bow plane and stern gear guards showing through clear water.
-  both((s) => { g.prism([[25.2, s * 0.5], [27.6, s * 0.4], [27.2, s * 2.1], [26.6, s * 2.4], [25.5, s * 2.4]], -1.75, -1.6, low, low); g.prism([[-29.9, s * 0.4], [-27.2, s * 0.6], [-27.5, s * 2.4], [-29.5, s * 2.4]], -2.5, -2.35, low, low); g.tube([-26, s * 1.5, -3], [-28.6, s * 1.5, -3], 0.18, 0.12, low, 7); g.cyl(-28.75, s * 1.5, -3.6, -2.4, 0.06, 0.6, hex(0x7a5a34)); g.box(-30.4, s * 0.7, -3.8, 1.3, 0.1, 2.2, low); });
+  both((s) => { g.prism([[25.2, s * 0.5], [27.6, s * 0.4], [27.2, s * 2.1], [26.6, s * 2.4], [25.5, s * 2.4]], -1.75, -1.6, low, low); g.prism([[-29.9, s * 0.4], [-27.2, s * 0.6], [-27.5, s * 2.4], [-29.5, s * 2.4]], -2.5, -2.35, low, low); g.tube([-26, s * 1.5, -3], [-28.6, s * 1.5, -3], 0.18, 0.12, low, 7); g.box(-30.4, s * 0.7, -3.8, 1.3, 0.1, 2.2, low); });
   // Net-cutter stem and jumping wires with their insulators.
   g.tube([31.6, 0, 2.2], [33.2, 0, 3.1], 0.05, 0.05, p.dark, 5); g.tube([32.8, 0, 2.3], [33.2, 0, 3.1], 0.05, 0.05, p.dark, 5); g.tube([4.6, 0, 5.3], [33.1, 0, 3.05], 0.022, 0.022, p.dark, 4); both((s) => { g.tube([-4.1, s * 0.8, 4.65], [-25.4, 0, 2.7], 0.022, 0.022, p.dark, 4); g.tube([-25.9, s * 0.3, 1.1], [-25.4, 0, 2.7], 0.05, 0.04, p.steel, 5); }); g.tube([-25.4, 0, 2.7], [-32.8, 0, 0.9], 0.022, 0.022, p.dark, 4); for (const t of [0.06, 0.09, 0.12]) g.tube([4.6 + 28.5 * t, 0, 5.3 - 2.25 * t], [4.75 + 28.5 * t, 0, 5.29 - 2.25 * t], 0.07, 0.07, hex(0xc9c5b8), 6);
   y.flag('Germany', -4.4, 5.6, 0.6); return y;
@@ -120,4 +121,4 @@ const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels:
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
   fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };

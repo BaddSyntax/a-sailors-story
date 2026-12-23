@@ -1,3 +1,4 @@
+import { kievIsland } from './hulls_soviet.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -63,12 +64,8 @@ function kiev(c: ShipClass) {
   dashes(y, -112, 56, 5.4, Z + 0.01, 0.5, 0.08, 9); for (const k of [-6.4, 6.4]) dashes(y, -112, 52, 5.4 + k, Z + 0.01, 0.2, 0.08, 4); for (const x of [-100, -76, -52, -28, -4, 20]) circle(g, x, 5.4 + (x + 112) * 0.08, Z + 0.01, 4.6, 0.35);
   // Overhang and its supports on the port side.
   for (let x = -96; x < 46; x += 11.8) g.tube([x, 15, Z - 4.6], [x, 21.4, Z - 1.1], 0.4, 0.34, p.steel, 6);
-  y.offset(-10.8, () => {
-    const g = y.g;
-    y.tier(-46, 48, 4.8, 4.2, Z, Z + 3.6, { ch: 1.4 }); y.tier(-42, 44, 4.5, 3.9, Z + 3.6, Z + 7, { ch: 1.2 }); y.tier(12, 42, 4.4, 3.6, Z + 7, Z + 13, { ch: 1.2 }); windows(y, 30, 42, 3.6, Z + 11); y.tier(16, 36, 3.6, 3, Z + 13, Z + 16, { ch: 1 }); y.tier(-38, -30, 3.4, 3.4, Z + 7, Z + 10, { ch: 0.8 });
-    dome(g, 33, 0, Z + 16, 1.8, 2.8, WHITE); tower(y, 23, 0, Z + 15.6, Z + 27, 3.4, 3, 1.6, 1.6); panel(y, 23.6, 0, Z + 28, 8, 4, 0.2, 0.3); panel(y, 22.2, 0, Z + 28, 7, 3.4, 0.2, 3.5); y.mast(21, Z + 26, Z + 41, [[Z + 32, 5]], 0); for (const z of [Z + 19, Z + 23]) g.box(23, 0, z, 6.4, 7, 0.2, p.steel, p.roof, K.GRATE);
-    g.prism(quad(-14, 0, 6.4, 3.4), Z + 7, Z + 16.4, p.steel, shade(p.roof, 0.6), K.STEEL, quad(-14.6, 0, 5.4, 2.8)); for (const x of [-18, -14.6, -11.2]) pit(y, x, 0, Z + 16.3, 1.2); g.cyl(3, 0, Z + 7, Z + 15.4, 1.8, 1.6, p.steel, p.roof); panel(y, 3, 0, Z + 16.6, 7.4, 4, 0.2, 1); two((s) => { dish(y, 40, s * 2, Z + 13, 1.6, 0, 1); dish(y, -26, s * 2, Z + 7, 1.6, Math.PI, 1.4); dish(y, 8, s * 2.8, Z + 7, 0.9, s * 1.5, 1.6); crt(y, -4, s * 3, Z + 7); whip(y, 14, s * 3.4, Z + 13, 9); }); y.flag('USSR', 1, Z + 20, 2.8);
+  y.offset(-10.8, () => { kievIsland(y, Z); y.flag('USSR', -13, Z + 24, 2.8);
   }); lattice(y, 48, -8, Z, Z + 6, 1.6, 1, 2); two((s) => { for (const x of [-60, -30]) y.boat(x, s * 15.8, 9, 9, 2.6); }); y.breakwater(108, 5, 1.2); y.anchors(114, 125, 1.6, 2, 0.9); return y;
 }
 const e = (f: Entry['f'], paint: string, funnels: V3[]): Entry => ({ f, paint, funnels });
-export const HULLS_CV: Record<string, Entry> = { enterprise: e(enterprise, 'USA', [[-1.5, -13.6, 32]]), illustrious: e(illustrious, 'Britain', [[4, -13, 26.2]]), invincible: e(invincible, 'rn80', [[13.4, -12.2, 27.4], [-22, -12.2, 27.4]]), kiev: e(kiev, 'ussr', [[-14.6, -10.8, 30.4]]) };
+export const HULLS_CV: Record<string, Entry> = { enterprise: e(enterprise, 'USA', [[-1.5, -13.6, 32]]), illustrious: e(illustrious, 'Britain', [[4, -13, 26.2]]), invincible: e(invincible, 'rn80', [[13.4, -12.2, 27.4], [-22, -12.2, 27.4]]), kiev: e(kiev, 'ussr', [[-6, -10.8, 38]]) };

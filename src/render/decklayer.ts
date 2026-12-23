@@ -12,8 +12,8 @@ const lift0 = (t: string) => (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
 /** An aircraft standing on its wheels, or with the engine running. */
 function standing(id: string, st: 'parked' | 'folded' | 'run') {
   const k = id + st; let q = geos.get(k); if (q) return q; const g = new Geo(), dark = hex(0x1d2124), z = lift0(id), kind = PLANES[id].kind;
-  g.add(plane(id, st === 'run' ? (kind === 'prop' ? 'flying' : 'parked') : st), 0, 0, z);
-  if (kind === 'jet') { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); } else for (const s of [1, -1]) g.tube([1.2, s * 1.5, 0.35], [1.2, s * 1.72, 0.35], 0.36, 0.36, dark, 8);
+  g.add(plane(id, st === 'run' && kind !== 'prop' ? 'parked' : st), 0, 0, z);
+  if (kind === 'jet') { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); }
   q = g.build(); geos.set(k, q); return q;
 }
 /** The hangar with the flight deck lifted off: hull outline, side bays, walls, bulkhead tracks and lift wells. */
