@@ -3,6 +3,7 @@ import { wrap } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import type { Role } from '../sim/planedefs.ts';
 import { air, deckState, flights, launchStrike, recall } from '../sim/air.ts';
+import { canArm } from '../sim/stores.ts';
 
 /** Launch orders: pick aircraft, load and number, then a target ship or a patch of sea. */
 export class AirPanel {
@@ -36,7 +37,7 @@ export class AirPanel {
     if (this.el.hidden) return; const { w, s } = this, t = PLANES[this.type], hold = deckState(w, s, t), c = s.targetId >= 0 ? w.contact(s.side, s.targetId) : undefined, tgt = this.area ? `Area ${(Math.hypot(this.area.x - s.x, this.area.y - s.y) / 1000).toFixed(0)} km away` : c ? `${c.src === 'visual' ? w.ships[c.id].name : 'Contact'}, ${(Math.hypot(c.x - s.x, c.y - s.y) / 1000).toFixed(0)} km` : 'No target chosen';
     this.el.innerHTML = `<div class="hd"><b>Air operations</b><button data-k="auto" class="${s.airAuto ? 'on' : ''}">${s.airAuto ? 'Air officer: auto' : 'Air officer: manual'}</button><button data-k="close" aria-label="Close">×</button></div>
       <div class="types">${s.air.map((g) => `<button data-k="type" data-v="${g.type}" class="${g.type === this.type ? 'on' : ''}">${PLANES[g.type].name.replace(/^\S+ /, '')}<small>${g.ready} ready${g.turn.length ? `, ${g.turn.length} rearming` : ''}</small></button>`).join('')}</div>
-      <div class="row"><span>${t.job}</span><select data-k="load" aria-label="Load">${t.loads.map((l) => `<option value="${l.id}"${l.id === this.load ? ' selected' : ''}>${l.label}</option>`).join('')}</select></div>
+      <div class="row"><span>${t.job}</span><select data-k="load" aria-label="Load">${t.loads.map((l) => { const a = canArm(s, t, l); return `<option value="${l.id}"${l.id === this.load ? ' selected' : ''}>${l.label}${a.n < 1 ? ' (none left)' : a.n < 40 && l.stores.length ? ` (for ${a.n})` : ''}</option>`; }).join('')}</select></div>
       <div class="row"><button data-k="n" data-v="-1" aria-label="Fewer">−</button><b>${this.n}</b><button data-k="n" data-v="1" aria-label="More">+</button><button data-k="ship" class="${this.area || this.picking ? '' : 'on'}">Target ship</button><button data-k="area" class="${this.area || this.picking ? 'on' : ''}">${this.picking ? 'Tap the sea…' : 'Pick area'}</button></div>
       <div class="row"><span>${tgt}</span>${this.canEscort() ? `<button data-k="esc" class="${this.escort ? 'on' : ''}" aria-pressed="${this.escort}">Escort</button>` : ''}<button data-k="go" class="go" ${air(s, this.type)?.ready ? '' : 'disabled'}>Launch</button></div>${hold ? `<div class="row"><span class="hold">${hold}</span>${hold.startsWith('Needs') ? '<button data-k="wind">Into the wind</button>' : ''}</div>` : ''}
       ${this.standing()}
