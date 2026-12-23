@@ -1,6 +1,6 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { DK, badge, blades, cutAt, foil, insignia, loft, mirror, office, onBody, squat, wings } from './planes_base.ts';
+import { DK, badge, blades, crew, cutAt, foil, insignia, loft, mirror, office, onBody, squat, wings } from './planes_base.ts';
 import type { Fold, Mark, Row, Sec, Skin, St } from './planes_base.ts';
 
 export { blades, onBody } from './planes_base.ts';
@@ -27,7 +27,7 @@ const crown = (z: number, l: number, t: number, th: number, z1: number, a = 0.6)
 /** National marking wrapped on the side of a body. */
 export function sideMark(g: Geo, b: Skin, x: number, z: number, r: number, mark: Mark) {
   const t = new Geo(); insignia(t, 0, 0, 0, r, mark);
-  mirror((s) => { const q = (i: number): V3 => b.flank(x - s * t.p[i + 1], z + t.p[i], s, 0.03 + t.p[i + 2]); for (let i = 0; i < t.p.length; i += 9) { const c: V3 = [t.c[i], t.c[i + 1], t.c[i + 2]], A = q(i), B = q(i + 3), C = q(i + 6), u = [B[0] - A[0], B[2] - A[2]], v = [C[0] - A[0], C[2] - A[2]]; if (Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-6) continue; g.tri(A, B, C, c, K.CANVAS, [0, s, 0], [0, s, 0], [0, s, 0]); } });
+  mirror((s) => { const q = (i: number): V3 => b.flank(x - s * t.p[i + 1], z + t.p[i], s, 0.035 + t.p[i + 2] * 1.6); for (let i = 0; i < t.p.length; i += 9) { const c: V3 = [t.c[i], t.c[i + 1], t.c[i + 2]], A = q(i), B = q(i + 3), C = q(i + 6), u = [B[0] - A[0], B[2] - A[2]], v = [C[0] - A[0], C[2] - A[2]]; if (Math.abs(u[0] * v[1] - u[1] * v[0]) < 1e-6) continue; g.tri(A, B, C, c, K.CANVAS, [0, s, 0], [0, s, 0], [0, s, 0]); } });
 }
 /** Four-cornered patch (window, door) laid on the side of a body. Corners are x, z. */
 export function pane(g: Geo, b: Skin, q: [P2, P2, P2, P2], s: number, col: V3, kind = K.GLASS, e = 0.025, n = 4) {
@@ -192,7 +192,7 @@ export const PROPS: Record<string, Prop> = {
     extra: (g, c, st) => { if (st !== 'folded') torpedo(g, c, 0.95, -0.95); rearGun(g, c, 5.55, 0.86); mast(g, c, 5.0, 0.95, 0.55, [9.2, 1.74]); },
   },
   ar196: {
-    n: 4.8, dz: 0.8, top: 0x46543f, low: 0x9fb4bb, mark: 'cross', badge: [4.4, 0.62], side: [7.2, -0.6, 0.42],
+    n: 4.8, dz: 0.8, top: 0x46543f, low: 0x9fb4bb, mark: 'cross', badge: [4.4, 0.62], side: [7.0, -0.6, 0.34],
     cowl: [[0.68, 0.62, 0.52, -0.68], [0.8, 0.74, 0.64, -0.8], [1.2, 0.8, 0.69, -0.85], [1.75, 0.76, 0.62, -0.82]],
     body: [[1.65, 0.6, 0.5, -0.75], [2.4, 0.68, 0.56, -1.05, 2.2], [3.6, 0.72, 0.5, -1.16, 2.4], [5.2, 0.7, 0.1, -1.22, 2.4], [6.5, 0.6, 0.06, -1.22, 2.3], [8, 0.46, -0.2, -1.22, 2.2], [9.4, 0.3, -0.42, -1.18], [10.6, 0.05, -0.7, -0.92]],
     seats: [3.85, 4.95], canopy: [[2.7, 0.1, 0.55, 0], [3.0, 0.38, 0.74, 0], [3.3, 0.44, 0.88, 0], [4.2, 0.45, 0.78, 0], [5.1, 0.44, 0.64, 0], [5.4, 0.38, 0.3, 0]], frames: [3.0, 3.3, 4.0, 4.6, 5.1],
@@ -224,7 +224,7 @@ export const PROPS: Record<string, Prop> = {
     prop: [0.12, 1.62, 3, 0.1, 0.18], gear: [2.3, 1.5, -2.2, 0.4, 0.5, -0.6], fixed: true, tailwheel: [9.6, -0.72],
     extra: (g, c, st) => {
       const X = c.X, z = c.dz, wire = hex(0x3c4240), leather = hex(0x3d3126);
-      for (const [d, r] of [[3.75, 0.33], [4.7, 0.36], [5.55, 0.34]]) { g.cyl(X(d), 0, 0.66 + z, 0.84 + z - (d - 3.7) * 0.05, r, r * 1.05, leather, hex(0x1e1b17), K.CANVAS, 1, 16); } g.box(X(3.42), 0, 0.9 + z, 0.04, 0.55, 0.28, hex(0x46606c), hex(0x46606c), K.GLASS); rearGun(g, c, 5.7, 0.86); torpedo(g, c, 0.65, -1.0, 4.9);
+      for (const [d, r] of [[3.75, 0.33], [4.7, 0.36], [5.55, 0.34]]) { g.cyl(X(d), 0, 0.66 + z, 0.84 + z - (d - 3.7) * 0.05, r, r * 1.05, leather, hex(0x1e1b17), K.CANVAS, 1, 16); crew(g, X(d + 0.08), 0, 0.42 + z - (d - 3.7) * 0.05, { helmet: 0x6a4a30, suit: 0x8a8560, back: 0.45 }); } g.box(X(3.42), 0, 0.9 + z, 0.04, 0.55, 0.28, hex(0x46606c), hex(0x46606c), K.GLASS); rearGun(g, c, 5.7, 0.86); torpedo(g, c, 0.65, -1.0, 4.9);
       mirror((s) => { for (const d of [2.35, 3.5]) strut(g, [X(d + 0.25), s * 0.5, 0.75 + z], [X(d), s * 0.75, 1.5 + z], c.mid); if (st === 'folded') return; for (const d of [2.45, 3.95]) for (const y of [4.65]) strut(g, [X(d + 0.3), s * y, -0.25 + z], [X(d), s * y, 1.6 + z], c.mid, 0.05); for (const d of [2.45, 3.95]) strut(g, [X(d + 0.3), s * 1.4, -0.42 + z], [X(d), s * 1.4, 1.5 + z], c.mid, 0.05); for (const [a, b, p, q] of [[1.4, 4.65, -0.42, 1.6], [1.4, 4.65, 1.5, -0.25]]) for (const d of [2.6, 4.0]) g.tube([X(d), s * a, p + z], [X(d), s * b, q + z], 0.014, 0.014, wire, 3, K.CANVAS, false); });
       for (let i = 0; i < 9; i++) { const a = (i / 9) * 6.28; g.tube([X(0.95), Math.cos(a) * 0.5, Math.sin(a) * 0.5 + z], [X(1.05), Math.cos(a) * 0.6, Math.sin(a) * 0.6 + z], 0.06, 0.05, hex(0x4b4642), 5); } g.tube([X(1.2), -0.55, -0.35 + z], [X(2.3), -0.72, -0.4 + z], 0.08, 0.07, DK, 7, K.DARK);
     },

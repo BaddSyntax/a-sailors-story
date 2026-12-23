@@ -67,7 +67,7 @@ export function wheels(g: Geo, o: NonNullable<Jet['gear']>, up: V3, belly?: (x: 
 }
 
 export function jet(o: Jet, state: string): Geo {
-  const g = new Geo(), top = hex(o.top), low = hex(o.low), folded = state === 'folded', fly = state === 'flying', seg = fly ? 26 : 16, sub = fly ? 3 : 2;
+  const g = new Geo(), top = hex(o.top), low = hex(o.low), folded = state === 'folded', fly = state === 'flying', seg = fly ? 22 : 16, sub = fly ? 3 : 2, ps = fly ? 14 : 12;
   const skin = (x: number, up: number): V3 => (o.radome && x > o.radome[0] ? hex(o.radome[1]) : up < -0.35 ? low : top), glass = o.glass === undefined ? GLASS : hex(o.glass);
   const hull = new Geo(); loft(hull, o.body[0][1] > 0.02 ? nosed(o.body, Math.min(0.25, o.body[0][1])) : o.body, skin, { seg, sub }); for (const m of o.more ?? []) loft(hull, m, skin, { seg: Math.max(12, seg - 6), sub });
   // Canopy: panes let into a metal frame, with the crew in the opening under it.
@@ -77,7 +77,7 @@ export function jet(o: Jet, state: string): Geo {
   }
   g.add(hull);
   for (const n of o.nac ?? []) mirror((s) => loft(g, n.st, skin, { seg, sub, side: s, cap: DK }));
-  for (const n of o.pods ?? []) { const c = n.col === undefined ? skin : (_: number, up: number) => (up < -0.35 ? shade(hex(n.col!), 1.15) : hex(n.col!)); if (n.one) pod(g, n, c, { seg, sub, side: 1 }); else mirror((s) => pod(g, n, c, { seg, sub, side: s })); }
+  for (const n of o.pods ?? []) { const c = n.col === undefined ? skin : (_: number, up: number) => (up < -0.35 ? shade(hex(n.col!), 1.15) : hex(n.col!)); if (n.one) pod(g, n, c, { seg: ps + 4, sub: 2, side: 1 }); else mirror((s) => pod(g, n, c, { seg: ps, sub: 2, side: s })); }
   wings(g, folded && o.swept ? o.swept : o.wing, shade(top, 1.03), low, folded, o.swept ? undefined : o.fold, shade(top, 1.18)); wings(g, o.tail, top, low, false);
   for (const f of o.fins) for (const s of f.y ? [1, -1] : [1]) {
     const c = f.col === undefined ? top : hex(f.col), cant = Math.tan(((f.cant ?? 0) * Math.PI) / 180), P: FinSt[] = f.pts ?? [f.root!, f.tip!], z0 = P[0][2], z1 = P[P.length - 1][2];
