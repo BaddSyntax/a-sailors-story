@@ -28,6 +28,7 @@ export const PLANS_ITALY3: Plan[] = [
     air: [['ab212', 9]], blurb: 'The flagship of the Italian fleet for almost twenty years, carrying nine helicopters in a hangar under the flight deck. In 1979 she led three ships to the South China Sea to pick up Vietnamese refugees from their boats.',
     hull: { z: [0, 8.4, 60, 9, 61.4, 6.4, 75, 6.8, 100, 9.6], rake: 5, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 12.6, 8.4], ['h', 34, 51.4, 0.66, 5.4], ['h', 34.4, 38, 0.4, 4.6], ['g', 'rtn10', 35.4, 0, 0.5], ['m', 38.8, 27, 'mack', { at: 26.6, r: 3.6, yards: [] }], ['g', 'sps52c', 39.6, 0, 27.2], ['m', 41.2, 37, 'pole', { yards: [34.6, 2.6] }], ['k', 43.4, 0.2, 13, 1, 0.2], ['h', 51.6, 68, 0.7, 5, { r: 1 }], ['h', 52, 66.6, 0.5, 5], ['m', 54.8, 30.6, 'mack', { at: 30, r: 3.8, yards: [] }], ['g', 'sps40', 55.6, 0, 31], ['m', 53, 44, 'pole', { yards: [41.6, 3, 37.8, 3] }], ['g', 'spg55', 60.8, 0, 3.6], ['g', 'spg55', 64, 0, 0.6], ['g', 'rtn10', 66.2, 0.36, 0.4], ['b', 65, 68, 0.6, 'late', 1, { top: 17 }], ['h', 72.4, 77.8, 0.34, 3], ['h', 62.4, 72.2, 0.62, 2.6], ['o', [57], 0.88, 8, 0.4]],
+    shed: { lift: -39 },
     guns: [['terrier', 80.4, 0, 0.1], ['it76_62m', [70.4, 64, 45, 33.2], 0.76, 0.1], ['otomat1', [48.6, 52.4], 0.8, 0.1, { face: 60 }], ['it40t', 31, 0.5, 0.1], ['mk32', 38, 0.86, 0.1]],
   },
   {
