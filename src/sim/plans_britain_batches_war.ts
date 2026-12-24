@@ -103,7 +103,7 @@ export const PLANS_BRITAIN_BATCHES_WAR: Plan[] = [
     batch: ['achates', 'Codrington, leader', 'Twenty feet longer, with a fifth gun between the funnels and room for a flotilla commander and his staff.'],
     blurb: 'Led the first flotilla of the new destroyers and turned so wide that she was a trial to those behind her. She made seven trips to Dunkirk and was bombed alongside at Dover in July 1940.',
     num: 'D65', hull: { z: [0, 3, 55, 3, 55, 5.2, 100, 6.6], rake: 1, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 11, 19.6, 0.42, 2.8, { r: 2, rail: 2 }], ['h', 56, 77, 0.56, 2.8, { r: 1, rail: 2 }], ['h', 56.4, 66.4, 0.56, 1.9, { r: 1, rail: 2 }], ['b', 56.8, 66, 0.5, 'open', 2, { top: 14 }], ['g', 'ukddt', 63, 0, 0.1], ['f', 39.6, 11.6, 3.4, 2.4, { rake: 0.5, base: 0.8 }], ['f', 50.4, 13, 3.6, 2.6, { rake: 0.5, base: 0.8, cap: 'clinker' }], ['m', 56, 29, 'tripod', { legs: -1.6, at: 17, r: 0, yards: [25, 3.4] }], ['m', 19, 14, 'pole', { yards: [12.4, 1.2] }], ['h', 27.8, 29.2, 0.3, 2.6], ['l', [28.5], 0, 0.6], ['h', 42.6, 47, 0.36, 2.4], ['o', [47], 0.8, 7.5, 1.6], ['o', [36.4], 0.8, 7, 1.4], ['r', [69.6], 0.6], ['v', [42, 47.6], 0.4, 0.3]],
+    parts: [['h', 11, 19.6, 0.42, 2.8, { r: 2, rail: 2 }], ['h', 56, 77, 0.56, 2.8, { r: 1, rail: 2 }], ['h', 56.4, 66.4, 0.56, 1.9, { r: 1, rail: 2 }], ['b', 57.4, 66, 0.5, 'slab', 1, { top: 13 }], ['g', 'ukddt', 63, 0, 0.1], ['f', 39.6, 11.6, 3.4, 2.4, { rake: 0.5, base: 0.8 }], ['f', 50.4, 13, 3.6, 2.6, { rake: 0.5, base: 0.8, cap: 'clinker' }], ['m', 56, 29, 'tripod', { legs: -1.6, at: 17, r: 0, yards: [25, 3.4] }], ['m', 19, 14, 'pole', { yards: [12.4, 1.2] }], ['h', 27.8, 29.2, 0.3, 2.6], ['l', [28.5], 0, 0.6], ['h', 42.6, 47, 0.36, 2.4], ['o', [47], 0.8, 7.5, 1.6], ['o', [36.4], 0.8, 7, 1.4], ['r', [69.6], 0.6], ['v', [42, 47.6], 0.4, 0.3]],
     guns: [['uk47_45s', [81, 73.4, 45.2, 15.4, 7], 0, [0.2, 0.05, 0.05, 0.05, 0.2]], ['ukt4', [23.9, 33.4], 0, 0.6], ['ukpom1', 47.6, 0.46, 0.1], ['dcrail', 2.4, 0.4]], labels: { main: '4.7-inch guns' },
   },
   {
@@ -112,7 +112,7 @@ export const PLANS_BRITAIN_BATCHES_WAR: Plan[] = [
     blurb: 'Laid mines by night close to the enemy coast. In August 1940 her flotilla ran into a German field off Texel: Esk and Ivanhoe sank and Express came home without her bow.',
     num: 'H61', hull: { z: [0, 3.1, 60, 3.2, 60, 5.4, 100, 6.3], rake: 1, stern: 'round', ports: 1, plank: false },
     parts: [['h', 15, 24, 0.4, 2.8, { r: 2, rail: 2 }], ['h', 61, 80, 0.56, 2.8, { r: 1, rail: 2 }], ['h', 61.8, 71, 0.56, 1.9, { r: 1, rail: 2 }], ['b', 62, 70.6, 0.5, 'slab', 1, { top: 12 }], ['g', 'ukddt', 67.6, 0, 0.1], ['f', 44.6, 10.6, 3.1, 2.1, { rake: 1, base: 0.8 }], ['f', 57.8, 12.2, 3.3, 2.3, { rake: 0.9, base: 0.8 }], ['m', 61, 26, 'pole', { rake: 1.6, yards: [20, 3.6] }], ['m', 23.6, 15, 'pole', { yards: [12.6, 1.2] }], ['h', 32, 35.4, 0.3, 2.8], ['l', [33.6], 0, 0.6], ['h', 48.6, 53.4, 0.4, 2.4], ['o', [57], 0.82, 7.5, 1.4], ['r', [73.6], 0.6], ['v', [47, 55.4], 0.42, 0.3]],
-    guns: [['uk47_45s', [77, 18], 0, [0.05, 0.05]], ['uk05q', 51, 0.3, 0.1], ['minexvii', 2.6, 0.5, 0, { face: 180, rounds: 30 }]], labels: { main: '4.7-inch guns' },
+    guns: [['uk47_45s', [77, 18], 0, [0.05, 0.05]], ['uk05q', 51, 0.3, 0.1], ['minexvii', 9, 0.5, 0, { face: 180, rounds: 30 }]], labels: { main: '4.7-inch guns' },
   },
   {
     ...HIND, id: 'blackswan40', name: 'HMS Black Swan', cls: 'Black Swan class', year: 1940, dim: [91.3, 11.4, 3.4], t: [1300, 1945], crew: 180,

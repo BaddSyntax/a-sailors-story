@@ -100,7 +100,7 @@ export const PLANS_COMMONWEALTH: Plan[] = [
     guns: [['ssn2c', 73.4, 0.42, 0.1, { face: 0, arc: 20 }], ['ssn2c', 75.6, 0, 0.1, { face: 0, arc: 20 }], ['uk40t', 27.4, 0, 0.1], ['uk40s', 44, 0.42, 0.1], ['limbo', [21, 15.6], 0, 0.1]], labels: { main: '40 mm guns' },
   },
   {
-    id: 'taragiri80', name: 'INS Taragiri', cls: 'Leander class, improved Nilgiri', nation: 'India', type: 'DD', role: 'Frigate', year: 1980, dim: [113, 13.1, 4.5], t: [2450, 2960], kts: 27, power: '30,000 shp, 2 shafts', crew: 267, range: '4,500 nm at 12 kts', air: [['seakingin', 1]],
+    id: 'taragiri80', name: 'INS Taragiri', cls: 'Leander class, improved Nilgiri', nation: 'India', type: 'DD', role: 'Frigate', year: 1980, dim: [113, 13.1, 4.5], t: [2450, 2960], kts: 27, power: '30,000 shp, 2 shafts', crew: 267, range: '4,500 nm at 12 kts', air: [['seaking', 1]],
     batch: ['euryalus64', 'Indian, improved', 'A stretched hangar for a Sea King, an open well under the flight deck, Dutch radars and a Bofors rocket launcher for the Limbo.'],
     blurb: 'Bombay built six Leanders and changed each a little more. The last two carry a helicopter twice the weight the design was drawn for, by folding a hangar out like a telescope.',
     num: ['F41', WHITE], hull: { z: [0, 4.6, 76.6, 4.6, 84, 7.2, 100, 7.7], rake: 2, stern: 'transom', form: 'dd', ports: 1, plank: false },
@@ -148,6 +148,6 @@ export const PLANS_COMMONWEALTH: Plan[] = [
     blurb: 'Two corvettes that carry a gun, anti-aircraft missiles and submarine rockets on 850 tons. The funnel was made taller after trials, when smoke blinded the after director.',
     num: 'F83', hull: { z: [0, 2.3, 34, 2.8, 70, 3.4, 100, 4.4], rake: 5, stern: 'transom', form: 'dd', ports: 1, plank: false },
     parts: [['h', 12, 38, 0.7, 2.3, { rail: 2 }], ['h', 20, 27, 0.4, 1.8], ['m', 24, 9.6, 'tower', { r: 0.8, at: 9.4, yards: [] }], ['g', 'wm25', 24, 0, 9.6], ['h', 38, 73, 0.76, 2, { deck: 1, rail: 2 }], ['f', 47, 10.4, 7, 3.6, { cap: 'slant' }], ['m', 36.4, 15.8, 'pole', { yards: [] }], ['h', 53, 60, 0.5, 2.6], ['m', 56.4, 12.4, 'tower', { r: 1.1, at: 12, yards: [11.8, 1.6] }], ['g', 'aws1', 56.4, 0, 12.4], ['b', 59.4, 67.4, 0.6, 'late', 1, { top: 9.6 }], ['o', [43], 0.74, 5, 0.4], ['w', 92, 0.4]],
-    guns: [['it76sr', 80.6, 0, 0.1], ['bofors375', 71, 0, 0.1], ['seacat', 16.4, 0, 0.1], ['uk40s', 6.6, 0, 0.1], ['us20', 63, 0.76, 0.1]], labels: { main: '76 mm gun' },
+    guns: [['it76sr', 80.6, 0, 0.1], ['bofors375', 71, 0, 0.1], ['seacat3', 16.4, 0, 0.1], ['uk40s', 6.6, 0, 0.1], ['us20', 63, 0.76, 0.1]], labels: { main: '76 mm gun' },
   },
 ];
