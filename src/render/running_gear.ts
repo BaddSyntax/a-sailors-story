@@ -11,7 +11,7 @@ import { mesh } from './fittings.ts';
    aerials for ships whose builders give them none. */
 const BRONZE = hex(0xa07a3c), STEEL = hex(0x5b4038), two = (f: (s: number) => void) => { f(1); f(-1); };
 const COUNT: Record<string, number> = { typeVII: 2, gato: 2, pt109: 3, liberty: 1, toamaru: 1, kirov: 2, nanuchka: 3, osa: 3, sboat: 3, u35: 2, e11: 2, upholder: 2, typeXXI: 2, i19: 2, pegasus: 0, virginia: 0, astute: 0 };
-export const shafts = (c: ShipClass) => COUNT[c.id] ?? Number(c.power.match(/(\d) (shaft|screw)/)?.[1] ?? 1);
+export const shafts = (c: ShipClass) => COUNT[c.id] ?? Number(/pump jet/.test(c.power) ? 0 : c.power.match(/(\d) (shaft|screw)/)?.[1] ?? 1);
 
 /** A propeller at the origin on the x axis, thrusting toward +x. `skew` sweeps the tips back round the disc. */
 export function screw(r: number, n: number, hand: number, skew = 0.25, wide = 1) {
@@ -50,8 +50,8 @@ export function runningGear(y: Yard) {
     if (pair) two((s) => rudder(y, x, s * Math.max(y.wl(-0.446 * L) * 0.36, 1), zb, -0.2, l, STEEL)); else rudder(y, x, 0, zb, -0.2, l, STEEL);
   }
   // Bilge keels at the turn of the bilge, and stabiliser fins on later escorts.
-  if (!sub && !fast && !ak) for (let i = 0; i < 12; i++) two((s) => { const q = (j: number, o: number): V3 => { const x = (-0.17 + (0.34 * j) / 12) * L, a = y.wl(x) * 0.86; return [x, s * (a + o * 0.75), -T * 0.8 - o * 0.7]; }, w = (j: number) => Math.min(1, j * 0.7, (12 - j) * 0.7) * Math.min(1.1, T * 0.16); g.quad(q(i, 0), q(i + 1, 0), q(i + 1, w(i + 1)), q(i, w(i)), shade(STEEL, 0.8), K.CANVAS); });
-  if (late && !fast && c.type !== 'CV' && c.L > 90 && c.L < 200) two((s) => { const x = L * 0.02, a = y.wl(x) * 0.88; g.prism([[x + 1.1, s * a * 0.8], [x - 1.1, s * a * 0.8], [x - 0.9, s * (a + 1.7)], [x + 0.5, s * (a + 1.7)]], -T * 0.92, -T * 0.86, STEEL, STEEL, K.CANVAS); });
+  if (!sub && !fast && !ak) for (let i = 0; i < 12; i++) two((s) => { const q = (j: number, o: number): V3 => { const x = (-0.17 + (0.34 * j) / 12) * L, a = y.bilgeY?.(x, -T * 0.8) ?? y.wl(x) * 0.86; return [x, s * (a + o * 0.75), -T * 0.8 - o * 0.7]; }, w = (j: number) => Math.min(1, j * 0.7, (12 - j) * 0.7) * Math.min(1.1, T * 0.16); g.quad(q(i, 0), q(i + 1, 0), q(i + 1, w(i + 1)), q(i, w(i)), shade(STEEL, 0.8), K.CANVAS); });
+  if (late && !fast && c.type !== 'CV' && c.L > 90 && c.L < 200) two((s) => { const x = L * 0.02, a = y.bilgeY?.(x, -T * 0.9) ?? y.wl(x) * 0.88; g.prism([[x + 1.1, s * a * 0.8], [x - 1.1, s * a * 0.8], [x - 0.9, s * (a + 1.7)], [x + 0.5, s * (a + 1.7)]], -T * 0.92, -T * 0.86, STEEL, STEEL, K.CANVAS); });
   // Sonar: a bulb under the forefoot for the big sets, a small dome on the keel for the rest.
   if (late && !sub && !fast && c.type !== 'CV' && c.sonar?.active && !y.fitted.some((f) => GEARS[f.id]?.kind === 'sonar')) { const big = c.sonar.active >= 12000, rx = big ? L * 0.036 : 2, rz = big ? T * 0.24 : 0.7, x = big ? L * 0.5 - (y.rakeB < 0 ? rx * 0.8 : y.rakeB * 1.25) - rx * 0.5 : L * 0.33, z = big ? -T * 1.02 : -T - 0.2, M = 12; for (let i = 0; i < M; i++) for (let j = 0; j < 16; j++) { const q = (a: number, b: number): V3 => { const u = (a / M) * Math.PI, v = (b / 16) * 6.2832; return [x + Math.cos(u) * rx, Math.sin(u) * Math.cos(v) * rz * 0.9, z + Math.sin(u) * Math.sin(v) * rz]; }; g.quad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), hex(0x3b3e40), K.CANVAS); } }
 }
