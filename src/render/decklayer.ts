@@ -8,7 +8,7 @@ import { rotors } from './planes_helo.ts';
 import { attitude, moverGeo, swing } from './movers.ts';
 import { CUTS, loneUniforms, shipMaterial } from './shipmodel.ts';
 import type { ShipUniforms } from './shipmodel.ts';
-import { bayOf, deckLook, hallMaterial, plateGeo } from './liftbay.ts';
+import { bayOf, deckLook, hallMaterial, plateGeo, cornerGeo } from './liftbay.ts';
 import type { Bay } from './liftbay.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
@@ -45,7 +45,6 @@ function hangarGeo(c: ShipClass, d: Deck) {
 /** Rotors and propellers of an aircraft with its engines running on deck. */
 const live = new Map<string, Mover[]>();
 const running = (id: string) => { let l = live.get(id); if (!l) live.set(id, (l = PLANES[id].kind === 'jet' ? [] : [...rotors(id), ...plane(id, 'run').movers])); return l; };
-/** The plate of a lift with a cut corner, about its own middle; or what is left of the rectangle beside it. */
 /** A lift well or hangar: what is seen through the hole, and the plate that rides up and down. */
 interface Well { /** the door in the ship's side, for a lift at the edge */ door?: [THREE.Vector3, THREE.Vector3]; cut: [THREE.Vector3, THREE.Vector3]; in: THREE.Group; plate: THREE.Mesh | null; depth: number; open: number }
 interface Batch { m: THREE.InstancedMesh; n: number }
@@ -61,7 +60,7 @@ export class DeckLayer {
     this.wells = sp.lifts.map((l) => {
       const g = new THREE.Group(); g.visible = false; this.root.add(g); const box = (x: number, y: number, z0: number, z1: number, lx: number, ly: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(lx, ly, z1 - z0), dark); m.position.set(x, y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); };
       if (l.door !== undefined) { const s = SHEDS[c.id], w = s.w! / 2, h = s.h!, D = s.deep ?? 15.6; box(l.door + D / 2 - 0.2, l.y, sp.z - 0.04, sp.z + h + 0.1, D + 0.6, w * 2 + 0.2); return { cut: [V(l.door - 1.1, l.y - w, sp.z), V(l.door + D, l.y + w, sp.z + h)], in: g, plate: null, depth: 0, open: 0 }; }
-      const depth = sp.z - sp.hangar.z, side = overSide(sp, l), pg = plateGeo(l, look).build(), m = new THREE.Mesh(pg, this.skin); m.receiveShadow = m.castShadow = true; m.position.z = sp.z; (side ? this.root : g).add(m);
+      const depth = sp.z - sp.hangar.z, side = overSide(sp, l), pg = plateGeo(l, look).build(), m = new THREE.Mesh(pg, this.skin); m.receiveShadow = m.castShadow = true; m.position.z = sp.z; (side ? this.root : g).add(m); if (side && l.cut) { const e = new THREE.Mesh(cornerGeo(l, look).build(), this.skin); e.position.z = sp.z; e.receiveShadow = e.castShadow = true; this.root.add(e); }
       if (sp.small) box(l.x, l.y, sp.hangar.z - 0.5, sp.z - 0.02, l.l + 0.1, l.w + 0.1); return { cut: [V(l.x - l.l / 2, l.y - l.w / 2, sp.hangar.z - 0.4), V(l.x + l.l / 2, l.y + l.w / 2, sp.z + 0.3)], in: g, plate: m, depth, open: 0 };
     }); if (sp.launch.some((l) => l.cat)) { this.steam = new Puffs(260); this.flame = new THREE.InstancedMesh(flameGeo(), flameMat(), 24); this.flame.frustumCulled = false; this.flame.renderOrder = 5; this.root.add(this.steam.mesh, this.flame); } this.pose(this.first, 0);
   }

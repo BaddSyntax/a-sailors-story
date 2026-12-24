@@ -39,6 +39,8 @@ export function deckLook(h: Geo, z: number): { col: V3; kind: number } {
 /** The plate of a lift, about its own middle, its top at height 0. */
 export function plateGeo(q: Lift, look: { col: V3; kind: number }) { const g = new Geo(), st = shade(look.col, 0.8); g.prism(liftShape({ ...q, x: q.x, y: q.y }, 0.07), -0.5, 0, st, look.col, look.kind); return g; }
 
+/** The corner of the deck that stays beside a lift with a cut corner: the well is cleared as a rectangle, and this fills what the lift does not take. */
+export function cornerGeo(q: Lift, look: { col: V3; kind: number }) { const g = new Geo(), st = shade(look.col, 0.8), s = Math.sign(q.y), i = Math.abs(q.y) - q.w / 2 - 0.04, b = q.x + q.l / 2, a = b - q.cut!, r: P2[] = [[a, s * i], [b, s * i], [b, s * (i + q.w * 0.72)], [a, s * (i + q.w * 0.4)]]; g.prism(s > 0 ? r : r.reverse(), -1, 0, st, look.col, look.kind); g.prism(s > 0 ? r : r, -1.03, -1, st, st, K.STEEL); return g; }
 export interface Bay { /** inside of the hangar, seen only from inside */ hall: Geo; /** steel around the doors: frames, sills, rails */ steel: Geo; /** boxes that are always open */ cuts: [V3, V3][]; /** clear width to either side of the hangar */ wall: number }
 const HALL = hex(0xa9b1b0), FLOOR = hex(0x565e61), ROOF = hex(0x8d9696), LAMP: V3 = [2.2, 2.15, 1.95];
 const cache = new Map<string, Bay>();
