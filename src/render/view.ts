@@ -1,3 +1,4 @@
+import { aimsOf } from './directors.ts';
 import * as THREE from 'three';
 import { Particles, PK } from './particles.ts';
 import { LAID, OVER, Sea, WakeRibbon, kelvinMaterial, sailMaterial, skirtMaterial } from './sea.ts';
@@ -34,7 +35,7 @@ export class View {
   sea = new Sea(); parts: Particles; hemi = new THREE.HemisphereLight(0xffffff, 0x203040, 1); sunL = new THREE.DirectionalLight(0xffffff, 3); vis = new Map<number, Vis>(); w = 1; h = 1;
   overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; air = new AirLayer(this); land = new LandingLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
   constructor(canvas: HTMLCanvasElement, q: Quality) {
-    this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.localClippingEnabled = true;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
     this.hemi.position.set(0, 0, 1); this.scene.add(this.sea.mesh, this.hemi, this.sunL, this.sunL.target, this.parts.mesh, this.flash);
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.38, ...LAID, depthTest: true })); sp.receiveShadow = true; sp.renderOrder = -4; sp.name = 'seaShadow'; this.scene.add(sp);
@@ -107,11 +108,6 @@ export class View {
     return { dir, day };
   }
 
-  /** What a ship's directors are looking at, as bearings from the bow: incoming aircraft and missiles first, then her target. */
-  private aims(w: World, s: Ship) {
-    const out: number[] = [], add = (x: number, y: number) => out.push(Math.atan2(x - s.x, y - s.y) - s.hdg), air = new Set<number>(); for (const b of s.bats) if (b.airId >= 0) air.add(b.airId); for (const m of s.mounts) if (m.air >= 0) air.add(m.air);
-    for (const id of air) { const o = w.air(id); if (o && !o.dead) add(o.x, o.y); if (out.length > 3) break; } if (s.targetId >= 0) { const c = w.contact(s.side, s.targetId); if (c && w.ships[c.id].depth < 2) add(c.x, c.y); } return out;
-  }
   render(w: World, seen: (s: Ship) => boolean, dt: number, simDt: number, seenAir: (o: AirObj) => boolean = () => true) {
     const r = this.r, q = this.inset; this.drawn.clear(); r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); this.pass(w, seen, dt, simDt, seenAir); if (!q) return;
     const { x, y, mpp, w: W, h: H } = this; this.second = true; this.x = q.x; this.y = q.y; this.mpp = q.mpp; this.w = q.w; this.h = q.h; r.setViewport(q.px, H - q.py - q.h, q.w, q.h); r.setScissor(q.px, H - q.py - q.h, q.w, q.h); r.setScissorTest(true);
@@ -135,7 +131,7 @@ export class View {
       const dive = s.depth, sk = s.sunk ? s.sinkT : 0; rt.visible = true; rt.position.set(X - this.x, Y - this.y, -dive - (sk ? Math.pow(sk / 130, 1.7) * (s.cls.T + 34) : 0) + mo.heave * calm - s.flood.reduce((a, b) => a + b, 0) * 0.14 * s.cls.T + (s.cls.foil ?? 0) * foils);
       rt.rotation.z = Math.PI / 2 - s.hdg;
       v.m.body.rotation.set(-clamp(mo.roll * calm + s.list * 0.6 + s.rudder * s.spd * 0.0035 + (sk ? (s.capsized ? Math.min(2.5, sk * 0.07) : Math.min(0.5, sk * 0.008)) * (s.list >= 0 ? 1 : -1) : 0), s.capsized ? -3.1 : -1.2, s.capsized ? 3.1 : 1.2), clamp(-mo.pitch * calm - s.trim * 0.25 + (sk ? Math.min(0.22, sk * 0.003) * (s.id % 2 ? 1 : -1) : 0), -0.4, 0.4), 0);
-      v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : this.aims(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) q.im.scale.setScalar(open ? 0 : 1); for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5 && (!s.sunk || rt.position.z + s.deck.spec.z > 0); if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.3; { const l = s.scorch; u.uBurns.value = l.length; for (let i = 0; i < l.length; i++) { const b = l[i], [x, y] = b.open ? [b.x, b.y] : vent(s, b.x, b.y); u.uBurn.value[i].set(x, y, b.open ? b.r : b.r * 0.8, b.open ? 1 : 0.75); } } u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
+      v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : aimsOf(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) { q.im.scale.setScalar(open ? 0 : 1); q.tip?.scale.setScalar(open ? 0 : 1); } for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5 && (!s.sunk || rt.position.z + s.deck.spec.z > 0); if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.3; { const l = s.scorch; u.uBurns.value = l.length; for (let i = 0; i < l.length; i++) { const b = l[i], [x, y] = b.open ? [b.x, b.y] : vent(s, b.x, b.y); u.uBurn.value[i].set(x, y, b.open ? b.r : b.r * 0.8, b.open ? 1 : 0.75); } } u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
       if (v.m.well && s.landing) { rt.position.z -= s.landing.low; v.m.well.root.visible = this.mpp < 3; v.m.well.pose(s.landing); }
       const br = v.boat && breaks(v.m.assets.hull.sail!, dive), k = (br ? br.hull : clamp(1 - dive / 6, 0, 1)) * (s.sunk ? clamp(1 - sk / 30, 0, 1) : 1), vs = Math.abs(s.spd), wk = this.q.wakes && px > 14; v.kel.visible = wk && k > 0 && vs > 2.5; v.skirt.visible = k > 0 && px > 30;
       if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1) * (1 - 0.6 * smooth(4.5, 9, sea)); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
@@ -143,7 +139,7 @@ export class View {
       v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, s.sunk ? 0 : br ? br.hull : 1);
       if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
       this.weather(v, s, mo.bow, simDt, px, k, foils);
-      const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
+      const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
       if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);

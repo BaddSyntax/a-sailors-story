@@ -108,3 +108,5 @@ select{background:#12242f;border:1px solid var(--line);border-radius:6px;padding
 #cmp{width:112px;height:112px;cursor:crosshair;touch-action:none}#cmp:focus-visible,#th:focus-visible{outline:2px solid #d9b66a}
 #cmp .face{fill:rgba(0,0,0,.35);stroke:#5b7883}#cmp .tick line{stroke:#9fb6be;stroke-width:1}#cmp text{fill:#cfdde1;font-size:12px;text-anchor:middle}#cmp .n{fill:#d9b66a;font-weight:700}#cmp .bug{fill:#d9b66a}#cmp .hull{fill:#8fb3c0;stroke:#dfeaee;stroke-width:1}
 .bl .helm input{width:112px}
+.ency .views{max-width:min(calc(100% - 1em),760px);box-sizing:border-box}.tst{flex-basis:100%;display:flex;flex-direction:column;gap:.3em;align-items:center}.tst[hidden]{display:none}.tst div{display:flex;flex-wrap:wrap;gap:.3em;justify-content:center;align-items:center}.tst b{color:var(--dim);font-weight:400;min-width:4.2em;text-align:right}.tst button{padding:.25em .7em;min-height:32px}.tst i{font-style:normal;color:var(--gold);min-height:1.3em}
+@media (max-width:640px){.tst b{flex-basis:100%;text-align:center}.tst button{min-height:38px}}

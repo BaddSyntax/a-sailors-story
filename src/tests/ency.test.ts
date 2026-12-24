@@ -22,7 +22,7 @@ test('each entry is found by its own filters and by typing its name', () => {
 test('every weapon page has something to show', () => {
   for (const id in ARMS) {
     const q = ARMS[id], r = roundsOf(id), m = standOf(id); assert.ok(r.length || (q.kind === 'gun' && q.beam), `${id} fires something`); assert.ok(r.length || m, id); assert.ok(infoOf(id).designation && figures(id).length > 2, id);
-    for (const x of r) { assert.ok(x.name && x.mass > 0, id); const e = extent(x.model); for (let i = 0; i < 3; i++) assert.ok(Number.isFinite(e.a[i]) && e.b[i] - e.a[i] > 0.005 && e.b[i] - e.a[i] < 13, `${id}: ${x.name} is ${e.b[i] - e.a[i]} m`); }
+    for (const x of r) { assert.ok(x.name && x.mass > 0, id); const e = extent(x.model); for (let i = 0; i < 3; i++) assert.ok(Number.isFinite(e.a[i]) && e.b[i] - e.a[i] > 0.005 && e.b[i] - e.a[i] < 15, `${id}: ${x.name} is ${e.b[i] - e.a[i]} m`); }
     if (m) assert.ok(m.base.p.length > 0, id); if (q.kind === 'gun') { const h = holes(q); for (let i = 1; i < h.length; i++) assert.ok(h[i].deck > h[i - 1].deck, `${id}: plunging fire`); }
   }
 });

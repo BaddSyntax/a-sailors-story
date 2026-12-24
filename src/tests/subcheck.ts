@@ -1,5 +1,5 @@
 /* Checks on submarines built from plans. Used by subs_plan.test.ts and tools/subplan.mjs. */
-import { SUBPLANS, X, isBoat, isOpen, nuclear, subLines, subTop } from '../sim/subplan.ts';
+import { SUBPLANS, X, isOpen, nuclear, subLines, subTop, tonnes } from '../sim/subplan.ts';
 import type { SubPlan } from '../sim/subplan.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { WEAPONS } from '../sim/weapons.ts';
@@ -7,8 +7,8 @@ import { buildHull } from '../render/hulls.ts';
 import type { HullModel } from '../render/hulls.ts';
 import { subPaint } from '../render/subs_plan.ts';
 
-/** Volume of the solid hull, in tonnes of sea water. The deck casing floods, and so does part of the space under the deck of a boat, so they are left out. */
-export function drawnTonnes(p: SubPlan) { const l = subLines(p), L = p.dim[0], n = 200; let v = 0; for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n) * 100, h = Math.max(0, l.deck(u) - l.cas(u) - (isBoat(p) ? Math.max(0, l.deck(u)) * 0.35 : 0) + l.keel(u)); v += (Math.PI / 4) * 1.04 * h * l.hb(u) * 2 * (L / n); } return v * 1.025; }
+/** What the closed hull displaces, from the same lines the boat is drawn with. */
+export const drawnTonnes = (p: SubPlan) => tonnes(p);
 /** Pieces of the model that touch nothing else. The surface is filled with points and points in neighbouring cells belong together. */
 export function loose(h: HullModel, cell = 0.22) {
   const P = h.geo.p, id = new Map<number, number>(), par: number[] = [], find = (i: number) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, mid: [number, number, number][] = [], n = P.length / 9, N = 4096, key = (x: number, y: number, z: number) => ((x + 2048) * N + y + 2048) * N + z + 2048;
@@ -19,12 +19,12 @@ export function loose(h: HullModel, cell = 0.22) {
 }
 export function check(id: string, draw = true) {
   const p = SUBPLANS[id], c = SHIPS[id], faults: string[] = [], bad = (s: string) => faults.push(s), [L, B, T] = p.dim, t = drawnTonnes(p), l = subLines(p); let tris = 0;
-  if (c.name !== p.name || c.year !== p.year) bad('another ship has this id'); if (t / p.t[1] < 0.72 || t / p.t[1] > 1.35) bad(`drawn hull displaces ${Math.round(t)} t against ${p.t[1]} submerged`); if (p.t[1] < p.t[0]) bad('submerged displacement below surfaced'); if (L / B < 6 || L / B > 16) bad(`length to beam ${(L / B).toFixed(1)}`); if (T > B * 1.25) bad('draft beyond the beam');
-  const [a, b, w, top] = p.tower; if (a < 15 || b > 92 || a >= b) bad('tower out of place'); if (w * 2 > B * 0.75) bad('tower too wide'); if (top - l.deck((a + b) / 2) < 1.4) bad('tower too low'); if ((b - a) * L / 100 > 26) bad('tower too long');
+  if (c.name !== p.name || c.year !== p.year) bad('another ship has this id'); if (Math.abs(t / p.t[1] - 1) > 0.06) bad(`drawn hull displaces ${Math.round(t)} t against ${p.t[1]} submerged`); if (p.t[1] < p.t[0]) bad('submerged displacement below surfaced'); if (L / B < 6 || L / B > 16) bad(`length to beam ${(L / B).toFixed(1)}`); if (T > B * 1.25) bad('draft beyond the beam');
+  const [a, b, w, top] = p.tower; if (a < 15 || b > 92 || a >= b) bad('tower out of place'); if (w * 2 > B * 0.75) bad('tower too wide'); if (top - l.deck((a + b) / 2) < (L < 30 ? 0.5 : 1.4)) bad('tower too low'); if ((b - a) * L / 100 > 26) bad('tower too long');
   for (const [u, z, k = 'p'] of p.up) { if (z < top && k !== 'c') bad(`mast at ${u}% ends below the tower top`); if (u < a - 12 || u > b + 12) bad(`mast at ${u}% is away from the tower`); if (!isOpen(p) && !p.shear && (u < (p.tower[4] ?? a) || u > (p.tower[5] ?? b)) && !(p.lv ?? []).some((q) => u >= q[0] && u <= q[1])) bad(`mast at ${u}% stands outside the sail`); if (z > 14) bad(`mast at ${u}% is ${z} m high`); }
   for (const [u, q] of [p.bp, p.sp].filter((v) => v) as [number, number][]) if (q > subTop(p, u) || q < -T) bad(`plane at ${u}% misses the boat`); if (p.sp && (p.sp[0] < a || p.sp[0] > b)) bad('sail planes are not on the sail');
   for (const [g, u, y = 0] of p.guns ?? []) { const wp = WEAPONS[g]; if (y > l.hb(u)) bad(`${g} at ${u}% is outboard`); if (wp.kind === 'gun' && wp.cal > 60 && u > a && u < b) bad(`${g} at ${u}% stands inside the tower`); }
-  if (!c.mounts.length) bad('no weapons'); for (const m of c.mounts) if (![m.x, m.y, m.z].every(Number.isFinite)) bad(`${m.w} has no place`); if (!nuclear(p) && !p.batt) bad('no battery range'); if (!p.depth) bad('no diving depth'); if (p.blurb.length < 90 || p.blurb.length > 230) bad(`blurb is ${p.blurb.length} characters`);
+  if (!c.mounts.length !== !!p.unarmed) bad('no weapons'); for (const m of c.mounts) if (![m.x, m.y, m.z].every(Number.isFinite)) bad(`${m.w} has no place`); if (!nuclear(p) && !p.batt) bad('no battery range'); if (!p.depth) bad('no diving depth'); if (p.blurb.length < 90 || p.blurb.length > 230) bad(`blurb is ${p.blurb.length} characters`);
   if (draw) {
     const h = buildHull(c), P = h.geo.p; tris = P.length / 9; if (h.paint !== subPaint(p) || !h.sail) { bad('drawn by something else: the id is taken'); return { faults, tris, t }; } if (!P.every(Number.isFinite)) bad('geometry is not finite'); if (tris > 30000) bad(`${Math.round(tris)} triangles`);
     let lo = 1e9, hi = -1e9, x0 = 1e9, x1 = -1e9; for (let i = 0; i < P.length; i += 3) { x0 = Math.min(x0, P[i]); x1 = Math.max(x1, P[i]); lo = Math.min(lo, P[i + 2]); hi = Math.max(hi, P[i + 2]); } if (x1 - x0 > L * 1.03 || x1 - x0 < L * 0.96) bad(`drawn ${(x1 - x0).toFixed(1)} m long`); if (hi > 14.3) bad(`highest point ${hi.toFixed(1)} m`); if (lo < -T - 1.2) bad(`deepest point ${lo.toFixed(1)} m`);

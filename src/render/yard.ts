@@ -2,6 +2,8 @@ import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
+import { headOf } from './directors.ts';
+import type { Head } from './directors.ts';
 import type { Paint } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { SailLine } from './boatwaves.ts';
@@ -12,7 +14,7 @@ import { Rng } from '../sim/math.ts';
 import type { FlagSpot } from './flagcloth.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** door of a hangar on a submarine, hinged at x, y */ 'door' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot. A crane that `stows` lies in the deck when it has no work */ stows?: boolean; l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number; /** set from the catalogue, and its tipping part */ gear?: string; tip?: Head }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
@@ -25,6 +27,7 @@ export class Yard {
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
   /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
+  /** distance of the two hulls of a catamaran from the middle line, m */ twinY = 0;
   keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }
 
   /** `flare` above 1 hollows the bow sections; `nose` [length, half width] rounds the deck off at the stem. */
@@ -62,7 +65,8 @@ export class Yard {
       }
     }
     for (const r of rings) g.skin(r, (_, k) => (k < 3 ? bottom : k === 3 ? boot : side), this.hullKind, false);
-    const t = st[0]; if (t.d > 0.5) for (const s of [1, -1]) { const A: V3 = [t.x, 0, t.z], B: V3 = [t.x, s * t.d, t.z], C: V3 = [t.x + rakeStern, s * t.w, 0], D: V3 = [t.x + rakeStern, 0, 0]; if (s > 0) g.quad(D, A, B, C, side, this.hullKind); else g.quad(C, B, A, D, side, this.hullKind); }
+    // The flat of the stern, whatever its width.
+    const r = rings[0][0], l = rings[1][0]; for (let k = 0; k + 1 < r.length; k++) g.quad(l[k], l[k + 1], r[k + 1], r[k], k < 3 ? bottom : k === 3 ? boot : side, this.hullKind);
   }
   rails(x0: number, x1: number, step = 2.4) {
     for (const s of [1, -1]) for (let x = x0; x < x1; x += step) { const y = s * (this.hb(x) - 0.15), z = this.z(x), x2 = Math.min(x1, x + step); this.g.tube([x, y, z], [x, y, z + 1.05], 0.045, 0.045, shade(this.p.steel, 1.15), 4); this.g.tube([x, y, z + 1.05], [x2, s * (this.hb(x2) - 0.15), this.z(x2) + 1.05], 0.035, 0.035, shade(this.p.steel, 1.2), 4, K.STEEL, false); }
@@ -162,7 +166,7 @@ export class Yard {
   /** Fit a radar, director or other electronics from the catalogue in sim/gear.ts, standing on (x, y, z). `face` is where it looks at rest, rad from the bow, to port. */
   fit(id: string, x: number, y: number, z: number, face = 0) {
     const m = gearModel(id, this.paint), d = GEARS[id]; this.fitted.push({ id, x, y, z }); this.g.add(m.base, x, y, z, face);
-    if (m.top) { const g = new Geo(); g.add(m.top); this.spins.push({ x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
+    if (m.top) { const g = new Geo(); g.add(m.top); const track = d.move === 'track'; this.spins.push({ gear: id, tip: track ? headOf(id, m) ?? undefined : undefined, x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
   offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; }
