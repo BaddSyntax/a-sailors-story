@@ -16,26 +16,32 @@ vec3 b=mix(vec3(.022,.17,.215),d.z>0.?vec3(.09,.36,.39):vec3(.008,.07,.11),smoot
 /** Rollers in the ship's own frame: wave number forward and to port, phase, height. All zero in a calm. */
 const SW = { sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, rough: { value: 0 } };
 const SWELL = `uniform vec4 sw[5];uniform float rough;float swell(vec2 p){float h=0.;if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z);return h;}`;
+/** The same on the sheet, whose outer rings are too coarse for the shorter trains. */
+const SHEET = `float sheet(vec2 p){float h=0.,g=max(length(p)*.07,.01);if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z)*smoothstep(2.5,5.,6.283/max(length(sw[i].xy),1e-4)/g);return h;}`;
 /** Fine near the ship, where the rollers are seen, and coarse out to the horizon; radii in ship lengths over 70. */
 function disc() {
-  const r = [0]; for (let q = 0; r[r.length - 1] < 70; ) { q = r[r.length - 1]; r.push(Math.min(70, q < 0.6 ? q + 0.02 : q < 3 ? q * 1.07 : q * 1.4)); } const N = 160, p: number[] = [], ix: number[] = [];
+  const r = [0]; for (let q = 0; r[r.length - 1] < 70; ) { q = r[r.length - 1]; r.push(Math.min(70, q < 0.6 ? q + 0.02 : q < 14 ? q * 1.07 : q * 1.4)); } const N = 160, p: number[] = [], ix: number[] = [];
   r.forEach((d, j) => { for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI; p.push((Math.cos(a) * d) / 70, (Math.sin(a) * d) / 70, 0); if (j) { const k = (i + 1) % N, A = (j - 1) * N, B = j * N; ix.push(A + i, B + i, B + k, A + i, B + k, A + k); } } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
 }
-const DROPS = 420;
+const DROPS = 420, STEPS = 96, LEVELS = 40;
 
 /** The sea round a ship on show: rippled and nearly opaque from above, a bright ceiling from below. */
 export class Pool {
   m: THREE.Group; private sea: THREE.Mesh; private sky: THREE.Mesh; private foam: THREE.Mesh | null = null; private foamMat: THREE.ShaderMaterial;
   private drops: THREE.Points; private fly = new Float32Array(DROPS * 5); private next = 0;
-  private u = { ...SW, /** force of the wind, how much it ruffles the water, and where it blows to, forward and to port */ force: { value: 0 }, rip: { value: 1 }, wd: { value: new THREE.Vector2(-1, 0) }, hs: { value: 1 }, t: { value: 0 }, run: { value: 0 }, L: { value: 100 }, under: { value: 0 }, /** the surface across the eye, as a height on screen from -1 to 1: below it one looks through water */ line: { value: -9 }, clear: { value: 0 }, sun: { value: new THREE.Vector3(0.33, -0.58, 0.75) } };
+  private u = { ...SW, /** force of the wind, how much it ruffles the water, and where it blows to, forward and to port */ force: { value: 0 }, rip: { value: 1 }, wd: { value: new THREE.Vector2(-1, 0) }, hs: { value: 1 }, /** the sea texture of the game: slopes, height and foam */ tex: { value: null as THREE.Texture | null }, t: { value: 0 }, run: { value: 0 }, L: { value: 100 }, under: { value: 0 }, /** the surface across the eye, as a height on screen from -1 to 1: below it one looks through water */ line: { value: -9 }, clear: { value: 0 }, sun: { value: new THREE.Vector3(0.33, -0.58, 0.75) } };
   constructor() {
     const mat = new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u,
-      vertexShader: SWELL + 'varying vec3 w;varying vec2 q;uniform float L;void main(){w=vec3(position.xy*L*70.,0.);w.z=swell(w.xy)*exp(-max(0.,length(w.xy)-L*2.)/L);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);q=gl_Position.yw;}',
-      fragmentShader: `varying vec3 w;varying vec2 q;uniform float t,run,L,clear,line,force,rip,hs;uniform vec2 wd;uniform vec3 sun;${SWELL}${NOISE}${FAR}
+      vertexShader: SWELL + SHEET + 'varying vec3 w;varying vec2 q;uniform float L,hs;void main(){w=vec3(position.xy*L*70.,0.);w.z=sheet(w.xy)*exp(-max(0.,length(w.xy)-L*8.)/(L*2.))*smoothstep(0.,hs*12.,distance(w.xy,cameraPosition.xy));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);q=gl_Position.yw;}',
+      fragmentShader: `uniform sampler2D tex;varying vec3 w;varying vec2 q;uniform float t,run,L,clear,line,force,rip,hs;uniform vec2 wd;uniform vec3 sun;${SWELL}${NOISE}${FAR}
       float H(vec2 p,float px){float s=sqrt(L/120.);p/=s;px/=s;float a=.0;a+=(n(p*.10+t*vec2(.05,.08))-.5)*3.*(1.-smoothstep(2.,8.,px));a+=(n(p*.34+t*vec2(.14,.2))-.5)*1.15*(1.-smoothstep(.7,3.,px));a+=(n(p*.95-t*vec2(.3,.16))-.5)*.44*(1.-smoothstep(.25,1.,px));a+=(n(p*2.6+t*vec2(.2,-.5))-.5)*.17*(1.-smoothstep(.1,.4,px));return a*s*.34;}
+      vec4 T(vec2 u){return texture2D(tex,u);}
       void main(){vec2 p=w.xy+vec2(run,0.);float px=max(length(dFdx(p)),length(dFdy(p)))*.5,e=max(L/900.,px*.7),a=H(p,px);vec2 gs=vec2(0.);float rel=0.;if(rough>0.){for(int i=0;i<5;i++){float r=dot(sw[i].xy,w.xy)+sw[i].z;gs+=sw[i].xy*sw[i].w*sin(r)*smoothstep(3.,9.,6.283/max(length(sw[i].xy),1e-4)/px);rel+=sw[i].w*cos(r);}rel=clamp(rel/(hs*.5+.05),-1.4,1.4);}
-        vec3 N=normalize(vec3(rip*(a-H(p+vec2(e,0.),px))/e+gs.x,rip*(a-H(p+vec2(0.,e),px))/e+gs.y,1.));
+        // Rough water: chop, foam and streaks from the same texture as in play, laid along the wind.
+        vec2 b=vec2(dot(p,wd),dot(p,vec2(-wd.y,wd.x))),chop=vec2(0.);vec4 A=vec4(.5),B=A,C=A,D=A,Z=A;float gale=smoothstep(3.5,6.5,force);
+        if(rough>0.){vec2 Q=vec2(1.,.55);A=T(b*Q/38.+vec2(-t*.02,t*.006));Z=T(b*Q/12.7+vec2(t*.03,.4));B=T(b*Q/131.+vec2(-t*.011,.2));C=T(b/283.+vec2(-t*.006,.6));D=T(b/1300.);chop=((A.rg-.5)*.30+(Z.rg-.5)*.26+(B.rg-.5)*.62+(C.rg-.5)*.46)*smoothstep(2.,9.,force);chop=vec2(chop.x*wd.x-chop.y*wd.y,chop.x*wd.y+chop.y*wd.x);}
+        vec3 N=normalize(vec3(rip*(1.-.45*gale)*vec2(a-H(p+vec2(e,0.),px),a-H(p+vec2(0.,e),px))/e+gs*1.25-chop,1.));
         vec3 V=normalize(cameraPosition-w);bool below=cameraPosition.z<0.;if(clear<.5&&(q.x/q.y<line)!=below)discard;float d=length(w.xy),fade=exp(-max(0.,d-L)/(L*(below?1.3:9.))),al;vec3 c,back=farOff(-V,below?1.:0.);
         if(below){
           // From underneath: a window of light overhead, and a mirror of the deep outside it.
@@ -44,8 +50,14 @@ export class Pool {
         }else{
           float f=.02+.98*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 R=reflect(-V,N);R.z=abs(R.z);vec3 S=farOff(R,0.);
           c=mix(vec3(.016,.075,.105)+vec3(.014,.040,.046)*clamp(.5+a*1.1/sqrt(L/120.),0.,1.),S,f);float g=pow(max(dot(R,sun),0.),190.);c+=vec3(1.,.95,.85)*g*.8*smoothstep(.02,.3,px);al=mix(.80,.99,smoothstep(.0,.45,f));
-          if(force>2.5){vec2 b=vec2(dot(p,wd),dot(p,vec2(-wd.y,wd.x)));float cap=smoothstep(2.5,8.5,force),big=rough*smoothstep(3.5,6.,force),m=n(b*vec2(.11,.05)+t*.03)*.55+n(b*vec2(.42,.21)-t*.06)*.3+n(p*1.3)*.15+rel*big*.2,s=smoothstep(.62,.86,n(vec2(b.x*.018+n(b*.05)*.5,b.y*.30))*.6+n(vec2(b.x*.05,b.y*.85))*.4)*smoothstep(4.6,9.,force);
-            c+=vec3(.0,.055,.055)*big*smoothstep(.2,1.2,rel);float lace=.45+.55*smoothstep(.3,.7,n(p*2.1+t*.2));c=mix(c,vec3(.78,.84,.85),clamp(smoothstep(mix(.98,.70,cap),mix(1.04,.84,cap),m)*lace+s*.5*lace,0.,.9)*(1.-smoothstep(1.5,7.,px)*.6));}
+          if(rough>0.){ al=mix(al,1.,gale*.85);
+            // Every roller has a lit face, a shaded back and a thin green top.
+            float face=dot(gs,normalize(sun.xy))*5.2+rel*.26-dot(chop,normalize(sun.xy))*1.5;float lit=mix(1.,clamp(1.+face,.42,1.8),gale);c*=lit*mix(vec3(.62,1.,1.10),vec3(1.),clamp(lit*1.5-.5,0.,1.));c+=vec3(.006,.075,.070)*gale*smoothstep(.35,1.25,rel);
+            float cap=smoothstep(2.5,9.5,force),gust=.65+.7*D.a,top=(B.b*.55+C.b*.65+A.b*.12)*gust+rel*gale*.24,th=mix(1.04,.86,cap),f=smoothstep(th,th+.15,top),br=A.a*.45+Z.a*.35+T(b/5.3).a*.2;
+            f=smoothstep(.62-.26*f,.76-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f);
+            // Streaks: thin torn lines of old foam, strung out down the wind.
+            float y=b.y+(C.b-.5)*5.+(B.b-.5)*2.,g=T(vec2(b.x/340.,y/14.)).a*.55+T(vec2(b.x/190.+.37,y/8.)).a*.45,s=smoothstep(.56,.67,g)*smoothstep(.42,.62,A.a*.45+B.a*.55)*smoothstep(4.6,9.,force);
+            c=mix(c,vec3(.74,.81,.83)*clamp(1.+face*.35,.7,1.1),clamp(f*(.45+.45*cap)+s*(.35+.3*br),0.,.92)*(1.-smoothstep(1.2,6.,px)*.75));}
         }
         if(clear>.5){float edge=1.-smoothstep(.45,.72,d/L);gl_FragColor=vec4(c,(.16+.1*al)*edge);}else gl_FragColor=vec4(mix(back,c,fade),mix(1.,al,fade));
         #include <colorspace_fragment>
@@ -71,6 +83,9 @@ export class Pool {
     const u = this.u, f = s?.force ?? 0, on = !!s && s.hs > 0.15; u.force.value = f; u.rough.value = on ? 1 : 0; u.hs.value = s?.hs ?? 1; u.rip.value = s ? Math.min(1, 0.12 + f * 0.3) : 1; if (s) u.wd.value.set(Math.cos(s.dir), -Math.sin(s.dir)); this.drops.visible = on; this.fly.fill(0);
     if (!on) for (const q of u.sw.value) q.set(0, 0, 0, 0);
   }
+  set tex(v: THREE.Texture) { this.u.tex.value = v; }
+  /** Height of the surface at a place, m. */
+  height(x: number, y: number) { let h = 0; if (this.u.rough.value) for (const q of this.u.sw.value) h += q.w * Math.cos(q.x * x + q.y * y + q.z); return h; }
   get clock() { return this.u.t.value; } get gone() { return this.u.run.value; }
   /** Put the rollers where they are now. */
   roll(s: Seaway) { const T = this.clock, R = this.gone; s.trains.forEach((q, i) => { const c = Math.cos(q.dir), n = Math.sin(q.dir); this.u.sw.value[i].set(q.k * c, -q.k * n, (q.k * c * R - q.w * T + q.ph) % (2 * Math.PI), q.a); }); }
@@ -81,10 +96,31 @@ export class Pool {
     for (let j = 0; j < DROPS; j++) { const k = j * 5; if (F[k + 3] <= 0) { A.setXY(j, 0, 0); continue; } F[k + 3] -= dt * 0.55; F[k] += (wx - F[k]) * dt * 0.5; F[k + 1] += (wy - F[k + 1]) * dt * 0.5; F[k + 2] -= 9.8 * dt * 0.7; P.setXYZ(j, P.getX(j) + F[k] * dt, P.getY(j) + F[k + 1] * dt, P.getZ(j) + F[k + 2] * dt); A.setXY(j, Math.max(0, F[k + 3]), F[k + 4] * (1.6 - 0.8 * F[k + 3])); }
     P.needsUpdate = A.needsUpdate = true;
   }
+  /** Half-breadth of the plating at STEPS places along her and LEVELS heights, m; -1 where there is none. */
+  private girth = new Float32Array(STEPS * LEVELS); private ring: THREE.Mesh | null = null; private long = 1; private low = -6; private rise = 1;
+  /** Foam along the line where the hull, lying as `r` and `z` say, meets the waves. */
+  lace(r: THREE.Euler, z: number) {
+    const m = this.ring; if (!m) return; const p = m.geometry.attributes.position as THREE.BufferAttribute, w = 0.5 + this.long * 0.006, sr = Math.sin(r.x), sp = Math.sin(-r.y); let n = 0;
+    const put = (j: number, a: number, b: number, c: number) => p.setXYZ(j, a, b, c); for (const s of [1, -1]) for (let i = 0; i < STEPS; i++, n += 2) {
+      const x = (i / (STEPS - 1) - 0.5) * this.long; let y = 2, h = 0, on = false; for (let k = 0; k < 2; k++) { h = this.height(x, s * y); const f = (h - z - x * sp - s * y * sr - this.low) / this.rise, j = Math.floor(f), a = this.girth[i * LEVELS + j], c = this.girth[i * LEVELS + j + 1]; on = j >= 0 && j < LEVELS - 1 && a >= 0 && c >= 0; if (!on) break; y = a + (c - a) * (f - j); }
+      const k = on ? w * (0.7 + 0.8 * Math.max(0, i / STEPS)) : 0; put(n, x, on ? s * y : 0, on ? 0.05 : -99); put(n + 1, x + (i === STEPS - 1 ? k : 0), on ? s * (y + k) : 0, on ? 0.05 : -99);
+    }
+    // Where she is clear of the water or under it the line shrinks to its nearest end.
+    for (const o of [0, STEPS * 2]) for (const d of [1, -1]) for (let i = d > 0 ? 1 : STEPS - 2; i >= 0 && i < STEPS; i += d) { const a = o + i * 2, b = o + (i - d) * 2; if (p.getZ(a) < -9 && p.getZ(b) > -9) for (const j of [a, a + 1]) put(j, p.getX(b), p.getY(b), 0.05); }
+    p.needsUpdate = true;
+  }
+  private measure(L: number, p: ArrayLike<number>) {
+    const G = this.girth.fill(-1), at = (x: number) => (x / L + 0.5) * (STEPS - 1); this.long = L; this.low = -L * 0.055; this.rise = (L * 0.15) / (LEVELS - 1);
+    for (let i = 0; i < p.length; i += 9) { const z0 = Math.min(p[i + 2], p[i + 5], p[i + 8]), z1 = Math.max(p[i + 2], p[i + 5], p[i + 8]); for (let j = Math.max(0, Math.ceil((z0 - this.low) / this.rise)); j < LEVELS && this.low + j * this.rise <= z1; j++) {
+      const Z = this.low + j * this.rise + 1e-4, e: number[][] = []; for (let k = 0; k < 3; k++) { const a = i + k * 3, b = i + ((k + 1) % 3) * 3, za = p[a + 2] - Z, zb = p[b + 2] - Z; if (za < 0 === zb < 0) continue; const f = za / (za - zb); e.push([p[a] + (p[b] - p[a]) * f, Math.abs(p[a + 1] + (p[b + 1] - p[a + 1]) * f)]); }
+      if (e.length < 2) continue; const [a, b] = e[0][0] < e[1][0] ? e : [e[1], e[0]]; for (let q = Math.max(0, Math.ceil(at(a[0]) - 0.5)); q <= Math.min(STEPS - 1, Math.floor(at(b[0]) + 0.5)); q++) { const f = b[0] - a[0] < 1e-3 ? 0 : Math.max(0, Math.min(1, ((q / (STEPS - 1) - 0.5) * L - a[0]) / (b[0] - a[0]))); G[q * LEVELS + j] = Math.max(G[q * LEVELS + j], a[1] + (b[1] - a[1]) * f); }
+    } }
+    if (!this.ring) { const g = new THREE.BufferGeometry(), ix: number[] = [], s = new Float32Array(STEPS * 4).map((_, i) => i % 2); for (const o of [0, STEPS * 2]) for (let i = 0; i < STEPS - 1; i++) { const a = o + i * 2; ix.push(a, a + 1, a + 3, a, a + 3, a + 2); } g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(STEPS * 12), 3)); g.setAttribute('s', new THREE.BufferAttribute(s, 1)); g.setIndex(ix); this.ring = new THREE.Mesh(g, this.foamMat); this.ring.renderOrder = FOAM; this.ring.frustumCulled = false; this.m.add(this.ring); }
+  }
   /** Lay the sea round a hull, with foam where the plating passes through the surface. */
   fit(L: number, hull: THREE.BufferGeometry) {
     this.u.L.value = L; this.u.run.value = 0; if (this.foam) { this.m.remove(this.foam); this.foam.geometry.dispose(); this.foam = null; } 
-    const p = hull.getAttribute('position').array, q: number[] = [], s: number[] = [], w = 0.35 + L * 0.0035, Z = 0.02;
+    const p = hull.getAttribute('position').array, q: number[] = [], s: number[] = [], w = 0.35 + L * 0.0035, Z = 0.02; this.measure(L, p);
     for (let i = 0; i < p.length; i += 9) {
       const e: number[][] = []; for (let k = 0; k < 3; k++) { const a = i + k * 3, b = i + ((k + 1) % 3) * 3, za = p[a + 2] - Z, zb = p[b + 2] - Z; if (za < 0 === zb < 0) continue; const f = za / (za - zb); e.push([p[a] + (p[b] - p[a]) * f, p[a + 1] + (p[b + 1] - p[a + 1]) * f]); }
       if (e.length < 2) continue; const [a, b] = e, l = Math.hypot(b[0] - a[0], b[1] - a[1]); if (l < 0.02) continue; let nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l; const my = (a[1] + b[1]) / 2; if (ny * my < 0 || (Math.abs(my) < 0.01 && nx * a[0] < 0)) { nx = -nx; ny = -ny; }
@@ -94,7 +130,7 @@ export class Pool {
   }
   set under(v: number) { this.u.under.value = v; } set line(v: number) { this.u.line.value = v; }
   /** Thin clear water and a plain background, for checking the artwork below the waterline. */
-  set clear(v: boolean) { this.u.clear.value = v ? 1 : 0; this.sky.visible = !v; if (this.foam) this.foam.visible = !v && this.edge; }
+  set clear(v: boolean) { this.u.clear.value = v ? 1 : 0; this.sky.visible = !v; const r = this.u.rough.value > 0; if (this.foam) this.foam.visible = !v && this.edge && !r; if (this.ring) this.ring.visible = !v && r; }
   /** The foam line belongs to a ship on her marks: put away once she lists or settles. */ edge = true;
   step(dt: number, speed: number) { this.u.t.value += dt; this.u.run.value = (this.u.run.value + speed * dt) % 100000; }
 }

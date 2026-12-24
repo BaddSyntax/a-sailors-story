@@ -141,7 +141,7 @@ export class View {
       if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
       this.weather(v, s, mo.bow, simDt, px, k, foils);
       const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
-      if (simDt > 0) this.screws(v, s, simDt, px); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
+      if (simDt > 0) this.screws(v, s, simDt); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);
     const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
@@ -176,9 +176,9 @@ export class View {
   }
 
   /** Bubbles streaming from each propeller that cavitates. The deeper it turns, the less of them is seen from above. */
-  private screws(v: Vis, s: Ship, dt: number, px: number) {
-    const k = bubbles(s), m = this.near(s.x, s.y); if (k <= 0 || m > 1.6 || px < 40 || !this.q.wakes && m > 0.8) return; const step = (1.3 + 2.2 * m + s.cls.B * 0.08) / Math.max(0.35, this.q.particles / 4500); v.cavAcc += Math.abs(s.spd) * dt; if (v.cavAcc < step) return; const n = Math.min(3, Math.floor(v.cavAcc / step)); v.cavAcc %= step;
-    const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), R = Math.random; for (const { s: q } of v.m.spins) if (q.kind === 'prop') { const seen = 0.85 * Math.exp(-Math.max(0, s.depth - q.z - 2) / 15) * k; if (seen < 0.04) continue; const r = 0.6 + s.cls.B * 0.035; for (let i = 0; i < n; i++) { const x = q.x - 1 - i * step - R() * step, y = q.y + (R() - 0.5) * r; this.parts.add(PK.BUBBLE, s.x + x * sn - y * cs, s.y + x * cs + y * sn, r * 0.8, r * (1.9 + k * 2.2), 3 + k * 7, [0.72, 0.88, 0.9], seen, { spin: (R() - 0.5) * 0.4 }); } }
+  private screws(v: Vis, s: Ship, dt: number) {
+    const k = bubbles(s), m = this.near(s.x, s.y); if (k <= 0 || m > 1.6 || s.cls.L / m < 40 || !this.q.wakes && m > 0.8) return; const step = (1.3 + 2.2 * m + s.cls.B * 0.08) / Math.max(0.35, this.q.particles / 4500); v.cavAcc += Math.abs(s.spd) * dt; if (v.cavAcc < step) return; const n = Math.min(3, Math.floor(v.cavAcc / step)); v.cavAcc %= step;
+    const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), R = Math.random; for (const { s: q } of v.m.spins) if (q.kind === 'prop') { const seen = (s.depth > 3 ? 0.85 : 0.32) * Math.exp(-Math.max(0, s.depth - q.z - 2) / 15) * k; if (seen < 0.04) continue; const r = 0.6 + s.cls.B * 0.035; for (let i = 0; i < n; i++) { const x = q.x - 1 - i * step - R() * step, y = q.y + (R() - 0.5) * r; this.parts.add(PK.BUBBLE, s.x + x * sn - y * cs, s.y + x * cs + y * sn, r * 0.8, r * (1.9 + k * 2.2), 3 + k * 7, [0.7, 0.8, 0.81], seen, { spin: (R() - 0.5) * 0.4 }); } }
   }
   private shipSmoke(v: Vis, s: Ship, dt: number, wx: number, wy: number, dive: number) {
     if (dive > 2) return; const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), at = (lx: number, ly: number) => ({ x: s.x + lx * sn - ly * cs, y: s.y + lx * cs + ly * sn }), big = s.cls.B * 0.16, rate = Math.min(1.6 / Math.max(0.2, this.mpp * 1.2), 7);

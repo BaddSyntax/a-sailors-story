@@ -14,7 +14,7 @@ export const PLANS_LATIN2: Plan[] = [
     air: [['alouette3', 1]], blurb: 'Six corvettes built at Ensenada with German help, small sisters of the Almirante Brown class. The last two lay unfinished for years; Gómez Roca, the sixth, was not in service until 2004.',
     hull: { z: [0, 3.4, 30, 3.6, 75, 5.2, 100, 6.4], rake: 3.4, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['h', 18.6, 75, 0.74, 2.8, { rail: 1 }], ['p', 25, 5], ['h', 37, 66.6, 0.7, 2.8], ['h', 43, 47.6, 0.5, 2.4], ['g', 'da05', 45.4, 0, 1.2], ['h', 56, 66, 0.56, 2.6], ['m', 60, 18, 'tower', { at: 17.6, r: 1.3, yards: [14.6, 2.6] }], ['g', 'wm25', 60, 0, 18], ['m', 56.4, 26, 'pole', { yards: [24, 2, 20, 2], rake: 1 }], ['b', 62, 66.8, 0.6, 'late', 1, { top: 13.4 }]],
-    guns: [['it76_62m', 80.8, 0, 0.1], ['it40t', [71.6, 9], 0, 0.1], ['exocet', 15, 0.34, 0.1, { face: 40 }], ['mk32', 34, 0.88, 0.1]],
+    guns: [['it76_62m', 80.8, 0, 0.1], ['it40t', [71.6, 7.4], 0, 0.1], ['exocet', 12.6, 0, 0.1, { face: -90 }], ['exocet', 17.3, 0, 0.1, { face: 90 }], ['mk32', 34, 0.88, 0.1]],
   },
   {
     id: 'nesparta', name: 'Nueva Esparta', cls: 'Nueva Esparta class', nation: 'Venezuela', type: 'DD', year: 1970, num: 'D11', dim: [122.5, 13.1, 3.9], t: [2600, 3300], kts: 34.5, power: '50,000 shp, 2 shafts', crew: 254, range: '5,000 nm at 11 kts',
@@ -48,7 +48,7 @@ export const PLANS_LATIN2: Plan[] = [
     id: 'riveros', name: 'Almirante Riveros', cls: 'Almirante class', nation: 'Chile', type: 'DD', year: 1961, num: '18', dim: [122.5, 13.1, 4], t: [2730, 3300], kts: 34.5, power: '54,000 shp, 2 shafts', crew: 266, range: '6,000 nm at 16 kts',
     blurb: 'Two elegant destroyers built at Barrow, armed with a four-inch automatic gun that no other navy used. They were later given Exocet missiles and stood ready for war with Argentina over the Beagle Channel in 1978.',
     hull: { z: [0, 3.4, 50, 3.4, 54, 6, 100, 6.8], rake: 2.6, stern: 'transom', ports: 2, sd: 0.6 },
-    parts: [['h', 12, 28, 0.54, 2.6], ['h', 19.4, 27.6, 0.36, 2.4], ['g', 'mrs3', 22.4, 0, 0.6], ['m', 26.4, 15, 'pole', { yards: [] }], ['h', 36, 50, 0.54, 2.8, { rail: 1 }], ['f', 38.8, 14, 3.4, 3, { cap: 'flat' }], ['f', 52.8, 14.6, 3.6, 3.2, { cap: 'flat' }], ['h', 50.6, 80, 0.62, 2.6], ['h', 59, 73.6, 0.56, 4], ['m', 57.4, 21.4, 'tower', { at: 21, r: 1.4, yards: [] }], ['g', 'aws1', 57.4, 0, 21.4], ['b', 63, 73, 0.52, 'late', 1, { top: 14.4 }], ['g', 'mrs3', 61.6, 0, 1], ['o', [43], 0.72, 7, 0.4]],
+    parts: [['h', 12, 28, 0.54, 2.6], ['h', 19.4, 27.6, 0.36, 2.4], ['g', 'mrs3', 22.4, 0, 0.6], ['m', 26.4, 15, 'pole', { yards: [] }], ['h', 36, 50, 0.54, 2.8, { rail: 1 }], ['f', 38.8, 14, 3.4, 3, { cap: 'flat' }], ['f', 52.8, 14.6, 3.6, 3.2, { cap: 'flat' }], ['h', 50.6, 80, 0.62, 2.6], ['h', 59, 73.6, 0.56, 4], ['m', 57.4, 21.4, 'tower', { at: 21, r: 1.4, yards: [] }], ['g', 'aws1', 57.4, 0, 21.4], ['b', 63, 73, 0.52, 'late', 1, { top: 14.4 }], ['g', 'mrs3', 66.5, 0, 1], ['o', [43], 0.72, 7, 0.4]],
     guns: [['uk4_62', [83, 75.6, 16.6, 8.6], 0, [0.1, 0.1, 0.1, 0.1]], ['ukt5', 32, 0, 0.1], ['uk40s', [48.4, 58, 68], 0.62, 0.1], ['squid', 4, 0.4, 0.1]],
   },
   {

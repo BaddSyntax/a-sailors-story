@@ -7,7 +7,7 @@ export const PLANS_ASIA12: Plan[] = [
     blurb: 'The first missile boat in the world, a wooden torpedo boat with two hangars bolted to her deck. In October 1967 Egyptian boats of this type sank the destroyer Eilat, the first ship ever lost to missiles from another vessel.',
     num: '21', hull: { z: [0, 1.7, 50, 1.9, 100, 2.5], rake: 1, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.11, run: 0.5, ent: 0.64, flare: 0.61, full: 1.75 },
     parts: [['h', 38, 60, 0.44, 1.9, { ch: 0.6 }], ['b', 44, 55, 0.42, 'open', 1, { top: 5.2 }], ['m', 40, 9.4, 'lattice', { at: 8.8, r: 0.7, legs: 0.7 }], ['g', 'squaretie', 40, 0, 9.2]],
-    guns: [['ru25t', 74, 0, 0.05], ['ssn2', 19.6, 0.72, 0.05, { z: 1.85, face: 2, arc: 2 }]],
+    guns: [['ru25t', 74, 0, 0.05], ['ssn2', 19.6, 0.72, 0.05, { z: 1.85, face: 2 }]],
   },
   {
     id: 'kron122', name: 'BO-270', cls: 'Kronshtadt class, Project 122bis', nation: 'USSR', type: 'PG', role: 'Submarine chaser', year: 1947, dim: [52, 6.5, 2.2], t: [300, 330], kts: 18, power: '3,300 bhp diesel, 3 shafts', crew: 40, range: '3,500 nm at 14 kts',
@@ -27,7 +27,7 @@ export const PLANS_ASIA12: Plan[] = [
     id: 'muravey', name: 'P-108', cls: 'Muravey class, Project 133', nation: 'USSR', type: 'PG', role: 'Patrol hydrofoil', year: 1983, dim: [40.5, 7.6, 1.9], t: [180, 230], kts: 40, power: '22,600 shp gas turbine, 2 shafts', crew: 34, range: '410 nm at 12 kts',
     blurb: 'A border guard boat that rises on foils and chases at the speed of a motor car. Two gas turbines from the aviation works drink her tanks dry within a night.',
     num: '108', hull: { z: [0, 2.6, 62, 2.6, 100, 3.6], rake: 3.6, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.18, run: 0.46, ent: 0.6 },
-    parts: [['h', 18.6, 68, 0.6, 2.2, { r: 1 }], ['h', 29, 37.6, 0.36, 1.6, { ch: 0.5 }], ['b', 52, 67.6, 0.56, 'late', 1, { top: 7.4 }], ['m', 43, 11.4, 'lattice', { at: 11, r: 0.9, legs: 0.8 }], ['m', 39, 15.4, 'pole', { yards: [13.6, 0.7] }], ['g', 'peelcone', 43, 0, 11.2], ['g', 'basstilt', 49.4, 0, 0.2]],
+    parts: [['h', 18.6, 68, 0.6, 2.2, { r: 1 }], ['h', 29, 37.6, 0.36, 1.6, { ch: 0.5 }], ['b', 52, 67.6, 0.56, 'late', 1, { top: 7.4 }], ['m', 43, 11.4, 'lattice', { at: 11, r: 0.9, legs: 0.8 }], ['m', 39, 15.4, 'pole', { yards: [13.6, 0.7] }], ['g', 'peelcone', 43, 0, 11.2], ['g', 'basstilt', 58, 0, 0.2]],
     guns: [['ru76_59', 74.6, 0, 0.05], ['ak630', 8.4, 0, 0.05], ['ru400t', 24, 0.78, 0.05]],
   },
   {

@@ -1,3 +1,5 @@
+import { settle } from './directors.ts';
+import { clearHoles } from './fittings.ts';
 import { aerials, runningGear } from './running_gear.ts';
 import { hullSonar } from './sonars.ts';
 import { HULLS_BIG } from './hulls_big.ts';
@@ -79,4 +81,4 @@ function gaffs(y: Yard) {
     if (!held) for (const q of best) if (q) y.g.tube([f.x, fy, q[2]], [q[0] + Math.sign(q[0] - f.x) * 0.1, q[1], q[2]], 0.05, 0.05, y.p.steel, 4);
   }
 }
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); gaffs(y); return { fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); clearHoles(y.g); gaffs(y); settle(y.spins, y.g.p); return { fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };

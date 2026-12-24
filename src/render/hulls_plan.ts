@@ -73,7 +73,7 @@ class PlanYard extends Yard {
     const { g, c, p } = this, L = c.L, rust = hex(0x3a3330), k = Math.min(1, Math.max(0.42, L / 190)), x1 = L * 0.455, x0 = L * (L > 130 ? 0.405 : 0.415), y0 = Math.min(1.7, this.hb(x0) * 0.3), y1 = Math.max(0.35, this.hb(x1) * 0.55);
     two((s) => { const n = Math.floor((x1 - x0) / (0.62 * k)); for (let i = 0; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t; g.box(x, s * (y0 + (y1 - y0) * t), this.z(x) - 0.02, 0.5 * k, (i % 2 ? 0.34 : 0.17) * k, 0.16 * k, rust, shade(rust, 1.5)); } g.cyl(x0, s * y0, this.z(x0) - 0.1, this.z(x0) + 1.1 * k, 0.8 * k, 0.8 * k, p.steel, shade(p.roof, 1.2), K.STEEL, 0.7, 14); g.cyl(x1, s * y1, this.z(x1) - 0.1, this.z(x1) + 0.2, 0.5 * k, 0.4 * k, p.steel, p.dark, K.DARK, 1, 12);
       const ax = x1 + L * 0.004, az = this.z(x1) - (o.bow === 'ram' ? 1.4 : 2.1) * k - 0.4, [ay, xx] = skinY(ax, az), [ay2] = skinY(ax + 1, az), a = s * (Math.PI / 2 - Math.atan(ay - ay2)); g.tube([xx - Math.cos(a) * 0.3, s * ay - Math.sin(a) * 0.3, az + 0.5 * k], [xx + Math.cos(a) * 0.14, s * ay + Math.sin(a) * 0.14, az + 0.45 * k], 0.55 * k, 0.6 * k, p.steel, 10); g.box(xx + Math.cos(a) * 0.2, s * ay + Math.sin(a) * 0.2, az - 0.9 * k, 0.28 * k, 0.32 * k, 1.5 * k, rust, shade(rust, 1.3), K.STEEL, a); g.box(xx + Math.cos(a) * 0.22, s * ay + Math.sin(a) * 0.22, az - 1.1 * k, 0.36 * k, 1.7 * k, 0.45 * k, rust, shade(rust, 1.3), K.STEEL, a); });
-    const jx = this.stemX - 0.5 - L * 0.004, jz = this.z(L * 0.494), fp = this.plan.fd?.port; /* none under a flight deck */ if (!fp || at(this.plan, fp[fp.length - 2]) < jx - L * 0.03) g.tube([jx, 0, jz - 0.1], [jx, 0, jz + 4.6 * k], 0.07, 0.04, shade(p.steel, 1.1), 5);
+    const jx = this.stemX - 0.5 - L * 0.004, jz = this.z(L * 0.494); if (!closedBow(this.plan)) g.tube([jx, 0, jz - 0.1], [jx, 0, jz + 4.6 * k], 0.07, 0.04, shade(p.steel, 1.1), 5);
     // Bowsprit and jib-boom of a sailing bow.
     if (o.bow === 'clipper' && this.plan.year < 1895) { const a = L * 0.45, z0 = this.z(a) + 0.4, b = this.stemX + L * 0.09, z1 = z0 + (b - a) * 0.24, col = hex(0xb08d50); g.tube([a, 0, z0], [this.stemX + 5, 0, z0 + (this.stemX + 5 - a) * 0.24], 0.45, 0.36, col, 10); g.tube([this.stemX, 0, z0 + (this.stemX - a) * 0.24 + 0.5], [b, 0, z1 + 0.5], 0.24, 0.12, col, 8); two((s) => g.tube([this.stemX - 5, s * this.hb(this.stemX - 6), this.z(a)], [this.stemX + 6, 0, z0 + (this.stemX + 6 - a) * 0.24], 0.03, 0.03, hex(0x2a2622), 3, K.STEEL, false)); g.tube([this.stemX - 0.8, 0, this.z(a) - 1.6], [b - 4, 0, z1 - 0.6], 0.03, 0.03, hex(0x2a2622), 3, K.STEEL, false); }
   }
@@ -81,6 +81,8 @@ class PlanYard extends Yard {
   edge(x: number): [number, number] { return [this.hb(x), this.z(x)]; }
 }
 
+/** A modern flat-top, plated up to the flight deck at the bow. */
+const closedBow = (p: Plan) => !!p.fd && (p.fd.sides ?? (p.year > 1950 ? 'hull' : '')) === 'hull';
 const wall = (y: Yard, n: string) => (n === 'dark' ? y.p.dark : y.p.steel);
 /** A house or bridge tier: walls, deck edge, doors and ports, rail. */
 function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: number; deck?: 1; rail?: 0 | 1 | 2; next?: Solid }) {
@@ -285,14 +287,14 @@ export function planHull(c: ShipClass): Yard {
     }
   };
   l.items.forEach(({ q, U, oy }, k) => { if (!oy) { part(q, k, U, 0); return; } const low = Object.create(l) as typeof l; low.top = (x, yy, below) => l.top(x, yy + oy, below); y.layout = low; y.isl = 2.6; y.offset(oy, () => part(q, k, U, oy)); y.layout = l; y.isl = undefined; });
-  if (p.fd) { flightDeck(y, p, l, y.sideCol); const m = l.items.filter((q) => q.oy && q.q[0] === 'm').map((q) => q.q as [string, number, number])[0], [fx, fz] = p.flag ?? (m ? [m[1] - 35 / L, m[2] * 0.72 + p.fd.z * 0.28] : [Math.max(1.5, p.fd.port[0] + 70 / L), p.fd.z + 3]); if (!p.flag && m) y.offset(p.fd.isle![0], () => y.flag(c.nation, X(fx), fz, 2.6)); else y.flag(c.nation, X(fx), fz, 2.4); return y; }
+  if (p.fd) { flightDeck(y, p, l, y.sideCol); const m = l.items.filter((q) => q.oy && q.q[0] === 'm').map((q) => q.q as [string, number, number])[0], [fx, fz] = p.flag ?? (m ? [m[1] - 35 / L, m[2] * 0.72 + p.fd.z * 0.28] : [Math.max(1.5, p.fd.port[0] + 70 / L), p.fd.z + 3]); if (!p.flag && m) y.offset(p.fd.isle![0], () => { y.flag(c.nation, X(fx), fz, 2.6); for (const d of [-2.6, 0.6]) y.g.tube([X(m[1]), 0, fz + d], [X(fx), 0, fz + d], 0.07, 0.06, y.p.steel, 5); }); else { if (!p.flag) g.tube([X(fx), 0, p.fd.z - 1.6], [X(fx), 0, fz], 0.08, 0.07, y.p.steel, 5); y.flag(c.nation, X(fx), fz, 2.4); } return y; }
   // Closed gate or bow doors of a landing ship, and her davits.
   const land = AMPH[c.id]; if (land) { if (land.dock?.at === 'stern') gate(y, land.dock.x + L / 2); else if (land.dock) doors(y); falls(y, (x) => y.z(x)); }
   // Deck fittings on whatever deck is left clear.
   const keep: [number, number, number][] = [[L * 0.43, 0, L * 0.04], ...busy]; for (const m of c.mounts) if (m.z > 0) keep.push([m.x, m.y, WEAPONS[m.w].size * 1.2 + 0.8]); for (const s of l.solids) { const w = Math.max(s.h0, s.h1), n = Math.ceil((s.x1 - s.x0) / 2); for (let i = 0; i <= n; i++) for (let v = -w; v <= w + 0.1; v += Math.max(1.2, w)) keep.push([s.x0 + ((s.x1 - s.x0) * i) / n, s.y + v, 1.9]); }
   // Nothing stands in the way of helicopters, on the spot or between it and the hangar.
   for (const q of p.parts) if (q[0] === 'p') { const x = X(q[1]), r = (q[2] ?? 7) + 1, s = p.air && !p.fd ? shedOf(p.id) : undefined, to = s ? (s.door ?? s.lift! + 6) : x; for (let v = x; v <= Math.max(x, to); v += 3) keep.push([v, 0, v === x ? r : 5.5]); }
-  y.clutter(-L * 0.47, L * 0.4, Math.round(L / 3), keep); const fs = L > 130 ? 3 : L > 70 ? 2 : 1.4, f = p.flag ?? [2, y.z(-L * 0.48) + fs * 1.75], fx = X(f[0]); y.flag(c.nation, fx, f[1], fs); if (f[0] < 6) y.g.tube([fx, 0, y.z(fx) - 0.05], [fx, 0, Math.max(y.z(fx) + 0.5, f[1] - fs * 1.4 + 0.1)], 0.08, 0.07, y.p.steel, 5); return y;
+  y.clutter(-L * 0.47, L * 0.4, Math.round(L / 3), keep); const fs = L > 130 ? 3 : L > 70 ? 2 : 1.4, f = p.flag ?? [2, y.z(-L * 0.48) + fs * 1.75], fx = p.flag ? X(f[0]) : Math.max(X(2), y.skinY(-L / 2, y.z(-L * 0.48))[1] + 0.5) /* on the deck, however far the stern is cut away */; y.flag(c.nation, fx, f[1], fs); if (f[0] < 6) y.g.tube([fx, 0, y.z(fx) - 0.05], [fx, 0, Math.max(y.z(fx) + 0.5, f[1] - fs * 1.4 + 0.1)], 0.08, 0.07, y.p.steel, 5); return y;
 }
 /** Landing circle and line on a helicopter deck. */
 function ringPaint(y: Yard, x: number, z: number, r: number) { const w = hex(0xc9c9c2), g = y.g, n = 40; for (let i = 0; i < n; i++) { const q = (j: number, k: number): V3 => [x + Math.cos((j / n) * 6.2832) * k, Math.sin((j / n) * 6.2832) * k, z]; g.quad(q(i, r - 0.25), q(i, r), q(i + 1, r), q(i + 1, r - 0.25), w, K.DECK); } g.box(x, 0, z - 0.02, r * 2.2, 0.25, 0.025, w, w, K.DECK); g.box(x, 0, z - 0.02, 0.25, r * 1.4, 0.026, w, w, K.DECK); }
