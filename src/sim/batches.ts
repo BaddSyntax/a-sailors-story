@@ -47,6 +47,12 @@ export const BATCHES: Record<string, Batch> = {
   leander33: ['leander33', 'Leander group', 'Machinery in one block under a single trunked funnel.'], hobart: ['leander33', 'Perth group', 'Boilers and engines in two separate units, each with its own funnel.'],
   torquay: ['torquay', 'As built', 'A twin 4.5-inch turret, a STAAG and torpedo tubes for anti-submarine torpedoes.'],
   repulse94: ['repulse94', 'Royal Sovereign', 'High sides, with the big guns standing open on tall barbettes.'],
+  warspite: ['warspite', 'Warspite, 1937', 'New engines and a tower bridge, but four of the old 6-inch guns still stood in the side.'],
+  achates: ['achates', 'A and B flotillas', 'Four guns and two sets of torpedo tubes, with one set and one gun landed later for depth charges.'],
+  faulknor35: ['faulknor35', 'Flotilla leader', 'Lengthened to carry a fifth gun between the funnels and the flotilla staff.'],
+  hind: ['blackswan40', 'Modified Black Swan', 'A lattice mast with a surface search radar, twin Bofors guns and far more depth charges.'],
+  lochfada: ['lochfada', 'Loch class', 'Built round two Squid mortars to kill submarines, with a single 4-inch gun.'],
+  abrown83: ['aradu81', 'MEKO 360 H2, Argentina', 'Gas turbines alone, Exocet missiles in place of Otomat, and two small helicopters.'],
   defender52: ['defender52', 'British ships', 'Lattice foremast round the fore funnel, Squid aft and an open-topped bridge at first.'],
   fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
 };

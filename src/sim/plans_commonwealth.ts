@@ -1,4 +1,5 @@
 import type { Plan } from './shipplan.ts';
+import { PLANS_LATIN2 } from './plans_latin2.ts';
 import { PLANS_BRITAIN } from './plans_britain.ts';
 import { PLANS_BRITAIN_WW2 } from './plans_britain_ww2.ts';
 import { PLANS_BRITAIN_COLD } from './plans_britain_cold.ts';
@@ -15,6 +16,8 @@ const ROTHESAY: Plan = {
   guns: [['uk45_6', 73.6, 0, 0.2], ['uk40s', 27.2, 0, 0.1], ['limbo', [18.6, 14.8], 0, 0.1], ['ukt2', 44, 0.72, 0.1]],
 };
 const DDH: Plan['parts'] = [['h', 17.6, 37.4, 0.8, 2.4, { deck: 1 }], ['h', 37.4, 52.6, 0.84, 7.3, { deck: 1, rail: 2 }], ['h', 48.6, 52.6, 0.5, 1.2], ['f', 51, 14.8, 3.2, 2.4, { y: 0.45 }], ['m', 48.8, 23.6, 'lattice', { r: 1.1 }], ['h', 52.6, 73.6, 0.94, 4.5, { deck: 1, rail: 2 }], ['h', 56.6, 66, 0.44, 1.4], ['m', 61.6, 30.6, 'tower', { r: 1.8, at: 17, yards: [17.2, 4, 26, 1.4] }], ['g', 'sps10', 60.6, 0, 21.4], ['g', 'sps12', 63.6, 0, 17.4], ['b', 66.4, 73.8, 0.7, 'late', 1, { top: 11.4 }], ['g', 'mk63', 69, 0, 0.2], ['m', 66.6, 21, 'pole', { yards: [] }], ['p', 27, 6.4], ['g', 't199', 3, 0, 0.1], ['o', [44.6], 0.88, 8, 2.4], ['w', 87, 0.6]];
+const MEKO = PLANS_LATIN2.find((p) => p.id === 'abrown83')!;
+
 export const PLANS_COMMONWEALTH: Plan[] = [
   ROTHESAY,
   {
@@ -133,5 +136,18 @@ export const PLANS_COMMONWEALTH: Plan[] = [
     num: ['L50', { ink: 'white', shadow: 1, x: 90 }], hull: { z: [0, 8.6, 36.4, 8.6, 36.4, 6.4, 83.4, 6.4, 83.4, 8.6, 100, 9.6], rake: 5.6, stern: 'transom', form: 'cr', ports: 1, plank: false, sw: 0.5 },
     parts: [['h', 0.6, 36.4, 0.94, 2, { rail: 1 }], ['h', 18.6, 36.4, 0.84, 2.6, { deck: 1, rail: 2 }], ['h', 26, 36.4, 0.78, 2.6, { deck: 1, rail: 2 }], ['f', 22.6, 23.4, 5.4, 4.2, { cap: 'flat' }], ['b', 28, 36.4, 0.84, 'late', 1, { top: 19.4 }], ['m', 31, 29, 'tower', { r: 1.1, at: 26, yards: [25, 2.4] }], ['g', 't1006', 34, 0, 0.8], ['m', 38, 22.6, 'tower', { r: 0.9, at: 22.6 }], ['k', 39.4, 0, 6, 17], ['h', 82.6, 86.6, 0.4, 3], ['k', 81.6, 0, 6, -9], ['h', 46, 72, 0.36, 0.7], ['o', [23, 31.6], 0.9, 7.4, 0.4], ['p', 9, 7.4]],
     guns: [['uk40s', 90, 0.4, 0.2]], labels: { main: '40 mm guns' },
+  },
+  {
+    ...MEKO, id: 'aradu81', name: 'NNS Aradu', cls: 'Aradu, MEKO 360', nation: 'Nigeria', role: 'Frigate', year: 1981, num: 'F89', t: [3600, 4200], crew: 237, range: '6,500 nm at 15 kts', air: [['lynx', 1]],
+    batch: ['aradu81', 'MEKO 360 H1, Nigeria', 'The first of the design: diesels for cruising with gas turbines for speed, and eight Otomat missiles.'],
+    blurb: 'First warship built from exchangeable weapon modules, and still among the largest frigates in Africa. She was ordered as Republic and renamed Aradu, which means thunder.',
+    guns: [['it127_54', 84.4, 0, 0.1], ['aspide', 35.4, 0, 0.1], ['otomat', 57, 0.62, 0.1, { face: 40 }], ['it40t', [76.6, 20.6], 0.44, 0.1], ['mk32', 48, 0.9, 0.1]],
+  },
+  {
+    id: 'erinmi80', name: 'NNS Erinmi', cls: 'Erinmi class, Vosper Mk 9', nation: 'Nigeria', type: 'PG', role: 'Corvette', year: 1980, dim: [69, 9.6, 3], t: [700, 850], kts: 27, power: '17,600 bhp, 2 shafts, diesel', crew: 90, range: '2,200 nm at 14 kts',
+    blurb: 'Two corvettes that carry a gun, anti-aircraft missiles and submarine rockets on 850 tons. The funnel was made taller after trials, when smoke blinded the after director.',
+    num: 'F83', hull: { z: [0, 2.3, 34, 2.8, 70, 3.4, 100, 4.4], rake: 5, stern: 'transom', form: 'dd', ports: 1, plank: false },
+    parts: [['h', 12, 38, 0.7, 2.3, { rail: 2 }], ['h', 20, 27, 0.4, 1.8], ['m', 24, 9.6, 'tower', { r: 0.8, at: 9.4, yards: [] }], ['g', 'wm25', 24, 0, 9.6], ['h', 38, 73, 0.76, 2, { deck: 1, rail: 2 }], ['f', 47, 10.4, 7, 3.6, { cap: 'slant' }], ['m', 36.4, 15.8, 'pole', { yards: [] }], ['h', 53, 60, 0.5, 2.6], ['m', 56.4, 12.4, 'tower', { r: 1.1, at: 12, yards: [11.8, 1.6] }], ['g', 'aws1', 56.4, 0, 12.4], ['b', 59.4, 67.4, 0.6, 'late', 1, { top: 9.6 }], ['o', [43], 0.74, 5, 0.4], ['w', 92, 0.4]],
+    guns: [['it76sr', 80.6, 0, 0.1], ['bofors375', 71, 0, 0.1], ['seacat', 16.4, 0, 0.1], ['uk40s', 6.6, 0, 0.1], ['us20', 63, 0.76, 0.1]], labels: { main: '76 mm gun' },
   },
 ];

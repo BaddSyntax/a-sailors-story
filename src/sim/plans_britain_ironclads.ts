@@ -9,14 +9,14 @@ export const PLANS_BRITAIN_IRONCLADS: Plan[] = [
     id: 'captain70', name: 'HMS Captain', cls: 'Captain', nation: 'Britain', type: 'BB', role: 'Masted turret ship', year: 1870, paint: 'victorian', dim: [97.5, 16.2, 7.6], t: [7767, 7767], kts: 15.25, power: '5,400 ihp, 2 shafts, single expansion', crew: 500, arm: [203, 0, 254],
     blurb: 'Captain Cowper Coles got his way at last and built a turret ship with full sail, but she floated two feet too deep. A squall off Finisterre rolled her over in September 1870 and drowned nearly 500 men, Coles among them.',
     hull: { z: [0, 5.2, 26, 5.2, 26, 2, 84, 2, 84, 5.4, 100, 5.6], rake: 1.6, stern: 'round', sd: 0.3, ports: 1 },
-    parts: [['h', 42, 62, 0.46, 4.2, { deck: 1 }], ['h', 24, 86, 0.3, 0.4, { deck: 1, z: 6.2, rail: 2 }], ['m', 26.4, 44.4, 'rig', { r: 8.4, gaff: 9 }], ['m', 50.2, 56, 'tripod', { at: 27, r: 1.5, legs: -4, yards: [22.4, 12, 32, 10, 45.4, 6.6, 51, 5] }], ['m', 81.8, 56, 'tripod', { at: 26, r: 1.5, legs: -4, yards: [21.6, 12, 31, 10, 44.6, 6.6, 50, 5] }], ['f', 57, 15, 4.4, 2.8], ['o', [8, 18], 0.94, 9, 1.2], ['o', [36, 73], 0.16, 9, 0.6], ['v', [53.4, 60.4], 0.1, 0.4]],
+    parts: [['h', 42, 62, 0.46, 4.2, { deck: 1 }], ['m', 26.4, 44.4, 'rig', { r: 8.4, gaff: 9 }], ['m', 50.2, 56, 'tripod', { at: 27, r: 0, legs: -4, yards: [22.4, 12, 32, 10, 45.4, 6.6, 51, 5] }], ['m', 81.8, 56, 'tripod', { at: 26, r: 0, legs: -4, yards: [21.6, 12, 31, 10, 44.6, 6.6, 50, 5] }], ['f', 57, 15, 4.4, 2.8], ['o', [8, 18], 0.94, 9, 1.2], ['o', [46, 60], 0.36, 8, 0.6], ['v', [53.4, 60.4], 0.1, 0.4]],
     guns: [['uk12mlt', [68.4, 33.4], 0, 0.1], ['uk7ml', [94, 5], 0, 0.1]], labels: { main: '12-inch turrets', sec: '7-inch chase guns' },
   },
   {
     id: 'monarch69', name: 'HMS Monarch', cls: 'Monarch', nation: 'Britain', type: 'BB', role: 'Masted turret ship', year: 1869, paint: 'victorian', dim: [100.6, 17.5, 7.9], t: [8322, 8322], kts: 14.9, power: '7,842 ihp, 1 shaft, single expansion', crew: 575, arm: [178, 0, 254],
     blurb: 'First sea-going warship to carry her guns in turrets, and the first British ship with 12-inch guns. Higher sides brought her safely through the gale that drowned the Captain.',
     hull: { z: [0, 5.2, 14, 4.4, 84, 4.4, 86, 6.2, 100, 6.5], rake: 1.6, stern: 'round', sd: 0.3, ports: 1 },
-    parts: [['h', 51, 59, 0.4, 3.2, { deck: 1 }], ['h', 31, 83, 0.3, 0.4, { deck: 1, z: 8, rail: 2 }], ['h', 15, 24, 0.34, 1.2], ['m', 15.9, 47, 'rig', { r: 7.6, gaff: 9 }], ['m', 40.2, 57.4, 'rig', { r: 12.4 }], ['m', 81, 57, 'rig', { r: 12.4, sprit: 14 }], ['f', 55.6, 13.8, 4, 2.8], ['o', [11, 23], 0.94, 9, 1.4], ['o', [36, 74], 0.16, 9, 0.6], ['v', [52.4, 58.4], 0.1, 0.4]],
+    parts: [['h', 50.4, 59.4, 0.4, 3.4, { deck: 1 }], ['h', 15, 24, 0.34, 1.2], ['m', 15.9, 47, 'rig', { r: 7.6, gaff: 9 }], ['m', 40.2, 57.4, 'rig', { r: 12.4 }], ['m', 81, 57, 'rig', { r: 12.4, sprit: 14 }], ['f', 55.6, 13.8, 4, 2.8], ['o', [11, 23], 0.94, 9, 1.4], ['o', [35, 73], 0.94, 9, 1.4], ['v', [52.4, 58.4], 0.1, 0.4]],
     guns: [['uk12mlt', [64, 46.4], 0, 0.1], ['uk9ml', 95, 0.24, 0.1], ['uk7ml', 5, 0, 0.1]], labels: { main: '12-inch turrets', sec: 'Chase guns' },
   },
   {
@@ -37,7 +37,7 @@ export const PLANS_BRITAIN_IRONCLADS: Plan[] = [
     id: 'alexandra77', name: 'HMS Alexandra', cls: 'Alexandra', nation: 'Britain', type: 'BB', role: 'Central battery ironclad', year: 1882, paint: 'victorian', dim: [104.9, 19.5, 8], t: [9490, 9490], kts: 15.1, power: '8,498 ihp, 2 shafts, compound', crew: 674, arm: [305, 38, 305],
     blurb: 'Last and best of the ships with guns in an armoured box, and the fastest battleship of her day. As flagship she opened the bombardment of Alexandria in 1882, where Gunner Israel Harding won the Victoria Cross with a live shell and a tub of water.',
     hull: { z: [0, 7.5, 60, 7.6, 100, 8.4], bow: 'ram', rake: 1.4, stern: 'round', sd: 0.3, ports: 1, tumble: 0.1 },
-    parts: [['h', 43, 62.6, 0.84, 1, { deck: 1 }], ['m', 17.9, 47, 'rig', { r: 8.8, gaff: 11 }], ['m', 44, 54, 'rig', { r: 12.4 }], ['m', 82, 52, 'rig', { r: 12.4, sprit: 13 }], ['f', 50.4, 19.5, 3.4, 3.2, { base: 1 }], ['f', 63.4, 19.5, 3.4, 3.2, { base: 1 }], ['b', 57.4, 59.6, 0.7, 'fly', 1, { top: 12.2 }], ['o', [8.6, 23, 34], 0.95, 9, 1.2], ['o', [71], 0.9, 9, 1], ['v', [54, 56, 67.4], 0.24, 0.7]],
+    parts: [['h', 43, 62.6, 0.84, 1, { deck: 1 }], ['m', 17.9, 47, 'rig', { r: 8.8, gaff: 11 }], ['m', 44, 54, 'rig', { r: 12.4 }], ['m', 82, 52, 'rig', { r: 12.4, sprit: 13 }], ['f', 50.4, 19.5, 3.4, 3.2, { base: 1 }], ['f', 63.4, 19.5, 3.4, 3.2, { base: 1 }], ['b', 57.4, 59.6, 0.7, 'fly', 1, { top: 12.2 }], ['o', [8.6, 23, 34], 0.95, 9, 1.2], ['o', [71], 0.9, 9, 1], ['v', [53.6, 67.4], 0.24, 0.7]],
     guns: [['uk11ml', 65.4, 0.8, 0.1, { b: 'main' }], ['uk10mlc', [45.4, 49.6, 54, 58.4, 68.6], 0, -2, { b: 'sec' }], ['uk4_40', [38, 76], 0.6, 0.1]], labels: { main: '11-inch guns', sec: '10-inch battery' },
   },
   {
@@ -66,5 +66,13 @@ export const PLANS_BRITAIN_IRONCLADS: Plan[] = [
     ...QUEEN, id: 'duncan03', name: 'HMS Duncan', cls: 'Duncan class', year: 1903, dim: [131.7, 23, 7.9], t: [13745, 14900], kts: 19, power: '18,000 ihp, 2 shafts, triple expansion', crew: 720, arm: [178, 51, 254],
     blurb: 'Hurried out to match fast French and Russian battleships, with thinner armour and nineteen knots. Her sister Russell struck a mine off Malta in 1916, and Cornwallis fired the first shot at the Dardanelles.',
     parts: QUEEN.parts.map((q) => (q[0] === 'f' ? ['f', q[1] === 60.4 ? 61.4 : q[1], q[2], 4, 4, q[5]] as typeof q : q)),
+  },
+  {
+    id: 'arkroyal14', name: 'HMS Ark Royal (1914)', cls: 'Ark Royal', nation: 'Britain', type: 'AK', role: 'Seaplane carrier', year: 1915, dim: [111.6, 15.5, 5.7], t: [7080, 7450], kts: 11, power: '3,000 ihp, 1 shaft, triple expansion', crew: 180,
+    blurb: 'First ship built from the keel up to carry aircraft, with a hangar in the hold and steam cranes to swing seaplanes out. Her machines spotted for the guns at the Dardanelles; as Pegasus she served through the next war too.',
+    air: [['short184', 5]],
+    hull: { z: [0, 6.8, 30, 6.8, 30, 6, 100, 6.8], rake: 0.4, bow: 'plumb', stern: 'counter', over: 3.4, sd: 0.4, form: 'cr', ports: 2, plank: true },
+    parts: [['h', 9.4, 28, 0.62, 2.6, { deck: 1, rail: 2 }], ['f', 25, 21, 2.6, 2.6, { base: 0.8 }], ['m', 9, 24.6, 'pole', { yards: [], gaff: 5 }], ['h', 32.4, 41, 0.7, 3.6, { deck: 1, rail: 2 }], ['b', 33.4, 40, 0.64, 'open', 1, { top: 13 }], ['m', 32.8, 39.6, 'pole', { yards: [20.6, 5] }], ['m', 42.4, 18, 'pole', { yards: [] }], ['h', 46, 59, 0.5, 0.9], ['k', 62.6, 0.6, 7, 12, 0.3], ['o', [14, 21], 0.86, 9, 2.4], ['v', [27.4, 29.6, 38.4], 0.44, 0.6], ['w', 95, 0.6]],
+    guns: [['uk12pdr', [96, 4], 0.24, 0.1]], labels: { main: '12 pounder guns' },
   },
 ];

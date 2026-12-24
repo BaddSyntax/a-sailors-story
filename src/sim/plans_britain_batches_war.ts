@@ -6,7 +6,7 @@ import { PLANS_BRITAIN_WW2 } from './plans_britain_ww2.ts';
 const from = (id: string) => [...PLANS_BRITAIN, ...PLANS_BRITAIN_WW2].find((p) => p.id === id)!;
 /** The plan's parts without those of some kinds and without some places, for a sister that differs there. */
 const less = (p: Plan, kinds: string, at: number[] = []) => p.parts.filter((q) => !kinds.split(' ').includes(q[0]) && !at.includes(q[1] as number));
-const HUNT = from('hunt2'), DIDO = from('dido'), FIJI = from('bermuda'), LEGION = from('legion'), TOWN = from('sheffield');
+const HUNT = from('hunt2'), DIDO = from('dido'), FIJI = from('bermuda'), LEGION = from('legion'), TOWN = from('sheffield'), FAULKNOR = from('faulknor35'), HIND = from('hind');
 
 export const PLANS_BRITAIN_BATCHES_WAR: Plan[] = [
   {
@@ -89,5 +89,51 @@ export const PLANS_BRITAIN_BATCHES_WAR: Plan[] = [
     num: 'C20', hull: { z: [0, 5, 56.4, 5, 56.4, 6.8, 100, 8.7], rake: 3, stern: 'transom', form: 'cr', ports: 2, plank: false },
     parts: [['h', 19, 41, 0.42, 2.6, { deck: 1, rail: 2 }], ['h', 24, 28.4, 0.34, 2.6], ['g', 'mrs3', 26, 0, 0.1], ['h', 31, 40, 0.4, 2.4, { rail: 2 }], ['m', 35, 31, 'lattice', { r: 1.7, at: 26, arms: [21.4, 3.6], yards: [22, 3.6] }], ['g', 't960', 35, 0, 31.2], ['g', 't277q', 36.5, 0, 21.4], ['h', 41, 56.2, 0.42, 2.4], ['f', 46, 18.6, 4.8, 4, { cap: 'slant', base: 1 }], ['h', 56.6, 80, 0.7, 2.4, { deck: 1, rail: 2 }], ['h', 57.4, 74, 0.56, 4.6, { rail: 2 }], ['f', 59.4, 21.4, 4.8, 4.2, { cap: 'slant' }], ['h', 61.4, 73.6, 0.5, 2.6], ['m', 63.6, 34, 'lattice', { r: 1.6, at: 27, yards: [26, 4] }], ['g', 't992', 65.2, 0, 27.4], ['h', 65.4, 69, 0.36, 2.4], ['g', 'mrs3', 67, 0, 0.1], ['b', 69.4, 73.8, 0.5, 'late', 1, { top: 18.6 }], ['g', 'mrs3', 72, 0, 0.4], ['g', 'mrs3', 40, 0.3, 0.2], ['o', [51.8, 35.6], 0.84, 9, 1.4], ['w', 92, 0.9]],
     guns: [['uk6_50n', [84.2, 14.6], 0, [0.4, 0.4]], ['uk3_70', 77, 0, 0.3], ['uk3_70', 45.4, 0.7, 0.1]], labels: { main: '6-inch guns' },
+  },
+  {
+    id: 'valiant43', name: 'HMS Valiant', cls: 'Queen Elizabeth class, rebuilt', nation: 'Britain', type: 'BB', year: 1943, dim: [195, 31.7, 9.9], t: [31585, 36513], kts: 23.5, power: '80,000 shp, 4 shafts', crew: 1180, range: '6,000 nm at 10 kts', arm: [330, 127, 330, 0.35],
+    batch: ['warspite', 'Valiant and Queen Elizabeth, 1940', 'The old 6-inch battery taken out and plated over, and twenty 4.5-inch guns fitted instead in ten small turrets.'],
+    blurb: 'Rebuilt like Warspite but with a proper modern anti-aircraft battery and a slab-sided bridge. Italian frogmen sank her at her moorings in Alexandria in December 1941, and she was back at sea the next summer.',
+    num: '02', hull: { z: [0, 5.6, 27, 5.4, 27, 7.6, 60, 7.6, 100, 9.2], rake: 0.6, sd: 0.26 },
+    parts: [['h', 32, 65.6, 0.44, 2.6, { deck: 1 }], ['h', 33, 41, 0.34, 2.6], ['h', 42, 47, 0.62, 5, { deck: 1 }], ['h', 55, 64.8, 0.42, 5.4, { deck: 1, r: 1, rail: 2 }], ['b', 57.4, 63.6, 0.36, 'slab', 2, { top: 25 }], ['g', 't284', 61.2, 0, 0.6], ['g', 't285', 58.6, 0.18, 0.5], ['g', 't285', 34.6, 0.16, 0.3], ['f', 50.6, 24, 11.6, 6, { base: 1 }], ['m', 56.4, 41, 'tripod', { legs: -2, at: 30, r: 0, yards: [35, 4] }], ['g', 't273', 56.4, 0, 0.2], ['g', 't281', 56.4, 0, 41], ['m', 37.6, 40, 'tripod', { legs: 2, at: 25, r: 0, yards: [31, 4] }], ['g', 't281', 37.6, 0, 40], ['k', 46.6, 0.68, 7, -8, 0.7], ['o', [35.4], 0.5, 11, 0.5], ['l', [53.6], 0.3, 0.4], ['v', [47.6, 54], 0.24, 0.5], ['w', 87, 1.1]],
+    guns: [['uk15_42a', [77.4, 69.6, 27.6, 19.6], 0, [0.9, 3.4, 0.9, 0.9]], ['uk45_45', [49, 53, 57, 61], 0.78, 0.1], ['uk45_45', 38, 0.74, 0.1], ['ukpom', 52, 0.4, 0.1], ['ukpom', 43.6, 0.42, 0.1], ['uk20t', [32.6, 65], 0.5], ['us20', [86, 8], 0.3], ['us20', 41, 0.6]],
+  },
+  {
+    ...FAULKNOR, id: 'codrington30', name: 'HMS Codrington', cls: 'A class, leader', year: 1939, dim: [104.5, 10.3, 3.8], t: [1540, 2012], kts: 35.5, power: '39,000 shp, 2 shafts', crew: 185, range: '4,800 nm at 15 kts',
+    batch: ['achates', 'Codrington, leader', 'Twenty feet longer, with a fifth gun between the funnels and room for a flotilla commander and his staff.'],
+    blurb: 'Led the first flotilla of the new destroyers and turned so wide that she was a trial to those behind her. She made seven trips to Dunkirk and was bombed alongside at Dover in July 1940.',
+    num: 'D65', hull: { z: [0, 3, 55, 3, 55, 5.2, 100, 6.6], rake: 1, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 11, 19.6, 0.42, 2.8, { r: 2, rail: 2 }], ['h', 56, 77, 0.56, 2.8, { r: 1, rail: 2 }], ['h', 56.4, 66.4, 0.56, 1.9, { r: 1, rail: 2 }], ['b', 56.8, 66, 0.5, 'open', 2, { top: 14 }], ['g', 'ukddt', 63, 0, 0.1], ['f', 39.6, 11.6, 3.4, 2.4, { rake: 0.5, base: 0.8 }], ['f', 50.4, 13, 3.6, 2.6, { rake: 0.5, base: 0.8, cap: 'clinker' }], ['m', 56, 29, 'tripod', { legs: -1.6, at: 17, r: 0, yards: [25, 3.4] }], ['m', 19, 14, 'pole', { yards: [12.4, 1.2] }], ['h', 27.8, 29.2, 0.3, 2.6], ['l', [28.5], 0, 0.6], ['h', 42.6, 47, 0.36, 2.4], ['o', [47], 0.8, 7.5, 1.6], ['o', [36.4], 0.8, 7, 1.4], ['r', [69.6], 0.6], ['v', [42, 47.6], 0.4, 0.3]],
+    guns: [['uk47_45s', [81, 73.4, 45.2, 15.4, 7], 0, [0.2, 0.05, 0.05, 0.05, 0.2]], ['ukt4', [23.9, 33.4], 0, 0.6], ['ukpom1', 47.6, 0.46, 0.1], ['dcrail', 2.4, 0.4]], labels: { main: '4.7-inch guns' },
+  },
+  {
+    ...FAULKNOR, id: 'express39', name: 'HMS Express', cls: 'E and F classes, minelayer', role: 'Minelaying destroyer', year: 1940, dim: [100.3, 10.1, 3.9], t: [1405, 1950], kts: 35.5, power: '36,000 shp, 2 shafts', crew: 145,
+    batch: ['faulknor35', 'Esk and Express, minelayers', 'Fitted to land two guns and all torpedoes and carry sixty mines on rails along the deck instead.'],
+    blurb: 'Laid mines by night close to the enemy coast. In August 1940 her flotilla ran into a German field off Texel: Esk and Ivanhoe sank and Express came home without her bow.',
+    num: 'H61', hull: { z: [0, 3.1, 60, 3.2, 60, 5.4, 100, 6.3], rake: 1, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 15, 24, 0.4, 2.8, { r: 2, rail: 2 }], ['h', 61, 80, 0.56, 2.8, { r: 1, rail: 2 }], ['h', 61.8, 71, 0.56, 1.9, { r: 1, rail: 2 }], ['b', 62, 70.6, 0.5, 'slab', 1, { top: 12 }], ['g', 'ukddt', 67.6, 0, 0.1], ['f', 44.6, 10.6, 3.1, 2.1, { rake: 1, base: 0.8 }], ['f', 57.8, 12.2, 3.3, 2.3, { rake: 0.9, base: 0.8 }], ['m', 61, 26, 'pole', { rake: 1.6, yards: [20, 3.6] }], ['m', 23.6, 15, 'pole', { yards: [12.6, 1.2] }], ['h', 32, 35.4, 0.3, 2.8], ['l', [33.6], 0, 0.6], ['h', 48.6, 53.4, 0.4, 2.4], ['o', [57], 0.82, 7.5, 1.4], ['r', [73.6], 0.6], ['v', [47, 55.4], 0.42, 0.3]],
+    guns: [['uk47_45s', [77, 18], 0, [0.05, 0.05]], ['uk05q', 51, 0.3, 0.1], ['minexvii', 2.6, 0.5, 0, { face: 180, rounds: 30 }]], labels: { main: '4.7-inch guns' },
+  },
+  {
+    ...HIND, id: 'blackswan40', name: 'HMS Black Swan', cls: 'Black Swan class', year: 1940, dim: [91.3, 11.4, 3.4], t: [1300, 1945], crew: 180,
+    batch: ['blackswan40', 'Black Swan', 'The first four, with a four-barrelled pom-pom aft, no radar on the lattice and few light guns.'],
+    blurb: 'Fast enough to hunt a submarine and armed to fight off aircraft, she showed what an escort ought to be. In 1949 she went up the Yangtze to help the trapped Amethyst and was driven back by the shore batteries.',
+    num: 'L57', parts: [['h', 18, 32, 0.5, 2.9, { rail: 2 }], ['h', 35.4, 49.4, 0.42, 2.6], ['h', 56, 81.4, 0.54, 2.4, { r: 1, rail: 2 }], ['b', 58.6, 67.6, 0.56, 'slab', 1, { top: 10.8 }], ['g', 't285', 60.2, 0, 0.9], ['f', 51.4, 11.8, 3.2, 2.7, { rake: 0.4, base: 1.6 }], ['m', 56, 26, 'tripod', { rake: 0.7, legs: -1.6, at: 17, r: 0, yards: [21, 2.6] }], ['g', 't286', 55.3, 0, 26], ['o', [53], 0.8, 8, 1.8], ['o', [39.6], 0.62, 7, 0.4], ['l', [47.6], 0, 0.6], ['r', [29.6, 71], 0.66], ['v', [33.4, 41.8], 0.3, 0.35], ['w', 90, 0.6]],
+    guns: [['uk4', [84.2, 74.4, 27.4], 0, [0.8, 0.8, 0.05]], ['ukpom4', 44, 0, 0.1], ['uk05q', 65.6, 0.8], ['dcrail', 3.4, 0.36], ['kgun', [7.4, 10.4], 0.78]],
+  },
+  {
+    id: 'mountsbay49', name: 'HMS Mounts Bay', cls: 'Bay class', nation: 'Britain', type: 'DD', role: 'Anti-aircraft frigate', year: 1950, dim: [93.6, 11.8, 3.9], t: [1600, 2420], kts: 19.5, power: '5,500 ihp, 2 shafts, triple expansion', crew: 157, range: '9,500 nm at 12 kts',
+    batch: ['lochfada', 'Bay class', 'Loch hulls finished to fight aircraft in the Pacific: two twin 4-inch turrets and Bofors guns, with Hedgehog in place of Squid.'],
+    blurb: 'Loch class submarine hunters altered on the slip to shoot at Japanese aircraft, and finished after the war. Mounts Bay and her sisters shelled the Korean coast by turns for three years.',
+    num: 'F627', hull: { z: [0, 2.7, 30.8, 2.7, 30.8, 4.5, 72, 4.8, 100, 6.4], rake: 1.4, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 16, 30, 0.5, 2.5, { rail: 2 }], ['h', 32, 53, 0.44, 2.4, { rail: 2 }], ['h', 57, 81, 0.54, 2.4, { r: 1, rail: 2 }], ['b', 63.6, 73, 0.56, 'slab', 1, { top: 12 }], ['g', 't275', 65.6, 0, 0.3], ['f', 55.2, 12.4, 3.4, 2.8, { base: 1.2 }], ['m', 61, 27, 'lattice', { r: 1, at: 20.6, yards: [22, 2.6] }], ['g', 't293', 62.4, 0, 20.6], ['g', 'ffo', 61, 0, 27], ['m', 36.4, 14, 'pole', { yards: [] }], ['o', [50.6], 0.84, 8, 1.8], ['v', [33, 48], 0.3, 0.4], ['w', 92, 0.6]],
+    guns: [['uk4', [85.4, 26], 0, [0.3, 0.05]], ['hedgehog', 77.6, 0, 0.1], ['uk40t', 42, 0.24, 0.1], ['uk20t', 60, 0.78], ['dcrail', 3.4, 0.4], ['kgun', [8, 11.4], 0.78]], labels: { main: '4-inch guns' },
+  },
+  {
+    id: 'whitehaven41', name: 'HMS Whitehaven', cls: 'Bangor class', nation: 'Britain', type: 'DD', role: 'Minesweeper', year: 1941, dim: [53, 8.7, 2.9], t: [605, 780], kts: 16.5, power: '2,000 shp, 2 shafts', crew: 80, range: '2,800 nm at 10 kts',
+    blurb: 'Small coal-harbour minesweepers built by the score in Britain, Canada, India and Hong Kong. Whitehaven swept ahead of the landings in Sicily and Italy.',
+    num: 'J121', hull: { z: [0, 2.4, 20, 2.5, 20, 5, 60, 5.4, 100, 6.8], rake: 0.4, stern: 'round', ports: 2, plank: false },
+    parts: [['h', 22, 47, 0.5, 1.9], ['h', 47, 66, 0.62, 1.8, { r: 1 }], ['b', 56, 66, 0.56, 'slab', 1, { top: 11 }], ['f', 46.6, 11.8, 2.6, 2.4], ['m', 51.4, 21, 'pole', { yards: [18.4, 2.6, 20.6, 1.8] }], ['m', 24.8, 14, 'pole', { yards: [12.4, 0.8] }], ['o', [35], 0.76, 6.5, 0.9], ['l', [54.4], 0, 0.4], ['v', [30, 41], 0.3, 0.35], ['h', 7, 12, 0.24, 1]],
+    guns: [['uk12pdr', 76, 0, 0.3], ['ukpom1', 28.6, 0, 0.1], ['us20', 61, 0.84], ['dcrail', 3.4, 0.42], ['kgun', 15, 0.76]], labels: { main: '12 pounder gun' },
   },
 ];
