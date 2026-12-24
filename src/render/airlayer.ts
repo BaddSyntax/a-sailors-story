@@ -30,7 +30,7 @@ export class AirLayer {
         else { const p = o as Plane; if (near && p.hp < p.type.hp * 0.75) P.add(PK.SMOKE, o.x, o.y, 1.2, 7, 7, [0.1, 0.1, 0.1], 0.5); if (near && p.dip) P.add(PK.RING, o.x + (Math.random() - 0.5) * 4, o.y + (Math.random() - 0.5) * 4, 3, 13, 1, [0.8, 0.88, 0.9], 0.18); a.x = o.x; a.y = o.y; }
       }
     };
-    for (const p of w.planes) each(p, p.type.id, p.type.len); for (const m of w.missiles) each(m, m.w.id, m.w.len);
+    for (const p of w.planes) if (p.bolt === undefined) each(p, p.type.id, p.type.len); for (const m of w.missiles) each(m, m.w.id, m.w.len);
     for (const [id, a] of this.map) if (a.seen !== stamp) { v.scene.remove(a.g); this.map.delete(id); }
   }
 }

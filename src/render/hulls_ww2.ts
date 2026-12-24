@@ -41,7 +41,6 @@ function essex(c: ShipClass) {
     both((s) => { y.light(6, s * 2.4, 26); for (let i = 0; i < 4; i++) y.raft(-2 + i * 2.6, s * 3.1, 20.2); }); y.flag('USA', 7.6, 42, 2.8);
   });
   g.tube([-20, -16.8, 15], [-20, -16.8, 27], 0.5, 0.3, p.steel, 8); for (const x of [-70, -92, 88, 104]) g.tube([x, -17.6, 14.6], [x, -21.5, 25], 0.12, 0.05, p.steel, 5);
-  for (const [x, yy] of [[48, -5], [70, -7], [-32, 9], [14, 9]]) { g.box(x, yy, Z, 2.2, 1.2, 0.9, hex(0xa58a2c), hex(0xb89a36)); }
   y.anchors(112, 122, 1.4, 2, 0.8); y.clutter(110, 128, 8, [[129, 0, 5]]);
   return y;
 }
@@ -83,7 +82,7 @@ function gato(c: ShipClass) {
   for (const [x, r, h] of [[9.6, 0.42, 9.2], [8.3, 0.42, 9.2], [7.0, 0.28, 10]]) { g.tube([x, 0, 6.4], [x, 0, h], r, r * 0.7, p.steel, 10); g.tube([x, 0, h], [x, 0, h + 1.1], 0.12, 0.09, p.dark, 6); } g.box(7.0, 0, 10, 0.3, 1.5, 0.7, p.steel, shade(p.roof, 1.5), K.GRATE); g.box(11.2, 0, 6.4, 0.6, 0.8, 1.3, p.steel, p.dark); both((s) => g.box(8.9, s * 0.65, 6.4, 3.4, 0.3, 1.2, p.steel, p.roof));
   g.cyl(-2.6, 0, 2.3, 2.55, 1.3, 1.3, p.steel, p.roof, K.DECK); for (const x of [-32, -22, -12, 19, 28, 34]) { g.cyl(x, 0, y.z(x), y.z(x) + 0.12, 0.42, 0.42, p.steel, shade(p.roof, 1.35)); g.box(x + 3, 0, y.z(x + 3), 1.4, 0.9, 0.06, p.dark, shade(slat, 0.7)); }
   both((s) => { for (let x = -38; x < 42; x += 10) for (const d of [-0.3, 0.3]) g.cyl(x + d, s * (y.hb(x) - 0.25), y.z(x), y.z(x) + 0.35, 0.12, 0.12, p.dark, p.steel); g.prism([[37, s * 1.1], [39, s * 1.1], [38.7, s * 3.7], [37.4, s * 3.7]], 2.0, 2.2, hex(0x465056), hex(0x465056)); g.prism([[-43, s * 0.3], [-40.8, s * 0.5], [-41.1, s * 3.7], [-42.5, s * 3.7]], -2.3, -2.1, hex(0x343a3d), hex(0x343a3d)); g.tube([12, s * 0.5, 7.6], [44, s * 0.06, 4.1], 0.025, 0.025, p.dark, 4); g.tube([6, s * 0.5, 7.6], [-44, s * 0.06, 1.3], 0.025, 0.025, p.dark, 4); });
-  y.flag('USA', 5.6, 8.6, 0.9); return y;
+  y.flag('USA', 5.6, 8.6, 0.9); y.sail = { lead: [[2.2, 12.8], [4.6, 12.2], [7.5, 12.2]], trail: [[2.2, 5.6], [7.5, 5.6]], w: 1.45, scope: 9.6, tips: [[9.6, 10.3], [8.3, 10.3], [7, 11.1]] }; return y;
 }
 
 function grafspee(c: ShipClass) {
