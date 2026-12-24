@@ -13,11 +13,12 @@ export const FLEET_IJN: Record<string, ShipClass> = {
     blurb: 'The best Japanese carriers of the war: fast, well protected for their type and flown by the most experienced crews afloat. Pearl Harbor, Coral Sea, Santa Cruz.',
     L: 257.5, B: 26, T: 8.87, std: 25675, full: 32105, speed: 34.2, power: '160,000 shp, 4 shafts', crew: 1660, range: '9,700 nm at 18 kts',
     air: [['zero', 27], ['val', 27], ['kate', 18]],
-    belt: 46, deck: 65, turret: 0, tds: 0.35, hull: shoHull, citadel: [-72, 74], superstr: [-124, 117, 13, 18], eye: 27, top: 36, turn: 760, accel: 0.06, deckBeam: 21,
+    belt: 46, deck: 65, turret: 0, tds: 0.35, hull: lines(257.5, 26, { d: [[-124.9, 5.62], [-115.9, 7.8], [-100.4, 10.4], [-77.2, 12.09], [-51.5, 12.87], [-19.3, 13], [12.9, 13], [32.2, 12.54], [51.5, 11.18], [70.8, 10.4], [90.1, 8.32], [105.6, 6.37], [118.5, 4.42], [125.5, 2.47]],
+      w: [[-128.8, 1.56], [-115.9, 5.62], [-97.8, 9.42], [-74.7, 12.09], [-45.1, 13], [2.6, 12.87], [25.8, 11.1], [48.9, 8.32], [70.8, 5.42], [92.7, 2.77], [112, 0.97], [128.8, 0]], z: [[-128.75, 7.6], [60, 7.6], [90, 8.6], [128.75, 10.6]] }), citadel: [-72, 74], superstr: [-124, 117, 13, 18], eye: 27, top: 36, turn: 760, accel: 0.06, deckBeam: 21,
     radar: [{ name: 'Type 21 air and surface search', range: 26, h: 28, fc: false }], searchlights: 3, smoke: true,
     mounts: [
       ...[77, 57, -57.5, -72].map((x) => one('jp127hl', x, 16.4, 11.4, -90, 85, 'sec.P')), ...[77, 57, -41, -55].map((x) => one('jp127hl', x, -16.4, 11.4, 90, 85, 'sec.S')),
-      ...[1, -6, -13, -20, -42].map((x) => one('jp25tr', x, 16, 12.1, -90, 85, 'aa25.P')), one('jp25tr', 120.5, 3.4, 10.7, -20, 110, 'aa25.P'), ...[22, 15, -71, -78, -93].map((x) => one('jp25tr', x, -16, 12.1, 90, 85, 'aa25.S')), one('jp25tr', 120.5, -3.4, 10.7, 20, 110, 'aa25.S'),
+      ...[1, -6, -13, -20, -42].map((x) => one('jp25tr', x, 16, 12.1, -90, 85, 'aa25.P')), one('jp25tr', 118, 2.6, 10.7, -20, 110, 'aa25.P'), ...[22, 15, -71, -78, -93].map((x) => one('jp25tr', x, -16, 12.1, 90, 85, 'aa25.S')), one('jp25tr', 118, -2.6, 10.7, 20, 110, 'aa25.S'),
     ],
   }, { sec: '12.7 cm dual purpose', aa25: '25 mm AA' }),
 
