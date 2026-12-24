@@ -81,7 +81,7 @@ export const FLEET_WW1: Record<string, ShipClass> = {
     blurb: 'Eight 15 cm guns and torpedo tubes. Her sister Wiesbaden drew the fire of the whole Grand Fleet at Jutland and would not go down for hours.',
     L: 145.3, B: 13.9, T: 5.8, std: 5180, full: 6601, speed: 27.5, power: '31,000 shp coal turbines, 2 shafts', crew: 474, range: '4,800 nm at 12 kts', belt: 60, deck: 40, turret: 50, tds: 0.1,
     hull: hullOf(145.3, 13.9, 'cl', [[-72.6, 4.0], [-50, 3.9], [27.5, 4.0], [27.5, 6.7], [72.6, 7.6]]), citadel: [-46, 48], superstr: [-51, 39, 3, 8], eye: 26, top: 36, turn: 680, accel: 0.065, radar: [], searchlights: 4, smoke: true,
-    mounts: [...both('de15_45', 47, 2.5, 0.25, 40, 110, 'main', true), ...both('de15_45', 24.2, 5.2, 0.25, 75, 78, 'main', true), ...both('de15_45', -23.6, 5.1, 0.25, 105, 78, 'main', true), gun('de15_45', -42.4, 6.8, 180), gun('de15_45', -54.3, 4.2, 180), ...pair('de88tb', -35.4, 2, 6.8, 100, 80, 'aa').map((m) => ({ ...m, b: 'aa' })), ...both('det1', 8.6, 5.2, 0.2, 90, 60, 'torp', true)],
+    mounts: [...both('de15_45', 47, 2.5, 0.25, 15, 125, 'main', true), ...both('de15_45', 24.2, 5.2, 0.25, 75, 78, 'main', true), ...both('de15_45', -23.6, 5.1, 0.25, 105, 78, 'main', true), gun('de15_45', -42.4, 6.8, 180), gun('de15_45', -54.3, 4.2, 180), ...pair('de88tb', -35.4, 2, 6.8, 100, 80, 'aa').map((m) => ({ ...m, b: 'aa' })), ...both('det1', 8.6, 5.2, 0.2, 90, 60, 'torp', true)],
   }, { ...RN, main: '15 cm guns', aa: '8.8 cm guns' }),
   onslow: build({
     id: 'onslow', name: 'HMS Onslow', cls: 'Admiralty M class', nation: 'Britain', era: W, type: 'DD', year: 1916,
