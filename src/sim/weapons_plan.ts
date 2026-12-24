@@ -45,6 +45,9 @@ gun('cn305_25t', '30.5 cm/25 Krupp twin', { cal: 305, len: 25, mass: 329, v0: 50
 gun('cn210_35t', '21 cm/35 Krupp twin', { cal: 209, len: 35, mass: 140, v0: 530, maxElev: 16, maxRange: 8400, rof: 0.5, barrels: 2, rounds: 100, size: 3.4, armor: 51 });
 gun('cn210_35', '21 cm/35 Krupp single', { cal: 209, len: 35, mass: 140, v0: 530, maxElev: 16, maxRange: 8400, rof: 0.5, barrels: 1, rounds: 50, size: 2.8, armor: 51 });
 gun('cn150_35', '15 cm/35 Krupp, small turret', { cal: 149, len: 35, mass: 51, v0: 530, maxElev: 20, maxRange: 8800, rof: 1.5, barrels: 1, rounds: 100, size: 2.4, armor: 13 });
+gun('kr15_35', '15 cm/35 Krupp single', { cal: 149, len: 35, mass: 51, v0: 530, maxElev: 20, maxRange: 8800, rof: 1.5, barrels: 1, rounds: 100, size: 2.4, armor: 13 });
+gun('kr15_35c', '15 cm/35 Krupp in a battery port', { cal: 149, len: 35, mass: 51, v0: 530, maxElev: 14, maxRange: 7600, rof: 1.5, barrels: 1, rounds: 100, size: 2.4, armor: 76 });
+gun('kr12_35', '12 cm/35 Krupp single', { cal: 120, len: 35, mass: 26, v0: 530, maxElev: 20, maxRange: 7800, rof: 2.5, barrels: 1, rounds: 120, size: 2, armor: 10 });
 gun('ru305_30t', '12"/30 Obukhov twin', { cal: 305, len: 30, mass: 331.7, v0: 570, maxElev: 15, maxRange: 9500, rof: 0.35, barrels: 2, rounds: 120, size: 5.4, armor: 254 });
 gun('ru305_20t', '12"/20 Obukhov twin', { cal: 305, len: 20, mass: 305, v0: 450, maxElev: 13, maxRange: 6200, rof: 0.25, barrels: 2, rounds: 120, size: 5.4, armor: 356 });
 gun('ru254_45t', '10"/45 Obukhov twin', { cal: 254, len: 45, mass: 225, v0: 778, maxElev: 35, maxRange: 18500, rof: 0.7, barrels: 2, rounds: 150, size: 5, armor: 229 });
@@ -53,6 +56,9 @@ gun('ru203_50t', '8"/50 Obukhov 1905 twin', { cal: 203, len: 50, mass: 112, v0: 
 gun('ru203_50c', '8"/50 Obukhov 1905 casemate', { cal: 203, len: 50, mass: 112, v0: 792, maxElev: 20, maxRange: 14000, rof: 2, barrels: 1, rounds: 110, size: 3.2, armor: 127 });
 gun('ru203_45', '8"/45 Canet single', { cal: 203, len: 45, mass: 87.8, v0: 900, maxElev: 18, maxRange: 13500, rof: 1, barrels: 1, rounds: 110, size: 3 });
 gun('ru203_45b', '8"/45 Canet, single turret', { cal: 203, len: 45, mass: 87.8, v0: 900, maxElev: 18, maxRange: 13500, rof: 1, barrels: 1, rounds: 95, size: 3.6, armor: 152 });
+gun('ru229_35', '9"/35 Obukhov single', { cal: 229, len: 35, mass: 126, v0: 650, maxElev: 15, maxRange: 9100, rof: 0.6, barrels: 1, rounds: 60, size: 3, armor: 25 });
+gun('ru102_60t', '102 mm/60 Obukhov twin in a monitor turret', { cal: 102, len: 60, mass: 17.5, v0: 823, maxElev: 60, maxRange: 17800, rof: 10, barrels: 2, rounds: 300, size: 4, armor: 50 });
+gun('bm14', 'WM-18 140 mm rocket launcher, 18 tubes', { cal: 140, len: 8, mass: 39.6, v0: 400, maxElev: 45, maxRange: 9800, rof: 4, barrels: 18, rounds: 180, size: 1.4, armor: 0 });
 gun('ru203_35', '8"/35 Obukhov single', { cal: 203, len: 35, mass: 87.8, v0: 666, maxElev: 15, maxRange: 9100, rof: 0.6, barrels: 1, rounds: 100, size: 2.8 });
 gun('ru203_35t', '8"/35 Obukhov twin barbette', { cal: 203, len: 35, mass: 87.8, v0: 666, maxElev: 15, maxRange: 9100, rof: 0.6, barrels: 2, rounds: 200, size: 3.8, armor: 51 });
 gun('ru6_45c', '6"/45 Canet casemate', { cal: 152.4, len: 45, mass: 41.4, v0: 792, maxElev: 15, maxRange: 10500, rof: 4, barrels: 1, rounds: 200, size: 2.5, armor: 127 });
@@ -78,6 +84,7 @@ gun('uk135_30', '13.5"/30 BL Mk III twin on a barbette', { cal: 342.9, len: 30, 
 gun('uk135_30t', '13.5"/30 BL Mk I twin turret', { cal: 342.9, len: 30, mass: 567, v0: 614, maxElev: 13, maxRange: 10900, rof: 0.5, barrels: 2, rounds: 160, size: 5.8, armor: 432 });
 gun('uk12_25t', '12"/25 BL Mk V twin', { cal: 304.8, len: 25, mass: 324, v0: 583, maxElev: 12, maxRange: 8700, rof: 0.6, barrels: 2, rounds: 160, size: 5.4, armor: 356 });
 gun('uk10_32t', '10"/32 BL Mk III twin', { cal: 254, len: 32, mass: 227, v0: 622, maxElev: 13, maxRange: 9300, rof: 1, barrels: 2, rounds: 210, size: 5, armor: 152 });
+gun('uk10_32g', '10"/32 Elswick in a fixed gun house', { cal: 254, len: 32, mass: 181, v0: 580, maxElev: 13, maxRange: 8400, rof: 0.6, barrels: 1, rounds: 60, size: 4.4, armor: 25 });
 gun('uk10_32', '10"/32 BL Mk III single', { cal: 254, len: 32, mass: 227, v0: 622, maxElev: 13, maxRange: 9300, rof: 1, barrels: 1, rounds: 90, size: 3.8, armor: 50 });
 gun('uk92_31', '9.2"/31 BL Mk VI single', { cal: 233.7, len: 31, mass: 172, v0: 634, maxElev: 15, maxRange: 10000, rof: 1, barrels: 1, rounds: 100, size: 3.4, armor: 38 });
 gun('uk92_40', '9.2"/40 BL Mk VIII single turret', { cal: 233.7, len: 40, mass: 172, v0: 701, maxElev: 15, maxRange: 11200, rof: 2, barrels: 1, rounds: 105, size: 3.7, armor: 152 });
@@ -90,6 +97,12 @@ gun('uk47_40c', '4.7"/40 QF Mk I in a gunport', { cal: 120, len: 40, mass: 20.4,
 gun('uk11ml', '11" 25-ton muzzle-loading rifle on a barbette', { cal: 279, len: 13, mass: 248, v0: 401, maxElev: 13, maxRange: 5100, rof: 0.5, barrels: 1, rounds: 60, size: 4, armor: 254 });
 gun('uk10mlt', '10" 18-ton muzzle-loading rifle twin', { cal: 254, len: 14, mass: 181, v0: 416, maxElev: 13, maxRange: 5200, rof: 0.6, barrels: 2, rounds: 120, size: 4.6, armor: 254 });
 gun('uk9mlt', '9" 12-ton muzzle-loading rifle twin', { cal: 229, len: 14, mass: 115, v0: 433, maxElev: 13, maxRange: 5000, rof: 0.6, barrels: 2, rounds: 120, size: 4, armor: 254 });
+gun('uk8mlt', '8" 9-ton muzzle-loading rifle twin', { cal: 203, len: 15, mass: 79, v0: 431, maxElev: 13, maxRange: 4800, rof: 0.8, barrels: 2, rounds: 140, size: 3.8, armor: 140 });
+gun('uk7mlt', '7" 6.5-ton muzzle-loading rifle twin', { cal: 178, len: 16, mass: 52, v0: 465, maxElev: 13, maxRange: 4700, rof: 1, barrels: 2, rounds: 140, size: 3.6, armor: 140 });
+gun('uk9ml', '9" 12-ton muzzle-loading rifle on a slide', { cal: 229, len: 14, mass: 115, v0: 433, maxElev: 12, maxRange: 4800, rof: 0.7, barrels: 1, rounds: 60, size: 3, armor: 0 });
+gun('uk7ml', '7" 6.5-ton muzzle-loading rifle on a slide', { cal: 178, len: 16, mass: 52, v0: 465, maxElev: 13, maxRange: 4700, rof: 1, barrels: 1, rounds: 80, size: 2.6, armor: 0 });
+gun('uk5ml', '5.5" muzzle-loading rifle on a slide', { cal: 140, len: 16, mass: 28, v0: 400, maxElev: 13, maxRange: 4000, rof: 1, barrels: 1, rounds: 60, size: 2, armor: 0 });
+gun('ru229_20t', '9"/20 Obukhov twin', { cal: 229, len: 20, mass: 126, v0: 410, maxElev: 14, maxRange: 4900, rof: 0.6, barrels: 2, rounds: 120, size: 4, armor: 152 });
 gun('uk64c', '64 pdr muzzle-loading rifle, broadside', { cal: 160, len: 16, mass: 29, v0: 381, maxElev: 12, maxRange: 3700, rof: 1.2, barrels: 1, rounds: 80, size: 1.9, ap: false, train: 2 });
 gun('uk5_25c', '5"/25 BL Mk II, broadside', { cal: 127, len: 25, mass: 22.7, v0: 533, maxElev: 13, maxRange: 5900, rof: 2, barrels: 1, rounds: 100, size: 1.9, train: 3 });
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);

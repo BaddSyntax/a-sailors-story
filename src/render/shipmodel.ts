@@ -2,9 +2,11 @@ import * as THREE from 'three';
 import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
 import { mountModel } from './mounts.ts';
+import { coarse, coarseBarrel } from './coarse.ts';
 import type { MountModel } from './mounts.ts';
+import { Flags } from './flagcloth.ts';
 import { WEAPONS } from '../sim/weapons.ts';
-import { DEG } from '../sim/math.ts';
+import { DEG, wrap } from '../sim/math.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
 import { isCase } from '../sim/shipplan.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -12,6 +14,8 @@ import { specOf } from '../sim/deck.ts';
 import { GEAR } from '../sim/floatgear.ts';
 import { FloatLayer } from './floatlayer.ts';
 import type { Spin } from './yard.ts';
+import { blindOf, clearOf, share, speedOf, usesOf } from './directors.ts';
+import type { Aim, Tracker } from './directors.ts';
 import { DeckLayer } from './decklayer.ts';
 import { WellLayer } from './landinglayer.ts';
 import { AMPH, newLanding } from '../sim/landing.ts';
@@ -22,7 +26,7 @@ float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)*.08;}`;
 
-export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; /** scorched places: x, y, radius, how black */ uBurn: { value: THREE.Vector4[] }; uBurns: { value: number }; uSnow: { value: number }; /** 1 while she floats: nothing above her own waterline is ever drawn as under water */ uDry: { value: number }; /** boxes cut out of the ship while a lift is down or a hangar door is up */ uCutA: { value: THREE.Vector3[] }; uCutB: { value: THREE.Vector3[] }; uCuts: { value: number } }
+export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; /** scorched places: x, y, radius, how black */ uBurn: { value: THREE.Vector4[] }; uBurns: { value: number }; uSnow: { value: number }; /** water run in over the bow: how far aft it reaches (x), the height it stands to, how much, and its clock */ uWash: { value: THREE.Vector4 }; /** 1 while she floats: nothing above her own waterline is ever drawn as under water */ uDry: { value: number }; /** boxes cut out of the ship while a lift is down or a hangar door is up */ uCutA: { value: THREE.Vector3[] }; uCutB: { value: THREE.Vector3[] }; uCuts: { value: number } }
 
 /** Standard PBR lighting plus planking, plating, weathering, baked AO and the look of anything under water. */
 export function shipMaterial(u: ShipUniforms) {
@@ -31,7 +35,7 @@ export function shipMaterial(u: ShipUniforms) {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;uniform float uDry;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vO=position;vON=normal;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;if(uDry>.5&&lp.z>0.)vWZ=max(vWZ,.01);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uWash;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       for(int i=0;i<4;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
       int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));
@@ -56,6 +60,8 @@ export function shipMaterial(u: ShipUniforms) {
       #endif
       c*=1.-.35*uWet*up;float ch=smoothstep(1.-uChar*.75,1.25-uChar*.6,fbm(vL.xy*.12+3.)+.12*fine);ch*=step(.01,uChar);if(uBurns>0){float rag=fbm(vL.xy*.33+vL.z*.2)*.9+.25*fine;for(int i=0;i<16;i++){if(i>=uBurns)break;vec4 b=uBurn[i];ch=max(ch,smoothstep(1.25,.45,length((vL.xy-b.xy)*vec2(.8,1.))/b.z+rag-.5)*b.w*.93);}}c=mix(c,vec3(.025,.023,.022),ch);
       c=mix(c,vec3(.8,.84,.88),uSnow*up*smoothstep(.25,.6,big+fine*.4)*ao);
+      if(uWash.z>.01&&vL.z>0.){float h=uWash.y-vL.z,j=vn(vec2(vL.x*.35+uWash.w*2.4,vL.y*.5))*.6+vn(vec2(vL.x*1.1+uWash.w*4.4,vL.y*1.4))*.4,e=smoothstep(uWash.x-2.,uWash.x+7.,vL.x+(j-.5)*9.-abs(vL.y)*.35),w=e*smoothstep(-.25,.35,h+(j-.5)*.9)*uWash.z;
+        float f=smoothstep(.42,.72,j+.35*(1.-smoothstep(uWash.x+1.,uWash.x+14.,vL.x))-.12*min(h,1.5));c=mix(c,mix(vec3(.05,.13,.135),vec3(.80,.86,.87),f),clamp(w*(.72+.28*f),0.,.97));}
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,uWet*up);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit*vec3(1.,.97,.88);`)
@@ -67,7 +73,7 @@ export function shipMaterial(u: ShipUniforms) {
 /** Uniforms for a part shown on its own, away from any ship. */
 export function loneUniforms(): ShipUniforms {
   const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; const v = () => [0, 1, 2, 3].map(() => new THREE.Vector3());
-  return { uAO: { value: t }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 0 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: v() }, uCutB: { value: v() }, uCuts: { value: 0 } };
+  return { uAO: { value: t }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 0 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uWash: { value: new THREE.Vector4() }, uDry: { value: 1 }, uCutA: { value: v() }, uCutB: { value: v() }, uCuts: { value: 0 } };
 }
 
 const aoWidth = (c: ShipClass) => Math.max(c.B, (c.deckBeam ?? 0) * 2) + 6;
@@ -95,9 +101,9 @@ function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass)
   return { tex: out.texture, rect: new THREE.Vector4(-wx / 2, -wy / 2, 1 / wx, 1 / wy) };
 }
 
-interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number; spins: { s: Spin; geo: THREE.BufferGeometry }[] }
+interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number; spins: { s: Spin; geo: THREE.BufferGeometry; tip?: THREE.BufferGeometry }[]; /** what each director cannot see past, worked out when first needed */ blind?: Map<Spin, boolean[]> }
 const assets = new Map<string, ClassAssets>();
-const mountGeo = new Map<MountModel, { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null }>();
+const mountGeo = new Map<MountModel, MountGeo>();
 
 /** Strip of foam geometry hugging the waterline; `s` runs 0 at the hull to 1 outboard. */
 function skirtGeo(c: ShipClass) {
@@ -108,12 +114,13 @@ function skirtGeo(c: ShipClass) {
 
 export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
   let a = assets.get(c.id);
-  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: s.g.build() })), tris: hull.geo.p.length / 9 }; assets.set(c.id, a); }
+  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: (s.tip?.body ?? s.g).build(), tip: s.tip?.head.build() })), tris: hull.geo.p.length / 9 }; assets.set(c.id, a); }
   return a;
 }
 export const allClasses = () => Object.values(SHIPS);
 
-interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number }
+interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: boolean }
 
 /** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
 export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
@@ -123,45 +130,53 @@ export const riding = (c: ShipClass, i: number) => { const m = c.mounts[i], s = 
 
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
-  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number }[] = []; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null;
+  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number; /** part that tips up, its angle, and how long it has had nothing to look at */ tip?: THREE.InstancedMesh; e: number; idle: number; tr?: Tracker; /** set it stands on and turns with */ lead?: number }[] = []; /** turn every director this way instead: bearing from the bow, clockwise, and elevation, rad */ point: { brg: number; elev: number } | null = null; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null; flags: Flags;
   private carry: number[]; private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
-    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCutB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCuts: { value: 0 } };
-    this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body);
+    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uWash: { value: new THREE.Vector4() }, uDry: { value: 1 }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCutB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCuts: { value: 0 } };
+    this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body); this.flags = new Flags(a.hull.flags, c.year); this.body.add(this.flags.root); this.flags.blow(0, -5, 1);
     this.carry = c.mounts.map((m, i) => riding(c, i)); this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
     const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
     for (const [w, idx] of by) {
       const model = mountModel(w, a.hull.side && isCase(w) ? a.hull.side : a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
       const sz = WEAPONS[w].size;
-      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, geo: g, far: false, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
-    for (const { s, geo } of a.spins) { const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1 }); } this.turn(0, false, [], 0.1);
+    for (const { s, geo, tip } of a.spins) { const top = tip ? new THREE.InstancedMesh(tip, this.mat, 1) : undefined; if (top) { top.castShadow = top.receiveShadow = true; top.frustumCulled = false; this.body.add(top); } const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1, tip: top, e: 0, idle: 99, tr: s.kind === 'track' && (!s.gear || usesOf(s.gear).length) ? { s } : undefined }); }
+    this.spins.forEach((q, i) => { if (q.s.kind !== 'track') return; const j = this.spins.findIndex((o) => o !== q && o.s.kind === 'track' && o.s.z < q.s.z - 0.2 && o.s.z > q.s.z - 9 && Math.hypot(o.s.x - q.s.x, o.s.y - q.s.y) < 0.35 && usesOf(o.s.gear ?? '').length); if (j >= 0 && j !== i) { q.lead = j; q.tr = undefined; } }); this.turn(0, false, [], 0.1);
     if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u); this.body.add(this.deck.root); }
     if (GEAR[c.id]) { this.floats = new FloatLayer(this); this.body.add(this.floats.root); }
     if (AMPH[c.id]) { this.well = new WellLayer(c, this.u); this.body.add(this.well.root); this.well.pose(newLanding(c.id)!); }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }
-  /** Search aerials go round while the radars are up; directors follow `aims`, bearings from the bow. */
-  turn(dt: number, up: boolean, aims: number[], mpp: number, /** shaft speed, 1 for full ahead */ shaft = 1) {
-    let n = 0; for (const q of this.spins) {
-      q.im.visible = mpp < (q.s.kind === 'prop' ? 0.4 : 1.8); if (!q.im.visible) continue;
+  /** Search aerials go round while the radars are up; directors share out `aims` and go back to rest when there is nothing left to look at. */
+  turn(dt: number, up: boolean, aims: Aim[], mpp: number, /** shaft speed, 1 for full ahead */ shaft = 1) {
+    const pt = this.point, ts = this.spins.filter((q) => q.tr), use = ts.length > 0 && (pt || aims.length > 0); if (use && !this.assets.blind) { const b = (this.assets.blind = new Map<Spin, boolean[]>()), p = this.assets.hull.geo.p; for (const q of ts) b.set(q.s, blindOf(q.s, p)); }
+    if (use) for (const q of ts) q.tr!.blind = this.assets.blind!.get(q.s);
+    const jobs = new Map<unknown, { brg: number; elev: number } | null>(); if (pt) for (const q of ts) jobs.set(q, { brg: clearOf(q.tr!.blind, pt.brg), elev: pt.elev }); else share(ts.map((q) => q.tr!), aims).forEach((a, i) => jobs.set(ts[i], a));
+    for (const q of this.spins) {
+      q.im.visible = mpp < (q.s.kind === 'prop' ? 0.4 : 1.8); if (q.s.stows && !this.floats?.crane) q.im.visible = false; if (q.tip) q.tip.visible = q.im.visible; if (!q.im.visible) continue;
       if (q.s.kind === 'prop') { q.a = (q.a + q.s.rate * shaft * dt) % 6.2832; this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(q.a, 0, 0); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; continue; }
       if (q.s.kind === 'ride') continue; if (q.s.kind === 'search') { if (up) q.a = (q.a - q.s.rate * dt) % 6.2832; }
-      else if (q.s.kind === 'cat' || q.s.kind === 'crane') { /* worked by the floatplane crews */ } else { n++; let d = (aims.length ? -aims[(n - 1) % aims.length] : q.s.rest) - q.s.face - q.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; q.a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d)); }
+      else if (q.s.kind === 'cat' || q.s.kind === 'crane' || q.s.kind === 'door') { /* worked by the floatplane crews */ } else {
+        const L = q.lead !== undefined ? this.spins[q.lead] : q, j = jobs.get(L); q.idle = j ? 0 : q.idle + dt; if (j || q.idle > 8) { const v = speedOf(L.s.gear ?? '') * dt, d = wrap((j ? -j.brg : q.s.rest) - q.s.face - q.a), e = Math.max(-0.05, Math.min(q.s.tip?.up ?? 0, j?.elev ?? 0)) - q.e; q.a += Math.max(-v, Math.min(v, d)); q.e += Math.max(-v, Math.min(v, e)); }
+        if (q.tip) { const t = q.s.tip!; this.o.position.set(q.s.x + Math.cos(q.a) * t.x, q.s.y + Math.sin(q.a) * t.x, q.s.z + t.z); this.o.rotation.set(0, -q.e, q.a); this.o.updateMatrix(); q.tip.setMatrixAt(0, this.o.matrix); q.tip.instanceMatrix.needsUpdate = true; }
+      }
       this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, q.a); this.o.scale.x = q.k; this.o.updateMatrix(); this.o.scale.x = 1; q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true;
     }
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
-  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number) {
+  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number; ammo?: number }[], mpp: number, /** metres to a pixel, which picks the full or the simple form of the mounts */ fine = mpp) {
     for (const q of this.spins) if (q.s.kind === 'ride') { this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, -(ms[q.s.on!].brg - this.c.mounts[q.s.on!].face * DEG)); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; }
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
+      const far = g.far ? fine > 0.09 : fine > 0.1; if (far !== g.far) { g.far = far; const f = far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? coarseBarrel(g.model.barrel).build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
-        const j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        const j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.lids && g.lids.visible) {
@@ -172,5 +187,5 @@ export class ShipModel {
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) q.im.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
+  dispose() { this.mat.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
 }

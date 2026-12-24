@@ -184,6 +184,7 @@ auto('fr20', '20 mm Modèle F2', 1700, { cal: 20, len: 100, mass: 0.125, v0: 105
 msl('crotale', 'Crotale Naval', { ...SAM, speed: 780, range: 13000, min: 700, warhead: 14, ceil: 5000, tubes: 8, rounds: 26, reload: 120, gap: 2.5, train: 90, size: 2.2, channels: 1, pk: 0.65, len: 2.9, dia: 0.16 });
 msl('masurca', 'Masurca', { ...SAM, speed: 850, range: 55000, min: 5000, warhead: 120, ceil: 23000, tubes: 2, rounds: 48, reload: 40, gap: 3, train: 30, size: 3.6, channels: 2, pk: 0.55, len: 8.6, dia: 0.41 });
 msl('mm40', 'MM40 Exocet, quad canisters', { role: 'ssm', speed: 315, range: 70000, warhead: 165, alt: 10, term: 3, seek: 14000, tubes: 4, size: 2.4, len: 5.8, dia: 0.35 });
+msl('mm40t', 'MM40 Exocet, twin canisters', { role: 'ssm', speed: 315, range: 70000, warhead: 165, alt: 10, term: 3, seek: 14000, tubes: 2, size: 2.4, len: 5.8, dia: 0.35 });
 msl('malafon', 'Malafon', { role: 'asw', launcher: 'arm', speed: 230, range: 13000, min: 2000, warhead: 100, alt: 300, term: 100, tubes: 1, rounds: 13, reload: 60, train: 25, size: 3, payload: 'mk46air', len: 6.1, dia: 0.65 });
 msl('sadral', 'Mistral, Sadral launcher', { ...SAM, active: true, speed: 800, range: 6000, min: 500, warhead: 3, ceil: 3000, tubes: 6, rounds: 12, reload: 120, gap: 1.5, train: 90, size: 1.3, pk: 0.62, len: 1.86, dia: 0.09 });
 msl('aster15q', 'Aster 15, Sylver A43 eight-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 1000, range: 30000, min: 1500, warhead: 15, ceil: 13000, tubes: 8, gap: 1, size: 2, pk: 0.8, len: 4.2, dia: 0.18 });

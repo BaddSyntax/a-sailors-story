@@ -5,11 +5,12 @@ import { ShipModel, loneUniforms, shipMaterial } from '../render/shipmodel.ts';
 import { mountModel } from '../render/mounts.ts';
 import type { MountModel } from '../render/mounts.ts';
 import { gearModel } from '../render/gearkit.ts';
+import { headOf } from '../render/directors.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { Geo } from '../render/geo.ts';
 import { SHIPS } from '../sim/ships.ts';
-import { DEG } from '../sim/math.ts';
+import { DEG, wrap } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { DeckShow } from './deckshow.ts';
 import { LandShow } from './landshow.ts';
@@ -44,7 +45,12 @@ export class Showroom {
   private air: DeckShow | null = null; private land: LandShow | null = null;
   /** for the weapons of what is shown */ range: TestRange | null = null; private tex: THREE.Texture; private seen = 0;
   /** Points the weapons at a place on the screen. */
-  aimAt(px: number, py: number) { if (!this.range) return; this.seen = this.t; this.ray.setFromCamera(new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2), this.cam); this.range.point(this.ray.ray); }
+  aimAt(px: number, py: number) {
+    this.ray.setFromCamera(new THREE.Vector2((px / innerWidth) * 2 - 1, 1 - (py / innerHeight) * 2), this.cam); const r = this.ray.ray; if (this.range) { this.seen = this.t; this.range.point(r); return; }
+    // A director by itself: look at the floor under the pointer, or past it into the sky.
+    if (!this.id.startsWith('G:')) return; const p = new THREE.Vector3(), b = this.base, L = this.dim.L; if (r.direction.z < -0.25 && r.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 0, 1), -this.floor.position.z), p)) this.gaze = { z: Math.atan2(p.y - b.y, p.x - b.x), e: Math.max(0, Math.min(1, Math.hypot(p.x - b.x, p.y - b.y) / L - 0.4)) * 0.8 }; else if (r.intersectPlane(new THREE.Plane(r.direction.clone(), -r.direction.dot(b)), p)) this.gaze = { z: Math.atan2(p.y - b.y, p.x - b.x), e: Math.max(0, Math.atan2(p.z - b.z, Math.hypot(p.x - b.x, p.y - b.y))) }; this.seen = this.t;
+  }
+  /** where a director standing alone is to look, rad */ private gaze: { z: number; e: number } | null = null;
   private ray = new THREE.Raycaster();
   /** Buttons that make sense for what is shown: [order, label]. */
   get orders(): [string, string][] {
@@ -56,14 +62,14 @@ export class Showroom {
     else if (a === 'mend') { const id = this.id, keep = { az: this.az, el: this.el, zoom: this.zoom, at: this.at.clone(), mode: this.mode }; this.id = ''; this.show(id); this.az = keep.az; this.el = keep.el; this.zoom = keep.zoom; this.at.copy(keep.at); this.mode = keep.mode; } else if (a === 'hurt') { if (this.air) this.air.root.visible = false; if (this.land) { this.land.root.visible = false; } this.range?.start(b as Trial); }
   }
   private drop() { if (this.range) { this.range.dispose(); this.range = null; } }
-  private wipe() { this.drop(); this.spots = []; this.grid = 0; this.work = null; this.goal = null; this.floor.visible = false; this.size = null; this.base.set(0, 0, 0); if (this.land) { this.scene.remove(this.land.root); this.land.dispose(); this.land = null; } if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
+  private wipe() { this.drop(); this.gaze = null; this.spots = []; this.grid = 0; this.work = null; this.goal = null; this.floor.visible = false; this.size = null; this.base.set(0, 0, 0); if (this.land) { this.scene.remove(this.land.root); this.land.dispose(); this.land = null; } if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
   showPlane(id: string, state: 'flying' | 'parked' | 'folded' | 'run' = 'flying') {
     const key = `p:${id}:${state}`; if (this.id === key) return; this.wipe(); this.id = key; const t = PLANES[id], g = (this.p = new THREE.Group()), mat = planeMaterial(), m = new THREE.Mesh(plane(id, state).build(), mat); m.castShadow = m.receiveShadow = true; g.add(m); this.rot = state === 'flying' || state === 'run' ? new Movers(id, g, mat) : null; this.pool.m.visible = false; this.scene.add(g); this.dim = { L: Math.max(t.len, t.span * 0.9), B: t.span, top: 2.5 }; this.light(this.dim.L * 1.3); this.zoom = 1;
   }
   /** A weapon mount by itself, guns raised a little. */
   showMount(id: string, paint = 'USA') { if (this.id === 'm:' + id) return; const m = mountModel(id, paint); this.lone('m:' + id, this.parts(m).map((q) => q.p), WEAPONS[id].size); }
   /** A radar, director or other fitting by itself. */
-  showGear(id: string, paint = 'USA') { if (this.id === 'g:' + id) return; const m = gearModel(id, paint); this.lone('g:' + id, [[m.base, 0, 0, 0, 0], ...(m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])], 4); }
+  showGear(id: string, paint = 'USA', elev = 0) { const key = 'g:' + id + (elev || ''); if (this.id === key) return; const m = gearModel(id, paint), h = elev ? headOf(id, m) : null; this.lone(key, [[m.base, 0, 0, 0, 0], ...(h ? [[h.body, 0, 0, m.tz, 0], [h.head, h.x, 0, m.tz + h.z, -Math.min(elev, h.up)]] as Part[] : m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])], 4); }
   private parts(m: MountModel): { p: Part; is: 'base' | 'gun' | 'lid' }[] { const o: { p: Part; is: 'base' | 'gun' | 'lid' }[] = [{ p: [m.base, 0, 0, 0, 0], is: 'base' }]; if (m.barrel) for (const y of m.ys) o.push({ p: [m.barrel, m.tx, y, m.tz, -8 * DEG], is: 'gun' }); if (m.lid) for (const [x, y] of m.cells!) o.push({ p: [m.lid, x + m.hinge!, y, m.lidZ ?? 0.03, 0], is: 'lid' }); return o; }
   private put(parts: Part[]) { const g = (this.p = new THREE.Group()), mat = shipMaterial(loneUniforms()), geo = new Map<Geo, THREE.BufferGeometry>(), out: THREE.Mesh[] = []; for (const [q, x, y, z, a] of parts) { let b = geo.get(q); if (!b) geo.set(q, (b = q.build())); const m = new THREE.Mesh(b, mat); m.position.set(x, y, z); m.rotation.y = a; m.castShadow = m.receiveShadow = true; if (q.p.length) g.add(m); out.push(m); } this.pool.m.visible = false; this.scene.add(g); return out; }
   private lone(id: string, parts: Part[], L: number) { this.wipe(); this.id = id; this.put(parts); this.dim = { L: L * 1.6, B: L, top: L * 0.6 }; this.light(L * 3); this.zoom = 1; }
@@ -85,11 +91,17 @@ export class Showroom {
     const ms = this.stage(key, parts); this.spots = spots; const p = this.p!, pivot = new THREE.Group(), here = m ? new THREE.Vector3() : new THREE.Vector3(mx, 0, low + 0.6); p.add(pivot); for (const q of ms.slice(0, n0)) if (q.parent === p) pivot.add(q); this.range = new TestRange(loneRig(id, p, pivot, m, ms.filter((_, i) => i < n0 && own[i].is === 'gun'), ms.filter((_, i) => i < n0 && own[i].is === 'lid'), low, this.dim.L, here), this.tex); this.scene.add(this.range.root); }
   /** A page for a radar or director: aerials go round, directors look slowly from side to side. */
   showSet(id: string, paint: string) {
-    const key = 'G:' + id; if (this.id === key) return; const d = GEARS[id], m = gearModel(id, paint), ms = this.stage(key, [[m.base, 0, 0, 0, 0], ...(m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])]), top = ms[1]; if (top) this.work = (t) => { top.rotation.z = d.move === 'spin' ? -t * (d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2) : d.move === 'track' ? Math.sin(t * 0.35) * 1.1 : 0; };
+    const key = 'G:' + id; if (this.id === key) return; const d = GEARS[id], m = gearModel(id, paint), h = d.move === 'track' ? headOf(id, m) : null, ms = this.stage(key, [[m.base, 0, 0, 0, 0], ...(h ? [[h.body, 0, 0, m.tz, 0] as Part, [h.head, h.x, 0, m.tz + h.z, 0] as Part] : m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])]), top = ms[1], head = h ? ms[2] : null; if (!top) return; let last = this.t; if (head) head.rotation.order = 'ZYX';
+    this.work = (t) => {
+      const dt = Math.min(0.1, t - last); last = t; if (d.move === 'spin') { top.rotation.z = -t * (d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2); return; } if (d.move !== 'track') return;
+      const g = this.gaze && t - this.seen < 20 ? this.gaze : { z: Math.sin(t * 0.35) * 1.1, e: 0.12 }, v = 1.6 * dt, a = top.rotation.z, off = wrap(g.z - a); top.rotation.z = a + Math.max(-v, Math.min(v, off));
+      if (head && h) { const e = -head.rotation.y, z = top.rotation.z; head.rotation.set(0, -(e + Math.max(-v, Math.min(v, Math.min(h.up, g.e) - e))), z); head.position.set(Math.cos(z) * h.x, Math.sin(z) * h.x, m.tz + h.z); }
+    };
   }
   private light(L: number) { const c = this.sun.shadow.camera; c.left = c.bottom = -L * 0.56; c.right = c.top = L * 0.56; c.near = L * 0.05; c.far = L * 4; c.updateProjectionMatrix(); this.sun.shadow.normalBias = Math.min(0.06, L * 0.004); this.sun.position.set(this.base.x + L * 0.45, this.base.y - L * 0.8, this.base.z + L * 1.05); this.sun.target.position.copy(this.base); }
   show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); }
   /** Metres on the model for one pixel on screen. */
+  /** metres to a pixel when a picture is drawn with another camera */ fine: number | null = null;
   private get wpp() { return (2 * this.dist * Math.tan(6 * DEG)) / innerHeight / this.zoom; }
   /** Slide the model under the pointer. */
   pan(dx: number, dy: number) {
@@ -122,7 +134,7 @@ export class Showroom {
       D = (this.dist = q ? Math.max((sa * q.x + ca * q.y) * 1.12 / (vw / h), (se * (ca * q.x + sa * q.y) + ce * q.z) * 1.2 / (vh / h)) / (2 * half) + (ca * q.x + sa * q.y) * ce * 0.5 : Math.max(needW, needH)), a = this.at, b = this.base; this.mid = [left + vw / 2, top + vh / 2]; this.cam.zoom = this.zoom;
     const tz = this.m || this.id.startsWith('p:') ? c.top * 0.28 * Math.cos(this.el) * (this.el < 0 ? Math.max(0, 1 + this.el * 8) : 1) : 0, X = a.x + b.x, Y = a.y + b.y, Z = a.z + b.z; this.cam.position.set(X + Math.cos(this.az) * Math.cos(this.el) * D, Y + Math.sin(this.az) * Math.cos(this.el) * D, Z + Math.sin(this.el) * D + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = D * (this.m ? 0.02 : 0.3); this.cam.far = D * (this.m ? 60 : 2.5); this.cam.lookAt(X, Y, Z + tz);
     this.cam.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
-    this.work?.(this.t); const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); this.land?.step(dt); } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); this.pool.step(dt, hurt ? 0 : ((this.land ?? this.air)?.speed ?? 6) * 0.7); if (m0) { m0.turn(dt, !hurt, this.range?.aims ?? [], 0.05, hurt ? 0 : 0.7); } this.range?.step(dt); // Weapons and directors follow the pointer; left alone they go back to rest.
+    this.work?.(this.t); const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); this.land?.step(dt); } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); this.pool.step(dt, hurt ? 0 : ((this.land ?? this.air)?.speed ?? 6) * 0.7); if (m0) { m0.point = this.range?.look ?? null; m0.turn(dt, !hurt, [], 0.05, hurt ? 0 : 0.7); } this.range?.step(dt, this.fine ?? this.wpp); // Weapons and directors follow the pointer; left alone they go back to rest.
     this.pool.edge = this.range?.upright ?? true; this.tint(); this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
   }
 }

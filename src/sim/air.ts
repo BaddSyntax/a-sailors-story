@@ -36,7 +36,7 @@ const prop = (s: Ship) => s.cls.year < 1950;
 /** Why nothing can fly right now, or null. */
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
   if (s.fire > 0 && deckBurns(s)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
-  if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
+  if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return s.depth > 0.5 || s.orderDepth > 0.5 ? 'Submerged' : w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
   const wd = windMs(w.weather.wind), over = s.spd - Math.cos(wrap(w.weather.dir - s.hdg)) * wd; return over < (prop(s) ? 12 : 7) ? 'Needs wind over the deck: speed up or turn into the wind' : null;
 }
 
@@ -260,6 +260,7 @@ export function movePlanes(w: World) {
 
 /** The AI air officer: patrol, search, strike and hunt submarines. */
 function airBoss(w: World, s: Ship) {
+  if (s.cls.type === 'SS') return; // too long on the surface to be worth it unless a player says so
   const mine = flights(w, s), up = (r: Role) => mine.filter((f) => f.load.role === r), ready = (r: Role, pred = (_: PlaneType, l: Load) => !!l) => { let best: { g: AirGroup; t: PlaneType; l: Load } | null = null; for (const g of s.air) { const t = PLANES[g.type]; if (g.ready < 1 || deckState(w, s, t)) continue; for (const l of t.loads) if (l.role === r && pred(t, l) && canArm(s, t, l).n > 0 && (!best || g.ready > best.g.ready)) best = { g, t, l }; } return best; };
   s.mind.wind = s.cls.type === 'CV' && s.air.some((g) => g.ready > 0 && PLANES[g.type].kind !== 'helo' && deckState(w, s, PLANES[g.type])?.startsWith('Needs')) ? w.t + 300 : s.mind.wind;
   if (mine.some((f) => f.left > 0)) { s.mind.wind = w.t + 60; return; } const foes = [...w.contacts[s.side].values()].filter((c) => !w.ships[c.id].sunk && !w.ships[c.id].out && w.t - c.t < 300), ships = foes.filter((c) => w.ships[c.id].depth < 3 && w.ships[c.id].cls.type !== 'SS'), subs = foes.filter((c) => w.ships[c.id].cls.maxDepth); const threat = foes.length ? bearing(s.x, s.y, foes[0].x, foes[0].y) : s.mind.x || s.mind.y ? bearing(s.x, s.y, s.mind.x, s.mind.y) : s.hdg;
