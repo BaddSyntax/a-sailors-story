@@ -44,18 +44,32 @@ const KEEL = { old: [0, 0.14, 7, 0.47, 17.5, 0.8, 34, 0.97, 50, 1, 78, 0.98, 89,
 export type BoatForm = 'old' | 'fleet' | 'snort';
 export const isBoat = (p: SubPlan): p is SubPlan & { form: BoatForm; deck: number[] } => p.form === 'old' || p.form === 'fleet' || p.form === 'snort';
 /** Lines of a plan: deck height, keel depth and half beam at a position in percent. */
-export interface SubLines { deck: (u: number) => number; keel: (u: number) => number; hb: (u: number) => number; /** casing: height it adds, and half width */ cas: (u: number) => number; casing?: [number, number, number, number]; axis: number; tail: number; /** half the depth of a round hull */ vr: number }
+export interface SubLines { deck: (u: number) => number; keel: (u: number) => number; hb: (u: number) => number; /** casing: height it adds, and half width */ cas: (u: number) => number; casing?: [number, number, number, number]; axis: number; tail: number; /** half the depth of a round hull */ vr: number; /** roundness of the section above and below its widest part, 2 being an ellipse, and the length of the nose in percent */ nt: number; nb: number; nose: number }
+/** How the half width of a section falls away towards its top and bottom. */
+const curveTo = (k: number, n: number) => Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, k), n)), 1 / n);
+/** Displacement of the closed hull, tonnes. The casing and the space right under the deck of a boat flood, so they do not count. */
+export function tonnes(p: SubPlan, l: SubLines = subLines(p)) {
+  const [L, , T] = p.dim, n = 50, k = 12, boat = isBoat(p); let v = 0;
+  for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n) * 100, hi = Math.max(l.deck(u) - l.cas(u), 0.02 - l.keel(u)), top = hi - (boat ? Math.max(0, hi) * (p.form === 'snort' ? 0.5 : 0.35) : 0), lo = -l.keel(u), m = boat ? Math.min(hi - 0.02, -T * 0.2) : (hi + lo) / 2, dz = (top - lo) / k; let a = 0; for (let j = 0; j < k; j++) { const z = lo + (j + 0.5) * dz; a += z > m ? curveTo((z - m) / (hi - m), l.nt) : curveTo((m - z) / Math.max(0.01, m - lo), l.nb); } v += a * dz * 2 * l.hb(u) * (L / n); }
+  return v * 1.025;
+}
 const cache = new Map<string, SubLines>();
 export function subLines(p: SubPlan): SubLines {
-  let l = cache.get(p.id); if (l) return l; const [, B, T] = p.dim;
+  let l = cache.get(p.id); if (l) return l; let lo = -1.35, hi = 1; const off = (s: number) => tonnes(p, linesAt(p, s)) - p.t[1];
+  // Fuller or leaner in the bilge and towards the ends, until the hull displaces what the boat did.
+  if (off(hi) < 0) lo = hi; else if (off(lo) > 0) hi = lo; else for (let i = 0; i < 9; i++) { const s = (lo + hi) / 2; if (off(s) > 0) hi = s; else lo = s; } l = linesAt(p, (lo + hi) / 2); cache.set(p.id, l); return l;
+}
+/** The lines at a given fullness, from -1.35 for the leanest to 1. */
+function linesAt(p: SubPlan, s: number): SubLines {
+  const [, B, T] = p.dim, nb = 2.05 + (s > 0 ? 0.6 : 0.4) * s; let l: SubLines;
   if (isBoat(p)) {
     const d = fair(p.deck), k = fair(KEEL[p.form]), w = fair(W[p.form]), c = p.cas ?? (p.form === 'old' ? [6, 97, B * 0.19, 0.6] : p.form === 'fleet' ? [4, 97, B * 0.24, 0.7] : undefined) as SubLines['casing'];
-    l = { deck: d, keel: (u) => k(u) * T, hb: (u) => (w(u) ** (p.form === 'snort' && u > 60 ? 1 + ((p.run ?? 1) - 1) * 0.2 : p.run ?? 1) * B) / 2, casing: c, cas: (u) => (!c || u <= c[0] || u >= c[1] ? 0 : c[3] * Math.sin(Math.min(1, ((u - c[0]) / (c[1] - c[0])) * 6, ((c[1] - u) / (c[1] - c[0])) * 9) * 1.5708)), axis: T * 0.45, tail: T * 0.42, vr: B / 2 };
+    l = { deck: d, keel: (u) => k(u) * T, hb: (u) => (w(u) ** (p.form === 'snort' && u > 60 ? (1 + ((p.run ?? 1) - 1) * 0.2) * (1 - s * 0.45) : (p.run ?? 1) * (1 - s * (s > 0 ? 0.35 : 0.6))) * B) / 2, casing: c, cas: (u) => (!c || u <= c[0] || u >= c[1] ? 0 : c[3] * Math.sin(Math.min(1, ((u - c[0]) / (c[1] - c[0])) * 6, ((c[1] - u) / (c[1] - c[0])) * 9) * 1.5708)), axis: T * 0.45, tail: T * 0.42, vr: B / 2, nt: p.form === 'old' ? 2.2 : p.form === 'fleet' ? 2.3 : 2.7, nb, nose: p.nose ?? (p.form === 'old' ? 6.5 : p.form === 'fleet' ? 7 : 3.4) };
   } else {
-    const free = p.deck as number, vr = p.form === 'double' ? (free + T) / 2 : B / 2, axis = vr - free, N = p.nose ?? (p.form === 'drop' ? 34 : 13), R = p.run ?? (p.form === 'drop' ? 55 : 36), a = 0.07, r = (u: number) => (u > 100 - N ? Math.sqrt(Math.max(0, 1 - ((u - 100 + N) / N) ** 2.15)) : u < R ? a + (1 - a) * Math.sin((Math.max(0, u) / R) * Math.PI / 2) ** (p.form === 'drop' ? 0.92 : 0.85) : 1);
-    l = { deck: (u) => r(u) * vr - axis, keel: (u) => r(u) * vr + axis, hb: (u) => (r(u) * B) / 2, cas: () => 0, axis, tail: axis, vr };
+    const free = p.deck as number, vr = p.form === 'double' ? (free + T) / 2 : B / 2, axis = vr - free, N = (p.nose ?? (p.form === 'drop' ? 34 : 13)) * (1 - 0.35 * s), R = (p.run ?? (p.form === 'drop' ? 55 : 36)) * (1 - 0.3 * s), a = 0.07, r = (u: number) => (u > 100 - N ? Math.sqrt(Math.max(0, 1 - ((u - 100 + N) / N) ** 2.15)) : u < R ? a + (1 - a) * Math.sin((Math.max(0, u) / R) * Math.PI / 2) ** ((p.form === 'drop' ? 0.92 : 0.85) * (1 - 0.4 * s)) : 1);
+    l = { deck: (u) => r(u) * vr - axis, keel: (u) => r(u) * vr + axis, hb: (u) => (r(u) * B) / 2, cas: () => 0, axis, tail: axis, vr, nt: p.form === 'double' ? 2.35 : 2, nb: p.form === 'double' ? nb : 2, nose: N };
   }
-  cache.set(p.id, l); return l;
+  return l;
 }
 export const X = (p: { dim: number[] }, u: number) => (u / 100 - 0.5) * p.dim[0];
 /** Top of whatever is on the centre line at a position: deck, hump, platform or tower. */
