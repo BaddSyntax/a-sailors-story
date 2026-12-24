@@ -19,11 +19,11 @@ import { canArm, draw, giveBack } from './stores.ts';
 import { GIVE, goHome, refuel, supportTick } from './support.ts';
 
 import { liftTick, seats, supportTickAir } from './ashore.ts';
-export interface Flight { id: number; side: number; home: number; type: string; load: Load; targetId: number; area: { x: number; y: number }; phase: 'form' | 'out' | 'attack' | 'station' | 'home'; size: number; left: number; t0: number; lost: number; /** when a strike began searching for its target */ hunt?: number; /** strike flight these fighters guard */ escort?: number; /** seconds of briefing and arming before the first aircraft moves */ prep?: number; /** a harmless practice target that only circles */ drone?: { x: number; y: number; r: number; z: number }; /** a place on land to bomb */ ground?: { x: number; y: number }; /** troops to a landing zone: how many, men in each aircraft, aircraft unloaded */ lift?: { x: number; y: number; men: number; per: number; down: number }; /** airfield this shore-based flight came from */ base?: { x: number; y: number }; /** whose aircraft it is, when that is not the ship's own */ flag?: { nation: string; year: number }; /** sent up by a standing order */ std?: 'cap' | 'aew' | 'asw' | 'scout' | 'alert' | 'tank' }
+export interface Flight { id: number; side: number; home: number; type: string; load: Load; targetId: number; area: { x: number; y: number }; phase: 'form' | 'out' | 'attack' | 'station' | 'home'; size: number; left: number; t0: number; lost: number; /** when a strike began searching for its target */ hunt?: number; /** strike flight these fighters guard */ escort?: number; /** seconds of briefing and arming before the first aircraft moves */ prep?: number; /** a harmless practice target that only circles */ drone?: { x: number; y: number; r: number; z: number }; /** a place on land to bomb */ ground?: { x: number; y: number }; /** troops to a landing zone: how many, men in each aircraft, aircraft unloaded */ lift?: { x: number; y: number; men: number; per: number; down: number }; /** airfield this shore-based flight came from */ base?: { x: number; y: number }; /** it flies from the airstrip on the island */ strip?: boolean; /** whose aircraft it is, when that is not the ship's own */ flag?: { nation: string; year: number }; /** sent up by a standing order */ std?: 'cap' | 'aew' | 'asw' | 'scout' | 'alert' | 'tank' }
 /** Standing orders: what the ship keeps in the air or on deck without being asked. */
 export interface Standing { /** fighters on station */ cap: number; /** fighters manned on deck, for launch in minutes */ alert: number; aew: boolean; asw: boolean; scout: boolean; tank: boolean; /** patrol station, metres east and north of the ship */ capX: number; capY: number; next: number; /** turn into the wind by itself whenever flying needs it */ wind: boolean; need: number; back: number | null }
 export const PREP = 120;
-export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; /** rolling off the deck of this ship after missing the wires */ bolt?: number; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number; /** troops aboard */ men?: number }
+export interface Plane extends AirObj { kind: 'plane'; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; /** rolling off the deck of this ship after missing the wires */ bolt?: number; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number; /** troops aboard */ men?: number; /** coming down on a runway ashore: 1 final approach, 2 on the ground */ down?: number }
 /** `heard` is the last boat this buoy picked up, when, and how far off. */
 export interface Buoy { n: number; x: number; y: number; side: number; t0: number; until: number; range: number; heard: { id: number; t: number; d: number } | null }
 /** What a ship has in the hangar and on deck. */
@@ -56,7 +56,7 @@ export function launchStrike(w: World, s: Ship, type: string, loadId: string, n:
 }
 /** Send a flight somewhere else, or at something else. */
 export function redirect(w: World, f: Flight, tgt: { id?: number; x: number; y: number }) { if (f.phase === 'home') return; f.targetId = tgt.id ?? -1; f.area = { x: tgt.x, y: tgt.y }; f.hunt = undefined; if (f.phase !== 'form') f.phase = 'out'; void w; }
-export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0) { const l = w.ships[f.home].landing; if (f.lift && l) { const n = Math.max(0, f.lift.men - f.lift.per * (f.size - f.left)); l.hold += n; f.lift.men -= n; } const g = air(w.ships[f.home], f.type); if (g) { g.ready += f.left; giveBack(w.ships[f.home], PLANES[f.type], 1, f.load.stores, f.left); } f.left = 0; } }
+export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0 && !f.strip) { const l = w.ships[f.home].landing; if (f.lift && l) { const n = Math.max(0, f.lift.men - f.lift.per * (f.size - f.left)); l.hold += n; f.lift.men -= n; } const g = air(w.ships[f.home], f.type); if (g) { g.ready += f.left; giveBack(w.ships[f.home], PLANES[f.type], 1, f.load.stores, f.left); } f.left = 0; } }
 
 function spawn(w: World, s: Ship, f: Flight, q?: { x: number; y: number; r: number; h: number; v: number }, base = s.deck?.spec.z ?? 0) {
   const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
@@ -73,7 +73,7 @@ export function airTick(w: World) {
     if (w.tick % 50 === s.id % 5 * 10) standing(w, s); if (!s.ai && s.std.wind) intoWind(w, s);
     if ((s.ai || s.airAuto) && w.tick % 100 === s.id % 10 * 10) airBoss(w, s);
   }
-  for (const f of w.flights) { const ps = w.planes.filter((p) => p.flight === f && !p.dead); if (w.ships[f.home].sunk || w.ships[f.home].out) { if (f.base) f.home = w.ships.find((q) => q.side === f.side && !q.sunk && !q.out)?.id ?? f.home; f.left = 0; } brain(w, f, ps); }
+  for (const f of w.flights) { const ps = w.planes.filter((p) => p.flight === f && !p.dead); if (w.ships[f.home].sunk || w.ships[f.home].out) { if (f.base) f.home = w.ships.find((q) => q.side === f.side && !q.sunk && !q.out)?.id ?? f.home; if (!f.strip) f.left = 0; } brain(w, f, ps); }
   w.flights = w.flights.filter((f) => f.left > 0 || w.planes.some((p) => p.flight === f && !p.dead));
   w.buoys = w.buoys.filter((b) => b.until > w.t); supportTick(w);
 }
@@ -105,7 +105,7 @@ function brain(w: World, f: Flight, ps: Plane[]) {
     if (p.mode === 'land') { land(w, p, home); continue; }
     if (p.ammo <= 0 && f.load.role === 'cap' && !has(p, isAAM)) { p.mode = 'land'; continue; }
     if (f.load.role === 'cap' && intercept(w, p)) continue;
-    if (f.phase === 'form') { const a = w.t / 45 + p.slot * 0.25, r = helo ? 1200 : t.kind === 'jet' ? 6000 : 2600; go(p, home.x + Math.sin(a) * r, home.y + Math.cos(a) * r, Math.min(cruiseZ, 900), t.cruise * 0.85); continue; }
+    if (f.phase === 'form') { const a = w.t / 45 + p.slot * 0.25, r = helo ? 1200 : t.kind === 'jet' ? 6000 : 2600; go(p, hb.x + Math.sin(a) * r, hb.y + Math.cos(a) * r, Math.min(cruiseZ, 900), t.cruise * 0.85); continue; }
     if (f.lift && f.phase === 'attack') { liftTick(w, f, p, go); continue; }
     if (f.ground && f.phase === 'attack') { supportTickAir(w, f, p, go, (id, x, y, d, tof) => drop(w, p, BOMBS[id], x, y, d, 0, tof)); continue; }
     if (f.phase === 'attack' && p.mode !== 'fly' || (f.phase === 'attack' && w.t > p.until)) { attack(w, p, f, c); continue; }
@@ -252,7 +252,7 @@ export function movePlanes(w: World) {
     if (p.dead) continue; if (p.bolt !== undefined) { if (w.ships[p.bolt].sunk) p.bolt = undefined; else continue; } p.fuel -= DT; if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
     const t = p.type, helo = t.kind === 'helo', L = Math.hypot(p.gx - p.x, p.gy - p.y), want = L > 1 ? bearing(p.x, p.y, p.gx, p.gy) : p.hdg, err = wrap(want - p.hdg), turn = t.turn * (t.kind === 'jet' ? 1 : clamp(90 / Math.max(40, p.v), 0.5, 1.4));
     p.hdg = wrap(p.hdg + clamp(err, -turn * DT, turn * DT)); const vmin = helo ? 0 : t.kind === 'jet' ? (p.mode === 'land' && p.until === -1 && jumps(w.ships[p.flight.home]?.deck, t.id) ? 32 : 65) : 40; let v = Math.max(vmin, p.gv); if (helo && L < 300) v = Math.min(v, L * 0.15 + (p.mode === 'land' ? w.ships[p.flight.home]?.spd ?? 0 : 0));
-    p.v = approach(p.v, v, (helo ? 3 : t.kind === 'jet' ? 9 : 4) * DT); const steep = p.mode === 'dive' ? 110 : t.climb * (p.gz < p.z ? 2 : 1); p.vz = approach(p.vz, clamp((p.gz - p.z) * 0.2, -steep, steep), 40 * DT); p.z = Math.max(5, p.z + p.vz * DT); p.x += Math.sin(p.hdg) * p.v * DT; p.y += Math.cos(p.hdg) * p.v * DT;
+    p.v = approach(p.v, v, (helo ? 3 : t.kind === 'jet' ? 9 : 4) * DT); const steep = p.mode === 'dive' ? 110 : t.climb * (p.gz < p.z ? 2 : 1); p.vz = approach(p.vz, clamp((p.gz - p.z) * 0.2, -steep, steep), 40 * DT); p.z = Math.max(p.down ? 2 : 5, p.z + p.vz * DT); p.x += Math.sin(p.hdg) * p.v * DT; p.y += Math.cos(p.hdg) * p.v * DT;
   }
   for (const p of w.planes) if (p.dead && p.men) { w.drowned[p.side] += Math.round(p.men); w.msg(p.side, `${Math.round(p.men)} men lost with it`, 2); p.men = 0; }
   w.planes = w.planes.filter((p) => !p.dead);

@@ -2,6 +2,7 @@ import type { Ship, World } from './world.ts';
 import { PLANES } from './planedefs.ts';
 import type { Flight, Plane } from './air.ts';
 import { bearing, clamp, wrap } from './math.ts';
+import { landOn } from './airfield.ts';
 
 /* Shore-based aircraft that belong to somebody else but can be asked for: patrol planes, bombers, radar planes
    and tankers. They come in from an airfield behind the group, do one job and go home again. */
@@ -47,6 +48,7 @@ function newPlane(w: World, f: Plane['flight'], slot: number, x: number, y: numb
 }
 /** Back over the airfield and out of the battle. */
 export function goHome(w: World, p: Plane) {
+  if (p.flight.strip) { landOn(w, p); return; }
   const b = p.flight.base!; p.gx = b.x; p.gy = b.y; p.gz = p.type.kind === 'jet' ? 7000 : 2500; p.gv = p.type.cruise; if (Math.hypot(b.x - p.x, b.y - p.y) < 4000) { p.dead = true; w.support.find((q) => q.side === p.side && q.type === p.type.id)?.turn.push(w.t + 5400); }
 }
 /** The enemy's shore-based air, when a scenario gives them some. */

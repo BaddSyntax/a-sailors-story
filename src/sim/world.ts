@@ -35,6 +35,8 @@ import { assignAA, fireAA } from './aa.ts';
 import { autoStar, layField, mineTick, newMine, torpedoDefense } from './undersea.ts';
 import type { FieldDef, Mine, Star } from './undersea.ts';
 import { groundHit, newGround } from './ashore.ts';
+import { newStrip, stripOver, stripTick } from './airfield.ts';
+import type { Strip, StripDef } from './airfield.ts';
 import type { Ground } from './ashore.ts';
 import { craftHit, landLimit, landingStep, newLanding, newZone, shelve, shootCraft } from './landing.ts';
 import type { Craft, Landing, Zone, ZoneDef } from './landing.ts';
@@ -47,7 +49,7 @@ export interface BatteryState {
 }
 export interface Hole { x: number; side: number; /** sections per second */ rate: number; /** sections still to fill */ left: number }
 export interface Ship {
-  id: number; cls: ShipClass; name: string; side: number; ai: boolean; /** practice target: no captain, guns, decoys or aircraft */ target: boolean; x: number; y: number; hdg: number; spd: number; rudder: number;
+  id: number; cls: ShipClass; name: string; side: number; ai: boolean; /** practice target: no captain, guns, decoys or aircraft */ target: boolean; /** laying and ranging errors, times */ crew: number; /** at battle stations from this time on, s */ wake: number; x: number; y: number; hdg: number; spd: number; rudder: number;
   throttle: number; orderHdg: number | null; waypoint: { x: number; y: number } | null; helm: number | null; depth: number; orderDepth: number; energy: number; /** air left in a boat, 0 to 1 */ breath: number; /** snorkel ordered up */ snort: boolean; /** tonnes in the bunkers */ fuel: number; avn: Aviation | null; fuelSaid: number;
   hp: number; maxHp: number; flood: number[]; holes: Hole[]; list: number; /** water to port (+) or starboard (-), as a share of the hull */ moment: number; trim: number; /** all the fires together, 0 to 10 */ fire: number; fires: Fire[]; scorch: Scorch[]; /** last word about the fires */ fireSaid: number; /** aircraft burned since last told */ burnt: number; lostSaid: number; /** ordnance going over the side, and how much of it has gone */ dump: boolean; jet: number; /** upper works destroyed: afloat but finished */ out: boolean; outT: number; /** side she rolled over to, or 0 */ capsized: number; cfT: number;
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
@@ -72,13 +74,17 @@ export type Ev =
 export interface Setup {
   title: string; seed: number; hour: number; moon: number; weather: Weather; depth: number;
   /** The side of ship `id` wins if that ship is still afloat after this many minutes. */ survive?: { id: number; minutes: number };
+  /** The ships that matter, by number, of either side or both: a side that has lost all of its own loses the battle. */ prize?: number[];
+  /** Daylight never gets above this, for the polar night. */ dim?: number;
+  /** Ships that each side has a report of when the battle opens, by number. */ known?: [number[], number[]];
   /** Shore-based aircraft for each side. Left out: the usual ones for the player's navy, none for the enemy. */ support?: [SupportList | undefined, SupportList | undefined];
   /** Senior ship of each side, by number. */ flag?: [number, number];
   /** Computer-commanded ships may use their nuclear weapons. */ nukes?: boolean;
   /** Minefields already in the water. */ mines?: FieldDef[];
   /** A shore, and troops to be put on it. */ beach?: ZoneDef;
+  /** Aircraft on the airstrip of the island, held by the side that does not land there. That side needs at least one ship. */ strip?: StripDef;
   /** Harmless aircraft going round in circles, to practise on. */ drones?: Drone[];
-  ships: { cls: string; name?: string; side: number; x: number; y: number; hdg: number; speed?: number; /** share of full bunkers at the start */ fuel?: number; ai?: boolean; /** practice target: lies still and never fights back */ target?: boolean; depth?: number; lay?: Ship['lay'] }[];
+  ships: { cls: string; name?: string; side: number; x: number; y: number; hdg: number; speed?: number; /** share of full bunkers at the start */ fuel?: number; /** share of the usual air group aboard */ air?: number; /** the battle was fought before she had any */ radar?: false; /** how wild the shooting is: 1 is a trained crew, more is worse */ crew?: number; /** not at battle stations for this many minutes, or until somebody hits her or a ship near her */ asleep?: number; ai?: boolean; /** practice target: lies still and never fights back */ target?: boolean; depth?: number; lay?: Ship['lay'] }[];
 }
 export const DT = 0.1;
 
@@ -91,30 +97,31 @@ export class World {
   clouds: Cloud[] = []; support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
   uid = 1; missiles: MslRun[] = []; planes: Plane[] = []; flights: Flight[] = []; buoys: Buoy[] = []; tracers: Tracer[] = []; airTracks: Map<number, AirTrack>[] = [new Map(), new Map()];
   /** latest hits on every ship */ strikes: Strike[] = []; blows = 0; /** ship whose shot is being scored */ scoring = -1;
-  mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; /** targets keep their names to themselves until seen */ veiled = false; survive: Setup['survive'];
-  /** the fight for an island */ ground: Ground | null = null; craft: Craft[] = []; zones: Zone[] = []; /** men ashore, lost, and taken off sinking ships, by side */ landed = [0, 0]; drowned = [0, 0]; saved = [0, 0]; landGoal: { side: number; need: number; minutes?: number } | null = null;
+  mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; /** targets keep their names to themselves until seen */ veiled = false; survive: Setup['survive']; prize: number[]; dim: number;
+  /** the fight for an island */ ground: Ground | null = null; /** its airfield, when that is what the battle is about */ strip: Strip | null = null; craft: Craft[] = []; zones: Zone[] = []; /** men ashore, lost, and taken off sinking ships, by side */ landed = [0, 0]; drowned = [0, 0]; saved = [0, 0]; landGoal: { side: number; need: number; minutes?: number } | null = null;
 
   constructor(s: Setup) {
-    this.rng = new Rng(s.seed); this.hour = this.hour0 = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive;
+    this.rng = new Rng(s.seed); this.hour = this.hour0 = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive; this.prize = s.prize ?? []; this.dim = s.dim ?? 1;
     s.ships.forEach((d, i) => {
-      const c = SHIPS[d.cls], maxHp = hullPoints(c.std);
+      const c = d.radar === false ? { ...SHIPS[d.cls], radar: [] } : SHIPS[d.cls], maxHp = hullPoints(c.std), wing = d.air === undefined ? c.air : c.air?.map(([t, n]) => [t, Math.round(n * d.air!)] as [string, number]).filter((q) => q[1] > 0);
       this.ships.push({
-        id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, target: !!d.target, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
+        id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, target: !!d.target, crew: d.crew ?? 1, wake: (d.asleep ?? 0) * 60, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1, breath: 1, snort: false, fuel: plant(c).bunkers * (d.fuel ?? 0.85), avn: aviation(c), fuelSaid: 1,
         hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, moment: 0, trim: 0, fire: 0, fires: [], scorch: [], fireSaid: -999, burnt: 0, lostSaid: -999, dump: false, jet: 0, out: false, outT: 0, capsized: 0, cfT: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60, burst: -1 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0, wind: 0 }, kills: 0, hits: 0, shots: 0, tally: new Map(), foes: new Map(), order: null, tight: false,
-        air: (c.air ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, c.air), floats: newFloats(c.id, c.air), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0, laying: false, sweepOut: false, swept: 0, cleared: 0, huntT: 0, hardT: 0, torpKills: 0, starT: 0, lay: d.lay ?? null, landing: newLanding(c.id),
+        air: (wing ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, wing), floats: newFloats(c.id, wing), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0, laying: false, sweepOut: false, swept: 0, cleared: 0, huntT: 0, hardT: 0, torpKills: 0, starT: 0, lay: d.lay ?? null, landing: newLanding(c.id),
       });
     });
-    if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) this.ground = newGround(this, this.zones[0]); if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
+    if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) { this.ground = newGround(this, this.zones[0]); if (s.strip) this.strip = newStrip(this, s.strip); } if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
     if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [], flag: flagOf((s.support?.[k] || !me ? mine : [me]).map((q) => q.cls), type) }); }
     if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && k.nuke) b.ammo = 'N'; });
     for (const q of s.drones ?? []) addDrones(this, q);
-    for (const f of s.mines ?? []) layField(this, f); this.light = ambient(this.hour, this.moon, this.weather.cloud);
+    for (const f of s.mines ?? []) layField(this, f); this.light = Math.min(this.dim, ambient(this.hour, this.moon, this.weather.cloud));
     updateContacts(this);
+    for (const side of [0, 1]) for (const id of s.known?.[side] ?? []) { const o = this.ships[id]; if (!this.contacts[side].has(id)) this.contacts[side].set(id, { id, x: o.x + this.rng.gauss() * 5000, y: o.y + this.rng.gauss() * 5000, vx: Math.sin(o.hdg) * o.spd, vy: Math.cos(o.hdg) * o.spd, err: 7000, t: 0, src: 'visual', live: false, firstT: 0, own: [], eyes: {}, linked: true }); }
   }
 
   /** Sea depth: a smooth, deterministic bottom around the scenario's base depth. */
@@ -131,14 +138,16 @@ export class World {
   step() {
     this.t += DT; this.tick++; this.hour = (this.hour + DT / 3600) % 24;
     if (this.tick % 10 === 0) {
-      this.light = ambient(this.hour, this.moon, this.weather.cloud);
+      this.light = Math.min(this.dim, ambient(this.hour, this.moon, this.weather.cloud));
       updateContacts(this);
-      for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; this.fuelTick(s); if (s.target) { autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); continue; } if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); if (s.ai) autoStar(this, s); }
+      for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; this.fuelTick(s); if (this.t < s.wake) { this.rouse(s); continue; } if (s.target) { autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); continue; } if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); if (s.ai) autoStar(this, s); }
       airTick(this); ewTick(this); mineTick(this); this.stars = this.stars.filter((q) => q.until > this.t); if (this.tick % 100 === 0) admiral(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
+      if (this.strip) { stripTick(this); stripOver(this); }
       if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk && !s.out) && this.landGoal?.side !== 1 - side && this.ground?.side !== 1 - side) this.over = 1 - side; // a landing is not won until the troops are ashore
       // A battle with nobody aboard to decide it is over once both sides have stopped shooting for a long while: most tonnage left wins.
       if (this.over < 0 && !this.landGoal && !this.ground && this.t - this.quiet > 1500 && this.ships.every((s) => s.ai)) { const left = [0, 1].map((k) => this.ships.filter((s) => s.side === k).reduce((a, s) => a + (s.sunk ? 0 : (s.cls.full * s.hp) / s.maxHp), 0) / this.ships.filter((s) => s.side === k).reduce((a, s) => a + s.cls.full, 0)); this.over = left[0] >= left[1] ? 0 : 1; }
       if (this.ships.some((s) => this.t - s.lastFired < 5) || this.planes.some((p) => p.flight.phase === 'attack') || !this.ships.some((s) => s.lastFired > 0)) this.quiet = this.t;
+      if (this.over < 0 && this.prize.length) for (const side of [0, 1]) { const l = this.prize.filter((i) => this.ships[i].side === side).map((i) => this.ships[i]); if (l.length && l.every((q) => q.sunk || q.out)) { this.over = 1 - side; this.why = l.length > 1 ? `${l.slice(0, -1).map((q) => q.name).join(', ')} and ${l[l.length - 1].name} are lost` : `${l[0].name} is lost`; } }
       if (this.over < 0 && this.survive) { const v = this.ships[this.survive.id]; if (v.sunk || v.out) this.over = 1 - v.side; else if (this.t > this.survive.minutes * 60) this.over = v.side; }
     }
     for (const s of this.ships) { if (s.sunk) { s.sinkT += DT; s.spd *= 0.995; s.x += Math.sin(s.hdg) * s.spd * DT; s.y += Math.cos(s.hdg) * s.spd * DT; } else { this.move(s); this.weapons(s); } }
@@ -318,16 +327,20 @@ export class World {
     }
   }
 
+  /** The first hit brings a ship to battle stations, and the noise of it her neighbours. */
+  private rouse(s: Ship) {
+    if (s.hp > s.maxHp - 0.5 && !s.holes.length) return; if (s.wake > this.t + 45) { s.wake = this.t + 45; this.msg(s.side, `${s.name}: battle stations`, 2); } for (const o of this.ships) if (o !== s && o.side === s.side && o.wake > this.t + 150 && Math.hypot(o.x - s.x, o.y - s.y) < 7000) o.wake = this.t + 150;
+  }
   private fireGun(s: Ship, bi: number, mi: number, g: Gun, pos: { x: number; y: number }, a: { id: number; err: number }, ax: number, ay: number) {
-    const b = s.bats[bi], m = s.mounts[mi], md = s.cls.mounts[mi], R = this.rng;
+    const b = s.bats[bi], m = s.mounts[mi], md = s.cls.mounts[mi], R = this.rng, w = s.crew;
     const range = Math.hypot(ax - pos.x, ay - pos.y), light = g.cal < 60;
     if (b.solutionFor !== a.id || a.id < 0) {
-      const radar = s.radarOk && s.radarOn && s.cls.radar.some((r) => r.fc), k = (radar ? 0.007 : light ? 0.03 : s.cls.year < 1920 ? 0.026 : 0.018) * (2 - s.director);
+      const radar = s.radarOk && s.radarOn && s.cls.radar.some((r) => r.fc), k = (radar ? 0.007 : light ? 0.03 : s.cls.year < 1920 ? 0.026 : 0.018) * (2 - s.director) * w;
       if (a.id !== b.solutionFor || this.t - b.lastFire > 60) { b.errR = R.gauss() * range * k; b.errD = R.gauss() * range * k * 0.35; }
       b.solutionFor = a.id;
     } else if (this.t > b.nextSpot) {
       // Spotting: the fall of the previous salvo corrects the next.
-      b.errR = b.errR * 0.65 + R.gauss() * range * 0.004; b.errD = b.errD * 0.6 + R.gauss() * range * 0.0014;
+      b.errR = b.errR * Math.min(0.92, 0.65 * w) + R.gauss() * range * 0.004 * w; b.errD = b.errD * Math.min(0.9, 0.6 * w) + R.gauss() * range * 0.0014 * w;
       b.nextSpot = this.t + Math.max(5, (solve(g, range)?.tof ?? 5) * 0.8);
     }
     const sea = (g.cal > 60 && g.cal < 160 ? 1.4 : 1) + Math.max(0, this.weather.wind - 3) * (s.cls.full > 20000 ? 0.07 : 0.16);
@@ -335,7 +348,7 @@ export class World {
     const n = light ? 1 : Math.min(g.barrels, m.ammo);
     // Roll and laying error is an angle: on a flat trajectory a tenth of a degree is worth hundreds of metres.
     const here = light ? null : solve(g, range), on = light ? null : solve(g, range * 1.02), slope = here && on ? Math.min(3500, (range * 0.02) / Math.max(1e-3, on.elev - here.elev)) : 0;
-    const lay = R.gauss() * slope * LAYING * (s.cls.year > 1950 ? 0.35 : s.cls.year < 1920 ? 1.35 : 1) * sea;
+    const lay = R.gauss() * slope * LAYING * (s.cls.year > 1950 ? 0.35 : s.cls.year < 1920 ? 1.35 : 1) * sea * w;
     for (let k = 0; k < n; k++) {
       const dr = lay + b.errR + R.gauss() * (25 + range * (light ? 0.02 : 0.0075)) * sea, dd = b.errD + R.gauss() * (3 + range * (light ? 0.006 : 0.0026)) * sea;
       const x1 = ax + nx * dr + ny * dd, y1 = ay + ny * dr - nx * dd, sh = solve(g, Math.hypot(x1 - pos.x, y1 - pos.y));

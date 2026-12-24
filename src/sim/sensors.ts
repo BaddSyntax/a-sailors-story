@@ -1,6 +1,7 @@
 import type { Contact, Ship, World } from './world.ts';
 import { clamp, DEG, KTS } from './math.ts';
 import { WEAPONS } from './weapons.ts';
+import { coastWatch } from './airfield.ts';
 import type { AirObj, MslRun } from './missiles.ts';
 import { starlit } from './undersea.ts';
 import { cavNoise, snorting } from './subs.ts';
@@ -123,6 +124,7 @@ function updateAir(w: World) {
       if (o.side === side || o.dead) continue; let src: 'visual' | 'radar' | null = null; const big = Math.pow(o.rcs / 3, 0.25), vis = Math.min(w.weather.vis, 18000 * Math.pow(o.rcs / 8, 0.3)) * Math.max(0.06, w.light);
       for (const s of w.ships) { if (s.side !== side || s.sunk || s.depth > 1) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(s.cls.eye) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (radarUp(s) && d < airRadar(s) * 1000 * big * (o.kind === 'plane' ? jam[s.id] : 1) && d < airHorizon(s.cls.top, o)) src = 'radar'; }
       if (!src) for (const p of w.planes) { if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(vis, 9000)) { src = 'visual'; break; } if (p.type.radar && (p.type.job === 'Airborne early warning' || p.type.job.includes('ighter')) && d < p.type.radar * big * (o.z < 200 ? 0.6 : 1) && d < airHorizon(p.z, o)) { src = 'radar'; break; } }
+      if (!src && w.strip?.side === side) { const d = Math.hypot(o.x - w.strip.x, o.y - w.strip.y); if (d < vis || (w.strip.flag.year >= 1942 && d < Math.min(120000, airHorizon(45, o)))) src = d < vis ? 'visual' : 'radar'; }
       const old = map.get(o.uid); if (!src) { if (old && w.t - old.t > 20) map.delete(o.uid); continue; } if (!old && o.kind === 'msl' && w.t > 1 && (o as MslRun).w.role !== 'sam' && (o as MslRun).w.role !== 'aam') vampire(w, side, o); map.set(o.uid, { uid: o.uid, t: w.t, firstT: old?.firstT ?? w.t, src, live: true });
     }
     for (const id of map.keys()) if (!w.air(id)) map.delete(id);
@@ -160,6 +162,7 @@ export function updateContacts(w: World) {
         if (!got && d < sonarRange(w, s, o)) { got = true; src ??= 'sonar'; if (src === 'sonar') err = Math.min(err, s.cls.sonar!.active && o.depth > 2 ? 12 + d * 0.02 : d * (s.cls.year > 1950 ? 0.05 : 0.09)); }
         if (got) { own.push(s.id); link ||= linked(s); }
       }
+      if (w.strip?.side === side && o.depth < 1 && !src) { const q = coastWatch(w, w.strip, o.x, o.y, o.cls.top); if (q) { src = q; err = 150; link = true; } }
       if (!src) for (const s of w.ships) { if (s.side !== side || s.sunk) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < esmRange(w, s, o)) { own.push(s.id); link ||= linked(s); src = 'esm'; err = Math.min(err, 300 + d * 0.05); } }
       for (const p of w.planes) {
         if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { link = true; if (q === 'visual' && p.flight.home >= 0) eyes[p.flight.home] = w.t; if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }

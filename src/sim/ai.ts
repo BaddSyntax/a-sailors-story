@@ -8,6 +8,7 @@ import { beachhead } from './landing.ts';
 import { aiSnort } from './subs.ts';
 import { scoutUp } from './air.ts';
 import { beamReach } from './sensors.ts';
+import { besiege } from './airfield.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -19,6 +20,7 @@ export function captain(w: World, s: Ship) {
   if (s.landing && !comb(w, s) && beachhead(w, s, steer)) { avoid(w, s); return; }
   if (s.cls.sweep || s.lay) { if (mineCraft(w, s, t)) { avoid(w, s); return; } }
   if (s.order) { const p = comb(w, s); if (p) { evade(s, p); avoid(w, s); return; } if (obey(w, s, t, steer)) { avoid(w, s); return; } }
+  if (w.strip && !s.order && !comb(w, s) && besiege(w, s, steer)) { avoid(w, s); return; }
   if (!s.order && y !== 'SS' && y !== 'CV' && y !== 'AK' && y !== 'PT' && y !== 'PG' && !comb(w, s) && screen(w, s, t)) { avoid(w, s); return; }
   if (s.cls.year > 1950 && y !== 'CV' && y !== 'AK') { if (y === 'SS') modernSub(w, s, t); else modernShip(w, s, t); }
   else if (y === 'SS') submarine(w, s, t); else if (y === 'DD') destroyer(w, s, t); else if (y === 'PT') torpedoBoat(w, s, t); else if (y === 'CV' || y === 'AK') flee(w, s); else battleship(w, s, t);

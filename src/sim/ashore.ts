@@ -7,6 +7,7 @@ import { BOMBS, PLANES } from './planedefs.ts';
 import { CRAFT, clearOf, fromShore, landTroops, seaLimit } from './landing.ts';
 import { launch } from './air.ts';
 import { hurtAir } from './missiles.ts';
+import { siegeStaff, stripHit } from './airfield.ts';
 import { bearing, clamp, DEG, wrap } from './math.ts';
 
 /* The fight for an island: who holds what, how the troops go forward, and the fire they call for.
@@ -70,7 +71,7 @@ function hurt(w: World, g: Ground, s: Site, n: number) { if (s.men <= 0) return;
 export function groundStep(w: World, dt: number) {
   const g = w.ground; if (!g) return;
   for (const s of g.squads) { if (s.v > 0) { s.x += Math.sin(s.hdg) * s.v * dt; s.y += Math.cos(s.hdg) * s.v * dt; } }
-  if (w.tick % 10 === 0) { if (g.phase !== 'won') { advance(w, g); defend(w, g); } missions(w, g); outcome(w, g); if (w.tick % 300 === 0) staff(w, g); }
+  if (w.tick % 10 === 0) { if (g.phase !== 'won') { advance(w, g); defend(w, g); } missions(w, g); outcome(w, g); if (w.tick % 300 === 0) { if (w.strip) siegeStaff(w); else staff(w, g); } }
 }
 
 function advance(w: World, g: Ground) {
@@ -129,7 +130,7 @@ function blow(w: World, g: Ground, x: number, y: number, R: number, dig: number,
 /** A shell or bomb coming down. True if it fell on the island. */
 export function groundHit(w: World, p: Shell) {
   const g = w.ground; if (!g || clearOf(g.zone, p.x1, p.y1) >= 0) return false; const cal = p.gun.cal, light = cal < 60, R = light ? 3 : p.bomb ? 7 * Math.cbrt(p.gun.mass / 1.5) : cal * 0.24;
-  w.events.push({ k: 'dirt', x: p.x1, y: p.y1, cal: p.bomb ? Math.max(150, R * 6) : cal }); blow(w, g, p.x1, p.y1, R, p.ap ? 0.5 : clamp(cal / 500, 0, 0.8)); if (!light) { g.pits.push({ x: p.x1, y: p.y1, r: R * 0.16 }); if (g.pits.length > 220) g.pits.shift(); } return true;
+  w.events.push({ k: 'dirt', x: p.x1, y: p.y1, cal: p.bomb ? Math.max(150, R * 6) : cal }); blow(w, g, p.x1, p.y1, R, p.ap ? 0.5 : clamp(cal / 500, 0, 0.8)); if (!light) { g.pits.push({ x: p.x1, y: p.y1, r: R * 0.16 }); if (g.pits.length > 220) g.pits.shift(); } if (w.strip) stripHit(w, p, R); return true;
 }
 
 // ---- Fire support ------------------------------------------------------------------------
@@ -217,11 +218,12 @@ function staff(w: World, g: Ground) {
   const m = meansOf(w, g.side).find((q) => q.air && !q.no && q.ready > 1), p = fromShore(g.zone, g.zone.w * 0.02, -90); if (m && g.cur > 0) flyTroops(w, m.ship, m.type, Math.min(6, m.ready), p.x, p.y);
 }
 function outcome(w: World, g: Ground) {
-  if (w.over >= 0) return; if (g.phase === 'won') { w.over = g.side; w.why = `${g.zone.name} is taken`; return; }
+  if (w.over >= 0 || w.strip) return; if (g.phase === 'won') { w.over = g.side; w.why = `${g.zone.name} is taken`; return; }
   const left = strength(g) + coming(w, g); if (left < Math.max(40, garrison(g, g.cur) * 0.4)) { w.over = 1 - g.side; w.why = `Too few troops left to take ${g.zone.name}`; }
 }
 /** One line on how the fight ashore is going. */
 export function groundText(w: World, g: Ground) {
+  if (w.strip) return `${w.strip.closed ? 'Runway out of action' : w.strip.holes > 0.05 ? `Runway damaged, ${Math.round(w.strip.holes * 200)}% of what would close it` : 'Runway intact'}. ${w.strip.air.reduce((a, q) => a + q.ready + q.turn.length, 0)} aircraft on the ground, ${w.strip.burnt} burnt`;
   const q = g.goals[g.cur], men = Math.round(strength(g)); if (g.phase === 'won') return 'The island is taken'; if (!g.squads.length) return coming(w, g) ? 'Nobody ashore yet' : 'No troops left'; if (g.phase === 'assault') return `${men} men attacking ${q.name}, ${Math.round(garrison(g, g.cur))} defenders left`; const r = g.squads.filter((s) => s.st === 'ready').length; return `${men} men: ${r} of ${g.squads.length} squads in position for ${q.name}`;
 }
 export const FACE = DEG;

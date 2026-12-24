@@ -7,6 +7,10 @@ import type { ShipUniforms } from './shipmodel.ts';
 import { PK } from './particles.ts';
 import type { View } from './view.ts';
 import { Flags } from './flagcloth.ts';
+import { plane, planeMaterial } from './planes.ts';
+import { wearing } from './airmarks.ts';
+import { PLANES } from '../sim/planedefs.ts';
+import { parked } from '../sim/airfield.ts';
 import { windMs } from '../sim/weather.ts';
 import { clearOf, fromShore } from '../sim/landing.ts';
 import type { Zone } from '../sim/landing.ts';
@@ -49,6 +53,18 @@ const rnd = (a: number, b: number) => { const q = Math.sin(a * 127.1 + b * 311.7
 /** Place of one man in his squad, metres fore-and-aft and sideways: strung out on the move, in line to fight. */
 export function rank(s: Squad, i: number): [number, number] { const line = s.st !== 'move', n = Math.max(1, Math.ceil(s.men0)), j = rnd(s.uid, i) - 0.5, k = rnd(i, s.uid) - 0.5; return line ? [j * 5 - (i % 2) * 4, (i - (n - 1) / 2) * 1.65 + k] : [-i * 1.5 + 14 + j, (i % 2 ? 3 : -3) + k * 2]; }
 const MAX = 2600;
+/** Aircraft standing beside the runway. */
+class Dispersal {
+  root = new THREE.Group(); private mat = planeMaterial(); private kinds = new Map<string, { m: THREE.InstancedMesh; low: number }>(); private o = new THREE.Object3D(); private key = '';
+  clear() { for (const k of this.kinds.values()) { this.root.remove(k.m); k.m.geometry.dispose(); k.m.dispose(); } this.kinds.clear(); this.key = ''; }
+  update(w: World, v: View) {
+    const s = w.strip; this.root.visible = !!s; if (!s) return; this.root.position.set(s.x - v.x, s.y - v.y, 0.06); const key = s.air.map((g) => g.ready + g.turn.length).join(); if (key === this.key) return; this.key = key; const l = parked(s), o = this.o;
+    for (const g of s.air) {
+      let k = this.kinds.get(g.type); if (!k) { const q = plane(wearing(g.type, PLANES[g.type].nation, s.flag.nation, s.flag.year), 'parked').build(); q.computeBoundingBox(); const m = new THREE.InstancedMesh(q, this.mat, 60); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; k = { m, low: q.boundingBox!.min.z }; this.kinds.set(g.type, k); this.root.add(m); }
+      let n = 0; for (const p of l) if (p.type === g.type && n < 60) { o.position.set(p.x - s.x, p.y - s.y, -k.low); o.rotation.z = Math.PI / 2 - p.r; o.updateMatrix(); k.m.setMatrixAt(n++, o.matrix); } k.m.count = n; k.m.instanceMatrix.needsUpdate = true;
+    }
+  }
+}
 
 export class IslandLayer {
   private v: View; root = new THREE.Group(); private u: ShipUniforms = loneUniforms(); private mat = shipMaterial(this.u); private g: Ground | null = null; private works: THREE.Mesh[] = []; private men: THREE.InstancedMesh; private tanks: THREE.InstancedMesh; private pits: THREE.InstancedMesh; private pm: THREE.ShaderMaterial; private o = new THREE.Object3D(); private col = new THREE.Color(); private smoke = 0; /** at the headquarters mast: the garrison's flag, and the other once it is taken */ private flags: Flags[] = [];
@@ -57,9 +73,10 @@ export class IslandLayer {
     this.pm = new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSide, uniforms: { light: { value: new THREE.Color(1, 1, 1) } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 light;varying vec2 p;void main(){float r=length(p)+.12*sin(atan(p.y,p.x)*7.)+.07*sin(atan(p.y,p.x)*13.+2.);float a=smoothstep(1.,.62,r);vec3 c=mix(vec3(.055,.045,.035),vec3(.30,.25,.18),smoothstep(.25,.6,r));gl_FragColor=vec4(c*light,a*.88);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
     this.pits = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4, 2.4), this.pm, 230); this.pits.frustumCulled = false; this.pits.renderOrder = -8; this.pits.count = 0; this.root.add(this.pits);
   }
-  clear() { for (const f of this.flags) { this.root.remove(f.root); f.dispose(); } this.flags = []; for (const m of this.works) { this.root.remove(m); m.geometry.dispose(); } this.works = []; this.g = null; this.men.count = this.tanks.count = this.pits.count = 0; this.root.visible = false; }
+  private park = new Dispersal();
+  clear() { this.park.clear(); for (const f of this.flags) { this.root.remove(f.root); f.dispose(); } this.flags = []; for (const m of this.works) { this.root.remove(m); m.geometry.dispose(); } this.works = []; this.g = null; this.men.count = this.tanks.count = this.pits.count = 0; this.root.visible = false; }
   private build(g: Ground) {
-    this.clear(); this.g = g; const at = (q: Geo, x: number, y: number, rot: number) => { const m = new THREE.Mesh(q.build(), this.mat); m.castShadow = m.receiveShadow = true; m.userData = { x, y }; m.rotation.z = rot; this.root.add(m); this.works.push(m); }; for (const s of g.sites) at(work(s.kind), s.x, s.y, Math.PI / 2 - s.face); const f = g.goals[2]; at(strip(), f.x, f.y, -g.zone.hdg);
+    this.clear(); this.g = g; const at = (q: Geo, x: number, y: number, rot: number) => { const m = new THREE.Mesh(q.build(), this.mat); m.castShadow = m.receiveShadow = true; m.userData = { x, y }; m.rotation.z = rot; this.root.add(m); this.works.push(m); }; for (const s of g.sites) at(work(s.kind), s.x, s.y, Math.PI / 2 - s.face); const f = g.goals[2]; at(strip(), f.x, f.y, -g.zone.hdg); this.works[this.works.length - 1].renderOrder = -8.5; /* over the ground, under the craters */
   }
   private hoist(w: World, g: Ground, dt: number) {
     const hq = g.sites.find((s) => s.kind === 'hq'); if (!hq) return; if (!this.flags.length) for (const own of [false, true]) { const c = w.ships.find((s) => (s.side === g.side) === own)?.cls, f = new Flags([{ nation: c?.nation ?? (own ? 'USA' : 'Japan'), x: 0, z: 18.4, s: 2.6 }], c?.year ?? 1944); this.flags.push(f); this.root.add(f.root); }
@@ -67,7 +84,7 @@ export class IslandLayer {
     this.flags.forEach((f, i) => { f.root.visible = near && taken === (i === 1); f.root.position.set(x - this.v.x, y - this.v.y, 0); if (f.root.visible && dt > 0) f.blow(dt, Math.sin(w.weather.dir) * b, Math.cos(w.weather.dir) * b); });
   }
   update(w: World, dt: number) {
-    const g = w.ground, v = this.v, near = v.mpp; this.root.visible = !!g && near < 9; if (!g || near >= 9) return; if (this.g !== g) this.build(g); this.hoist(w, g, dt); this.pm.uniforms.light.value.copy(v.lightC);
+    const g = w.ground, v = this.v, near = v.mpp; this.root.visible = !!g && near < 9; if (!g || near >= 9) return; if (this.g !== g) this.build(g); this.hoist(w, g, dt); if (!this.park.root.parent) this.root.add(this.park.root); this.park.update(w, v); this.pm.uniforms.light.value.copy(v.lightC);
     this.works.forEach((m) => { const q = m.userData as { x: number; y: number }; m.position.set(q.x - v.x, q.y - v.y, 0); m.visible = near < 5; });
     const o = this.o; let n = 0, k = 0; o.rotation.set(0, 0, 0); this.pits.count = g.pits.length; g.pits.forEach((p, i) => { o.position.set(p.x - v.x, p.y - v.y, 0.06); o.rotation.z = p.x; o.scale.setScalar(p.r); o.updateMatrix(); this.pits.setMatrixAt(i, o.matrix); }); this.pits.instanceMatrix.needsUpdate = true;
     for (const s of g.squads) {

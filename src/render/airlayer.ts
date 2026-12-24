@@ -23,7 +23,7 @@ export class AirLayer {
     const each = (o: AirObj, id: string, len: number, skin = id) => {
       const vis = seen(o) && v.onScreen(o.x, o.y, 300); let a = this.map.get(o.uid); if (!vis) { if (a) { a.g.visible = false; a.seen = stamp; a.x = o.x; a.y = o.y; } return; }
       if (!a) { const g = new THREE.Group(), pl = o.kind === 'plane', bg = pl ? this.build(skin, () => plane(skin, 'flying')) : this.build('m' + id, () => { const m = (o as MslRun).w; return missileGeo(m.len, m.dia, m.id); }), m = new THREE.Mesh(bg!, this.mat); m.castShadow = true; g.add(m); const mv = pl ? new Movers(id, g, this.mat) : null; v.scene.add(g); a = { g, mv, x: o.x, y: o.y, seen: stamp, bank: 0, hdg: o.hdg }; this.map.set(o.uid, a); }
-      a.seen = stamp; const show = len / v.mpp > 3; a.g.visible = show; const z = drawZ(o.z);
+      a.seen = stamp; const show = len / v.mpp > 3; a.g.visible = show; const z = o.kind === 'plane' && w.strip && (o as Plane).flight.strip && o.z < 60 ? 1.5 + ((drawZ(60) - 1.5) * o.z) / 60 : drawZ(o.z);
       if (show) { let dh = o.hdg - a.hdg; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832; if (simDt > 0) a.bank += (Math.max(-1.1, Math.min(1.1, (dh / simDt) * o.v * 0.075)) - a.bank) * Math.min(1, simDt * 3); a.g.position.set(o.x + Math.sin(o.hdg) * o.v * v.lag - v.x, o.y + Math.cos(o.hdg) * o.v * v.lag - v.y, z); a.g.rotation.set(0, 0, 0); a.g.rotation.order = 'ZYX'; a.g.rotation.z = Math.PI / 2 - o.hdg; a.g.rotation.x = o.kind === 'plane' ? a.bank : 0; a.g.rotation.y = -Math.atan2(o.vz, Math.max(30, o.v)) * 0.8; a.mv?.turn(simDt); }
       a.hdg = o.hdg; const mv = Math.hypot(o.x - a.x, o.y - a.y);
       if (simDt > 0 && mv > 0.5) {
