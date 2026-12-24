@@ -89,7 +89,7 @@ sow('minejp88', 'Type 88 mine, stern tubes', 180, 42, 'contact', 'Japan', 1928, 
 sow('minepltm', 'PLT mine, stern tubes', 230, 20, 'contact', 'USSR', 1933, 'Moored contact mine with its anchor in one long case that slid out of a tube in the stern.', 'Leninets class');
 sow('mineep36', 'EP-36 mine, chutes', 300, 20, 'contact', 'USSR', 1936, 'Lay in chutes through the ballast tanks amidships and dropped out of the bottom of the boat.', 'K class');
 sow('sidecharge', 'X-craft side charge', 1700, 2, 'influence', 'Britain', 1942, 'Two tonnes of explosive shaped to the side of the boat and let go from inside. A clock set it off after the crew had crept away.', 'X-craft and XE-craft');
-export const SUB_ARMS = rows.join('\n');
+
 
 // ---- Ballistic missiles. Speed is the mean over the flight. All have nuclear warheads, so they need the captain's release.
 const slbm = (id: string, name: string, nation: string, year: number, len: number, dia: number, km: number, kt: number, rv: number, cep: number, speed: number, min: number, what: string, users: string) => {
@@ -117,4 +117,5 @@ slbm('m45', 'M45', 'France', 1997, 11.05, 1.93, 6000, 100, 6, 350, 3100, 60, 'Th
 // ---- Rockets against submarines, out of a torpedo tube.
 const rocket = (id: string, name: string, o: Partial<Missile>, row: string) => { WEAPONS[id] = { ...(WEAPONS.ssn16 as Missile), id, name, ...o } as Weapon; rows.push(`${id}|${name}|${row}`); };
 rocket('subroc', 'UUM-44 SUBROC', { speed: 480, range: 55000, min: 9000, alt: 8000, term: 800, nuke: 5, only: 'N', payload: undefined, len: 6.4, dia: 0.533, burn: true, engage: 40000 }, 'USA|1965||||||0|Its rocket lit under water, carried a nuclear depth bomb through the air and dropped it on a submarine tens of kilometres away.|Thresher, Sturgeon and early Los Angeles classes');
-rocket('sealance', 'UUM-125 Sea Lance', { speed: 480, range: 65000, min: 9000, alt: 8000, term: 300, nuke: undefined, payload: 'mk50air', len: 6.25, dia: 0.533, burn: false, engage: 50000 }, 'USA|1990||||||0|Meant to follow SUBROC. It would have floated up in a capsule, lit its rocket at the surface and dropped a homing torpedo. Cancelled in 1990.|None: cancelled before service');
+rocket('sealance', 'UUM-125 Sea Lance', { speed: 480, range: 65000, min: 9000, alt: 8000, term: 300, nuke: undefined, payload: 'mk54', len: 6.25, dia: 0.533, burn: false, engage: 50000 }, 'USA|1990||||||0|Meant to follow SUBROC. It would have floated up in a capsule, lit its rocket at the surface and dropped a homing torpedo. Cancelled in 1990.|None: cancelled before service');
+export const SUB_ARMS = rows.join('\n');

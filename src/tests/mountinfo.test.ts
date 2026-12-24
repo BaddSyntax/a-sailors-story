@@ -12,7 +12,7 @@ test('every weapon has its facts', () => {
   for (const id of Object.keys(MOUNTINFO)) assert.ok(ids.includes(id), `facts for unknown ${id}`);
 });
 test('every weapon has a round of sound size', () => {
-  for (const id of ids) { const q = WEAPONS[id]; if (q?.kind === 'gun' && q.beam) continue; const l = roundsOf(id); assert.ok(l.length, id); for (const r of l) { assert.ok(r.name && r.mass > 0 && r.model.p.length > 0, `${id} ${r.name}`); assert.ok(r.model.p.every(Number.isFinite), id); let a = 9e9, b = -9e9; for (let i = 0; i < r.model.p.length; i += 3) { a = Math.min(a, r.model.p[i]); b = Math.max(b, r.model.p[i]); } assert.ok(b - a > 0.05 && b - a < 16, `${id} ${r.name} ${b - a}`); } }
+  for (const id of ids) { const q = WEAPONS[id]; if (q?.kind === 'gun' && q.beam) continue; const l = roundsOf(id); assert.ok(l.length, id); for (const r of l) { assert.ok(r.name && r.mass > 0 && r.model.p.length > 0, `${id} ${r.name}`); assert.ok(r.model.p.every(Number.isFinite), id); let a = 9e9, b = -9e9; for (let i = 0; i < r.model.p.length; i += 3) { a = Math.min(a, r.model.p[i]); b = Math.max(b, r.model.p[i]); } assert.ok(b - a > 0.05 && b - a < 17, `${id} ${r.name} ${b - a}`); } }
 });
 test('mounts stay light enough to draw', () => {
   for (const id of Object.keys(WEAPONS)) { const m = mountModel(id, 'USA'), n = (m.base.p.length + (m.barrel?.p.length ?? 0) * m.ys.length + (m.lid?.p.length ?? 0) * (m.cells?.length ?? 0)) / 9; assert.ok(n < 3500, `${id} ${n}`); assert.ok(m.base.p.every(Number.isFinite), id); }

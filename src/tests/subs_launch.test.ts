@@ -22,3 +22,7 @@ test('Trident needs release, then opens its hatch and comes down with all its wa
 test('the first Soviet missiles need the boat on the surface', () => { assert.equal(shoot('su_golf1', 'r13', 20, 100000, true).lit, 0); assert.ok(shoot('su_golf1', 'r13', 0, 100000, true).lit > 0); });
 test('no missile leaves through the sail unless the tubes are in it', () => { for (const c of Object.values(SHIPS)) if (c.maxDepth) for (const m of c.mounts) { const q = WEAPONS[m.w]; if (q.kind !== 'msl' || (q as Missile).launcher === 'arm' || q.launcher === 'box') continue; assert.ok(exitOf(c, m) || hatsOf(c, m) || /^(ssn3|regulus|r11fm|r13)/.test(q.id) || m.z > 0, `${c.id} ${m.w}`); } });
 test('Grisha lets her sonar down when stopped', () => { const { w, s } = boat('grisha', 0, 90000); assert.equal(towKind(s.cls.tow!.name), 'dip'); s.throttle = 0; s.towOut = true; for (let i = 0; i < 1200; i++) w.step(); assert.equal(s.tow, 1); });
+test('Sea Lance and SUBROC reach a submarine from a torpedo tube', () => {
+  const r = shoot('la_sealance', 'sealance', 40, 30000, false, 'victor3'); assert.ok(r.lit > 0 && r.seen.includes('breach')); let fish = 0; for (let i = 0; i < 1500 && !fish; i++) { r.w.step(); fish = r.w.torps.filter((q) => q.w.id === 'mk54').length; } assert.ok(fish > 0);
+  assert.equal(shoot('sturgeon', 'subroc', 40, 30000, false, 'victor3').lit, 0); assert.ok(shoot('sturgeon', 'subroc', 40, 30000, true, 'victor3').lit > 0);
+});
