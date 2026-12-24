@@ -115,7 +115,6 @@ export const BATCHES: Record<string, Batch> = {
   westvirginia: ['colorado', 'Rebuilt, 1944', 'Raised from the mud of Pearl Harbor and built up again on a wider hull, with a tower like South Dakota.'],
   belknap: ['belknap', 'As built', 'Terrier forward and a pair of 3-inch guns amidships.'],
   bainbridge: ['bainbridge', 'As completed', 'Terrier at both ends, open lattice masts and 3-inch guns.'],
-  fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
   // Asia
   kirishima: ['hiei14', '1942, rebuilt', 'Eight metres longer, two funnels, a pagoda mast and 30 knots: a fast battleship.'], fuso: ['yamashiro17', '1939, rebuilt', 'One funnel, bulges, a longer stern and a forty-metre pagoda bridge.'],
   ise44: ['ise18', '1944, hybrid carrier', 'Hangar and flying-off deck for seaplane bombers in place of the two after turrets.'], nagato: ['nagato20', '1944, rebuilt', 'One funnel, bulges, a massive pagoda and close to a hundred 25 mm guns.'],

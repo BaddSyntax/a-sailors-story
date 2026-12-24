@@ -82,6 +82,19 @@ dk240_43|Denmark|1908|Bofors gun at bow and stern of a small coast defense ship.
 ah240_45t|Austria-Hungary|1910|Second battery in turrets along the side, nearly as heavy as the main guns of older ships.
 ah150_50c ah100_50 ah100_50c ah66_50|Austria-Hungary|1910|Skoda gun for the defense of large ships and the main battery of smaller ones.
 fr240_50t|France|1911|Six twin turrets of these stood along the sides of each Danton class ship, firing faster than the 305 mm guns.
+es280_35|Spain|1893|Gun of the Spanish armored cruisers of 1898, under a light hood on a tall armored ring. Many shells and breeches proved defective in battle.
+fr340_42 fr340_42t|France|1890|Slow, very heavy French gun of the 1880s, one to a turret at first and then two.
+fr194_45c|France|1911|The last French armored cruisers had this gun at every corner, some of them in the side of the hull.
+fr138_30c|France|1885|The light gun of the French ships of the 1880s, a long row of them on each side to wreck the unarmoured parts of an enemy.
+fr164_45s fr138_45c|France|1899|Medium guns of the French battleships around 1900, high up in single turrets and lower down behind ports.
+it431_27|Italy|1885|Four 100-ton guns stood in the open in the middle of the ship on turntables, and one shot could pierce any armor of the day.
+it450mlt|Italy|1880|The heaviest muzzle-loading gun ever put in a ship. It was loaded from below the deck by machinery, about once in ten or fifteen minutes.
+fr305_40 fr274_45|France|1894|French battleships of the 1890s carried one big gun fore and aft and one on each beam, each in its own closed turret.
+fr305_40t|France|1902|Twin turret with which French battleships went over to four heavy guns fore and aft.
+fr194_40 fr194_40t|France|1896|Main gun of the French armored cruisers and second battery of the last battleships with mixed guns.
+fr164_45 fr164_45c fr164_45t|France|1896|Common French medium gun, behind shields, in the ship's side and in small turrets.
+fr138_45|France|1893|Quick-firing gun in small turrets along the sides of French battleships.
+it203_45t|Britain|1906|Twin turrets with this gun stood along the sides of fast Italian battleships.
 fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
 it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
 it120_50c it120_50|Britain|1909|Armstrong gun sold widely, in the sides of battleships and on the decks of scouts and destroyers.

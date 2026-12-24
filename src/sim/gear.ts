@@ -447,6 +447,7 @@ const LIST: Gear[] = [
   G('t2076', 'Type 2076', 'sonar', 'Britain', 2003, 6.4, 4.4, 'fixed', 'Submarine bow array', 120, 'One system that joins the bow, flank and towed arrays of the Astute class.'),
   G('mfs7000', 'MFS-7000', 'sonar', 'Britain', 2009, 3.2, 2.7, 'fixed', 'Bow sonar', 18, 'Medium-frequency bow sonar of the Type 45 destroyers.'),
   G('elm2208', 'EL/M-2207 / 2208', 'radar', 'Israel', 1982, 3, 1.5, 'spin', 'Air and surface search', 30, 'A small solid dish on a wedge-shaped stand. Israeli missile boats.'),
+  G('neptune', 'TH-D 1040 Neptune', 'radar', 'Israel', 1967, 3.4, 1.6, 'spin', 'Air and surface search', 33, 'French search set of the Cherbourg boats and of the larger Reshef class, on a bracket ahead of the lattice mast.'),
   G('elm2221', 'EL/M-2221', 'director', 'Israel', 1987, 1.7, 1.8, 'track', 'Gun and Barak director', 16, 'A round covered dish with a camera at its side. Sa\'ar 4.5 and Sa\'ar 5, and Indian ships with Barak.'),
   G('elm2228', 'EL/M-2228S', 'radar', 'Israel', 1994, 3.4, 1.8, 'spin', 'Air and surface search', 54, 'A light mesh dish on a box with its feed on a long arm. Missile boats and corvettes.'),
   G('elm2238', 'EL/M-2238 STAR', 'radar', 'Israel', 2001, 3.9, 2.6, 'spin', 'Three-dimensional air search', 135, 'A ribbed flat panel leaning far back with a small identification array on its top edge. Indian and Singapore frigates.'),

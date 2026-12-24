@@ -22,4 +22,6 @@ export const PLAN_GEAR: Record<string, GearMaker> = {
   ukhac: M((b, t) => { b.cyl(0, 0.75, 0.9); t.cyl(0, 0.12, 1.05); t.house(plan8(1.1, 1.15), 0.1, 1.4, 0.02); t.arms(1.05, 3.8, 0.16, 0, 0.42); t.cyl(1.4, 1.75, 0.3); eyes(t, 1.07, 1, [0.3, -0.3]); return 0.75; }),
   // Square Dutch house with rounded face and a sight drum on the roof.
   nldct: M((b, t) => { seat(b, 0.6, 1); t.cyl(0, 0.2, 1.2); t.house([[1.3, 0.7], [1.05, 1.15], [-1.35, 1.15]], 0.15, 2.05, 0.08); t.arms(1.2, 5, 0.25, -0.1, 0.6); t.cyl(2.03, 2.65, 0.6); t.cyl(2.65, 2.8, 0.42); eyes(t, 1.27, 1.45, [0.35, -0.35]); return 0.7; }),
+  // Solid oval dish on a short drum.
+  neptune: M((b, t) => { b.cyl(0, 0.35, 0.32); t.cyl(0, 0.3, 0.28); t.box(-0.3, 0, 0.22, 0.4, 0.7, 0.7); t.dish({ w: 3.4, h: 1.2, z: 0.95, d: 0.6, dv: 0.18, n: 3, N: 12, M: 5, col: t.s, rim: 0.05 }); t.horn(0.25, [1.25, 0, 0.6], 0.45, 0.35, 0, 0.35, 0.25); return 0.35; }),
 };

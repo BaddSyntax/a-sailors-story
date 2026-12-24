@@ -1,0 +1,96 @@
+import type { Plan } from './shipplan.ts';
+
+/** French battleships and cruisers from the high-sided giants of the 1880s to 1911. */
+export const PLANS_FRANCE5: Plan[] = [
+  {
+    id: 'hoche', name: 'Hoche', cls: 'Hoche', nation: 'France', type: 'BB', role: 'Turret and barbette ship', year: 1890, paint: 'victorian', dim: [104, 20.2, 8.3], t: [10820, 10990], kts: 16.5, power: '12,000 ihp, 2 shafts, compound', crew: 611, range: '3,000 nm at 10 kts', arm: [450, 80, 400], flush: 1,
+    blurb: 'A low hull with a towering superstructure that sailors called the Grand Hotel. In 1892 she ran down and sank the mail steamer Maréchal Canrobert off Marseille, and she was sunk as a target in 1913.',
+    hull: { z: [0, 2.8, 29.6, 2.8, 29.6, 4.7, 71.6, 4.7, 71.6, 2.8, 100, 3.1], rake: -2.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.28, plank: true },
+    parts: [['h', 30, 71, 0.5, 2.5, { deck: 1 }], ['h', 32, 70, 0.4, 3.4], ['f', 62.4, 18.2, 4.6, 6, { cap: 'flat' }], ['m', 30.6, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['m', 72.8, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['b', 47, 51.8, 0.46, 'open', 1, { top: 14.4 }], ['o', [37, 58], 0.7, 9, 1], ['v', [41, 44.6, 55], 0.2, 0.6]],
+    guns: [['fr340_42', [79, 22.6], 0, 0.1], ['es280_35', 49.4, 0.62, 2.6, { face: 0, arc: 150 }], ['fr138_30c', [67.6, 63, 58, 43, 38.6, 34], 0, -1.4], ['us57_45', [66, 55, 34], 0.44, 0.1], ['uk47mm', [94, 90, 8, 13], 0.5, 0.1]],
+  },
+  {
+    id: 'brennus', name: 'Brennus', cls: 'Brennus', nation: 'France', type: 'BB', year: 1896, dim: [112, 20.4, 8.3], t: [11190, 11370], kts: 18, power: '13,900 ihp, 2 shafts, triple expansion', crew: 673, range: '2,800 nm at 10 kts', arm: [450, 60, 450],
+    blurb: 'The first French battleship without a ram and the first anywhere with long high-velocity heavy guns. On trials she leaned so far when the turrets trained that the superstructure had to be cut down; in 1900 she sank the destroyer Framée in a collision.',
+    hull: { z: [0, 5.1, 100, 5.3], rake: 0.2, bow: 'plumb', stern: 'round', ports: 2, sd: 0.3, tumble: 0.1, plank: true },
+    parts: [['h', 28.6, 69.6, 0.5, 4.2, { deck: 1 }], ['f', 45.3, 17.2, 4.4, 4.2, { cap: 'flat', base: 0.6 }], ['f', 60.8, 17.2, 4.4, 4.2, { cap: 'flat', base: 0.6 }], ['m', 30, 45, 'pole', { at: 27, r: 0.9, yards: [27.4, 4.6] }], ['m', 65, 41, 'fight', { at: 23, r: 1.7, yards: [] }], ['b', 66, 69.4, 0.46, 'open', 1, { top: 15 }], ['o', [37, 52.6], 0.6, 9, 4.4], ['v', [40.6, 55.4], 0.2, 0.6]],
+    guns: [['fr340_42t', 74.6, 0, 0.1], ['fr340_42', 23.4, 0, 0.1], ['fr164_45s', [56.6, 46.6], 0.76, 0.1, { arc: 130 }], ['fr164_45c', [62.6, 51.8, 41.4], 0, -1.8], ['us57_45', [59, 36], 0.4, 0.1], ['uk47mm', [90, 84, 14, 8], 0.5, 0.1]],
+  },
+  {
+    id: 'jaureguiberry', name: 'Jauréguiberry', cls: 'Jauréguiberry', nation: 'France', type: 'BB', year: 1897, dim: [109.7, 22.2, 8.4], t: [11637, 11900], kts: 17.7, power: '14,400 ihp, 2 shafts, triple expansion', crew: 631, range: '3,900 nm at 10 kts', arm: [450, 70, 380],
+    blurb: 'One of five half-sisters with their guns laid out like a diamond, a single 12-inch at each end and a 10.8-inch on each beam. She shelled the Turks at Kum Kale on 25 April 1915 in support of the French landing.',
+    hull: { z: [0, 5.6, 21, 5.7, 21, 7.2, 100, 7.8], rake: -1.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.12, plank: true },
+    parts: [['h', 25, 78, 0.4, 2.5, { deck: 1 }], ['h', 24.8, 30.6, 0.34, 4], ['f', 53.7, 17.8, 3.6, 4.4, { cap: 'flat' }], ['f', 64.6, 17.8, 3.6, 4.4, { cap: 'flat' }], ['m', 27.2, 38, 'fight', { at: 22.6, r: 1.6, yards: [35, 3] }], ['m', 74, 38, 'fight', { at: 22.6, r: 1.6, yards: [34, 3] }], ['b', 74.6, 78, 0.4, 'open', 1, { top: 14.8 }], ['o', [38, 46, 58.6], 0.5, 9, 2.6], ['k', 36.6, 0, 8, 6, 0.3], ['v', [50, 60, 68.6], 0.2, 0.6]],
+    guns: [['fr305_40', 84.4, 0, 2.2], ['fr305_40', 15.8, 0, 0.8], ['fr274_45', 48.2, 0.72, 0.1, { face: 0, arc: 160 }], ['fr138_45', [77, 70.6, 32, 25.6], 0.66, 0.1, { arc: 130 }], ['us57_45', [66, 57, 41], 0.36, 0.1], ['uk47mm', [92, 6, 10], 0.5, 0.1]],
+  },
+  {
+    id: 'charlemagne', name: 'Gaulois', cls: 'Charlemagne class', nation: 'France', type: 'BB', year: 1899, dim: [117.7, 20.3, 8.4], t: [11100, 11300], kts: 18, power: '15,000 ihp, 3 shafts, triple expansion', crew: 694, range: '4,200 nm at 10 kts', arm: [368, 70, 380],
+    blurb: 'With this class France went over to two twin turrets, like everybody else. Hit below the waterline at the Dardanelles on 18 March 1915, Gaulois was beached on Rabbit Island and saved, and torpedoed in the Aegean the next year.',
+    hull: { z: [0, 4.7, 25.4, 4.8, 25.4, 7, 73, 7, 100, 6.7], rake: -1, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.1, plank: true },
+    parts: [['h', 26, 73, 0.42, 3.2, { deck: 1 }], ['f', 47.6, 20, 4, 4, { cap: 'band', base: 1.4 }], ['f', 61, 20, 4, 4, { cap: 'band', base: 1.4 }], ['m', 27.8, 39.6, 'fight', { at: 16.4, r: 1.2, yards: [] }], ['m', 67.4, 39.6, 'fight', { at: 21.4, r: 1.6, yards: [] }], ['b', 68.2, 72.8, 0.44, 'open', 2, { top: 16.2 }], ['h', 29.4, 32.4, 0.3, 3], ['o', [42, 56, 63.6], 0.56, 9, 0.8], ['k', 42, 0, 7, 5, 3.4], ['v', [51.6, 56.6], 0.2, 0.6]],
+    guns: [['fr305_40t', 78.4, 0, 1.2], ['fr305_40t', 20.4, 0, 1.4], ['fr138_45c', [66.6, 55, 45.6, 37.6], 0, -1.6], ['fr100_45', [70.6, 60, 35, 28.6], 0.72, 0.1], ['uk47mm', [90, 86, 12, 7], 0.5, 0.1]],
+  },
+  {
+    id: 'suffren03', name: 'Suffren (1904)', cls: 'Suffren', nation: 'France', type: 'BB', year: 1904, dim: [125.5, 21.4, 8.4], t: [12527, 12750], kts: 17.9, power: '16,700 ihp, 3 shafts, triple expansion', crew: 714, range: '5,100 nm at 12 kts', arm: [300, 70, 320],
+    blurb: 'Guépratte\'s flagship at the Dardanelles, hit fourteen times on 18 March 1915. On passage home alone in November 1916 a submarine\'s torpedo set off her magazine, and nobody of the crew of 648 lived.',
+    hull: { z: [0, 5.6, 24, 5.8, 24, 8.2, 67.6, 8.3, 67.6, 6.4, 100, 6.8], rake: -0.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.1, plank: true },
+    parts: [['h', 24.6, 73.8, 0.44, 2.6, { deck: 1 }], ['f', 48.2, 19.2, 3.8, 3.6, { cap: 'band', base: 1 }], ['f', 63.2, 19.2, 3.8, 3.6, { cap: 'band', base: 1 }], ['m', 25.4, 42.6, 'fight', { at: 17.6, r: 1.5, yards: [33, 6] }], ['m', 69.4, 42.6, 'fight', { at: 21, r: 1.5, yards: [33, 6] }], ['b', 70, 73.6, 0.42, 'open', 2, { top: 16.6 }], ['h', 27.6, 30.6, 0.3, 3], ['o', [35, 45, 58], 0.5, 9, 2.8], ['k', 43.6, 0, 7, 5, 2.8], ['k', 56, 0, 7, 5, 2.8], ['v', [40, 52, 60], 0.18, 0.6]],
+    guns: [['fr305_40t', 79.6, 0, 1.8], ['fr305_40t', 19, 0, 0.8], ['fr164_45s', [66, 53.6, 40.8], 0.78, 0.1, { arc: 130 }], ['fr164_45c', [59.4, 48.4], 0, -4], ['fr100_45', [62, 36, 31, 28], 0.8, 0.1], ['uk47mm', [92, 88, 11, 6], 0.5, 0.1]],
+  },
+  {
+    id: 'republique', name: 'République', cls: 'République class', nation: 'France', type: 'BB', batch: ['republique', 'République', 'Eighteen 6.5-inch guns, twelve of them in twin turrets along the sides.'], year: 1906, dim: [135.3, 24.3, 8.4], t: [14605, 14870], kts: 19, power: '18,000 ihp, 3 shafts, triple expansion', crew: 766, range: '8,400 nm at 10 kts', arm: [280, 70, 360],
+    blurb: 'Émile Bertin\'s big step forward, finished just as Dreadnought made her old. In September 1911 a piece of armour from the exploding Liberté struck her at Toulon; Patrie bombarded Athens in 1916.',
+    hull: { z: [0, 5.2, 22, 5.2, 22, 7.7, 100, 8.5], rake: -1.2, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05, plank: true },
+    parts: [['h', 22.8, 30, 0.42, 3.4], ['h', 30, 69, 0.34, 1.6, { deck: 1 }], ['h', 69, 75.6, 0.44, 4.6], ['f', 31.8, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 59.6, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 66.4, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['m', 26, 54, 'pole', { at: 27, r: 1, yards: [27.4, 2] }], ['m', 71.2, 46, 'fight', { at: 22, r: 1.5, yards: [31.6, 5] }], ['b', 71.8, 75.4, 0.42, 'open', 2, { top: 17.4 }], ['h', 23.4, 25, 0.26, 1.8], ['o', [38.6, 45, 57], 0.5, 9, 1.8], ['k', 54.6, 0, 7, 5, 1.8], ['v', [36, 42, 49, 53, 62.8], 0.16, 0.7]],
+    guns: [['fr305_40t', 80.8, 0, 2], ['fr305_40t', 17.4, 0, 1.4], ['fr164_45t', [64.6, 51, 33.4], 0.78, 0.1, { arc: 130 }], ['fr164_45c', [77.6], 0, -1.8], ['fr164_45c', [42.6, 34], 0, -4], ['us57_45', [70, 56, 27], 0.8, 0.1], ['uk47mm', [92, 88, 12, 7], 0.5, 0.1]],
+  },
+  {
+    id: 'liberte', name: 'Liberté', cls: 'Liberté class', nation: 'France', type: 'BB', batch: ['republique', 'Liberté', 'Ten 7.6-inch guns in single turrets and casemates in place of the 6.5-inch.'], year: 1908, dim: [135.3, 24.3, 8.4], t: [14720, 14870], kts: 19, power: '18,500 ihp, 3 shafts, triple expansion', crew: 739, range: '8,400 nm at 10 kts', arm: [280, 70, 360],
+    blurb: 'Républiques with a heavier second battery. On 25 September 1911 old powder in a forward magazine caught fire at Toulon and Liberté blew up in the middle of the fleet, killing about 300 men.',
+    hull: { z: [0, 5.2, 22, 5.2, 22, 7.7, 100, 8.5], rake: -1.2, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05, plank: true },
+    parts: [['h', 22.8, 30, 0.42, 3.4], ['h', 30, 69, 0.34, 1.6, { deck: 1 }], ['h', 69, 75.6, 0.44, 4.6], ['f', 31.8, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 59.6, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 66.4, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['m', 26, 54, 'pole', { at: 27, r: 1, yards: [27.4, 2] }], ['m', 71.2, 46, 'fight', { at: 22, r: 1.5, yards: [31.6, 5] }], ['b', 71.8, 75.4, 0.42, 'open', 2, { top: 17.4 }], ['h', 23.4, 25, 0.26, 1.8], ['o', [38.6, 45, 57], 0.5, 9, 1.8], ['k', 54.6, 0, 7, 5, 1.8], ['v', [36, 42, 49, 53, 62.8], 0.16, 0.7]],
+    guns: [['fr305_40t', 80.8, 0, 2], ['fr305_40t', 17.4, 0, 1.4], ['fr194_40', [64.6, 51, 33.4], 0.76, 0.1, { arc: 130 }], ['fr194_45c', [77.6], 0, -1.8], ['fr194_45c', [40], 0, -4], ['us57_45', [70, 56, 27, 44], 0.8, 0.1], ['uk47mm', [92, 88, 12, 7], 0.5, 0.1]],
+  },
+  {
+    id: 'henriiv', name: 'Henri IV', cls: 'Henri IV', nation: 'France', type: 'BB', role: 'Coast battleship', year: 1903, dim: [108, 22.2, 7], t: [8807, 8950], kts: 17, power: '11,000 ihp, 3 shafts, triple expansion', crew: 464, range: '5,000 nm at 10 kts', arm: [280, 60, 305],
+    blurb: 'An odd and clever ship by Émile Bertin, with an after deck barely above the water and the first superfiring turret in any navy. The gunners of the lower turret did not enjoy it. She supported the troops at Kum Kale.',
+    hull: { z: [0, 1.5, 15.4, 1.5, 15.4, 3.8, 78, 3.9, 78, 6.5, 100, 7], rake: -0.4, bow: 'plumb', stern: 'round', ports: 1, sd: 0.3 },
+    parts: [['h', 23.4, 78, 0.56, 2.2, { deck: 1 }], ['h', 30.6, 78, 0.5, 2.3, { deck: 1 }], ['f', 50.8, 18.8, 3.8, 4.2, { cap: 'band', base: 0.6 }], ['f', 58.4, 18.8, 3.8, 4.2, { cap: 'band', base: 0.6 }], ['m', 40, 40, 'pole', { at: 23.4, r: 1, yards: [29, 5.6] }], ['m', 65.4, 40, 'fight', { at: 21.8, r: 1.6, yards: [30, 5] }], ['b', 66, 69.6, 0.44, 'open', 2, { top: 15 }], ['h', 32, 34.6, 0.24, 2], ['o', [36, 48, 58.6], 0.68, 9, 4.6], ['k', 46.4, 0, 9, -9, 2.4], ['v', [43.4, 54.6], 0.2, 0.6]],
+    guns: [['fr274_45', 74.4, 0, 0.2], ['fr274_45', 18.6, 0, 0.1], ['fr138_45', 26.8, 0, 0.1], ['fr138_45', [54, 43], 0.8, 0.1, { arc: 130 }], ['fr138_45', 71, 0.84, 0.1, { arc: 110 }], ['uk47mm', [90, 84, 63, 34], 0.4, 0.1]],
+  },
+  {
+    id: 'dupuydelome', name: 'Dupuy de Lôme', cls: 'Dupuy de Lôme', nation: 'France', type: 'CA', role: 'Armoured cruiser', year: 1895, dim: [114, 15.7, 7.5], t: [6676, 6700], kts: 19.7, power: '13,000 ihp, 3 shafts, triple expansion', crew: 526, range: '4,000 nm at 12 kts', arm: [100, 30, 100],
+    blurb: 'Armour from end to end and a bow like a plough: she frightened the British into building big cruisers, though boiler trouble kept her out of service until 1895. Sold to Peru in 1912, she was never collected and ended as a Belgian cargo ship.',
+    hull: { z: [0, 4.1, 19.4, 4.1, 19.4, 6.2, 74.6, 6.2, 74.6, 4.2, 100, 4.2], rake: -10, bow: 'ram', stern: 'counter', ports: 1, sd: 0.3, tumble: 0.14 },
+    parts: [['f', 46.6, 13.6, 2, 2, { cap: 'band', base: 0.8 }], ['f', 63.8, 13.6, 3, 2.8, { cap: 'band', base: 0.8 }], ['m', 22.8, 30, 'fight', { at: 16.4, r: 1.5, yards: [20.4, 3.4] }], ['m', 71.6, 30, 'fight', { at: 16.4, r: 1.5, yards: [20.4, 3.4] }], ['b', 72.2, 74.4, 0.44, 'open', 1, { top: 12.6 }], ['o', [27, 38, 48.6, 59], 0.6, 9, 1], ['v', [34, 43, 51.6, 57], 0.2, 0.7]],
+    guns: [['fr194_40', 53.4, 0.68, 0.1, { face: 0, arc: 160 }], ['fr164_45s', 82, 0, 0.8], ['fr164_45s', 77.4, 0.56, 0.1, { face: 0, arc: 120 }], ['fr164_45s', 11, 0, 0.1], ['fr164_45s', 16.4, 0.5, 0.1, { face: 180, arc: 120 }], ['us57_45', [66.6, 44, 31], 0.8, 0.1], ['uk47mm', [56.6, 36], 0.8, 0.1]],
+  },
+  {
+    id: 'pothuau', name: 'Pothuau', cls: 'Pothuau', nation: 'France', type: 'CA', role: 'Armoured cruiser', year: 1897, dim: [113, 15.3, 6.5], t: [5374, 5550], kts: 19, power: '10,000 ihp, 2 shafts, triple expansion', crew: 459, range: '4,500 nm at 10 kts', arm: [60, 85, 180],
+    blurb: 'A small armoured cruiser for the overseas stations, and the first French ship to try a telescope sight and central fire control. In 1914 she took part in the attack on the German Cameroons.',
+    hull: { z: [0, 5, 17.6, 5, 17.6, 7, 82.4, 7.2, 82.4, 5.8, 100, 6.2], rake: -5.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.3, tumble: 0.1 },
+    parts: [['h', 30, 72, 0.32, 1, { deck: 1 }], ['f', 47, 13.4, 2.6, 2.4, { cap: 'band', base: 1 }], ['f', 56.6, 13.4, 2.6, 2.4, { cap: 'band', base: 1 }], ['f', 66.2, 13.4, 2.6, 2.4, { cap: 'band', base: 1 }], ['m', 22.4, 29.6, 'fight', { at: 17, r: 0.9, yards: [12.8, 6] }], ['m', 73.6, 29.6, 'fight', { at: 17, r: 0.9, yards: [] }], ['b', 74.6, 78.6, 0.44, 'open', 1, { top: 12.4 }], ['h', 33.4, 36, 0.3, 3], ['o', [25.6, 42, 61.6], 0.6, 9, 1], ['v', [51.6, 61, 70], 0.2, 0.7]],
+    guns: [['fr194_40', 86.4, 0, 0.2], ['fr194_40', 13, 0, 0.3], ['fr138_45c', [76.6, 69.6, 49.6, 36.6, 25], 0, -1.7], ['us57_45', [78, 59, 53, 31], 0.8, 0.1], ['uk47mm', [93, 6], 0.5, 0.1]],
+  },
+  {
+    id: 'gambetta', name: 'Léon Gambetta', cls: 'Léon Gambetta class', nation: 'France', type: 'CA', role: 'Armoured cruiser', year: 1905, dim: [148.4, 21.4, 8.2], t: [12351, 13100], kts: 22.5, power: '28,500 ihp, 3 shafts, triple expansion', crew: 728, range: '7,000 nm at 10 kts', arm: [170, 60, 200],
+    blurb: 'Large, fast and rather lightly gunned for her size. Patrolling the mouth of the Adriatic at seven knots by moonlight on 27 April 1915, she was torpedoed twice by the Austrian U 5 under Georg von Trapp and took 684 men with her.',
+    hull: { z: [0, 4.8, 22, 4.9, 22, 7.1, 100, 8.1], rake: -0.4, bow: 'plumb', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05 },
+    parts: [['h', 22.6, 28, 0.42, 3.4], ['h', 28, 70, 0.32, 1.4, { deck: 1 }], ['h', 70.4, 77.4, 0.42, 4.2], ['f', 30.4, 17.8, 3.8, 3.6, { cap: 'band', base: 1 }], ['f', 37.6, 17.8, 3.8, 3.6, { cap: 'band', base: 1 }], ['f', 61.8, 17.8, 3.8, 3.6, { cap: 'band', base: 1 }], ['f', 68.6, 17.8, 3.8, 3.6, { cap: 'band', base: 1 }], ['m', 25, 52, 'pole', { at: 27, r: 1, yards: [27, 2] }], ['m', 73.6, 43, 'fight', { at: 21, r: 1.4, yards: [] }], ['b', 74.2, 77.2, 0.42, 'open', 2, { top: 16.6 }], ['h', 44.6, 46.6, 0.2, 4], ['o', [41, 47.6, 65], 0.56, 9, 1.6], ['k', 57.6, 0, 9, 6, 1.4], ['v', [34, 41, 55, 58, 65], 0.18, 0.7]],
+    guns: [['fr194_40t', 82.6, 0, 1.4], ['fr194_40t', 17, 0, 1.2], ['fr164_45t', [70.6, 52.4, 32], 0.76, 0.1, { arc: 130 }], ['fr164_45c', 79, 0, -1.8], ['fr164_45c', [43], 0, -3.8], ['uk47mm', [92, 88, 60, 48, 37, 26, 10, 5], 0.6, 0.1]],
+  },
+  {
+    id: 'quinet', name: 'Edgar Quinet', cls: 'Edgar Quinet class', nation: 'France', type: 'CA', role: 'Armoured cruiser', year: 1911, dim: [158.9, 21.5, 8.4], t: [13847, 14100], kts: 23, power: '36,000 ihp, 3 shafts, triple expansion', crew: 859, range: '10,000 nm at 10 kts', arm: [150, 65, 200],
+    blurb: 'Last of the French armoured cruisers, with six funnels and fourteen 7.6-inch guns, and out of date before she was launched. She took refugees off the burning quay at Smyrna in 1922 and was wrecked near Oran in 1930 on a cruise with cadets.',
+    hull: { z: [0, 4.5, 20, 4.6, 20, 6.8, 100, 7.8], rake: 0, bow: 'plumb', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05 },
+    parts: [['h', 20.8, 26, 0.42, 3], ['h', 26, 72, 0.32, 1.4, { deck: 1 }], ['h', 73, 79, 0.42, 3.6], ['f', 28.4, 19, 3.8, 3.4, { cap: 'flat', base: 1 }], ['f', 33.2, 19, 3.8, 3.4, { cap: 'flat', base: 1 }], ['f', 38.2, 19, 3.8, 3.4, { cap: 'flat', base: 1 }], ['f', 61, 19, 3.8, 3.4, { cap: 'flat', base: 1 }], ['f', 66.2, 19, 3.8, 3.4, { cap: 'flat', base: 1 }], ['f', 71, 19, 3.8, 3.4, { cap: 'flat', base: 1 }], ['m', 23.4, 46, 'pole', { at: 26, r: 1.1, yards: [30, 5] }], ['m', 75.2, 46, 'fight', { at: 23.4, r: 1.3, yards: [28.6, 5] }], ['b', 75.8, 78.8, 0.42, 'open', 1, { top: 14.8 }], ['h', 44.6, 46.4, 0.18, 4.4], ['o', [42, 48.6, 64], 0.54, 9, 1.6], ['k', 57.6, 0, 9, 7, 1.4], ['v', [31, 35.6, 54, 58.6, 63.6, 68.6], 0.2, 0.8]],
+    guns: [['fr194_40t', 84, 0, 1], ['fr194_40t', 15.6, 0, 1.2], ['fr194_40', [70, 51.4, 30.6], 0.76, 0.1, { arc: 130 }], ['fr194_45c', [76.4], 0, -2], ['fr194_45c', [22.6], 0, -2], ['us57_45', [92, 66, 60, 45, 36, 10], 0.8, 0.1]],
+  },
+  {
+    id: 'dentrecasteaux', name: 'D\'Entrecasteaux', cls: 'D\'Entrecasteaux', nation: 'France', type: 'CL', role: 'Protected cruiser', year: 1899, paint: 'white', dim: [120, 17.8, 7.5], t: [7995, 8120], kts: 19.2, power: '14,500 ihp, 2 shafts, triple expansion', crew: 559, range: '5,500 nm at 10 kts', arm: [0, 80, 230],
+    blurb: 'Built as a flagship for the Far East, and so hot inside that the magazines had to be cooled. On 3 February 1915 her two 9.4-inch guns helped to stop the Turkish attack on the Suez Canal.',
+    hull: { z: [0, 6.2, 60, 6.6, 100, 7.4], rake: -6.4, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05 },
+    parts: [['h', 24.6, 28.8, 0.36, 4.6], ['h', 31, 68, 0.36, 1.4, { deck: 1 }], ['f', 34, 17.6, 3.2, 3, { cap: 'flat', base: 1 }], ['f', 55.6, 17.6, 3.2, 3, { cap: 'flat', base: 1 }], ['f', 65.4, 17.6, 3.2, 3, { cap: 'flat', base: 1 }], ['m', 26, 38, 'fight', { at: 22, r: 0.9, yards: [] }], ['m', 72.4, 38, 'fight', { at: 22, r: 0.9, yards: [] }], ['h', 70.4, 77.6, 0.44, 2.2], ['b', 73.4, 77.4, 0.42, 'open', 1, { top: 14.4 }], ['o', [35, 45, 57], 0.64, 9, 1], ['v', [40.6, 50, 60.4], 0.22, 0.7]],
+    guns: [['uk92_40', 81.6, 0, 1.6], ['uk92_40', 20.8, 0, 1.6], ['fr138_45c', [71.6, 61.6, 43.6, 29.4], 0, -2.6], ['fr138_45', [51.6], 0.74, 0.1, { arc: 130 }], ['us57_45', [67, 39, 32], 0.82, 0.1], ['uk47mm', [90, 6], 0.5, 0.1]],
+  },
+];

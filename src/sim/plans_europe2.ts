@@ -31,7 +31,7 @@ export const PLANS_EUROPE2: Plan[] = [
     guns: [['uk6_50l', [74.8, 41, 22.6], 0, [0.2, 0.2, 0.2]], ['uk6_45', [83.6, 12.8], 0, 0.1], ['uk4_45s', [65.6, 34.6], 0.8], ['ukt3', [54, 43.6], 0.8]],
   },
   {
-    id: 'baleares', name: 'Baleares', cls: 'Canarias class', nation: 'Spain', type: 'CA', year: 1938, dim: [193.6, 19.5, 5.3], t: [10113, 13070], kts: 33, power: '90,000 shp, 4 shafts', crew: 780, range: '8,000 nm at 15 kts', arm: [51, 38, 25, 0.2],
+    id: 'baleares', name: 'Baleares', cls: 'Canarias class', nation: 'Spain', type: 'CA', batch: ['baleares', 'As built', 'Both boiler rooms led into one enormous funnel.'], year: 1938, dim: [193.6, 19.5, 5.3], t: [10113, 13070], kts: 33, power: '90,000 shp, 4 shafts', crew: 780, range: '8,000 nm at 15 kts', arm: [51, 38, 25, 0.2],
     blurb: 'County-class cruisers by descent, with one enormous funnel. Republican destroyers torpedoed Baleares off Cape Palos on the night of 5 March 1938, the largest warship lost in the civil war; Canarias served until 1975.',
     hull: { z: [0, 7.6, 60, 7.6, 100, 8.9], rake: 1.6, stern: 'round', sd: 0.4, sw: 0.18, ports: 3, plank: true },
     parts: [['h', 20.4, 36.4, 0.44, 2.6, { deck: 1 }], ['h', 31.6, 36.4, 0.36, 4], ['m', 35.8, 46, 'pole', { at: 28, r: 0.8, yards: [34, 5] }], ['g', 'brrange9', 33.4, 0, 1.4], ['h', 38, 62, 0.5, 2.2, { deck: 1 }], ['h', 48.6, 60.6, 0.4, 3, { deck: 1 }], ['f', 54.4, 23.6, 14.4, 5.4, { cap: 'flat', base: 2.4 }], ['h', 63.6, 81, 0.46, 2.6, { r: 1 }], ['h', 64.6, 73.6, 0.5, 2.6, { r: 1 }], ['b', 65, 71, 0.46, 'slab', 3, { top: 24 }], ['g', 'brrange9', 67, 0, 0.6], ['k', 42.6, 0.3, 10, 7, 0.3], ['o', [42, 47], 0.62, 9, 0.6], ['l', [49.8, 59.4], 0.3, 0.3], ['v', [47, 62.6], 0.3, 0.6]],

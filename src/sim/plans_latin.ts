@@ -52,7 +52,7 @@ export const PLANS_LATIN: Plan[] = [
     guns: [['uk6_50t', [83, 75, 15.4], 0, [0, 0.2, 0]], ['uk4_45s', [40.6, 34.6], 0.79], ['uk40t', 68.4, 0.21], ['uk40t', 29, 0.2], ['us21tr', 44.4, 0.8]],
   },
   {
-    id: 'cervantes', name: 'ARA Cervantes', cls: 'Churruca class', nation: 'Argentina', type: 'DD', role: 'Flotilla leader', year: 1927, dim: [101.9, 9.7, 3.2], t: [1522, 2087], kts: 36, power: '42,000 shp, 2 shafts', crew: 160, range: '4,500 nm at 15 kts',
+    id: 'cervantes', name: 'ARA Cervantes', cls: 'Churruca class', nation: 'Argentina', type: 'DD', role: 'Flotilla leader', batch: ['cervantes', 'First group', 'Bare funnels and small shields; two of them sold to Argentina.'], year: 1927, dim: [101.9, 9.7, 3.2], t: [1522, 2087], kts: 36, power: '42,000 shp, 2 shafts', crew: 160, range: '4,500 nm at 15 kts',
     blurb: 'Spain built sixteen of these copies of the British Scott class at Cartagena and sold the first two to Argentina. Those that stayed fought on the Republican side, and three of them torpedoed the cruiser Baleares in 1938.',
     hull: { z: [0, 2.6, 65, 2.7, 67, 4.9, 100, 5.5], rake: 1.4, stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
     parts: [['h', 15.4, 21.4, 0.46, 2.3], ['m', 20.6, 13.6, 'pole', { rake: 0.6 }], ['h', 29.4, 33, 0.36, 3], ['l', [31.2], 0, 0.3], ['h', 46.6, 52.4, 0.42, 1.8], ['f', 49.4, 11.5, 2.8, 2.6, { cap: 'flat', rake: 0.4 }], ['h', 55, 67, 0.42, 1.8], ['f', 63.6, 11.5, 2.8, 2.6, { cap: 'flat', rake: 0.4 }], ['h', 67.4, 82.4, 0.5, 2.2, { r: 1 }], ['b', 67.8, 73, 0.54, 'open', 1, { top: 10.4 }], ['m', 67, 26, 'tripod', { r: 0.35, rake: 0.6, yards: [18, 2.4] }], ['g', 'brrange9', 71.4, 0, 0.5], ['o', [60], 0.74, 7, 0.6], ['v', [54.2], 0.2, 0.4]],
