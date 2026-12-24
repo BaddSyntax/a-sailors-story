@@ -15,7 +15,7 @@ test('water is laid down before solid things, so it never shows on an aircraft',
 
 test('every submarine has a sail for the sea to break on, and it is where the model has it', () => {
   for (const c of boats) {
-    const h = buildHull(c), s = h.sail; assert.ok(s, `${c.id} has no sail line`); const top = s.lead.at(-1)![0], z = (s.lead[0][0] + top) / 2 + 0.3, b = breaks(s, z), P = h.geo.p; let front = -1e9;
+    const h = buildHull(c), s = h.sail; assert.ok(s, `${c.id} has no sail line`); const top = s.lead.at(-1)![0], z = (s.lead[0][0] + top) / 2 + (c.L < 30 ? 0.1 : 0.3), b = breaks(s, z), P = h.geo.p; let front = -1e9;
     // Where the model's own skin, tubes and wires aside, meets the water at half the sail's height.
     for (let i = 0; i < P.length; i += 9) { const v = [0, 3, 6].map((k) => [P[i + k], P[i + k + 1], P[i + k + 2]]); if (Math.min(...v.map((q) => q[2])) > z || Math.max(...v.map((q) => q[2])) < z) continue; if (Math.max(...v.map((q) => Math.abs(q[1]))) > s.w * 1.3 || Math.max(...v.map((q) => q[2])) - Math.min(...v.map((q) => q[2])) < 0.05) continue; const x = v.reduce((a, q) => a + q[0], 0) / 3; if (Math.abs(x - b.x) < 3) front = Math.max(front, x); }
     assert.ok(Math.abs(front - b.x) < 1.6, `${c.id}: water breaks at ${b.x.toFixed(1)}, sail begins at ${front.toFixed(1)}`); const midget = c.L < 30; assert.ok(b.c > (midget ? 0.8 : 2) && b.c < 45 && b.b > (midget ? 0.15 : 0.5) && b.b < c.B / 2, c.id); assert.ok(b.x < c.L * 0.45, c.id);
