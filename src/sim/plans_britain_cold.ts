@@ -118,7 +118,7 @@ export const PLANS_BRITAIN_COLD: Plan[] = [
     blurb: 'Laid down in 1942 and finished in 1961 with automatic guns, she gave up her after turret for four big helicopters. She was the last British cruiser to pay off, in 1979.',
     num: 'C99', hull: { z: [0, 6, 50, 5.8, 74, 6.2, 100, 8.6], rake: 3, stern: 'transom', form: 'cr', ports: 2, plank: false },
     parts: [['h', 0.4, 36, 0.96, 2.7, { deck: 1 }], ['h', 20.6, 36, 0.8, 5.9, { deck: 1, rail: 2 }], ['m', 35.2, 26.4, 'tower', { r: 1.6, at: 26 }], ['g', 't965', 35.2, 0, 26.2], ['g', 't278', 33.7, 0, 19.4], ['h', 37.4, 48, 0.6, 3, { deck: 1 }], ['f', 46, 19.4, 4.8, 4.2, { cap: 'slant', base: 1 }], ['h', 57.4, 80, 0.8, 2.4, { deck: 1, rail: 2 }], ['h', 57.6, 74, 0.6, 5, { deck: 1, rail: 2 }], ['f', 59.4, 22, 4.8, 4.2, { cap: 'slant' }], ['h', 60.8, 74, 0.5, 3.4, { deck: 1 }], ['m', 63.2, 34, 'lattice', { r: 1.6, at: 27, yards: [26, 4] }], ['g', 't992', 64.9, 0, 27.4], ['g', 't978', 64.6, 0, 22], ['h', 65, 69, 0.36, 2.6], ['g', 'mrs3', 66.4, 0, 0.5], ['b', 70, 74.2, 0.5, 'late', 1, { top: 16.8 }], ['k', 48.6, 0.6, 5, 5], ['g', 'mrs3', 22.4, 0, 0.4], ['p', 10, 8], ['o', [53, 39], 0.8, 9, 1.6], ['m', 28.6, 26, 'pole', { yards: [] }], ['w', 92, 0.9]],
-    guns: [['uk6_50t', 84.2, 0, 0.4], ['uk3_70', 76.6, 0, 0.3], ['seacat', 42.8, 0.42, 0.2]],
+    guns: [['uk6_50n', 84.2, 0, 0.4], ['uk3_70', 76.6, 0, 0.3], ['seacat', 42.8, 0.42, 0.2]],
   },
   {
     id: 'coventry88', name: 'HMS Coventry', cls: 'Boxer class, Type 22 Batch 2', nation: 'Britain', type: 'DD', role: 'Frigate', year: 1988, dim: [148.1, 14.8, 4.9], t: [4100, 4800], kts: 28.5, power: '37,540 shp, 2 shafts, gas turbine', crew: 273, range: '8,000 nm at 18 kts',
