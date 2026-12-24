@@ -169,7 +169,7 @@ export const PLANS_JAPAN_CV: Plan[] = [
 ];
 
 // Nothing is parked beside the two runs to the ski jump, nor where the angled deck ends.
-const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x) => ({ x, y: 27, r: 0, t: heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -7, r: 0.04, run: 112 }], park: [[-99.5, -20.8, 1.2], [-90, -24, 1.5], [-81, -26, 1.75], [-70.5, -24.9, 1.75]].map(([x, y, r]) => ({ x, y, r, t })) });
+const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x) => ({ x, y: 27, r: 0, t: heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -7, r: 0.04, run: 112 }], park: [[-96, -21.2, 1.35], [-86.5, -23.6, 1.5], [-77, -25, 1.6], [-67.5, -25, 1.75]].map(([x, y, r]) => ({ x, y, r, t })) });
 const KUZNETSOV: Plan = {
   id: 'kuznetsov', name: 'Admiral Kuznetsov', cls: 'Admiral Kuznetsov, Project 1143.5', nation: 'Russia', type: 'CV', role: 'Aircraft-carrying cruiser', year: 1995, dim: [304.5, 35.4, 9.6], t: [46540, 59100], kts: 29, power: '200,000 shp, 4 shafts', crew: 1960, range: '8,500 nm at 18 kts', arm: [0, 60, 0, 0.35],
   blurb: 'Fighters leave her over a ski jump instead of from catapults, light on fuel or weapons. Called a cruiser so that she may pass the Turkish straits, she carried twelve large anti-ship missiles under the deck forward.',

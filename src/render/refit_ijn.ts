@@ -26,7 +26,7 @@ function yamato(c: ShipClass) {
   // Mainmast: three legs and the two long spars raking aft.
   y.pole(-31, 0, 16.6, 26, 0.5, 0.4); y.legs(-31, 25.4, 2.4, 2.2, 16.6, 0.3); g.tube([-31, 0, 25.6], [-36.2, 0, 43], 0.26, 0.08, p.steel, 7); two((s) => g.tube([-31, s * 0.2, 25.6], [-42, s * 7.6, 38.6], 0.2, 0.07, p.steel, 6)); y.plat(oct(-33, -29.6, 1.4, 1.4, 0.5), 25.6, { rail: 'open' }); y.fit('t13', -30.2, 0, 25.6); y.flag('Japan', -35, 39, 2.6);
   y.house(oct(-41, -35.4, 2.9, 2.7, 1), d2, 20.4, { ports: 2.6 }); y.plat(oct(-42.4, -34.4, 3.8, 3.6, 1.4), 17.6, { rail: 'solid', wall: 0.9 }); g.cyl(-38.2, 0, 20.4, 21.2, 1.7, 1.7, p.steel, p.roof, K.STEEL, 1, 18); y.fit('jprange10', -38.2, 0, 21.2, Math.PI);
-  y.arm(ARMS); two((s) => { y.seat('t94', -29.4, s * 4.8, 18.4, 1.3, -s * 1.4); });
+  y.arm(ARMS); two((s) => { y.seat('t94', -29.8, s * 4.8, 18.8, 1.3, -s * 1.4); });
   // Quarterdeck: catapults, the lattice crane and the aircraft rails.
   two((s) => { y.catapult(-109, s * 11, y.z(-109) + 0.62, 19, s * 0.08); for (const x of [-88, -98, -118]) g.box(x, s * 5.2, y.z(x), 14, 0.3, 0.12, p.dark, shade(p.steel, 1.2)); y.cowl(60, s * 9, 1.4, 0.5); y.cowl(-56, s * 12, 1.4, 0.5); y.shroom(76, s * 6, 1, 0.5); });
   y.crane(-125.2, 0, y.z(-125) - 0.1, 7.5, -108.6, 0, 18.4); two((s) => g.tube([-127.4, s * 1.3, y.z(-127) - 0.05], [-125.2, s * 0.4, y.z(-125) + 5], 0.13, 0.11, p.steel, 5));

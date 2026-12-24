@@ -53,5 +53,5 @@ export function mesh(y: Yard, x: number, yy: number, z: number, w: number, h: nu
   });
 }
 /** Platform on brackets round a mast. */
-export function platform(y: Yard, x: number, yy: number, z: number, l: number, w: number) { const g = y.g, q: P2[] = [[x - l / 2, yy - w / 2], [x + l / 2, yy - w / 2], [x + l / 2, yy + w / 2], [x - l / 2, yy + w / 2]]; g.prism(q, z, z + 0.18, y.p.steel, y.p.roof, K.GRATE); openRail(y, q, z + 0.18); }
+export function platform(y: Yard, x: number, yy: number, z: number, l: number, w: number, bare = false) { const g = y.g, q: P2[] = [[x - l / 2, yy - w / 2], [x + l / 2, yy - w / 2], [x + l / 2, yy + w / 2], [x - l / 2, yy + w / 2]]; g.prism(q, z, z + 0.18, y.p.steel, y.p.roof, K.GRATE); if (!bare) openRail(y, q, z + 0.18); }
 export const pipe = (g: Geo, a: V3, b: V3, r: number, col: V3, seg = 6) => g.tube(a, b, r, r, col, seg, K.STEEL, false);
