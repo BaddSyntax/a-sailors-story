@@ -79,6 +79,7 @@ ssm1b|Type 90 ship-to-ship missile (SSM-1B)|Japan|1992|||||||Japanese missile mu
 ssn1|KSShch Shchuka (SS-N-1 Scrubber) on SM-59 launcher|USSR|1959|||||||First Soviet ship-launched missile, an unmanned jet on a long armored rail. It was obsolete within a few years.|Kildin and Krupny classes
 ssn2|P-15 Termit (SS-N-2A Styx) in hangar launcher|USSR|1960||||||0|The missile that sank the destroyer Eilat in 1967 and changed naval warfare. Each boat carries a few in closed sheds with a rail inside.|Komar and Osa I classes, many navies
 ssn2c|P-15M Termit (SS-N-2C Styx) in canister|USSR|1970||||||0|Improved Styx with folding wings, longer range and a lower flight. The round tube replaced the big shed.|Osa II, Tarantul I and Kashin refits, India
+ssn2ct|P-15M Termit (SS-N-2C Styx), stacked pair|USSR|1979||||||0|Two canisters one above the other in one frame at the ship's side, which left the deck free on a narrow hull.|Tarantul I and II classes
 ssn3|P-35 (SS-N-3B Shaddock), quadruple SM-70 launcher|USSR|1962|||||||Four big tubes on a turntable, lifted before firing. The missile sends a radar picture back to the ship, where a man picks the target.|Kynda class
 ssn3t|P-35 (SS-N-3B Shaddock), twin launcher|USSR|1967|||||||Fixed pair beside the bridge, raised for firing. An aircraft or helicopter had to find targets beyond the horizon.|Kresta I class
 ssn7|P-70 Ametist (SS-N-7 Starbright)|USSR|1968||||||0|First missile that a submarine could fire from under water. Its short range forced the boat to come close.|Charlie I class

@@ -127,6 +127,14 @@ export const BATCHES: Record<string, Batch> = {
   cheonan: ['pohang84', 'Anti-submarine flight', 'Later ships: a second 76 mm gun, 40 mm guns, torpedoes and depth charges, and Harpoon on some.'], incheon: ['incheon', 'FFX Batch I', 'Turning radar, a RAM launcher before the bridge and gas turbines for speed.'], daegu: ['incheon', 'FFX Batch II', 'Sixteen vertical cells and quiet electric drive with one large gas turbine.'],
   dingyuan: ['dingyuan', 'As built', 'Chinese, with a 15 cm gun in a small turret at each end.'],
   yamato: ['yamato41', '1944', 'The two wing turrets gone for twelve more 5-inch guns, and close to a hundred 25 mm guns behind shields.'],
+  krivak: ['krivak', 'Krivak I', 'The first: twin 76 mm guns aft and Rastrub missiles on the bow.'], grisha: ['grisha', 'Grisha I', 'As built for the navy, with one twin 57 mm gun aft and Osa missiles on the bow.'],
+  nanuchka: ['nanuchka', 'Nanuchka I', 'Twin 57 mm gun aft, the radar dome low behind the bridge.'], petya: ['petya', 'Petya I', 'One bank of torpedo tubes, and rocket launchers beside the bridge and aft.'], mirka: ['mirka', 'Mirka I', 'One bank of torpedo tubes, with rocket launchers forward and aft.'],
+  tarantul: ['tarantul1', 'Tarantul III', 'Four supersonic Moskit in place of the Styx.'], osa: ['osa1', 'Osa II', 'Round tubes for the improved P-15M with folding wings, and stronger diesels.'],
+  kashin: ['kashin', 'As built', 'Two twin Volna launchers, four turbine funnels, no missiles against ships.'], kronstadt: ['kresta1', 'Kresta II', 'Turned against submarines: Rastrub missiles in the same places, the Shtorm system and a three-dimensional radar.'],
+  kotlin: ['kotlin', 'As built', 'Gun and torpedo destroyer: four 130 mm, sixteen 45 mm and ten tubes.'], kildin: ['kildin', 'As built', 'One great rail aft for the KSShch missile.'], kanin: ['krupnyy', 'Kanin, 57A', 'Rebuilt with Volna against aircraft aft, twelve homing torpedoes and a helicopter deck; the anti-ship missiles went ashore.'], skoryy: ['skoryy', 'As built', 'Two banks of tubes, an old 85 mm turret and light flak.'],
+  kirov: ['kirov', 'Kirov', 'The first: two single 100 mm guns, Osa launchers, eight Gatlings and a reloading launcher for Metel missiles on the bow.'], sverdlov: ['sverdlov', 'As built', 'Gun cruiser: twelve 152 mm in four turrets.'],
+  polnocny: ['polnocnya', 'Polnocny B', 'Two gun mounts, a longer house and stronger bow doors.'],
+  udaloy: ['udaloy', 'Udaloy I', 'Submarine hunter with eight Rastrub missiles and two helicopters.'], sovremennyy: ['sovremennyy', '956', 'As designed, with the first Moskit in short tubes.'],
 };
 /** The flight or batch of a ship, if her class had several. */
 export const batchOf = (c: ShipClass): Batch | undefined => c.batch ?? BATCHES[c.id];

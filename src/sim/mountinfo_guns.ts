@@ -221,6 +221,7 @@ ru130_50t|130 mm/50 B-13, twin turret B-2LM|USSR|1940|49|-5|45|10|12||The first 
 ru130_50|130 mm/50 B-13, single mount|USSR|1936|12.8|-5|45||8|11|The standard Soviet destroyer gun, also used ashore and on trains. Four of them stood on the centerline behind open shields.|Gnevny and Soobrazitelny classes, Leningrad class
 ru130a|130 mm/54 A-192M|Russia|2018|25|-12|80|30|30|0|Light single gun with a flat-sided shield, built to replace the AK-130. Its radar aims at ships, shore and aircraft.|Admiral Gorshkov class
 ru100_59|100 mm/59 AK-100 (A-214)|USSR|1978|35.5|-10|85|35|60|0|Automatic single gun with a tall, sloping turret. The barrel is water-cooled for long bursts.|Udaloy, Krivak II, Kirov class
+ru100a|100 mm/59 A-190|Russia|2008|15|-15|85|60|80|0|The lighter follower of the AK-100, under a flat-sided shield that throws radar beams aside. Eighty rounds stand ready below the mount.|Steregushchiy, Buyan and Grigorovich classes
 ru100_70t|100 mm/70 SM-5-1, twin mount|USSR|1949|45.8|-5|85|16|16||Stabilized twin anti-aircraft gun of the Sverdlov class. Six of them stood three on each side.|Chapayev and Sverdlov classes
 ru100_56|100 mm/56 B-34, single mount|USSR|1940|12.5|-5|85||15||High-angle gun that lacked power drives at first. After the war it armed escorts and submarine chasers.|Kirov class, Kola and Riga class escorts
 ru85_52t|85 mm/52 92-K, twin mount|USSR|1947|||85||15||Two of the army's 85 mm guns in a naval turret. It stood aft on the Skoryy class destroyers.|Skoryy class
@@ -232,6 +233,7 @@ ru57t|57 mm/75 AK-725 (ZIF-72), twin mount|USSR|1964|14.5|-10|85|35|100|0|Unmann
 ru57_80|57 mm/75 AK-725 (ZIF-72), twin mount|USSR|1964|14.5|-10|85|35|100|0|The twin 57 mm of Soviet cruisers and escorts. It is laid by radar with nobody in the turret.|Moskva, Kresta, Grisha and Ropucha classes
 ru57_70q|57 mm/70 ZIF-75, quadruple mount|USSR|1958|17|-10|85||100|7|Two pairs of barrels one above another behind an open shield. It was fed by hand with clips of four.|Kanin, Kildin, Krupny classes
 ru57_70t|57 mm/70 ZIF-31, twin mount|USSR|1955|12.5|-10|85||100||Open-backed twin of the smaller escorts and landing ships. It could be fed from both sides.|T-58 minesweepers, Don class, Polnocny ships
+ru57_70|57 mm/70 ZIF-71, single mount|USSR|1956|4|-10|85||100||The single-barrelled member of the family, light enough for an old destroyer that was already heavy above water.|Skoryy class after rebuilding
 ru45_85q|45 mm/85 SM-20-ZIF, quadruple mount|USSR|1955|11.2|-10|90||140|8|Four barrels in stacked pairs, set in tubs around the ship. Radar directors aimed groups of them.|Kotlin, Kildin and Neustrashimyy destroyers
 ru45_46|45 mm/46 21-K, single mount|USSR|1934|0.51|-10|85||25|3|Tank gun put on a naval pedestal, loaded by hand. Crews had only a few seconds to fire at a diving aircraft.|All Soviet ships of the 1930s, submarines
 ru37s|37 mm/67 70-K, single mount|USSR|1940|1.35|-10|85||160|5|Naval form of the army's 37 mm automatic gun, itself much like the Bofors. It has an air-cooled barrel and clips of five.|Destroyers, cruisers and small craft

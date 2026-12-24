@@ -119,4 +119,10 @@ like('jpmine', 'minekb', { name: 'Type 93 contact mine', charge: 100, rounds: 12
 like('ru305_30', 'ru305_30t', { name: '12"/30 Obukhov single', barrels: 1, rounds: 60, size: 4.4, icon: 'single' } as Partial<Weapon>);
 like('ru6_28', 'ru6_35', { name: '6"/28 Obukhov single', len: 28, v0: 542, maxRange: 7300, engage: 4700 } as Partial<Weapon>);
 like('jp61fix', 'ukt1b', { name: '61 cm 12th Year tubes, fixed in the hull', nation: 'Japan', tubes: 3, rounds: 6, speed: 38, range: 10000, warhead: 346, engage: 6000 } as Partial<Weapon>);
+gun('ru203_22', '8"/22 Obukhov single', { cal: 203, len: 22, mass: 79, v0: 405, maxElev: 15, maxRange: 5500, rof: 0.5, barrels: 1, rounds: 100, size: 2.6 });
+gun('ru203_22c', '8"/22 Obukhov, broadside', { cal: 203, len: 22, mass: 79, v0: 405, maxElev: 12, maxRange: 5000, rof: 0.5, barrels: 1, rounds: 100, size: 2.2, armor: 114, train: 2 });
+gun('ru6_23', '6"/23 Obukhov single', { cal: 152.4, len: 23, mass: 37, v0: 430, maxElev: 14, maxRange: 5000, rof: 1, barrels: 1, rounds: 100, size: 2.1 });
+gun('ru6_23c', '6"/23 Obukhov, broadside', { cal: 152.4, len: 23, mass: 37, v0: 430, maxElev: 12, maxRange: 4800, rof: 1, barrels: 1, rounds: 100, size: 1.9, train: 2 });
+gun('ru280_20', '11"/20 Obukhov, barbette', { cal: 280, len: 20, mass: 222, v0: 392, maxElev: 14, maxRange: 5300, rof: 0.1, barrels: 1, rounds: 60, size: 3, armor: 229, train: 1.5 });
+gun('ru229_20e', '9"/20 Obukhov, Ericsson turret', { cal: 229, len: 20, mass: 122, v0: 400, maxElev: 9, maxRange: 4000, rof: 0.3, barrels: 2, rounds: 120, size: 3.9, armor: 279, train: 2 });
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;

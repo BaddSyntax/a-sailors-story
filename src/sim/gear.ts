@@ -229,6 +229,7 @@ const LIST: Gear[] = [
   G('pk16', 'PK-16', 'ew', 'USSR', 1970, 1.1, 1.5, 'track', 'Decoy launcher', undefined, 'Sixteen 82 mm tubes in a square block. Krivak, Grisha, Nanuchka, Tarantul and other smaller ships.'),
   G('punchbowl', 'Korvet-5 (Punch Bowl)', 'comms', 'USSR', 1973, 2.5, 2.6, 'fixed', 'Satellite targeting link, in a dome', undefined, 'Domes that take missile targets from satellites. Kiev, Kirov, Slava and Sovremennyy.'),
   G('lowball', 'Low Ball', 'comms', 'USSR', 1979, 1.7, 1.9, 'fixed', 'Satellite navigation, in a dome', undefined, 'A smaller dome on Kirov, Slava and Udaloy class ships.'),
+  G('veecone', 'Vee Cone', 'comms', 'USSR', 1964, 7.3, 4.6, 'fixed', 'Long-range radio', undefined, 'A wire cage shaped like an hourglass at the head of a lattice mast, for talking to Moscow from any ocean. Command cruisers and missile test ships.'),
   G('bigball', 'Kristall (Big Ball)', 'comms', 'USSR', 1976, 3.9, 4.1, 'fixed', 'Satellite communications, in a dome', undefined, 'A pair of large white balls on command ships, Kiev and Kirov.'),
   G('pertspring', 'Pert Spring', 'comms', 'USSR', 1970, 1.5, 1.7, 'track', 'Satellite communications', undefined, 'A spiral in front of a small wire dish, on submarines and Kiev.'),
   G('flyscreen', 'Fly Screen', 'nav', 'USSR', 1977, 1.5, 1.5, 'track', 'Aircraft approach', undefined, 'Guides helicopters down to Udaloy, Kirov and Kiev.'),
