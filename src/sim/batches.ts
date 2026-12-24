@@ -24,6 +24,11 @@ export const BATCHES: Record<string, Batch> = {
   su_delta1: ['su_delta1', 'Delta I', 'Twelve missiles.'], su_delta2: ['su_delta1', 'Delta II', 'Sixteen metres longer for sixteen missiles.'], su_delta3: ['su_delta1', 'Delta III', 'A higher casing over missiles with several warheads each.'], su_delta4: ['su_delta1', 'Delta IV', 'Quieter, with a towed array and torpedo tubes for missiles.'],
   bluebell: ['bluebell', 'Original', 'Short forecastle and minesweeping gear.'], charlock43: ['bluebell', 'Modified', 'Long forecastle, more sheer and flare, Hedgehog.'],
   fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
+  krivak: ['krivak', 'Krivak I', 'The first: twin 76 mm guns aft and Rastrub missiles on the bow.'], grisha: ['grisha', 'Grisha I', 'As built for the navy, with one twin 57 mm gun aft and Osa missiles on the bow.'],
+  nanuchka: ['nanuchka', 'Nanuchka I', 'Twin 57 mm gun aft, the radar dome low behind the bridge.'], petya: ['petya', 'Petya I', 'One bank of torpedo tubes, and rocket launchers beside the bridge and aft.'], mirka: ['mirka', 'Mirka I', 'One bank of torpedo tubes, with rocket launchers forward and aft.'],
+  tarantul: ['tarantul1', 'Tarantul III', 'Four supersonic Moskit in place of the Styx.'], osa: ['osa1', 'Osa II', 'Round tubes for the improved P-15M with folding wings, and stronger diesels.'],
+  kashin: ['kashin', 'As built', 'Two twin Volna launchers, four turbine funnels, no missiles against ships.'], kronstadt: ['kresta1', 'Kresta II', 'Turned against submarines: Rastrub missiles in the same places, the Shtorm system and a three-dimensional radar.'],
+  udaloy: ['udaloy', 'Udaloy I', 'Submarine hunter with eight Rastrub missiles and two helicopters.'], sovremennyy: ['sovremennyy', '956', 'As designed, with the first Moskit in short tubes.'],
 };
 /** The flight or batch of a ship, if her class had several. */
 export const batchOf = (c: ShipClass): Batch | undefined => c.batch ?? BATCHES[c.id];

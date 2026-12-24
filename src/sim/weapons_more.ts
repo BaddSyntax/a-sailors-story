@@ -220,6 +220,7 @@ auto('ru127t', '12.7 mm DShK twin', 1500, { cal: 12.7, len: 84, mass: 0.049, v0:
 // ---- Soviet Union and Russia, missiles, rockets and tubes
 msl('ssn1', 'KSShch (SS-N-1)', { role: 'ssm', speed: 300, range: 40000, min: 6000, warhead: 620, alt: 60, term: 10, seek: 10000, tubes: 1, rounds: 8, reload: 600, launcher: 'arm', train: 6, size: 5, len: 7.6, dia: 0.9, rcs: 1.5 });
 msl('ssn2', 'P-15 Termit (SS-N-2A), hangar box', { role: 'ssm', speed: 310, range: 40000, min: 5000, warhead: 480, alt: 150, term: 50, seek: 9000, tubes: 1, size: 2.4, len: 6.4, dia: 0.76, rcs: 0.9 });
+msl('ssn2ct', 'P-15M Termit (SS-N-2C), stacked pair', { role: 'ssm', speed: 310, range: 80000, min: 5000, warhead: 513, alt: 35, term: 10, seek: 11000, tubes: 2, rounds: 2, size: 2.6, len: 6.5, dia: 0.78, rcs: 0.8, gap: 3 });
 msl('ssn3', 'P-35 (SS-N-3B), quadruple launcher', { role: 'ssm', speed: 440, range: 270000, min: 20000, warhead: 800, alt: 4000, term: 100, seek: 25000, tubes: 4, rounds: 4, launcher: 'arm', train: 6, size: 5, len: 9.8, dia: 0.98, rcs: 1.5, gap: 6, nuke: 350 });
 msl('ssn3t', 'P-35 (SS-N-3B), twin launcher', { role: 'ssm', speed: 440, range: 270000, min: 20000, warhead: 800, alt: 4000, term: 100, seek: 25000, tubes: 2, rounds: 2, size: 4, len: 9.8, dia: 0.98, rcs: 1.5, gap: 6, nuke: 350 });
 msl('ssn26q', 'P-800 Oniks, inclined canisters', { role: 'ssm', speed: 750, slow: 680, range: 300000, warhead: 250, alt: 14000, term: 10, seek: 50000, tubes: 4, size: 3, len: 8.6, dia: 0.67, rcs: 0.6 });
