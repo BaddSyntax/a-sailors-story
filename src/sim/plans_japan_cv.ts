@@ -168,6 +168,8 @@ export const PLANS_JAPAN_CV: Plan[] = [
   },
 ];
 
+// Nothing is parked beside the two runs to the ski jump, nor where the angled deck ends.
+const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x) => ({ x, y: 27, r: 0, t: heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -7, r: 0.04, run: 112 }], park: [[-99.5, -20.8, 1.2], [-90, -24, 1.5], [-81, -26, 1.75], [-70.5, -24.9, 1.75]].map(([x, y, r]) => ({ x, y, r, t })) });
 const KUZNETSOV: Plan = {
   id: 'kuznetsov', name: 'Admiral Kuznetsov', cls: 'Admiral Kuznetsov, Project 1143.5', nation: 'Russia', type: 'CV', role: 'Aircraft-carrying cruiser', year: 1995, dim: [304.5, 35.4, 9.6], t: [46540, 59100], kts: 29, power: '200,000 shp, 4 shafts', crew: 1960, range: '8,500 nm at 18 kts', arm: [0, 60, 0, 0.35],
   blurb: 'Fighters leave her over a ski jump instead of from catapults, light on fuel or weapons. Called a cruiser so that she may pass the Turkish straits, she carried twelve large anti-ship missiles under the deck forward.',
@@ -175,7 +177,7 @@ const KUZNETSOV: Plan = {
   hull: { z: [0, 13.4, 100, 13.7], rake: 13, over: 2, bow: 'raked', stern: 'transom', ports: 0, sd: 0.8, sw: 0.2, form: 'cr', bilge: 0.75 }, smooth: 1, num: '063',
   fd: {
     z: 17, port: [0.4, 15, 4, 16.4, 14, 17, 22, 28, 27, 34, 62, 34, 69, 26, 76, 17, 90, 16, 99.6, 11], star: [0.4, 15, 4, 17, 12, 21, 20, 31, 26, 36.5, 64, 36.5, 72, 26, 80, 18, 90, 16, 99.6, 11], hangar: [17, 70, 14.5, 7], sides: 'hull', flare: 9, col: 0x54483f,
-    lifts: [[63.6, -29.4, 15.6, 13], [32.6, -29.4, 15.6, 13]], angle: [3, -4.6, 7], wires: 4, cats: [[63, 8, -3], [63, -9, 3]], park: 12, gal: [[7, 13, 0, 5, 3], [77, 84, 0, 5, 3]], spec: { ramp: [110, 151, 6], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -9, r: 0.052, run: 112 }] },
+    lifts: [[63.6, -29.4, 15.6, 13], [32.6, -29.4, 15.6, 13]], angle: [3, -4.6, 7], wires: 4, cats: [[63, 8, -3], [63, -9, 3]], park: 12, gal: [[7, 13, 0, 5, 3], [77, 84, 0, 5, 3]], spec: jump('su33', 'ka27'),
     isle: [-28.6, [['h', 38, 57, 6, 6.6], ['h', 39, 56, 5.6, 5], ['b', 48.6, 56.4, 5.6, 'late', 1, { top: 33 }], ['h', 48.4, 54.6, 4.2, 5.4, { lean: 0.6 }], ['f', 43, 39, 11, 7, { cap: 'box' }], ['g', 'skywatch', 55.4, 0.7, 2.2, 45], ['g', 'skywatch', 47.6, 0.7, 2.2, 135], ['m', 50.6, 56, 'tower', { r: 1.6, at: 47, yards: [45, 4] }], ['g', 'topplate', 50.6, 0, 47.2], ['g', 'strutpair', 53.4, 0, 0.5], ['g', 'cakestand', 47.9, 0, 0.1], ['g', 'palmfrond', 55.6, 0, 0.3]]],
   },
   parts: [],
@@ -189,7 +191,7 @@ export const PLANS_CV_LATE: Plan[] = [
     blurb: 'Bought in 1998 from Ukraine as an empty hull, supposedly for a casino, and finished at Dalian. She taught the Chinese navy to fly from ships, without the cruiser missiles her Russian sister carried.',
     air: [['j15', 24], ['z8', 4], ['ka31', 4], ['z9', 2]],
     fd: {
-      ...KUZNETSOV.fd!, col: 0x4b5054, num: '16',
+      ...KUZNETSOV.fd!, spec: jump('j15', 'z8'), col: 0x4b5054, num: '16',
       isle: [-28.6, [['h', 40, 56, 6, 6.6], ['h', 41, 55, 5.6, 5], ['b', 48.6, 55.4, 5.6, 'mod', 1, { top: 33 }], ['h', 47.6, 53.8, 4.2, 5.6, { lean: 0.6 }], ['f', 43.8, 39, 9.6, 7, { cap: 'box' }], ['g', 't346', 54.6, 0.7, 2.2, 45], ['g', 't346', 46.8, 0.7, 2.2, 135], ['m', 50.4, 56, 'tower', { r: 1.6, at: 47, yards: [45, 4] }], ['g', 't382', 50.4, 0, 47.2], ['g', 'cnsat', 54.4, 0.4, 0.4], ['g', 't364', 47.8, 0, 0.5]]],
     },
     guns: [['hhq10', [10, 80.4], 1], ['cn1130', 12.2, 1, 0, { side: 1 }], ['cn1130', 78, 1, 0, { side: 1 }], ['cn1130', 78, 1, 0, { side: -1 }], ['rbu6000', 7.8, 1]],
@@ -205,7 +207,7 @@ export const PLANS_CV_LATE: Plan[] = [
       spec: { lane: 0, lanes: [2, -2, 5, -5], launch: [{ x: -80, y: 0, r: 0, run: 62 }], land: { x: -86, y: 0, r: 0, run: 50 }, park: [], fwd: [], helo: [[-81, 7.4], [-62, 8.4], [-52, -8.2], [-32, -8.2]].map(([x, y]) => ({ x, y, r: 0, t: 'ka25' })) },
     },
     parts: [['h', 74.6, 81, 0.5, 2.4], ['h', 73.4, 74.6, 0.6, 3.2]],
-    guns: [['san3', [77.8, 66.4], 0, 0.1], ['suwn1', 84.4, 0, 0.1], ['rbu6000', [89, 93.6], 0, 0.1], ['ru57t', 56.2, 0.98, 0.1, { side: 1 }], ['ru57t', 48.4, 0.98, 0.1, { side: -1 }]],
+    guns: [['san3', [77.8, 66.4], 0, 0.1], ['suwn1', 84.4, 0, 0.1], ['rbu6000', [89, 93.6], 0, 0.1], ['ru57t', 56.2, 0.88, 0.1, { side: 1 }], ['ru57t', 50.4, 0.88, 0.1, { side: -1 }]],
   },
   {
     id: 'hyuga09', name: 'Hyuga (2009)', cls: 'Hyuga class', nation: 'Japan', type: 'CV', role: 'Helicopter destroyer', year: 2009, dim: [197, 30, 6.9], t: [13950, 19000], kts: 30, power: '100,000 shp gas turbine, 2 shafts', crew: 360, range: '6,000 nm at 20 kts',

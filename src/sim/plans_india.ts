@@ -53,6 +53,6 @@ export const PLANS_INDIA: Plan[] = [
     blurb: 'The Khukri plan with sixteen small Uran missiles in place of four big ones, on a hull barely ninety metres long. Kirpan of the older type was given to Vietnam, but the four Koras still patrol the Bay of Bengal.',
     num: 'P61', hull: { z: [0, 3.6, 9, 3.6, 10.4, 5.8, 59, 5.8, 64, 3.9, 80, 4.6, 100, 6.4], rake: 4.6, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.3 },
     parts: [['p', 20, 5], ['h', 30, 43, 0.72, 2.4], ['h', 43, 58, 0.72, 2.4], ['h', 43.4, 56, 0.56, 2.2], ['b', 50, 57, 0.72, 'late', 1, { top: 11 }], ['f', 38.4, 11.6, 4.6, 4, { cap: 'box' }], ['m', 45.6, 21, 'lattice', { at: 16.6, r: 1.5, yards: [15.6, 2.6] }], ['g', 'crossdome', 45.6, 0, 16.8], ['g', 'plankshave', 51.8, 0, 0.6], ['g', 'basstilt', 54.8, 0, 0.4], ['g', 'pk16', 60.4, 0.76, 0.1], ['o', [6], 0.6, 5.5, 0.3], ['v', [34], 0.3, 0.3]],
-    guns: [['ru76_59', 78, 0, 0.05], ['uran', 64.6, 0.37, 0.05, { face: 15 }], ['uran', 68, 0.7, 0.05, { face: 15 }], ['ak630', 32.4, 0.74, 0.05]],
+    guns: [['ru76_59', 78, 0, 0.05], ['uran', 64.6, 0.37, 0.05, { face: 15 }], ['uran', 68, 0.7, 0.05, { face: 15 }], ['ak630', 32.4, 0.5, 0.05]],
   },
 ];

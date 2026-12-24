@@ -14,7 +14,7 @@ export const PLANS_RUSSIA8: Plan[] = [
     blurb: 'The first cruiser of the Black Sea Fleet, bought in France for a merchant line that was meant to turn raider in war. Her name honours the brig Mercury, which fought off two Turkish ships of the line in 1829.',
     hull: { z: [0, 5.8, 100, 6], rake: 4, bow: 'clipper', stern: 'counter', over: 3.4, ports: 1, plank: true, sw: 0.02, run: 0.44, ent: 0.46, flare: 0.85, bilge: 0.2 },
     parts: [['h', 52, 66, 0.4, 1.4], ['b', 65, 70, 0.7, 'fly', 1, { top: 9.6 }], ['f', 59.6, 15.4, 3.2, 2.6], ['m', 76.5, 40, 'rig'], ['m', 42, 42, 'rig', { gaff: 9 }], ['m', 17.6, 34.4, 'rig', { gaff: 10, r: 4 }], ['o', [14.6, 29.4, 41.4, 57.4], 0.96, 8, 0.8], ['v', [55.6, 62.4], 0.3, 0.6]],
-    guns: [['ru6_28', [66.6, 23.6], 0.84, 0.1], ['ru6_28', [90, 5.6], 0, 0.1], ['uk4', [50, 34.6], 0.8, 0.05], ['uk47mm', [80, 72], 0.8, 0.05], ['uk18t', [78, 26], 0.5]], labels: { sec: 'Main battery' },
+    guns: [['ru6_28', [66.6, 23.6], 0.84, 0.1], ['ru6_28', [90, 5.6], 0, 0.1], ['uk4', [50, 35.5], 0.7, 0.05], ['uk47mm', [80, 72], 0.8, 0.05], ['uk18t', [78, 26], 0.5]], labels: { sec: 'Main battery' },
   },
   {
     id: 'emir', name: 'Emir Bukharski', cls: 'Emir Bukharski class', nation: 'Russia', type: 'DD', role: 'Destroyer', year: 1914, dim: [72.5, 7.4, 2.4], t: [580, 660], kts: 25, power: '6,500 ihp, 2 shafts, triple expansion', crew: 99, range: '1,100 nm at 15 kts',

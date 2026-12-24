@@ -7,7 +7,7 @@ export const PLANS_KOREA: Plan[] = [
     blurb: 'One of twenty-four corvettes that guarded the coast against the North, with as many guns as the hull would bear. She was broken in two by a torpedo off Baengnyeong Island in March 2010, and forty-six men died.',
     num: '772', hull: { z: [0, 3.1, 50, 3.2, 52, 3.2, 53.6, 5.6, 76, 5.9, 78, 4, 100, 6], rake: 4, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.3 },
     parts: [['h', 18, 52, 0.62, 2.5], ['h', 20.6, 27, 0.44, 1.4], ['h', 36, 44, 0.54, 1.9], ['h', 54.4, 69.6, 0.72, 2.6], ['h', 70, 74.4, 0.46, 1.8], ['b', 58.4, 68.6, 0.7, 'late', 1, { top: 11.4 }], ['f', 40, 12, 5, 4, { cap: 'box' }], ['m', 55.6, 20, 'tower', { r: 1.4, yards: [17.6, 2.8] }], ['g', 'wm25', 55.6, 0, 20.2], ['g', 'zw06', 53, 0, 15], ['m', 53, 25, 'pole'], ['g', 'lirod', 62.6, 0, 0.3], ['g', 'srboc', 48.4, 0.3, 0.1], ['o', [47], 0.86, 5.5, 0.4], ['v', [33], 0.3, 0.35]],
-    guns: [['us76_62', [82, 12.4], 0, 0.05], ['it40t', [72.4, 23.8], 0, 0.05], ['harpoon', 29.6, 0.36, 0.05, { one: 1 }], ['mk32', 33.4, 0.82, 0.05], ['jprail', 3, 0.5]],
+    guns: [['us76_62', [82, 12.4], 0, 0.05], ['it40t', [72.4, 23.8], 0, 0.05], ['harpoon', 29.6, 0.5, 0.05, { one: 1 }], ['mk32', 33.4, 0.82, 0.05], ['jprail', 3, 0.5]],
   },
   {
     id: 'gwanggaeto', name: 'ROKS Gwanggaeto the Great', cls: 'Gwanggaeto the Great class, KDX-I', nation: 'South Korea', type: 'DD', role: 'Destroyer', year: 1998, dim: [135.4, 14.2, 4.2], t: [3200, 3900], kts: 30, power: '58,200 shp gas turbine and diesel, 2 shafts', crew: 170, range: '4,000 nm at 18 kts',
