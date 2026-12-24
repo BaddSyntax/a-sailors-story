@@ -50,14 +50,14 @@ export const PLANS_USA_WW1: Plan[] = [
     blurb: 'Six ships that brought in the level deck from stem to stern on which the Wickes and Clemson classes were built. Stockton had three funnels and three shafts, both rare in American destroyers of the war.',
     hull: { z: [0, 2.6, 40, 3, 70, 3.8, 100, 4.8], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.9 },
     parts: [['h', 12.4, 19, 0.5, 2.2], ['h', 27, 40, 0.34, 2.5], ['h', 48, 70, 0.62, 2.1], ['b', 65, 73.6, 0.56, 'us', 2, { top: 8.8 }], ['g', 'brrange9', 70, 0, 0.6], ['f', 45.6, 11, 2, 1.7, { base: 1.2 }], ['f', 53.8, 11.4, 2.7, 1.8, { base: 1 }], ['f', 61.2, 11.4, 2, 1.7, { base: 1 }], ['m', 67.4, 28, 'pole', { at: 18.2, r: 1, yards: [25, 1.6] }], ['m', 19.6, 28, 'pole', { yards: [18, 1.6] }], ['l', [15.8], 0, 1.6], ['o', [30, 36], 0.72, 6.6, 1.6], ['v', [43, 49.6, 57.6], 0.28, 0.32]],
-    guns: [['us4_50', [84, 9.4], 0, 0.05], ['us4_50', 57.4, 0.46, 0.05], ['us21tr', [42.6, 23], 0.66], ['uk47mm', 77.4, 0], ['dcrail', 2.8, 0.35]],
+    guns: [['us4_50', [84, 9.4], 0, 0.05], ['us4_50', 57.4, 0.46, 0.05], ['us21tr', [41.2, 23], 0.66], ['uk47mm', 77.4, 0], ['dcrail', 2.8, 0.35]],
   },
   {
     id: 'sampson', name: 'USS Sampson', num: '63', cls: 'Sampson class', nation: 'USA', type: 'DD', year: 1916, dim: [96.1, 9.1, 2.9], t: [1100, 1225], kts: 29.5, power: '17,500 shp, 2 shafts', crew: 99, range: '2,500 nm at 20 kts',
     blurb: 'Last of the "thousand tonners", raised-forecastle destroyers with four slim funnels and a dozen torpedo tubes. They hunted U-boats from Queenstown and Brest in 1917 and 1918.',
     hull: { z: [0, 3, 72, 2.9, 72, 4.9, 100, 5.5], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.6 },
-    parts: [['h', 12.4, 20.4, 0.5, 2], ['h', 28.4, 47.6, 0.32, 2.1], ['b', 74.6, 79.6, 0.5, 'open', 2, { top: 9 }], ['f', 48, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 52.7, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 59.5, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 64.3, 9.4, 1.9, 1.6, { base: 0.8 }], ['m', 72.4, 29, 'pole', { rake: 0.9, yards: [19, 1.7] }], ['m', 16.6, 29.6, 'pole', { rake: 1, yards: [19, 1.7] }], ['l', [15.2], 0, 1.4], ['l', [75.2], 0, 0.8], ['o', [31, 39.4], 0.24, 7, 0.4], ['v', [50.4, 56, 62], 0.3, 0.32]],
-    guns: [['us4_50', [85.4, 8.8], 0, 0.05], ['us4_50', 69, 0.6, 0.05], ['us21tr', [42, 24.6], 0.62], ['uk47mm', [80.8, 18.8], 0], ['dcrail', 2.8, 0.35]],
+    parts: [['h', 12.4, 20.4, 0.5, 2], ['h', 28.4, 38.2, 0.32, 2.1], ['h', 45.8, 47.6, 0.32, 2.1], ['h', 38.2, 45.8, 0.32, 0.25, { z: 4.85 }], ['b', 74.6, 79.6, 0.5, 'open', 2, { top: 9 }], ['f', 48, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 52.7, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 59.5, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 64.3, 9.4, 1.9, 1.6, { base: 0.8 }], ['m', 72.4, 29, 'pole', { rake: 0.9, yards: [19, 1.7] }], ['m', 16.6, 29.6, 'pole', { rake: 1, yards: [19, 1.7] }], ['l', [15.2], 0, 1.4], ['l', [75.2], 0, 0.8], ['o', [31, 39.4], 0.24, 7, 0.4], ['v', [50.4, 56, 62], 0.3, 0.32]],
+    guns: [['us4_50', [85.4, 8.8], 0, 0.05], ['us4_50', 69, 0.6, 0.05], ['us21tr', [42, 24.6], 0.74], ['uk47mm', [80.8, 18.8], 0], ['dcrail', 2.8, 0.35]],
   },
   {
     id: 'paulding', name: 'USS Perkins', cls: 'Paulding class', nation: 'USA', type: 'DD', year: 1910, dim: [89.6, 8, 2.4], t: [742, 887], kts: 29.5, power: '12,000 shp, 3 shafts', crew: 86, range: '3,000 nm at 16 kts',

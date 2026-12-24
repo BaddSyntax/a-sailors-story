@@ -2,6 +2,7 @@ import type { Contact, Ship, World } from './world.ts';
 import { clamp, DEG, KTS } from './math.ts';
 import type { AirObj, MslRun } from './missiles.ts';
 import { starlit } from './undersea.ts';
+import { cavNoise, snorting } from './subs.ts';
 import { baffled, clearRadar, jamming, linked, towRange } from './ew.ts';
 
 /** Geometric horizon in metres for a height in metres, with normal refraction. */
@@ -34,7 +35,7 @@ export function visualRange(w: World, s: Ship, o: Ship) {
   const eye = eyeHeight(s), top = topHeight(o);
   if (!eye || !top) return 0;
   const geo = horizon(eye) + horizon(top);
-  if (o.depth > 1) return Math.min(geo, 1700 * w.light * Math.max(0.15, 1 - w.weather.wind * 0.12)); // a periscope and its feather
+  if (o.depth > 1) return Math.min(geo, (snorting(o) ? 3000 : 1700) * w.light * Math.max(0.15, 1 - w.weather.wind * 0.12)); // a periscope and its feather, or a snorkel and its exhaust
   const size = Math.sqrt(o.cls.L / 250), dark = w.light < 0.95;
   // Low hulls melt into the dark; Japanese lookouts had the best night glasses and the most practice.
   let night = 40000 * Math.pow(w.light, 1.25) * size * (o.cls.type === 'SS' ? 0.4 : o.cls.type === 'PT' ? 0.55 : 1) * (s.cls.nation === 'Japan' ? 1.35 : 1);
@@ -48,7 +49,8 @@ export function visualRange(w: World, s: Ship, o: Ship) {
 }
 
 export function radarRange(w: World, s: Ship, o: Ship) {
-  if (!radarUp(s) || s.depth > 1 || o.depth > 1) return 0;
+  if (!radarUp(s) || s.depth > 1 || (o.depth > 1 && !snorting(o))) return 0;
+  if (o.depth > 1) return s.cls.year < 1943 ? 0 : (s.cls.year > 1950 ? 9000 : 3500) * clamp(1.2 - w.weather.wind * 0.18, 0, 1); // the head of a snorkel, lost among the waves in any sea
   let best = 0; const jam = s.cls.year > 1950 ? clearRadar(w, s.side, s.x, s.y) : 1;
   for (const r of s.cls.radar) {
     const clutter = 1 - w.weather.rain * 0.2 - Math.max(0, w.weather.wind - 4) * (o.cls.full < 5000 ? 0.06 : 0.015);
@@ -63,15 +65,15 @@ export function sonarRange(w: World, s: Ship, o: Ship) {
   const own = s.spd / KTS, layer = Math.abs(s.depth - o.depth) > 70 && Math.min(s.depth, o.depth) < 60 ? 0.6 : 1, sea = 1 - w.weather.wind * 0.05;
   let r = 0;
   if (n.active && o.depth > 2) r = n.active * clamp(1.6 - own / 18, 0, 1) * layer * sea;
-  if (n.passive) r = Math.max(r, n.passive * clamp(1.15 - own / (s.cls.type === 'SS' ? 9 : 16), 0, 1) * layer * sea * clamp((o.spd / KTS) / (o.depth > 2 ? 22 : 14), 0, 1.3));
+  if (n.passive) r = Math.max(r, n.passive * clamp(1.15 - own / (s.cls.type === 'SS' ? 9 : 16), 0, 1) * layer * sea * clamp(Math.max((o.spd / KTS) / (o.depth > 2 ? 22 : 14), snorting(o) ? 0.8 : 0) * cavNoise(o), 0, 1.3) * (snorting(s) ? 0.4 : 1));
   return r;
 }
 
 /** Radiated noise relative to a merchant ship at 15 knots. */
-export const shipNoise = (o: Ship) => { const v = o.spd / KTS; return (o.cls.noise ?? 1) * (o.cls.maxDepth ? 0.35 + Math.pow(Math.max(0, v - 4) / 12, 1.6) * (o.depth > 150 ? 0.6 : 1) : 0.5 + Math.pow(v / 18, 1.4)); };
+export const shipNoise = (o: Ship) => { const v = o.spd / KTS; return (o.cls.noise ?? 1) * (o.cls.maxDepth ? (0.35 + Math.pow(Math.max(0, v - 4) / 12, 1.6) * (o.depth > 150 ? 0.6 : 1)) * cavNoise(o) + (snorting(o) ? 2 : 0) : 0.5 + Math.pow(v / 18, 1.4)); };
 function modernSonar(w: World, s: Ship, o: Ship) {
   const n = s.cls.sonar!, own = s.spd / KTS, sub = !!s.cls.maxDepth, layer = Math.abs(s.depth - o.depth) > 60 && Math.min(s.depth, o.depth) < 90 ? (sub && o.depth < 3 ? 0.78 : 0.5) : 1, sea = 1 - w.weather.wind * (sub ? 0.025 : 0.045); let r = 0;
-  if (n.active && o.depth > 2 && !sub) r = n.active * clamp(1.5 - own / 24, 0, 1) * layer * sea; if (n.passive) r = Math.max(r, n.passive * Math.sqrt(shipNoise(o)) * clamp(1.25 - own / (sub ? 18 : 24), 0.05, 1) * layer * sea); if (baffled(s, o.x, o.y)) r = Math.min(r, 1500); return Math.max(r, towRange(s, n.passive, shipNoise(o), sea));
+  if (n.active && o.depth > 2 && !sub) r = n.active * clamp(1.5 - own / 24, 0, 1) * layer * sea; if (n.passive) r = Math.max(r, n.passive * (snorting(s) ? 0.4 : 1) * Math.sqrt(shipNoise(o)) * clamp(1.25 - own / (sub ? 18 : 24), 0.05, 1) * layer * sea); if (baffled(s, o.x, o.y)) r = Math.min(r, 1500); return Math.max(r, towRange(s, n.passive, shipNoise(o), sea));
 }
 
 export const airHorizon = (h: number, o: AirObj) => radarHorizon(h) + radarHorizon(Math.max(1, o.z));
@@ -99,7 +101,7 @@ function updateAir(w: World) {
 /** Range at which an aircraft finds a ship, by eye or by radar. */
 function planeSees(w: World, p: World['planes'][number], o: Ship): 'visual' | 'radar' | null {
   const d = Math.hypot(o.x - p.x, o.y - p.y), size = Math.sqrt(o.cls.L / 250), low = Math.max(20, p.z); if (o.depth > 14) return null;
-  if (o.depth > 1) return d < 1800 * w.light && p.z < 1500 ? 'visual' : null; if (d > horizon(low) + horizon(o.cls.top)) return null;
+  if (o.depth > 1) return d < (snorting(o) ? 4000 : 1800) * w.light && p.z < 1500 ? 'visual' : snorting(o) && p.type.radar && d < Math.min(p.type.radar * 0.1, 12000) * clamp(1.2 - w.weather.wind * 0.18, 0, 1) ? 'radar' : null; if (d > horizon(low) + horizon(o.cls.top)) return null;
   if (d < Math.min(w.weather.vis, 34000 * size) * Math.max(0.08, Math.pow(w.light, 0.8)) * (w.weather.cloud > 0.8 && p.z > 2000 ? 0.7 : 1)) return 'visual'; return p.type.radar && d < p.type.radar * clamp(Math.pow(o.cls.full / 8000, 0.25), 0.2, 1.3) ? 'radar' : null;
 }
 

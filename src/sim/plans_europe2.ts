@@ -77,14 +77,14 @@ export const PLANS_EUROPE2: Plan[] = [
     blurb: 'Flagship of the small Yugoslav fleet; in 1934 she took King Alexander to Marseilles and brought his body home. She served Italy as Premuda and then Germany as TA 32, which fought British destroyers in the Ligurian Sea in March 1945.',
     hull: { z: [0, 2.7, 59.4, 2.8, 62, 5, 100, 6], rake: 2, stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
     parts: [['h', 15, 28, 0.46, 2.2], ['m', 22.4, 21.6, 'pole', { rake: 0.8 }], ['h', 24, 27.4, 0.36, 2.2], ['g', 'derange4', 25.6, 0, 0.4], ['h', 33, 37, 0.4, 2.4], ['h', 40.6, 47, 0.42, 2], ['f', 43.8, 13, 3.5, 2.8, { cap: 'flat', rake: 0.3 }], ['h', 54, 62.4, 0.42, 2], ['f', 57.6, 13.8, 3.5, 2.8, { cap: 'flat', rake: 0.3 }], ['h', 63, 76.6, 0.5, 2.1, { r: 1 }], ['b', 63.6, 70, 0.56, 'open', 2, { top: 13 }], ['m', 62.6, 25, 'tripod', { r: 0.45, rake: 0.8, legs: 2, yards: [20, 3] }], ['g', 'derange4', 66.4, 0, 1], ['o', [51.4], 0.72, 7, 0.4], ['v', [48.6, 53], 0.2, 0.4]],
-    guns: [['fr138_50', [80.8, 73.2, 18.4, 11.4], 0, 0.1], ['de88_76t', 35, 0], ['uk40t', [60.6], 0.54], ['ukt3', [30, 50.6], 0, 0.2], ['dcrail', 2.4, 0.4]],
+    guns: [['fr138_50', [80.8, 73.2, 18.4, 11.4], 0, 0.1], ['de88_76t', 35, 0], ['uk40t', [60.6], 0.7], ['ukt3', [30, 50.6], 0, 0.2], ['dcrail', 2.4, 0.4]],
   },
   {
     id: 'beograd', name: 'Beograd', cls: 'Beograd class', nation: 'Yugoslavia', type: 'DD', year: 1939, dim: [98, 9.5, 3.2], t: [1210, 1655], kts: 38, power: '40,000 shp, 2 shafts', crew: 145, range: '3,000 nm at 15 kts',
     blurb: 'Three French-designed destroyers, two of them built at Split. When Yugoslavia fell in April 1941 two young officers blew up Zagreb rather than surrender her and died aboard; the others served Italy.',
     hull: { z: [0, 2.5, 62, 2.6, 65, 4.9, 100, 5.8], rake: 1.8, stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
     parts: [['h', 15.6, 27, 0.46, 2], ['l', [24.8], 0, 1.4], ['h', 34.6, 38.6, 0.3, 2.6], ['l', [36.6], 0, 0.4], ['m', 48.4, 17, 'pole', { rake: 0.6 }], ['h', 49, 54, 0.42, 1.8], ['f', 51, 10, 3, 2.6, { cap: 'flat', rake: 0.3 }], ['h', 57, 65.6, 0.42, 1.8], ['f', 60.4, 11, 3, 2.6, { cap: 'flat', rake: 0.3 }], ['h', 66.6, 81.4, 0.5, 2.1, { r: 1 }], ['b', 67.6, 75, 0.56, 'open', 1, { top: 10.4 }], ['m', 66.2, 25, 'tripod', { r: 0.4, rake: 0.8, legs: 2, yards: [18, 2.4] }], ['g', 'derange4', 71, 0, 1], ['o', [55.6], 0.74, 6, 0.4], ['v', [56], 0.2, 0.4]],
-    guns: [['se120_50', [85, 78, 18.6, 12], 0, 0.1], ['uk40t', [65.6], 0.5], ['ukt3', [31, 42.6], 0, 0.2], ['dcrail', 2.4, 0.4]],
+    guns: [['se120_50', [85, 78, 18.6, 12], 0, 0.1], ['uk40t', [58.4], 0.74], ['ukt3', [31, 42.6], 0, 0.2], ['dcrail', 2.4, 0.4]],
   },
   {
     id: 'cfleming', name: 'HSwMS Clas Fleming', cls: 'Clas Fleming', nation: 'Sweden', type: 'CL', role: 'Minelaying cruiser', year: 1914, dim: [80.2, 10.4, 4.3], t: [1550, 1800], kts: 20, power: '6,500 shp, 2 shafts', crew: 160, range: '2,000 nm at 14 kts', arm: [0, 25, 0],
