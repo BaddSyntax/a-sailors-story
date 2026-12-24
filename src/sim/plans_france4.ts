@@ -38,7 +38,7 @@ export const PLANS_FRANCE4: Plan[] = [
     id: 'ouragan', name: 'Ouragan', cls: 'Ouragan class, TCD', nation: 'France', type: 'AK', role: 'Dock landing ship', year: 1975, num: 'L9021', dim: [149, 23, 5.4], t: [5800, 8500], kts: 17, power: '8,640 bhp, 2 shafts, diesel', crew: 239, range: '4,000 nm at 15 kts',
     blurb: 'Two dock ships that carried the French marines and their landing craft from the 1960s to the 2000s, often to the Pacific test range. The bridge stands to starboard so that helicopters can land beside it.',
     hull: { z: [0, 6.8, 41, 6.8, 41, 9.8, 49.6, 9.8, 49.6, 14.8, 79, 15, 79, 10, 100, 11], rake: 5, stern: 'transom', over: 1.6, ports: 1, form: 'mod', sd: 0.9, sw: 0.8 },
-    parts: [['h', 3, 40, 0.05, 2.4, { y: 0.86 }], ['h', 9, 40, 0.9, 0.7, { z: 9.2 }], ['p', 57, 8], ['h', 64, 66, 0.3, 2.4, { y: 0.44, side: -1 }], ['h', 66, 75.4, 0.36, 5, { y: 0.44, side: -1 }], ['h', 66.6, 75, 0.38, 2.4, { y: 0.44, side: -1, glass: true }], ['h', 67.6, 73.4, 0.3, 2.2, { y: 0.44, side: -1 }], ['m', 70.8, 43.6, 'pole', { y: -0.44, yards: [40.6, 3, 37, 2.4] }], ['k', 26, 0.8, 7, 9, 0.7], ['k', 47, 0.8, 6.6, -8, 0.7], ['h', 79.2, 81.4, 0.3, 5], ['r', [55, 60], 0.9]],
+    parts: [['h', 3, 40, 0.05, 2.4, { y: 0.86 }], ['h', 9, 40, 0.9, 0.7, { z: 9.2 }], ['p', 57, 8], ['h', 64, 66, 0.3, 2.4, { y: 0.44, side: -1 }], ['h', 66, 75.4, 0.36, 5, { y: 0.44, side: -1 }], ['h', 66.6, 75, 0.38, 2.4, { y: 0.44, side: -1, glass: 1 }], ['h', 67.6, 73.4, 0.3, 2.2, { y: 0.44, side: -1 }], ['m', 70.8, 43.6, 'pole', { y: -0.44, yards: [40.6, 3, 37, 2.4] }], ['k', 26, 0.8, 7, 9, 0.7], ['k', 47, 0.8, 6.6, -8, 0.7], ['h', 79.2, 81.4, 0.3, 5], ['r', [55, 60], 0.9]],
     guns: [['se40_70', 15, 0.8, 0.1], ['se40_70', 85, 0.4, 0.1]],
   },
   {
@@ -50,7 +50,7 @@ export const PLANS_FRANCE4: Plan[] = [
   {
     ...DUNKERQUE, id: 'strasbourg', name: 'Strasbourg', year: 1939, dim: [215.5, 31.1, 8.7], t: [27300, 36380], arm: [283, 140, 360, 0.7], batch: ['dunkerque', 'Strasbourg', 'Thicker belt and turrets, and two enclosed bridges stepped round the foot of the tower.'],
     blurb: 'Half-sister of Dunkerque with armour an inch and more thicker. She got away from Mers-el-Kebir through the mines while the battlecruiser Hood chased her in vain, and was scuttled at Toulon.',
-    parts: DUNKERQUE.parts.flatMap((q) => (q[0] === 'b' ? [['b', 47.4, 53.4, 0.36, 'turm', 8, { top: 34.5, r: 2 }] as typeof q] : q[0] === 'h' && q[1] === 46.4 ? [q, ['h', 47, 56, 0.4, 2.4, { r: 1 }], ['h', 47.4, 55.6, 0.42, 2.4, { r: 1, glass: true }]] as typeof q[] : q[0] === 'g' && q[2] === 54.8 ? [['g', 'frdct5', 55, 0, 0.9] as typeof q] : [q])),
+    parts: DUNKERQUE.parts.flatMap((q): Plan['parts'][number][] => (q[0] === 'b' ? [['b', 47.4, 53.4, 0.36, 'turm', 8, { top: 34.5, r: 2 }]] : q[0] === 'h' && q[1] === 46.4 ? [q, ['h', 47, 56, 0.4, 2.4, { r: 1 }], ['h', 47.4, 55.6, 0.42, 2.4, { r: 1, glass: 1 }]] : q[0] === 'g' && q[2] === 54.8 ? [['g', 'frdct5', 55, 0, 0.9]] : [q])),
   },
   {
     ...BRETAGNE, id: 'provence36', name: 'Provence (1936)', year: 1936, kts: 21.4, power: '43,000 shp, 4 shafts', crew: 1129, t: [22189, 25000], batch: ['bretagne', 'Rebuilt 1934', 'Oil fuel, new guns and turbines, a stout tripod with two directors on top, and high-angle guns for the foremost casemates.'],

@@ -17,7 +17,7 @@ export function round(p: Paint, o: Round): MountModel {
   return { base: g, barrel: gunTube(p, { l: o.f + o.l, cal: o.cal, k: [0.3, 0.62] }), ys, tx: 0, tz, muzzle: o.f + o.l + 0.012 };
 }
 /** Guns standing open on a turntable, for ships with fixed barbettes. */
-function table(p: Paint, o: { r: number; cal: number; l: number; gap?: number; n?: number }): MountModel {
+export function table(p: Paint, o: { r: number; cal: number; l: number; gap?: number; n?: number }): MountModel {
   const g = new Geo(), S = p.steel, ys = (o.n ?? 1) > 1 ? rowOf(o.n!, o.gap ?? 2) : [0], tz = 0.45 + o.cal * 2.4, back = o.l * 0.32, k = o.cal; g.cyl(0, 0, -0.05, 0.22, o.r, o.r, shade(S, 0.86), p.roof, K.DECK, 1, 30);
   for (const y of ys) { two((s) => { g.box(0.2, y + s * k * 1.75, 0.2, o.r * 1.35, 0.16, tz - k * 0.9, S, S); g.cyl(0.3, y + s * k * 1.75, tz - k * 0.6, tz + k * 0.5, k * 0.7, k * 0.5, S, S, K.STEEL, 0.5, 10); }); g.box(-o.r * 0.35, y, 0.2, o.r * 0.8, k * 3, 0.4, shade(S, 0.9), shade(S, 0.8)); }
   two((s) => { g.box(-o.r * 0.45, s * o.r * 0.68, 0.2, 0.9, 0.7, 1.25, S, p.roof); g.box(-o.r * 0.45 + 0.46, s * o.r * 0.68, 1.05, 0.05, 0.4, 0.16, DK, DK, K.DARK); });
