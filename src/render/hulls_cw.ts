@@ -9,8 +9,8 @@ import type { Entry } from './kit.ts';
 import { Yard } from './yard.ts';
 import { bunkerhill, knox, perry } from './hulls_escort.ts';
 import { bremen, broadsword, exeter } from './hulls_nato.ts';
-import { kara, slava } from './hulls_soviet.ts';
 import { krivak } from './hulls_rus.ts';
+import { kara, slava } from './hulls_rus2.ts';
 
 const USN = hex(0x808a8f), USD = hex(0x535b60), RN = hex(0x7d878c), RND = hex(0x4d5a52), BUND = hex(0x7e888b), SOV = hex(0x8697a0), SOVD = hex(0x74483c), GOLD = hex(0xc9b34a);
 export const canisters = (y: Yard, xs: number[], yy: number, z: number) => { for (const x of xs) two((s) => y.g.tube([x, s * yy, z + 0.4], [x + 1.15, s * yy, z + 0.4], 0.36, 0.36, WHITE, 10)); };
@@ -34,6 +34,6 @@ function tarantul(c: ShipClass) {
 const e = (f: Entry['f'], paint: string, funnels: V3[] = []): Entry => ({ f, paint, funnels });
 export const HULLS_CW: Record<string, Entry> = {
   bunkerhill: e(bunkerhill, 'usn80', [[9.6, 2, 20], [-17.6, -2, 20]]), perry: e(perry, 'usn80', [[-13.6, 0, 15]]), knox: e(knox, 'usn80', [[-5, 0, 20]]),
-  exeter: e(exeter, 'rn80', [[-7.8, 0, 16.8]]), broadsword: e(broadsword, 'rn80', [[-9.8, 0, 18.2]]), bremen: e(bremen, 'rn80', [[-6, 3, 15.3], [-6, -3, 15.3]]), slava: e(slava, 'ussr', [[-18.5, 3, 19.8], [-18.5, -3, 19.8]]), kara: e(kara, 'ussr', [[-19.8, 0, 21.4]]), krivak: e(krivak, 'ussr', [[-17, 0, 11.4]]),
+  exeter: e(exeter, 'rn80', [[-7.8, 0, 16.8]]), broadsword: e(broadsword, 'rn80', [[-9.8, 0, 18.2]]), bremen: e(bremen, 'rn80', [[-6, 3, 15.3], [-6, -3, 15.3]]), slava: e(slava, 'ussr', [[-18.5, 3.8, 21.4], [-18.5, -3.8, 21.4]]), kara: e(kara, 'ussr', [[-18.6, 0, 20]]), krivak: e(krivak, 'ussr', [[-17, 0, 11.4]]),
   osa: e(osa, 'ussr'), tarantul: e(tarantul, 'ussr'),
 };

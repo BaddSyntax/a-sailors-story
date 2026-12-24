@@ -84,49 +84,6 @@ export function kirov(c: ShipClass) {
   sideNo(y, '181', 60, 5.6, 3.6, INK); y.anchors(106, 118, 1.7, 2.2, 0.9); y.breakwater(69.4, 8, 1.3); y.clutter(-122, 118, 90, [[39, 0, 14], [59.5, 0, 12], [78, 0, 8], [89, 0, 7], [101, 0, 4], [-20, 0, 54], [-78, 0, 9], [-111, 0, 12], [-94, 0, 9], [-122, 0, 7]]); y.flag('USSR', -39.4, 40, 3); return y;
 }
 
-/** Slava: four pairs of great missile tubes climbing each side past a tall forward pyramid; a gap, then twin funnels and Top Dome aft. */
-export function slava(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'ussr', side: SIDE, deck: DECK, rake: [16, 1], flare: 1.4 }), S = p.steel, z = d(0);
-  // Forward deckhouse inside the missile tubes, guns and rocket launchers on its roof.
-  house(y, slab(33, 57, 5, 3.6, 1), z - 0.2, z + 5.4, { rail: 'open', roof: ROOF }); g.prism(slab(57, 60, 3.4, 2.6), d(58) - 0.2, d(58) + 2.4, S, p.roof); house(y, slab(35.4, 38.6, 2.4), z + 5.4, z + 7.6); bassTilt(y, 37, 0, z + 7.6, 0); g.box(46.6, 0, z + 5.4, 3, 3, 1.4, S, p.roof);
-  // Bridge block and the overhanging bridge deck.
-  house(y, slab(12.4, 32.6, 5.6, 5.2, 1), z - 0.2, z + 11, { rail: 'none' }); house(y, slab(32, 35, 4, 3.6), z - 0.2, z + 7.2); const br = sym([[32.8, 3], [32.2, 4.8], [29.4, 7.4], [22, 7.6], [11.4, 6.4]]); house(y, br, z + 11, z + 12.2, { rail: 'none', ports: false }); const wh = sym([[32.6, 2.8], [31.8, 4.6], [29, 6], [16, 6]]); house(y, wh, z + 12.2, z + 14.2, { rail: 'open', ports: false }); glaze(y, wh, z + 13.3, 20, 0.9, 1.1); two((s) => pipe(g, [27, s * 7, z + 11], [27, s * 5.3, z + 8.6], 0.18, S));
-  // Pyramid: upright at the back, sloping up from the front, Top Steer on the peak.
-  taper(y, [12.6, 21, 4], z + 12.2, [13, 16.8, 1.9], z + 24.6); platform(y, 14.6, 0, z + 24.6, 5.4, 5.6); taper(y, [14, 16.4, 1], z + 24.7, [14.6, 15.8, 0.6], z + 28.6); topSteer(y, 15.2, z + 29); platform(y, 12, 0, z + 21.8, 4.6, 7); platform(y, 17.6, 0, z + 19.6, 4.4, 5); two((s) => { dome(g, 11.4, s * 2.6, z + 22, 0.8, 1.2, WHITE); dome(g, 17.8, s * 1.8, z + 19.8, 0.7, 1.1, WHITE); g.tube([13.4, s * 1.8, z + 21], [13.4, s * 6, z + 21.6], 0.12, 0.1, S, 5); g.cyl(13.4, s * 5.8, z + 21.4, z + 22.8, 0.2, 0.2, WHITE); }); globe(y, 15.6, 2.9, z + 17.4, 0.9);
-  tower4(y, [9.4, 11, 0.7], z + 21.8, [9.8, 10.6, 0.35], z + 31, 5, 0.12); arm(y, 10.2, z + 29, 3); pipe(g, [12.6, 0, z + 20], [10, 0, z + 21.8], 0.2, S); platform(y, 10.4, 0, z + 21.8, 3, 3);
-  // Front Door / Front Piece missile-control aerials on the pyramid's face, gun director over the bridge.
-  for (const v of [-1.2, 1.2]) pipe(g, [17.8, v, z + 17.6], [21.6, v, z + 18.4], 0.12, S); y.turn('track', 21.6, 0, z + 18.4, 2, () => { y.g.box(21.6, 0, z + 18.4, 0.6, 3.6, 2.6, shade(S, 0.62), S, K.GRATE); y.g.box(22, 0, z + 21.2, 0.5, 2.4, 0.9, S, S); }); dish(y, 25.4, 0, z + 14.2, 1.25, 0, 1.6);
-  // Midships house with the after tower: Top Pair, and the round jammers up its sides.
-  house(y, slab(-9.4, 5, 6.4, 6), z - 0.2, z + 7.6, { roof: ROOF }); two((s) => { g.box(0, s * 6.4, z, 6, 0.2, 2.6, DK, DK, K.DARK); }); taper(y, [-9.4, -2.4, 2.8], z + 7.6, [-8.2, -3.8, 1.9], z + 13); platform(y, -6, 0, z + 9.2, 9, 7); taper(y, [-7.6, -5, 1.2], z + 13, [-7.2, -5.4, 0.9], z + 20.4); globe(y, -6.2, 1.1, z + 14, 0.95); globe(y, -6.2, 1.1, z + 11.9, 0.95); globe(y, -6.2, 5.9, z + 5.6, 0.9); globe(y, -6.2, 5.9, z + 3.4, 0.9); topPair(y, -6.2, z + 20.8, 0.94); taper(y, [2.6, 7, 2.2], z - 0.2, [3.6, 6, 1.6], z + 6.8); popGroup(y, 4.8, 0, z + 6.8, 0);
-  // Twin gas-turbine funnels side by side, with the boat and the big crane working over the missile hatches.
-  house(y, slab(-32, -24, 5, 5), z - 0.2, z + 2.6, { roof: ROOF }); house(y, slab(-25, -9.6, 6.8, 6.8), z - 0.2, z + 4.6, { rail: 'none' }); two((s) => stack(y, [-24.6, -12.2, 2.5], z + 4.6, [-23.4, -13.6, 2], z + 11.6, 4, s * 3)); g.box(-18.5, 0, z + 4.6, 9, 1.4, 5.4, S, p.roof); for (let i = 0; i < 5; i++) two((s) => g.box(-23 + i * 2.6, s * 6.84, z + 0.8, 1.5, 0.12, 2.6, shade(S, 0.5), S, K.SLAT));
-  y.crane(-29.4, 0, z + 2.6, 5.6, -45, 0, z + 7.6); two((s) => { y.boat(-17, s * 8.4, z + 2.6, 9.4, 2.7); for (const x of [-20, -14]) pipe(g, [x, s * 6.8, z + 4.4], [x, s * 8.8, z + 4.9], 0.15, S); crt(y, -1.6, s * 4.8, z + 7.6); });
-  // Hatch field, then the after house with Top Dome, hangar and the lower helicopter deck.
-  g.box(-41, 0, z - 0.2, 17.4, 11.6, 0.8, S, ROOF); for (const v of [-6.4, 6.4]) g.tube([-50, v, z + 0.9], [-33, v, z + 0.9], 0.07, 0.07, S, 5); house(y, slab(-69.6, -51.6, 6.8, 6.2, 1), d(-60) - 0.2, d(-60) + 3.4, { roof: ROOF }); house(y, slab(-72, -62.4, 4.6, 5), d(-60) - 1.6, d(-60) + 5.2, { lean: 0.3 }); house(y, slab(-61.8, -55.6, 3, 3), d(-60) + 3.4, d(-60) + 7.6, { rail: 'none', lean: 0.2 }); topDome(y, -58.8, d(-60) + 7.6, Math.PI); doorsAft(y, -72.1, 0, d(-71) + 0.1, 6.6, 3.4); two((s) => { bassTilt(y, -53.6, s * 4, d(-60) + 3.4, Math.PI - s); whip(y, -60, s * 5.6, d(-60) + 3.4, 14); });
-  pad(y, -90, -73, 7.4, d(-82) + 0.5, 6); two((s) => { whip(y, 20, s * 5.4, z + 14.2, 11); whip(y, 34, s * 4.4, z + 5.4, 13); whip(y, -9, s * 6, z + 7.6, 12); ladder(y, 16, s * 6.2, z, z + 5); cans(y, 9 - 14, s * 7.4, z, 3); cans(y, -68, s * 7.6, d(-65), 4); y.light(24, s * 5, z + 14.2); });
-  bulwark(y, 76, 90, 1.1, SIDE); sideNo(y, '108', 38, 4, 2.9, INK); return finish(y, [11, z + 26, 2.6], { water: 76, keep: [[-81, 0, 11], [49, 8, 9], [49, -8, 9], [38, 8, 10], [38, -8, 10], [26, 8, 14], [26, -8, 14], [14, 8, 10], [14, -8, 10], [-41, 0, 9]] });
-}
-
-/** Kara: Shtorm launchers and four-dish directors at both ends, one broad square funnel, and a plated pyramid before it. */
-export function kara(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'ussr', side: SIDE, deck: DECK, rake: [11, 1], flare: 1.4 }), S = p.steel, z = d(0);
-  // Low magazine houses fore and aft.
-  house(y, slab(47.4, 61, 5.4, 3.6, 1), d(54) - 0.8, d(54) + 2.2, { roof: ROOF }); house(y, slab(33, 47.6, 6, 5.6, 0.8), z - 0.2, z + 3.4, { roof: ROOF });
-  // Forward superstructure: long bridge deck overhanging the Metel tubes.
-  house(y, slab(11, 38, 5.2, 3.8, 1), z - 0.2, z + 6.6, { rail: 'none' }); const br = sym([[37.6, 2.6], [36.6, 4.4], [33, 6.6], [24, 6.8], [15, 6.2]]); house(y, br, z + 6.6, z + 8.9, { ports: false }); glaze(y, br, z + 7.9, 26, 0.9, 1.15); two((s) => pipe(g, [30, s * 6.4, z + 6.6], [30, s * 5, z + 4.4], 0.18, S)); house(y, slab(15, 22.4, 4.4, 4.4), z + 8.9, z + 11.2); taper(y, [27, 32, 2.2], z + 8.9, [28, 31, 1.5], z + 10.8); headLights(y, 29.6, z + 10.8, 0);
-  popGroup(y, 18.4, 4, z + 6.8, 0); popGroup(y, 18.4, -4, z + 6.8, 0); tower4(y, [15.4, 18.4, 1.3], z + 11.2, [15.6, 17.4, 0.9], z + 17.2, 3); platform(y, 16.4, 0, z + 17.2, 3.4, 3.6); headNet(y, 16.4, z + 18.2, 0.95); tower4(y, [13.4, 15, 0.8], z + 10.6, [10, 10.8, 0.35], z + 25.4, 8, 0.13); arm(y, 11.4, z + 20, 4); arm(y, 10.4, z + 24, 2); dish(y, 34.4, 0, z + 8.9, 0.8, 0, 1);
-  // Pyramid carrying Top Sail, jammer drums on the gallery behind it.
-  house(y, slab(-13.4, 13, 5.4, 5.4, 0.8), z - 0.2, z + 4.8, { roof: ROOF }); taper(y, [-13, -2, 4.4], z + 4.8, [-10, -6, 1.9], z + 18.4); platform(y, -7.6, 0, z + 12, 9, 9); platform(y, -7.6, 0, z + 15.6, 9.6, 7); platform(y, -7.4, 0, z + 18.4, 5, 5); globe(y, -7.8, 2.1, z + 16.9, 1); globe(y, -7.8, 2.6, z + 14.6, 1); globe(y, -12.4, 3.7, z + 10.4, 1.05); globe(y, -12.4, 4, z + 8.1, 1.05); two((s) => { dome(g, -11, s * 3.8, z + 12.2, 0.7, 1.1, WHITE); dome(g, -4, s * 3.8, z + 12.2, 0.7, 1.1, WHITE); bassTilt(y, -4, s * 4.6, z + 4.8, s * 1.2); });
-  taper(y, [-9, -7, 0.9], z + 18.5, [-8.7, -7.3, 0.7], z + 21.6); topPair(y, -8, z + 22, 0.96); for (const v of [-0.6, 0.6]) pipe(g, [-6, v, z + 18], [2.4, v * 0.4, z + 18.6], 0.11, S); pipe(g, [-5, 0, z + 16.6], [1.6, 0, z + 18.4], 0.1, S);
-  // The square funnel.
-  stack(y, [-25.4, -14.4, 4.6], z - 0.2, [-24, -15.6, 3.4], z + 14, 3); g.prism(slab(-24.6, -15, 3.9, 3.9), z + 14.6, z + 14.9, S, DK, K.GRATE); two((s) => { g.box(-19.6, s * 4.4, z + 4.4, 5, 0.3, 2.6, shade(S, 0.5), S, K.SLAT); g.box(-17.5, s * 6.2, z - 0.2, 7.4, 3, 2.8, S, ROOF); });
-  // After house, second director, launcher and the sunken hangar under its sloping roof.
-  house(y, slab(-57, -25.4, 6.2, 5.8, 0.8), d(-40) - 0.4, d(-40) + 3.2, { roof: ROOF }); house(y, slab(-38, -31, 3, 3), d(-40) + 3.2, d(-40) + 6.4, { lean: 0.5 }); taper(y, [-37, -32.6, 2], d(-40) + 6.4, [-36, -33.6, 1.4], d(-40) + 7.6); headLights(y, -34.8, d(-40) + 7.6, Math.PI); g.box(-41, 0, d(-40) + 3.2, 6, 4.6, 0.9, S, p.roof);
-  house(y, slab(-65.6, -57, 4.6, 5.4), d(-61) - 0.4, d(-61) + 4.4, { lean: 0.6 }); for (let i = 0; i < 4; i++) g.box(-64 + i * 1.9, 0, d(-61) + 4.4, 0.2, 8, 0.14, S, shade(p.roof, 1.3)); doorsAft(y, -65.6, 0, d(-61), 6, 3.4); pad(y, -82, -68, 6.2, d(-75) + 0.9, 5.2); g.box(-84.4, 0, d(-84), 2.6, 5, 1.6, S, p.roof);
-  two((s) => { y.boat(-31, s * 6.8, d(-31) + 3.4, 8.6, 2.5); crt(y, 13, s * 3.8, z + 4.8); whip(y, 21, s * 4, z + 11.2, 10); whip(y, 2, s * 4.8, z + 4.8, 12); whip(y, -40, s * 5.4, d(-40) + 3.2, 11); whip(y, -23.6, s * 3, z + 14, 11); y.light(24, s * 5.6, z + 8.9); cans(y, 36, s * 6.6, z, 4); cans(y, -50, s * 6.8, d(-50), 3); ladder(y, 13, s * 5.8, z, z + 5); });
-  bulwark(y, 72, 84, 1, SIDE); sideNo(y, '521', 46, 4.1, 2.8, INK); return finish(y, [12, z + 22, 2.5], { water: 70, keep: [[-75, 0, 10], [32, 6.4, 6], [32, -6.4, 6]] });
-}
-
 /** Krivak: "hot dog pack, smokestack, guns in back" — missile box on the bow, low flat outline, single squat funnel well aft. */
 
 /** Kashin: four low splayed funnels in two pairs, two lattice masts and open launchers at both ends. */

@@ -9,13 +9,13 @@ import { DK, lay, two } from './kit.ts';
 import { DECK, GREEN, PIT, ROOF, SIDE, WELL, anchor, arm, hullNo, louvre, plan, ports, profile, row, shelf, strake, tram, whip } from './soviet_kit.ts';
 import type { Yard } from './yard.ts';
 
-const LINE = hex(0xd4d6d0);
+export const LINE = hex(0xd4d6d0);
 /** Side plating standing on the deck edge from `x0` to `x1`, up to the level `z`, with the deck laid over it. */
-function flank(y: Yard, x0: number, x1: number, z: number, roof: V3 = ROOF, inset = 0.05) { const n = Math.ceil((x1 - x0) / 4), o: P2[] = []; for (let i = 0; i <= n; i++) { const x = x1 - ((x1 - x0) * i) / n; o.push([x, y.hb(x) - inset]); } const q = sym(o), lo = Math.min(y.z(x0), y.z((x0 + x1) / 2), y.z(x1)) - 0.2; y.g.prism(q, lo, z, y.p.steel, roof, K.DECK); return q; }
+export function flank(y: Yard, x0: number, x1: number, z: number, roof: V3 = ROOF, inset = 0.05) { const n = Math.ceil((x1 - x0) / 4), o: P2[] = []; for (let i = 0; i <= n; i++) { const x = x1 - ((x1 - x0) * i) / n; o.push([x, y.hb(x) - inset]); } const q = sym(o), lo = Math.min(y.z(x0), y.z((x0 + x1) / 2), y.z(x1)) - 0.2; y.g.prism(q, lo, z, y.p.steel, roof, K.DECK); return q; }
 /** Deck of a helicopter spot, painted green with the white circle and its aiming marks. */
-function spot(y: Yard, pts: P2[], z0: number, z1: number, x: number, r: number) { const g = y.g; g.prism(pts, z0, z1, y.p.steel, GREEN, K.DECK); circle(g, x, 0, z1 + 0.015, r, 0.3, LINE); circle(g, x, 0, z1 + 0.015, r * 0.35, 0.2, LINE); two((s) => line(g, [x, 0], [x + r * 0.9, s * r * 0.9], z1 + 0.014, 0.2, LINE)); }
+export function spot(y: Yard, pts: P2[], z0: number, z1: number, x: number, r: number) { const g = y.g; g.prism(pts, z0, z1, y.p.steel, GREEN, K.DECK); circle(g, x, 0, z1 + 0.015, r, 0.3, LINE); circle(g, x, 0, z1 + 0.015, r * 0.35, 0.2, LINE); two((s) => line(g, [x, 0], [x + r * 0.9, s * r * 0.9], z1 + 0.014, 0.2, LINE)); }
 /** Bitts, reels, vents and lockers along both deck edges. */
-function gearRow(y: Yard, xs: number[], inset = 0.9) { const g = y.g, S = y.p.steel; for (const [i, x] of xs.entries()) two((s) => { const yy = s * (y.hb(x) - inset), z = y.z(x); if (i % 3 === 0) for (const q of [-0.45, 0.45]) g.cyl(x + q, yy, z, z + 0.6, 0.2, 0.2, DK, shade(S, 0.7), K.STEEL, 1, 8); else if (i % 3 === 1) { g.tube([x, yy - 0.45, z + 0.5], [x, yy + 0.45, z + 0.5], 0.38, 0.38, hex(0x5d5a4e), 9); g.box(x, yy, z, 0.5, 1.1, 0.25, S); } else { g.cyl(x, yy, z, z + 1, 0.28, 0.28, S, null, K.STEEL, 1, 9); g.cyl(x, yy, z + 1, z + 1.2, 0.5, 0.5, S, S, K.STEEL, 1, 9); } }); }
+export function gearRow(y: Yard, xs: number[], inset = 0.9) { const g = y.g, S = y.p.steel; for (const [i, x] of xs.entries()) two((s) => { const yy = s * (y.hb(x) - inset), z = y.z(x); if (i % 3 === 0) for (const q of [-0.45, 0.45]) g.cyl(x + q, yy, z, z + 0.6, 0.2, 0.2, DK, shade(S, 0.7), K.STEEL, 1, 8); else if (i % 3 === 1) { g.tube([x, yy - 0.45, z + 0.5], [x, yy + 0.45, z + 0.5], 0.38, 0.38, hex(0x5d5a4e), 9); g.box(x, yy, z, 0.5, 1.1, 0.25, S); } else { g.cyl(x, yy, z, z + 1, 0.28, 0.28, S, null, K.STEEL, 1, 9); g.cyl(x, yy, z + 1, z + 1.2, 0.5, 0.5, S, S, K.STEEL, 1, 9); } }); }
 
 /** Sovremennyy: 130 mm twins at both ends, Moskit boxes beside the bridge, one broad funnel with a lattice mast and folding hangar behind it. */
 export function sovremennyy(c: ShipClass) {
