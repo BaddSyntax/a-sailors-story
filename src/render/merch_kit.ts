@@ -32,7 +32,7 @@ function outline(s: Solid, r?: 1 | 2): P2[] {
 function house(y: Yard, s: Solid, o: NonNullable<CargoPart[4]>, last: boolean) {
   const { g, p } = y, pts = outline(s, o.r), h0 = o.h ?? 2.7, n = Math.max(1, Math.round((s.z1 - s.z0) / h0)), h = (s.z1 - s.z0) / n, look = o.look ?? 'win', col = o.col !== undefined ? hex(o.col) : p.steel, wall = shade(col, 1);
   let foot = s.z0; for (const [x, yy] of pts) { const u = y.z(x); if (Math.abs(yy) < y.hb(x) + 0.5 && u < foot && foot - u < 1.8) foot = u - 0.05; }
-  g.prism(pts, foot, s.z1, wall, p.roof, K.DECK);
+  g.prism(pts, foot, s.z1, wall, o.deck ? y.deck : p.roof, K.DECK);
   for (let i = 0; i < pts.length; i++) {
     const a = pts[i], b = pts[(i + 1) % pts.length], w = Math.hypot(a[0] - b[0], a[1] - b[1]); if (w < 0.6) continue; const side = Math.abs(a[0] - b[0]) > w * 0.8;
     for (let k = 0; k < n; k++) { const z = s.z0 + h * k; if (k) plate(y, a, b, 0, w, z - 0.1, z + 0.06, 0.07, shade(col, 1.08), K.STEEL);

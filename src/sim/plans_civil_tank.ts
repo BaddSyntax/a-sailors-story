@@ -1,7 +1,7 @@
 import type { Plan } from './shipplan.ts';
 
 /* Tankers, 1942 to today. All float at their laden draught. Colours are those of merchant ships in general, no owner's livery. */
-const RED_DECK: [number, number] = [0x5e342b, 0x6a3029], GREEN_DECK: [number, number] = [0x3a5546, 0x6a3029];
+const RED_DECK: [number, number] = [0x523c35, 0x6a3029], GREEN_DECK: [number, number] = [0x47584e, 0x6a3029];
 export const PLANS_CIVIL_TANK: Plan[] = [
   {
     id: 't2tanker', name: 'SS Mission Buenaventura', cls: 'T2 tanker', nation: 'USA', type: 'AK', role: 'Oil tanker', year: 1944, paint: 'wargrey', coat: [0x4d4a48, 0x6a3029], dim: [159.6, 20.7, 9.2], t: [5700, 21880], kts: 15, power: '6,000 shp turbo-electric, 1 shaft', crew: 52, range: '12,600 nm at 14 kts',
