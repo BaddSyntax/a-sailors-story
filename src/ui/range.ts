@@ -119,7 +119,7 @@ export class TestRange {
     const dead = this.s?.sunk; this.ps.forEach((p, i) => { if (p.hp <= 0) return; const w = WEAPONS[c.mounts[i].w], q = dead ? null : this.want(i), face = c.mounts[i].face * DEG; p.recoil = Math.max(0, p.recoil - dt * (w.kind === 'gun' && w.cal > 200 ? 0.7 : w.kind === 'gun' ? 3 : 0.5)); if (!q) return; const v = this.speed(w) * DEG * dt, cur = wrap(p.brg - face), to = wrap(q.brg - face); p.brg = wrap(face + (w.train ? cur + clamp(to - cur, -v, v) : to)); p.elev += clamp(q.elev - p.elev, -25 * dt, 25 * dt); });
     this.due = this.due.filter((q) => { if (q.t > this.t) return true; if (!dead) this.launch(q.i, q.k); return false; }); this.fly(dt); this.parts.update(dt, -2, 0.5, 0, 0); m.pose(this.ps, mpp);
   }
-  /** Bearings for the directors, clockwise from the bow. */
-  get aims() { return this.aim ? [Math.atan2(-this.aim.y, this.aim.x)] : []; }
+  /** Where the directors should look: bearing clockwise from the bow and elevation, rad. */
+  get look() { return this.aim && !this.s?.sunk ? { brg: Math.atan2(-this.aim.y, this.aim.x), elev: this.lift >= 0 ? this.lift * 0.7 : Math.max(0, Math.atan2(this.aim.z - this.m.c.T - 12, Math.hypot(this.aim.x, this.aim.y))) } : null; }
   dispose() { this.m.body.rotation.set(0, 0, 0); this.m.root.position.z = 0; this.parts.g.dispose(); this.parts.mat.dispose(); this.mat.dispose(); for (const g of this.geo.values()) g.dispose(); this.root.removeFromParent(); }
 }
