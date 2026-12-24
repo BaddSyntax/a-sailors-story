@@ -1,0 +1,33 @@
+import { WEAPONS } from './weapons.ts';
+import type { Gun, Weapon } from './weapons.ts';
+
+/* American guns from the ironclads to the first dreadnoughts, for ships built from plans. Drawn in render/mounts_plan_usa.ts. */
+type G = Partial<Gun> & Pick<Gun, 'cal' | 'len' | 'mass' | 'v0' | 'maxElev' | 'maxRange' | 'rof' | 'barrels' | 'rounds' | 'size'>;
+const gun = (id: string, name: string, g: G) => { WEAPONS[id] = { kind: 'gun', id, name, train: g.cal > 200 ? 3 : g.cal > 100 ? 7 : 15, casing: g.cal < 130, ap: g.cal > 70, engage: Math.round(g.maxRange * 0.65), icon: g.barrels > 1 ? (g.cal > 200 ? 'turret2' : 'dual') : g.cal > 70 ? 'gun' : 'mg', ...g } as Weapon; };
+const like = (id: string, of: string, o: object) => { WEAPONS[id] = { ...WEAPONS[of], ...o, id } as Weapon; };
+gun('us13_35t', '13"/35 Mk 1 twin', { cal: 330.2, len: 35, mass: 512.6, v0: 610, maxElev: 15, maxRange: 11000, rof: 0.35, barrels: 2, rounds: 120, size: 6, armor: 381 });
+gun('us12_35', '12"/35 Mk 1 single', { cal: 304.8, len: 35, mass: 394.6, v0: 640, maxElev: 15, maxRange: 11000, rof: 0.35, barrels: 1, rounds: 60, size: 4.8, armor: 305 });
+gun('us12_35t', '12"/35 Mk 2 twin', { cal: 304.8, len: 35, mass: 394.6, v0: 640, maxElev: 15, maxRange: 11000, rof: 0.35, barrels: 2, rounds: 120, size: 5.6, armor: 381 });
+gun('us12_40t', '12"/40 Mk 3 twin', { cal: 304.8, len: 40, mass: 394.6, v0: 792, maxElev: 15, maxRange: 16000, rof: 0.7, barrels: 2, rounds: 120, size: 6, armor: 305 });
+gun('us10_40t', '10"/40 Mk 3 twin', { cal: 254, len: 40, mass: 231, v0: 823, maxElev: 14, maxRange: 16000, rof: 1.5, barrels: 2, rounds: 120, size: 5.4, armor: 229 });
+gun('us8_35t', '8"/35 Mk 3 twin', { cal: 203.2, len: 35, mass: 113.4, v0: 640, maxElev: 13, maxRange: 9000, rof: 0.8, barrels: 2, rounds: 250, size: 4.2, armor: 140 });
+gun('us8_35', '8"/35 Mk 3 single', { cal: 203.2, len: 35, mass: 113.4, v0: 640, maxElev: 13, maxRange: 9000, rof: 0.8, barrels: 1, rounds: 125, size: 3, armor: 50 });
+gun('us7_45c', '7"/45 Mk 2 casemate', { cal: 177.8, len: 45, mass: 74.8, v0: 823, maxElev: 15, maxRange: 15000, rof: 4, barrels: 1, rounds: 100, size: 2.8, armor: 178, train: 5 });
+gun('us6_50', '6"/50 Mk 6 single', { cal: 152.4, len: 50, mass: 47.6, v0: 853, maxElev: 15, maxRange: 13700, rof: 6, barrels: 1, rounds: 180, size: 2.6 });
+gun('us6_50c', '6"/50 Mk 6 casemate', { cal: 152.4, len: 50, mass: 47.6, v0: 853, maxElev: 15, maxRange: 13700, rof: 6, barrels: 1, rounds: 180, size: 2.6, armor: 127 });
+gun('us6_40', '6"/40 Mk 4 single', { cal: 152.4, len: 40, mass: 47.6, v0: 655, maxElev: 15, maxRange: 9000, rof: 4, barrels: 1, rounds: 150, size: 2.4 });
+gun('us6_40c', '6"/40 Mk 4 casemate', { cal: 152.4, len: 40, mass: 47.6, v0: 655, maxElev: 15, maxRange: 9000, rof: 4, barrels: 1, rounds: 150, size: 2.5, armor: 127 });
+gun('us6_47s', '6"/47 Mk 17 single', { cal: 152.4, len: 47, mass: 47.6, v0: 853, maxElev: 20, maxRange: 17200, rof: 5, barrels: 1, rounds: 200, size: 2.8 });
+gun('us5_40', '5"/40 Mk 3 single', { cal: 127, len: 40, mass: 22.7, v0: 701, maxElev: 15, maxRange: 8700, rof: 8, barrels: 1, rounds: 200, size: 2.1 });
+gun('us5_40c', '5"/40 Mk 3 casemate', { cal: 127, len: 40, mass: 22.7, v0: 701, maxElev: 15, maxRange: 8700, rof: 8, barrels: 1, rounds: 200, size: 2.3, armor: 102 });
+gun('us5_50', '5"/50 Mk 5 single', { cal: 127, len: 50, mass: 22.7, v0: 914, maxElev: 15, maxRange: 12000, rof: 8, barrels: 1, rounds: 200, size: 2.2 });
+gun('us5_50c', '5"/50 Mk 5 casemate', { cal: 127, len: 50, mass: 22.7, v0: 914, maxElev: 15, maxRange: 12000, rof: 8, barrels: 1, rounds: 200, size: 2.4, armor: 51 });
+gun('us4_40', '4"/40 Mk 1 single', { cal: 101.6, len: 40, mass: 15, v0: 610, maxElev: 20, maxRange: 8000, rof: 9, barrels: 1, rounds: 200, size: 1.8 });
+gun('us3_50c', '3"/50 Mk 2 casemate', { cal: 76.2, len: 50, mass: 5.9, v0: 823, maxElev: 15, maxRange: 7900, rof: 15, barrels: 1, rounds: 300, size: 1.6, armor: 51 });
+gun('us15dt', '15" Dahlgren smooth-bore, Ericsson turret', { cal: 381, len: 9, mass: 200, v0: 340, maxElev: 7, maxRange: 2000, rof: 0.12, barrels: 2, rounds: 60, size: 4.2, armor: 279, ap: false, train: 2 });
+gun('us11dt', '11" Dahlgren smooth-bore, Ericsson turret', { cal: 279, len: 12, mass: 75, v0: 340, maxElev: 7, maxRange: 1900, rof: 0.2, barrels: 2, rounds: 80, size: 4, armor: 203, ap: false, train: 2 });
+gun('us11dc', '11" Dahlgren smooth-bore, broadside', { cal: 279, len: 12, mass: 75, v0: 340, maxElev: 12, maxRange: 3000, rof: 0.5, barrels: 1, rounds: 80, size: 2.2, armor: 114, ap: false, train: 2 });
+gun('us15z', '15" pneumatic dynamite gun', { cal: 381, len: 43, mass: 444, v0: 200, maxElev: 16, maxRange: 1600, rof: 0.5, barrels: 1, rounds: 10, size: 3, ap: false, train: 0 });
+like('us18tt', 'uk21t', { name: '18" twin deck tubes', range: 3700, speed: 30, warhead: 75, tubes: 2, rounds: 4, engage: 1800, size: 1.6 });
+like('us18td', 'uk21t', { name: '18" single deck tube', range: 1500, speed: 26, warhead: 55, tubes: 1, rounds: 2, engage: 1000, size: 1.5 });
+like('usmk6m', 'minexvii', { name: 'Mk 6 antenna mine' });

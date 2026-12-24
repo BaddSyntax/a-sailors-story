@@ -1,4 +1,5 @@
 import type { Plan } from './shipplan.ts';
+import './weapons_plan_usa.ts';
 
 /* American ships of the Second World War. */
 export const PLANS_USA_WW2: Plan[] = [
@@ -99,5 +100,40 @@ export const PLANS_USA_WW2: Plan[] = [
     hull: { z: [0, 2.8, 50, 3, 64, 3.4, 80, 4.8, 100, 6.6], rake: 1.6, ports: 1 },
     parts: [['h', 15, 22.4, 0.42, 2.2], ['h', 24.6, 62.6, 0.48, 2.3], ['h', 62, 80.8, 0.44, 2.8], ['h', 72, 80.6, 0.4, 1.1], ['b', 60.8, 71.4, 0.5, 'usdd', 2, { top: 12.4 }], ['f', 52, 12.8, 3.9, 2.4, { rake: 0.3, base: 1.8, cap: 'slant' }], ['m', 61.2, 25.4, 'pole', { rake: 1.2, yards: [21, 2.2] }], ['g', 'sa', 60, 0, 25.4], ['g', 'sg', 60.6, 0, 15.6], ['m', 34.8, 16, 'pole', { rake: 0.8, yards: [11, 1] }], ['g', 'hfdf', 34, 0, 16], ['o', [56.6], 0.72, 7, 1.4], ['r', [47.4, 59], 0.5], ['g', 'mk51', 32.4, 0, 1.2]],
     guns: [['us3_50', [86.4, 78, 18.6], 0, [1, 0.1, 0.1]], ['us40t', 28, 0, 0.3], ['mk15t', 41.6, 0, 0.1], ['hedgehog', 83, 0, 0.05], ['us20', [73.2, 68, 46, 38], 0.55, 0.1], ['dcrail', 2.6, 0.4], ['kgun', [13.4, 11.4, 9.4, 7.4], 0.78]],
+  },
+  {
+    id: 'pce', name: 'USS PCE-867', cls: 'Admirable and PCE classes', nation: 'USA', type: 'PG', role: 'Patrol escort', year: 1945, dim: [56.2, 10.1, 2.74], t: [850, 850], kts: 15.1, power: '2,000 bhp, 2 shafts, diesel', crew: 96, range: '8,500 nm at 12 kts',
+    blurb: 'One stout 180-foot hull served as a fleet minesweeper and, with other gear, as a coastal convoy escort. Both kinds went to friendly navies in numbers and some stayed at sea for half a century.',
+    hull: { z: [0, 2.6, 32.4, 2.8, 32.4, 4.2, 76, 4.5, 100, 5.9], rake: 1, ports: 1, sd: 0.72, sw: 0.5, stern: 'round', full: 2.4 },
+    parts: [['h', 21, 26.4, 0.4, 2.2], ['h', 37.4, 48.4, 0.56, 1.3], ['h', 49, 76, 0.72, 1.9], ['h', 54, 75, 0.56, 1.3], ['b', 58, 72, 0.44, 'usdd', 1, { top: 10.4 }], ['g', 'mk51', 60, 0, 1.4], ['f', 42.8, 8.6, 2.4, 1.6], ['m', 54, 22, 'pole', { yards: [20.4, 2, 13.6, 1] }], ['g', 'sa', 54, 0, 22], ['o', [42], 0.62, 6, 0.8], ['k', 47, 0.4, 4.6, -10, 0.3], ['r', [52, 57], 0.86]],
+    guns: [['us3_50', 82.4, 0, 0.3], ['us40t', [30.4, 15.6, 6.6], 0, [0.9, 0.3, 0.3]], ['hedgehog', 78.4, 0], ['us20', [56.4, 73.4], 0.5, 0.1], ['dcrail', 2.6, 0.4], ['kgun', [19.6, 11], 0.8]],
+  },
+  {
+    id: 'pc173', name: 'USS PC-597', cls: 'PC (173-foot) class', nation: 'USA', type: 'PG', role: 'Submarine chaser', year: 1943, dim: [52.9, 7.1, 2.36], t: [414, 463], kts: 19, power: '2,880 bhp, 2 shafts, diesel', crew: 59, range: '4,800 nm at 12 kts',
+    blurb: 'More than 300 of these steel submarine chasers were launched, small enough to build on the Great Lakes and big enough to cross the Atlantic. They shepherded coastal convoys and led landing craft to the beach.',
+    hull: { z: [0, 2.45, 30, 2.25, 55, 2.6, 80, 3.1, 100, 3.8], rake: 0.8, ports: 1, stern: 'transom', sd: 0.72 },
+    parts: [['h', 47.6, 52.4, 0.4, 2.2], ['h', 52.4, 75.6, 0.62, 2.1], ['h', 54, 67, 0.44, 0.9], ['b', 66.8, 75, 0.5, 'usdd', 1, { top: 6.4 }], ['f', 50.2, 6.6, 1.6, 1.1], ['m', 61.8, 14.6, 'tripod', { legs: 2, yards: [13, 1.4] }], ['g', 'sa', 61.7, 0, 14.6], ['o', [41], 0.5, 5, 0.5], ['k', 46.6, 0.3, 4.4, -9, 0.5], ['r', [57, 62], 0.7]],
+    guns: [['us3_50', 82, 0, 0.1], ['us40s', 28.8, 0, 0.2], ['mousetrap', 87, 0.4, 0, { face: 0 }], ['us20', [58, 71], 0.4, 0.1], ['us20', 34.4, 0], ['dcrail', 2.6, 0.4], ['kgun', 20, 0.75]],
+  },
+  {
+    id: 'erie', name: 'USS Erie', cls: 'Erie class', nation: 'USA', type: 'PG', role: 'Gunboat', year: 1940, dim: [100.1, 12.6, 3.45], t: [2000, 2339], kts: 20, power: '6,200 shp, 2 shafts', crew: 236, range: '8,000 nm at 12 kts', arm: [89, 32, 25],
+    blurb: 'A handsome patrol gunboat with a clipper bow, as big and as heavily gunned as the treaties let a ship of her kind be. Erie burned out at Curacao in 1942 after a U-boat torpedoed her; her sister Charleston served off Alaska.',
+    hull: { z: [0, 4.2, 30, 3.6, 60, 3.9, 80, 4.9, 100, 6.1], bow: 'clipper', rake: 4.4, stern: 'counter', over: 3, ports: 2, sd: 0.56, sw: 0.16, form: 'cr' },
+    parts: [['h', 22.4, 76.6, 0.62, 2.4], ['h', 30.6, 39.8, 0.4, 2.8], ['h', 43, 53, 0.36, 2], ['h', 54.4, 70.6, 0.46, 2.7], ['b', 55, 67, 0.42, 'us', 2, { top: 12.6 }], ['g', 'mk33', 64, 0, 0.6], ['f', 50, 16.2, 3.6, 2.9, { rake: 0.8 }], ['m', 56.4, 31.5, 'pole', { at: 16.4, r: 1.6, rake: 2.7, yards: [26, 2.8] }], ['m', 39.2, 23, 'pole', { rake: 0.6, yards: [19, 1.8] }], ['o', [47.8, 58], 0.84, 8.5, 0.6], ['l', [38.6], 0.2, 0.8], ['k', 42.6, 0.6, 7, 5, 0.6], ['w', 88, 0.6]],
+    guns: [['us6_47s', [82.6, 74, 27.6, 18.8], 0, [0.3, 0.2, 0.2, 0.3]], ['us11q', [68.6, 33], 0.34, 0.1], ['us50s', [61, 41], 0.4, 0.1]],
+  },
+  {
+    id: 'treasury', name: 'USCGC Spencer', cls: 'Treasury class', nation: 'USA', type: 'PG', role: 'Coast Guard cutter', year: 1944, dim: [99.7, 12.5, 3.8], t: [2350, 2350], kts: 19, power: '5,250 shp, 2 shafts', crew: 123, range: '9,500 nm at 11 kts',
+    blurb: 'Seven big cutters built for the open Atlantic, which proved to be among its best convoy escorts. Spencer sank U-175 in April 1943, and some of the class were still at work in the 1980s.',
+    hull: { z: [0, 5.3, 18, 4.9, 18, 3.9, 61, 4, 61, 5.2, 100, 7], rake: 1.8, stern: 'cruiser', ports: 2, sd: 0.56, form: 'cr' },
+    parts: [['h', 18.4, 28.4, 0.5, 2.2], ['h', 31.6, 60.6, 0.6, 2.9], ['h', 31.8, 37, 0.42, 1.3], ['h', 44.8, 57, 0.44, 3], ['h', 55, 60.4, 0.52, 3.2], ['h', 60.8, 66, 0.52, 4.8], ['h', 66, 82, 0.5, 2.7], ['b', 56.4, 66.4, 0.5, 'us', 1, { top: 14.4 }], ['g', 'brrange9', 63.8, 0, 0.8], ['f', 52.4, 16, 4.3, 3.2], ['m', 59.8, 38, 'pole', { rake: 1.8, yards: [31, 2.6, 22, 1.4] }], ['g', 'sa', 58, 0, 38], ['g', 'sg', 58.9, 0, 20], ['m', 37.6, 13, 'pole', { yards: [11, 1] }], ['g', 'hfdf', 37.6, 0, 13], ['o', [54], 0.78, 9, 1.2], ['r', [40, 45], 0.66], ['g', 'mk51', 46.6, 0, 1.2]],
+    guns: [['us5_51', [77, 22.6], 0, [0.1, 0.1]], ['us3_50', [85.6, 34], 0, [0.2, 0.1]], ['us3_50', 69.6, 0.4, 0.1], ['hedgehog', 72.4, 0.5, 0, { face: 0 }], ['us20', [46, 49.6, 60, 65], 0.5, 0.1], ['dcrail', 2.6, 0.35], ['kgun', [15, 12.4, 9.8], 0.8]],
+  },
+  {
+    id: 'lake', name: 'USCGC Sebago', cls: 'Lake class', nation: 'USA', type: 'PG', role: 'Coast Guard cutter', year: 1941, dim: [76.2, 12.8, 3.94], t: [1662, 2075], kts: 17, power: '3,350 shp, 1 shaft, turbo-electric', crew: 97, 
+    blurb: 'Ten ocean cutters lent to Britain in 1941 as the Banff class sloops. Sebago became HMS Walney and was lost charging the boom at Oran.',
+    hull: { z: [0, 4.6, 16, 4.2, 16, 3.6, 70, 3.8, 100, 5.8], rake: 1.2, bow: 'raked', stern: 'cruiser', ports: 1, sd: 0.56, form: 'cr', full: 2.2 },
+    parts: [['h', 37.4, 70, 0.6, 2.3], ['h', 39, 66, 0.42, 1.9], ['b', 56.6, 67.4, 0.48, 'us', 1, { top: 11 }], ['g', 'brrange9', 63, 0, 0.8], ['f', 53.2, 14.4, 2.9, 2.6], ['m', 59.4, 30, 'pole', { rake: 1.7, yards: [24.4, 2.4] }], ['o', [58], 0.78, 8, 1], ['l', [44.6], 0, 1.4], ['v', [47.6, 50], 0.24, 0.4]],
+    guns: [['us5_51', 82.6, 0, 0.1], ['us3_50', [73.6, 32.4], 0, [0.3, 0.1]], ['us57_45', [69, 40], 0.34, 0.1], ['dcrail', 2.6, 0.35]],
   },
 ];

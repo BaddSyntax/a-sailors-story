@@ -6,9 +6,9 @@ import { MEDIUM, open } from './mounts_medium.ts';
 import { TURRETS } from './mounts_turret.ts';
 
 /* Mounts of the ironclad and pre-dreadnought years. Their weapon data is in sim/weapons_plan.ts. */
-interface Round { f: number; b: number; w: number; h: number; cal: number; l: number; gap: number; n?: number; /** how square the plan is: 2 is an ellipse */ q?: number; hoods?: P2[] }
+export interface Round { f: number; b: number; w: number; h: number; cal: number; l: number; gap: number; n?: number; /** how square the plan is: 2 is an ellipse */ q?: number; hoods?: P2[] }
 /** Gunhouse with one curved wall and a nearly flat roof. */
-function round(p: Paint, o: Round): MountModel {
+export function round(p: Paint, o: Round): MountModel {
   const g = new Geo(), S = p.steel, q = o.q ?? 2.3, tz = o.h * 0.5, at = (k: number) => mir(oval(o.f * k, o.b * k, o.w * k, q, 12)), n = o.n ?? 2; stack(g, [[0, at(1)], [o.h * 0.86, at(0.985)], [o.h, at(0.93)]], S, shade(p.roof, 1.02)); g.cyl(0, 0, -0.25, 0.02, o.w * 0.98, o.w * 0.98, shade(S, 0.8), null, K.STEEL, 1, 26);
   const ys = n > 1 ? rowOf(n, o.gap) : [0]; for (const y of ys) { const e = o.f * Math.pow(Math.max(0.05, 1 - Math.pow(Math.abs(y) / o.w, q)), 1 / q); g.box(e - 0.16, y, tz - o.cal * 1.7, 0.5, o.cal * 3.6, o.cal * 4.6, shade(S, 0.92), S); g.box(e + 0.08, y, tz - o.cal * 1.3, 0.05, o.cal * 2.6, o.cal * 3.8, DK, DK, K.DARK); }
   for (const [x, y] of o.hoods ?? [[o.f * 0.15, 0], [o.f * 0.1, o.w * 0.55], [o.f * 0.1, -o.w * 0.55]]) hood(g, p, x, y, o.h, o.w * 0.28, o.w * 0.24, 0.45);
@@ -16,7 +16,7 @@ function round(p: Paint, o: Round): MountModel {
   return { base: g, barrel: gunTube(p, { l: o.f + o.l, cal: o.cal, k: [0.3, 0.62] }), ys, tx: 0, tz, muzzle: o.f + o.l + 0.012 };
 }
 /** Muzzle of a broadside gun showing in a gunport. */
-function port(p: Paint, cal: number, l: number, r: number): MountModel { const g = new Geo(), S = shade(p.dark, 1.6); g.box(0.86, 0, 0.75, 0.2, 1.15, 1.25, DK, DK, K.DARK); two((s) => g.box(0.93, s * 0.64, 0.68, 0.16, 0.13, 1.4, S, S)); for (const z of [0.62, 2]) g.box(0.93, 0, z, 0.16, 1.4, 0.13, S, S); const b = new Geo(), c = p.dark; b.tube([0, 0, 0], [l * 0.55, 0, 0], r, r * 0.86, c, 14); b.tube([l * 0.55, 0, 0], [l - 0.16, 0, 0], r * 0.8, r * 0.62, c, 14); b.tube([l - 0.16, 0, 0], [l, 0, 0], r * 0.76, r * 0.72, c, 14); b.tube([l - 0.01, 0, 0], [l + 0.01, 0, 0], cal * 0.5, cal * 0.5, shade(c, 0.4), 12, K.DARK); return { base: g, barrel: b, ys: [0], tx: 0, tz: 1.32, muzzle: l + 0.012 }; }
+export function port(p: Paint, cal: number, l: number, r: number): MountModel { const g = new Geo(), S = shade(p.dark, 1.6); g.box(0.86, 0, 0.75, 0.2, 1.15, 1.25, DK, DK, K.DARK); two((s) => g.box(0.93, s * 0.64, 0.68, 0.16, 0.13, 1.4, S, S)); for (const z of [0.62, 2]) g.box(0.93, 0, z, 0.16, 1.4, 0.13, S, S); const b = new Geo(), c = p.dark; b.tube([0, 0, 0], [l * 0.55, 0, 0], r, r * 0.86, c, 14); b.tube([l * 0.55, 0, 0], [l - 0.16, 0, 0], r * 0.8, r * 0.62, c, 14); b.tube([l - 0.16, 0, 0], [l, 0, 0], r * 0.76, r * 0.72, c, 14); b.tube([l - 0.01, 0, 0], [l + 0.01, 0, 0], cal * 0.5, cal * 0.5, shade(c, 0.4), 12, K.DARK); return { base: g, barrel: b, ys: [0], tx: 0, tz: 1.32, muzzle: l + 0.012 }; }
 const PLAN_MOUNTS: Record<string, (p: Paint) => MountModel> = {
   uk12_35t: (p) => round(p, { f: 4.1, b: 5.2, w: 3.9, h: 2.6, cal: 0.305, l: 5.4, gap: 2.3, q: 3 }), uk12_40t: (p) => round(p, { f: 4.4, b: 5.4, w: 3.9, h: 2.6, cal: 0.305, l: 6.6, gap: 2.3, q: 3.4 }), us10_30t: (p) => round(p, { f: 3.9, b: 3.9, w: 3.9, h: 2.4, cal: 0.254, l: 3.6, gap: 1.9, q: 2 }),
   ru12_40t: (p) => round(p, { f: 4.0, b: 4.9, w: 3.7, h: 2.6, cal: 0.305, l: 6.6, gap: 2.2, q: 2.2 }), ru6_45t: (p) => round(p, { f: 2.3, b: 2.5, w: 2.25, h: 2.2, cal: 0.152, l: 4.0, gap: 1.35, q: 2 }), se152_50t: (p) => round(p, { f: 2.4, b: 3.0, w: 2.2, h: 2.2, cal: 0.152, l: 4.8, gap: 1.4, q: 3 }), se152_50: (p) => round(p, { f: 1.9, b: 2.3, w: 1.7, h: 2.2, cal: 0.152, l: 4.8, gap: 0, n: 1, q: 3 }),
