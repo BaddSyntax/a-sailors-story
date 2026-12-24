@@ -2,9 +2,10 @@ import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { PLANES } from './planedefs.ts';
 import { SHEDS } from './sheds.ts';
+import type { Shed } from './sheds.ts';
 import { AMPH_DECKS } from './ships_amph.ts';
 import './plans.ts';
-import { PLANS, deckOf } from './shipplan.ts';
+import { PLANS, deckOf, shedOf } from './shipplan.ts';
 import type { Flight, Plane } from './air.ts';
 import { box, foot, meets, nose, work } from './footprint.ts';
 import type { Foot } from './footprint.ts';
@@ -88,7 +89,7 @@ export const DECKS: Record<string, DeckSpec> = {
   },
 };
 // Flight decks of ships built from plans, worked out when somebody asks for them.
-for (const p of Object.values(PLANS)) if (p.fd) { let d: DeckSpec | undefined; Object.defineProperty(DECKS, p.id, { enumerable: true, configurable: true, get: () => (d ??= deckOf(p.id)) }); }
+for (const p of Object.values(PLANS)) if (p.fd) { let d: DeckSpec | undefined; Object.defineProperty(DECKS, p.id, { enumerable: true, configurable: true, get: () => (d ??= deckOf(p.id)) }); } else if (p.air && p.parts.some((q) => q[0] === 'p') && PLANES[p.air[0][0].split('|')[0]]?.kind === 'helo') { let s: Shed | undefined; Object.defineProperty(SHEDS, p.id, { enumerable: true, configurable: true, get: () => (s ??= shedOf(p.id)) }); }
 
 const isHelo = (p: { type: string }) => PLANES[p.type].kind === 'helo';
 /** Distance behind an aircraft on the catapult to the hinge of its blast deflector, and the size of the deflector. */

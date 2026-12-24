@@ -1,7 +1,7 @@
 import { AMPH_SHEDS } from './ships_amph.ts';
 
 /** Landing spots of ships other than carriers. Metres from the middle of the ship, bow forward. */
-export interface Shed { /** landing deck height */ z: number; /** middle of the spot */ pad: number; /** hangar door, with a hangar behind each of `ys` */ door?: number; ys: number[]; /** or a lift down to a hangar in the hull */ lift?: number; /** half the beam there */ hb: number; /** door size */ w?: number; h?: number }
+export interface Shed { /** landing deck height */ z: number; /** middle of the spot */ pad: number; /** hangar door, with a hangar behind each of `ys` */ door?: number; ys: number[]; /** or a lift down to a hangar in the hull */ lift?: number; /** half the beam there */ hb: number; /** door size, and how far the hangar goes in (15.6) */ w?: number; h?: number; deep?: number }
 const shed = (z: number, pad: number, door: number, ys: number[], hb: number, w = 5.2, h = 4.4): Shed => ({ z, pad, door, ys, hb, w, h });
 export const SHEDS: Record<string, Shed> = {
   spruance: shed(9.56, -42.5, -31.1, [0], 8, 6.5, 5), bunkerhill: shed(9.7, -42, -30.5, [3.4, -3.4], 8, 5.4, 4.2), perry: shed(4.29, -53, -42.4, [3.1, -3.1], 6.5), knox: shed(6.86, -42.5, -31.5, [0], 6.2, 6.4, 4.4),

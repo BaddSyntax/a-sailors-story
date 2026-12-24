@@ -6,7 +6,7 @@ import { BOOT, DK, GLASS, RED, TEAK, two } from './kit.ts';
 import { platform } from './fittings.ts';
 import { Yard } from './yard.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { PLANS, at, deckZ, isCase, layoutOf, linesOf, stepsOf } from '../sim/shipplan.ts';
+import { PLANS, at, deckZ, isCase, layoutOf, linesOf, shedOf, stepsOf } from '../sim/shipplan.ts';
 import { hullNumber } from './hullnum.ts';
 import { flightDeck } from './flatdeck.ts';
 import { formOf } from '../sim/hullform.ts';
@@ -71,7 +71,7 @@ class PlanYard extends Yard {
 
 const wall = (y: Yard, n: string) => (n === 'dark' ? y.p.dark : y.p.steel);
 /** A house or bridge tier: walls, deck edge, doors and ports, rail. */
-function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: number; deck?: 1; rail?: 0 | 1 | 2; next?: Solid }) {
+function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: number; deck?: 1; rail?: 0 | 1 | 2; blind?: 1; next?: Solid }) {
   const { g, p } = y, late = y.plan.year > 1950, l = s.x1 - s.x0, a = s.h0, b = s.h1, ch = Math.min(o.ch ?? Math.min(1.4, Math.min(a, b) * 0.3), l * 0.4, Math.min(a, b) * 0.6), pts: P2[] = [];
   const arc = (x: number, hw: number, dir: number) => { const R = Math.min(hw, l * 0.45), n = 6; for (let i = 0; i <= n; i++) { const t = -Math.PI / 2 + (Math.PI * i) / n; pts.push([x + dir * (Math.cos(t) * R - R), s.y + dir * Math.sin(t) * hw]); } };
   if (s.round) { for (let i = 0; i < 20; i++) { const t = (i / 20) * 6.2832; pts.push([(s.x0 + s.x1) / 2 + Math.cos(t) * (l / 2), s.y + Math.sin(t) * a]); } }
@@ -79,7 +79,7 @@ function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: numbe
   // Sink the foot to the deck wherever the sheer falls away beneath it.
   let z0 = s.z0; for (const [x, yy] of pts) { const u = y.z(x); if (Math.abs(yy) < y.hb(x) + 0.5 && u < z0 && z0 - u < 1.6) z0 = u - 0.05; } const cx = (s.x0 + s.x1) / 2, h = s.z1 - s.z0, lean = o.lean ?? 0, top = lean ? pts.map(([x, yy]): P2 => [x - Math.sign(x - cx) * Math.min(Math.abs(x - cx), lean), yy - Math.sign(yy - s.y) * Math.min(Math.abs(yy - s.y), lean)]) : pts;
   const levels = Math.max(1, Math.round(h / 2.6)), planked = o.deck && y.plan.year < 1950; g.prism(pts, z0, s.z1, p.steel, planked ? TEAK : late && (y.c.nation === 'USSR' || y.c.nation === 'Russia') ? hex(0x60463d) : p.roof, planked ? K.TEAK : K.DECK, top);
-  if (h > 1.6 && l > 2) { const n = pts.length; for (let i = 0; i < n; i++) { const u = pts[i], v = pts[(i + 1) % n], w = Math.hypot(v[0] - u[0], v[1] - u[1]); if (w < 1.6) continue; const dx = (v[0] - u[0]) / w, dy = (v[1] - u[1]) / w, nx = dy, ny = -dx, ang = Math.atan2(ny, nx), m = Math.max(1, Math.floor(w / 2.5)); for (let q = 0; q < levels; q++) for (let j = 0; j < m; j++) { const t = ((j + 0.5) / m) * w, z = s.z0 + (h * q) / levels, off = lean * ((q + 0.5) / levels), X = u[0] + dx * t - nx * off, Y = u[1] + dy * t - ny * off, kk = (i * 5 + j * 3 + q * 2) % 7; if (kk === 2) g.box(X, Y, z + 0.12, 0.14, 0.85, 1.75, shade(p.steel, 0.72), shade(p.steel, 0.9), K.STEEL, ang); else if (!s.glass || q < levels - 1) g.box(X, Y, z + (h / levels) * 0.58, 0.08, 0.36, 0.36, DK, DK, K.DARK, ang); } } }
+  if (h > 1.6 && l > 2 && !o.blind) { const n = pts.length; for (let i = 0; i < n; i++) { const u = pts[i], v = pts[(i + 1) % n], w = Math.hypot(v[0] - u[0], v[1] - u[1]); if (w < 1.6) continue; const dx = (v[0] - u[0]) / w, dy = (v[1] - u[1]) / w, nx = dy, ny = -dx, ang = Math.atan2(ny, nx), m = Math.max(1, Math.floor(w / 2.5)); for (let q = 0; q < levels; q++) for (let j = 0; j < m; j++) { const t = ((j + 0.5) / m) * w, z = s.z0 + (h * q) / levels, off = lean * ((q + 0.5) / levels), X = u[0] + dx * t - nx * off, Y = u[1] + dy * t - ny * off, kk = (i * 5 + j * 3 + q * 2) % 7; if (kk === 2) g.box(X, Y, z + 0.12, 0.14, 0.85, 1.75, shade(p.steel, 0.72), shade(p.steel, 0.9), K.STEEL, ang); else if (!s.glass || q < levels - 1) g.box(X, Y, z + (h / levels) * 0.58, 0.08, 0.36, 0.36, DK, DK, K.DARK, ang); } } }
   if (s.glass) glaze(y, top, s.z1 - Math.min(1.25, h * 0.55), Math.min(0.78, h * 0.34), cx, late);
   const rail = o.rail ?? (s.round && l < 5 ? 0 : late ? 2 : y.plan.year < 1922 ? 2 : l > 26 ? 2 : 1); if (rail && h > 0.9) edge(y, top, s.z1, rail === 1 && !late ? 1 : 0, o.next); g.prism(top.map(([x, yy]): P2 => [cx + (x - cx) * 1.004, s.y + (yy - s.y) * 1.02]), s.z1 - 0.14, s.z1 - 0.02, shade(p.steel, 1.12), p.roof); void wall;
 }
@@ -180,7 +180,7 @@ export function planHull(c: ShipClass): Yard {
   const part = (q: typeof p.parts[number], i: number, B: number, oy: number) => {
     const mine = l.solids.filter((s) => s.part === i).map((s) => (oy ? { ...s, y: s.y - oy } : s)), top = (x: number, yy: number) => Math.max(l.top(x, yy + oy, p.fd && !oy ? p.fd.z - 1.5 : 999), y.z(x));
     switch (q[0]) {
-      case 'h': { const o = q[5] ?? {}; for (const s of mine) block(y, s, { r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail }); break; }
+      case 'h': { const o = q[5] ?? {}; for (const s of mine) block(y, s, { r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail, blind: o.blind }); break; }
       case 'b': { if (q[4] === 'fly') { flying(y, mine[0]); break; } const o = q[6] ?? {}, r = ['open', 'usdd', 'ijn', 'fr', 'it'].includes(q[4]) || o.r ? 1 : 0; mine.forEach((s, k) => block(y, s, { r: o.r ?? r, ch: o.ch, lean: o.lean, rail: ['turm', 'it', 'fr', 'pagoda'].includes(q[4]) && k && k < mine.length - 1 ? 0 : k === mine.length - 1 ? 1 : 2, next: mine[k + 1] })); crown(y, mine, q[4]); break; }
       case 'f': { const [, a, t, len, w, o = {}] = q; for (const s of mine) if (!s.round) block(y, s, { rail: 0, ch: 0.6 }); for (const s of mine.filter((k) => k.round && k.z1 === t)) { funnel(y, X(a), s.y, s.z0, t, len, w, o); for (const u of o.to ?? []) trunk(y, X(u), l.top(X(u), 0, s.z0 + 3), X(a) - (o.rake ?? 0) * 0.3 + Math.sign(X(u) - X(a)) * len * 0.12, s.z0 + (t - s.z0) * 0.5, len, w); } break; }
       case 'm': { const [, a, t, st, o = {}] = q; const base = top(X(a), (o.y ?? 0) * B); mast(y, X(a), base, t, st, o); const A = o.arms ?? []; for (let i = 0; i < A.length; i += 2) { const x = X(a), z = A[i], r = A[i + 1], d = Math.sign(r) * 0.6, e = [Math.min(x - d, x + r + d), Math.max(x - d, x + r + d)], Y = (o.y ?? 0) * B; g.prism([[e[0], Y - 0.6], [e[1], Y - 0.6], [e[1], Y + 0.6], [e[0], Y + 0.6]], z - 0.2, z, y.p.steel, y.p.roof, K.DECK); for (const u of [0.45, -0.45]) g.tube([x, Y + u, Math.max(base + 0.1, z - 0.2 - Math.abs(r) * 0.8)], [x + r, Y + u, z - 0.2], 0.08, 0.08, y.p.steel, 5, K.STEEL, false); } break; }
@@ -193,7 +193,9 @@ export function planHull(c: ShipClass): Yard {
       case 't': for (const s of mine) { g.cyl((s.x0 + s.x1) / 2, s.y, s.z0 - 0.3, s.z1, s.h0, s.h0, y.p.steel, y.p.roof, K.DECK, 1, 20); if (s.h0 > 1.6) ringRail(y, (s.x0 + s.x1) / 2, s.y, s.z1, s.h0 - 0.1, s.h0 - 0.1, 14); } break;
       case 'r': for (const a of q[1]) two((s) => { const x = X(a), Y = s * q[2] * B; y.raft(x, Y, top(x, Y)); busy.push([x, Y, 1.3]); }); break;
       case 'w': y.breakwater(X(q[1]), Math.min(6, y.hb(X(q[1])) * 0.75), q[2] ?? (L > 130 ? 1.2 : 0.7)); break;
-      case 'p': { const x = X(q[1]), r = q[2] ?? 7, z = top(x, 0) + 0.03; ringPaint(y, x, z, r); break; }
+      case 'p': { const x = X(q[1]), r = q[2] ?? 7, z = top(x, 0) + 0.03; ringPaint(y, x, z, r);
+        if (p.air && !p.fd) { const s = shedOf(p.id); if (s.door !== undefined) for (const v of s.ys) { const w = s.w!, h = s.h!, c = shade(y.p.steel, 0.86); y.g.box(s.door - 0.03, v, s.z, 0.12, w, h, c, c, K.STEEL); for (let k = 0.5; k < h - 0.1; k += 0.5) y.g.box(s.door - 0.09, v, s.z + k, 0.05, w - 0.1, 0.06, shade(c, 0.8), shade(c, 0.8), K.STEEL); } else if (s.lift) y.g.box(s.lift, 0, s.z - 0.02, 12.4, 6.2, 0.05, shade(y.p.roof, 0.85), shade(y.p.roof, 0.85), K.DECK); }
+        break; }
       case 'n': for (let a = q[1]; a < q[2]; a += Math.max(3, 700 / L)) two((s) => { const x = X(a), z = Math.min(2.2, y.z(x) * 0.35), [e, xx] = y.skinY(x, z), z2 = y.z(x) - 0.4, x2 = x - Math.min(8, L * 0.05), [e2, xx2] = y.skinY(x2, z2); if (c.mounts.some((m) => isCase(m.w) && Math.abs(m.x - x2) < 2.6)) return; g.tube([xx, s * (e + 0.1), z], [xx2, s * (e2 + 0.12), z2], 0.09, 0.07, shade(y.p.steel, 0.8), 4); }); break;
     }
   };
@@ -201,6 +203,8 @@ export function planHull(c: ShipClass): Yard {
   if (p.fd) { flightDeck(y, p, l, y.sideCol); const m = l.items.filter((q) => q.oy && q.q[0] === 'm').map((q) => q.q as [string, number, number])[0], [fx, fz] = p.flag ?? (m ? [m[1] - 0.4, m[2] * 0.72 + p.fd.z * 0.28] : [1.5, p.fd.z + 3]); if (!p.flag && m) y.offset(p.fd.isle![0], () => y.flag(c.nation, X(fx), fz, 2.6)); else y.flag(c.nation, X(fx), fz, 2.4); return y; }
   // Deck fittings on whatever deck is left clear.
   const keep: [number, number, number][] = [[L * 0.43, 0, L * 0.04], ...busy]; for (const m of c.mounts) if (m.z > 0) keep.push([m.x, m.y, WEAPONS[m.w].size * 1.2 + 0.8]); for (const s of l.solids) { const w = Math.max(s.h0, s.h1), n = Math.ceil((s.x1 - s.x0) / 2); for (let i = 0; i <= n; i++) for (let v = -w; v <= w + 0.1; v += Math.max(1.2, w)) keep.push([s.x0 + ((s.x1 - s.x0) * i) / n, s.y + v, 1.9]); }
+  // Nothing stands in the way of helicopters, on the spot or between it and the hangar.
+  for (const q of p.parts) if (q[0] === 'p') { const x = X(q[1]), r = (q[2] ?? 7) + 1, s = p.air && !p.fd ? shedOf(p.id) : undefined, to = s ? (s.door ?? s.lift! + 6) : x; for (let v = x; v <= Math.max(x, to); v += 3) keep.push([v, 0, v === x ? r : 5.5]); }
   y.clutter(-L * 0.47, L * 0.4, Math.round(L / 3), keep); const f = p.flag ?? [2, y.z(-L * 0.48) + 5.2]; y.flag(c.nation, X(f[0]), f[1], L > 130 ? 3 : L > 70 ? 2 : 1.4); return y;
 }
 /** Landing circle and line on a helicopter deck. */

@@ -32,7 +32,7 @@ export const PLANS_EUROPE4: Plan[] = [
   },
   {
     id: 'nordkapp', name: 'Nordkapp', cls: 'Nordkapp class', nation: 'Norway', type: 'PG', role: 'Coast guard ship', year: 1982, num: 'W320', dim: [105, 14.6, 4.9], t: [2700, 3200], kts: 23, power: '14,400 bhp, 2 shafts, diesel', crew: 55, range: '7,500 nm at 15 kts',
-    blurb: 'Three big coast guard ships strengthened for ice, watching the fishing grounds from the North Sea to Svalbard. Andenes sailed to the Gulf in 1990 to support the Danish corvette sent there.',
+    air: [['lynx', 1]], blurb: 'Three big coast guard ships strengthened for ice, watching the fishing grounds from the North Sea to Svalbard. Andenes sailed to the Gulf in 1990 to support the Danish corvette sent there.',
     hull: { z: [0, 5.2, 31, 5.2, 32.6, 6.4, 75, 6.8, 100, 9.4], rake: 5, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['p', 16, 6.6], ['h', 31.6, 46, 0.7, 5.4], ['h', 46, 73.4, 0.8, 4.6], ['h', 47.4, 73, 0.64, 2.8], ['m', 50.4, 20, 'mack', { at: 19.6, r: 2.8, yards: [] }], ['m', 51.4, 24.6, 'lattice', { at: 24.2, r: 1.2, yards: [] }], ['g', 'aws6', 51.4, 0, 24.6], ['m', 64, 26, 'pole', { yards: [22, 2.4] }], ['b', 66.6, 73.6, 0.7, 'late', 1, { top: 17.2 }], ['g', 'nlv200', 69, 0, 0.6], ['o', [42], 0.86, 7, 0.4], ['h', 73.6, 79, 0.5, 2]],
     guns: [['se57', 82.4, 0, 0.1], ['fr20', [60, 36], 0.86, 0.1], ['mk32', 56, 0.9, 0.1]],
@@ -46,7 +46,7 @@ export const PLANS_EUROPE4: Plan[] = [
   },
   {
     id: 'thetis91', name: 'Thetis', cls: 'Thetis class', nation: 'Denmark', type: 'PG', role: 'Arctic patrol frigate', year: 1991, num: 'F357', dim: [112.5, 14.4, 5.6], t: [2600, 3500], kts: 21.5, power: '12,000 bhp, 1 shaft, diesel', crew: 61, range: '8,500 nm at 15.5 kts',
-    blurb: 'Four patrol frigates for Greenland and the Faroes, able to push through ice almost a metre thick. The air search radar turns inside the great white ball on top of the mast to keep the ice off.',
+    air: [['lynx', 1]], blurb: 'Four patrol frigates for Greenland and the Faroes, able to push through ice almost a metre thick. The air search radar turns inside the great white ball on top of the mast to keep the ice off.',
     hull: { z: [0, 5, 40, 5, 42, 8, 74, 7.4, 100, 7.8], rake: 5, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['p', 12, 6.8], ['h', 25.4, 40.6, 0.74, 5.2], ['h', 41, 49.6, 0.7, 6], ['h', 49.6, 57.6, 0.6, 1.6], ['h', 57.4, 73, 0.84, 5.4], ['m', 60, 24.6, 'tower', { at: 24.2, r: 2, yards: [21.6, 3] }], ['g', 'aws6r', 60, 0, 24.6], ['g', 'nlv200', 65, 0, 0.8], ['b', 67, 73, 0.8, 'late', 1, { top: 15.4 }], ['o', [46.6], 0.88, 7, 1]],
     guns: [['it76_62m', 79.4, 0, 0.1], ['fr20', [38.6], 0.6, 0.1], ['dcrail', 1.6, 0.5]],
@@ -55,12 +55,12 @@ export const PLANS_EUROPE4: Plan[] = [
     id: 'nielsjuel', name: 'Niels Juel', cls: 'Niels Juel class', nation: 'Denmark', type: 'PG', role: 'Corvette', year: 1981, num: 'F354', dim: [84, 10.3, 3.1], t: [1190, 1320], kts: 28, power: '18,400 shp, 2 shafts', crew: 90, range: '2,500 nm at 18 kts',
     blurb: 'Three heavily armed corvettes that carried a frigate\'s missiles on a quarter of the crew. Olfert Fischer took part in the blockade of Iraq in 1990 and Niels Juel later served off the coast of Yugoslavia.',
     hull: { z: [0, 4.2, 17, 4.2, 18.4, 6.6, 63, 6.4, 64.6, 4.6, 100, 6.4], rake: 3.4, stern: 'transom', sd: 0.6, sw: 0.4 },
-    parts: [['h', 17.6, 26, 0.6, 2.8], ['g', 'nlv200', 19, 0, 2.4], ['m', 23.4, 16, 'pole', { yards: [] }], ['h', 34, 40, 0.5, 2.2], ['f', 37, 13, 5, 4.4, { cap: 'cowl' }], ['h', 42, 62, 0.72, 2.8], ['m', 52, 21, 'tower', { at: 20.6, r: 1.4, yards: [17.6, 3] }], ['g', 'aws6', 52, 0, 21], ['g', 'zw06', 55.6, 0, 1.6], ['h', 61.4, 73.4, 0.76, 5.4, { r: 1 }], ['b', 62.4, 73, 0.6, 'late', 1, { top: 11.6 }], ['g', 'nlv200', 63.6, 0, 1.4], ['w', 92, 0.4]],
+    parts: [['h', 17.6, 26, 0.6, 2.8], ['g', 'nlv200', 19, 0, 2.4], ['m', 23.4, 16, 'pole', { yards: [] }], ['h', 34, 40, 0.5, 2.2], ['f', 37, 13, 5, 4.4, { cap: 'cowl' }], ['h', 42, 62, 0.72, 2.8], ['m', 52, 21, 'tower', { at: 20.6, r: 1.4, yards: [17.6, 3] }], ['g', 'aws5', 52, 0, 21], ['g', 'zw06', 55.6, 0, 1.6], ['h', 61.4, 73.4, 0.76, 5.4, { r: 1 }], ['b', 62.4, 73, 0.6, 'late', 1, { top: 11.6 }], ['g', 'nlv200', 63.6, 0, 1.4], ['w', 92, 0.4]],
     guns: [['it76_62m', 81.4, 0, 0.1], ['ssparrow', 7.4, 0, 0.1], ['harpoon', [29.6], 0, 0.1], ['fr20', 45, 0.8, 0.1], ['dcrail', 1.6, 0.6]],
   },
   {
     id: 'hvidbjornen', name: 'Hvidbjørnen', cls: 'Hvidbjørnen class', nation: 'Denmark', type: 'PG', role: 'Fishery protection ship', year: 1974, num: 'F348', dim: [72, 11.6, 4.6], t: [1345, 1650], kts: 18, power: '6,400 bhp, 1 shaft, diesel', crew: 85, range: '6,000 nm at 13 kts',
-    blurb: 'Four sturdy inspection ships for Greenland, the Faroes and the North Sea, among the smallest warships of their day with a helicopter hangar. Their work was rescue, fishery patrol and carrying doctors and post.',
+    air: [['alouette3', 1]], blurb: 'Four sturdy inspection ships for Greenland, the Faroes and the North Sea, among the smallest warships of their day with a helicopter hangar. Their work was rescue, fishery patrol and carrying doctors and post.',
     hull: { z: [0, 4.6, 70, 4.8, 74, 5.6, 100, 7.4], rake: 3, stern: 'transom', ports: 1, sd: 0.6 },
     parts: [['p', 10.6, 5.4], ['h', 24.6, 71, 0.76, 2.2], ['h', 25, 40, 0.6, 2], ['h', 40, 50.4, 0.5, 2.4], ['f', 47.6, 12.4, 3.6, 3.2, { cap: 'cowl' }], ['h', 51, 71, 0.62, 2.2], ['m', 55.6, 20.4, 'tower', { at: 20, r: 1.2, yards: [17.6, 3] }], ['g', 'aws1', 55.6, 0, 20.4], ['m', 50, 24, 'pole', { yards: [] }], ['b', 59.6, 69, 0.6, 'late', 1, { top: 11.6 }], ['o', [44], 0.86, 6, 1.2], ['h', 71, 76, 0.44, 2.2]],
     guns: [['us3_50', 81, 0, 0.1], ['dcrail', 2, 0.4]],
@@ -88,14 +88,14 @@ export const PLANS_EUROPE4: Plan[] = [
   },
   {
     id: 'yavuz', name: 'Yavuz', cls: 'Yavuz class, MEKO 200', nation: 'Turkey', type: 'DD', role: 'Frigate', year: 1988, num: 'F240', dim: [110.5, 14.2, 4.1], t: [2414, 2994], kts: 27, power: '40,000 bhp, 2 shafts, diesel', crew: 180, range: '4,000 nm at 20 kts',
-    blurb: 'Four frigates of the German MEKO kind, in which guns, launchers and electronics come as sealed boxes dropped into the hull. Two were built in Germany and two at Gölcük, and the class carries on the name of the old battlecruiser.',
+    air: [['ab212', 1]], blurb: 'Four frigates of the German MEKO kind, in which guns, launchers and electronics come as sealed boxes dropped into the hull. Two were built in Germany and two at Gölcük, and the class carries on the name of the old battlecruiser.',
     hull: { z: [0, 5, 60, 5.6, 100, 7], rake: 6, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 10, 6.6], ['h', 20, 38, 0.78, 5.2, { rail: 1 }], ['f', 38, 15, 6, 4.8, { cap: 'cowl' }], ['h', 34.6, 48.8, 0.7, 5.2], ['h', 42, 48.4, 0.5, 3.4], ['g', 'stir', 42.4, 0, 0.6], ['m', 46.8, 18, 'tower', { at: 17.6, r: 1.2, yards: [] }], ['g', 'da08', 46.8, 0, 18], ['h', 52, 77, 0.78, 2.6], ['h', 52, 70, 0.7, 2.8], ['m', 57.4, 24, 'tower', { at: 23.6, r: 1.6, yards: [22, 3.4] }], ['g', 'aws6', 57.4, 0, 24], ['h', 59, 69, 0.5, 2.2], ['b', 61, 69.6, 0.66, 'late', 1, { top: 14.8 }], ['g', 'wm25', 62.4, 0, 0.8]],
     guns: [['us5_54', 83, 0, 0.1], ['aspide', 29.4, 0, 0.1], ['harpoon', 53.8, 0, 0.1], ['meroka', [74, 23], 0, 0.1], ['mk32', 50.4, 0.88, 0.1]],
   },
   {
     id: 'hydra92', name: 'Hydra', cls: 'Hydra class, MEKO 200HN', nation: 'Greece', type: 'DD', role: 'Frigate', year: 1993, num: 'F452', dim: [117.5, 14.8, 4.4], t: [2710, 3200], kts: 31, power: '60,656 shp, 2 shafts', crew: 173, range: '4,100 nm at 18 kts',
-    blurb: 'Germany built the first of these modular frigates and the Skaramanga yard near Athens the other three. They were the first frigates ordered new for the Greek navy and carry their Sea Sparrows in upright cells.',
+    air: [['sh60', 1]], blurb: 'Germany built the first of these modular frigates and the Skaramanga yard near Athens the other three. They were the first frigates ordered new for the Greek navy and carry their Sea Sparrows in upright cells.',
     hull: { z: [0, 5.4, 60, 5.4, 78, 5.8, 100, 7.4], rake: 6, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 9.6, 6.8], ['h', 19.4, 44, 0.8, 5, { rail: 1, lean: 0.4 }], ['f', 42, 15, 6, 4.8, { cap: 'cowl' }], ['h', 45.6, 51.2, 0.7, 8.6], ['g', 'stir', 46.8, 0, 0.6], ['m', 49.8, 19, 'tower', { at: 18.6, r: 1.2, yards: [] }], ['g', 'da08', 49.8, 0, 19], ['h', 52, 78, 0.78, 2.8], ['h', 54, 72, 0.7, 2.8], ['h', 60, 71, 0.6, 2.4], ['m', 61, 24.6, 'lattice', { at: 24.2, r: 1.8, yards: [18, 3] }], ['g', 'smarts', 61, 0, 24.6], ['m', 58.4, 31, 'pole', { yards: [24, 3] }], ['b', 64, 72, 0.66, 'mod', 1, { top: 14.6 }], ['g', 'stir', 64.4, 0, 1]],
     guns: [['us5_54', 82.4, 0, 0.1], ['mk48vls', 36, 0, 0.1], ['harpoon', 57, 0, 0.1], ['phalanx', [76, 23.4], 0, 0.1], ['mk32', 50, 0.9, 0.1]],
@@ -123,7 +123,7 @@ export const PLANS_EUROPE4: Plan[] = [
   },
   {
     id: 'beskytteren', name: 'Beskytteren', cls: 'Beskytteren', nation: 'Denmark', type: 'PG', role: 'Fishery protection ship', year: 1976, num: 'F340', dim: [74.4, 12.5, 4.5], t: [1540, 1970], kts: 18, power: '7,440 bhp, 1 shaft, diesel', crew: 60, range: '6,000 nm at 11 kts',
-    blurb: 'An improved single sister of the Hvidbjørnen class, with a white radar dome that kept ice off the aerial. In 2000 she was given to Estonia, where as Admiral Pitka she was the flagship of the new navy.',
+    air: [['alouette3', 1]], blurb: 'An improved single sister of the Hvidbjørnen class, with a white radar dome that kept ice off the aerial. In 2000 she was given to Estonia, where as Admiral Pitka she was the flagship of the new navy.',
     hull: { z: [0, 3, 4, 3.2, 6, 4.8, 74, 5.2, 78, 5.6, 100, 7.6], rake: 4, stern: 'transom', ports: 1, sd: 0.6 },
     parts: [['p', 14, 5], ['h', 27, 55, 0.8, 3.4], ['h', 28, 42.6, 0.62, 1.8], ['f', 47.6, 13, 4.4, 3.8, { cap: 'band' }], ['h', 55, 72, 0.76, 4.4], ['m', 61.4, 17.6, 'tower', { at: 17.2, r: 1.5, yards: [15.6, 3] }], ['g', 'aws6r', 61.4, 0, 17.6], ['b', 64, 71.6, 0.66, 'late', 1, { top: 12.4 }], ['o', [36], 0.88, 6, 0.6], ['h', 72, 75.6, 0.46, 2.2]],
     guns: [['us3_50', 80, 0, 0.1], ['dcrail', 1.6, 0.4]],

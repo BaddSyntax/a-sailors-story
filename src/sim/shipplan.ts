@@ -1,4 +1,5 @@
 import type { DeckSpec } from './deck.ts';
+import type { Shed } from './sheds.ts';
 import { formOf } from './hullform.ts';
 import { airOf, rimAt, specFrom } from './flightdeck.ts';
 import type { MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
@@ -22,7 +23,7 @@ export interface Lines {
   /** shares of the length over which bow and stern narrow */ ent?: number; run?: number; /** fullness forward: 1.6 fine, 3 bluff */ full?: number; /** stern half-beam at deck and waterline, share of the beam */ sd?: number; sw?: number;
   /** how far the topsides lean in amidships, share of the half beam */ tumble?: number; /** how much finer the waterline is than the deck forward, below 1 */ flare?: number; /** planked deck, or not */ plank?: boolean; /** portholes in rows along the side */ ports?: number;
 }
-export interface HouseOpt { /** bridges: height of the roof above water, read from the drawing; the levels share it out */ top?: number; /** sideways position, both sides */ y?: number; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; /** width at the fore end, if different */ w1?: number; /** rounded front, and back */ r?: 1 | 2; /** corner cut, m */ ch?: number; /** walls lean in, m */ lean?: number; /** foot of the walls, metres above water, if not the deck below */ z?: number; /** windows round the top */ glass?: 1; /** planked or bare roof, solid bulwark, open rail or none */ deck?: 1; rail?: 0 | 1 | 2 }
+export interface HouseOpt { /** bridges: height of the roof above water, read from the drawing; the levels share it out */ top?: number; /** sideways position, both sides */ y?: number; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; /** width at the fore end, if different */ w1?: number; /** rounded front, and back */ r?: 1 | 2; /** corner cut, m */ ch?: number; /** walls lean in, m */ lean?: number; /** foot of the walls, metres above water, if not the deck below */ z?: number; /** windows round the top */ glass?: 1; /** planked or bare roof, solid bulwark, open rail or none */ deck?: 1; rail?: 0 | 1 | 2; /** smooth walls without ports or doors, for ships shaped against radar */ blind?: 1 }
 export type BridgeStyle = /** old flying bridge: chart house and wings on stanchions */ 'fly' | 'open' | 'step' | 'slab' | 'us' | 'usdd' | 'ijn' | 'pagoda' | 'tower' | 'turm' | 'it' | 'fr' | 'late' | 'mod';
 export interface FunnelOpt { rake?: number; cap?: 'flat' | 'band' | 'cowl' | 'slant' | 'clinker' | 'hood'; /** pair abreast */ y?: number; /** height of the casing at the foot, m */ base?: number; /** positions of further uptakes trunked into it */ to?: number[]; /** painted bands: colour */ band?: number }
 export type MastStyle = 'pole' | 'tripod' | 'cage' | 'lattice' | 'fight' | 'tower' | 'mack' | 'rig';
@@ -65,7 +66,7 @@ export interface Plan {
   id: string; name: string; cls: string; nation: ShipClass['nation']; type: ShipType; role?: string; year: number; blurb: string; /** key of a paint scheme, if not the nation's */ paint?: string; /** hull colour */ side?: number;
   dim: [number, number, number]; /** standard and full displacement, t */ t: [number, number]; kts: number; power: string; crew?: number; range?: string; /** belt, deck, turret face, mm; share of a torpedo hit the side protection takes */ arm?: [number, number, number, number?];
   hull: Lines; parts: Part[]; guns: MountPlan[]; labels?: Record<string, string>; /** where the ensign flies: position, height above water */ flag?: [number, number]; /** hull number or pennant as painted on the bow */ num?: string | [string, NumOpt];
-  /** aircraft carriers: the flight deck, and the air group as type and number. 'f4|f14' stands for the first of these types that the game has */ fd?: FlightDeck; air?: [string, number][];
+  /** aircraft carriers: the flight deck, and the air group as type and number. 'f4|f14' stands for the first of these types that the game has */ fd?: FlightDeck; air?: [string, number][]; /** hangar of an escort, where the house forward of the landing spot does not say it all */ shed?: Partial<Shed>;
   /** anything the rules get wrong */ fix?: Partial<Omit<ShipClass, 'mounts' | 'batteries' | 'id'>>;
 }
 
@@ -230,6 +231,13 @@ export const PLANS: Record<string, Plan> = {};
 export function layoutOf(id: string) { let l = layouts.get(id); if (!l) layouts.set(id, (l = new Layout(PLANS[id]))); return l; }
 /** Rules for working aircraft on the flight deck of a plan. */
 export function deckOf(id: string): DeckSpec { const l = layoutOf(id); return specFrom(PLANS[id], l, mountsOf(l).map((m) => ({ x: m.x, y: m.y, z: m.z, r: WEAPONS[m.w].size * 0.55 }))); }
+/** Landing spot and hangar of an escort: the house forward of the painted circle, as far as it is high enough. `shed` in the plan overrules any of it. */
+export function shedOf(id: string): Shed {
+  const l = layoutOf(id), p = l.p, q = p.parts.find((v) => v[0] === 'p')!, pad = at(p, q[1] as number), z = l.top(pad, 0), hb = l.deck(pad).hb, two = (p.air ?? []).reduce((a, v) => a + v[1], 0) > 1, r = (v: number) => +v.toFixed(2);
+  let door = pad + 4; while (door < pad + 26 && l.top(door, 0) < z + 2.7) door += 0.02; if (door >= pad + 26) return { z: r(z), pad: r(pad), ys: [0], hb: r(hb), lift: r(pad + 14), ...p.shed };
+  const roof = (x: number, y = 0) => l.top(x, y) - z, h = Math.min(4.9, Math.min(...[0.6, 2, 4, 6, 8].map((d) => roof(door + d))) - 0.3); let deep = 6, half = 1; while (deep < 15.6 && roof(door + deep + 0.5) > h) deep += 0.2; while (half < 9 && [0.6, 4].every((d) => roof(door + d, half + 0.4) > h && roof(door + d, -half - 0.4) > h)) half += 0.1;
+  const pair = two && half > 4.3, w = Math.min(pair ? 5.2 : 6.6, pair ? half - 0.5 : half * 2 - 0.6), y = r(w / 2 + 0.3); return { z: r(z), pad: r(pad), door: r(door), ys: pair ? [y, -y] : [0], hb: r(hb), w: r(w), h: r(h), deep: r(deep), ...p.shed };
+}
 const HEAVY = ['hull', 'mounts', 'batteries', 'accel', 'turn', 'eye', 'top', 'radar', 'airR', 'sonar', 'citadel', 'superstr', 'tds', 'crew', 'range', 'searchlights', 'smoke', 'magRisk'] as const;
 /** The class data of a plan. The parts that need working out wait until somebody asks for them, so a long list of plans costs nothing at start. */
 export function shipOf(p: Plan): ShipClass {
