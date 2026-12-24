@@ -192,6 +192,9 @@ export class View {
     } else if (e.k === 'splash') {
       if (!this.onScreen(e.x, e.y)) return; const k = e.cal / 100, r = 1.1 + k * 3.4; if (e.cal < 60 && (mpp > 1.5 || R() < 0.4)) return;
       P.add(PK.FOAM, e.x, e.y, r * 0.8, r * 2.1, 9 + k * 4, [0.72, 0.8, 0.82], 0.85); P.add(PK.SPLASH, e.x, e.y, r * 0.25, r * 1.25, 1.5 + k * 0.7, [0.95, 0.98, 1], 1); if (k > 1) { P.add(PK.SPLASH, e.x, e.y, r * 0.15, r * 0.8, 2.2 + k * 0.8, [1, 1, 1], 1); P.add(PK.RING, e.x, e.y, r * 0.5, r * 3.4, 2.4 + k * 0.4, [0.5, 0.62, 0.66], 0.22); }
+    } else if (e.k === 'dirt') {
+      if (!this.onScreen(e.x, e.y)) return; const k = e.cal / 100; if (e.cal < 60 && (mpp > 1.5 || R() < 0.5)) return; P.add(PK.FLASH, e.x, e.y, 2 + k * 5, 3 + k * 8, 0.13, [1, 0.65, 0.3], 0.9);
+      for (let i = 0; i < 3 + k * 3; i++) { const a = R() * 6.28, q = R() * 13 * Math.sqrt(k); if (i % 3 === 0) P.add(PK.FIRE, e.x, e.y, k, k * (1.6 + R() * 1.6), 0.25 + k * 0.05, [1, 1, 1], 1, { vx: Math.cos(a) * q, vy: Math.sin(a) * q }); P.add(PK.SMOKE, e.x, e.y, k * 1.2, k * (4.5 + R() * 4), 5 + k * 2 + R() * 5, i % 2 ? [0.30, 0.25, 0.18] : [0.12, 0.11, 0.1], 0.65, { vx: Math.cos(a) * q * 0.7, vy: Math.sin(a) * q * 0.7, drag: 1.1 }); }
     } else if (e.k === 'craft') {
       if (!this.onScreen(e.x, e.y)) return; P.add(PK.FLASH, e.x, e.y, 5, 9, 0.18, [1, 0.6, 0.25], 0.9); for (let i = 0; i < (e.dead ? 9 : 3); i++) { const a = R() * 6.28, q = R() * 7; P.add(PK.FIRE, e.x, e.y, 1, 3 + R() * 3, 0.4 + R() * 0.4, [1, 1, 1], 1, { vx: Math.cos(a) * q, vy: Math.sin(a) * q }); P.add(PK.SMOKE, e.x, e.y, 2, 6 + R() * 6, 6 + R() * 6, [0.09, 0.085, 0.08], 0.7, { vx: Math.cos(a) * q * 0.5, vy: Math.sin(a) * q * 0.5, drag: 1 }); } P.add(PK.FOAM, e.x, e.y, e.len * 0.4, e.len, e.dead ? 45 : 12, [0.7, 0.78, 0.8], 0.85);
     } else if (e.k === 'hit') {
