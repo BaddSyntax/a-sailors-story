@@ -26,7 +26,7 @@ export const PLANS_JAPAN: Plan[] = [
     id: 'yubari', name: 'Yubari', cls: 'Yubari', nation: 'Japan', type: 'CL', role: 'Light cruiser', year: 1943, dim: [138.9, 12, 3.6], t: [3560, 4447], kts: 34.8, power: '57,900 shp, 3 shafts', crew: 340, range: '3,310 nm at 14 kts', arm: [58, 25, 25],
     blurb: 'Hiraga\'s experiment: the broadside of a 5,500-ton cruiser on little more than half the weight. Her single trunked funnel set the style for a generation of Japanese warships.',
     hull: { z: [0, 2.6, 61, 2.8, 61, 5, 100, 6.8], rake: 3, sd: 0.4, bow: 'spoon', ports: 1 },
-    parts: [['h', 17.4, 28, 0.5, 2.5], ['h', 34.8, 39, 0.44, 2.2], ['h', 45.6, 60.8, 0.44, 2.4], ['h', 61.2, 80, 0.5, 2.3], ['b', 60.8, 69, 0.56, 'ijn', 4], ['g', 'jprange6', 63, 0, 1], ['f', 52, 13.6, 7, 3.2, { rake: 1, to: [58.6] }], ['m', 60.2, 25, 'tripod', { legs: 1.6, rake: 1.2, yards: [20, 2.4] }], ['m', 28.4, 20, 'pole', { rake: 1, yards: [17, 2] }], ['l', [47.4], 0, 1.6], ['o', [57.4], 0.76, 8, 1], ['v', [50, 55.8], 0.4, 0.35], ['w', 87, 0.7]],
+    parts: [['h', 17.4, 28, 0.5, 2.5], ['h', 34.8, 39, 0.44, 2.2], ['h', 45.6, 60.8, 0.44, 2.4], ['h', 61.2, 80, 0.5, 2.3], ['b', 60.8, 69, 0.56, 'ijn', 4, { top: 14.4 }], ['g', 'jprange6', 63, 0, 1], ['f', 52, 13.6, 7, 3.2, { rake: 1, to: [58.6] }], ['m', 60.2, 25, 'tripod', { legs: 1.6, rake: 1.2, yards: [20, 2.4] }], ['m', 28.4, 20, 'pole', { rake: 1, yards: [17, 2] }], ['l', [47.4], 0, 1.6], ['o', [57.4], 0.76, 8, 1], ['v', [50, 55.8], 0.4, 0.35], ['w', 87, 0.7]],
     guns: [['jp14_50t', [76.2, 22.4], 0, [0.3, 0.2]], ['jp61t', [32, 42.4], 0, 0.1], ['jp25tr', 36.8, 0], ['jp25t', [47.8, 67.4], 0.36], ['jp25t', 27.2, 0.3], ['jp25s', [54, 83.6, 14], 0.5], ['jprail', 3, 0.4]],
   },
 ];
