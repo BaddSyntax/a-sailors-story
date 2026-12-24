@@ -1,4 +1,4 @@
-import { both, build, form, on } from './shape.ts';
+import { both, build, form, on, sheer } from './shape.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 import { sh } from './ships_mod.ts';
 
@@ -31,15 +31,15 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'antrim', name: 'HMS Antrim', cls: 'County class', nation: 'Britain', era: C, type: 'DD', year: 1982,
     blurb: 'A handsome ship round a missile the size of a car. She led the recapture of South Georgia, and off San Carlos took a bomb through the Sea Slug magazine that did not go off.',
     L: 158.7, B: 16.5, T: 6.3, std: 5440, full: 6200, speed: 30, power: '60,000 shp, steam and gas turbines, 2 shafts', crew: 471, range: '3,500 nm at 28 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [5, 7.4, 10], step: [0.145, 5] }), citadel: [-34, 34], superstr: [-46, 36, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.12, radar: [r('Type 992 search', 45, 34), r('Type 901 guidance', 34, 18, true)], airR: 220, sonar: { active: 6500, passive: 7000 }, ecm: 0.34, chaff: 24, decoys: 2, defense: 1, noise: 0.8, searchlights: 1,
-    mounts: [on('uk45_45', 56, 0, 0.4, 0, 145, 'gun'), ...both('exocet', 43.5, 2.2, 0.5, 6, 180, 'exo', true), on('seaslug', -65, 0, 0.6, 180, 130, 'slug'), ...both('seacat', -23, 6.6, 0.4, 100, 110, 'cat', true), ...both('us20', 24, 5.4, 5.7, 80, 90, 'aa', true)],
+    hull: sheer(form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [5, 7.4, 10] }), 158.7, [[-79.4, 3.4], [-57, 3.5], [-53.4, 8.2], [0, 8.2], [40, 8.6], [79.4, 9.6]]), citadel: [-34, 34], superstr: [-36, 40, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.12, radar: [r('Type 992 search', 45, 34), r('Type 901 guidance', 34, 18, true)], airR: 220, sonar: { active: 6500, passive: 7000 }, ecm: 0.34, chaff: 24, decoys: 2, defense: 1, noise: 0.8, searchlights: 1,
+    mounts: [on('uk45_45', 58, 0, 0.1, 0, 145, 'gun'), ...both('exocet', 47, 1.9, 1.5, 6, 180, 'exo', true), on('seaslug', -62, 0, 0.1, 180, 130, 'slug'), ...both('seacat', -23, 6.3, 0.1, 100, 110, 'cat', true), ...both('us20', 27, 5.4, 5.35, 80, 90, 'aa', true)],
   }, L),
   leander: build({
     id: 'leander', name: 'HMS Leander', cls: 'Leander class, Ikara conversion', role: 'Frigate', nation: 'Britain', era: C, type: 'DD', year: 1976,
     blurb: 'Her gun was traded for Ikara, a pilotless aircraft that carries a homing torpedo out to where the sonar points. A Limbo mortar aft looks after anything closer.',
     L: 113.4, B: 12.5, T: 4.5, std: 2450, full: 3200, speed: 28, power: '30,000 shp steam, 2 shafts', crew: 257, range: '4,000 nm at 15 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [4.6, 5.2, 8.6] }), citadel: [-24, 24], superstr: [-28, 26, 5, 11], eye: 21, top: 35, turn: 480, accel: 0.12, radar: [r('Type 994 search', 40, 27), r('GWS 22 director', 26, 16, true)], airR: 150, sonar: { active: 13000, passive: 10000 }, ecm: 0.3, chaff: 16, decoys: 2, defense: 0.6, noise: 0.45, searchlights: 1,
-    mounts: [on('ikara', 36, 0, 0.6, 0, 150, 'ikara'), ...both('seacat', -26, 3.6, 5.4, 120, 120, 'cat', true), ...both('us20', 15, 5, 2.8, 80, 90, 'aa', true), on('limbo', -50, 0, 0.1, 180, 179, 'limbo')],
+    hull: sheer(form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [4.6, 5.2, 7] }), 113.4, [[-56.7, 4.2], [30.4, 4.3], [40, 6.7], [56.7, 6.9]]), citadel: [-24, 24], superstr: [-23, 21, 5, 11], eye: 21, top: 35, turn: 480, accel: 0.12, radar: [r('Type 994 search', 40, 27), r('GWS 22 director', 26, 16, true)], airR: 150, sonar: { active: 13000, passive: 10000 }, ecm: 0.3, chaff: 16, decoys: 2, defense: 0.6, noise: 0.45, searchlights: 1,
+    mounts: [on('ikara', 29, 0, 0.1, 0, 150, 'ikara'), ...both('seacat', -19.5, 2.8, 4.8, 120, 120, 'cat', true), ...both('us20', 12, 4.8, 2.5, 80, 90, 'aa', true), on('limbo', -50, 0, 0.1, 180, 179, 'limbo')],
   }, L),
   kashin: build({
     id: 'kashin', name: 'Obraztsovy', cls: 'Project 61 (Kashin)', nation: 'USSR', era: C, type: 'DD', year: 1970,
