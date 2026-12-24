@@ -126,25 +126,30 @@ HOUSES.uk525d = HOUSES.uk525;
 HOUSES.de508 ??= (p) => house(p, { ...de, pr: [[0, 3.4], [0.4, 5], [3.7, 6.05], [15.4, 6.05], [18.4, 4.6], [19, 2.6]], z0: 1.6, ring: [4.9, 19], L: 36, tz: 3.4, w: 7.1, cal: 0.508, ys: R2(3.66), bc: 4.2, fc: 2.9, tuck: [3.3, 0.65], ear: [4.5, 4.6, 1.5, 1.25], sides: [[12.5, 4.9]], bag: 1.3, tube: { k: [0.28, 0.5] } });
 HOUSES.us5_54t ??= (p) => house(p, { pr: [[0, 4.05], [2.3, 4.05], [3.4, 3.85], [4.3, 3.3], [4.95, 2.5], [5.4, 1.7], [5.6, 1.25]], z0: 0.45, ring: [0.8, 5], L: 10.4, tz: 2.65, w: 2.45, cal: 0.127, ys: [1.1, -1.1], k: 0.95, s: 0.6, tail: 0.9, bc: 0.4, nose: 0.88, fc: 1.1, port: 1.2, doors: 'side', sides: [[3.7, 2.75]], tube: { fat: 0.95 }, bag: 0.42, hoods: [[1.7, 0]] });
 
-/* Advanced Gun System, measured from photographs of USS Zumwalt: one faceted wedge with a low blunt nose, a long slope up to a flat roof, sides leaning in. The barrel lies inside it and comes up through doors in the slope. */
-const AGS = { slope: [3.4, 10.9], z: [4.4, 2.15], gap: 0.72 }, agsRoof = (x: number) => AGS.z[0] + ((x - AGS.slope[0]) / (AGS.slope[1] - AGS.slope[0])) * (AGS.z[1] - AGS.z[0]);
-export function agsBase(p: Paint): Geo {
-  const g = new Geo(), S = p.steel, R = shade(p.steel, 1.04), D = shade(p.steel, 0.4), DD = hex(0x15181a), b = 0.24, [a, n] = AGS.slope, G = AGS.gap; g.cyl(0, 0, -0.6, b, 2.7, 2.7, shade(S, 0.8), D, K.STEEL, 1, 28);
-  // foot and roof edge of the walls, from the back to the nose: position, half width
-  const foot: [number, number][] = [[-4.9, 2.55], [-3.9, 2.95], [a, 2.95], [11.6, 1.75]], top: [number, number, number][] = [[-4.1, 1.75, 4.4], [-3.5, 1.95, 4.4], [a, 1.95, 4.4], [n, 1.35, AGS.z[1]]];
-  two((s) => {
-    const q = (A: V3, B: V3, C: V3, E: V3, c: V3) => (s > 0 ? g.quad(B, A, E, C, c, K.STEEL) : g.quad(A, B, C, E, c, K.STEEL));
-    for (let i = 0; i < 3; i++) q([foot[i][0], s * foot[i][1], b], [foot[i + 1][0], s * foot[i + 1][1], b], [top[i + 1][0], s * top[i + 1][1], top[i + 1][2]], [top[i][0], s * top[i][1], top[i][2]], S);
-    const f = (A: V3, B: V3, C: V3, E: V3, c: V3) => (s > 0 ? g.quad(A, B, C, E, c, K.STEEL) : g.quad(E, C, B, A, c, K.STEEL)); f([a, s * G, 4.4], [n, s * G, AGS.z[1]], [n, s * 1.35, AGS.z[1]], [a, s * 1.95, 4.4], R); // slope beside the doors
-    f([n, s * G, 0.5], [a - 0.4, s * G, 0.5], [a - 0.4, s * G, 4.36], [n, s * G, AGS.z[1]], D); // well the barrel lies in
-  });
-  g.quad([-4.1, -1.75, 4.4], [-3.5, -1.95, 4.4], [-3.5, 1.95, 4.4], [-4.1, 1.75, 4.4], R, K.STEEL); g.quad([-3.5, -1.95, 4.4], [a, -1.95, 4.4], [a, 1.95, 4.4], [-3.5, 1.95, 4.4], R, K.STEEL);
-  g.quad([-4.9, 2.55, b], [-4.9, -2.55, b], [-4.1, -1.75, 4.4], [-4.1, 1.75, 4.4], S, K.STEEL); g.quad([11.6, -1.75, b], [11.6, 1.75, b], [n, 1.35, AGS.z[1]], [n, -1.35, AGS.z[1]], S, K.STEEL);
-  g.quad([n, G, 0.5], [n, -G, 0.5], [n, -G, AGS.z[1]], [n, G, AGS.z[1]], D, K.STEEL); g.quad([a - 0.4, -G, 0.5], [a - 0.4, G, 0.5], [a - 0.4, G, 4.36], [a - 0.4, -G, 4.36], DD, K.DARK); g.box((a + n) / 2, 0, 0.42, n - a, 2 * G, 0.08, DD, DD);
-  two((s) => { g.box(6.6, s * 2.42, 0.7, 0.9, 0.25, 0.55, D, D); g.box(-1.2, s * 2.32, 2.2, 0.05, 0.03, 2, D, D); }); g.quad([-4.87, 0.42, 0.55], [-4.87, -0.42, 0.55], [-4.53, -0.42, 2.45], [-4.53, 0.42, 2.45], D, K.STEEL); return g;
+/* Advanced Gun System, after photographs and a plan of USS Zumwalt. Two pieces: a wedge fixed to the deck, and behind it a faceted house that turns. At rest the barrel lies down out of the house into the wedge under closed doors; to fire it rises, the doors close behind it and the house trains. */
+const NOSE = { x: [2.48, 10.6, 11.2], z: [4.36, 2.15], gap: 0.6 }, AGS_UP = 3.95, AGS_DOWN = 1.7;
+type Wall = [number, number, number, number];
+/** Walls between a foot and a roof line given for the port side, from aft forward: x and y at the foot, x and y at the roof. */
+function walls(g: Geo, w: Wall[], b: number, z: (x: number) => number, c: V3) { two((s) => { for (let i = 0; i + 1 < w.length; i++) { const p = w[i], q = w[i + 1], A: V3 = [p[0], s * p[1], b], B: V3 = [q[0], s * q[1], b], C: V3 = [q[2], s * q[3], z(q[2])], D: V3 = [p[2], s * p[3], z(p[2])]; if (s > 0) g.quad(B, A, D, C, c, K.STEEL); else g.quad(A, B, C, D, c, K.STEEL); } }); }
+function agsHouse(p: Paint): Geo {
+  const g = new Geo(), S = p.steel, R = shade(S, 1.04), D = shade(S, 0.4), DD = hex(0x15181a), b = 0.12, T = 4.4, G = 0.7, w: Wall[] = [[-3.05, 1.25, -2.3, 1], [-1.9, 2.72, -1.5, 1.95], [2.36, 2.72, 2.25, 1.95], [2.36, G, 2.25, G]], f = (A: V3, B: V3, C: V3, E: V3, c: V3, k: number, s: number) => (s > 0 ? g.quad(A, B, C, E, c, k) : g.quad(E, C, B, A, c, k));
+  g.cyl(0, 0, -0.6, b, 2.95, 2.95, shade(S, 0.8), D, K.STEEL, 1, 32); walls(g, w, b, () => T, S); g.quad([-3.05, 1.25, b], [-3.05, -1.25, b], [-2.3, -1, T], [-2.3, 1, T], S, K.STEEL);
+  two((s) => { f([-2.3, 0, T], [-1.5, 0, T], [-1.5, s * 1.95, T], [-2.3, s * 1, T], R, K.STEEL, s); f([-1.5, 0, T], [0, 0, T], [0, s * 1.95, T], [-1.5, s * 1.95, T], R, K.STEEL, s); f([0, s * G, T], [2.25, s * G, T], [2.25, s * 1.95, T], [0, s * 1.95, T], R, K.STEEL, s); f([2.25, s * G, 0.5], [0, s * G, 0.5], [0, s * G, T], [2.25, s * G, T], D, K.STEEL, s); g.box(-1.6, s * 1.1, T, 0.5, 0.5, 0.05, R, R); });
+  g.quad([0, -G, 0.5], [0, G, 0.5], [0, G, T], [0, -G, T], DD, K.DARK); g.box(1.3, 0, 0.4, 2.6, 2 * G, 0.1, DD, DD); g.box(2.2, 0, b, 0.3, 2 * G, 0.75, S, R); two((s) => g.box(1.2, s * 0.56, AGS_UP - 1.5, 0.9, 0.14, 1.7, D, D)); return g;
 }
-/** The two leaves over the barrel, hinged along the edges of the well. Nothing of the gun shows until they swing. */
-export function agsDoors(p: Paint): Door[] {
-  const [a, n] = AGS.slope, l = Math.hypot(n - a, AGS.z[0] - AGS.z[1]), roof = shade(p.steel, 1.04), leaf = (s: number): Geo => { const g = new Geo(); g.box(0, -s * (AGS.gap / 2 - 0.005), 0, l, AGS.gap - 0.01, 0.05, p.steel, roof); return g; }, x = (a + n) / 2, z = agsRoof(x) - 0.02, pitch = Math.atan2(AGS.z[0] - AGS.z[1], n - a);
-  return [1, -1].map((s) => ({ g: leaf(s), x, y: s * AGS.gap, z, pitch, turn: -s * 1.75 }));
+const noseRoof = (x: number) => NOSE.z[0] + ((x - NOSE.x[0]) / (NOSE.x[1] - NOSE.x[0])) * (NOSE.z[1] - NOSE.z[0]);
+function agsNose(p: Paint): Geo {
+  const g = new Geo(), S = p.steel, R = shade(S, 1.04), D = shade(S, 0.4), DD = hex(0x15181a), b = -0.1, [a, n, e] = NOSE.x, G = NOSE.gap, z0 = NOSE.z[0], z1 = NOSE.z[1], f = (A: V3, B: V3, C: V3, E: V3, c: V3, s: number) => (s > 0 ? g.quad(A, B, C, E, c, K.STEEL) : g.quad(E, C, B, A, c, K.STEEL));
+  walls(g, [[a, 2.72, a, 1.95], [e, 1.7, n, 1.3]], b, noseRoof, S); g.quad([e, -1.7, b], [e, 1.7, b], [n, 1.3, z1], [n, -1.3, z1], S, K.STEEL);
+  two((s) => { f([a, s * G, z0], [n, s * G, z1], [n, s * 1.3, z1], [a, s * 1.95, z0], R, s); f([n, s * G, 0.5], [a, s * G, 0.5], [a, s * G, z0], [n, s * G, z1], D, s); f([a, s * 2.72, b], [a, s * G, b], [a, s * G, z0], [a, s * 1.95, z0], S, s); g.box(6.4, s * 2.15, 0.55, 0.9, 0.3, 0.55, D, D); });
+  g.quad([n, G, 0.5], [n, -G, 0.5], [n, -G, z1], [n, G, z1], D, K.STEEL); g.box((a + n) / 2, 0, 0.42, n - a, 2 * G, 0.08, DD, DD); return g;
+}
+/** House, barrel, wedge and doors put together. */
+export function ags(p: Paint, m: MountModel): MountModel {
+  const [a, n] = NOSE.x, k = 9.2 / m.muzzle, barrel = new Geo(); barrel.n = m.barrel!.n; barrel.c = m.barrel!.c; barrel.k = m.barrel!.k; barrel.p = m.barrel!.p.map((v, i) => (i % 3 ? v * 0.92 : v * k));
+  const roof = shade(p.steel, 1.04), leaf = (l: number, w: number, s: number): Geo => { const g = new Geo(); g.box(0, -s * (w / 2 - 0.005), 0, l, w - 0.01, 0.05, p.steel, roof); return g; }, x = (a + n) / 2, pitch = Math.atan2(NOSE.z[0] - NOSE.z[1], n - a), l = Math.hypot(n - a, NOSE.z[0] - NOSE.z[1]);
+  return { ...m, base: agsHouse(p), barrel, tx: 1.1, tz: AGS_UP, muzzle: 9.2, down: AGS_UP - AGS_DOWN, doors: [
+    { g: agsNose(p), x: 0, y: 0, z: 0, pitch: 0, turn: 0, on: 'deck' }, ...[1, -1].map((s): Door => ({ g: leaf(l, NOSE.gap, s), x, y: s * NOSE.gap, z: noseRoof(x) - 0.02, pitch, turn: -s * 1.8, on: 'deck' })),
+    ...[1, -1].map((s): Door => ({ g: leaf(2.25, 0.7, s), x: 1.12, y: s * 0.7, z: 4.4, pitch: 0, turn: -s * 1.95, on: 'house' })),
+  ] };
 }

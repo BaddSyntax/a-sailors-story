@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
-import { doorsOpen, mountModel } from './mounts.ts';
+import { ajar, mountModel, risen } from './mounts.ts';
 import { coarse, coarseBarrel } from './coarse.ts';
 import type { Door, MountModel } from './mounts.ts';
 import { Flags } from './flagcloth.ts';
@@ -186,11 +186,11 @@ export class ShipModel {
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
-        const el = holdElev(d.w, s.elev), j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
-        if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(el * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -el * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
+        const up = g.model.down ? risen(s.elev, s.recoil, wrap(s.brg - (d.stow ?? d.face) * DEG)) : 1, el = g.model.down ? Math.max(holdElev(d.w, s.elev), 8) * up : holdElev(d.w, s.elev), j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(el * DEG), y, g.model.tz - (g.model.down ?? 0) * (1 - up)); q.rotation.set(0, s.hp <= 0 ? 0.12 : -el * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.doors.length) {
-        const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], k = doorsOpen(s.elev, s.recoil), o = this.o; o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); D.forEach((r, j) => { this.q.position.set(r.x, r.y, r.z); this.q.rotation.set(r.turn * k, r.pitch, 0); this.q.updateMatrix(); g.doors[j].setMatrixAt(i, this.m.multiplyMatrices(o.matrix, this.q.matrix)); }); }); for (const q of g.doors) q.instanceMatrix.needsUpdate = true;
+const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], rest = (d.stow ?? d.face) * DEG, k = risen(s.elev, s.recoil, wrap(s.brg - rest)), o = this.o; for (const on of ['deck', 'house'] as const) { const sick = on === 'house' && s.hp <= 0; o.position.set(d.x, d.y, d.z); o.rotation.set(sick ? 0.06 : 0, sick ? 0.05 : 0, -(on === 'deck' ? rest : s.brg)); o.updateMatrix(); D.forEach((r, j) => { if (r.on !== on) return; this.q.position.set(r.x, r.y, r.z); this.q.rotation.set(r.turn * ajar(r, k), r.pitch, 0); this.q.updateMatrix(); g.doors[j].setMatrixAt(i, this.m.multiplyMatrices(o.matrix, this.q.matrix)); }); } }); for (const q of g.doors) q.instanceMatrix.needsUpdate = true;
       }
       if (g.lids && g.lids.visible) {
         const { cells, hinge, lidZ } = g.model, n = cells!.length;

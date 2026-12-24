@@ -3,7 +3,7 @@ import type { P2, V3 } from './geo.ts';
 import { modernMount } from './mounts_mod.ts';
 import { plain } from './mounts_extra.ts';
 import { LIGHT } from './mounts_light.ts';
-import { HOUSES, agsBase, agsDoors } from './mounts_house.ts';
+import { HOUSES, ags } from './mounts_house.ts';
 import { MODERN } from './mounts_modern.ts';
 import { RAILS } from './mounts_rails.ts';
 import { FIT, fit } from './mounts_fit.ts';
@@ -17,12 +17,14 @@ import { open } from './opening.ts';
 import { elevLimits } from '../sim/elevation.ts';
 
 /** A weapon mount: `base` trains, `barrel` also elevates about its trunnion. All face +x. */
-export interface Door { g: Geo; x: number; y: number; z: number; /** nose down, rad */ pitch: number; turn: number }
-/** How far the doors over a gun stand open, 0 to 1. */
-export const doorsOpen = (elev: number, recoil: number) => Math.max(0, Math.min(1, Math.max(elev / 2.5, recoil * 6)));
+export interface Door { g: Geo; x: number; y: number; z: number; /** nose down, rad */ pitch: number; turn: number; /** 'deck': stands still while the gun trains, and opens only while the barrel passes. 'house': turns with it and stays open while it is up */ on: 'deck' | 'house' }
+/** How far a gun that folds away has risen, 0 to 1: `off` is how far it is trained from its rest, rad. */
+export const risen = (elev: number, recoil: number, off: number) => Math.max(0, Math.min(1, Math.max(elev / 8, recoil * 6, Math.abs(off) / 0.06)));
+/** How far one of its doors is open then. */
+export const ajar = (d: Door, k: number) => (d.on === 'house' ? k : Math.min(1, 5 * Math.min(k, 1 - k)));
 /** A door as it stands when open, for a mount shown by itself. */
 export function swung(d: Door): Geo { const g = new Geo(), c = Math.cos(d.turn), n = Math.sin(d.turn); g.c = d.g.c; g.k = d.g.k; for (const [a, b] of [[d.g.p, g.p], [d.g.n, g.n]]) for (let i = 0; i < a.length; i += 3) b.push(a[i], a[i + 1] * c - a[i + 2] * n, a[i + 1] * n + a[i + 2] * c); return g; }
-export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** only a stand-in block, no drawing of its own */ plain?: boolean; /** nothing runs back when it fires */ rigid?: boolean; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ /** doors that shut over the gun when it lies at rest: hinge, and how far each swings about the line of the barrel, rad */ doors?: Door[]; cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
+export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** only a stand-in block, no drawing of its own */ plain?: boolean; /** nothing runs back when it fires */ rigid?: boolean; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ /** doors that shut over the gun when it lies at rest: hinge, and how far each swings about the line of the barrel, rad */ doors?: Door[]; /** how far the trunnions sink when the barrel is folded away, m */ down?: number; cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
 export interface Paint { steel: V3; roof: V3; dark: V3 }
 export const PAINT: Record<string, Paint> = {
   USA: { steel: hex(0x8592a0), roof: hex(0x748190), dark: hex(0x1d2024) },
@@ -56,5 +58,5 @@ export function barrel(len: number, r0: number, r1: number, col: V3, bag = 0, br
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
   const key = id + nation; let m = cache.get(key); if (m) return m; const p = PAINT[nation] ?? PAINT.USA;
-  m = (SHEETS[id] ?? MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); if (m.barrel) m = open(m, ...elevLimits(id)); if (id === 'us155') m = { ...m, base: agsBase(p), doors: agsDoors(p) }; cache.set(key, m); return m;
+  m = (SHEETS[id] ?? MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); if (m.barrel) m = open(m, ...elevLimits(id)); if (id === 'us155') m = ags(p, m); cache.set(key, m); return m;
 }
