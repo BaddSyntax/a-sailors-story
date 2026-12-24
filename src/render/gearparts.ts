@@ -5,7 +5,7 @@ import type { Paint } from './mounts.ts';
 /** Shared parts for radars, directors and electronics: dishes, frames, horns, domes, pedestals. All face +x. */
 export interface GearModel { base: Geo; top: Geo | null; tz: number }
 export type GearMaker = (p: Paint) => GearModel;
-export interface DishOpt { /** width and height, m */ w: number; h: number; /** middle of the reflector */ x?: number; y?: number; z: number; /** how far the side edges curl forward, m */ d?: number; /** same for top and bottom; follows from d if left out */ dv?: number; /** outline: 2 oval, 4 rounded, 0 square */ n?: number; /** lean back, rad */ t?: number; N?: number; M?: number; kind?: number; col?: V3; /** upright and level stiffeners behind */ ribs?: number; bars?: number; rim?: number; rib?: number; /** which way it looks, rad */ a?: number }
+export interface DishOpt { /** width and height, m */ w: number; h: number; /** middle of the reflector */ x?: number; y?: number; z: number; /** how far the side edges curl forward, m */ d?: number; /** same for top and bottom; follows from d if left out */ dv?: number; /** outline: 2 oval, 4 rounded, 0 square */ n?: number; /** lean back, rad */ t?: number; N?: number; M?: number; kind?: number; col?: V3; /** upright and level stiffeners behind */ ribs?: number; bars?: number; rim?: number; rib?: number; /** which way it looks, rad */ a?: number; /** how much of the lower corners is cut away, 0 to 1 */ cut?: number }
 export type At = (u: number, v: number, off?: number) => V3;
 export const WHITE = hex(0xb9bdbb), BLACK = hex(0x1b1d1f), GREY = hex(0x5c6266), TAN = hex(0x9a917c), RUST = hex(0x6d3a30), GLASS = hex(0x2b3a44), RED = hex(0x8a2c26), GREEN = hex(0x2f7048), AMBER = hex(0xb07a2a);
 
@@ -38,7 +38,7 @@ export class Kit {
   /** Curved reflector. Gives back a function from (u, v) in -1..1 to the point on it. */
   dish(o: DishOpt): At {
     const { w, h, z } = o, X = o.x ?? 0, Y = o.y ?? 0, n = o.n ?? 2, N = o.N ?? 12, M = o.M ?? 6, d = o.d ?? w * 0.14, dv = o.dv ?? d * (h / w) ** 2, t = o.t ?? 0, ct = Math.cos(t), st = Math.sin(t), ca = Math.cos(o.a ?? 0), sa = Math.sin(o.a ?? 0), col = o.col ?? this.m, rm = o.rim ?? 0.05;
-    const k = (v: number) => (n ? Math.pow(Math.max(0, 1 - Math.pow(Math.abs(v), n)), 1 / n) : 1);
+    const k = (v: number) => (n ? Math.pow(Math.max(0, 1 - Math.pow(Math.abs(v), n)), 1 / n) : 1) * (o.cut && v < 0 ? 1 - o.cut * v * v : 1);
     const at: At = (u, v, off = 0) => { const kv = k(v), dx = d * (u * kv) ** 2 + dv * v * v + off, dz = (v * h) / 2, y1 = (u * kv * w) / 2, x1 = dx * ct - dz * st, z1 = dx * st + dz * ct; return [X + x1 * ca - y1 * sa, Y + x1 * sa + y1 * ca, z + z1]; };
     const V = (j: number) => { const q = (j / M) * 2 - 1; return n ? Math.sin(q * 1.5708) * (n > 2 ? 0.985 : 1) : q; }, U = (i: number) => (i / N) * 2 - 1;
     this.g.skin(Array.from({ length: M + 1 }, (_, j) => Array.from({ length: N + 1 }, (_, i) => at(U(i), V(j)))), () => col, o.kind ?? K.STEEL, false);
@@ -75,6 +75,21 @@ export class Kit {
   arms(z: number, w: number, r: number, x = 0, hood = r * 2.6) { this.rod([x, -w / 2 + hood * 0.3, z], [x, w / 2 - hood * 0.3, z], r, r, 12); for (const s of [1, -1]) { const y = s * (w / 2 - hood * 0.35); this.box(x, y, z - hood / 2, hood * 1.1, hood * 0.7, hood, this.s); this.box(x + hood * 0.56, y, z - hood * 0.25, 0.06, hood * 0.42, hood * 0.5, this.d, 0, K.GLASS); } }
   /** Closed house with sloped front: half outline listed front to back, roof drawn in by `lean`. */
   house(half: P2[], z0: number, z1: number, lean = 0.12, col = this.s, front = lean) { const o = half.concat([...half].reverse().map(([a, b]): P2 => [a, -b])); this.g.prism(o, z0, z1, col, shade(this.r, 1.08), K.STEEL, o.map(([a, b]): P2 => [a - (a > 0 ? front : -lean), b - Math.sign(b) * Math.min(lean, Math.abs(b))])); }
+  /** Side outline [x, z] carried across from y0 to y1, both ends closed. */
+  wall(q: P2[], y0: number, y1: number, col = this.s, side = col) {
+    const n = q.length, cx = q.reduce((a, e) => a + e[0], 0) / n, cz = q.reduce((a, e) => a + e[1], 0) / n; for (let i = 0; i < n; i++) { const a = q[i], b = q[(i + 1) % n]; this.g.quad([a[0], y0, a[1]], [b[0], y0, b[1]], [b[0], y1, b[1]], [a[0], y1, a[1]], col, K.STEEL); for (const y of [y0, y1]) this.g.tri([cx, y, cz], [a[0], y, a[1]], [b[0], y, b[1]], side, K.STEEL); }
+  }
+  /** Front outline [y, z] carried from x0 forward to x1; `k` draws the front face in, `back` the after one. */
+  plate(q: P2[], x0: number, x1: number, col = this.s, face = col, k = 1, back = 1) {
+    const n = q.length, cy = q.reduce((a, e) => a + e[0], 0) / n, cz = q.reduce((a, e) => a + e[1], 0) / n, R = (x: number, f: number): V3[] => q.map(([y, z]) => [x, cy + (y - cy) * f, cz + (z - cz) * f]), xm = (x0 + x1) / 2, rows = k < 1 || back < 1 ? [R(x0, back), R(xm, 1), R(x1, k)] : [R(x0, 1), R(x1, 1)];
+    this.g.skin(rows, () => col, K.STEEL); for (const [r, x, c] of [[rows[0], x0, shade(col, 0.85)], [rows[rows.length - 1], x1, face]] as [V3[], number, V3][]) for (let i = 0; i < n; i++) this.g.tri([x, cy, cz], r[i], r[(i + 1) % n], c, K.STEEL);
+  }
+  /** Round body of changing width: [radius, height] pairs from the bottom up. */
+  turn(q: P2[], col = this.s, o: { x?: number; y?: number; ry?: number; seg?: number; kind?: number } = {}) { const n = o.seg ?? 20, x = o.x ?? 0, y = o.y ?? 0, e = o.ry ?? 1; this.g.skin([[0.001, q[0][1]] as P2, ...q, [0.001, q[q.length - 1][1]] as P2].map(([r, z]) => Array.from({ length: n }, (_, k): V3 => { const w = (k / n) * 6.28319; return [x + Math.cos(w) * r, y + Math.sin(w) * r * e, z]; })), () => col, o.kind ?? K.STEEL); }
+  /** Rail round a platform: posts and two wires along the given corners. */
+  rail(q: P2[], z: number, h = 0.9, shut = true) { for (const [x, y] of q) this.rod([x, y, z], [x, y, z + h], 0.025, 0.025, 3, this.l, false); for (const f of [0.5, 1]) this.path(q.map(([x, y]): V3 => [x, y, z + h * f]), 0.02, this.l, shut, 3); }
+  /** Points joined to a hub. */
+  spokes(q: V3[], hub: V3, r = 0.03, col = this.s) { for (const e of q) this.rod(e, hub, r, r, 3, col, false); }
   /** Streamlined underwater dome hanging below z = 0. */
   pod(l: number, w: number, h: number, o: { x?: number; neck?: number; col?: V3; blunt?: number } = {}) {
     const x0 = o.x ?? 0, col = o.col ?? RUST, N = 16, S = 18, b = o.blunt ?? 0.32, rows: V3[][] = []; for (let i = 0; i <= N; i++) { const t = 0.5 - 0.5 * Math.cos((i / N) * Math.PI), k = Math.max(0.001, t < b ? Math.sqrt(Math.max(0, 1 - ((b - t) / b) ** 2)) : Math.pow(Math.max(0, 1 - ((t - b) / (1 - b)) ** 2), 0.8)); rows.push(Array.from({ length: S }, (_, j): V3 => { const a = (j / S) * 6.28319; return [x0 + l * (0.5 - t), Math.cos(a) * (w / 2) * k, -h / 2 + Math.sin(a) * (h / 2) * Math.pow(k, 0.7)]; })); }
