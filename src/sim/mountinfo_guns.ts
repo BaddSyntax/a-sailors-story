@@ -221,6 +221,7 @@ ru130_50t|130 mm/50 B-13, twin turret B-2LM|USSR|1940|49|-5|45|10|12||The first 
 ru130_50|130 mm/50 B-13, single mount|USSR|1936|12.8|-5|45||8|11|The standard Soviet destroyer gun, also used ashore and on trains. Four of them stood on the centerline behind open shields.|Gnevny and Soobrazitelny classes, Leningrad class
 ru130a|130 mm/54 A-192M|Russia|2018|25|-12|80|30|30|0|Light single gun with a flat-sided shield, built to replace the AK-130. Its radar aims at ships, shore and aircraft.|Admiral Gorshkov class
 ru100_59|100 mm/59 AK-100 (A-214)|USSR|1978|35.5|-10|85|35|60|0|Automatic single gun with a tall, sloping turret. The barrel is water-cooled for long bursts.|Udaloy, Krivak II, Kirov class
+ru100a|100 mm/59 A-190|Russia|2008|15|-15|85|60|80|0|The lighter follower of the AK-100, under a flat-sided shield that throws radar beams aside. Eighty rounds stand ready below the mount.|Steregushchiy, Buyan and Grigorovich classes
 ru100_70t|100 mm/70 SM-5-1, twin mount|USSR|1949|45.8|-5|85|16|16||Stabilized twin anti-aircraft gun of the Sverdlov class. Six of them stood three on each side.|Chapayev and Sverdlov classes
 ru100_56|100 mm/56 B-34, single mount|USSR|1940|12.5|-5|85||15||High-angle gun that lacked power drives at first. After the war it armed escorts and submarine chasers.|Kirov class, Kola and Riga class escorts
 ru85_52t|85 mm/52 92-K, twin mount|USSR|1947|||85||15||Two of the army's 85 mm guns in a naval turret. It stood aft on the Skoryy class destroyers.|Skoryy class
