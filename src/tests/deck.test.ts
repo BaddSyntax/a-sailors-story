@@ -4,7 +4,9 @@ import { World, DT } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { launch, recall } from '../sim/air.ts';
-import { aboard, DECKS } from '../sim/deck.ts';
+import { aboard, DECKS, TUG } from '../sim/deck.ts';
+import { SHEDS } from '../sim/sheds.ts';
+import { DeckShow } from '../ui/deckshow.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { box, foot, meets } from '../sim/footprint.ts';
 
@@ -27,4 +29,23 @@ for (const id of Object.keys(DECKS)) test(`${id}: aircraft never touch on deck, 
 });
 test('parked aircraft have room on every deck', () => {
   for (const [id, s] of Object.entries(DECKS)) for (const l of [s.park, s.helo]) for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) assert.ok(!meets(foot(l[a].t, false), l[a].x, l[a].y, l[a].r, foot(l[b].t, false), l[b].x, l[b].y, l[b].r, 0.3), `${id} ${a} ${b}`);
+});
+/** The encyclopedia's own flying display, without a picture. */
+const show = (id: string) => new DeckShow({ c: SHIPS[id], deck: null, floats: null } as unknown as ConstructorParameters<typeof DeckShow>[0]);
+test('nimitz: deflectors, wires and tractors', () => {
+  const D = show('nimitz'), d = D.w.ships[0].deck!, bad: string[] = [], was = new Map<number, string>(), caught = new Set<number>(), cats = new Set<number>(); let jets = 0, worked = 0, pull = 0;
+  for (let i = 0; i < 6000; i++) {
+    D.step(0.1); const at = (s: string) => bad.push(`${D.w.t.toFixed(1)} ${s}`);
+    d.jbd.forEach((v, k) => { if (v < 0 || v > 1) at('deflector travel'); if (v > 0 && was.get(-1 - k) !== 'up') { const p = d.planes.find((q) => q.track === k && ['spread', 'ready', 'roll'].includes(q.st)); if (!p || PLANES[p.type].kind !== 'jet') at(`deflector ${k} up for ${p?.type ?? 'nobody'}`); } was.set(-1 - k, v > 0 ? 'up' : ''); });
+    for (const p of d.planes) { if (p.st === 'roll' && was.get(p.id) === 'ready' && d.spec.launch[p.track]?.cat && PLANES[p.type].kind === 'jet') { jets++; cats.add(p.track); if (d.jbd[p.track] < 1) at(`${p.type} went with the deflector at ${d.jbd[p.track]}`); if (!p.full) at(`${p.type} went without full power`); } if (p.wire >= 0) { caught.add(p.id); pull = Math.max(pull, d.wires[p.wire]); } was.set(p.id, p.st); }
+    const T = box(TUG.l / 2, TUG.w / 2); d.tugs.forEach((t, k) => { if (t.st === 'on') worked++; for (const p of d.planes) if (p.low < 0.5 && p.st !== 'hangar' && p.h < 3 && !(t.st === 'on' && t.job === p.id) && meets(T, t.x, t.y, t.r, foot(p.type, !p.folded), p.x, p.y, p.r)) at(`tractor ${k} in ${p.type}`); for (const o of d.tugs.slice(k + 1)) if (meets(T, t.x, t.y, t.r, T, o.x, o.y, o.r)) at('two tractors'); for (const q of d.spec.walls ?? []) if (meets(T, t.x, t.y, t.r, box(q.l / 2, q.w / 2), q.x, q.y, 0)) at(`tractor ${k} in the island`); });
+  }
+  assert.deepEqual(bad.slice(0, 5), []); assert.ok(jets >= 4, `jets ${jets}`); assert.ok(cats.size >= 2, 'more than one catapult in use'); assert.ok(caught.size > 0 && pull > 40, `wires ${caught.size} ${pull}`); assert.ok(worked > 100, `towing ${worked}`); assert.ok(d.wires.every((v, k) => v === 0 || d.planes.some((p) => p.wire === k) || v < pull), 'wires go back');
+});
+test('every ship with a flight deck or hangar puts on a show', () => {
+  for (const id of [...Object.keys(DECKS), ...Object.keys(SHEDS).filter((k) => SHIPS[k] && DeckShow.fits(k))]) {
+    const D = show(id), d = D.w.ships[0].deck!, seen = new Set<string>(), at = new Map<number, string>(); let first = 99, lift = false;
+    for (let i = 0; i < 2400; i++) { D.step(0.1); for (const p of d.planes) { const k = `${p.x} ${p.y} ${p.h} ${p.low} ${p.running}`; if (at.has(p.id) && at.get(p.id) !== k) first = Math.min(first, i / 10); at.set(p.id, k); seen.add(p.st); } if (d.lifts.some((l) => l.who >= 0)) { lift = true; /* the doors are opening */ first = Math.min(first, i / 10); } if (first < 99 && lift && seen.has('roll') && seen.has('trap') && i > 100) break; }
+    assert.ok(first < 5, `${id}: first movement after ${first} s`); assert.ok(lift, `${id}: nothing goes to or from the hangar`); assert.ok(seen.has('roll') && seen.has('trap'), `${id}: takes off and lands`);
+  }
 });

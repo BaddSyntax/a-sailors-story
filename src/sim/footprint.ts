@@ -45,3 +45,6 @@ export function meets(A: Foot, ax: number, ay: number, ar: number, B: Foot, bx: 
   for (const [p, l, w] of A.b) for (const [q, k, v] of B.b) { const dx = X + q * cb - p * ca, dy = Y + q * sb - p * sa; if (Math.abs(dx * ca + dy * sa) > l + k * c + v * s + gap || Math.abs(dy * ca - dx * sa) > w + k * s + v * c + gap || Math.abs(dx * cb + dy * sb) > k + l * c + w * s + gap || Math.abs(dy * cb - dx * sb) > v + l * s + w * c + gap) continue; return true; }
   return false;
 }
+/** How far the nose of a stowed aircraft reaches ahead of its middle. */
+const NOSE = new Map<string, number>();
+export const nose = (type: string) => { let n = NOSE.get(type); if (n === undefined) NOSE.set(type, (n = Math.max(...foot(type, false).b.map(([x, l]) => x + l)))); return n; };
