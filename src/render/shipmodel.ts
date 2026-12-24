@@ -122,8 +122,8 @@ export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
 }
 export const allClasses = () => Object.values(SHIPS);
 
-interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
-interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: boolean }
+interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar; `mid` for light guns once their finest parts are under a pixel */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }; mid?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: 0 | 1 | 2 }
 
 /** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
 export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
@@ -145,7 +145,7 @@ export class ShipModel {
       const model = mountModel(w, a.hull.side && isCase(w) ? a.hull.side : a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
       const sz = WEAPONS[w].size;
-      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, geo: g, far: false, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, geo: g, far: 0, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
     for (const { s, geo, tip } of a.spins) { const top = tip ? new THREE.InstancedMesh(tip, this.mat, 1) : undefined; if (top) { top.castShadow = top.receiveShadow = true; top.frustumCulled = false; this.body.add(top); } const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1, tip: top, e: 0, idle: 99, tr: s.kind === 'track' && (!s.gear || usesOf(s.gear).length) ? { s } : undefined }); }
     this.spins.forEach((q, i) => { if (q.s.kind !== 'track') return; const j = this.spins.findIndex((o) => o !== q && o.s.kind === 'track' && o.s.z < q.s.z - 0.2 && o.s.z > q.s.z - 9 && Math.hypot(o.s.x - q.s.x, o.s.y - q.s.y) < 0.35 && usesOf(o.s.gear ?? '').length); if (j >= 0 && j !== i) { q.lead = j; q.tr = undefined; } }); this.turn(0, false, [], 0.1);
@@ -175,7 +175,7 @@ export class ShipModel {
     for (const q of this.spins) if (q.s.kind === 'ride') { this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, -(ms[q.s.on!].brg - this.c.mounts[q.s.on!].face * DEG)); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; }
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
-      const far = g.far ? fine > 0.09 : fine > 0.1; if (far !== g.far) { g.far = far; const f = far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? coarseBarrel(g.model.barrel).build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
+      const far = fine > (g.far === 2 ? 0.09 : 0.1) ? 2 : g.size < 4 && fine > (g.far ? 0.025 : 0.028) ? 1 : 0; if (far !== g.far) { g.far = far; const f = far === 1 ? (g.geo.mid ??= { base: coarse(g.model.base, 0.045).build(), barrel: g.model.barrel ? coarse(g.model.barrel, 0.045).build() : null }) : far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? coarseBarrel(g.model.barrel).build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;

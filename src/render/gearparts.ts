@@ -20,8 +20,8 @@ export class Kit {
     g.quad(q(1, -1, -1), q(1, 1, -1), q(1, 1, 1), q(1, -1, 1), face, kind); g.quad(q(-1, 1, -1), q(-1, -1, -1), q(-1, -1, 1), q(-1, 1, 1), shade(col, 0.9), kind === K.GRATE ? K.STEEL : kind); if (kind > 10 && l < 0.1) return;
     const e = kind > 10 ? kind : K.STEEL; g.quad(q(-1, 1, -1), q(-1, 1, 1), q(1, 1, 1), q(1, 1, -1), col, e); g.quad(q(-1, -1, -1), q(1, -1, -1), q(1, -1, 1), q(-1, -1, 1), col, e); g.quad(q(-1, -1, 1), q(1, -1, 1), q(1, 1, 1), q(-1, 1, 1), shade(col, 1.1), e); g.quad(q(-1, -1, -1), q(-1, 1, -1), q(1, 1, -1), q(1, -1, -1), shade(col, 0.8), e);
   }
-  rod(a: V3, b: V3, r = 0.05, r2 = r, seg = r > 0.14 ? 8 : 4, col = this.s, cap = r > 0.08) { this.g.tube(a, b, r, r2, col, seg, K.STEEL, cap); }
-  path(q: V3[], r = 0.05, col = this.s, shut = false, seg = 4) { for (let i = 0; i < q.length - (shut ? 0 : 1); i++) this.g.tube(q[i], q[(i + 1) % q.length], r, r, col, seg, K.STEEL, false); }
+  rod(a: V3, b: V3, r = 0.05, r2 = r, seg = r > 0.14 ? 8 : r > 0.06 ? 4 : 3, col = this.s, cap = r > 0.08) { this.g.tube(a, b, r, r2, col, seg, K.STEEL, cap); }
+  path(q: V3[], r = 0.05, col = this.s, shut = false, seg = r > 0.06 ? 4 : 3) { for (let i = 0; i < q.length - (shut ? 0 : 1); i++) this.g.tube(q[i], q[(i + 1) % q.length], r, r, col, seg, K.STEEL, false); }
   /** Round body lying between two points, closed at both ends; `nose` domes the far end. */
   drum(a: V3, b: V3, r: number, o: { r2?: number; seg?: number; nose?: number; col?: V3; face?: V3; kind?: number } = {}) {
     const seg = o.seg ?? 18, r2 = o.r2 ?? r, col = o.col ?? this.s, face = o.face ?? this.l, dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], L = Math.hypot(dx, dy, dz), n: V3 = [dx / L, dy / L, dz / L], up: V3 = Math.abs(n[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1];

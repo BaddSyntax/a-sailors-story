@@ -35,7 +35,7 @@ export function house(p: Paint, o: House): MountModel {
   if (top - z0 > 1.6 && k > 0.9) two((s) => ladder(g, L * 0.42 - ax, s * (W(L * 0.42) + 0.01), z0 + 0.1, T(L * 0.42) - 0.05, 0, s, S)); if (big) for (const u of [0.25, 0.5, 0.72]) { const x = L * u; g.box(x - ax, 0, T(x) - 0.02, 0.08, W(x) * k * 1.7, 0.05, shade(R, 0.8)); }
   const dh = Math.min(1.5, (T(0) - F(0)) * 0.72); if ((o.doors === 'back' || !o.doors) && !o.open) two((s) => door(g, p, -ax, s * o.w * tail * 0.5, F(0) + 0.12, '-x', Math.min(0.7, o.w * tail * 0.6), dh)); if (o.doors === 'side') two((s) => door(g, p, L * 0.24 - ax, s * W(L * 0.24), z0 + 0.12, s > 0 ? 'y' : '-y', 0.72, Math.min(1.5, zs - z0 + 0.35)));
   o.more?.(g, p, T); const X = face(o.tz) - ax, tx = o.tx ?? X - (big ? 0.5 : 0.25), l = o.L - ax - tx, b = gunTube(p, { l, cal: o.cal, ...o.tube });
-  if (o.bag) { const n = 4, q = r * 2.1; for (let i = 0; i < n; i++) b.tube([(o.bag * i) / n, 0, 0], [(o.bag * (i + 1)) / n, 0, 0], (q * (n - i) + r * 1.12 * i) / n * 1.05, (q * (n - i - 1) + r * 1.12 * (i + 1)) / n, o.pale ? (i % 2 ? shade(PALE, 0.92) : PALE) : i % 2 ? shade(BAG, 0.9) : BAG, 12, K.CANVAS, false); }
+  if (o.bag) { const n = 4, q = r * 2.1; for (let i = 0; i < n; i++) b.tube([(o.bag * i) / n, 0, 0], [(o.bag * (i + 1)) / n, 0, 0], (q * (n - i) + r * 1.12 * i) / n * 1.05, (q * (n - i - 1) + r * 1.12 * (i + 1)) / n, o.pale ? (i % 2 ? shade(PALE, 0.92) : PALE) : i % 2 ? shade(BAG, 0.9) : BAG, r > 0.12 ? 12 : 9, K.CANVAS, false); }
   return { base: g, barrel: b, ys: o.ys, tx, tz: o.tz, muzzle: l + 0.012 };
 }
 export const eye = (g: Geo, x: number, y: number, z: number, r: number, S: V3) => { g.cyl(x, y, z - 0.25, z + 0.16, r, r, S, null, K.STEEL, 1, 14); dome(g, x, y, z + 0.16, r * 0.94, r * 0.85, GLASS, 14, 3); };
