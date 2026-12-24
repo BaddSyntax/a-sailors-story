@@ -52,7 +52,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     L: 140.4, B: 13.2, T: 6, std: 4385, full: 5856, speed: 28, power: '33,000 shp steam turbines, 2 shafts', crew: 309, range: '5,800 nm at 12 kts', belt: 40, deck: 15, turret: 0, tds: 0,
     hull: hullOf(140.4, 13.2, 'cl', [[-70.2, 3.9], [-47, 3.7], [24.5, 3.8], [24.5, 6.8], [70.2, 7.6]]), citadel: [-36, 36], superstr: [-47, 38, 3.4, 8], eye: 22, top: 32, turn: 560, accel: 0.06, radar: [], searchlights: 4, smoke: true,
     mounts: [gun('de15_45', 42.6, 7.2, 0), gun('de15_45', 15.4, 6.8, 90, 170), gun('de15_45', -40.6, 6.8, 180, 150), gun('de15_45', -50.4, 4.0, 180, 150), ...both('de88tb', -15, 1.5, 2.9, 90, 85, 'aa', true), ...both('det1', 17.6, 4.7, 0.2, 90, 60, 'torp', true),
-      ...both('mineema', -66.5, 1.9, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 100 }))],
+      ...both('mineema', -58, 1.5, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 100 }))],
   }, { ...L1, main: '15 cm guns' }),
   u35: build({
     id: 'u35', name: 'U 35', cls: 'Type U 31', nation: 'Germany', era: W1, type: 'SS', year: 1916,
