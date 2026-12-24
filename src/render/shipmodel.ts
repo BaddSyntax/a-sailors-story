@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
 import { mountModel } from './mounts.ts';
+import { coarse, coarseBarrel } from './coarse.ts';
 import type { MountModel } from './mounts.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { DEG } from '../sim/math.ts';
@@ -96,7 +97,7 @@ function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass)
 
 interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number; spins: { s: Spin; geo: THREE.BufferGeometry }[] }
 const assets = new Map<string, ClassAssets>();
-const mountGeo = new Map<MountModel, { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null }>();
+const mountGeo = new Map<MountModel, MountGeo>();
 
 /** Strip of foam geometry hugging the waterline; `s` runs 0 at the hull to 1 outboard. */
 function skirtGeo(c: ShipClass) {
@@ -112,7 +113,8 @@ export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
 }
 export const allClasses = () => Object.values(SHIPS);
 
-interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number }
+interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: boolean }
 
 /** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
 export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
@@ -134,7 +136,7 @@ export class ShipModel {
       const model = mountModel(w, a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
       const sz = WEAPONS[w].size;
-      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, geo: g, far: false, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
     for (const { s, geo } of a.spins) { const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1 }); } this.turn(0, false, [], 0.1);
     if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u); this.body.add(this.deck.root); }
@@ -153,10 +155,11 @@ export class ShipModel {
     }
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
-  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number) {
+  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number, /** metres to a pixel, which picks the full or the simple form of the mounts */ fine = mpp) {
     for (const q of this.spins) if (q.s.kind === 'ride') { this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, -(ms[q.s.on!].brg - this.c.mounts[q.s.on!].face * DEG)); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; }
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
+      const far = g.far ? fine > 0.09 : fine > 0.1; if (far !== g.far) { g.far = far; const f = far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? coarseBarrel(g.model.barrel).build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
