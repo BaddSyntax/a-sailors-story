@@ -2,7 +2,7 @@ import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { antrim, leahy, leander } from './hulls_nato.ts';
-import { kashin, kronstadt } from './hulls_soviet.ts';
+import { kashin, kronstadt } from './hulls_rus2.ts';
 import { dome } from './mounts_mod.ts';
 import { crt, digits, dish, heliDeck, lattice, panel, whip, windows } from './hulls_mod.ts';
 import { DK, GLASS, WHITE, boats, bridge, finish, lay, quad, rafts, two, vents } from './kit.ts';
@@ -121,6 +121,6 @@ export const HULLS_NEW: Record<string, Entry> = {
   barham: e(barham, 'Britain', [[15, 0, 28], [1, 0, 28]]), bayern: e(bayern, 'HSF', [[13.5, 0, 25.6], [-1.5, 0, 25.6]]), gneisenau14: e(gneisenau14, 'HSF', [[14.5, 0, 24.5], [5.5, 0, 24.5], [-3.5, 0, 24.5], [-12.5, 0, 24.5]]), emden: e(emden, 'HSF', [[16, 0, 19.4], [7.5, 0, 19.4], [-1, 0, 19.4]]), bremse: e(bremse, 'HSF', [[23, 0, 20.4], [15, 0, 20.4], [6.5, 0, 20.4]]),
   southdakota: e(southdakota, 'USA', [[3, 0, 28.4]]), rodney: e(rodney, 'Britain', [[-22, 0, 30]]), brooklyn: e(brooklyn, 'USA', [[6, 0, 24], [-5.5, 0, 24]]), buckley: e(buckley, 'USA', [[7.6, 0, 14.2]]), lochfada: e(lochfada, 'Britain', [[-1.5, 0, 14.6]]), abdiel: e(abdiel, 'Britain', [[12.4, 0, 18.4], [2, 0, 18.4], [-8.6, 0, 18.4]]), algerine: e(algerine, 'Britain', [[-0.8, 0, 12.4]]),
   konigsberg: e(konigsberg, 'Germany', [[13.4, 0, 22.6], [-4.6, 0, 22]]), akizuki: e(akizuki, 'Japan', [[5.5, 0, 16.4]]), mogami: e(mogami, 'Japan', [[6.6, 0, 23.4], [0.8, 0, 21.6]]),
-  littlerock: e(littlerock, 'usn80', [[7.6, 0, 24], [-9.4, 0, 24]]), leahy: e(leahy, 'usn80', [[4.4, 3.2, 21.6], [4.4, -3.2, 21.6], [-20.4, 3.2, 21.6], [-20.4, -3.2, 21.6]]), antrim: e(antrim, 'rn80', [[11.8, 0, 18.7], [-13.4, 0, 16.7]]), leander: e(leander, 'rn80', [[-3.4, 0, 17]]), kashin: e(kashin, 'ussr', [[5, 3.7, 15], [5, -3.7, 15], [-26, 3.7, 12.6], [-26, -3.7, 12.6]]), kronstadt: e(kronstadt, 'ussr', [[-10.4, 0, 21]]), grisha: e(grisha, 'ussr', [[-6, 0, 9.8]]), avenger: e(avenger, 'usn80', [[-5.3, 0, 14.4]]),
+  littlerock: e(littlerock, 'usn80', [[7.6, 0, 24], [-9.4, 0, 24]]), leahy: e(leahy, 'usn80', [[4.4, 3.2, 21.6], [4.4, -3.2, 21.6], [-20.4, 3.2, 21.6], [-20.4, -3.2, 21.6]]), antrim: e(antrim, 'rn80', [[11.8, 0, 18.7], [-13.4, 0, 16.7]]), leander: e(leander, 'rn80', [[-3.4, 0, 17]]), kashin: e(kashin, 'ussr', [[4.6, 3.4, 14], [4.6, -3.4, 14], [-27.4, 3.4, 12.2], [-27.4, -3.4, 12.2]]), kronstadt: e(kronstadt, 'ussr', [[-12.6, 0, 18]]), grisha: e(grisha, 'ussr', [[-6, 0, 9.8]]), avenger: e(avenger, 'usn80', [[-5.3, 0, 14.4]]),
   zumwalt: e(zumwalt, 'usn80', [[-14, 0, 24.8]]),
 };
