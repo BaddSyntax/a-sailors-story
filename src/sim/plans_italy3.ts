@@ -28,7 +28,7 @@ export const PLANS_ITALY3: Plan[] = [
     air: [['ab212', 9]], blurb: 'The flagship of the Italian fleet for almost twenty years, carrying nine helicopters in a hangar under the flight deck. In 1979 she led three ships to the South China Sea to pick up Vietnamese refugees from their boats.',
     hull: { z: [0, 8.4, 60, 9, 61.4, 6.4, 75, 6.8, 100, 9.6], rake: 5, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 12.6, 8.4], ['h', 34, 51.4, 0.66, 5.4], ['h', 34.4, 38, 0.4, 4.6], ['g', 'rtn10', 35.4, 0, 0.5], ['m', 38.8, 27, 'mack', { at: 26.6, r: 3.6, yards: [] }], ['g', 'sps52c', 39.6, 0, 27.2], ['m', 41.2, 37, 'pole', { yards: [34.6, 2.6] }], ['k', 43.4, 0.2, 13, 1, 0.2], ['h', 51.6, 68, 0.7, 5, { r: 1 }], ['h', 52, 66.6, 0.5, 5], ['m', 54.8, 30.6, 'mack', { at: 30, r: 3.8, yards: [] }], ['g', 'sps40', 55.6, 0, 31], ['m', 53, 44, 'pole', { yards: [41.6, 3, 37.8, 3] }], ['g', 'spg55', 60.8, 0, 3.6], ['g', 'spg55', 64, 0, 0.6], ['g', 'rtn10', 66.2, 0.36, 0.4], ['b', 65, 68, 0.6, 'late', 1, { top: 17 }], ['h', 72.4, 77.8, 0.34, 3], ['h', 62.4, 72.2, 0.62, 2.6], ['o', [57], 0.88, 8, 0.4]],
-    guns: [['terrier', 80.4, 0, 0.1], ['it76_62m', [70.4, 64, 45, 33.2], 0.76, 0.1], ['otomat', [48.6, 52.4], 0.8, 0.1], ['it40t', 31, 0.5, 0.1], ['mk32', 38, 0.86, 0.1]],
+    guns: [['terrier', 80.4, 0, 0.1], ['it76_62m', [70.4, 64, 45, 33.2], 0.76, 0.1], ['otomat1', [48.6, 52.4], 0.8, 0.1, { face: 60 }], ['it40t', 31, 0.5, 0.1], ['mk32', 38, 0.86, 0.1]],
   },
   {
     id: 'impetuoso', name: 'Impetuoso', cls: 'Impetuoso class', nation: 'Italy', type: 'DD', year: 1958, num: 'D558', dim: [127.5, 13.2, 4.5], t: [2775, 3810], kts: 34, power: '65,000 shp, 2 shafts', crew: 315, range: '3,000 nm at 16 kts',
@@ -49,14 +49,14 @@ export const PLANS_ITALY3: Plan[] = [
     air: [['ab212', 2]], blurb: 'Two handsome all-round destroyers with two helicopters, rebuilt at the end of the 1980s. The refit traded the second five-inch gun for an Aspide launcher and added Teseo anti-ship missiles amidships.',
     hull: { z: [0, 5.4, 60, 5.4, 80, 6, 100, 8.4], rake: 4.6, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 8.6, 7], ['h', 17.4, 47, 0.76, 4.8, { rail: 1 }], ['h', 32.6, 45, 0.44, 3], ['g', 'spg51', 34, 0, 0.4], ['g', 'spg51', 37.8, 0, 3], ['f', 43, 20, 4, 4.4, { cap: 'slant' }], ['m', 45.8, 19, 'tower', { at: 18.8, r: 1.4, yards: [] }], ['g', 'ran3l', 46.2, 0, 20.2], ['h', 47, 55, 0.5, 2.6], ['h', 55, 70, 0.76, 4.8], ['h', 55.4, 69, 0.54, 3.2], ['f', 57.6, 20.4, 4, 4.4, { cap: 'flat' }], ['m', 59.8, 20.6, 'tower', { at: 20.4, r: 1.3, yards: [] }], ['g', 'sps52c', 59.8, 0, 20.6], ['m', 55, 35, 'pole', { yards: [29.4, 3, 24, 2] }], ['b', 61.6, 69.6, 0.5, 'late', 1, { top: 14.6 }], ['g', 'rtn10', 64.2, 0, 0.6], ['g', 'rtn10', 62.4, 0.3, 0.4], ['h', 70, 76.4, 0.44, 2.8], ['o', [39.4], 0.92, 7, 0.4], ['w', 92, 0.5]],
-    guns: [['sm1mr', 27.4, 0, 0.1], ['aspide', 74.4, 0, 0.1], ['it127_54', 82.4, 0, 0.1], ['it76sr', [66.4, 48.6], 0.86, 0.1], ['otomat', [53.6, 49.4], 0.4, 0.1], ['mk32', 24, 0.88, 0.1]],
+    guns: [['sm1mr', 27.4, 0, 0.1], ['aspide', 74.4, 0, 0.1], ['it127_54', 82.4, 0, 0.1], ['it76sr', [66.4, 48.9], 0.9, 0.1], ['otomat', [53.9, 50.4], 0.3, 0.1, { face: 80 }], ['mk32', 24, 0.88, 0.1]],
   },
   {
     id: 'durand', name: 'Luigi Durand de la Penne', cls: 'Durand de la Penne class', nation: 'Italy', type: 'DD', role: 'Missile destroyer', year: 1993, num: 'D560', dim: [147.7, 16.1, 5], t: [4500, 5400], kts: 31.5, power: '55,000 shp, 2 shafts', crew: 400, range: '7,000 nm at 18 kts',
     air: [['ab212', 2]], blurb: 'Larger and quieter followers of the Audace class, driven by gas turbines or diesels. First called Animoso and Ardimentoso, both were renamed for heroes of the wartime navy.',
     hull: { z: [0, 5.6, 60, 5.6, 100, 9.8], rake: 6.6, stern: 'transom', sd: 0.5, sw: 0.4 },
     parts: [['p', 9, 7], ['h', 17.2, 46.4, 0.8, 5, { rail: 1 }], ['h', 32, 46, 0.5, 3], ['g', 'spg51', 33.4, 0, 0.6], ['g', 'spg51', 36.8, 0, 3], ['f', 40.2, 16.6, 4.6, 4.6, { cap: 'flat' }], ['m', 44.2, 26.6, 'tower', { at: 26.2, r: 1, yards: [], arms: [19, -5.1] }], ['g', 'ran3l', 40.8, 0, 19], ['g', 'ran10', 44.2, 0, 26.6], ['h', 46.4, 53, 0.56, 2.4], ['h', 53, 69.4, 0.8, 5], ['h', 53.4, 67.6, 0.56, 2.8], ['f', 55.4, 18, 4.6, 4.6, { cap: 'flat' }], ['m', 59.4, 25, 'tower', { at: 24.6, r: 1.8, yards: [] }], ['m', 59.8, 34, 'pole', { yards: [28, 4, 23.6, 3] }], ['g', 'sps52c', 63.2, 0, 1.6], ['b', 64, 69, 0.6, 'late', 1, { top: 13.6 }], ['g', 'rtn30', 67.6, 0, 0.7], ['g', 'rtn30', 48, 0, 3], ['h', 69.4, 78, 0.46, 2.6], ['o', [38, 56.4], 0.9, 7, 0.4], ['w', 92, 0.5]],
-    guns: [['sm1mr', 27, 0, 0.1], ['aspide', 76, 0, 0.1], ['it127_54', 82.8, 0, 0.1], ['it76sr', 20.4, 0, 0.1], ['it76sr', 70.6, 0.8, 0.1], ['otomat', [51, 48.4], 0.4, 0.1], ['mk32', 30, 0.9, 0.1]],
+    guns: [['sm1mr', 27, 0, 0.1], ['aspide', 76, 0, 0.1], ['it127_54', 82.8, 0, 0.1], ['it76sr', 20.4, 0, 0.1], ['it76sr', 70.6, 0.8, 0.1], ['otomat', [51, 48.4], 0.4, 0.1, { face: 80 }], ['mk32', 30, 0.9, 0.1]],
   },
   {
     id: 'castore', name: 'Castore', cls: 'Canopo class', nation: 'Italy', type: 'DD', role: 'Frigate', year: 1960, num: 'F553', dim: [103.1, 12, 3.8], t: [1807, 2250], kts: 26, power: '22,000 shp, 2 shafts', crew: 207, range: '3,000 nm at 20 kts',
@@ -84,14 +84,14 @@ export const PLANS_ITALY3: Plan[] = [
     air: [['ab212', 1]], blurb: 'Fast little frigates with more weapons for their size than almost any rival, and a great success abroad: Peru and Venezuela bought ten. Lupo and her sisters escorted merchant ships in the Persian Gulf from 1987.',
     hull: { z: [0, 5, 48, 4.8, 49.6, 7, 75, 7.2, 100, 9.6], rake: 5, stern: 'transom', sd: 0.5, sw: 0.4 },
     parts: [['p', 9.4, 6], ['h', 19.6, 30, 0.74, 5], ['h', 30, 48.6, 0.56, 4.4], ['f', 42.6, 15, 6, 4.6, { cap: 'slant', rake: 0.8 }], ['g', 'rtn20', [31.4, 37], 0, 0.4], ['h', 56, 69, 0.62, 5], ['h', 57.6, 67, 0.5, 2.4], ['m', 54.4, 20, 'lattice', { at: 19, r: 1.6, yards: [19.2, 3.6], arms: [23.6, 1.8] }], ['m', 53.8, 31, 'pole', { yards: [28.4, 2] }], ['g', 'ran10', 60.6, 0, 1], ['b', 62, 69, 0.56, 'late', 1, { top: 14.2 }], ['g', 'rtn10', 65, 0, 0.5], ['g', 'ran11', 55.6, 0, 23.6], ['g', 'sclar', 71.6, 0.5, 0.2], ['w', 90, 0.5]],
-    guns: [['it127_54', 74.6, 0, 0.1], ['ssparrow', 25.6, 0, 0.1], ['otomat', [32.6, 38], 0.78, 0.1], ['otomat', [52.6, 49], 0.8, 0.1], ['it40t', 45, 0.8, 0.1], ['mk32', 23, 0.88, 0.1]],
+    guns: [['it127_54', 74.6, 0, 0.1], ['ssparrow', 25.6, 0, 0.1], ['otomat1', [32, 36], 0.76, 0.1, { face: 25 }], ['otomat1', [51.6, 55.4], 0.78, 0.1, { face: 25 }], ['it40t', 45, 0.8, 0.1], ['mk32', 23, 0.88, 0.1]],
   },
   {
     id: 'maestrale82', name: 'Maestrale', cls: 'Maestrale class', nation: 'Italy', type: 'DD', role: 'Frigate', year: 1985, num: 'F570', dim: [122.7, 12.9, 4.2], t: [2990, 3250], kts: 33, power: '50,000 shp, 2 shafts', crew: 232, range: '6,000 nm at 16 kts',
     air: [['ab212', 2]], blurb: 'Lupos lengthened for submarine hunting, with room for two helicopters, a towed sonar and wire-guided torpedoes. Eight were built for the Italian navy and saw duty from the Gulf to Somalia and the Adriatic.',
     hull: { z: [0, 5, 47, 5, 49, 7.4, 75, 7.6, 100, 9.6], rake: 5.6, stern: 'transom', sd: 0.5, sw: 0.4 },
     parts: [['p', 10, 6.4], ['h', 21.6, 47.4, 0.74, 5.4, { rail: 1 }], ['f', 40.6, 15.6, 6.6, 4.8, { cap: 'slant', rake: 0.8 }], ['h', 47.4, 68, 0.72, 4.8], ['h', 49, 67, 0.5, 2.8], ['m', 50.8, 23, 'lattice', { at: 22.6, r: 1.7, yards: [] }], ['g', 'ran10', 50.8, 0, 23], ['m', 58.6, 32, 'lattice', { at: 21.6, r: 1.9, yards: [21.8, 3, 25.4, 2] }], ['b', 61, 67.4, 0.56, 'late', 1, { top: 14 }], ['g', 'rtn30', 63, 0, 0.6], ['g', 'rtn20', 46, 0.4, 0.6], ['g', 'sclar', 66, 0.7, 0.2], ['h', 69, 75, 0.4, 2], ['w', 90, 0.5]],
-    guns: [['it127_54', 80, 0, 0.1], ['aspide', 72.6, 0, 0.1], ['otomat', [35, 30], 0.5, 0.1], ['it40t', 53.4, 0.82, 0.1], ['mk32', 55.6, 0.88, 0.1]],
+    guns: [['it127_54', 80, 0, 0.1], ['aspide', 72.6, 0, 0.1], ['otomat1', [35, 30], 0.5, 0.1, { face: 22 }], ['it40t', 53.4, 0.82, 0.1], ['mk32', 58, 0.88, 0.1]],
   },
   {
     id: 'cristofaro', name: 'Pietro de Cristofaro', cls: 'De Cristofaro class', nation: 'Italy', type: 'PG', role: 'Submarine hunter', year: 1966, num: 'F540', dim: [80.2, 10, 2.5], t: [850, 1020], kts: 23, power: '8,400 bhp, 2 shafts, diesel', crew: 131, range: '4,000 nm at 16 kts',

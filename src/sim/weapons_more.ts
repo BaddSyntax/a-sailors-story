@@ -101,7 +101,6 @@ torp('ukt5', '21" Mk IX pentad tubes', 5, 41, 10050, 340, 2.3, { engage: 5500 })
 // ---- Germany
 heavy('de28_45t', '28 cm SK L/45 twin', { cal: 283, len: 45, mass: 302, v0: 855, maxElev: 20, maxRange: 20400, rof: 3, barrels: 2, rounds: 165, size: 6.2, armor: 230 });
 heavy('de28_40t', '28 cm SK L/40 twin', { cal: 283, len: 40, mass: 240, v0: 820, maxElev: 30, maxRange: 18830, rof: 2, barrels: 2, rounds: 170, size: 5.6, armor: 250 });
-small('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 64, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.6, armor: 170 });
 small('de128_45', '12.8 cm SK C/34 single', { cal: 128, len: 45, mass: 28, v0: 830, maxElev: 30, maxRange: 17400, rof: 15, barrels: 1, train: 10, rounds: 120, size: 2.3 });
 small('de105_65s', '10.5 cm SK C/32 single', { cal: 105, len: 45, mass: 15.1, v0: 785, maxElev: 45, maxRange: 15175, rof: 15, barrels: 1, rounds: 240, size: 2 });
 auto('de37s', '3.7 cm Flak M42 single', 3500, { cal: 37, len: 69, mass: 0.64, v0: 865, maxElev: 40, maxRange: 6400, rof: 160, barrels: 1, train: 30, rounds: 2000, size: 1.2 });
@@ -156,6 +155,7 @@ small('it127_64', '127 mm/64 OTO Lightweight', { cal: 127, len: 64, mass: 31.8, 
 auto('it40t', '40 mm/70 Breda twin, Dardo', 3500, { cal: 40, len: 70, mass: 0.96, v0: 1025, maxElev: 42, maxRange: 12500, rof: 300, barrels: 2, train: 90, rounds: 2000, size: 1.8 });
 msl('aspide', 'Aspide, Albatros launcher', { ...SAM, speed: 850, range: 15000, min: 1000, warhead: 33, ceil: 6000, tubes: 8, rounds: 24, reload: 240, gap: 1.2, train: 45, size: 2.3, channels: 1, pk: 0.62, len: 3.7, dia: 0.2 });
 msl('otomat', 'Otomat Mk 2, pair', { role: 'ssm', speed: 300, range: 160000, min: 6000, warhead: 210, alt: 20, term: 3, seek: 16000, tubes: 2, size: 2.4, len: 4.5, dia: 0.46 });
+msl('otomat1', 'Otomat Mk 2, single box', { role: 'ssm', speed: 300, range: 160000, min: 6000, warhead: 210, alt: 20, term: 3, seek: 16000, tubes: 1, size: 1.6, len: 4.5, dia: 0.46 });
 torp('it533tr', '533 mm triple tubes', 3, 43, 7000, 270, 2.1, { engage: 5500 }); torp('it450t', '450 mm twin tubes', 2, 44, 3000, 200, 1.7); torp('it533t', '533 mm twin tubes', 2, 43, 7000, 270, 1.9, { engage: 5500 });
 
 // ---- France
@@ -188,6 +188,8 @@ auto('fr20', '20 mm Modèle F2', 1700, { cal: 20, len: 100, mass: 0.125, v0: 105
 msl('crotale', 'Crotale Naval', { ...SAM, speed: 780, range: 13000, min: 700, warhead: 14, ceil: 5000, tubes: 8, rounds: 26, reload: 120, gap: 2.5, train: 90, size: 2.2, channels: 1, pk: 0.65, len: 2.9, dia: 0.16 });
 msl('masurca', 'Masurca', { ...SAM, speed: 850, range: 55000, min: 5000, warhead: 120, ceil: 23000, tubes: 2, rounds: 48, reload: 40, gap: 3, train: 30, size: 3.6, channels: 2, pk: 0.55, len: 8.6, dia: 0.41 });
 msl('mm40', 'MM40 Exocet, quad canisters', { role: 'ssm', speed: 315, range: 70000, warhead: 165, alt: 10, term: 3, seek: 14000, tubes: 4, size: 2.4, len: 5.8, dia: 0.35 });
+msl('mm40t', 'MM40 Exocet, pair', { role: 'ssm', speed: 315, range: 70000, warhead: 165, alt: 10, term: 3, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.35 });
+msl('exocet1', 'MM38 Exocet, single box', { role: 'ssm', speed: 310, range: 42000, warhead: 165, alt: 10, term: 3, seek: 12000, tubes: 1, size: 1.6, len: 5.2, dia: 0.35 });
 msl('malafon', 'Malafon', { role: 'asw', launcher: 'arm', speed: 230, range: 13000, min: 2000, warhead: 100, alt: 300, term: 100, tubes: 1, rounds: 13, reload: 60, train: 25, size: 3, payload: 'mk46air', len: 6.1, dia: 0.65 });
 msl('sadral', 'Mistral, Sadral launcher', { ...SAM, active: true, speed: 800, range: 6000, min: 500, warhead: 3, ceil: 3000, tubes: 6, rounds: 12, reload: 120, gap: 1.5, train: 90, size: 1.3, pk: 0.62, len: 1.86, dia: 0.09 });
 msl('aster15q', 'Aster 15, Sylver A43 eight-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 1000, range: 30000, min: 1500, warhead: 15, ceil: 13000, tubes: 8, gap: 1, size: 2, pk: 0.8, len: 4.2, dia: 0.18 });
@@ -320,7 +322,7 @@ small('de88_45f', '8.8 cm Flak L/45', { cal: 88, len: 45, mass: 10, v0: 750, max
 small('de105_40', '10.5 cm SK L/40', { cal: 105, len: 40, mass: 16, v0: 690, maxElev: 30, maxRange: 12200, rof: 12, barrels: 1, rounds: 150, size: 1.7 });
 small('de52_55', '5.2 cm SK L/55', { cal: 52, len: 55, mass: 1.75, v0: 850, maxElev: 20, maxRange: 7100, rof: 10, barrels: 1, rounds: 300, size: 1.1, armor: 0 });
 small('de5_40', '5 cm SK L/40', { cal: 50, len: 40, mass: 1.75, v0: 656, maxElev: 20, maxRange: 6180, rof: 10, barrels: 1, rounds: 300, size: 1, armor: 0 });
-heavy('jp30_50t', '12"/50 41st Year twin', { cal: 305, len: 50, mass: 400, v0: 850, maxElev: 25, maxRange: 24000, rof: 1.5, barrels: 2, rounds: 160, size: 6.2, armor: 279 });
+heavy('jp30_50t', '12"/50 41st Year twin', { cal: 305, len: 50, mass: 386, v0: 869, maxElev: 15, maxRange: 19300, rof: 2, barrels: 2, rounds: 160, size: 6.2, armor: 279 });
 heavy('jp20_50a', '20 cm/50 3rd Year No. 1 single', { cal: 200, len: 50, mass: 110, v0: 870, maxElev: 25, maxRange: 24000, rof: 4, barrels: 1, rounds: 120, size: 3.6, armor: 25, icon: 'single' });
 heavy('jp20_45t', '8"/45 41st Year twin', { cal: 203, len: 45, mass: 113.4, v0: 760, maxElev: 30, maxRange: 18100, rof: 2, barrels: 2, rounds: 160, size: 4 });
 small('jp15_45s', '15 cm/45 41st Year single', { cal: 152.4, len: 45, mass: 45.4, v0: 825, maxElev: 30, maxRange: 21900, rof: 5, barrels: 1, rounds: 120, size: 2.3, casing: false });
@@ -332,7 +334,7 @@ auto('se25t', '25 mm/64 Bofors 1932 twin', 2000, { cal: 25, len: 64, mass: 0.25,
 torp('se53q5', '53 cm M/30 quintuple', 5, 40, 8000, 250, 2.6);
 auto('us25m2', '25 mm Mk 38 Mod 2, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 180, barrels: 1, train: 60, rounds: 700, size: 1.1 });
 auto('il25', '25 mm Typhoon, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 200, barrels: 1, train: 60, rounds: 600, size: 1.1 });
-auto('oe35d', '35 mm Denel Dual Purpose Gun twin', 4000, { cal: 35, len: 90, mass: 0.75, v0: 1050, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 115, rounds: 1000, size: 1.8, ap: true });
+auto('oe35d', '35 mm Denel Dual Purpose Gun twin', 4000, { cal: 35, len: 90, mass: 0.55, v0: 1175, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 70, rounds: 480, size: 1.8, ap: true });
 auto('seazenith', '25 mm Sea Zenith quadruple', 2000, { cal: 25, len: 92, mass: 0.23, v0: 1335, maxElev: 35, maxRange: 5000, rof: 800, barrels: 4, train: 110, rounds: 1660, size: 1.4, ap: true });
 msl('hhq10s', 'HHQ-10, eight-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 8, gap: 1.5, train: 90, size: 1.4, pk: 0.65, len: 2, dia: 0.13 });
 msl('hhq10e', 'HHQ-10, eighteen-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 18, gap: 1.5, train: 90, size: 1.6, pk: 0.65, len: 2, dia: 0.13 });
@@ -340,4 +342,6 @@ msl('rifm', 'S-300FM Rif-M (SA-N-20)', { role: 'sam', launcher: 'vls', speed: 19
 msl('cdome', 'C-Dome, ten-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 40000, min: 500, warhead: 11, ceil: 10000, tubes: 10, gap: 1.5, size: 1.4, pk: 0.8, len: 3, dia: 0.16 });
 msl('umkhonto', 'Umkhonto-IR, eight cells', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 12000, min: 500, warhead: 23, ceil: 8000, tubes: 8, gap: 2, size: 1.5, pk: 0.68, len: 3.32, dia: 0.18 });
 msl('gabriel5', 'Gabriel 5, quad canisters', { role: 'ssm', speed: 290, range: 200000, warhead: 150, alt: 15, term: 4, seek: 20000, tubes: 4, size: 2.2, len: 5.5, dia: 0.36 });
+small('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 62.8, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.7, armor: 160, train: 7, casing: false, engage: 9425 });
+msl('hf3', 'Hsiung Feng III, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 130000, warhead: 225, alt: 20, term: 5, seek: 25000, tubes: 2, size: 2.6, len: 6.1, dia: 0.46, rcs: 0.4 });
 msl('hf2', 'Hsiung Feng II, twin box', { role: 'ssm', speed: 290, range: 160000, warhead: 180, alt: 15, term: 5, seek: 15000, tubes: 2, size: 2.2, len: 4.8, dia: 0.34 });

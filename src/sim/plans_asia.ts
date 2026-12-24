@@ -6,8 +6,8 @@ export const PLANS_ASIA: Plan[] = [
     id: 'ninghai', name: 'Ning Hai', cls: 'Ning Hai class', nation: 'China', type: 'CL', role: 'Light cruiser', year: 1934, dim: [109.7, 11.9, 4], t: [2526, 2800], kts: 22.3, power: '9,500 shp, 2 shafts', crew: 320, range: '5,000 nm at 12 kts', arm: [0, 25, 25],
     blurb: 'Built for China in a Japanese yard and sunk by Japanese aircraft in the Yangtze five years later, still firing after days of attack. Japan raised her and used her as an escort, and an American submarine sank her again in 1944.',
     hull: { z: [0, 2.8, 25, 2.8, 25, 4.6, 52, 4.6, 52, 2.8, 60, 2.8, 60, 4.7, 100, 5.8], rake: 1.4, bow: 'raked', stern: 'cruiser', ports: 2 },
-    parts: [['h', 26, 47, 0.4, 0.9], ['h', 31, 37, 0.34, 1.8], ['h', 50.4, 61, 0.4, 2.2], ['h', 60, 76, 0.44, 2, { r: 1 }], ['h', 63.4, 72, 0.5, 2.2, { r: 1 }], ['b', 64.4, 72, 0.46, 'ijn', 2, { top: 13 }], ['h', 66.6, 70.6, 0.3, 4], ['g', 'jprange3', 68.4, 0, 0.6], ['f', 57, 14, 5.4, 3.6, { rake: 1.6, cap: 'slant' }], ['m', 67, 27, 'pole', { rake: 1.4 }], ['m', 47, 30, 'tripod', { at: 16.4, legs: 2.2, rake: 1, yards: [16.4, 2.4] }], ['k', 49, 0.3, 6, 6], ['o', [53, 63], 0.8, 7.5, 0.4], ['l', [42], 0, 1.6], ['v', [44, 62], 0.4, 0.4]],
-    guns: [['jp14_50t', [84, 78, 27.4, 20.6], 0, [0.05, 0.3, 0.1, 0.05]], ['jp8_40', [73.6, 34], 0.3], ['jp8_40', 48.4, 0.7], ['jp53t', 55.6, 0.76, 0.05], ['jprail', 2.6, 0]],
+    parts: [['h', 26, 47, 0.4, 0.9], ['h', 31, 37, 0.34, 1.8], ['h', 54.3, 61, 0.4, 2.2], ['h', 60, 76, 0.44, 2, { r: 1 }], ['h', 63.4, 72, 0.5, 2.2, { r: 1 }], ['b', 64.4, 72, 0.46, 'ijn', 2, { top: 13 }], ['h', 66.6, 70.6, 0.3, 4], ['g', 'jprange3', 68.4, 0, 0.6], ['f', 57, 14, 5.4, 3.6, { rake: 1.6, cap: 'slant' }], ['m', 67, 27, 'pole', { rake: 1.4 }], ['m', 47, 30, 'tripod', { at: 16.4, legs: 2.2, rake: 1, yards: [16.4, 2.4] }], ['k', 48.2, 0.3, 6, 6], ['o', [57.4, 65], 0.8, 7.5, 0.4], ['l', [42], 0, 1.6], ['v', [44, 62], 0.4, 0.4]],
+    guns: [['jp14_50t', [84, 78, 27.4, 20.6], 0, [0.05, 0.3, 0.1, 0.05]], ['jp8_40', [73.6, 34], 0.3], ['jp8_40', 45.6, 0.7], ['jp53t', 51.2, 0.86, 0.05], ['jprail', 2.6, 0]],
   },
   {
     id: 'sriayuthia', name: 'HTMS Thonburi', cls: 'Sri Ayuthia class', nation: 'Thailand', type: 'CL', role: 'Coast defence ship', year: 1938, dim: [76.5, 14.4, 4.2], t: [2265, 2540], kts: 15.5, power: '5,200 shp diesel, 2 shafts', crew: 155, range: '5,000 nm at 12 kts', arm: [63, 38, 102],
@@ -105,7 +105,7 @@ export const PLANS_ASIA: Plan[] = [
     blurb: 'A corvette of India\'s own design, named after a frigate lost with her captain in 1971. A helicopter deck and four Styx missiles were squeezed into the length of a wartime sloop.',
     num: 'P49', smooth: 1, hull: { z: [0, 3.6, 13.6, 3.6, 15, 5.8, 59, 5.8, 64, 3.8, 80, 4.4, 100, 6.2], rake: 4.6, bow: 'raked', stern: 'transom', ports: 1 },
     parts: [['p', 23, 5], ['h', 35, 44.4, 0.76, 2.6], ['h', 36.4, 42, 0.46, 2], ['h', 46.4, 60, 0.72, 2.6], ['h', 47, 60.4, 0.6, 2.2], ['b', 56, 63, 0.66, 'late', 1, { top: 10.8 }], ['g', 'plankshave', 52.6, 0, 0.7], ['g', 'basstilt', 57.6, 0, 0.7], ['f', 39.4, 11, 4, 3.6, { cap: 'flat' }], ['m', 48.6, 23, 'lattice', { at: 18, r: 1.6, yards: [17.4, 2.8] }], ['g', 'crossdome', 48.6, 0, 18.2], ['g', 'pk16', 11, 0.5, 0.1], ['o', [44.6], 0.86, 5.5, 0.3], ['v', [45.4], 0.3, 0.3]],
-    guns: [['ru76_59', 84, 0, 0.05], ['ssn2c', 72.2, 0.48, 0.05], ['ru30t', 38, 0.62, 0.1], ['ru127t', 61.4, 0.5]],
+    guns: [['ru76_59', 84, 0, 0.05], ['ssn2c', 72.2, 0.48, 0.05, { face: 0, arc: 20 }], ['ru30t', 38, 0.62, 0.1], ['ru127t', 61.4, 0.5]],
   },
   {
     id: 'fatahillah', name: 'KRI Malahayati', cls: 'Fatahillah class', nation: 'Indonesia', type: 'DD', role: 'Missile frigate', year: 1980, dim: [83.9, 11.1, 2.8], t: [1200, 1450], kts: 30, power: '28,000 shp gas turbine and diesel, 2 shafts', crew: 89, range: '4,250 nm at 16 kts',

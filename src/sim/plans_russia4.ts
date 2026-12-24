@@ -77,7 +77,7 @@ export const PLANS_RUSSIA4: Plan[] = [
     blurb: 'Six twelve-inch guns in a triangle, two pairs facing forward side by side, made to run the Bosphorus bows on. Her crew joined the Potemkin for a day in 1905 and then ran her aground.',
     flush: 1, hull: { z: [0, 5.3, 100, 5.5], rake: 1.6, over: 0.6, bow: 'ram', stern: 'round', ports: 2, plank: true },
     parts: [['h', 43, 55.6, 0.46, 4.4], ['h', 39, 68, 0.5, 1], ['h', 39.6, 42, 0.3, 2.6], ['b', 58.4, 62.4, 0.56, 'fly', 1, { top: 13.6 }], ['f', 45.4, 18.8, 4, 3.2], ['f', 54.4, 18.8, 4, 3.2], ['m', 65.4, 38, 'fight', { at: 16, r: 2.4, yards: [21.2, 5.8, 30, 3.6] }], ['m', 50, 18.4, 'pole', { r: 0.5 }], ['o', [47, 53], 0.44, 9, 1], ['o', [22], 0.6, 9, 1.2], ['v', [44, 48.4, 57], 0.3, 0.5]],
-    guns: [['ru305_30t', 61.6, 0.52, 0.2], ['ru305_30t', 34.6, 0, 0.2], ['ru6_35c', [86, 75, 17], 0, 0], ['ru6_35', 4, 0], ['uk47mm', [40.4, 66, 51], 0.4, 0.1], ['uk47mm', [92, 26], 0.6], ['uk18t', [80, 12], 0.5]],
+    guns: [['ru305_30t', 61.6, 0.52, 0.2], ['ru305_30t', 34.6, 0, 0.2], ['ru6_35c', [86, 75, 17], 0, 0], ['ru6_35', 4, 0], ['uk47mm', [40.4, 67.3, 51], 0.36, 0.1], ['uk47mm', [92, 26], 0.6], ['uk18t', [80, 12], 0.5]],
   },
   {
     id: 'rurik95', name: 'Rurik', cls: 'Rurik', nation: 'Russia', type: 'CA', role: 'Armoured cruiser', year: 1895, paint: 'victorian', dim: [132.6, 20.4, 8.3], t: [10933, 11690], kts: 18.7, power: '13,250 ihp, 2 shafts, triple expansion', crew: 683, range: '7,790 nm at 10 kts', arm: [254, 51, 25],

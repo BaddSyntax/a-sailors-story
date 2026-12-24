@@ -63,7 +63,7 @@ export const PLANS_RUSSIA5: Plan[] = [
     blurb: 'Schichau boats of the emergency programme, quick and handy but too late for the war they were ordered for. Bditelny was lost on a mine in the Baltic in November 1917.',
     hull: { z: [0, 2.1, 76.8, 2, 78, 3, 100, 3.2], rake: 0.8, bow: 'ram', stern: 'round', ports: 1 },
     parts: [['h', 24, 26.6, 0.4, 2.2], ['h', 70, 74.4, 0.56, 2.8, { glass: 1 }], ['f', 40.4, 7.8, 1.9, 1.7, { rake: 0.4 }], ['f', 67, 7.8, 1.8, 1.7, { rake: 0.4 }], ['m', 76, 17, 'pole', { rake: 0.4, yards: [10.4, 1.8] }], ['o', [54], 0.66, 6, 0.4], ['v', [76.4], 0.3, 0.35]],
-    guns: [['ru75_50', [81, 17], 0, 0.05], ['ru450t', [62, 46.4, 34.6], 0, 0.05]],
+    guns: [['ru75_50', [81, 17], 0, 0.05], ['ru450t', [60, 47, 33.2], 0, 0.05]],
   },
   {
     id: 'lovky', name: 'Lovky', cls: 'Lovky class', nation: 'Russia', type: 'DD', role: 'Destroyer', year: 1906, dim: [56.6, 6.4, 2.2], t: [335, 350], kts: 27, power: '5,700 ihp, 2 shafts, triple expansion', crew: 67, range: '1,000 nm at 10 kts',

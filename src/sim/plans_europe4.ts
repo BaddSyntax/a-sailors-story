@@ -13,14 +13,14 @@ export const PLANS_EUROPE4: Plan[] = [
     id: 'halland', name: 'Halland', cls: 'Halland class', nation: 'Sweden', type: 'DD', year: 1975, num: 'J18', dim: [121, 12.6, 4.7], t: [2630, 3400], kts: 35, power: '58,000 shp, 2 shafts', crew: 290, range: '3,000 nm at 20 kts',
     blurb: 'Sweden\'s largest destroyers, with fully automatic 12 cm guns and, from 1967, the first anti-ship missiles in any navy outside the Soviet Union. Two more were cancelled at home, while Colombia ordered two of its own.',
     hull: { z: [0, 3.3, 52, 3.4, 62, 6, 100, 6.4], rake: 3, stern: 'transom', ports: 1, sd: 0.6 },
-    parts: [['h', 18.4, 52, 0.56, 2.4, { rail: 1 }], ['h', 24, 29.4, 0.36, 3.4], ['m', 27, 13, 'lattice', { at: 12.6, r: 1.4, yards: [] }], ['g', 'lw02', 27, 0, 13], ['f', 38.6, 13.4, 3.6, 3.4, { cap: 'flat' }], ['f', 52.8, 15.4, 3.8, 3.6, { cap: 'flat' }], ['h', 55, 69, 0.62, 4.4], ['h', 56.4, 68.6, 0.52, 3.6], ['m', 57.4, 21, 'tower', { at: 20.6, r: 1.5, yards: [21, 3.4] }], ['g', 'zw06', 57.4, 0, 21], ['m', 55.2, 30, 'pole', { yards: [28, 1.6] }], ['b', 60, 68.6, 0.56, 'late', 1, { top: 15 }], ['g', 'm20', 62, 0, 0.6], ['g', 'm45', 22, 0, 0.6], ['h', 69, 75.6, 0.44, 2.2], ['o', [58], 0.84, 7, 0.3]],
-    guns: [['nl120_50t', [80.2, 15.4], 0, 0.1], ['se57t', 72.6, 0, 0.1], ['ukt5', 45.4, 0, 0.1], ['ukt3', 34, 0, 0.1], ['rbs15', 31, 0, 0.1], ['bofors375q', [88.6, 92.6], 0, 0.1], ['se40_70', [49.4, 24], 0.66, 0.1]],
+    parts: [['h', 18.4, 52, 0.56, 2.4, { rail: 1 }], ['h', 24, 29.4, 0.36, 3.4], ['h', 28.6, 33, 0.36, 0.3, { z: 7.4 }], ['m', 27, 13, 'lattice', { at: 12.6, r: 1.4, yards: [] }], ['g', 'lw02', 27, 0, 13], ['f', 38.6, 13.4, 3.6, 3.4, { cap: 'flat' }], ['f', 52.8, 15.4, 3.8, 3.6, { cap: 'flat' }], ['h', 55, 69, 0.62, 4.4], ['h', 56.4, 68.6, 0.52, 3.6], ['m', 57.4, 21, 'tower', { at: 20.6, r: 1.5, yards: [21, 3.4] }], ['g', 'zw06', 57.4, 0, 21], ['m', 55.2, 30, 'pole', { yards: [28, 1.6] }], ['b', 60, 68.6, 0.56, 'late', 1, { top: 15 }], ['g', 'm20', 62, 0, 0.6], ['g', 'm45', 22, 0, 0.6], ['h', 69, 75.6, 0.44, 2.2], ['o', [58], 0.84, 7, 0.3]],
+    guns: [['nl120_50t', [80.2, 15.4], 0, 0.1], ['se57t', 72.6, 0, 0.1], ['ukt5', 45.4, 0, 0.1], ['ukt3', 33.6, 0, 0.1], ['rb08', 31.5, 0, 0.1], ['bofors375q', [88.6, 92.6], 0, 0.1], ['se40_70', [49.4, 24], 0.66, 0.1]],
   },
   {
     id: 'ostergotland', name: 'Östergötland', cls: 'Östergötland class', nation: 'Sweden', type: 'DD', year: 1970, num: 'J20', dim: [112, 11.2, 3.7], t: [2150, 2600], kts: 35, power: '47,000 shp, 2 shafts', crew: 244, range: '3,000 nm at 20 kts',
     blurb: 'The last four destroyers built in Sweden, a smaller and cheaper Halland with a sextuple bank of torpedo tubes. A Sea Cat launcher took the place of part of the light guns in the 1960s.',
     hull: { z: [0, 3.2, 60, 3.6, 100, 5.8], rake: 3, stern: 'transom', ports: 1, sd: 0.6 },
-    parts: [['h', 19, 29, 0.5, 2.4], ['h', 36.4, 42.4, 0.5, 3.2], ['f', 40, 11.4, 3.2, 3.2, { cap: 'flat' }], ['m', 42.4, 16.6, 'pole', { yards: [14.6, 2] }], ['h', 48.4, 62, 0.56, 3.4], ['h', 48.6, 52, 0.44, 2.6], ['f', 55.6, 13.6, 3.6, 3.4, { cap: 'flat' }], ['h', 59, 75.4, 0.6, 3.6], ['m', 59.4, 17, 'tower', { at: 16.6, r: 1.4, yards: [17, 3] }], ['g', 'zw06', 59.4, 0, 17], ['b', 61.6, 70, 0.54, 'late', 1, { top: 12.6 }], ['g', 'm45', 64, 0, 0.6], ['m', 62.2, 24, 'pole', { yards: [22.4, 1.6] }], ['g', 'm45', 23.6, 0, 0.3], ['o', [45.6], 0.74, 7, 0.4], ['w', 90, 0.5]],
+    parts: [['h', 19, 29, 0.5, 2.4], ['h', 36.4, 42.8, 0.5, 3.2], ['f', 40.4, 11.4, 3.2, 3.2, { cap: 'flat' }], ['m', 42.8, 16.6, 'pole', { yards: [14.6, 2] }], ['h', 48.4, 62, 0.56, 3.4], ['h', 48.6, 52, 0.44, 2.6], ['f', 55.6, 13.6, 3.6, 3.4, { cap: 'flat' }], ['h', 59, 75.4, 0.6, 3.6], ['m', 59.4, 17, 'tower', { at: 16.6, r: 1.4, yards: [17, 3] }], ['g', 'zw06', 59.4, 0, 17], ['b', 61.6, 70, 0.54, 'late', 1, { top: 12.6 }], ['g', 'm45', 64, 0, 0.6], ['m', 62.2, 24, 'pole', { yards: [22.4, 1.6] }], ['g', 'm45', 23.6, 0, 0.3], ['o', [45.6], 0.74, 7, 0.4], ['w', 90, 0.5]],
     guns: [['nl120_50t', [80.6, 14.4], 0, 0.1], ['ukt5', 32.6, 0, 0.1], ['seacat', 20.4, 0, 0.1], ['squid', 7.6, 0, 0.1], ['se40_70', [50.2, 72.4, 37.4], 0, 0.1], ['se40_70', 53.6, 0.7, 0.1]],
   },
   {
@@ -28,7 +28,7 @@ export const PLANS_EUROPE4: Plan[] = [
     blurb: 'Five frigates based on the American Dealey class, with a higher bow for the Norwegian Sea and Norway\'s own Penguin and Terne weapons. Oslo herself was wrecked in January 1994 when her engine failed in a storm.',
     hull: { z: [0, 3.2, 50, 3.5, 75, 4.8, 100, 7.4], rake: 3.6, stern: 'transom', ports: 1, sd: 0.6 },
     parts: [['h', 20, 47.6, 0.66, 2.4, { rail: 1 }], ['h', 28.6, 38, 0.4, 2.6], ['h', 32.4, 36, 0.24, 2.4], ['m', 34, 13.4, 'tower', { at: 13, r: 1.2, yards: [] }], ['g', 'drbv50', 34, 0, 13.4], ['h', 47.6, 63.4, 0.72, 5.6], ['f', 46.6, 13.4, 3, 2.8, { cap: 'cowl' }], ['h', 50, 60, 0.4, 2.2], ['m', 51.4, 17.4, 'tower', { at: 17, r: 1.4, yards: [17.6, 2.4] }], ['g', 'drbv22', 51.4, 0, 17.4], ['m', 48.4, 22.4, 'pole', { yards: [] }], ['b', 55, 63, 0.6, 'late', 1, { top: 12.8 }], ['g', 'wm25', 56.4, 0, 0.6], ['o', [42.6], 0.84, 7, 0.4], ['w', 90, 0.5]],
-    guns: [['us3_50t', [78.4, 17.6], 0, 0.1], ['ssparrow', 23, 0, 0.1], ['bofors375q', 71.4, 0, 0.1], ['penguin', [9, 5], 0.4, 0.1], ['mk32', 53, 0.88, 0.1]],
+    guns: [['us3_50t', [78.4, 17.6], 0, 0.1], ['ssparrow', 23, 0, 0.1], ['bofors375q', 71.4, 0, 0.1], ['penguin', [10.2, 7, 3.8], 0.6, 0.1, { face: 50 }], ['mk32', 53, 0.88, 0.1]],
   },
   {
     id: 'nordkapp', name: 'Nordkapp', cls: 'Nordkapp class', nation: 'Norway', type: 'PG', role: 'Coast guard ship', year: 1982, num: 'W320', dim: [105, 14.6, 4.9], t: [2700, 3200], kts: 23, power: '14,400 bhp, 2 shafts, diesel', crew: 55, range: '7,500 nm at 15 kts',
@@ -42,7 +42,7 @@ export const PLANS_EUROPE4: Plan[] = [
     blurb: 'Two fast frigates with borrowed American twin turrets and gas turbines for the dash across the Baltic exits. Peder Skram once fired a Harpoon by accident during an exercise in 1982, wrecking summer cottages but hurting nobody.',
     hull: { z: [0, 4.2, 45, 4.2, 70, 5, 100, 8.2], rake: 4, stern: 'transom', ports: 1, sd: 0.55 },
     parts: [['h', 11, 71.4, 0.66, 2.6, { rail: 1 }], ['h', 13, 70, 0.56, 2.6], ['h', 17, 26.4, 0.4, 2.2], ['g', 'nlv200', 19, 0, 0.6], ['f', 32.6, 16, 4.6, 4.2, { cap: 'cowl' }], ['m', 36.2, 18, 'tower', { at: 17.6, r: 1.1, yards: [] }], ['g', 'drbv50', 36.2, 0, 18], ['f', 50.4, 17.6, 5.4, 4.4, { cap: 'cowl' }], ['m', 53.8, 23, 'tower', { at: 22.6, r: 1.3, yards: [21, 3.6] }], ['g', 'aws1', 53.8, 0, 23], ['m', 51.6, 27, 'pole', { yards: [] }], ['b', 56.6, 66, 0.52, 'late', 1, { top: 13.4 }], ['g', 'nlv200', 57.6, 0, 0.6], ['o', [27.6], 0.8, 7, 0.4], ['h', 71.4, 78.4, 0.46, 2]],
-    guns: [['us5_38t', 81.6, 0, 0.1], ['harpoon', 74, 0, 0.1], ['ssparrow', 5, 0, 0.1], ['se40_70', [43, 14.6], 0.4, 0.1], ['mk32', 63, 0.88, 0.1]],
+    guns: [['us5_38t', 81.6, 0, 0.1], ['harpoon', 74.6, 0, 0.1, { face: -40 }], ['harpoon', 71.6, 0, 0.1, { face: 140 }], ['ssparrow', 5, 0, 0.1], ['se40_70', [43, 14.6], 0.4, 0.1], ['mk32', 63, 0.88, 0.1]],
   },
   {
     id: 'thetis91', name: 'Thetis', cls: 'Thetis class', nation: 'Denmark', type: 'PG', role: 'Arctic patrol frigate', year: 1991, num: 'F357', dim: [112.5, 14.4, 5.6], t: [2600, 3500], kts: 21.5, power: '12,000 bhp, 1 shaft, diesel', crew: 61, range: '8,500 nm at 15.5 kts',
@@ -56,7 +56,7 @@ export const PLANS_EUROPE4: Plan[] = [
     blurb: 'Three heavily armed corvettes that carried a frigate\'s missiles on a quarter of the crew. Olfert Fischer took part in the blockade of Iraq in 1990 and Niels Juel later served off the coast of Yugoslavia.',
     hull: { z: [0, 4.2, 17, 4.2, 18.4, 6.6, 63, 6.4, 64.6, 4.6, 100, 6.4], rake: 3.4, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['h', 17.6, 26, 0.6, 2.8], ['g', 'nlv200', 19, 0, 2.4], ['m', 23.4, 16, 'pole', { yards: [] }], ['h', 34, 40, 0.5, 2.2], ['f', 37, 13, 5, 4.4, { cap: 'cowl' }], ['h', 42, 62, 0.72, 2.8], ['m', 52, 21, 'tower', { at: 20.6, r: 1.4, yards: [17.6, 3] }], ['g', 'aws5', 52, 0, 21], ['g', 'zw06', 55.6, 0, 1.6], ['h', 61.4, 73.4, 0.76, 5.4, { r: 1 }], ['b', 62.4, 73, 0.6, 'late', 1, { top: 11.6 }], ['g', 'nlv200', 63.6, 0, 1.4], ['w', 92, 0.4]],
-    guns: [['it76_62m', 81.4, 0, 0.1], ['ssparrow', 7.4, 0, 0.1], ['harpoon', [29.6], 0, 0.1], ['fr20', 45, 0.8, 0.1], ['dcrail', 1.6, 0.6]],
+    guns: [['it76_62m', 81.4, 0, 0.1], ['ssparrow', 7.4, 0, 0.1], ['harpoon', 29.6, 0.55, 0.1, { side: 1, face: 155 }], ['harpoon', 31, 0.55, 0.1, { side: -1, face: 25 }], ['fr20', 45, 0.8, 0.1], ['dcrail', 1.6, 0.6]],
   },
   {
     id: 'hvidbjornen', name: 'Hvidbjørnen', cls: 'Hvidbjørnen class', nation: 'Denmark', type: 'PG', role: 'Fishery protection ship', year: 1974, num: 'F348', dim: [72, 11.6, 4.6], t: [1345, 1650], kts: 18, power: '6,400 bhp, 1 shaft, diesel', crew: 85, range: '6,000 nm at 13 kts',
@@ -70,7 +70,7 @@ export const PLANS_EUROPE4: Plan[] = [
     blurb: 'Four compact frigates designed and built in Belgium with French guns and missiles and Dutch radar. Wandelaar and her sisters escorted ships in the Gulf in 1987 and again in 1990; three later joined the Bulgarian navy.',
     hull: { z: [0, 3.8, 4, 3.9, 6.4, 6, 40, 5.4, 70, 5.8, 100, 7.6], rake: 4, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['h', 16.4, 47, 0.62, 2.4], ['m', 30, 14, 'tower', { at: 13.6, r: 1.6, yards: [] }], ['g', 'da05', 30, 0, 14], ['m', 27.6, 21, 'pole', { yards: [] }], ['h', 38, 46, 0.5, 2.4], ['f', 42, 14.8, 7, 4.8, { cap: 'cowl' }], ['h', 47, 67.4, 0.72, 4.8], ['m', 54.8, 17.6, 'tower', { at: 17.2, r: 1.8, yards: [17, 3.4] }], ['g', 'wm25', 54.8, 0, 17.6], ['m', 52, 27.6, 'pole', { yards: [26, 2.4] }], ['b', 58, 67, 0.62, 'late', 1, { top: 12.4 }], ['w', 91, 0.5]],
-    guns: [['fr100_55', 78.6, 0, 0.1], ['bofors375q', 71.6, 0, 0.1], ['ssparrow', 9, 0, 0.1], ['exocet', [20, 24.6], 0, 0.1], ['mk32', 34, 0.86, 0.1]],
+    guns: [['fr100_55', 78.6, 0, 0.1], ['bofors375q', 71.6, 0, 0.1], ['ssparrow', 9, 0, 0.1], ['exocet', 18, 0, 0.1, { face: -60 }], ['exocet', 22.4, 0, 0.1, { face: 60 }], ['mk32', 34, 0.86, 0.1]],
   },
   {
     id: 'coutinho', name: 'João Coutinho', cls: 'João Coutinho class', nation: 'Portugal', type: 'PG', role: 'Colonial corvette', year: 1971, num: 'F475', dim: [84.6, 10.3, 3.3], t: [1252, 1401], kts: 24.4, power: '10,560 bhp, 2 shafts, diesel', crew: 93, range: '5,000 nm at 18 kts',
@@ -91,14 +91,14 @@ export const PLANS_EUROPE4: Plan[] = [
     air: [['ab212', 1]], blurb: 'Four frigates of the German MEKO kind, in which guns, launchers and electronics come as sealed boxes dropped into the hull. Two were built in Germany and two at Gölcük, and the class carries on the name of the old battlecruiser.',
     hull: { z: [0, 5, 60, 5.6, 100, 7], rake: 6, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 10, 6.6], ['h', 20, 38, 0.78, 5.2, { rail: 1 }], ['f', 38, 15, 6, 4.8, { cap: 'cowl' }], ['h', 34.6, 48.8, 0.7, 5.2], ['h', 42, 48.4, 0.5, 3.4], ['g', 'stir', 42.6, 0, 0.6], ['m', 46.8, 18, 'tower', { at: 17.6, r: 1.2, yards: [] }], ['g', 'da08', 46.8, 0, 18], ['h', 52, 77, 0.78, 2.6], ['h', 52, 70, 0.7, 2.8], ['m', 57.4, 24, 'tower', { at: 23.6, r: 1.6, yards: [22, 3.4] }], ['g', 'aws6', 57.4, 0, 24], ['h', 59, 69, 0.5, 2.2], ['b', 61, 69.6, 0.66, 'late', 1, { top: 14.8 }], ['g', 'wm25', 62.4, 0, 0.8]],
-    guns: [['us5_54', 83, 0, 0.1], ['aspide', 29.4, 0, 0.1], ['harpoon', 53.8, 0, 0.1], ['meroka', [74, 23], 0, 0.1], ['mk32', 50.4, 0.88, 0.1]],
+    guns: [['us5_54', 83, 0, 0.1], ['aspide', 29.4, 0, 0.1], ['harpoon', 55, 0.3, 0.05, { side: 1, face: 90 }], ['harpoon', 53.1, 0.3, 0.05, { side: -1, face: 90 }], ['meroka', [74, 23], 0, 0.1], ['mk32', 50.4, 0.88, 0.1]],
   },
   {
     id: 'hydra92', name: 'Hydra', cls: 'Hydra class, MEKO 200HN', nation: 'Greece', type: 'DD', role: 'Frigate', year: 1993, num: 'F452', dim: [117.5, 14.8, 4.4], t: [2710, 3200], kts: 31, power: '60,656 shp, 2 shafts', crew: 173, range: '4,100 nm at 18 kts',
     air: [['sh60', 1]], blurb: 'Germany built the first of these modular frigates and the Skaramanga yard near Athens the other three. They were the first frigates ordered new for the Greek navy and carry their Sea Sparrows in upright cells.',
     hull: { z: [0, 5.4, 60, 5.4, 78, 5.8, 100, 7.4], rake: 6, stern: 'transom', sd: 0.55, sw: 0.4 },
     parts: [['p', 9.6, 6.8], ['h', 19.4, 44, 0.8, 5, { rail: 1, lean: 0.4 }], ['f', 42, 15, 6, 4.8, { cap: 'cowl' }], ['h', 45.6, 51.2, 0.7, 8.6], ['g', 'stir', 46.8, 0, 0.6], ['m', 49.8, 19, 'tower', { at: 18.6, r: 1.2, yards: [] }], ['g', 'da08', 49.8, 0, 19], ['h', 52, 78, 0.78, 2.8], ['h', 54, 72, 0.7, 2.8], ['h', 60, 71, 0.6, 2.4], ['m', 61, 24.6, 'lattice', { at: 24.2, r: 1.8, yards: [18, 3] }], ['g', 'smarts', 61, 0, 24.6], ['m', 58.4, 31, 'pole', { yards: [24, 3] }], ['b', 64, 72, 0.66, 'mod', 1, { top: 14.6 }], ['g', 'stir', 64.4, 0, 1]],
-    guns: [['us5_54', 82.4, 0, 0.1], ['mk48vls', 36, 0, 0.1], ['harpoon', 57, 0, 0.1], ['phalanx', [76, 23.4], 0, 0.1], ['mk32', 50, 0.9, 0.1]],
+    guns: [['us5_54', 82.4, 0, 0.1], ['mk48vls', 36, 0, 0.1], ['harpoon', 57, 0.3, 0.05, { side: 1, face: 90 }], ['harpoon', 55, 0.3, 0.05, { side: -1, face: 90 }], ['phalanx', [76, 23.4], 0, 0.1], ['mk32', 50, 0.9, 0.1]],
   },
   {
     id: 'split', name: 'Split', cls: 'Split', nation: 'Yugoslavia', type: 'DD', year: 1960, num: '11', dim: [120, 12, 3.7], t: [2400, 3000], kts: 31.5, power: '50,000 shp, 2 shafts', crew: 240,
@@ -112,14 +112,14 @@ export const PLANS_EUROPE4: Plan[] = [
     blurb: 'Two frigates built at home on the pattern of the Soviet Koni class, with the anti-ship missiles turned to fire forward past the bridge. They passed to the small navy of Montenegro in 2006.',
     hull: { z: [0, 4, 60, 4, 75, 4.8, 100, 7.4], rake: 4, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['h', 9.6, 48, 0.72, 2.2, { rail: 1 }], ['h', 48, 60, 0.44, 2.2], ['h', 17, 21.4, 0.36, 2.4], ['g', 'drumtilt', 19, 0, 0.3], ['h', 31.6, 38.6, 0.5, 2.4], ['f', 35.6, 10.8, 6, 4, { cap: 'flat' }], ['h', 38.6, 48, 0.62, 5], ['h', 48, 61.4, 0.46, 5], ['m', 47.6, 18.6, 'lattice', { at: 18.2, r: 1.9, yards: [18.6, 3] }], ['g', 'strutcurve', 47.6, 0, 18.6], ['m', 44.8, 23, 'pole', { yards: [] }], ['b', 53, 61.2, 0.56, 'late', 1, { top: 12.4 }], ['g', 'nlv200', 57, 0, 0.6]],
-    guns: [['ru76t', 77, 0, 0.1], ['san4', 13, 0, 0.1], ['ru30t', 25.6, 0.6, 0.1], ['ssn2c', 54, 0.74, 0.1], ['rbu6000', 65.6, 0.36, 0.1], ['mk32', 41, 0.88, 0.1]],
+    guns: [['ru76t', 77, 0, 0.1], ['san4', 13, 0, 0.1], ['ru30t', 25.6, 0.6, 0.1], ['ssn2c', 54, 0.74, 0.1, { face: 15 }], ['rbu6000', 65.6, 0.36, 0.1], ['mk32', 41, 0.88, 0.1]],
   },
   {
     id: 'kaszub', name: 'Kaszub', cls: 'Kaszub, Project 620', nation: 'Poland', type: 'PG', role: 'Corvette', year: 1991, num: '240', dim: [82.3, 10, 2.8], t: [1051, 1183], kts: 28, power: '17,500 bhp, 4 shafts, diesel', crew: 67, range: '2,800 nm at 14 kts',
     blurb: 'The first ocean-going warship designed and built in Poland after the war. Six more were planned, but shaking at speed and a missing main gun kept her out of service for years and she remained alone.',
     hull: { z: [0, 3.2, 47, 3.2, 50, 5.6, 78, 5.2, 100, 6.8], rake: 3.6, stern: 'transom', ports: 1, sd: 0.6 },
-    parts: [['h', 15.4, 47, 0.5, 2.6, { rail: 1 }], ['h', 48.8, 79, 0.76, 2.6], ['h', 50, 69, 0.62, 2.4], ['m', 55, 19, 'lattice', { at: 18.6, r: 1.6, yards: [18, 3] }], ['g', 'strutcurve', 55, 0, 19], ['m', 50.8, 24.6, 'pole', { yards: [] }], ['b', 60, 69, 0.56, 'late', 1, { top: 12.8 }], ['o', [30], 0.8, 5, 0.3]],
-    guns: [['ru76_59', 84.6, 0, 0.1], ['ru25t', [75.4, 44.6, 20], 0, 0.1], ['ukt2', 36.6, 0.76, 0.1], ['rbu6000', 81, 0.5, 0.1], ['dcrail', 2, 0.4]],
+    parts: [['h', 15.4, 32.2, 0.5, 2.6, { rail: 1 }], ['h', 32.2, 41, 0.4, 0.8], ['h', 41, 47, 0.5, 2.6, { rail: 1 }], ['h', 48.8, 79, 0.76, 2.6], ['h', 50, 69, 0.62, 2.4], ['m', 55, 19, 'lattice', { at: 18.6, r: 1.6, yards: [18, 3] }], ['g', 'strutcurve', 55, 0, 19], ['m', 50.8, 24.6, 'pole', { yards: [] }], ['b', 60, 69, 0.56, 'late', 1, { top: 12.8 }], ['o', [30], 0.8, 5, 0.3]],
+    guns: [['ru76_59', 84.6, 0, 0.1], ['ru25t', [75.4, 44.6, 20], 0, 0.1], ['ukt2', 36.6, 0.88, 0.1], ['rbu6000', 81, 0.5, 0.1], ['dcrail', 2, 0.4]],
   },
   {
     id: 'beskytteren', name: 'Beskytteren', cls: 'Beskytteren', nation: 'Denmark', type: 'PG', role: 'Fishery protection ship', year: 1976, num: 'F340', dim: [74.4, 12.5, 4.5], t: [1540, 1970], kts: 18, power: '7,440 bhp, 1 shaft, diesel', crew: 60, range: '6,000 nm at 11 kts',
