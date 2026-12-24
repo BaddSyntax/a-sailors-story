@@ -20,6 +20,12 @@ export function form(o: Form): number[][] {
     return [t, Math.max(0.015, d), Math.max(0, w), z];
   });
 }
+/** The same hull with its deck line read off a drawing: [x from amidships, height] from stern to stem, in metres. */
+export function sheer(hull: number[][], L: number, line: [number, number][]): number[][] {
+  const at = (t: number) => { const x = (t - 0.5) * L; let i = 0; while (i < line.length - 2 && line[i + 1][0] < x) i++; const [a, u] = line[i], [b, v] = line[i + 1]; return u + (v - u) * Math.max(0, Math.min(1, (x - a) / (b - a))); }, r = hull.map((q) => [q[0], q[1], q[2], at(q[0])]);
+  for (const [x, z] of line) { const t = x / L + 0.5; if (t <= 0 || t >= 1 || r.some((q) => Math.abs(q[0] - t) < 1e-4)) continue; const i = r.findIndex((q) => q[0] > t), a = r[i - 1], b = r[i], k = (t - a[0]) / (b[0] - a[0]); r.splice(i, 0, [t, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, z]); }
+  return r;
+}
 /** A mount `up` metres above the weather deck where it stands. */
 export const on = (w: string, x: number, y: number, up: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z: up + 1000, face, arc, b });
 /** The same on both sides, as one battery a side, or as one battery in all when `one` is set. */

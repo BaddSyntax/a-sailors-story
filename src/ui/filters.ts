@@ -6,7 +6,7 @@ import { ARMS, armType, infoOf } from './arms.ts';
 
 /** One entry of the encyclopedia, with what it can be filtered by. Ids start with "p:" for aircraft, "w:" for weapons and "g:" for radars, directors and electronics; ships have none. */
 export interface Entry { id: string; name: string; kind: string; era: string; nation: string; type: string; find: string }
-const ERAS = ['First World War', 'Second World War', 'Cold War', 'Modern'], eraOf = (y: number) => ERAS[y < 1920 ? 0 : y < 1950 ? 1 : y < 1992 ? 2 : 3];
+const ERAS = ['Before 1906', 'First World War', 'Second World War', 'Cold War', 'Modern'], eraOf = (y: number) => ERAS[y < 1906 ? 0 : y < 1920 ? 1 : y < 1950 ? 2 : y < 1992 ? 3 : 4];
 const lateProp = new Set(['e2', 'p3', 'tu95', 'il38']);
 const planeType = (p: PlaneType) => p.kind === 'helo' ? 'Helicopter' : /patrol|reconn|submarine/i.test(p.job) ? 'Patrol' : /scout|airborne|electronic|tanker/i.test(p.job) ? 'Scout and support' : /fighter/i.test(p.job) ? 'Fighter' : 'Bomber and attack';
 /** The sections, with the word to count them by. */
@@ -15,7 +15,7 @@ export const gearSection = (g: Gear) => g.kind === 'radar' ? 'Radars' : g.kind =
 export const gearType = (g: Gear) => g.kind === 'radar' ? (/three|phased|volume/i.test(g.job) ? 'Three-dimensional and phased array' : /height/i.test(g.job) ? 'Height finding' : /air/i.test(g.job) && !/^surface/i.test(g.job) ? 'Air search' : /surface|boat|horizon/i.test(g.job) ? 'Surface search' : 'Target finding') : g.kind === 'director' ? (/gun|battery|anti-aircraft|mm/i.test(g.job) ? 'Gun director' : 'Missile guidance') : { sonar: 'Sonar', ew: 'Electronic warfare and decoys', nav: 'Navigation and homing', comms: 'Communications' }[g.kind];
 export const ENTRIES: Entry[] = [
   ...Object.values(SHIPS).map((s) => ({ id: s.id, name: className(s), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: TYPE_NAME[s.type], find: `${className(s)} ${s.name} ${s.cls} ${s.role ?? ''}` })),
-  ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: p.name, kind: 'Aircraft', era: p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[1] : ERAS[2], nation: p.nation, type: planeType(p), find: `${p.name} ${p.job}` })),
+  ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: p.name, kind: 'Aircraft', era: p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[2] : ERAS[3], nation: p.nation, type: planeType(p), find: `${p.name} ${p.job}` })),
   ...Object.values(ARMS).map((w) => { const i = infoOf(w.id), type = armType(w); return { id: 'w:' + w.id, name: w.name, kind: 'Weapons', era: eraOf(i.year), nation: i.nation, type, find: `${w.name} ${i.designation} ${type}` }; }),
   ...Object.values(GEARS).map((g) => ({ id: 'g:' + g.id, name: g.name, kind: gearSection(g), era: eraOf(g.year), nation: g.nation, type: gearType(g), find: `${g.name} ${g.job} ${gearType(g)}` })),
 ].map((e) => ({ ...e, find: e.find.toLowerCase() }));
