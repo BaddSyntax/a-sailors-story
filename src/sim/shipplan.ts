@@ -4,6 +4,7 @@ import type { MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
 import { cls, hullAt } from './shipdef.ts';
 import { WEAPONS } from './weapons.ts';
 import { GEARS } from './gear.ts';
+import { bodyOf, nudge, settle } from './sweep.ts';
 import './weapons_plan.ts';
 import './weapons_euro.ts';
 
@@ -42,6 +43,7 @@ export type Part =
   | ['r', number[], number] // rafts
   | ['w', number, number?] // breakwater: position, height
   | ['p', number, number?] // helicopter deck: middle of the circle, radius m
+  | ['d', number, number, number, number, number[]?] // opening in the ship's side: from, to, foot and top above water, boats in it at these positions
   | ['n', number, number]; // torpedo net booms, from, to
 export interface MOpt { /** height above water, m */ z?: number; face?: number; arc?: number; b?: string; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; stow?: number; rounds?: number; /** both sides fire as one battery */ one?: 1 }
 /** weapon, position or positions, side (0 on the centre line, otherwise a pair), height of its stand, extras */
@@ -49,7 +51,7 @@ export type MountPlan = [string, number | number[], number?, (number | number[])
 /** Flight deck of an aircraft carrier. Positions in % from the stern; everything sideways in METRES from the centre line, port positive; heights above water. */
 export interface FlightDeck {
   z: number; /** edge of the deck from its after to its forward end: position, metres out, position, metres out ... `star` when the starboard side differs */ port: number[]; star?: number[];
-  /** from, to, half width, height of its floor */ hangar: [number, number, number, number]; /** open: roller doors on the main deck. shut: plated, with small openings. hull: the ship's side itself reaches up to the flight deck */ sides?: 'open' | 'shut' | 'hull';
+  /** from, to, half width, height of its floor */ hangar: [number, number, number, number]; /** open: roller doors on the main deck. shut: plated, with small openings. hull: the ship's side itself reaches up to the flight deck. frame: no walls, only trestles and braces */ sides?: 'open' | 'shut' | 'hull' | 'frame';
   /** middle, metres to port, length, width. One that lies beyond the edge is a deck-edge lift */ lifts: [number, number, number, number][];
   /** metres to port of the middle line of the island (starboard is negative), and its parts: as those of a hull, but half widths and sideways distances in metres from that line */ isle?: [number, Part[]];
   /** angled deck: middle of the landing area where aircraft cross the stern, metres to port there, and its angle in degrees */ angle?: [number, number, number]; /** wires on an angled deck (4), or drawn across a straight one at these positions */ wires?: number; ropes?: number[];
@@ -100,11 +102,11 @@ export function stations(p: Plan): number[][] {
 }
 
 // ---- solids: what the parts stand on, and what blocks a gun
-export interface Solid { x0: number; x1: number; /** half widths aft and forward */ h0: number; h1: number; y: number; z0: number; z1: number; /** round: radius along the ship */ round?: boolean; /** flight deck or gallery */ fd?: true; /** on the island */ isle?: boolean; part: number; /** too light to stand on */ thin?: boolean; glass?: boolean; style?: BridgeStyle; level?: number }
+export interface Solid { x0: number; x1: number; /** half widths aft and forward */ h0: number; h1: number; y: number; z0: number; z1: number; /** round: radius along the ship */ round?: boolean; /** flight deck or gallery */ fd?: true; /** on the island */ isle?: boolean; part: number; /** too light to stand on */ thin?: boolean; glass?: boolean; style?: BridgeStyle; level?: number; /** recesses cut out for the mounts beside it: middle and radius */ bites?: [number, number, number][] }
 export const at = (p: Plan, x: number) => (x / 100 - 0.5) * p.dim[0];
-const inside = (s: Solid, x: number, y: number, m = 0) => { if (x < s.x0 - m || x > s.x1 + m) return false; const f = (x - s.x0) / (s.x1 - s.x0 || 1), c = (s.x0 + s.x1) / 2, h = s.round ? s.h0 * Math.sqrt(Math.max(0, 1 - ((x - c) / ((s.x1 - s.x0) / 2 + m)) ** 2)) : s.h0 + (s.h1 - s.h0) * Math.max(0, Math.min(1, f)); return Math.abs(y - s.y) <= h + m; };
+const inside = (s: Solid, x: number, y: number, m = 0) => { if (x < s.x0 - m || x > s.x1 + m) return false; if (s.bites?.some(([bx, by, r]) => Math.hypot(x - bx, y - by) < r - m)) return false; const f = (x - s.x0) / (s.x1 - s.x0 || 1), c = (s.x0 + s.x1) / 2, h = s.round ? s.h0 * Math.sqrt(Math.max(0, 1 - ((x - c) / ((s.x1 - s.x0) / 2 + m)) ** 2)) : s.h0 + (s.h1 - s.h0) * Math.max(0, Math.min(1, f)); return Math.abs(y - s.y) <= h + m; };
 export class Layout {
-  p: Plan; hull: number[][]; solids: Solid[] = []; stub: ShipClass; /** all parts, those of the island after those of the hull, with the unit of their widths and the line they stand on */ items: { q: Part; U: number; oy: number }[];
+  p: Plan; hull: number[][]; solids: Solid[] = []; stub: ShipClass; /** small shifts that let mounts turn, by plan entry */ nudge = new Map<string, [number, number, number]>(); /** what kept a house from being cut back */ held = new Map<string, string>(); /** all parts, those of the island after those of the hull, with the unit of their widths and the line they stand on */ items: { q: Part; U: number; oy: number }[];
   constructor(p: Plan) { this.p = p; this.hull = stations(p); this.stub = { L: p.dim[0], B: p.dim[1], T: p.dim[2], hull: this.hull } as ShipClass; const f = p.fd, B = p.dim[1] / 2; this.items = [...p.parts.map((q) => ({ q, U: B, oy: 0 })), ...(f?.isle?.[1] ?? []).map((q) => ({ q, U: 1, oy: f!.isle![0] }))]; this.items.forEach((q, i) => { if (f && i === p.parts.length) this.flight(f); this.part(q.q, i, q.U, q.oy); }); if (f && !f.isle) this.flight(f); }
   /** The flight deck and its galleries, in slices that follow the edge. */
   private flight(f: FlightDeck) {
@@ -116,7 +118,7 @@ export class Layout {
   reach(x: number, y: number) { let m = this.deck(x).hb; if (this.p.fd) for (const s of this.solids) if (s.fd && x >= s.x0 - 0.6 && x <= s.x1 + 0.6) m = Math.max(m, s.y * Math.sign(y) + s.h0); return m; }
   deck(x: number) { const e = this.p.dim[0] * 0.4999; return hullAt(this.stub, Math.max(-e, Math.min(e, x))); }
   /** Height of the deck or roof at a point. Beyond the ship's side the deck edge counts. */
-  top(x: number, y: number, below = 999) { let z = this.deck(x).z; for (const s of this.solids) if (!s.thin && s.z1 > z && s.z0 < below && inside(s, x, y)) z = s.z1; return z; }
+  top(x: number, y: number, below = 999) { const e = this.deck(x); let z = e.z; if (this.p.fd && Math.abs(y) > e.hb && this.solids.some((s) => s.fd && s.z0 < below && inside(s, x, y))) z = 0; for (const s of this.solids) if (!s.thin && s.z1 > z && s.z0 < below && inside(s, x, y)) z = s.z1; return z; }
   /** Lowest and highest support under a round foot. */
   foot(x: number, y: number, r: number, z: number): [number, number] { let a = 999, b = -999; for (let i = 0; i < 8; i++) { const q = this.top(x + Math.cos(i * 0.7854) * r, y + Math.sin(i * 0.7854) * r, z); a = Math.min(a, q); b = Math.max(b, q); } return [a, b]; }
   private put(x0: number, x1: number, w0: number, w1: number, y: number, h: number, part: number, o: Partial<Solid> & { from?: number } = {}) {
@@ -175,18 +177,19 @@ function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (
 const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
 export function mountsOf(l: Layout): MountDef[] {
   const p = l.p, B = p.dim[1] / 2, out: MountDef[] = [], big = Math.max(0, ...p.guns.map(([w]) => { const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); return k.kind === 'gun' ? k.cal : 0; }));
-  for (const [w, xs, y = 0, up = 0, o = {}] of p.guns) [xs].flat().forEach((px, i) => {
-    const k = WEAPONS[w], x = at(p, px), hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
+  for (const [gi, [w, xs, y = 0, up = 0, o = {}]] of p.guns.entries()) [xs].flat().forEach((px, i) => {
+    const from = `${gi}.${i}`, [dx, dy, dz] = l.nudge.get(from) ?? [0, 0, 0], k = WEAPONS[w], x = at(p, px) + dx, hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
     for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
       let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, ((o.z ?? e.z - 2.55 + u)) / e.z)); const inb = p.flush && k.kind === 'gun' && k.cal > 100 ? 1.45 : 0.95; Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - inb : e.hb - inb); }
-      // On a carrier 1 means in the gallery at this place.
-      if (p.fd && y === 1 && !c) { const r = l.solids.find((q) => q.fd && q.z1 < p.fd!.z - 0.1 && q.y * s > 0 && x >= q.x0 - 0.1 && x <= q.x1 + 0.1); if (r) Y = r.y + s * 0.2; }
+      // On a carrier 1 means in the gallery at this place, on its floor even where the hull rises higher.
+      let seat = NaN;
+      if (p.fd && y === 1 && !c) { const r = l.solids.find((q) => q.fd && q.z1 < p.fd!.z - 0.1 && q.y * s > 0 && x >= q.x0 - 0.1 && x <= q.x1 + 0.1); if (r) { const b = bodyOf(w), rim = rimAt(p, x, s); Y = s * Math.min(Math.max(Math.abs(r.y) + 0.2, rim + Math.max(b.back, b.half) + 0.4), Math.abs(r.y) + r.h0 + 0.7); seat = r.z1; } }
       // Light mounts step aside when a house takes up their place: outboard along the deck, else inboard onto the roof.
       if (s && !hull && !c && !p.fd && o.z === undefined) {
         const lim = Math.max(0.6, e.hb - Math.min(1, k.size * 0.45)), r = k.size * 0.5, bad = (v: number) => { const [lo, hi] = l.foot(x, s * v, r, 999); return hi - lo > 0.6 && hi > l.top(x, s * v) + 0.4; }, v0 = Math.min(Math.abs(Y), k.kind === 'gun' && k.cal > 100 ? 99 : lim); let v = v0;
         if (bad(v)) { while (v < lim && bad(v)) v += 0.25; if (bad(v) || v > lim) { v = v0; while (v > 0.5 && bad(v)) v -= 0.25; if (bad(v)) v = v0; } } Y = s * v;
       }
-      const z = o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : l.top(x, Y) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03)));
+      Y += s * dy; const z = dz + (o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : (Number.isNaN(seat) ? l.top(x, Y) : seat) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03))));
       const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
@@ -197,8 +200,9 @@ export function mountsOf(l: Layout): MountDef[] {
         else { let a = 90, b = 90; const bl = (t: number) => blocked(l, x, Y, z, w, -s * t, self); while (a > 5 && !bl(a - 5)) a -= 5; while (b < 175 && !bl(b + 5)) b += 5; if (c) { a = Math.max(a, 25); b = Math.min(b, 155); if (x > 0) b = Math.min(b, 135); else a = Math.max(a, 45); } face = -s * Math.round((a + b) / 2); if (Number.isNaN(arc)) arc = Math.max(20, Math.min(c ? 65 : 100, Math.round((b - a) / 2) - 2)); }
       }
       if (Number.isNaN(arc)) arc = hull ? 12 : k.train === 0 && k.kind !== 'gun' ? 12 : Math.max(20, clear(face, 150) - 2);
-      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
-      if (k.kind === 'torp' && k.train && !s) { m.stow = o.stow ?? (x >= 0 ? 0 : 180); if (o.face === undefined) { m.face = 90; m.arc = 180; } } else if (o.stow !== undefined) m.stow = s ? -s * Math.abs(o.stow) : o.stow; if (boxed && m.stow === undefined) m.stow = wait; if (o.rounds) m.rounds = o.rounds; out.push(m);
+      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { from, w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
+      if (k.kind === 'torp' && k.train && !s) { m.stow = o.stow ?? (x >= 0 ? 0 : 180); if (o.face === undefined) { m.face = 90; m.arc = 180; } } else if (o.stow !== undefined) m.stow = s ? -s * Math.abs(o.stow) : o.stow; else if (k.kind === 'torp' && k.train && Math.abs(Math.abs(face) - 90) < 45) m.stow = x >= 0 ? 0 : 180; // Tubes at the side lie fore and aft at rest.
+      if (boxed && m.stow === undefined) m.stow = wait; if (o.rounds) m.rounds = o.rounds; out.push(m);
     }
   });
   return out;
@@ -223,7 +227,8 @@ export function rules(p: Plan, l: Layout) {
 }
 const layouts = new Map<string, Layout>();
 export const PLANS: Record<string, Plan> = {};
-export function layoutOf(id: string) { let l = layouts.get(id); if (!l) layouts.set(id, (l = new Layout(PLANS[id]))); return l; }
+/** The plan laid out, with its houses cut back from the turrets. */
+export function layoutOf(id: string) { let l = layouts.get(id); if (!l) { layouts.set(id, (l = new Layout(PLANS[id]))); const go = () => { for (let i = 0; i < 3 && settle(l!, mountsOf(l!)); i++); }; go(); for (let i = 0; i < 2 && nudge(l, mountsOf(l)); i++) go(); } return l; }
 /** Rules for working aircraft on the flight deck of a plan. */
 export function deckOf(id: string): DeckSpec { const l = layoutOf(id); return specFrom(PLANS[id], l, mountsOf(l).map((m) => ({ x: m.x, y: m.y, z: m.z, r: WEAPONS[m.w].size * 0.55 }))); }
 const HEAVY = ['hull', 'mounts', 'batteries', 'accel', 'turn', 'eye', 'top', 'radar', 'airR', 'sonar', 'citadel', 'superstr', 'tds', 'crew', 'range', 'searchlights', 'smoke', 'magRisk'] as const;

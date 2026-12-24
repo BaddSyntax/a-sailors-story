@@ -28,6 +28,8 @@ export function curve(p: number[][], k: number) {
   return (x: number) => { if (x <= p[0][0]) return p[0][k]; if (x >= p[n - 1][0]) return p[n - 1][k]; let i = 0; while (p[i + 1][0] < x) i++; const t = (x - p[i][0]) / h[i], a = t * t, b = a * t; return p[i][k] * (2 * b - 3 * a + 1) + h[i] * m[i] * (b - 2 * a + t) + p[i + 1][k] * (3 * a - 2 * b) + h[i] * m[i + 1] * (b - a); };
 }
 
+/** Where the ensign staff stands, measured from the after edge of the sail: clear of every mast and turning radar, and the flag too if there is room. */
+function staffAt(masts: Sub['masts'], xb: number, xf: number) { const ok = (d: number, aft: number) => masts.every((m) => { const r = (m[4] ?? '').length > 1 ? 0.9 : 0.35, q = m[0] - xb - d; return m[4] === 'c' || q > r || q < -Math.max(r, aft); }); for (const aft of [1.5, 0]) for (const d of [1, 0.2, 0.5, 1.5, 2, 2.5, 3, 3.5, 4, 5]) if (d < xf - xb - 0.3 && ok(d, aft)) return d; return 1; }
 /** Raised masts and the rounded caps they drop into. */
 function masts(y: Yard, list: Sub['masts'], top: (x: number) => number) {
   const g = y.g, S = shade(y.p.steel, 1.3), D = hex(0x23282b);
@@ -46,7 +48,7 @@ export interface Sub {
   col: number; low?: number; paint?: string; flag: string;
   /** stern to bow: x, top, keel, half beam */ st: number[][];
   nose: { len: number; z: number; p: number }; /** roundness of the section above and below: 2 is an ellipse */ nt?: number; nb?: number; /** height of the widest part */ zc?: number;
-  rake?: number; casing?: [number, number, number, number][]; sail: Sail; /** x, y, radius, height above the sail, sort: p periscope, s snorkel, w whip, e warning receiver, c housed (cap only), or a radar id */ masts: [number, number, number, number, string?][]; /** torpedo tube doors on the nose: y, z */ tubes?: P2[]; tubeR?: number; /** opening bridge well: x and length */ well?: [number, number]; /** doors in the side of the sail: x, height of the sill */ doors?: P2[]; /** sonar dome joint */ joint?: number;
+  rake?: number; casing?: [number, number, number, number][]; sail: Sail; /** x, y, radius, height above the sail, sort: p periscope, s snorkel, w whip, e warning receiver, c housed (cap only), or a radar id */ masts: [number, number, number, number, string?][]; /** masts drawn elsewhere, for the ensign staff to keep clear of */ up?: Sub['masts']; /** torpedo tube doors on the nose: y, z */ tubes?: P2[]; tubeR?: number; /** opening bridge well: x and length */ well?: [number, number]; /** doors in the side of the sail: x, height of the sill */ doors?: P2[]; /** sonar dome joint */ joint?: number;
   /** upper fin: root front, root back, tip front, tip back, height above the axis */ fin?: number[]; lowfin?: number[]; /** stern planes: root front, root back, tip front, tip back, half span */ planes: number[]; cross?: boolean;
   bow?: [number, number, number]; sailPlane?: [number, number, number]; pod?: number[]; /** depth of the stern planes */ tz?: number; hatch: number[]; more?: (y: Yard, H: Skin) => void;
 }
@@ -107,7 +109,7 @@ export const sub = (o: Sub) => (c: ShipClass) => {
   if (o.sailPlane) { const [x, z, w] = o.sailPlane; two((k) => foil(g, [x + 1.2, k * 0.3, z], [x - 1.4, k * 0.3, z], [x + 0.7, k * w, z], [x - 1.3, k * w, z], 0.2, 2, D)); }
   if (o.pod) { const [x0, x1, r, z] = o.pod; skin(g, (u, v) => { const R = r * Math.pow(Math.sin(Math.PI * Math.pow(Math.min(1, Math.max(0, u)), 0.72)), 0.62), a = v * 6.28319; return [x0 + (x1 - x0) * (1 - u), Math.cos(a) * R, tailZ + z + Math.sin(a) * R]; }, 24, 18, D); }
   for (const x of o.hatch) { const z = H.top(x) + ((o.casing ?? []).some((k) => x > Math.min(k[0], k[1]) + 3 && x < Math.max(k[0], k[1]) - 3) ? (o.casing![0][3]) : 0); g.cyl(x, 0, z - 0.15, z + 0.05, 0.42, 0.42, shade(col, 0.8), shade(col, 1.35), K.CANVAS, 1, 16); }
-  o.more?.(y, H); y.flag(o.flag, xb + 1, z1 + 0.9, 0.8); y.sail = { lead: y.sail?.lead.length ? y.sail.lead : o.sail.lead, trail: o.sail.trail, w: o.sail.w, scope: y.sail?.scope ?? o.masts[0]?.[0] ?? (xf + xb) / 2, tips: y.sail?.tips ?? o.masts.map((m) => [m[0], z1 + m[3] + 0.4]) }; return y;
+  o.more?.(y, H); y.flag(o.flag, xb + staffAt(o.up ?? o.masts, xb, xf), z1 + 0.9, 0.8); y.sail = { lead: y.sail?.lead.length ? y.sail.lead : o.sail.lead, trail: o.sail.trail, w: o.sail.w, scope: y.sail?.scope ?? o.masts[0]?.[0] ?? (xf + xb) / 2, tips: y.sail?.tips ?? o.masts.map((m) => [m[0], z1 + m[3] + 0.4]) }; return y;
 };
 /** Fittings of an old submersible: open bridge, periscope standards, rails, free-flood slots, jumping wires and net cutter. */
 export function old(y: Yard, H: Skin, o: { sail: [number, number, number, number]; scopes: [number, number][]; slots: [number, number]; deck: (x: number) => number; ends: [number, number]; cutter?: boolean; planks: [number, number, number][]; wire?: boolean; rail?: number }) {

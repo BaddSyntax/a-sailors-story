@@ -105,7 +105,7 @@ export const PLANS_ITALY2: Plan[] = [
     id: 'saetta', name: 'Saetta', cls: 'Freccia class', nation: 'Italy', type: 'DD', year: 1935, dim: [96.2, 9.8, 3.2], t: [1205, 2116], kts: 38, power: '44,000 shp, 2 shafts', crew: 185, range: '4,600 nm at 12 kts',
     blurb: 'The first Italian destroyers with all boilers feeding one broad funnel, handsome ships that needed ballast to stay upright. Greece bought four of the same design, and Freccia herself was bombed at Genoa in 1943.',
     hull: { z: [0, 2.7, 60, 2.7, 60, 5.1, 100, 5.5], rake: 1.8, stern: 'cruiser', sd: 0.42, sw: 0.26, ports: 2 },
-    parts: [['h', 13.8, 23, 0.52, 2.8], ['h', 34, 37.6, 0.4, 2.4], ['h', 47.8, 60, 0.46, 2.6], ['h', 56.6, 73, 0.5, 2.3, { r: 1, z: 5.1 }], ['f', 59.4, 11.6, 4.4, 2.7, { cap: 'slant', rake: 0.3 }], ['b', 64.4, 75.4, 0.54, 'it', 1, { top: 10, r: 1 }], ['g', 'brrange9', 72, 0, 0.5], ['h', 65.8, 68, 0.26, 3.4], ['g', 'itdct', 66.8, 0, 0.3], ['m', 64.6, 20, 'pole', { rake: 0.8, yards: [16.6, 2] }], ['m', 21.8, 19.4, 'pole', { rake: 1.4, yards: [13.4, 1.6] }], ['o', [50, 55], 0.74, 6.5, 0.5], ['l', [37], 0, 0.6], ['v', [52, 57.6], 0.24, 0.35], ['w', 90, 0.5]],
+    parts: [['h', 13.8, 23, 0.52, 2.8], ['h', 34, 37.6, 0.4, 2.4], ['h', 47.8, 60, 0.46, 2.6], ['h', 56.6, 73, 0.5, 2.3, { r: 1, z: 5.1 }], ['f', 59.4, 11.6, 4.4, 2.7, { cap: 'slant', rake: 0.3 }], ['b', 64.4, 75.4, 0.54, 'it', 1, { top: 10, r: 1 }], ['g', 'brrange9', 72, 0, 0.5], ['h', 65.8, 68, 0.26, 3.4], ['g', 'itdct', 66.8, 0, 0.9], ['m', 64.6, 20, 'pole', { rake: 0.8, yards: [16.6, 2] }], ['m', 21.8, 19.4, 'pole', { rake: 1.4, yards: [13.4, 1.6] }], ['o', [50, 55], 0.74, 6.5, 0.5], ['l', [37], 0, 0.6], ['v', [52, 57.6], 0.24, 0.35], ['w', 90, 0.5]],
     guns: [['it120_50t', [80.8, 18.4], 0, [0.2, 0.2]], ['it533tr', [28, 42.4], 0], ['ukpom1', 48.8, 0.36], ['it20t', [62.4, 74], 0.6], ['dcrail', 3, 0.4]],
   },
   {
@@ -134,7 +134,7 @@ export const PLANS_ITALY2: Plan[] = [
     blurb: 'An enlarged Spica for wartime building; forty-two were planned, sixteen laid down, and Ariete alone reached the Italian fleet, a month before the armistice. The Germans finished the others and fought them in the Aegean and the Adriatic.',
     hull: { z: [0, 2.1, 59.8, 2.2, 59.8, 4.4, 100, 5.5], rake: 1.8, stern: 'cruiser', sd: 0.42, sw: 0.26, ports: 1 },
     parts: [['h', 17, 29, 0.5, 2.4], ['h', 42.4, 60, 0.42, 2.2], ['f', 57.4, 10.8, 3.4, 2.4, { cap: 'slant', rake: 0.4 }], ['b', 62.6, 70.6, 0.52, 'it', 1, { top: 8.6, r: 1 }], ['h', 71, 73.6, 0.3, 1], ['g', 'brrange9', 67.4, 0, 0.6], ['m', 62.6, 20, 'pole', { rake: 1.2, yards: [15.8, 2] }], ['o', [47, 54], 0.72, 6, 0.4], ['l', [27.6], 0, 0.6], ['v', [54.6, 60.6], 0.24, 0.3]],
-    guns: [['it100_47s', [76.8, 20.6], 0, [0.5, 0.1]], ['it450t', 36, 0], ['it450t', 40, 0.6], ['it20t', [45, 52.4], 0.2], ['it20t', [69, 26], 0.5], ['dcrail', 3, 0.4]],
+    guns: [['it100_47s', [76.8, 20.6], 0, [0.5, 0.1]], ['it450t', 36, 0], ['it450t', 40, 0.6], ['it20t', [46, 52.4], 0.2], ['it20t', [69, 26], 0.5], ['dcrail', 3, 0.4]],
   },
   {
     id: 'gabbiano', name: 'Danaide', cls: 'Gabbiano class', nation: 'Italy', type: 'DD', role: 'Corvette', year: 1943, dim: [64.4, 8.7, 2.5], t: [660, 728], kts: 18, power: '3,500 bhp, 2 shafts, diesel', crew: 110, range: '3,000 nm at 15 kts',

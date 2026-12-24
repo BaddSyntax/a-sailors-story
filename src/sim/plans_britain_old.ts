@@ -244,8 +244,8 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'gossamer', name: 'HMS Gossamer', cls: 'Sharpshooter class', nation: 'Britain', type: 'PG', role: 'Torpedo gunboat', year: 1905, dim: [73.8, 8.2, 2.8], t: [735, 760], kts: 19, power: '3,500 ihp, 2 shafts, triple expansion', crew: 91,
     blurb: 'Early answer to the torpedo boat: a miniature cruiser that proved too slow to catch one. Several of the type found an honest second trade sweeping mines in the First World War.',
     hull: { form: 'cr', bow: 'ram', full: 1.6, ent: 0.56, run: 0.42, rake: 1, z: [0, 1.9, 23, 1.7, 65, 1.7, 65, 3.1, 100, 3.7], stern: 'round', ports: 1, sd: 0.3, plank: false },
-    parts: [['h', 23, 64.8, 0.6, 1.6, { deck: 1 }], ['b', 70.4, 75.2, 0.5, 'open', 1, { top: 6.8 }], ['f', 45.4, 9.7, 2.2, 2, { rake: 0.8, base: 0.4 }], ['f', 60.6, 9.7, 2.2, 2, { rake: 0.8, base: 0.4 }], ['m', 69.2, 21.4, 'pole', { rake: 0.6, yards: [13.8, 3.2] }], ['m', 24.2, 21.4, 'pole', { rake: 0.8, yards: [13.8, 3.2] }], ['o', [26.4, 40.4], 0.5, 6.5, 0.5], ['o', [55], 0.5, 8, 0.5], ['v', [27.4, 40, 52, 65.4], 0.16, 0.4]],
-    guns: [['uk47_40p', [80, 20.4], 0, 0.1], ['uk47mm', [45, 63], 0.5, 0.1], ['uk18s', [32, 50.4], 0.78, 0.1]],
+    parts: [['h', 23, 64.8, 0.5, 0.95, { deck: 1 }], ['b', 70.4, 75.2, 0.5, 'open', 1, { top: 6.8 }], ['f', 45.4, 9.7, 2.2, 2, { rake: 0.8, base: 0.4 }], ['f', 60.6, 9.7, 2.2, 2, { rake: 0.8, base: 0.4 }], ['m', 69.2, 21.4, 'pole', { rake: 0.6, yards: [13.8, 3.2] }], ['m', 24.2, 21.4, 'pole', { rake: 0.8, yards: [13.8, 3.2] }], ['o', [26.4, 40.4], 0.5, 6.5, 0.5], ['o', [55], 0.5, 8, 0.5], ['v', [27.4, 40, 52, 65.4], 0.16, 0.4]],
+    guns: [['uk47_40p', [80, 20.4], 0, 0.1], ['uk47mm', [44, 63], 0.52, 0.1], ['uk18s', [32, 51], 0.88, 0.1]],
   },
   {
     id: 'havock94', name: 'HMS Havock', cls: 'Havock class', nation: 'Britain', type: 'DD', role: 'Torpedo boat destroyer', year: 1894, dim: [56.4, 5.6, 1.9], t: [240, 275], kts: 26, power: '3,500 ihp, 2 shafts, triple expansion', side: 0x1c1d20,
@@ -297,7 +297,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     guns: [['uk7mlc', [15, 22, 29, 36, 52, 59, 71, 77], 0, -1.6, { b: 'main' }], ['uk9mlc', 90, 0, 0, { b: 'sec' }], ['uk64c', [8, 45, 65], 0, 0, { b: 'light' }]], labels: { main: '7-inch battery', sec: '9-inch chase guns', light: '64 pounders' },
   },
   {
-    id: 'northampton', name: 'HMS Northampton', cls: 'Nelson class', nation: 'Britain', type: 'CA', role: 'Armoured cruiser', year: 1878, paint: 'victorian', dim: [88, 18.3, 7.6], t: [7630, 7630], kts: 13.2, power: '6,073 ihp, 2 shafts, compound', crew: 560, range: '5,000 nm at 10 kts', arm: [229, 76, 229],
+    id: 'northampton1878', name: 'HMS Northampton', cls: 'Nelson class', nation: 'Britain', type: 'CA', role: 'Armoured cruiser', year: 1878, paint: 'victorian', dim: [88, 18.3, 7.6], t: [7630, 7630], kts: 13.2, power: '6,073 ihp, 2 shafts, compound', crew: 560, range: '5,000 nm at 10 kts', arm: [229, 76, 229],
     blurb: 'Second-rate ironclad for distant flagships, armoured amidships and trusting to a deck at the ends. Jacky Fisher commanded Northampton; later she trained boys for the fleet.',
     hull: { z: [0, 7.6, 100, 8.5], rake: 1.6, stern: 'counter', over: 3.4, sd: 0.3, ports: 1 },
     parts: [['m', 18.4, 45, 'rig', { r: 5.6, gaff: 11 }], ['m', 48.8, 57, 'rig', { r: 13 }], ['m', 83.6, 57, 'rig', { r: 13, sprit: 17 }], ['h', 54, 72, 0.36, 1.8, { deck: 1 }], ['b', 69.4, 72, 0.6, 'open', 1, { top: 11.8 }], ['f', 57.4, 16, 3.6, 3], ['f', 64.2, 16, 3.6, 3], ['o', [8, 29], 0.94, 9, 1.2], ['o', [61], 0.54, 9, 1], ['v', [51.4, 67.6], 0.24, 0.6]],
@@ -350,21 +350,21 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'First British destroyers built for the open sea instead of the measured mile, with a raised forecastle in place of the turtleback. Slower on paper than the thirty-knotters, they left them behind in any weather.',
     hull: { z: [0, 2.2, 40, 2.2, 67, 2.3, 67, 4.1, 100, 4.6], bow: 'plumb', rake: 0.2, stern: 'round', form: 'cr', full: 1.6, ent: 0.56, run: 0.42, ports: 1, sd: 0.36 },
     parts: [['h', 24, 63, 0.3, 0.5], ['h', 7.6, 15.6, 0.4, 0.8, { deck: 1 }], ['h', 74.6, 81.6, 0.5, 1.6, { deck: 1, r: 1 }], ['b', 67.8, 74, 0.6, 'open', 1, { top: 7.2 }], ['f', 41.4, 6.9, 1.9, 1.5, { base: 0.3, rake: 0.3 }], ['f', 44.4, 6.9, 1.9, 1.5, { base: 0.3, rake: 0.3 }], ['f', 57.4, 6.9, 1.9, 1.5, { base: 0.3, rake: 0.3 }], ['f', 60.4, 6.9, 1.9, 1.5, { base: 0.3, rake: 0.3 }], ['m', 64.6, 17, 'pole', { rake: 0.6, yards: [13, 2] }], ['o', [27, 32], 0.6, 6, 1.2], ['o', [61], 0.7, 7, 0.2], ['v', [37.4, 47.6, 54.6], 0, 0.4]],
-    guns: [['uk12pdr', [79, 11.4], 0, 0.1], ['uk12pdr', 56, 0.7, 0.1], ['uk18s', [20.4, 51], 0, 0.1]],
+    guns: [['uk12pdr', [79, 11.4], 0, 0.1], ['uk12pdr', 55.4, 0.8, 0.1], ['uk18s', [20.4, 51.4], 0, 0.1]],
   },
   {
     id: 'viper00', name: 'HMS Viper', cls: 'Viper', nation: 'Britain', type: 'DD', role: 'Turbine destroyer', year: 1900, dim: [64.1, 6.4, 2.1], t: [344, 393], kts: 33, power: '10,000 shp, 4 shafts, steam turbines', crew: 63, side: 0x1c1d20,
     blurb: 'First warship in the world driven by turbines, eight small screws on four shafts, and the fastest afloat. She ran onto rocks off Alderney in fog in August 1901 after a year of service.',
     hull: { z: [0, 1.7, 74, 1.8, 74, 2.4, 86, 2.8, 100, 2.4], bow: 'plumb', rake: 0.2, stern: 'round', ports: 1, sd: 0.4 },
     parts: [['h', 39, 74, 0.36, 0.5], ['h', 79, 86.6, 0.54, 1.4, { deck: 1, r: 1 }], ['h', 10.8, 16, 0.34, 0.8], ['f', 42.4, 5.4, 2.4, 1.6, { base: 0.2 }], ['f', 56.8, 5.4, 2.4, 1.6, { base: 0.2 }], ['f', 71.2, 5.6, 2.2, 1.6, { base: 0.2 }], ['m', 75.8, 12.2, 'pole', { rake: 0.7, yards: [10.2, 1.3] }], ['o', [41.8], 0.5, 6.4, 1.6], ['o', [70], 0.6, 6, 0.3], ['v', [49, 64], 0, 0.5]],
-    guns: [['uk12pdr', 83.4, 0, 0.1], ['us57_45', [77, 54, 62], 0.42, 0.1], ['us57_45', 13.4, 0, 0.1], ['uk18s', [35.4, 23.6], 0, 0.1]],
+    guns: [['uk12pdr', 83.4, 0, 0.1], ['us57_45', [77, 54, 62], 0.42, 0.1], ['us57_45', 13.4, 0, 0.1], ['uk18s', [34.4, 23.2], 0, 0.1]],
   },
   {
     id: 'gipsy98', name: 'HMS Gipsy', cls: '30-knotters (Fairfield)', nation: 'Britain', type: 'DD', role: 'Torpedo boat destroyer', year: 1898, dim: [65.7, 6.4, 2.1], t: [355, 400], kts: 30, power: '6,300 ihp, 2 shafts, triple expansion', crew: 63, side: 0x1c1d20,
     blurb: 'Three-funnelled Clyde boat, later grouped in the C class. Her sister Fairy rammed the submarine UC 75 in 1918 so hard that both of them sank.',
     hull: { z: [0, 1.8, 76, 2, 76, 2.4, 85, 3, 100, 2.6], bow: 'plumb', rake: 0.2, stern: 'round', ports: 1, sd: 0.4 },
     parts: [['h', 34, 72, 0.36, 0.5], ['h', 78.4, 85, 0.54, 1.3, { deck: 1, r: 1 }], ['h', 13, 20, 0.34, 0.7], ['f', 42, 5.4, 1.8, 1.5, { base: 0.2 }], ['f', 56, 5.4, 1.8, 1.5, { base: 0.2 }], ['f', 70.2, 5.4, 1.8, 1.5, { base: 0.2 }], ['m', 75, 12, 'pole', { rake: 0.4, yards: [10.1, 1.3] }], ['o', [36.8], 0.5, 6.4, 1.4], ['o', [49, 67], 0.6, 6, 0.2], ['v', [53.4, 63.4, 6.4], 0, 0.36]],
-    guns: [['uk12pdr', 82, 0, 0.1], ['us57_45', [76.4, 46, 60], 0.42, 0.1], ['us57_45', 16.4, 0, 0.1], ['uk18s', [30, 24.6], 0, 0.1]],
+    guns: [['uk12pdr', 82, 0, 0.1], ['us57_45', [76.4, 46, 60], 0.42, 0.1], ['us57_45', 16.4, 0, 0.1], ['uk18s', [31.4, 23.4], 0, 0.1]],
   },
   {
     id: 'cygnet00', name: 'HMS Cygnet', cls: '30-knotters (Thornycroft)', nation: 'Britain', type: 'DD', role: 'Torpedo boat destroyer', year: 1900, dim: [65.7, 5.9, 2.3], t: [335, 375], kts: 30, power: '5,700 ihp, 2 shafts, triple expansion', crew: 63, side: 0x1c1d20,
@@ -385,7 +385,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'The first of the torpedo gunboats, built in a hurry against a Russian war that did not come. A single 4-inch gun and four torpedo tubes on a hull as slim as a yacht set the pattern for thirty more.',
     hull: { form: 'cr', full: 1.5, ent: 0.56, run: 0.42, bow: 'plumb', rake: 0, z: [0, 3, 65, 2.7, 65, 3, 100, 3.3], stern: 'counter', over: 1.8, ports: 1, sd: 0.32, plank: false },
     parts: [['h', 44, 54, 0.5, 0.9, { deck: 1 }], ['h', 73, 79, 0.5, 0.8, { deck: 1, r: 1 }], ['b', 66, 70.8, 0.5, 'open', 1, { top: 6.8 }], ['f', 51.6, 9.6, 1.6, 1.5, { rake: 0.4, base: 0.3 }], ['m', 64, 23, 'pole', { rake: 1.1, yards: [] }], ['m', 22.4, 23, 'pole', { rake: 1, yards: [13.6, 3.6] }], ['o', [34, 50], 0.8, 6.6, 1.6], ['v', [10.4, 43, 73], 0.1, 0.3]],
-    guns: [['uk4_40', 77, 0, 0.1], ['uk47mm', [16, 41, 60], 0.6, 0.1], ['uk18s', [26, 56], 0.6, 0.1]],
+    guns: [['uk4_40', 77, 0, 0.1], ['uk47mm', [16, 41, 63], 0.6, 0.1], ['uk18s', [26, 57.6], 0.64, 0.1]],
   },
   {
     id: 'resistance62', name: 'HMS Resistance', cls: 'Defence class', nation: 'Britain', type: 'BB', role: 'Broadside ironclad', year: 1867, paint: 'victorian', dim: [92, 16.5, 7.6], t: [6070, 6150], kts: 11.8, power: '2,430 ihp, 1 shaft, single expansion', crew: 460, arm: [114, 0, 0],

@@ -168,6 +168,7 @@ export const US: Record<string, GearMaker> = {
   sv: M((b, t) => { b.cyl(0, 1.2, 0.2, { k: 0.8 }); b.cyl(1.2, 2.6, 0.13); b.cyl(2.6, 2.72, 0.24); t.cyl(0, 0.12, 0.2); t.dish({ x: -0.12, w: 0.8, h: 0.4, z: 0.32, d: 0.16, n: 2, N: 10, M: 6, kind: K.WIRE, rim: 0.035 }); t.dish({ x: 0.25, w: 0.4, h: 0.25, z: 0.32, d: 0.05, n: 2, a: Math.PI, N: 6, M: 4, rim: 0.025 }); t.rod([0, 0, 0.05], [-0.12, 0, 0.32], 0.045); t.path([[0, 0, 0.08], [0.24, 0, 0.1], [0.24, 0, 0.32]], 0.03); return 2.72; }),
   sjradar: M((b, t) => { b.cyl(0, 0.3, 0.14); t.cyl(0, 0.2, 0.13); const at = t.dish({ w: 1.1, h: 0.78, z: 0.55, d: 0.2, n: 5, N: 10, M: 5, kind: K.WIRE, ribs: 4, bars: 2, rim: 0.03 }); t.box(-0.06, 0, 0.1, 0.1, 0.12, 0.55); t.rod([0, 0, 0.14], at(0, 0, 0.42), 0.03); t.slab(at(0, 0, 0.42)[0], 0, 0.55, 0.12, 0.16, 0.12, 0, t.l); return 0.3; }),
   bps15: M((b, t) => { b.cyl(0, 0.16, 0.14); t.cyl(0, 0.16, 0.13); t.drum([0.02, -0.55, 0.3], [0.02, 0.55, 0.3], 0.15, { seg: 12 }); t.slab(0.16, 0, 0.3, 0.04, 1.02, 0.16, 0, GREY); t.drum([-0.2, 0, 0.3], [0, 0, 0.3], 0.1, { seg: 10 }); return 0.16; }),
+  bps5: M((b, t) => { b.cyl(0, 0.25, 0.14); t.cyl(0, 0.12, 0.15); t.dish({ x: -0.05, w: 1.2, h: 0.4, z: 0.36, d: 0.2, dv: 0.04, n: 0, N: 10, M: 5, col: t.s, rim: 0.025 }); t.path([[0, 0, 0.1], [0.3, 0, 0.12], [0.32, 0, 0.34]], 0.03); return 0.25; }),
 };
 /** Eight-sided array face standing on z = 0, looking along +x. */
 export function oct(b: Kit, w: number, h: number, k: number, studs = 0) {

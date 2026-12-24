@@ -4,6 +4,7 @@ import type { Load, PlaneType } from './planedefs.ts';
 import { BOMBS, PLANES } from './planedefs.ts';
 import { WEAPONS } from './weapons.ts';
 import { KTS } from './math.ts';
+import { snorting } from './subs.ts';
 
 /* Fuel follows the propeller law: power goes with the cube of speed, and each kind of engine turns oil into
    power with its own efficiency, falling off in its own way at part load. Bunkers are sized so that the ship
@@ -26,7 +27,7 @@ export function plant(c: ShipClass): Plant {
   const bunkers = kind === 'nuclear' || !m ? 0 : (burnAt(c, q, +m[2]) * num(m[1])) / +m[2]; p = { ...q, bunkers, reach: c.range }; plants.set(c.id, p); return p;
 }
 /** Tonnes an hour right now. */
-export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery ? 0 : burnAt(s.cls, plant(s.cls), s.spd / KTS) * (s.depth <= 3 && s.cls.battery && s.energy < 0.98 ? 1.6 : 1));
+export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery && !snorting(s) ? 0 : burnAt(s.cls, plant(s.cls), s.spd / KTS) * (s.cls.battery && s.energy < 0.98 ? 1.6 : 1));
 /** Distance left at this speed, nautical miles. */
 export const reach = (s: Ship) => { const b = burn(s); return b > 0 ? (s.fuel / b) * (Math.abs(s.spd) / KTS) : Infinity; };
 
@@ -34,7 +35,7 @@ export const reach = (s: Ship) => { const b = burn(s); return b > 0 ? (s.fuel / 
 const TANKS: Record<string, number> = { hellcat: 680, corsair: 640, helldiver: 870, avenger: 910, zero: 380, val: 570, kate: 830, kingfisher: 390, ar196: 430, walrus: 450, pete: 460, jake: 1000, f14: 7350, fa18: 4900, a6: 7200, a7: 4200, ea6: 7000, s3: 5900, e2: 5600, sh3: 2400, sh60: 1650, wildcat: 390, dauntless: 700, swordfish: 455, fulmar: 420, sharrier: 2300, av8b: 3520, yak38: 2750, seaking: 2900, lynx: 790, sh2: 1100, ka27: 2200, ka25: 1500 };
 export const tank = (t: PlaneType) => TANKS[t.id] ?? t.gas ?? t.len * 60;
 /** Aviation fuel in a carrier's tanks, tonnes. */
-const AVGAS: Record<string, number> = { essex: 627, shokaku: 496, nimitz: 9000, enterprise: 540, illustrious: 152, invincible: 950, kiev: 1500, tarawa: 1200, wasp: 1230, ocean: 420 };
+const AVGAS: Record<string, number> = { essex: 627, shokaku: 496, nimitz: 9000, enterprise: 540, illustrious: 152, invincible: 950, kiev: 1500, tarawa: 1200, wasp: 1230, america: 3985, ocean: 420 };
 export interface Aviation { gas: number; gasMax: number; ord: Record<string, number>; ordMax: Record<string, number> }
 export function aviation(c: ShipClass): Aviation | null {
   if (!c.air?.length) return null; const ord: Record<string, number> = {};
