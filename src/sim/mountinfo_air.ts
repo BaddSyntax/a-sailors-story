@@ -157,6 +157,7 @@ brimstone|Britain|2005|Small missile with a millimetre radar seeker, first made 
 lmm|Britain|2021|Light missile of the Wildcat for use against small boats, carried up to twenty at a time.
 as11|France|1960|Small wire-guided missile, steered by eye with a joystick, for helicopters and light aircraft.
 as12|France|1960|Larger wire-guided missile for use against small ships. Wasps hit the submarine Santa Fe with them in 1982.
+mxy7|Japan|1945|Piloted rocket bomb let go by a Betty some 20 miles from the ships. Most of the bombers were shot down before they got that close.
 uk14air|Britain|1915|Light torpedo of the Short 184. With it a seaplane made the first hit on a ship by an aircraft torpedo, on August 12, 1915.
 uk18air1|Britain|1917|Torpedo of the Sopwith Cuckoo, meant for an attack on the High Seas Fleet in harbor.
 de45br|Germany|1915|Bronze 45 cm torpedo carried by the twin-engined Gotha and Brandenburg seaplanes from Zeebrugge.

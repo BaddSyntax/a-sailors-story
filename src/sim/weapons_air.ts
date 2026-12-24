@@ -31,6 +31,7 @@ const list: Weapon[] = [
   // Second round: weapons first left out, and those of the First World War.
   aam('aim7a', 'AIM-7A Sparrow I', 850, 9500, 20, 0.22, 3.74, { dia: 0.2 }), aam('aim26', 'AIM-26B Falcon', 680, 10000, 18, 0.4, 2.14, { dia: 0.28 }), aam('air2', 'AIR-2A Genie', 1100, 9600, 0, 0.9, 2.95, { dia: 0.44 }),
   asm('stormshadow', 'Storm Shadow', 290, 250000, 450, 5.1, 0.55, { alt: 40, term: 60, seek: 10000, rcs: 0.02, plunge: true }), asm('jassm', 'AGM-158A JASSM', 285, 370000, 432, 4.27, 0.5, { alt: 100, term: 60, seek: 10000, rcs: 0.01, plunge: true }), asm('alarm', 'ALARM', 690, 45000, 30, 4.24, 0.23, { role: 'arm', alt: 6000, term: 30, seek: 45000 }), asm('brimstone', 'Brimstone', 430, 20000, 6.3, 1.8, 0.18, { min: 500, alt: 200, term: 10, seek: 7000 }), asm('lmm', 'Martlet', 500, 6000, 3, 1.3, 0.076, { ...STEER, min: 400 }), asm('as11', 'AS.11', 190, 3000, 6.8, 1.2, 0.16, { ...STEER, min: 400 }), asm('as12', 'AS.12', 260, 7000, 28, 1.87, 0.21, { ...STEER, min: 500 }),
+  asm('mxy7', 'Ohka Model 11', 200, 46000, 1200, 6.07, 1.0, { sprint: 257, min: 5000, alt: 2500, term: 3, seek: 12000, active: true, rcs: 1 }),
   fish('uk14air', '14" Mk X aerial torpedo', 29, 1370, 91), fish('uk18air1', '18" Mk IX aerial torpedo', 29, 1830, 113), fish('de45br', '45 cm C/06 aerial torpedo', 26, 2000, 122),
 ];
 export const WEAPONS_AIR: Record<string, Weapon> = Object.fromEntries(list.map((w) => [w.id, w]));
