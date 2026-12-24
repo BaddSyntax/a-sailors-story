@@ -105,7 +105,7 @@ function mountsOf(p: SubPlan): MountDef[] {
   }
   if (p.mines) {
     const { w, n, tubes, shafts, saddle } = p.mines; if (!WEAPONS[w]) throw new Error(`${p.id}: unknown weapon ${w}`); const at = (x: number, y: number, k: number) => out.push({ w, x: +x.toFixed(1), y, z: -1, face: 180, arc: 0, b: 'mine', rounds: k });
-    if (shafts) { const all = shafts.reduce((a, q) => a + q[2] * (q[3] ? 2 : 1), 0); for (const [a, b, k, d] of shafts) for (const s of d ? [1, -1] : [0]) at(X(p, (a + b) / 2), s * d, Math.round((n * k) / all)); } else if (saddle) for (const s of [1, -1]) at(0, s * p.dim[1] * 0.5, n / 2); else if (tubes) for (const s of [1, -1]) at(-L * 0.47, s * tubes[1], n / 2); else at(-L * 0.45, 0, n);
+    if (shafts) { const all = shafts.reduce((a, q) => a + q[2] * (q[3] ? 2 : 1), 0); for (const [a, b, k, d] of shafts) for (const s of d ? [1, -1] : [0]) at(X(p, (a + b) / 2), s * Math.min(d, (p.cas?.[2] ?? d) + 0.4), Math.round((n * k) / all)); } else if (saddle) for (const s of [1, -1]) at(0, s * p.dim[1] * 0.5, n / 2); else if (tubes) for (const s of [1, -1]) at(-L * 0.47, s * tubes[1], n / 2); else at(-L * 0.45, 0, n);
   }
   for (const [w, u, y = 0, rounds] of p.guns ?? []) {
     const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const x = X(p, u), aft = u < (p.tower[0] + p.tower[1]) / 2, z = +(subTop(p, u) + (k.kind === 'gun' ? 0.06 : 0)).toFixed(2), msl = k.kind !== 'gun', b = k.kind === 'torp' ? 'beam' : msl ? 'ssm' : k.kind === 'gun' && k.cal < 45 ? 'aa' : 'gun';
