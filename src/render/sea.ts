@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { Rng } from '../sim/math.ts';
+import { Rng, clamp, smooth } from '../sim/math.ts';
+import type { Seaway } from '../sim/seaway.ts';
 
 /** Tiling sea texture: RG slope, B height, A foam noise. Built from a wind-driven spectrum along +x. */
 export function seaTexture(n = 512) {
@@ -30,30 +31,38 @@ export class Sea {
     this.tex = seaTexture();
     this.mat = new THREE.ShaderMaterial({
       depthWrite: false, depthTest: false,
-      uniforms: { t: { value: this.tex }, off: { value: TILES.map(() => new THREE.Vector4()) }, size: { value: new THREE.Vector2() }, wind: { value: 4 }, rot: { value: new THREE.Vector2(1, 0) }, sun: { value: new THREE.Vector3(0.4, 0.3, 0.8) }, sunC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, sky: { value: new THREE.Color() }, shallow: { value: 0 }, cloud: { value: 0 }, mpp: { value: 1 } },
+      uniforms: { t: { value: this.tex }, off: { value: TILES.map(() => new THREE.Vector4()) }, size: { value: new THREE.Vector2() }, wind: { value: 4 }, rot: { value: new THREE.Vector2(1, 0) }, sun: { value: new THREE.Vector3(0.4, 0.3, 0.8) }, sunC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, sky: { value: new THREE.Color() }, shallow: { value: 0 }, cloud: { value: 0 }, mpp: { value: 1 }, /** trains of rollers: wave number east and north, phase at the middle of the picture, height */ sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, hs: { value: 1 }, rip: { value: 1 }, blown: { value: 0 } },
       vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=vec4(position.xy,1.,1.);}',
-      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec4 off[5];uniform vec2 size,rot;uniform float wind,shallow,cloud,mpp;uniform vec3 sun,sunC,amb,sky;varying vec2 v;
+      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec4 off[5];uniform vec2 size,rot;uniform float wind,shallow,cloud,mpp,hs,rip,blown;uniform vec4 sw[5];uniform vec3 sun,sunC,amb,sky;varying vec2 v;
       vec2 W(vec2 p){return vec2(p.x*rot.x+p.y*rot.y,-p.x*rot.y+p.y*rot.x);}
       vec4 S(vec2 u){return texture2D(t,u);}
       void main(){vec2 p=W(v*size);float w=clamp(wind/9.,0.05,1.3);
         vec2 Q=vec2(1.,.5);vec4 a=S(off[0].xy+p*Q/38.),a2=S(off[0].zw-p.yx/61.),b=S(off[1].xy+p*Q/131.),b2=S(off[1].zw+p/203.+.3),c=S(off[2].xy+p/467.),d=S(off[3].xy+p/1900.),e=S(off[4].xy+p/9400.);
         float gust=.65+.7*d.a;
-        vec4 z=S(off[0].xy*3.+p*Q/12.667);vec2 s=((a.rg-.5)*.5+(a2.gr-.5)*.45+(z.rg-.5)*.6)*(.45+.4*w)+((b.rg-.5)*.22+(b2.rg-.5)*.2)*(.2+.8*w)+(c.rg-.5)*.16*w;s*=gust*.95*(1.-.93*smoothstep(3.,14.,mpp));
-        float ff=1.-.95*smoothstep(3.,14.,mpp);float h=ff*((a.b-.5)*.4+(a2.b-.5)*.35+(z.b-.5)*.3+(b.b-.5)*.22+(b2.b-.5)*.2+(c.b-.5)*.2*w);
-        vec2 sl=vec2(s.x*rot.x-s.y*rot.y,s.x*rot.y+s.y*rot.x);vec3 n=normalize(vec3(-sl,1.));
+        // Rollers, the same ones the ships ride over, bent a little so that no crest is ruled with a straight edge.
+        vec2 P=v*size,gS=vec2(0.);float hS=0.,wob=(c.b-.5)*.9+(d.b-.5)*.8;for(int i=0;i<5;i++){float q=dot(sw[i].xy,P)+sw[i].z+wob;hS+=sw[i].w*cos(q);gS-=sw[i].xy*sw[i].w*sin(q);}
+        float rel=clamp(hS/(hs*.5+.05),-1.4,1.4),big=smoothstep(3.5,6.,wind)*smoothstep(12.,5.,mpp);
+        // Light airs ruffle the surface only in patches.
+        float air=rip*mix(smoothstep(.36,.62,d.a*.7+c.a*.3),1.,smoothstep(1.,3.5,wind));
+        vec4 z=S(off[0].xy*3.+p*Q/12.667);vec2 s=((a.rg-.5)*.5+(a2.gr-.5)*.45+(z.rg-.5)*.6)*(.45+.4*w)+((b.rg-.5)*.22+(b2.rg-.5)*.2)*(.2+.8*w)+(c.rg-.5)*.16*w;s*=air*gust*.95*(1.-.93*smoothstep(3.,14.,mpp));
+        float ff=1.-.95*smoothstep(3.,14.,mpp);float h=ff*air*((a.b-.5)*.4+(a2.b-.5)*.35+(z.b-.5)*.3+(b.b-.5)*.22+(b2.b-.5)*.2+(c.b-.5)*.2*w);
+        vec2 sl=vec2(s.x*rot.x-s.y*rot.y,s.x*rot.y+s.y*rot.x)+gS*1.35;vec3 n=normalize(vec3(-sl,1.));
         vec3 deep=mix(vec3(.010,.052,.085),vec3(.03,.21,.23),shallow);deep=mix(deep,vec3(.035,.062,.072),cloud*.55);
         float sh=mix(1.,1.-smoothstep(.34,.70,texture2D(t,off[4].xy+p/9400.,3.5).a*.75+e.a*.25)*.5,1.-abs(cloud*2.-.9));sh=clamp(sh,0.,1.);
         vec3 L=amb+sunC*sh*max(0.,sun.z)*.8;
-        vec3 col=deep*L*(1.+h*(.5+.5*w))*(.92+.16*d.a);
+        vec3 col=deep*L*max(.46,1.+h*(.5+.5*w)+rel*big*.20-dot(gS,rot)*2.7*big)*(.92+.16*d.a);
+        col+=vec3(.010,.050,.048)*L*big*smoothstep(.35,1.2,rel);
         col+=deep*sunC*sh*clamp(dot(n.xy,sun.xy)*3.4+.02,-.7,1.6)*1.1;
         col+=vec3(.012,.055,.055)*L*smoothstep(.08,.5,h)*(.3+w*.6);
-        float fr=.022+.55*pow(1.-n.z,1.5);col+=sky*fr;
+        float fr=.022+.04*(1.-air)+.55*pow(1.-n.z,1.5);col+=sky*fr;
         vec2 need=-sun.xy/(1.+max(.08,sun.z));float rough=.0028+.012*w+mpp*.0004;float gl=exp(-dot(sl-need,sl-need)/rough);col+=sunC*sh*gl*(.30+.5*smoothstep(1.5,.1,mpp))*smoothstep(0.,.15,sun.z);
-        float crest=(b.b*.55+b2.b*.3+c.b*.35+a.b*.12)*gust,cap=smoothstep(2.5,9.5,wind);
-        float th=mix(1.06,.80,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p*Q/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f);
-        vec2 st=vec2(p.x/260.,p.y/21.);float str=smoothstep(.62,.8,S(st*.35+off[1].xy).a)*smoothstep(5.5,10.,wind)*.5*smoothstep(.35,.7,a.a);
+        float crest=(b.b*.55+b2.b*.3+c.b*.35+a.b*.12)*gust+rel*big*.17,cap=smoothstep(2.5,9.5,wind);
+        float th=mix(1.06,.84,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p*Q/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f)*(wind>3.5?mix(1.,.30+.95*smoothstep(.36,.66,S(off[0].zw*3.+p.yx/9.).a*.55+z.a*.45),big):1.);
+        float str=0.,bend=p.y+(c.b-.5)*15.+(b.b-.5)*4.+(b2.b-.5)*4.;if(wind>4.6){float lane=S(vec2(p.x/900.,bend/150.)+off[4].xy).a*.55+S(vec2(p.x/420.,bend/70.)+off[3].xy).a*.45;str=smoothstep(.50,.78,lane+(d.a-.5)*.25)*smoothstep(4.6,9.,wind)*smoothstep(.34,.70,a.a*.4+z.a*.35+b.a*.25)*smoothstep(9.,4.,mpp);}
+        // Spindrift: tops torn off and driven down the wind.
+        float spin=0.;if(wind>6.5){spin=smoothstep(.48,.92,S(vec2(p.x/420.-blown*2.,bend/120.)).a*.55+S(vec2(p.x/180.-blown*5.,bend/52.)).a*.45+rel*.16)*smoothstep(6.5,10.,wind)*smoothstep(6.,2.,mpp);}
         float far=smoothstep(3.,18.,mpp);f=mix(f,cap*.10*(.6+.8*mix(d.a,.5,smoothstep(10.,40.,mpp))),far);
-        col=mix(col,vec3(.60,.69,.72)*L*.8,clamp(f*(.35+.5*cap)+str*cap*.8,0.,.85));
+        col=mix(col,vec3(.60,.69,.72)*L*.8,clamp(f*(.35+.5*cap)+str*(.24+.30*cap)+spin*.30,0.,.88));
         col*=.93+.14*e.a;gl_FragColor=vec4(col,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -62,11 +71,14 @@ export class Sea {
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -10;
   }
   /** Offsets are wrapped in double precision so the sea stays crisp far from the origin. */
-  update(cx: number, cy: number, w: number, h: number, t: number, windDir: number, wind: number) {
+  update(cx: number, cy: number, w: number, h: number, t: number, way: Seaway) {
+    const wind = way.force, windDir = way.dir;
     const u = this.mat.uniforms, ux = Math.sin(windDir), uy = Math.cos(windDir), rx = cx * ux + cy * uy, ry = -cx * uy + cy * ux, fr = (v: number) => v - Math.floor(v);
     u.size.value.set(w, h); u.rot.value.set(ux, uy); u.wind.value = wind; u.mpp.value = w / innerWidth;
-    // The surface stays where it is and only shimmers: matching layers slide slowly against each other. A pattern that
-    // travels with the wind makes every ship look as if she were being dragged sideways.
+    const mpp = w / innerWidth; u.hs.value = way.hs; u.rip.value = 0.05 + 0.95 * smooth(0, 4.2, wind + 0.55 * Math.min(1, wind)); u.blown.value = fr(t * (0.09 + wind * 0.012));
+    way.trains.forEach((q, i) => { const kx = q.k * Math.sin(q.dir), ky = q.k * Math.cos(q.dir), seen = clamp((6.2832 / q.k / mpp - 5) / 10, 0, 1); (u.sw.value[i] as THREE.Vector4).set(kx, ky, (kx * cx + ky * cy - q.w * t + q.ph) % 6.283185307, q.a * seen); });
+    // The small stuff stays where it is and only shimmers: matching layers slide slowly against each other. If it all
+    // travelled with the wind, every ship would look as if she were being dragged sideways. Only the rollers run.
     TILES.forEach((T, i) => { const o = u.off.value[i] as THREE.Vector4; if (i === 0) o.set(fr((rx - t * 0.6) / T), fr(ry * 0.5 / T), fr((-ry + t * 0.12) / 61), fr((-rx - t * 0.6) / 61)); else if (i === 1) o.set(fr((rx - t * 0.7) / T), fr((ry * 0.5 + t * 0.15) / T), fr((rx + t * 0.7) / 203), fr((ry - t * 0.15) / 203)); else o.set(fr(rx / T), fr(ry / T), 0, 0); });
   }
 }

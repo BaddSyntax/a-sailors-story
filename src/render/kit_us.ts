@@ -27,7 +27,7 @@ export function block(y: Yard, half: P2[], z0: number, z1: number, o: Block = {}
   return t;
 }
 /** Bridge windows along the front and sides of an outline, back as far as `from`. */
-export const glass = (y: Yard, pts: P2[], z: number, from: number, h = 0.85, step = 1.15) => around(pts, step, (x, yy, a) => { if (x > from && Math.cos(a) > -0.3) { y.g.box(x + Math.cos(a) * 0.02, yy + Math.sin(a) * 0.02, z, 0.1, step * 0.8, h, GLASS, GLASS, K.GLASS, a); y.g.box(x + Math.cos(a) * 0.06, yy + Math.sin(a) * 0.06, z + h, 0.22, step, 0.07, shade(y.p.steel, 1.12), shade(y.p.steel, 1.12), K.STEEL, a); } });
+export const glass = (y: Yard, pts: P2[], z: number, from: number, h = 0.85, step = 1.15) => around(pts, step, (x, yy, a) => { if (x > from && Math.cos(a) > -0.3) { y.g.box(x + Math.cos(a) * 0.02, yy + Math.sin(a) * 0.02, z, 0.1, step * 0.8, Math.min(h, 0.9), GLASS, GLASS, K.GLASS, a); y.g.box(x + Math.cos(a) * 0.06, yy + Math.sin(a) * 0.06, z + h, 0.22, step, 0.07, shade(y.p.steel, 1.12), shade(y.p.steel, 1.12), K.STEEL, a); } });
 /** Point on the hull plating at height z, near x. */
 export function plating(y: Yard, x: number, z: number, out = 0): V3 {
   const L = y.c.L; let X = x; const at = (q: number) => { const a = hullAt(y.c, q), w = hullAt(y.c, q, true).hb, h = Math.min(1, Math.max(0, (z - 0.5) / (a.z - 0.5))), fl = 1 + (y.flareB - 1) * Math.min(1, Math.max(0, (q / L - 0.08) / 0.2)), u = Math.max(0, (q / L) * 2 - 0.72) / 0.28; return { hb: w + (a.hb - w) * Math.pow(0.06 + 0.94 * h, fl), dx: y.rakeB * (1 - z / a.z) * u * u }; };

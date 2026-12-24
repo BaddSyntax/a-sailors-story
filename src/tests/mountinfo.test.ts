@@ -8,7 +8,7 @@ import { mountModel } from '../render/mounts.ts';
 
 const ids = [...Object.keys(WEAPONS), ...Object.keys(BOMBS)];
 test('every weapon has its facts', () => {
-  for (const id of ids) { const m = MOUNTINFO[id]; assert.ok(m, `no facts for ${id}`); assert.ok(m.designation && m.nation && m.description.length > 30, id); assert.ok(m.year > 1880 && m.year < 2027, `${id} ${m.year}`); for (const v of [m.weight, m.train, m.rate, m.crew, ...(m.elevation ?? [])]) assert.ok(v === undefined || Number.isFinite(v), id); if (m.elevation) assert.ok(m.elevation[0] <= m.elevation[1], id); }
+  for (const id of ids) { const m = MOUNTINFO[id]; assert.ok(m, `no facts for ${id}`); assert.ok(m.designation && m.nation && m.description.length > 30, id); assert.ok(m.year > 1840 && m.year < 2027, `${id} ${m.year}`); for (const v of [m.weight, m.train, m.rate, m.crew, ...(m.elevation ?? [])]) assert.ok(v === undefined || Number.isFinite(v), id); if (m.elevation) assert.ok(m.elevation[0] <= m.elevation[1], id); }
   for (const id of Object.keys(MOUNTINFO)) assert.ok(ids.includes(id), `facts for unknown ${id}`);
 });
 test('every weapon has a round of sound size', () => {

@@ -1,5 +1,6 @@
 import { WEAPONS } from './weapons.ts';
-import type { Weapon } from './weapons.ts';
+import type { Gun, Weapon } from './weapons.ts';
+import { rangeTable } from './ballistics.ts';
 import './weapons_euro.ts';
 
 /* Torpedoes of the submarines built from plans, one row for each: how the game uses them, what they are, and what they look like. */
@@ -44,7 +45,8 @@ rows.push('ssn9s|Ametist and Malakhit cruise missiles in bow containers|USSR|196
 /** Deck guns made for submarines: open to the sea, without the shields the same guns had in surface ships. Calibre m, barrel m, trunnion height, base radius. */
 export const SUB_GUNS: Record<string, [number, number, number, number]> = {};
 const deck = (id: string, from: string, name: string, m: [number, number, number, number], nation: string, year: number, el: string, crew: number, what: string, users: string) => {
-  if (WEAPONS[id]) throw new Error('weapon id taken: ' + id); WEAPONS[id] = { ...WEAPONS[from], id, name, armor: 0, size: Math.min(1.8, (WEAPONS[from] as { size: number }).size), rounds: 160 } as Weapon; SUB_GUNS[id] = m; const g = WEAPONS[id] as { rof: number };
+  if (WEAPONS[id]) throw new Error('weapon id taken: ' + id); WEAPONS[id] = { ...WEAPONS[from], id, name, armor: 0, size: Math.min(1.8, (WEAPONS[from] as { size: number }).size), rounds: 160 } as Weapon; SUB_GUNS[id] = m; const g = WEAPONS[id] as Gun, hi = +el.split('|')[1];
+  if (g.maxElev > hi) { const t = rangeTable({ ...g, id: id + '*' }), s = t.filter((q) => q.elev <= hi).pop()!; g.maxElev = hi; g.maxRange = Math.round(s.range / 100) * 100; g.engage = Math.min(g.engage, Math.round(g.maxRange * 0.7)); g.maxElev = s.elev; } // less elevation on a submarine
   rows.push(`${id}|${name}|${nation}|${year}||${el}||${g.rof}|${crew}|${what}|${users}`);
 };
 deck('de88s', 'de88_45', '8.8 cm U-boat deck gun', [0.088, 3.4, 1.3, 0.75], 'Germany', 1914, '-4|30', 4, 'Stood open on the casing, its muzzle closed by a plug while the boat was under water.', 'U 19, UB III and Type VII classes');
@@ -56,7 +58,13 @@ deck('it100s', 'it100_47s', '100 mm/47 submarine mounting', [0.1, 4.4, 1.35, 0.8
 deck('it120s', 'it120_45t', '120 mm/45 submarine mounting', [0.12, 5.1, 1.4, 0.95], 'Italy', 1931, '-5|32', 6, 'The largest gun Italian submarines carried in the second war.', 'Balilla and Calvi classes');
 deck('fr100s', 'fr100_45', '100 mm/45 Modèle 1925', [0.1, 4.3, 1.35, 0.8], 'France', 1928, '-5|30', 5, 'Deck gun of the big French ocean boats.', 'Redoutable class');
 deck('uk4s', 'uk4_40', '4"/40 QF submarine mounting', [0.102, 3.9, 1.3, 0.8], 'Britain', 1918, '-10|20', 5, 'British captains used it on small craft not worth a torpedo and to shell coastal railways.', 'L, O, P, T and S classes');
+deck('us4_50s', 'us4_50', '4"/50 Mk 9, submarine mounting', [0.102, 4.6, 1.3, 0.85], 'USA', 1918, '-15|20', 5, 'A wet mounting without a shield, worked by men who came up through the gun hatch.', 'R and S classes, Barracuda class');
 deck('ru100s', 'ru100_56', '100 mm/51 B-24', [0.1, 4.8, 1.4, 0.85], 'USSR', 1931, '-5|45', 5, 'Deck gun made for submarines from the start, later also mounted in escorts.', 'Dekabrist, Leninets, S and K classes');
+/** Light guns as submarines had them: the same guns without shields. Drawn in render/mounts_light.ts. */
+const bare = (id: string, from: string, name: string, nation: string, year: number, el: string, crew: number, what: string, users: string) => { WEAPONS[id] = { ...WEAPONS[from], id, name } as Weapon; rows.push(`${id}|${name}|${nation}|${year}||${el}||${(WEAPONS[from] as Gun).rof}|${crew}|${what}|${users}`); };
+bare('us20sub', 'us20', '20 mm Oerlikon, submarine mounting', 'USA', 1942, '-5|87', 2, 'The shield was left off, as it caught the water and made noise when the boat ran submerged.', 'American fleet submarines');
+bare('de20sub', 'de20', '2 cm Flak C/30, U-boat mounting', 'Germany', 1935, '-11|85', 3, 'Stood on the platform behind the bridge and stayed there when the boat dived.', 'Types II, VII and IX');
+bare('uk40sub', 'uk40s', '40 mm Bofors, submarine mounting', 'Sweden', 1936, '-5|90', 4, 'Folded down into a watertight well behind the tower before the boat dived.', 'O 21 class, K XIV class, Orzel class');
 deck('se105s', 'se105_50', '105 mm/41 submarine mounting', [0.105, 4.3, 1.35, 0.85], 'Sweden', 1928, '-5|35', 5, 'Bofors deck gun, set close ahead of the tower.', 'Draken class');
 deck('se25s', 'se25t', '25 mm/64 submarine mounting', [0.025, 1.7, 1.3, 0.42], 'Sweden', 1932, '-10|85', 3, 'Light gun on the after end of the bridge.', 'Draken class');
 deck('us6_53s', 'us6_53c', '6"/53 Mk 17 wet mounting', [0.152, 8.1, 1.5, 1.2], 'USA', 1928, '-10|25', 8, 'The biggest guns ever put in American submarines, made to fight armed merchant ships far from help.', 'Argonaut and Narwhal class');

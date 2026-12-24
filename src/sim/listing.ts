@@ -1,7 +1,7 @@
 import type { ShipClass } from './shipdef.ts';
 
 /** US hull numbers, as borne in the year the ship is shown. Ships that never had one are left out. */
-const HULL = `iowa BB-61 fletcher DD-445 essex CV-9 atlanta CL-51 gato SS-212 iowa84 BB-61 nimitz CVN-68 longbeach CGN-9 spruance DD-963 pegasus PHM-1 losangeles SSN-719 washington BB-56 baltimore CA-68 cleveland CL-55 sumner DD-692 sanfrancisco CA-38 bunkerhill CG-52
+const HULL = `iowa BB-61 fletcher DD-445 essex CV-9 atlanta CL-51 gato SS-212 iowa84 BB-61 nimitz CVN-68 nimitz86 CVN-68 longbeach CGN-9 spruance DD-963 pegasus PHM-1 losangeles SSN-719 washington BB-56 baltimore CA-68 cleveland CL-55 sumner DD-692 sanfrancisco CA-38 bunkerhill CG-52
 arleighburke DDG-51 perry FFG-58 knox FF-1052 enterprise CV-6 southdakota BB-57 brooklyn CL-40 buckley DE-51 littlerock CLG-4 leahy DLG-16 avenger MCM-1 preble DDG-88 zumwalt DDG-1000 virginia SSN-774 tarawa LHA-1 wasp LHD-1 america LHA-6 whidbey LSD-41 austin LPD-4 sanantonio LPD-17
 newport LST-1179 haskell APA-117 arizona BB-39 nevada BB-36 newmexico BB-40 tennessee BB-43 wyoming BB-32 alaska CB-1 portland CA-33 benson DD-421 gearing DD-710 clemson DD-186 maine95 ACR-1 pennsylvania45 BB-38 westvirginia BB-48 newmexico42 BB-40 pensacola CA-24 wichita CA-45
 desmoines CA-148 worcester CL-144 terror CM-5 mahan DD-371 gridley DD-382 somers DD-395 benham DD-404 butler DE-345 edsall DE-329 erie PG-50 treasury WPG-36 colorado BB-45 texas BB-35 utah BB-31 delaware BB-28 southcarolina BB-27 omaha CL-8 caldwell DD-73 sampson DD-63 paulding DD-26
@@ -11,8 +11,8 @@ northland WPG-49 lapwing AM-52 canberra CAG-2 albany CG-10 galveston CLG-3 north
 dealey DE-1014 claudjones DE-1034 bronstein DE-1038 garcia DE-1047 brooke DEG-1 glover AGDE-1 indiana BB-1 iowa97 BB-4 kearsarge BB-5 illinois BB-7 missouri03 BB-11 virginiabb BB-13 connecticut BB-18 idaho10 BB-24 maryland05 ACR-8 tennessee06 ACR-10 stlouis C-20 brooklyn96 ACR-3
 newyork ACR-2 olympia C-6 puritan BM-1 arkansas02 BM-7 newark C-1 charleston C-2 baltimore90 C-3 raleigh C-8 columbia94 C-12 denver04 C-14 chester08 CS-1 bainbridge02 DD-1 truxtun02 DD-14 dolphin PG-24 yorktown89 PG-4 petrel PG-2 helena97 PG-9 rboat SS-91 uss_s38 SS-143 tarpon SS-175
 sargo SS-197 marlin SS-205 balao SS-311 tench SS-423 guppy SS-406 k1sub SSK-1 tang51 SS-564 nautilus SSN-571 seawolf57 SSN-575 skate SSN-578 barbel SS-581 skipjack SSN-585 tullibee SSN-597 thresher SSN-594 sturgeon SSN-637 growler SSG-577 halibut SSGN-587 ssbn598 SSBN-598
-ethanallen SSBN-608 ssbn616 SSBN-616 ohio SSBN-726 sailfish SSR-572 triton SSRN-586 seawolf97 SSN-21 carpenter DDK-825 cassin DD-43 evarts DE-5 farragut34 DD-348 fletcherdde DDE-449 obrien DD-51 porter DD-356 sims DD-409 smith09 DD-17 tacoma PF-13 tucker16 DD-61 virginia78 CGN-38
-uss_albacore AGSS-569 uss_grayback SSG-574 uss_narwhal SS-167 uss_trout SS-202`.split(/\s+/);
+ethanallen SSBN-608 ssbn616 SSBN-616 ohio SSBN-726 sailfish SSR-572 triton SSRN-586 seawolf97 SSN-21 carpenter DDK-825 evarts DE-5 farragut34 DD-348 fletcherdde DDE-449 porter DD-356 sims DD-409 tacoma PF-13 virginia78 CGN-38
+uss_albacore AGSS-569 uss_grayback SSG-574 uss_narwhal SS-167 uss_trout SS-202 montana BB-67 montana84 BB-67`.split(/\s+/);
 const NO: Record<string, string> = {}; for (let i = 0; i < HULL.length; i += 2) NO[HULL[i]] = HULL[i + 1];
 export const hullNo = (c: Pick<ShipClass, 'id'>): string | undefined => NO[c.id];
 
