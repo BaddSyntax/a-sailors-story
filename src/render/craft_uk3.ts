@@ -2,6 +2,7 @@ import { crown, register, tip } from './airframe.ts';
 import type { Craft } from './airframe.ts';
 import { glass } from './craft_foot.ts';
 import { hook } from './craft_usj.ts';
+import { UK_JET } from './craft_ukj.ts';
 import { fineSide, plan, stripes } from './craft_ukw.ts';
 
 /** British aircraft added in the fourth round. */
@@ -41,5 +42,13 @@ export const UK_THIRD = register(fineSide({
     eng: [{ k: 'radial', x: 0.82, y: 0, z: -0.07, r: 0.73, l: 1.2, tall: 1.08, prop: [2.03, 4, 0.2, 1.4], spin: [0.36, 0.78, EDSG] }], guns: [[1.95, 2.95, -0.52, 0.85, 0.05], [2.0, 3.3, -0.47, 0.85, 0.05]],
     stores: [[2.6, 0, -1.4, 5.26, 0.225, 0x4d5450]], gear: { h: 2.35, main: [3.0, 2.3, 0.42, 1, 1, 2.3, -0.6], tail: [9.65, 0.2] }, mast: [[6.9, 0.8, 0.55, 9.7, 2.68]],
     extra: (_g, c) => { c.box(4.4, 0, -1.08, 1.6, 0.1, 0.2, SKY); hook(c, 9.0, -0.46, 10.6, -0.26); for (const z of [-0.3, 0.05, 0.4]) c.tube([2.0, 0.66, z], [2.4, 0.76, z], 0.06, 0.055, 0x4a3b32, true); for (const y of [1.55]) c.hull([[2.12, 0.42, -0.5, -0.74, 3, y], [2.2, 0.42, -0.48, -0.78, 3, y], [2.8, 0.4, -0.45, -0.78, 3, y]], 0x33383a, true); },
+  },
+  buccaneers1: {
+    ...UK_JET.buccaneer, paint: { top: EDSG, low: 0xd9dbd6, line: -0.45, nose: [1.55, 0x3a3f43], glare: [1.55, 2.9] }, stores: [],
+    duct: [{ rake: -0.12, wall: 0.86, st: [[5.15, 0.33, 0.27, -0.41, 2, 1.1], [5.9, 0.42, 0.38, -0.54, 2.1, 1.08], [8, 0.52, 0.48, -0.66, 2.3, 1.08], [10.6, 0.54, 0.42, -0.6, 2.3, 1.12], [12.75, 0.38, 0.28, -0.48, 2, 1.24]] }], noz: [[12.6, 12.95, 1.27, -0.1, 0.33, true]],
+  },
+  seavixen1: {
+    ...UK_JET.seavixen, side: [3.6, -0.12, 0.36],
+    more: [{ st: [[9.2, 0.03, 0.2, 0.02, 2, 2.18], [9.9, 0.2, 0.36, -0.22, 2, 2.18], [11, 0.27, 0.42, -0.28, 2, 2.17], [13.5, 0.23, 0.4, -0.17, 2, 2.1], [15.4, 0.14, 0.36, -0.02, 2, 2.03], [16.1, 0.03, 0.26, 0.16, 2, 2.0]], both: true }],
   },
 }));
