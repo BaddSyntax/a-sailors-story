@@ -25,7 +25,7 @@ export interface HouseOpt { /** bridges: height of the roof above water, read fr
 export type BridgeStyle = /** old flying bridge: chart house and wings on stanchions */ 'fly' | 'open' | 'step' | 'slab' | 'us' | 'usdd' | 'ijn' | 'pagoda' | 'tower' | 'turm' | 'it' | 'fr' | 'late' | 'mod';
 export interface FunnelOpt { rake?: number; cap?: 'flat' | 'band' | 'cowl' | 'slant' | 'clinker' | 'hood'; /** pair abreast */ y?: number; /** height of the casing at the foot, m */ base?: number; /** positions of further uptakes trunked into it */ to?: number[]; /** painted bands: colour */ band?: number }
 export type MastStyle = 'pole' | 'tripod' | 'cage' | 'lattice' | 'fight' | 'tower' | 'mack' | 'rig';
-export interface MastOpt { /** crosstrees, pairs of height and half length */ yards?: number[]; /** height of the platform or top */ at?: number; /** legs of a tripod spread aft (positive) or forward, m */ legs?: number; /** size of the top, m; 0 leaves it off, and the legs just end there */ r?: number; rake?: number; y?: number; gaff?: number; /** lattice: top as a share of the foot, 0.38 if absent */ k?: number; /** brackets for radars ahead of the mast (behind it when negative): pairs of height above water and reach, m */ arms?: number[] }
+export interface MastOpt { /** crosstrees, pairs of height and half length */ yards?: number[]; /** height of the platform or top */ at?: number; /** legs of a tripod spread aft (positive) or forward, m */ legs?: number; /** size of the top, m; 0 leaves it off, and the legs just end there */ r?: number; rake?: number; y?: number; gaff?: number; /** lattice: top as a share of the foot, 0.38 if absent */ k?: number; /** brackets for radars ahead of the mast (behind it when negative): pairs of height above water and reach, m */ arms?: number[]; /** bowsprit of a rigged ship: length beyond the stem, m */ sprit?: number }
 export type Part =
   | ['h', number, number, number, number, HouseOpt?] // house: from, to, width, height
   | ['b', number, number, number, BridgeStyle, number, HouseOpt?] // bridge: from, to, width, style, levels
@@ -189,6 +189,7 @@ export function mountsOf(l: Layout): MountDef[] {
       const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
+      if (Number.isNaN(face) && k.kind === 'dc' && !k.throw) face = 180; // Rails run fore and aft and drop over the stern.
       if (Number.isNaN(face)) {
         if (hull) face = s ? -s * 90 : x < 0 ? 180 : 0; else if (!s) { const f = clear(0, 150), a = clear(180, 150); face = f === a ? (x >= 0 ? 0 : 180) : f > a ? 0 : 180; // Boxed in fore and aft: such a mount fires on either beam.
           if (Math.max(f, a) < 40 && k.kind === 'gun') { boxed = true; o.stow === undefined && (wait = face); face = 90; arc = 180; } }
@@ -231,6 +232,7 @@ export function shipOf(p: Plan): ShipClass {
   const c = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), ...(p.air ? { air: airOf(p) } : {}), ...(p.fd ? { deckBeam: +Math.max(...p.fd.port.filter((_, i) => i % 2), ...(p.fd.star ?? []).filter((_, i) => i % 2)).toFixed(1) } : {}), nation: p.nation, era, type: p.type, year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts, power: p.power, belt: arm[0], deck: arm[1], turret: arm[2] } as unknown as ShipClass;
   const plain = { ...c }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const l = layoutOf(p.id), r = { ...rules(p, l), hull: l.hull, ...p.fix }, k = cls({ ...plain, ...r, mounts: mountsOf(l) } as never, { ...LABELS, ...p.labels }); done = { ...r, mounts: k.mounts, batteries: k.batteries }; } return done; };
   for (const k of HEAVY) Object.defineProperty(c, k, { enumerable: true, configurable: true, get: () => all()[k], set: (v) => { Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true }); } });
+  if (p.fd) { const w = c.deckBeam ?? 0; Object.defineProperty(c, 'deckBeam', { enumerable: true, configurable: true, get: () => Math.max(w, ...all().mounts!.map((m) => Math.abs(m.y) + 0.3)) }); } // the gun galleries hang outside the deck
   return c;
 }
 export const fleetOf = (ps: Plan[]): Record<string, ShipClass> => Object.fromEntries(ps.map((p) => [p.id, shipOf(p)]));

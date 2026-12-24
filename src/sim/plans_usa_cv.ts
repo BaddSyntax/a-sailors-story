@@ -198,7 +198,7 @@ export const PLANS_USA_CV: Plan[] = [
     guns: [['terrier', 6, 1]],
   },
   {
-    id: 'enterprise65', name: 'USS Enterprise (1968)', cls: 'Enterprise', nation: 'USA', type: 'CV', role: 'Nuclear attack carrier', year: 1968, dim: [342.4, 40.5, 11.3], t: [71277, 89084], kts: 32, power: 'nuclear, 280,000 shp, 4 shafts', crew: 5287, range: '400,000 nm at 20 kts', arm: [38, 51, 0, 0.5],
+    id: 'enterprise65', name: 'USS Enterprise (1968)', cls: 'Enterprise', nation: 'USA', type: 'CV', role: 'Nuclear attack carrier', year: 1968, dim: [342.4, 40.5, 11.3], t: [71277, 89084], kts: 32, power: '8 reactors, 280,000 shp, 4 shafts', crew: 5287, range: '400,000 nm at 20 kts', arm: [38, 51, 0, 0.5],
     blurb: 'The first nuclear carrier, with eight reactors and the longest hull of any warship. Flat radar panels covered the sides of her square island until they were taken off in 1980; she served for 51 years.',
     air: [['f4', 26], ['a4', 28], ['a6', 12], ['a5', 6], ['a3', 5], ['e2', 4], ['sh3', 3]],
     hull: { z: [0, 12, 11, 12, 15, 15.6, 84, 15.6, 100, 17.8], rake: 10, bow: 'raked', stern: 'transom', ports: 1, sd: 0.78, sw: 0.5, form: 'cr' },

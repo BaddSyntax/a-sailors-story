@@ -246,4 +246,12 @@ rb08|Robotsystem 08A|Sweden|1966|||||||Swedish coast and ship missile made out o
 seakiller|Sea Killer Mark 2 (Vulcano)|Italy|1971|||||||Slim missile that rode a radar beam just above the waves. Helicopters later carried a bigger relation of it.|Iranian Saam class frigates, trials boat Saetta
 tetral|Mistral, Tetral launcher|France|2007||||||0|Four short-range heat-seeking missiles on a small turning mount worked from inside the ship.|Indonesian Sigma class corvettes
 simbad|Mistral, Simbad launcher|France|1988||||||1|Two heat-seeking missiles on a post, aimed by one man at his shoulder. It bolts down in place of a 20 mm gun.|French supply and landing ships, many small navies
+se53q5|53 cm quintuple torpedo tubes|Sweden|1943|||||||Five tubes side by side on one turntable. Halland had one such mount and one of three tubes; some mounts later carried the rails of the RB 08 missile.|Visby and Halland classes
+hhq10s|HHQ-10, eight-cell launcher|China|2013||||||0|Light launcher for small ships, with the same missile as the larger boxes. It stands on the hangar roof.|Type 056 corvettes
+hhq10e|HHQ-10, eighteen-cell launcher|China|2012||||||0|Middle size of the three launchers for this missile.|Liaoning and Shandong
+rifm|S-300FM Rif-M with 48N6 missiles|Russia|2006||90|90|||0|Six drums under the deck, each turning the next of its eight missiles to a single hatch. China bought it to give its fleet long-range cover before its own missile was ready.|Type 051C destroyers, Pyotr Velikiy forward
+cdome|C-Dome with Tamir missiles|Israel|2022||90|90|||0|The naval form of Iron Dome, fired straight up from a small ten-cell module. It is meant for rockets, drones and cruise missiles.|Sa'ar 6 class
+umkhonto|Umkhonto-IR vertical launcher|South Africa|2006||90|90|||0|Heat-seeking missile steered toward the target by the ship until its own seeker takes over. It leaves its canister straight up.|Valour class, Finnish Hamina and Hämeenmaa classes
+gabriel5|Gabriel 5, canister launcher|Israel|2020||||||0|Turbojet missile that is hard to fool with decoys, a new design that keeps only the old name.|Sa'ar 6 class, Finland, Singapore as Blue Spear
+hf2|Hsiung Feng II, twin box launcher|Taiwan|1993||||||0|Subsonic missile with both a radar and a heat-image seeker, so that jamming one is not enough.|Cheng Kung, Kang Ding and missile boat classes
 `;
