@@ -125,7 +125,7 @@ export const FLEET2: Record<string, ShipClass> = {
     radar: [], searchlights: 1, smoke: true,
     mounts: [
       one('us5_38o', -60.5, 0, 8.2, 180, 140, 'main'), one('us3_50', 61, 0, 8.2, 0, 140, 'fwd'),
-      ...row('us20', [7.4, -7.4], 6.6, 11.6, 'aa20'), ...pair('us20', 52, 4.6, 7.8, 60, 95, 'aa20'), ...pair('us20', -50, 5.6, 7.8, 120, 95, 'aa20'),
+      ...row('us20', [7.4, -7.4], 6.6, 11.6, 'aa20'), ...pair('us20', 52, 3, 7.8, 60, 95, 'aa20'), ...pair('us20', -50, 5.6, 7.8, 120, 95, 'aa20'),
     ],
   }, { main: '5" stern gun', fwd: '3" bow gun', aa20: '20 mm Oerlikon' }),
 

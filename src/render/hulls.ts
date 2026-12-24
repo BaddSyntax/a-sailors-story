@@ -10,7 +10,6 @@ import { Yard } from './yard.ts';
 import type { SailLine } from './boatwaves.ts';
 import type { Spin } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
-import { HULLS_IJN } from './hulls_ijn.ts';
 import { FLEET_MOD } from './hulls_mod.ts';
 import { HULLS_CV } from './hulls_cv.ts';
 import { HULLS_NEW } from './hulls_new.ts';
@@ -62,7 +61,7 @@ function typeVII(c: ShipClass) {
 
 export interface HullModel { /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
-  typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, 
+  typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, 
   ...REFIT,
 };
 export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };
