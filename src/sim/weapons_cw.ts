@@ -29,7 +29,7 @@ export const WEAPONS_CW: Record<string, Weapon> = {
   ssn22p: msl({ id: 'ssn22p', name: 'P-80 Moskit (SS-N-22), twin', role: 'ssm', speed: 760, range: 100000, warhead: 300, alt: 20, term: 7, seek: 14000, tubes: 2, rounds: 2, size: 2.6, len: 9.4, dia: 0.8, rcs: 1, gap: 3, nuke: 120 }),
   san6s: msl({ id: 'san6s', name: 'S-300F Fort (SA-N-6)', role: 'sam', speed: 1500, range: 75000, min: 5000, warhead: 130, ceil: 25000, tubes: 64, rounds: 64, gap: 3, launcher: 'vls', size: 5, icon: 'sam', channels: 6, pk: 0.7, len: 7.3, dia: 0.5 }),
   san3: msl({ id: 'san3', name: 'Shtorm (SA-N-3)', role: 'sam', speed: 750, range: 50000, min: 3500, warhead: 120, ceil: 22000, tubes: 2, rounds: 36, reload: 45, gap: 3, launcher: 'arm', train: 30, size: 3.4, icon: 'sam', channels: 1, pk: 0.5, len: 6.1, dia: 0.6 }),
-  ssn16: msl({ id: 'ssn16', name: 'Vodopad (SS-N-16)', role: 'asw', speed: 290, range: 50000, min: 6000, warhead: 100, alt: 500, term: 150, tubes: 2, rounds: 4, reload: 240, launcher: 'tube', size: 0.4, icon: 'asw', payload: 'ut40air', gap: 8, len: 8.2, dia: 0.53, rcs: 0.5, nuke: 10 }),
+  ssn16: msl({ id: 'ssn16', burn: true, name: 'Vodopad (SS-N-16)', role: 'asw', speed: 290, range: 50000, min: 6000, warhead: 100, alt: 500, term: 150, tubes: 2, rounds: 4, reload: 240, launcher: 'tube', size: 0.4, icon: 'asw', payload: 'ut40air', gap: 8, len: 8.2, dia: 0.53, rcs: 0.5, nuke: 10 }),
 
   seaeagle: msl({ id: 'seaeagle', name: 'Sea Eagle', role: 'ssm', speed: 290, range: 110000, warhead: 230, alt: 15, term: 3, seek: 20000, len: 4.1, dia: 0.4 }),
   kh23: msl({ id: 'kh23', name: 'Kh-23 (AS-7 Kerry)', role: 'ssm', speed: 600, range: 10000, min: 1500, warhead: 111, alt: 600, term: 60, seek: 9000, len: 3.6, dia: 0.28 }),

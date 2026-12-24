@@ -1,5 +1,5 @@
 import { WEAPONS } from './weapons.ts';
-import type { Gun, Weapon } from './weapons.ts';
+import type { Gun, Weapon, Missile } from './weapons.ts';
 import { rangeTable } from './ballistics.ts';
 import './weapons_euro.ts';
 
@@ -90,3 +90,31 @@ sow('minepltm', 'PLT mine, stern tubes', 230, 20, 'contact', 'USSR', 1933, 'Moor
 sow('mineep36', 'EP-36 mine, chutes', 300, 20, 'contact', 'USSR', 1936, 'Lay in chutes through the ballast tanks amidships and dropped out of the bottom of the boat.', 'K class');
 sow('sidecharge', 'X-craft side charge', 1700, 2, 'influence', 'Britain', 1942, 'Two tonnes of explosive shaped to the side of the boat and let go from inside. A clock set it off after the crew had crept away.', 'X-craft and XE-craft');
 export const SUB_ARMS = rows.join('\n');
+
+// ---- Ballistic missiles. Speed is the mean over the flight. All have nuclear warheads, so they need the captain's release.
+const slbm = (id: string, name: string, nation: string, year: number, len: number, dia: number, km: number, kt: number, rv: number, cep: number, speed: number, min: number, what: string, users: string) => {
+  WEAPONS[id] = { kind: 'msl', id, name, role: 'ssm', speed, range: km * 1000, min: min * 1000, warhead: 500, alt: 100000, term: 0, seek: 0, ceil: 0, tubes: 1, reload: 0, gap: 12, rounds: 1, launcher: 'vls', pk: 0.9, channels: 0, rcs: 0.6, nuke: kt, only: 'N', ballistic: { rv, cep }, plunge: true, train: 0, icon: 'ssm', size: 0.5, engage: 0, armor: 0, len, dia } as Weapon;
+  rows.push(`${id}|${name}|${nation}|${year}||${/^r1[13]/.test(id) ? '||' : '90|90|'}||0|${what}|${users}`);
+};
+slbm('polarisa1', 'UGM-27A Polaris A-1', 'USA', 1960, 8.69, 1.37, 2200, 600, 1, 1800, 1900, 60, 'First ballistic missile fired by a submerged submarine. Gas threw it clear of the sea before the motor lit.', 'George Washington class');
+slbm('polarisa2', 'UGM-27B Polaris A-2', 'USA', 1962, 9.45, 1.37, 2800, 800, 1, 1200, 2100, 60, 'Longer second stage and more reach than the A-1.', 'Ethan Allen and early Lafayette classes');
+slbm('polarisa3', 'UGM-27C Polaris A-3', 'USA', 1964, 9.86, 1.37, 4600, 200, 3, 900, 2600, 60, 'Three warheads that fell round one target like shot from a gun. Britain bought it as well.', 'American boats and the Resolution class');
+slbm('tridentc4', 'UGM-96A Trident I C-4', 'USA', 1979, 10.39, 1.88, 7400, 100, 8, 380, 3400, 80, 'As large as the Poseidon it replaced, with nearly twice the range. A spike slides out of the nose to ease the way through the air.', 'Benjamin Franklin class and early Ohio class');
+slbm('tridentd5', 'UGM-133A Trident II D-5', 'USA', 1990, 13.58, 2.11, 12000, 100, 8, 100, 3900, 80, 'Accurate enough for buried silos. American and British boats draw from the same stock.', 'Ohio and Vanguard classes');
+slbm('r11fm', 'R-11FM (SS-N-1b Scud)', 'USSR', 1959, 10.34, 0.88, 150, 10, 1, 3000, 900, 30, 'An army rocket taken to sea. The boat surfaced, raised it on a stand above the sail and fired it from there.', 'Zulu V class');
+slbm('r13', 'R-13 (SS-N-4 Sark)', 'USSR', 1961, 11.83, 1.3, 600, 1000, 1, 3500, 1500, 50, 'Fired from the surface, from a stand raised out of the sail.', 'Golf I and Hotel I classes');
+slbm('r21', 'R-21 (SS-N-5 Serb)', 'USSR', 1963, 14.21, 1.4, 1420, 800, 1, 2800, 1800, 60, 'First Soviet missile fired from under water. The tube was flooded and the engine lit inside it.', 'Golf II and Hotel II classes');
+slbm('r27u', 'R-27 (SS-N-6 Serb)', 'USSR', 1968, 9.65, 1.5, 2500, 1000, 1, 1600, 2100, 60, 'Fuelled and sealed at the factory, which let sixteen fit in one boat.', 'Yankee class');
+slbm('r31', 'R-31 (SS-N-17 Snipe)', 'USSR', 1980, 11.06, 1.54, 3900, 500, 1, 1400, 2500, 60, 'First Soviet naval missile with solid fuel. Only one boat ever carried it.', 'Yankee II class');
+slbm('r29', 'R-29 (SS-N-8 Sawfly)', 'USSR', 1974, 13.0, 1.8, 7800, 800, 1, 900, 3400, 80, 'Reached America from home waters, so its boats no longer had to pass the listening lines in the Atlantic.', 'Delta I and II classes');
+slbm('r29r', 'R-29R (SS-N-18 Stingray)', 'USSR', 1977, 14.1, 1.8, 6500, 200, 3, 900, 3200, 80, 'First Soviet submarine missile whose warheads each went to a target of their own.', 'Delta III class');
+slbm('r29rm', 'R-29RM (SS-N-23 Skiff)', 'USSR', 1986, 14.8, 1.9, 8300, 100, 4, 500, 3500, 80, 'Liquid fuel gives it more reach for its weight than any other missile of its kind.', 'Delta IV class');
+slbm('r39', 'R-39 (SS-N-20 Sturgeon)', 'USSR', 1983, 16.0, 2.4, 8300, 100, 10, 500, 3500, 80, 'It weighed about 84 tonnes, and the Typhoon was built round twenty of them.', 'Typhoon class');
+slbm('jl1', 'JL-1 (CSS-N-3)', 'China', 1987, 10.7, 1.4, 1770, 300, 1, 1000, 1900, 60, 'First Chinese missile with solid fuel. A test from under water in 1988 proved it.', 'Xia class');
+slbm('m1', 'M1', 'France', 1971, 10.67, 1.49, 3000, 450, 1, 1000, 2300, 60, 'Sixteen of these went on the first French patrol in January 1972.', 'Le Redoutable class as completed');
+slbm('m4', 'M4', 'France', 1985, 11.05, 1.93, 4000, 150, 6, 500, 2600, 60, 'Six warheads in place of one. The tubes of the older boats had to be rebuilt for it.', 'L\'Inflexible and rebuilt sisters');
+slbm('m45', 'M45', 'France', 1997, 11.05, 1.93, 6000, 100, 6, 350, 3100, 60, 'The M4 with new warheads and aids to get them through a defence.', 'Le Triomphant class');
+// ---- Rockets against submarines, out of a torpedo tube.
+const rocket = (id: string, name: string, o: Partial<Missile>, row: string) => { WEAPONS[id] = { ...(WEAPONS.ssn16 as Missile), id, name, ...o } as Weapon; rows.push(`${id}|${name}|${row}`); };
+rocket('subroc', 'UUM-44 SUBROC', { speed: 480, range: 55000, min: 9000, alt: 8000, term: 800, nuke: 5, only: 'N', payload: undefined, len: 6.4, dia: 0.533, burn: true, engage: 40000 }, 'USA|1965||||||0|Its rocket lit under water, carried a nuclear depth bomb through the air and dropped it on a submarine tens of kilometres away.|Thresher, Sturgeon and early Los Angeles classes');
+rocket('sealance', 'UUM-125 Sea Lance', { speed: 480, range: 65000, min: 9000, alt: 8000, term: 300, nuke: undefined, payload: 'mk50air', len: 6.25, dia: 0.533, burn: false, engage: 50000 }, 'USA|1990||||||0|Meant to follow SUBROC. It would have floated up in a capsule, lit its rocket at the surface and dropped a homing torpedo. Cancelled in 1990.|None: cancelled before service');

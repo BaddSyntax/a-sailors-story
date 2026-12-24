@@ -14,6 +14,7 @@ import { BowSea, felt, motion, seaway } from '../sim/seaway.ts';
 import type { Seaway } from '../sim/seaway.ts';
 import { hullAt } from '../sim/shipdef.ts';
 import { mountModel } from './mounts.ts';
+import { StreamLayer } from './streamlayer.ts';
 import { AirLayer } from './airlayer.ts';
 import type { AirObj } from '../sim/missiles.ts';
 import { plane } from './planes.ts';
@@ -34,7 +35,7 @@ const LAY = new THREE.PlaneGeometry(1, 1), TUBE = new THREE.CylinderGeometry(0.1
 export class View {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600); x = 0; y = 0; mpp = 1; q: Quality;
   sea = new Sea(); parts: Particles; hemi = new THREE.HemisphereLight(0xffffff, 0x203040, 1); sunL = new THREE.DirectionalLight(0xffffff, 3); vis = new Map<number, Vis>(); w = 1; h = 1;
-  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; air = new AirLayer(this); land = new LandingLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
+  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; lines = new StreamLayer(this); air = new AirLayer(this); land = new LandingLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
   constructor(canvas: HTMLCanvasElement, q: Quality) {
     this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.localClippingEnabled = true;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
@@ -65,7 +66,7 @@ export class View {
     this.resize();
   }
   resize() { this.w = innerWidth; this.h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.pixel)); this.r.setSize(this.w, this.h, false); }
-  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.land.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
+  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.lines.clear(); this.land.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
   private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); const b = v.boat; if (b) { this.scene.remove(b.foam, b.kel, b.wake.mesh); b.wake.mesh.geometry.dispose(); b.wake.mat.dispose(); for (const m of [b.foam, b.kel, b.scope]) (m.material as THREE.Material).dispose(); } }
   sx(x: number) { return this.w / 2 + (x - this.x) / this.mpp; }
   sy(y: number) { return this.h / 2 - (y - this.y) / this.mpp; }
@@ -143,7 +144,7 @@ export class View {
       const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
       if (simDt > 0) this.screws(v, s, simDt); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
-    simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);
+    simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.lines.update(w, seen, simDt); this.falling(simDt);
     const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
     o.bolt.value *= Math.exp(-dt * 9); if (w.weather.kind === 'storm' && Math.random() < dt * 0.05) o.bolt.value = 0.8;
     this.glare *= Math.exp(-dt * 0.9); if (this.glare > 0.02) o.bolt.value = Math.max(o.bolt.value, this.glare);
@@ -242,6 +243,8 @@ export class View {
       if (!e.dry) { P.add(PK.SPLASH, e.x, e.y, k * 2, k * 8, 4, [0.95, 0.98, 1], 1); P.add(PK.SPLASH, e.x, e.y, k, k * 5, 5.5, [1, 1, 1], 1); P.add(PK.FOAM, e.x, e.y, k * 4, k * 12, 30, [0.7, 0.78, 0.8], 0.9); } P.add(PK.RING, e.x, e.y, k * 3, k * 26, 2.6, [0.8, 0.88, 0.9], 0.5); P.add(PK.FLASH, e.x, e.y, k * 12, k * 16, 0.4, [1, 0.6, 0.25], 1); this.shake = Math.min(2, this.shake + 0.3 * k);
     } else if (e.k === 'under') {
       const q = clamp(1.4 - e.depth / 160, 0.35, 1.2), r = Math.sqrt(e.charge) * 1.1 * q; P.add(PK.RING, e.x, e.y, r * 0.5, r * 4, 1.2, [0.7, 0.85, 0.88], 0.5); P.add(PK.SPLASH, e.x, e.y, r * 0.4, r * 1.5, 3.4, [0.93, 0.97, 1], 0.95); P.add(PK.SPLASH, e.x, e.y, r * 0.2, r * 0.9, 4.4, [1, 1, 1], 1); P.add(PK.FOAM, e.x, e.y, r, r * 2.2, 40, [0.65, 0.76, 0.78], 0.9); this.shake = Math.min(1, this.shake + 0.12);
+    } else if (e.k === 'breach') {
+      if (!this.onScreen(e.x, e.y, 300) || mpp > 10) return; const q = Math.sqrt(e.len / 5); P.add(PK.SPLASH, e.x, e.y, 1.2 * q, 7 * q, 2.4, [0.95, 0.98, 1], 1); P.add(PK.SPLASH, e.x, e.y, 0.7 * q, 4 * q, 3, [1, 1, 1], 1); P.add(PK.FOAM, e.x, e.y, 3 * q, 12 * q, 26, [0.72, 0.82, 0.84], 0.9); P.add(PK.RING, e.x, e.y, 2 * q, 22 * q, 2.4, [0.8, 0.9, 0.92], 0.5);
     } else if (e.k === 'nuke') this.nuke(e.x, e.y, e.z, e.kt);
     else if (e.k === 'mlaunch') {
       if (!this.onScreen(e.x, e.y, 400) || mpp > 14) return; const s = w.ships[e.ship], q = Math.sqrt(e.len / 5), bx = -Math.sin(e.dir), by = -Math.cos(e.dir), vx = Math.sin(s.hdg) * s.spd * 0.5, vy = Math.cos(s.hdg) * s.spd * 0.5; if (e.sub) { P.add(PK.SPLASH, e.x, e.y, 2, 9 * q, 2.6, [0.95, 0.98, 1], 1); P.add(PK.FOAM, e.x, e.y, 5, 15, 30, [0.7, 0.8, 0.82], 0.8); }

@@ -42,7 +42,7 @@ import { craftHit, landLimit, landingStep, newLanding, newZone, shelve, shootCra
 import type { Craft, Landing, Zone, ZoneDef } from './landing.ts';
 import { subLimit, subStep } from './subs.ts';
 
-export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number }
+export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number; /** how far the hatch over that cell is open, 0 to 1 */ open: number }
 export interface BatteryState {
   auto: boolean; targetId: number; /** an area aim point */ aim: { x: number; y: number } | null; salvo: number; ammo: 'AP' | 'HE' | 'N'; airId: number; wait: number;
   /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; /** last launch announced */ saidT: number; nextSpot: number; spread: number; dcDepth: number; /** guns ordered to fire at the chosen aircraft until */ burst: number;
@@ -67,7 +67,7 @@ export type Ev =
   | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
   | { k: 'explode'; x: number; y: number; size: number; ship: number; /** on deck: no water thrown up */ dry?: boolean } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number } | { k: 'buoy'; x: number; y: number }
-  | { k: 'mlaunch'; x: number; y: number; dir: number; len: number; ship: number; vls: boolean; sub: boolean } | { k: 'flak'; x: number; y: number; z: number; size: number } | { k: 'chaff'; x: number; y: number; ship: number }
+  | { k: 'mlaunch'; x: number; y: number; dir: number; len: number; ship: number; vls: boolean; sub: boolean } | { k: 'breach'; x: number; y: number; len: number } | { k: 'flak'; x: number; y: number; z: number; size: number } | { k: 'chaff'; x: number; y: number; ship: number }
   | { k: 'airkill'; x: number; y: number; z: number; hdg: number; v: number; plane: boolean; type: string } | { k: 'takeoff'; x: number; y: number; jet: boolean } | { k: 'landed'; uid: number } | { k: 'nuke'; x: number; y: number; z: number; kt: number }
   | { k: 'dirt'; x: number; y: number; cal: number } | { k: 'craft'; x: number; y: number; len: number; dead: boolean } | { k: 'sunk'; ship: number } | { k: 'msg'; side: number; text: string; level: 0 | 1 | 2 } | { k: 'ping'; x: number; y: number; ship: number };
 
@@ -109,7 +109,7 @@ export class World {
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1, breath: 1, snort: false, fuel: plant(c).bunkers * (d.fuel ?? 0.85), avn: aviation(c), fuelSaid: 1,
         hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, moment: 0, trim: 0, fire: 0, fires: [], scorch: [], fireSaid: -999, burnt: 0, lostSaid: -999, dump: false, jet: 0, out: false, outT: 0, capsized: 0, cfT: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
-        mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
+        mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1, open: 0 })),
         bats: c.batteries.map(() => ({ auto: d.ai ?? true, targetId: -1, aim: null, salvo: 0, ammo: 'AP', airId: -1, wait: 0, errR: 0, errD: 0, solutionFor: -1, lastFire: -99, saidT: -99, nextSpot: 0, spread: 0, dcDepth: 60, burst: -1 })),
         mind: { mode: 'patrol', until: 0, zig: 0, x: 0, y: 0, wind: 0 }, kills: 0, hits: 0, shots: 0, tally: new Map(), foes: new Map(), order: null, tight: false,
         air: (wing ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, wing), floats: newFloats(c.id, wing), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0, laying: false, sweepOut: false, swept: 0, cleared: 0, huntT: 0, hardT: 0, torpKills: 0, starT: 0, lay: d.lay ?? null, landing: newLanding(c.id),

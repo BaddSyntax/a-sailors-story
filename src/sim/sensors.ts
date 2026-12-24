@@ -121,7 +121,7 @@ function updateAir(w: World) {
     const jam = w.ships.map((s) => (s.side === side && s.cls.year > 1950 ? clearRadar(w, side, s.x, s.y) : 1));
     const map = w.airTracks[side]; for (const c of map.values()) c.live = false;
     for (const o of all) {
-      if (o.side === side || o.dead) continue; let src: 'visual' | 'radar' | null = null; const big = Math.pow(o.rcs / 3, 0.25), vis = Math.min(w.weather.vis, 18000 * Math.pow(o.rcs / 8, 0.3)) * Math.max(0.06, w.light);
+      if (o.side === side || o.dead || o.z < 0) continue; let src: 'visual' | 'radar' | null = null; const big = Math.pow(o.rcs / 3, 0.25), vis = Math.min(w.weather.vis, 18000 * Math.pow(o.rcs / 8, 0.3)) * Math.max(0.06, w.light);
       for (const s of w.ships) { if (s.side !== side || s.sunk || s.depth > 1) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(s.cls.eye) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (radarUp(s) && d < airRadar(s) * 1000 * big * (o.kind === 'plane' ? jam[s.id] : 1) && d < airHorizon(s.cls.top, o)) src = 'radar'; }
       if (!src) for (const p of w.planes) { if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(vis, 9000)) { src = 'visual'; break; } if (p.type.radar && (p.type.job === 'Airborne early warning' || p.type.job.includes('ighter')) && d < p.type.radar * big * (o.z < 200 ? 0.6 : 1) && d < airHorizon(p.z, o)) { src = 'radar'; break; } }
       if (!src && w.strip?.side === side) { const d = Math.hypot(o.x - w.strip.x, o.y - w.strip.y); if (d < vis || (w.strip.flag.year >= 1942 && d < Math.min(120000, airHorizon(45, o)))) src = d < vis ? 'visual' : 'radar'; }

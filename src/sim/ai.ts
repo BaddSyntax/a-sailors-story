@@ -159,11 +159,11 @@ function submarine(w: World, s: Ship, t: Contact | null) {
 
 /** Furthest range at which any loaded weapon of a kind can reach, m. */
 export function reach(s: Ship, role: 'ssm' | 'asw' | 'gun') {
-  let r = 0; for (const [i, m] of s.cls.mounts.entries()) { const q = WEAPONS[m.w], st = s.mounts[i]; if (st.hp <= 0 || st.ammo <= 0) continue; if (role === 'gun' ? q.kind === 'gun' && q.cal > 70 : q.kind === 'msl' && q.role === role) r = Math.max(r, q.engage); } return r;
+  let r = 0; for (const [i, m] of s.cls.mounts.entries()) { const q = WEAPONS[m.w], st = s.mounts[i]; if (st.hp <= 0 || st.ammo <= 0) continue; if (role === 'gun' ? q.kind === 'gun' && q.cal > 70 : q.kind === 'msl' && q.role === role && !q.only) r = Math.max(r, q.engage); } return r;
 }
 /** Missile-age surface warfare: shoot from as far out as the sensors allow, then decide whether to close. */
 function modernShip(w: World, s: Ship, t: Contact | null) {
-  const p = comb(w, s); if (p) return evade(s, p); const m = s.mind; s.smokeOn = false; if (!t) return patrol(w, s, 0.55);
+  const p = comb(w, s); if (p) return evade(s, p); const m = s.mind; s.smokeOn = false; if (!t) { /* sprint, then stop and listen with the sonar over the stern */ if (s.cls.tow && s.cls.tow.max <= 4 && (w.t + s.id * 200) % 1000 < 420) return steer(s, s.hdg, 0); return patrol(w, s, 0.55); }
   const o = w.ships[t.id], d = Math.hypot(t.x - s.x, t.y - s.y), b = bearing(s.x, s.y, t.x, t.y), side = s.id % 2 ? 1 : -1, weave = Math.sin(w.t / 40 + s.id) * 0.3;
   if (o.cls.type === 'SS') {
     // With no homing weapon left, close to mortar range and keep the launcher pointing at the contact.

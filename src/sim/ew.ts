@@ -41,7 +41,7 @@ export function ewTick(w: World) {
     if (s.sunk || s.out) continue;
     if (s.cls.ecm && modern(s)) { let near = 1e9; for (const m of w.missiles) if (m.side !== s.side && !m.air && !m.dead && w.airTracks[s.side].get(m.uid)?.live) near = Math.min(near, Math.hypot(m.x - s.x, m.y - s.y) / Math.max(m.v, 100)); if (near < 100) s.alarmT = w.t; if (near < 75 && w.t - s.chaffT > 55 && s.chaff > 4) fireChaff(w, s, 1.6); }
     const q = s.cls.tow; if (!q || s.target) continue; if (s.ai) s.towOut = s.spd < (q.max + 3) * KTS && w.t - s.alarmT > 300 && (s.cls.maxDepth ? s.spd < q.max * KTS : [...w.contacts[s.side].values()].every((c) => w.ships[c.id].cls.maxDepth || Math.hypot(c.x - s.x, c.y - s.y) > 40000));
-    const was = s.tow; s.tow = clamp(s.tow + (s.towOut ? 1 : -1) / 240, 0, 1); if (!s.ai && was < 1 && s.tow === 1) w.msg(s.side, `${s.name}: ${q.name} streamed`, 0); if (!s.ai && was > 0 && s.tow === 0) w.msg(s.side, `${s.name}: ${q.name} recovered`, 0);
+    const was = s.tow; s.tow = clamp(s.tow + (s.towOut ? 1 : -1) / (towKind(q.name) === 'dip' ? 40 : 240), 0, 1); if (!s.ai && was < 1 && s.tow === 1) w.msg(s.side, `${s.name}: ${q.name} ${towKind(q.name) === 'dip' ? 'in the water' : 'streamed'}`, 0); if (!s.ai && was > 0 && s.tow === 0) w.msg(s.side, `${s.name}: ${q.name} ${towKind(q.name) === 'dip' ? 'raised' : 'recovered'}`, 0);
   }
 }
 /** Reach of the towed array, m, for a source of relative noise `n`. It hangs below the layer, far from the ship's own din, and hears astern. */
@@ -50,3 +50,5 @@ export function towRange(s: Ship, passive: number, n: number, sea: number) { con
 export const towLimit = (s: Ship) => (s.tow > 0 && s.cls.tow ? s.cls.tow.max + 8 : 99);
 /** Sound from the ship's own screws hides everything within thirty degrees of dead astern. */
 export const baffled = (s: Ship, x: number, y: number) => Math.abs(wrap(bearing(s.x, s.y, x, y) - s.hdg)) > 2.62;
+/** A line of hydrophones far astern, a sonar body on a cable, or a sonar let down from a ship that has stopped. */
+export const towKind = (name: string): 'array' | 'fish' | 'dip' => (/dipping/.test(name) ? 'dip' : /array/i.test(name) ? 'array' : 'fish');

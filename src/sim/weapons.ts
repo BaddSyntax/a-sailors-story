@@ -30,7 +30,7 @@ export interface Missile {
   tubes: number; reload: number; /** seconds between missiles */ gap: number; rounds: number; launcher: 'vls' | 'arm' | 'box' | 'tube';
   /** launcher box lifts before firing */ raise?: boolean; /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
   /** torpedo carried */ payload?: string; /** yield in kt of the nuclear version */ nuke?: number;
-  /** has its own radar seeker, so it ties up no guidance channel */ active?: boolean; /** speed of the final dash, m/s */ sprint?: number; /** steered by radio from its aircraft */ command?: boolean; /** falls steeply enough to go through decks */ plunge?: boolean;
+  /** has its own radar seeker, so it ties up no guidance channel */ active?: boolean; /** speed of the final dash, m/s */ sprint?: number; /** steered by radio from its aircraft */ command?: boolean; /** falls steeply enough to go through decks */ plunge?: boolean; /** goes up out of the air and comes down on a place, not on a ship: warheads, and how far they stray, m */ ballistic?: { rv: number; cep: number }; /** made with a nuclear warhead only */ only?: 'N'; /** lights its rocket under water */ burn?: boolean;
   train: number; icon: string; size: number; engage: number; armor: number; len: number; dia: number;
 }
 export type Weapon = Gun | Torpedo | DepthCharge | Missile;

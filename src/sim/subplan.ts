@@ -8,6 +8,8 @@ import { GEAR } from './floatgear.ts';
 import './weapons_plan.ts';
 import './weapons_subs.ts';
 
+import { SLBM, SUBROC } from './hatches.ts';
+import type { Hat } from './hatches.ts';
 /* Submarines as short plans. A plan says what can be read off a side view; the class data and the drawn boat both come
    from it. Positions along the boat are percent of the length from the stern (0) to the bow (100). Heights are metres
    above the surfaced waterline and half widths are metres, unless a line says otherwise. */
@@ -24,7 +26,7 @@ export interface SubPlan {
   form: SubForm; /** top of the boat, pairs of position and height. For the round forms one number: the freeboard. */ deck: number[] | number;
   /** length of the rounded nose, percent */ nose?: number; /** round hulls: where the stern begins to narrow. Boats: how fine the ends are, 1 being usual */ run?: number; /** casing: from, to, half width, height */ cas?: [number, number, number, number];
   /** humps and casings over missiles and turtlebacks: from, to, half width, height above the hull, lengths of the slopes aft and forward, percent */ hump?: [number, number, number, number, number?, number?][];
-  /** missile hatches: from, to, rows, half spacing, radius */ hat?: [number, number, number, number, number][];
+  /** missile hatches: from, to, rows, half spacing, radius (or half width) and, for oblong covers, half length */ hat?: [number, number, number, number, number, number?][]; /** hatches at the front of the list that hold no missiles */ spare?: number;
   tower: Tower; /** open bridge on top, or a closed sail */ open?: 0 | 1; /** periscope standards on the tower */ shear?: Tower; /** gun platforms and steps; the seventh number is the height of the underside when it overhangs, the eighth picks bare 0, rail 1 or bulwark 2 */ lv?: [number, number, number, number, number?, number?, number?, (0 | 1 | 2)?][];
   /** domes and fairings on the deck: position, length m, half width m, height above the deck, metres to each side for a pair */ dome?: [number, number, number, number, number?][]; /** towed array pod on the upper rudder: length, radius, m */ pod?: [number, number];
   /** periscopes, masts and aerials: position, top, sort. p periscope, s snorkel, e warning receiver, w whip, c housed, or a gear id */ up: [number, number, string?][];
@@ -94,22 +96,30 @@ export function hangarGear(p: SubPlan): (typeof GEAR)[string] {
   const [cu, cy, cl] = h.crane; return { cats: [{ x: r(X(p, m)), y: 0, z: r(z + 0.6), l: r(len), rot: 0, to: 0, slope: r(slope) }], cranes: [{ x: r(X(p, cu)), y: cy, z: r(l.deck(cu) + 0.5), l: cl, up: 5.4, rot: 0 }], shed: { x: r(X(p, h.x)), door: r(X(p, h.door)) }, ...(h.wet ? { wet: true } : {}) };
 }
 export const isOpen = (p: SubPlan) => (p.open ?? (p.year < 1946 ? 1 : 0)) === 1;
-const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles', mine: 'Mines' };
+const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles', mine: 'Mines', slbm: 'Ballistic missiles', rkt: 'Anti-submarine missiles' };
+/** The hatches of a boat, from forward, each with its place in percent. */
+const hatches = (p: SubPlan) => (p.hat ?? []).flatMap(([a, b, n, d, r, l], g) => Array.from({ length: n }, (_, i) => (n > 1 ? b + ((a - b) * i) / (n - 1) : a)).flatMap((u) => (d ? [1, -1] : [0]).map((s) => ({ u, g, h: { x: +X(p, u).toFixed(2), y: s * d, r, ...(l ? { l, lean: 0.62 } : {}) } as Hat }))));
+/** Every hatch belongs to the missile entered nearest to it. */
+function covers(p: SubPlan, u: number): Hat[] | undefined {
+  const at = (p.guns ?? []).filter(([w]) => { const k = WEAPONS[w]; return k?.kind === 'msl' && !k.train && !/^(ssn3|regulus)/.test(w); }).map((q) => q[1]), l = hatches(p).slice(p.spare ?? 0).filter((q) => Math.min(...at.map((v) => Math.abs(v - q.u))) === Math.abs(u - q.u)).map((q) => q.h); return l.length ? l : undefined;
+}
 function mountsOf(p: SubPlan): MountDef[] {
   const out: MountDef[] = [], [L, , T] = p.dim, late = p.year > 1945;
   for (const [w, bow, stern = 0, beam = 0, all] of p.torp) {
-    const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const n = bow + stern + beam, tot = all ?? Math.round(n * (n > 4 ? 2 : 1.7)), arc = late ? 100 : 45, share = (q: number) => Math.max(q, Math.round((tot * q) / n)), dual = k.kind === 'msl' ? 'ssm' : k.kind === 'torp' && k.asw ? 'asw' : '';
+    const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const n = bow + stern + beam, tot = all ?? Math.round(n * (n > 4 ? 2 : 1.7)), arc = late ? 100 : 45, share = (q: number) => Math.max(q, Math.round((tot * q) / n)), dual = k.kind === 'msl' ? (k.role === 'asw' ? 'rkt' : 'ssm') : k.kind === 'torp' && k.asw ? 'asw' : '';
     if (bow) out.push({ w, x: +(L * 0.44).toFixed(1), y: 0, z: -T * 0.5, face: 0, arc: k.kind === 'msl' ? 180 : arc, b: dual || 'bow', rounds: share(bow), ...(k.kind === 'torp' ? { tubes: bow } : {}) });
     if (stern) out.push({ w: w === 'mk14b' ? 'mk14s' : w === 'g7e4' ? 'g7e1' : w === 'g6b' ? 'g6s' : w, x: -L * 0.42, y: 0, z: -T * 0.45, face: 180, arc, b: dual === 'asw' ? 'aswst' : 'stern', rounds: share(stern), tubes: stern });
     if (beam) out.push({ w, x: -L * 0.1, y: 0, z: -0.6, face: 90, arc: 170, b: 'beam', rounds: share(beam), tubes: beam });
   }
+  if (SUBROC.test(p.id)) out.push({ w: 'subroc', x: +(L * 0.44).toFixed(1), y: 0, z: -T * 0.5, face: 0, arc: 180, b: 'rkt', rounds: 4 });
+  const sl = SLBM[p.id]; if (sl) { const h = hatches(p), m = h[Math.floor(h.length / 2)]; out.push({ w: sl, x: m.h.x, y: 0, z: 0, face: 0, arc: 180, b: 'slbm', rounds: h.length, hats: h.map((q) => q.h) }); }
   if (p.mines) {
     const { w, n, tubes, shafts, saddle } = p.mines; if (!WEAPONS[w]) throw new Error(`${p.id}: unknown weapon ${w}`); const at = (x: number, y: number, k: number) => out.push({ w, x: +x.toFixed(1), y, z: -1, face: 180, arc: 0, b: 'mine', rounds: k });
     if (shafts) { const all = shafts.reduce((a, q) => a + q[2] * (q[3] ? 2 : 1), 0); for (const [a, b, k, d] of shafts) for (const s of d ? [1, -1] : [0]) at(X(p, (a + b) / 2), s * Math.min(d, (p.cas?.[2] ?? d) + 0.4), Math.round((n * k) / all)); } else if (saddle) for (const s of [1, -1]) at(0, s * p.dim[1] * 0.5, n / 2); else if (tubes) for (const s of [1, -1]) at(-L * 0.47, s * tubes[1], n / 2); else at(-L * 0.45, 0, n);
   }
   for (const [w, u, y = 0, rounds] of p.guns ?? []) {
     const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const x = X(p, u), aft = u < (p.tower[0] + p.tower[1]) / 2, z = +(subTop(p, u) + (k.kind === 'gun' ? 0.06 : 0)).toFixed(2), msl = k.kind !== 'gun', b = k.kind === 'torp' ? 'beam' : msl ? 'ssm' : k.kind === 'gun' && k.cal < 45 ? 'aa' : 'gun';
-    for (const s of y ? [1, -1] : [0]) out.push({ w, x: +x.toFixed(2), y: s * y, z: msl && !k.train && k.kind === 'msl' && (k.launcher === 'vls' || w === 'granit24') ? 0 : z, face: msl ? 0 : aft ? 180 : 0, arc: msl ? 180 : u >= p.tower[0] && u <= p.tower[1] ? 180 : 150, b, ...(rounds ? { rounds } : {}) });
+    for (const s of y ? [1, -1] : [0]) out.push({ w, x: +x.toFixed(2), y: s * y, z: msl && !k.train && k.kind === 'msl' && (k.launcher === 'vls' || w === 'granit24' || w === 'ssn9s') ? 0 : z, face: msl ? 0 : aft ? 180 : 0, arc: msl ? 180 : u >= p.tower[0] && u <= p.tower[1] ? 180 : 150, b, ...(rounds ? { rounds } : {}), ...(msl && !y && covers(p, u) ? { hats: covers(p, u) } : {}) });
   }
   return out;
 }
