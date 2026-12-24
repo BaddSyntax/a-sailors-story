@@ -104,6 +104,7 @@ const LIST: Gear[] = [
   G('usc38', 'AN/USC-38 EHF', 'comms', 'USA', 1994, 1.4, 1.6, 'fixed', 'Satellite communications, in a dome', undefined, 'Jam-resistant link in a small dome.'),
   G('ssr1', 'AN/SSR-1', 'comms', 'USA', 1975, 0.7, 0.8, 'fixed', 'Fleet broadcast receiver', undefined, 'White pots, four to a ship, that receive the fleet\'s satellite broadcast.'),
   G('discone', 'Discone aerial', 'comms', 'USA', 1980, 4.7, 9.2, 'fixed', 'Long-range radio', undefined, 'The tall wire cage on the bow of the modernised Iowa class and on command ships.'),
+  G('rangedish', 'Range tracking dish', 'comms', 'USA', 1962, 9.1, 9.2, 'track', 'Following missiles and spacecraft', undefined, 'A dish nine metres across on a heavy pedestal, for ships that waited under the flight of rockets. Vandenberg and Vanguard carried two or three.'),
   G('lpa', 'Log-periodic aerial', 'comms', 'USA', 1965, 5.8, 0.7, 'spin', 'Long-range radio', undefined, 'A fir tree of rods on a boom that beams radio in one direction. Carriers and command ships.'),
   G('sqs26', 'AN/SQS-26 / 53', 'sonar', 'USA', 1965, 5.2, 4.9, 'fixed', 'Bow sonar', 60, 'The great bulb at the foot of the stem. From Bronstein and Belknap through Spruance and Arleigh Burke.'),
   G('sqs23', 'AN/SQS-23', 'sonar', 'USA', 1958, 3, 3, 'fixed', 'Hull sonar', 18, 'The first long-range American set, in a dome under the bow of modernised destroyers and the early missile ships.'),
