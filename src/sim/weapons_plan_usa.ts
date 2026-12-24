@@ -32,6 +32,8 @@ gun('us9dc', '9" Dahlgren smooth-bore, broadside', { cal: 229, len: 12, mass: 33
 gun('us8rmlc', '8" converted rifle, broadside', { cal: 203, len: 15, mass: 81.6, v0: 442, maxElev: 14, maxRange: 5000, rof: 0.6, barrels: 1, rounds: 90, size: 2.1, armor: 0, train: 2 });
 gun('us11p', '11" Dahlgren smooth-bore, pivot', { cal: 279, len: 12, mass: 75, v0: 340, maxElev: 14, maxRange: 3000, rof: 0.5, barrels: 1, rounds: 80, size: 2.2, ap: false, train: 2 });
 gun('us64p', '6.4" Parrott rifle, pivot', { cal: 163, len: 20, mass: 45, v0: 340, maxElev: 20, maxRange: 5500, rof: 0.7, barrels: 1, rounds: 90, size: 2, train: 3 });
+gun('cs7c', '7" Brooke rifle, casemate', { cal: 178, len: 20, mass: 50, v0: 440, maxElev: 13, maxRange: 5000, rof: 0.4, barrels: 1, rounds: 60, size: 2.1, armor: 102, train: 3 });
+gun('cs64c', '6.4" Brooke rifle, casemate', { cal: 163, len: 22, mass: 40, v0: 440, maxElev: 15, maxRange: 5000, rof: 0.5, barrels: 1, rounds: 60, size: 2, armor: 102, train: 3 });
 gun('us15z', '15" pneumatic dynamite guns, three fixed tubes', { cal: 381, len: 43, mass: 444, v0: 200, maxElev: 16, maxRange: 1785, rof: 0.5, barrels: 3, rounds: 30, size: 3, ap: false, train: 0 });
 like('asroc26', 'asroc', { name: 'ASROC, Mk 26 launcher', tubes: 1, rounds: 16, reload: 10, train: 90, size: 0.6 });
 like('us18tt', 'uk21t', { name: '18" twin deck tubes', range: 3700, speed: 30, warhead: 75, tubes: 2, rounds: 4, engage: 1800, size: 1.6 });

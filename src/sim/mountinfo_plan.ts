@@ -107,6 +107,7 @@ us4_40 us4_40c us3_50c|USA|1892|Small quick-firing gun that shared the defense a
 us15dt us11dt|USA|1862|Smooth-bore guns in Ericsson's turning turret. Iron shutters closed the ports while the crew loaded.
 us11dc us9dc us11p|USA|1856|Dahlgren's bottle-shaped gun, thickest at the breech where the strain was greatest.
 us8rmlc|USA|1876|An old smooth-bore with a rifled tube set inside, a cheap way to a modern gun.
+cs7c cs64c|Confederate States|1861|John Mercer Brooke's rifle, a cast-iron gun with bands of wrought iron shrunk on over the breech. The best heavy gun the South made.
 us64p|USA|1862|Cast-iron rifle with a wrought-iron band round the breech. Cheap and accurate, but it could burst.
 us15z|USA|1888|Three long fixed tubes that threw a dynamite shell with compressed air. The ship herself had to be pointed at the target.
 us18tt us18td|USA|1902|Deck tubes on a turntable, turned by hand.
