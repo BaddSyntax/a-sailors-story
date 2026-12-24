@@ -43,8 +43,13 @@ test('submarines bring a floatplane out of the hangar, fly it only on the surfac
     const v = alone(id, 4), b = v.ships[0]; launch(v, b, type, 'none', 1, { x: 6000, y: 6000 }); steps(v, 200); assert.equal(b.floats!.planes.length, 1, id); b.orderDepth = 20; steps(v, 400); assert.equal(b.floats!.planes.length, 0, id); assert.equal(v.planes.length, 0, id); assert.equal(b.air[0].ready + b.air[0].turn.length, had - 1, id);
   }
 });
-test('a boat under the computer comes up to fly her aircraft off and to take it back, and dives in between', () => {
-  const w = new World({ title: '', seed: 5, hour: 9, moon: 0.5, weather: makeWeather('clear', 3, Math.PI), depth: 4000, ships: [{ cls: 'hms_m2', side: 0, x: 0, y: 0, hdg: 0, ai: true, speed: 6 }] }), s = w.ships[0]; let up = 0, down = 0, deep = 0;
+const flying = Object.values(SHIPS).filter((c) => c.type === 'SS' && c.air?.length), scouts = flying.filter((c) => c.air!.some(([t]) => PLANES[t].loads.some((l) => l.role === 'scout')));
+for (const c of scouts) test(`${c.id} under the computer comes up to fly her aircraft off and to take it back, and dives in between`, () => {
+  const w = new World({ title: '', seed: 5, hour: 9, moon: 0.5, weather: makeWeather('clear', 3, Math.PI), depth: 4000, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: 0, ai: true, speed: 6 }] }), s = w.ships[0]; let up = 0, down = 0, deep = 0;
   for (let i = 0; i < 60000 && !(down && s.depth > 5); i++) { w.over = -1; w.step(); for (const e of w.events) if (e.k === 'takeoff') up++; else if (e.k === 'landed') down++; w.events.length = 0; if (w.planes.length) deep = Math.max(deep, s.depth); }
   assert.equal(up, 1); assert.equal(down, 1); assert.ok(deep > 8, 'stayed up'); assert.ok(s.depth > 5, 'did not dive again'); assert.ok(s.floats!.door < 0.01, 'hangar left open'); assert.equal(s.floats!.planes.length, 0);
+});
+test('four boats scout by air, and the two with only attack aircraft do not come up to look round', () => {
+  assert.deepEqual(scouts.map((c) => c.id).sort(), ['hms_m2', 'i19', 'i9', 'sm_surcouf']);
+  for (const c of flying.filter((q) => !scouts.includes(q))) { const w = new World({ title: '', seed: 5, hour: 9, moon: 0.5, weather: makeWeather('clear', 3, Math.PI), depth: 4000, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: 0, ai: true, speed: 6 }] }), s = w.ships[0]; for (let i = 0; i < 6000; i++) { w.over = -1; w.step(); w.events.length = 0; } assert.ok(s.depth > 5, c.id + ' on the surface'); assert.equal(w.planes.length, 0); }
 });
