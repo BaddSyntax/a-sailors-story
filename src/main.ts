@@ -25,6 +25,7 @@ import { DamagePanel } from './ui/dcpanel.ts';
 import { StoresPanel } from './ui/storespanel.ts';
 import { FleetPanel } from './ui/fleetpanel.ts';
 import { LandOrder, landText } from './ui/landui.ts';
+import { ShorePanel } from './ui/shorepanel.ts';
 import { orderText } from './sim/command.ts';
 import { starGun, starShell } from './sim/undersea.ts';
 import { FoePanel, floodOf, hitsText, known, score, state } from './ui/foe.ts';
@@ -116,7 +117,7 @@ const timeBar = () => `<div class="tc panel"><button id="slow" aria-label="Slowe
 function bindTime() { click(ui, '#slow', () => (speed = Math.max(0, speed - 1))); click(ui, '#fast', () => (speed = Math.min(SPEEDS.length - 1, speed + 1))); click(ui, '#pause', () => (paused = !paused)); }
 
 const isMine = (id: string) => { const q = WEAPONS[id]; return q.kind === 'dc' && !!q.mine; };
-let senp: SensorPanel | null = null, lando: LandOrder | null = null;
+let senp: SensorPanel | null = null, lando: LandOrder | null = null, shore: ShorePanel | null = null;
 const viewer = () => me ?? world.ships[focus] ?? null;
 /** Radar and sonar screens, for the player's ship or whichever ship is being watched. */
 function addSensors() { senp = new SensorPanel(world, viewer, (id) => { chase = id; }); ui.append(senp.el); click(ui, '#snb', () => only(senp!)); }
@@ -136,7 +137,8 @@ function gameUi() {
   amap = new AirMap(world, s, s.side, panel, addLog); ui.append(amap.el); click(ui, '#mapb', () => amap!.toggle()); if (panel) { panel.map = () => amap!.toggle(); panel.look = (hangar) => { view.hangarOf = hangar ? s.id : -1; amap!.el.hidden = true; follow = true; chase = -1; targetMpp = Math.max((s.cls.L * 1.15) / innerWidth, (s.cls.L * 1.25) / innerHeight); }; }
   dcp = new DamagePanel(world, s); ui.append(dcp.el); click(ui, '#dcb', () => only(dcp!)); flt = new FleetPanel(world, s, addLog); ui.append(flt.el); amap.fleet = flt; click(ui, '#flb', () => only(flt!)); stp = new StoresPanel(s); ui.append(stp.el); click(ui, '#stb', () => only(stp!)); if ($('#emc')) click(ui, '#emc', () => { s.radarOn = !s.radarOn; addLog(s.radarOn ? 'Radars transmitting' : 'Radar silence: harder to find, but SAMs are blind', 1); });
   foe = new FoePanel(world, s); ui.append(foe.el); click(ui, '#ti', () => only(foe!)); click(ui, '#tp', () => cycle(-1)); click(ui, '#tn', () => cycle(1)); click(ui, '#tvb', () => { tv = !tv; }); click(ui, '#tvx', () => { tv = false; }); click(ui, '#tvi', () => { tvz = Math.max(0.15, tvz / 1.4); }); click(ui, '#tvo', () => { tvz = Math.min(12, tvz * 1.4); }); flick($('#tv .hole')); flick($('#tgt'));
-  addSensors(); lando = s.landing ? new LandOrder(world, s, addLog, $('.br')) : null;
+  addSensors(); shore = world.ground?.side === s.side ? new ShorePanel(world, s, addLog) : null; lando = s.landing && !shore ? new LandOrder(world, s, addLog, $('.br')) : null;
+  if (shore) { ui.append(shore.el); const b = document.createElement('button'); b.id = 'isl'; b.textContent = 'Island'; $('.br').prepend(b); click(ui, '#isl', () => only(shore!)); shore.look = (x, y) => { follow = false; chase = -1; view.x = x; view.y = y; targetMpp = Math.min(targetMpp, 1.2); }; }
   if ($('#chf')) { click(ui, '#chf', () => { if (!fireChaff(world, s)) addLog('No chaff left', 2); }); click(ui, '#jam', () => { s.jamOn = !s.jamOn; addLog(s.jamOn ? 'Jamming: enemy radars see less, but know where you are' : 'Jammers will start when missiles are coming', 1); }); }
   if ($('#tow')) click(ui, '#tow', () => { s.towOut = !s.towOut; addLog(s.towOut ? `Streaming the ${s.cls.tow!.name}: four minutes. Listen below ${s.cls.tow!.max} kts` : 'Recovering the array', 1); });
   if ($('#nuk')) click(ui, '#nuk', () => { nukes = (nukes + 1) % 3; s.bats.forEach((b, i) => { const q = WEAPONS[s.cls.mounts[s.cls.batteries[i].mounts[0]].w]; if ((q.kind === 'msl' || q.kind === 'torp') && q.nuke) b.ammo = nukes === 2 ? 'N' : 'AP'; }); if (nukes === 1) addLog('Nuclear release requested. Tap again to arm.', 2); else if (nukes === 2) addLog('Nuclear weapons armed.', 2); });
@@ -166,7 +168,7 @@ function fitScope(s: Ship) {
   on('#scope', l.length > 0); on('#rad', l.includes('radar')); on('#son', l.includes('sonar'));
 }
 /** Side panels share one place: opening one closes the others. */
-function only(p: { el: HTMLElement; toggle(): void }) { for (const q of [panel, dcp, stp, flt, senp, foe]) if (q && q !== p) q.el.hidden = true; p.toggle(); }
+function only(p: { el: HTMLElement; toggle(): void }) { for (const q of [panel, dcp, stp, flt, senp, foe, shore]) if (q && q !== p) q.el.hidden = true; p.toggle(); }
 /** One target at a time, a ship or an aircraft: whatever is on automatic fires at it and at nothing else. */
 let foe: FoePanel | null = null, tv = false, tvz = 1, fall = '', fallT = 0;
 function setAir(uid: number) { if (!me) return; me.airPick = uid; me.targetId = -1; me.bats.forEach((b) => { b.targetId = -1; b.aim = null; b.airId = -1; }); }
@@ -196,7 +198,7 @@ function steady() { if (!me) return; me.helm = null; me.waypoint = null; me.orde
 function watchUi() {
   const tmp = document.createElement('div'); tmp.innerHTML = `${timeBar()}<div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs"><button id="rad">Radar</button><button id="son">Sonar</button><button id="snb">Sensors</button></div></div><div class="log" id="log" style="top:12px"></div><div class="watch panel"><button id="pv" aria-label="Previous ship">‹</button><span id="who"></span><button id="nx" aria-label="Next ship">›</button><button id="nb">New battle</button><button id="quit">Menu</button></div>`;
   show(...([...tmp.children] as HTMLElement[])); bindTime(); const go = (d: number) => { const n = world.ships.length; for (let i = 0; i < n; i++) { focus = (focus + d + n) % n; if (!world.ships[focus].sunk) break; } focusT = 1e9; follow = true; };
-  click(ui, '#pv', () => go(-1)); click(ui, '#nx', () => go(1)); click(ui, '#nb', watch); click(ui, '#quit', menu); panel = null; dcp = null; stp = null; flt = null; scope = 'radar'; scoped = -1; addSensors(); bindScope();
+  click(ui, '#pv', () => go(-1)); click(ui, '#nx', () => go(1)); click(ui, '#nb', watch); click(ui, '#quit', menu); panel = null; dcp = null; stp = null; flt = null; shore = null; scope = 'radar'; scoped = -1; addSensors(); bindScope();
 }
 /** Fire the selected battery, or every manual battery if none is selected. */
 function fire() {
@@ -208,6 +210,7 @@ function tap(px: number, py: number) {
   if (mode !== 'play' || !me || me.sunk) return; const s = me; let best = -1, bd = 34;
   for (const c of world.contacts[s.side].values()) { const o = world.ships[c.id]; if (o.sunk || !knows(s, c)) continue; const vis = c.src === 'visual' && c.live, q = Hud.pin(view, vis ? o.x : c.x, vis ? o.y : c.y), d = Math.hypot(q.x - px, q.y - py) - (q.off ? 6 : Math.min(120, (o.cls.L * 0.4) / view.mpp)); if (d < bd) { bd = d; best = c.id; } }
   const p = view.worldAt(px, py); if ((panel?.picking && panel.tapSea(p.x, p.y)) || (flt?.picking && flt.tapSea(p.x, p.y)) || lando?.tap(p.x, p.y)) { snd.click(); return; }
+  if (best < 0 && sel < 0 && shore?.tap(p.x, p.y, view.mpp)) { if (shore.el.hidden) only(shore); else shore.draw(); snd.click(); return; }
   // Aircraft and missiles, if nothing else is under the finger.
   if (best < 0 && sel < 0) { let ob = -1, od = 20; for (const o of [...world.planes, ...world.missiles]) if (o.side === s.side) { const d = Math.hypot(view.sx(o.x) - px, view.sy(o.y) - py); if (d < od) { od = d; ob = o.uid; } } if (ob >= 0) { chase = ob; follow = false; snd.click(); return; } }
   if (best < 0) { let ab = -1, ad = 22; for (const c of world.airTracks[s.side].values()) { const o = world.air(c.uid); if (!o || !c.live) continue; const d = Math.hypot(view.sx(o.x) - px, view.sy(o.y) - py); if (d < ad) { ad = d; ab = c.uid; } } if (ab >= 0) { if (sel < 0) { if (s.airPick === ab && s.targetId < 0) { if (foe!.el.hidden) only(foe!); } else setAir(ab); snd.click(); return; } s.airPick = ab; s.cls.batteries.forEach((d, i) => { const w = WEAPONS[s.cls.mounts[d.mounts[0]].w]; if (w.kind === 'msl' && w.role === 'sam') { s.bats[i].airId = ab; if (sel === i && !s.bats[i].auto) s.bats[i].salvo++; } }); snd.click(); return; } }
@@ -268,7 +271,7 @@ function drain(simDt: number) {
 let uiT = 0, scoped = -1;
 function refresh(dt: number) {
   uiT += dt; const lg = $('#log'); if (lg) { const now = performance.now(), l = log.filter((q) => now - q.t < 9000); lg.replaceChildren(...l.map((q) => { const d = document.createElement('div'); d.className = 'l' + q.level; d.textContent = q.text; return d; })); }
-  panel?.tick(dt); dcp?.tick(dt); foe?.tick(dt); stp?.tick(dt); flt?.tick(dt); if (mode === 'play') amap?.tick(dt); { const s = viewer(); senp?.tick(paused ? 0 : dt); if (s && scoped !== s.id) fitScope(s); if (s && $('#scope') && scopesOf(s.cls).length) { hud.scope($('#scope') as HTMLCanvasElement, world, s, scope, paused ? 0 : dt, () => { if (me) snd.ping(); }); } }
+  panel?.tick(dt); dcp?.tick(dt); foe?.tick(dt); stp?.tick(dt); flt?.tick(dt); shore?.tick(dt); if (mode === 'play') amap?.tick(dt); { const s = viewer(); senp?.tick(paused ? 0 : dt); if (s && scoped !== s.id) fitScope(s); if (s && $('#scope') && scopesOf(s.cls).length) { hud.scope($('#scope') as HTMLCanvasElement, world, s, scope, paused ? 0 : dt, () => { if (me) snd.ping(); }); } }
   if (uiT < 0.15) return; uiT = 0; const hh = Math.floor(world.hour), mm = Math.floor((world.hour % 1) * 60);
   $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${paused ? 'Paused' : SPEEDS[speed] + '×'}`; $('#wxl').textContent = `${world.weather.kind}, force ${world.weather.wind}`; $('#pause').classList.toggle('on', paused);
   { const n = flying(), b = $('#snb'), t = n ? `Sensors: ${n} up` : 'Sensors'; if (b) { if (b.textContent !== t) b.textContent = t; b.classList.toggle('on', !!senp && !senp.el.hidden); const any = !!senp?.any; b.style.display = any ? '' : 'none'; if (mode === 'watch') $('.tr').style.display = any ? '' : 'none'; } $('#rad')?.classList.toggle('on', scope === 'radar'); $('#son')?.classList.toggle('on', scope === 'sonar'); }
