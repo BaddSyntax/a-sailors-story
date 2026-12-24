@@ -1,10 +1,12 @@
 import type { Plan } from './shipplan.ts';
 import { PLANS_BRITAIN_OLD } from './plans_britain_old.ts';
 import { PLANS_BRITAIN_WW1 } from './plans_britain_ww1.ts';
+import { PLANS_BRITAIN_WW2 } from './plans_britain_ww2.ts';
 
 /* British ships missing after the first rounds, one: broadside and turret ships, corvettes and sloops of 1860 to 1890. Measured from side views and broadside photographs. */
 const CENTURION = PLANS_BRITAIN_OLD.find((p) => p.id === 'centurion94')!;
 const VICEROY = PLANS_BRITAIN_WW1.find((p) => p.id === 'viceroy')!;
+const AGINCOURT = PLANS_BRITAIN_WW2.find((p) => p.id === 'agincourt46')!;
 const HECTOR: Plan = {
   id: 'hector64', name: 'HMS Hector', cls: 'Hector class', nation: 'Britain', type: 'BB', role: 'Broadside ironclad', year: 1868, paint: 'victorian', dim: [85.4, 17.14, 7.6], t: [6710, 6710], kts: 12.65, power: '3,260 ihp, 1 shaft, single expansion', crew: 530, arm: [114, 0, 114],
   blurb: 'A stouter Defence with armour along the whole gun deck. She was overweight and rolled badly, and years later, as a torpedo school, she tried out the first wireless sets in the navy.',
@@ -305,7 +307,7 @@ export const PLANS_BRITAIN2: Plan[] = [
     id: 'vindictive18', name: 'HMS Vindictive', cls: 'Vindictive', nation: 'Britain', type: 'CA', role: 'Aircraft-carrying cruiser', year: 1918, dim: [184.4, 19.8, 6.2], t: [9750, 12190], kts: 29.75, power: '60,000 shp, 4 shafts', crew: 560, range: '5,400 nm at 14 kts', arm: [76, 38, 25],
     blurb: 'A cruiser of the Hawkins class with a hangar where the second gun should be, and a landing deck behind her funnels, which stirred the air so badly that it was landed on only once. She took aircraft to the Baltic against the Bolsheviks in 1919, and became a cruiser again.',
     hull: { z: [0, 5.3, 28.4, 5.2, 28.4, 7.6, 100, 7.9], rake: 1, stern: 'round', ports: 2, plank: true, tumble: 0.06 },
-    parts: [['h', 20, 48.6, 0.62, 6, { deck: 1, rail: 0 }], ['h', 17, 49.2, 0.88, 0.5, { deck: 1, rail: 0, z: 13.2 }], ['h', 50, 66, 0.4, 1.4, { deck: 1 }], ['h', 66, 80, 0.66, 5, { deck: 1, rail: 0 }], ['b', 66.6, 71, 0.44, 'open', 1, { top: 17.4 }], ['f', 53.4, 21, 5.4, 4, { rake: 1.4, base: 1, cap: 'clinker' }], ['f', 63.2, 21, 6.6, 4.2, { rake: 1.4, base: 1, cap: 'clinker' }], ['m', 67.8, 44.4, 'tripod', { rake: 3.4, at: 24, r: 1.9, legs: 3, yards: [34, 4] }], ['k', 50.6, 0.6, 9, -7, 0.4], ['k', 73, 0.7, 7, 6, 0.4], ['o', [57.6], 0.5, 11, 0.6], ['o', [64.4], 0.8, 9, 1], ['l', [58.4], 0, 1], ['v', [51, 59.6], 0.24, 0.5], ['w', 90, 0.9]],
+    parts: [['h', 20.6, 28.4, 0.62, 7.6, { deck: 1, rail: 0 }], ['h', 28.4, 48.6, 0.62, 5.6, { deck: 1, rail: 0 }], ['h', 20, 49.2, 0.88, 0.5, { deck: 1, rail: 0, z: 13.2 }], ['h', 50, 66, 0.4, 1.4, { deck: 1 }], ['h', 66, 80, 0.66, 5, { deck: 1, rail: 0 }], ['b', 66.6, 71, 0.44, 'open', 1, { top: 17.4 }], ['f', 53.4, 21, 5.4, 4, { rake: 1.4, base: 1, cap: 'clinker' }], ['f', 63.2, 21, 6.6, 4.2, { rake: 1.4, base: 1, cap: 'clinker' }], ['m', 67.8, 44.4, 'tripod', { rake: 3.4, at: 24, r: 1.9, legs: 3, yards: [34, 4] }], ['k', 50.6, 0.6, 9, -7, 0.4], ['k', 73, 0.7, 7, 6, 0.4], ['o', [57.6], 0.5, 11, 0.6], ['o', [64.4], 0.8, 9, 1], ['l', [58.4], 0, 1], ['v', [51, 59.6], 0.24, 0.5], ['w', 90, 0.9]],
     guns: [['uk75_45', [84.6, 11], 0, 0.2], ['uk75_45', 56.6, 0.78, 0.3], ['uk4_45h', [52.6, 61], 0.6, 0.1], ['ukt1b', [79, 39], 0.6]], labels: { main: '7.5-inch guns' },
   },
   {
@@ -337,10 +339,86 @@ export const PLANS_BRITAIN2: Plan[] = [
     guns: [['uk47s', [81.4, 74, 52.2, 15, 7.6], 0, [0.2, 0.1, 0.1, 0.1, 0.2]], ['ukt3', [38.4, 30], 0, 0.3], ['uk3ha', 43, 0.3, 0.1], ['dcrail', 2.4, 0.36]], labels: { main: '4.7-inch guns' },
   },
   {
-    id: 'codrington30', name: 'HMS Codrington', cls: 'A class leader', nation: 'Britain', type: 'DD', role: 'Flotilla leader', year: 1930, dim: [104.5, 10.3, 3.8], t: [1540, 2012], kts: 35, power: '39,000 shp, 2 shafts', crew: 185, range: '4,800 nm at 15 kts', num: 'D65',
-    blurb: 'Stretched version of the A class with a fifth gun between the funnels. In May 1940 she brought Princess Juliana out of the Netherlands; in July she was bombed and broken in two alongside a depot ship at Dover.',
-    hull: { z: [0, 2.9, 62.6, 3, 62.6, 5.2, 100, 6.2], rake: 1, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 11.8, 21.6, 0.44, 2.4, { r: 2, rail: 2 }], ['h', 63, 79.4, 0.56, 2.5, { r: 1, rail: 2 }], ['b', 64.4, 71.6, 0.6, 'slab', 1, { top: 12.4 }], ['f', 44.4, 10.6, 3, 2.2, { rake: 1.2, base: 0.8, band: 1 }], ['f', 59.2, 12, 3.4, 2.6, { rake: 1.4, base: 0.8 }], ['m', 63.4, 27, 'tripod', { rake: 1.4, at: 18, r: 0, legs: 1.8, yards: [20, 3] }], ['m', 21, 14, 'pole', { yards: [] }], ['h', 49.6, 54, 0.44, 2], ['h', 31.4, 34, 0.3, 2.6], ['l', [32.8], 0, 0.4], ['o', [57], 0.8, 7.5, 1.6], ['v', [47.4, 56], 0.4, 0.35], ['r', [73.6], 0.6], ['w', 90, 0.6]],
-    guns: [['uk47_45s', [84.4, 76.6, 52, 17.4, 9], 0, [0.2, 0.05, 0.05, 0.05, 0.2]], ['ukt4', [38.6, 27], 0, 0.6], ['ukpom1', 47.6, 0.7, 0.1], ['dcrail', 2.6, 0.4]], labels: { main: '4.7-inch guns' },
+    id: 'melampus15', name: 'HMS Melampus', cls: 'Medea class', nation: 'Britain', type: 'DD', role: 'Destroyer', year: 1915, dim: [83.3, 8.1, 3.1], t: [1040, 1200], kts: 32, power: '25,000 shp', crew: 80, side: 0x2a2c30,
+    blurb: 'Laid down for Greece as Chios and bought in August 1914 before launching. Four of them joined the Harwich Force; Medusa was rammed by a consort during a raid on the airship sheds at Tondern and abandoned in a gale.',
+    hull: { z: [0, 2.3, 73.4, 2.4, 73.4, 4.6, 100, 5.1], rake: 0, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 12.8, 18.6, 0.4, 1.8], ['h', 47.6, 71, 0.34, 0.8], ['h', 74, 79.6, 0.5, 2, { r: 1 }], ['b', 74.2, 79.2, 0.56, 'open', 1, { top: 9.2 }], ['f', 50.4, 8.4, 1.9, 1.8, { rake: 0.5, base: 0.6 }], ['f', 58, 8.6, 1.9, 1.8, { rake: 0.5, base: 0.6 }], ['f', 67.6, 10.4, 1.9, 1.8, { rake: 0.8, base: 0.6 }], ['m', 73, 26, 'pole', { rake: 2.6, yards: [19, 2.2] }], ['m', 19.2, 22, 'pole', { rake: 2.4, yards: [] }], ['l', [71.6], 0, 0.4], ['o', [54.4], 0.74, 7, 1.2], ['v', [47, 62.6], 0.24, 0.35], ['w', 91, 0.6]],
+    guns: [['uk4_40', [83.4, 34.4, 10], 0, [0.2, 0.6, 0.2]], ['ukt2', [42, 26.6], 0, 0.3]], labels: { main: '4-inch guns' },
+  },
+  {
+    id: 'cockchafer16', name: 'HMS Cockchafer', cls: 'Insect class', nation: 'Britain', type: 'PG', role: 'River gunboat', year: 1920, dim: [72.4, 10.97, 1.22], t: [645, 645], kts: 14, power: '2,000 ihp, 2 shafts, triple expansion', crew: 53,
+    blurb: 'Two 6-inch guns on a hull that floats in four feet of water. Drawn up for the Danube and called China gunboats to hide it, the twelve Insects fought on the Tigris, the Dvina and the Yangtze; Ladybird and Gnat bombarded the Libyan coast in 1941.',
+    hull: { z: [0, 2, 100, 2.4], rake: 0, bow: 'plumb', stern: 'round', form: 'tub', ports: 1, plank: false },
+    parts: [['h', 28, 60, 0.7, 2.5, { deck: 1, rail: 2 }], ['h', 33, 57, 0.4, 2.2, { rail: 2 }], ['b', 52, 57, 0.56, 'open', 1, { top: 10 }], ['f', 46.6, 12.4, 1.6, 1.6, { y: 0.36 }], ['f', 46.6, 12.4, 1.6, 1.6, { y: -0.36 }], ['m', 50.4, 26, 'pole', { yards: [18, 3] }], ['m', 37.4, 13, 'pole', { yards: [] }], ['l', [40], 0, 0.4], ['o', [33.6, 42.4], 0.8, 6.6, 0.6], ['v', [36.4, 49.4], 0.2, 0.35]],
+    guns: [['uk6_45', [72, 19], 0, 0.1], ['uk12pdr', [58.6, 30.4], 0.5, 0.1]], labels: { main: '6-inch guns' },
+  },
+  {
+    id: 'adventure27', name: 'HMS Adventure', cls: 'Adventure', nation: 'Britain', type: 'CL', role: 'Minelayer', year: 1927, dim: [158.5, 18, 5.2], t: [6740, 8370], kts: 28, power: '40,000 shp and diesel-electric, 2 shafts', crew: 395, arm: [25, 25, 0],
+    blurb: 'First large warship built only to lay mines: 280 of them on rails inside the hull, run out through a square stern. The stern sucked the mines back towards the ship and had to be replaced. Diesel-electric engines for cruising were tried in her too, and she struck two mines herself.',
+    hull: { z: [0, 9, 100, 9.8], rake: 1, bow: 'raked', stern: 'transom', ports: 3, plank: true },
+    parts: [['h', 19.6, 35, 0.44, 2.6, { deck: 1, rail: 2 }], ['h', 25, 30.6, 0.34, 2.8], ['h', 52, 74, 0.4, 2.4, { deck: 1 }], ['h', 76, 84, 0.5, 2.4, { deck: 1, r: 1 }], ['b', 77.4, 83.4, 0.5, 'open', 1, { top: 17.4 }], ['f', 63.4, 22.6, 5.8, 3.8, { rake: 0.6, base: 0.8 }], ['f', 70.6, 22.6, 3.4, 3.2, { rake: 0.6, base: 0.8 }], ['m', 76.8, 47, 'tripod', { rake: 1.6, at: 27, r: 1.9, legs: 2.8, yards: [36, 4.6] }], ['m', 46.4, 42, 'pole', { rake: 1.6, yards: [38, 2.4] }], ['k', 45, 0, 8, -7], ['g', 'brrange9', 79.4, 0, 0.6], ['l', [60], 0.3, 1], ['o', [42, 49.6], 0.7, 9.5, 0.8], ['o', [67], 0.84, 8, 1], ['v', [54, 60.4, 73.4], 0.26, 0.5], ['w', 93, 0.9]],
+    guns: [['uk47_40', [87.6, 55.8, 32.6, 21.6], 0, 0.1], ['ukpom1', [58, 74.6], 0.8, 0.1], ['minexvii', 4, 0.6]], labels: { main: '4.7-inch guns', mine: 'Mine rails' },
+  },
+  {
+    id: 'hmasalbatross', name: 'HMAS Albatross', cls: 'Albatross', nation: 'Australia', type: 'AK', role: 'Seaplane carrier', year: 1929, dim: [135.3, 18.6, 5.26], t: [4800, 6350], kts: 21, power: '12,000 shp, 2 shafts', crew: 450,
+    blurb: 'Built at Cockatoo Island in Sydney with a tall forecastle holding a hangar for nine seaplanes, hoisted out by three cranes. The Depression laid her up after four years; Britain took her in 1938 in part payment for the cruiser Hobart, and she repaired landing craft off Normandy.',
+    hull: { z: [0, 5.8, 41, 5.8, 41, 10, 100, 10.6], rake: 2, bow: 'raked', stern: 'cruiser', ports: 2, plank: true },
+    parts: [['h', 20, 40.8, 0.6, 2.8, { deck: 1, rail: 2 }], ['h', 41.6, 48, 0.7, 2.6, { r: 1 }], ['h', 41.6, 47.4, 0.6, 2.4, { r: 1 }], ['b', 41.4, 47, 0.7, 'slab', 1, { top: 18.6 }], ['f', 36.8, 21.4, 4, 3.4, { rake: 1.2, base: 0.6 }], ['m', 40.4, 33, 'pole', { rake: 1.6, yards: [28, 3.4] }], ['k', 57, 0.5, 7, 7, 0.3], ['k', 57, -0.5, 7, 7, -0.3], ['k', 71.6, 0, 7, 7], ['o', [23.6, 30], 0.82, 9, 0.8], ['l', [44.6], 0.4, 0.4], ['v', [33.4], 0.4, 0.5], ['w', 92, 0.9]],
+    guns: [['uk47_40', 50.6, 0.84, 0.1], ['uk47_40', [16, 7.6], 0, 0.1], ['ukpom1', [26.6], 0.4, 0.1], ['uk47mm', 38.6, 0.8, 0.1]], labels: { main: '4.7-inch guns' },
+  },
+  {
+    id: 'medway29', name: 'HMS Medway', cls: 'Medway', nation: 'Britain', type: 'AK', role: 'Submarine depot ship', year: 1929, dim: [176.8, 26, 7.06], t: [14650, 18362], kts: 15.5, power: '8,000 bhp, 2 shafts, diesel', crew: 400,
+    blurb: 'First ship designed from the start to mother submarines: eighteen of them, with their torpedoes, batteries, spare crews and bakery. She served at Hong Kong, then Alexandria, and was torpedoed by U 372 on 30 June 1942 while leaving before Rommel arrived.',
+    hull: { z: [0, 7.4, 13, 7.4, 13, 10, 56, 10, 100, 12.4], rake: 1.4, bow: 'plumb', stern: 'cruiser', form: 'tub', ports: 3, plank: true },
+    parts: [['h', 14, 55.4, 0.86, 2.6, { deck: 1, rail: 2 }], ['h', 15, 47, 0.6, 1, { deck: 1 }], ['h', 39.6, 51, 0.8, 2.6, { rail: 2 }], ['b', 42, 48.6, 0.66, 'slab', 1, { top: 20 }], ['f', 29.6, 23, 6, 4.6, { base: 0.4 }], ['f', 18.8, 22, 4, 4, { base: 0.4 }], ['m', 39.2, 48, 'pole', { r: 0.6, yards: [33, 4] }], ['m', 13.4, 42, 'pole', { r: 0.6, yards: [40, 3] }], ['m', 68, 24, 'pole', { r: 0.8, yards: [] }], ['k', 66.8, 0, 7, -7], ['k', 11.6, 0, 7, -6], ['k', 33.6, 0.6, 8, 6, 0.4], ['k', 24, 0.6, 8, -6, 0.4], ['g', 'brrange9', 45.6, 0, 0.6], ['o', [18, 23.6, 29.2, 35], 0.84, 9.5, 1.8], ['v', [22.6, 34, 38], 0.3, 0.6]],
+    guns: [['uk4_40', 59, 0.5, 0.1], ['uk4_40', 9, 0.5, 0.1]], labels: { main: '4-inch guns' },
+  },
+  {
+    id: 'woolwich35', name: 'HMS Woolwich', cls: 'Woolwich', nation: 'Britain', type: 'AK', role: 'Destroyer depot ship', year: 1935, dim: [185.3, 19.5, 5.05], t: [8750, 10200], kts: 15.25, power: '6,500 shp, 2 shafts', crew: 666,
+    blurb: 'Floating workshop for destroyers, with 72 spare torpedoes in the hold. She kept the Mediterranean flotillas running from Alexandria and moved on to the Indian Ocean and the Pacific.',
+    hull: { z: [0, 8.2, 80, 8.4, 100, 9.8], rake: 0.8, bow: 'raked', stern: 'round', ports: 2, plank: true },
+    parts: [['h', 18, 32, 0.5, 2.4, { deck: 1, rail: 2 }], ['h', 33, 56, 0.46, 2.2, { deck: 1, rail: 2 }], ['h', 60, 78, 0.6, 2.5, { deck: 1, rail: 2 }], ['h', 70.4, 78.4, 0.62, 2.4, { rail: 2 }], ['b', 71, 77.4, 0.66, 'slab', 1, { top: 15.8 }], ['g', 'brrange9', 73.2, 0, 0.6], ['f', 37.2, 18.8, 4.4, 4, { base: 0.4 }], ['f', 51.6, 18.8, 4.4, 4, { base: 0.4 }], ['m', 26.8, 44, 'pole', { r: 0.6, yards: [36, 3] }], ['m', 69, 46, 'pole', { r: 0.6, yards: [37, 4] }], ['g', 'crow', 69, 0, 28.6], ['k', 28.4, 0, 6, -8], ['k', 66.8, 0, 6, -8], ['o', [22.6, 63.6], 0.6, 11, 0.8], ['o', [41, 48], 0.86, 8.5, 0.8], ['v', [35, 40, 54.6], 0.3, 0.55], ['w', 88, 0.8]],
+    guns: [['uk4_45h', [43.8, 48], 0.42, 0.1]], labels: { main: '4-inch guns' },
+  },
+  {
+    id: 'maidstone38', name: 'HMS Maidstone', cls: 'Maidstone class', nation: 'Britain', type: 'AK', role: 'Submarine depot ship', year: 1943, dim: [161.8, 22.25, 6.15], t: [8900, 11815], kts: 17, power: '7,000 shp, 2 shafts', crew: 1167,
+    blurb: 'Mother of the submarines at Gibraltar and Algiers, armed like a light cruiser with eight 4.5-inch guns. Decades later she lay at Belfast as a barracks and then a prison ship; seven men swam away from her in 1972.',
+    hull: { z: [0, 7.6, 46, 8.2, 46, 10.8, 100, 12.4], rake: 2.4, bow: 'raked', stern: 'cruiser', form: 'tub', ports: 3, plank: true },
+    parts: [['h', 13, 46, 0.8, 2.6, { deck: 1, rail: 2 }], ['h', 16, 40, 0.5, 1.8, { deck: 1 }], ['h', 47, 62.6, 0.66, 2.6, { r: 1, rail: 2 }], ['h', 51, 61, 0.56, 2.4, { r: 1, rail: 2 }], ['b', 53, 60.4, 0.52, 'slab', 1, { top: 20.4 }], ['g', 't285', 54.6, 0, 0.8], ['f', 31.6, 22.4, 4.4, 4.2, { base: 0.4 }], ['f', 20.4, 21.4, 3.8, 3.8, { base: 0.4 }], ['m', 48.4, 40, 'tripod', { at: 28, r: 0, legs: -3, yards: [36, 4, 30, 3] }], ['m', 15, 33, 'tripod', { at: 24, r: 0, legs: -2.4, yards: [30, 3] }], ['g', 't285', 41.6, 0, 1], ['k', 36.4, 0.7, 9, 7, 0.4], ['o', [22, 27.6], 0.84, 9.5, 1.4], ['v', [26, 36.4], 0.3, 0.6], ['w', 88, 0.9]],
+    guns: [['uk45_45', 67.6, 0.52, 0.5], ['uk45_45', 8.4, 0.5, 0.5], ['ukpom4', 43.8, 0.64, 0.1], ['us20', [57, 50.4], 0.6, 0.1]], labels: { main: '4.5-inch guns' },
+  },
+  {
+    id: 'skipjack34', name: 'HMS Skipjack', cls: 'Halcyon class', nation: 'Britain', type: 'DD', role: 'Fleet minesweeper', year: 1938, dim: [74.8, 10.21, 3.12], t: [815, 1330], kts: 17, power: '1,750 shp, 2 shafts', crew: 80, num: 'N38',
+    blurb: 'Peacetime minesweeper that became a convoy escort as soon as war came. Skipjack was bombed off the beaches of Dunkirk on 1 June 1940 with some 270 soldiers below; her sisters swept the road into Archangel.',
+    hull: { z: [0, 3, 32.6, 3, 32.6, 5, 100, 6.2], rake: 1.6, stern: 'round', ports: 2, plank: false },
+    parts: [['h', 34, 41, 0.44, 2, { rail: 2 }], ['h', 47.4, 56, 0.44, 1.6], ['h', 60, 69, 0.6, 2.4, { r: 1, rail: 2 }], ['b', 60.4, 68, 0.6, 'slab', 1, { top: 11 }], ['f', 51.6, 11.8, 2.4, 2.2, { rake: 0.6, base: 0.4 }], ['m', 58.4, 25, 'pole', { rake: 1.6, yards: [19, 2.4] }], ['m', 33.4, 21.6, 'pole', { rake: 1.4, yards: [] }], ['l', [38.6], 0, 0.8], ['o', [54.6], 0.82, 7.5, 1.4], ['r', [66], 0.68], ['h', 13, 18, 0.3, 1], ['k', 4.4, 0.5, 2.4, -4, 0.5], ['v', [49, 57], 0.3, 0.35], ['w', 90, 0.6]],
+    guns: [['uk4_45h', [76, 27], 0, 0.1], ['uk05q', 44.4, 0.3, 0.1], ['dcrail', 2.6, 0.24], ['kgun', 10, 0.76]], labels: { main: '4-inch guns' },
+  },
+  {
+    id: 'lundy43', name: 'HMS Lundy', cls: 'Isles class', nation: 'Britain', type: 'PG', role: 'Anti-submarine trawler', year: 1943, dim: [50, 8.43, 3.2], t: [545, 770], kts: 12.25, power: '850 ihp, 1 shaft, triple expansion', crew: 40,
+    blurb: 'Naval trawler, one of nearly two hundred built to plans any fishing-boat yard could follow, for escort and minesweeping. After the war Lundy cleared wrecks.',
+    hull: { z: [0, 3.2, 24, 2.5, 60, 2.7, 82, 3.2, 82, 4.9, 100, 5.8], rake: 1.4, bow: 'raked', stern: 'cruiser', form: 'cr', ports: 1, plank: true },
+    parts: [['h', 26, 63, 0.56, 1.4, { deck: 1 }], ['h', 45, 64, 0.6, 1.7, { rail: 2 }], ['b', 56, 63, 0.6, 'slab', 1, { top: 8.6 }], ['f', 48.6, 9.2, 1.7, 1.5, { base: 0.2 }], ['m', 70.4, 16.6, 'pole', { rake: 0.6, yards: [13.4, 1.6] }], ['m', 21.6, 9, 'pole', { yards: [] }], ['t', 86, 0, 1.8, 1.4], ['o', [39], 0.5, 5, 0.6], ['r', [59], 0.6], ['v', [52, 43], 0.4, 0.3]],
+    guns: [['uk12pdr', 86, 0, 0.1], ['us20', 30, 0, 0.1], ['us20', 54.6, 0.5, 0.1], ['dcrail', 3, 0.3], ['kgun', 14, 0.7]], labels: { main: '12 pounder gun' },
+  },
+  {
+    id: 'pretoriacastle', name: 'HMS Pretoria Castle', cls: 'Pretoria Castle', nation: 'Britain', type: 'CV', role: 'Trials carrier', year: 1943, dim: [180.4, 23.27, 8.89], t: [19650, 23450], kts: 18, power: '16,000 bhp, 2 shafts, diesel', arm: [0, 0, 0, 0.05],
+    blurb: 'Union-Castle liner, then armed merchant cruiser, then the carrier on which new naval aircraft were tried in the Clyde. In 1945 Eric Brown landed a Bell Airacobra on her, with a nosewheel under it. She went back to carrying passengers as Warwick Castle.',
+    air: [['swordfish', 9], ['seafire', 6]],
+    hull: { z: [0, 8.8, 4, 9.4, 90, 9.6, 100, 10.6], rake: 2, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.6, sw: 0.14, form: 'cr' },
+    fd: {
+      z: 15.8, park: 6, port: [3, 10, 6, 11.6, 92, 11.6, 97, 9], hangar: [7, 68, 10, 9], sides: 'shut', lifts: [[24, 0, 13.7, 10.4]], ropes: [8, 11, 27, 30, 33, 36],
+      gal: [[6.6, 10.4, 0, 3.8, 3.8], [86.4, 90.2, 0, 3.8, 3.8], [32, 36, 0, 2.6, 1.8], [44, 48, 0, 2.6, 1.8], [56, 59, 0, 2.6, 1.8], [75, 79, 0, 2.6, 1.8]],
+      isle: [-11.8, [['h', 62.4, 70, 1.5, 3], ['h', 64, 68.6, 1.4, 1.6], ['m', 65.4, 31, 'lattice', { at: 27, r: 1.4, k: 0.8, yards: [27.6, 4.4] }], ['g', 't271', 67.4, 0, 0.5], ['g', 't281', 65.4, 0, 31]]],
+    },
+    parts: [],
+    guns: [['uk4', [8.4], 1], ['uk20t', [34, 46, 57.4, 77], 1], ['uk20t', [88.4], 1]],
+  },
+  {
+    ...AGINCOURT, id: 'agincourt62', name: 'HMS Agincourt, 1962', cls: 'Battle class, radar picket', role: 'Radar picket', year: 1962, crew: 268, t: [2780, 3430],
+    batch: ['barfleur44', 'Radar pickets', 'Four of the class rebuilt from 1960 with a double Type 965 aerial on a huge lattice mast and a Seacat launcher, without torpedo tubes or Bofors.'],
+    blurb: 'Rebuilt from the main deck up to stand far ahead of a fleet and see bombers early. The guns forward stayed; aft came a height finder and Seacat. All four were on the disposal list by 1970.',
+    parts: [['h', 8, 36, 0.52, 2.5, { rail: 2 }], ['h', 14.6, 21, 0.44, 2.3], ['g', 'mrs3', 23.6, 0, 0.2], ['m', 27.8, 16.4, 'lattice', { r: 1, at: 13, yards: [15.4, 1.8] }], ['g', 't278', 28, 0, 13], ['h', 30, 35.4, 0.4, 2.6], ['h', 40, 48.6, 0.46, 5], ['h', 58, 79, 0.52, 2.1, { r: 1, rail: 2 }], ['b', 57.8, 68.4, 0.54, 'slab', 1, { top: 12 }], ['g', 't275', 60.6, 0, 1.2], ['f', 50.4, 13, 4.5, 3, { rake: 1.2, base: 1 }], ['m', 55, 25.4, 'lattice', { r: 2, at: 21, yards: [20, 3.4] }], ['g', 't965m', 55, 0, 25.4], ['g', 't293', 56.8, 0, 21], ['o', [44], 0.8, 8, 1.8], ['r', [70.6], 0.62], ['v', [38.4], 0.42, 0.3]],
+    guns: [['uk45_4t', [83, 75], 0, [0.4, 0.3]], ['seacat', 11.4, 0, 0.1], ['us20', 66.4, 0.8, 0.1], ['squid', 4.6, 0, 0.1]],
   },
 ];
