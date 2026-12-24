@@ -29,6 +29,7 @@ gun('se152_50t', '152 mm/50 Bofors 1912 twin', { cal: 152, len: 50, mass: 45.4, 
 gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7, v0: 900, maxElev: 45, maxRange: 25500, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
 gun('uk6_50s', '6"/50 Elswick, single turret', { cal: 152, len: 50, mass: 45.4, v0: 914, maxElev: 20, maxRange: 20100, rof: 5, barrels: 1, rounds: 100, size: 3.2, armor: 63 });
 gun('jp203_40t', '8"/40 Elswick twin', { cal: 203, len: 40, mass: 113.4, v0: 760, maxElev: 18, maxRange: 13200, rof: 1.2, barrels: 2, rounds: 160, size: 4, armor: 152 });
+gun('jp254_45t', '10"/45 41st Year twin', { cal: 254, len: 45, mass: 227, v0: 810, maxElev: 25, maxRange: 20500, rof: 1.5, barrels: 2, rounds: 160, size: 5, armor: 203 });
 gun('jp203_40', '8"/40 Elswick single', { cal: 203, len: 40, mass: 113.4, v0: 760, maxElev: 18, maxRange: 13200, rof: 1.2, barrels: 1, rounds: 80, size: 3, armor: 114 });
 gun('jp254_40', '10"/40 Elswick single', { cal: 254, len: 40, mass: 227, v0: 700, maxElev: 18, maxRange: 15000, rof: 0.8, barrels: 1, rounds: 70, size: 4.4, armor: 152 });
 gun('jp260_35', '26 cm/35 Krupp single', { cal: 260, len: 35, mass: 205, v0: 575, maxElev: 16, maxRange: 9500, rof: 0.4, barrels: 1, rounds: 50, size: 3.8, armor: 51 });
