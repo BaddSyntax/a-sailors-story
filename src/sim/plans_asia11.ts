@@ -161,6 +161,6 @@ export const PLANS_ASIA11: Plan[] = [
     blurb: 'She fought off the Falklands as HMS Alacrity. All six surviving Type 21 frigates went to Karachi in 1993 and 1994, where they were given new missiles and served for more than twenty years longer.',
     num: 'D184', hull: { z: [0, 4.4, 22, 4.5, 27.6, 7, 77.4, 7.8, 77.4, 5.7, 100, 7], rake: 5, stern: 'transom', form: 'dd', ports: 1, plank: false },
     parts: [['h', 18.4, 28, 0.72, 5.1, { deck: 1, rail: 2 }], ['h', 27.6, 49, 0.78, 2.9, { deck: 1, rail: 2 }], ['h', 27.8, 33.4, 0.46, 1.9], ['g', 'rtn10', 30, 0, 0.3], ['f', 39.4, 15.8, 9.4, 4.8, { rake: 1.4, cap: 'slant', base: 1.4 }], ['h', 42.6, 48, 0.5, 3.2], ['m', 43.6, 33.4, 'pole', { yards: [32, 1.2, 17.6, 1] }], ['h', 49, 73, 0.8, 2.8, { deck: 1, rail: 2 }], ['m', 59.2, 27, 'tower', { r: 1.7, at: 24.4, yards: [26, 4.4] }], ['g', 'da08', 59.2, 0, 25], ['h', 60.4, 67, 0.52, 2.9], ['g', 'rtn10', 62.2, 0, 0.6], ['b', 66.6, 73, 0.6, 'late', 1, { top: 13.8 }], ['g', 't1007', 65, 0, 0.5], ['p', 10, 6.2], ['g', 'srboc', 53, 0.4, 0.2], ['m', 47.4, 24, 'pole', { yards: [] }], ['o', [36], 0.92, 7, 0.4], ['o', [51.4], 0.88, 7, 0.4], ['w', 92, 0.6]],
-    guns: [['uk45_55', 82.2, 0, 0.2], ['harpoon', 75.4, 0, 0.1, { rounds: 4 }], ['phalanx', 21.4, 0, 0.2], ['uk20b', 56.6, 0.8, 0.1], ['mk32', 44, 0.9, 0.1]],
+    guns: [['uk45_55', 82.2, 0, 0.2], ['harpoon', 74, 0.12, 0.1, { side: -1, face: 90, rounds: 2 }], ['harpoon', 76.4, 0.12, 0.1, { side: 1, face: 90, rounds: 2 }], ['phalanx', 21.4, 0, 0.2], ['uk20b', 56.6, 0.8, 0.1], ['mk32', 44, 0.9, 0.1]],
   },
 ];
