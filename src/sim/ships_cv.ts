@@ -30,14 +30,6 @@ export const FLEET_CV: Record<string, ShipClass> = {
     radar: [r('Type 279 warning', 28, 36), r('Type 285 fire control', 25, 24, true)], searchlights: 4, smoke: true,
     mounts: [...pair('uk45_45', 76, 15.1, 11.9, 105, 'sec'), ...pair('uk45_45', 67, 15.9, 11.9, 105, 'sec'), ...pair('uk45_45', -66, 15.9, 11.9, 105, 'sec'), ...pair('uk45_45', -75, 15.4, 11.9, 105, 'sec'), at('ukpom', 46.2, -13, 13.7, 50, 125, 'pom.S'), at('ukpom', 39.8, -13, 15, 50, 125, 'pom.S'), at('ukpom', -10, -13, 14, 130, 125, 'pom.S'), at('ukpom', -0.6, -13, 17.6, 100, 100, 'pom.S'), at('ukpom', 50, 16.6, 11.6, -80, 85, 'pom.P'), at('ukpom', -46, 16.6, 11.6, -100, 85, 'pom.P'), ...[30, 26, -30, -34].flatMap((x) => pair('us20', x, 15.3, 11.55, 85, 'aa20'))],
   }, UK),
-  invincible: build({
-    id: 'invincible', name: 'HMS Invincible', cls: 'Invincible class', nation: 'Britain', era: 'Cold War', type: 'CV', year: 1983,
-    blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier. The ramp at the bow lets a loaded Sea Harrier leap off a deck half the usual length.',
-    L: 209.1, B: 27.5, T: 6.6, std: 16860, full: 20600, speed: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 1051, range: '7,000 nm at 19 kts', air: [['sharrier', 8], ['seaking', 11]],
-    belt: 0, deck: 0, turret: 0, tds: 0.15, hull: form({ bow: 0.42, run: 0.26, stern: 0.93, swl: 0.6, z: [12.7, 12.7, 12.8], full: 2.5 }), citadel: [-52, 56], superstr: [-100, 80, 14, 17], eye: 28, top: 46, turn: 720, accel: 0.08, deckBeam: 17,
-    radar: [r('Type 992 surface search', 45, 38), r('Type 909 fire control', 36, 28, true)], airR: 270, sonar: { active: 8000, passive: 9000 }, ecm: 0.4, chaff: 32, decoys: 6, defense: 3, noise: 0.7, searchlights: 0, smoke: false,
-    mounts: [at('seadart', 82, -5, 14.8, 0, 140, 'dart'), at('phalanx', 95, 0, 12.9, 0, 140, 'ciws'), at('phalanx', -98, -13, 14.6, 180, 140, 'ciws')],
-  }, UK),
   kiev: build({
     id: 'kiev', name: 'Kiev', cls: 'Project 1143 Krechyet', nation: 'USSR', era: 'Cold War', type: 'CV', year: 1977,
     blurb: 'Half missile cruiser, half aircraft carrier. Officially a "heavy aircraft-carrying cruiser", so that she could pass the Turkish Straits.',

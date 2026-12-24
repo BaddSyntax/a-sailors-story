@@ -288,6 +288,9 @@ msl('talos7', 'Talos, Mk 7 launcher', { ...SAM, speed: 850, range: 185000, min: 
 msl('essm56', 'Evolved Sea Sparrow, Mk 56, 12 cells', { role: 'sam', launcher: 'vls', speed: 1200, range: 50000, min: 1500, warhead: 39, ceil: 15000, tubes: 12, rounds: 12, gap: 1.5, size: 1.8, channels: 2, pk: 0.8, len: 3.66, dia: 0.25 });
 small('uk55', '5.5"/50 BL Mk I single', { cal: 139.7, len: 50, mass: 37.2, v0: 850, maxElev: 25, maxRange: 16250, rof: 12, barrels: 1, rounds: 150, size: 2.1 });
 small('uk47s', '4.7"/45 BL Mk I single', { cal: 119.4, len: 45, mass: 22.7, v0: 814, maxElev: 30, maxRange: 14450, rof: 6, barrels: 1, rounds: 120, size: 2, armor: 3 });
+heavy('uk18_40', '18"/40 Mk I single', { cal: 457.2, len: 40, mass: 1506, v0: 692, maxElev: 30, maxRange: 26400, rof: 1, barrels: 1, rounds: 60, size: 7.4, armor: 229 });
+small('uk47how', '4.7" howitzer', { cal: 120, len: 18, mass: 20.4, v0: 300, maxElev: 45, maxRange: 6200, rof: 5, barrels: 1, rounds: 100, size: 1.4, armor: 3 });
+small('uk37how', '3.7" howitzer', { cal: 94, len: 13, mass: 9.1, v0: 297, maxElev: 40, maxRange: 5500, rof: 8, barrels: 1, rounds: 150, size: 1.3, armor: 3 });
 small('uk3ha', '3"/45 QF 20 cwt high-angle', { cal: 76.2, len: 45, mass: 7.3, v0: 762, maxElev: 45, maxRange: 10740, rof: 13, barrels: 1, rounds: 250, size: 1.4, armor: 0 });
 auto('uk40staag', '40 mm Bofors twin, STAAG Mk 2', 4500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 2, train: 35, rounds: 3000, size: 2 });
 auto('uk40bof', '40 mm Bofors single, Boffin', 3500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 1, train: 40, rounds: 1500, size: 1.2 });
