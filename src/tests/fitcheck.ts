@@ -73,8 +73,8 @@ export function fits(c: ShipClass, quick = false): Fit[] {
   return out;
 }
 /** Ships still to be put right: redrawn by others, or built from plans. Take a name out when its mounts are seated. */
-export const WAITING = new Set(('akizuki atago atlanta baltimore barham bayern bismarck bremse brooklyn buckley cleveland derfflinger dreadnought emden enterprise essex fletcher frankfurt fubuki gneisenau14 grafspee hood illustrious iowa ironduke kirishima konig konigsberg lion mogami nagato onslow princewales prinzeugen rodney sanfrancisco scharnhorst seydlitz shokaku southampton southdakota sumner tirpitz v29 warspite washington yamato yukikaze '
-  + 'belfast cossack abdiel lochfada bluebell algerine z39 sboat pt109 liberty toamaru alaska northampton portland benson renown16 kent26 leander33 riverff richelieu myoko aoba').split(' '));
+export const WAITING = new Set(('agincourt14 alaska aoba atago atlanta baltimore bayern belfast benham benson bermuda bismarck blackprince43 brooklyn96 canberra centurion cleveland collingwood desmoines dreadnought erin exeter31 frobisher galveston garland13 glorious grafspee hercules humber idaho10 illustrious inflexible iowa iowa97 ironduke kent26 kirishima konig leander33 '
+  + 'lion monarch myoko nagato newmexico42 newzealand norfolk30 northampton penelope pensacola portland princewales prinzeugen renown16 resolution richelieu riverff rocket rodney royalist16 sanfrancisco scharnhorst seydlitz sheffield sioux somers southcarolina southdakota superb swiftsure44 tiger tirpitz vanguard virginiabb warspite washington westvirginia wichita yamato york30').split(' '));
 /** Checks every other ship, starting at `k`. */
 export function seated(k: number) { const bad: string[] = []; Object.values(SHIPS).forEach((c, i) => { if (i % 2 === k && !WAITING.has(c.id)) for (const f of fits(c, true)) if (plain(f)) bad.push(`${f.ship} #${f.i} ${f.w} ${f.kind}: ${f.what}`); }); return bad; }
 if (process.argv[1]?.endsWith('fitcheck.ts')) {

@@ -315,7 +315,7 @@ small('jp10_50', '10 cm/50 Type 88', { cal: 100, len: 50, mass: 13, v0: 885, max
 heavy('se152_55t', '152 mm/55 Bofors 1930 twin', { cal: 152.4, len: 55, mass: 46, v0: 900, maxElev: 45, maxRange: 24400, rof: 6, barrels: 2, train: 8, rounds: 300, size: 3.6, armor: 50 });
 small('se152_55c', '152 mm/55 Bofors 1930 casemate', { cal: 152.4, len: 55, mass: 46, v0: 900, maxElev: 30, maxRange: 20700, rof: 6, barrels: 1, rounds: 150, size: 2.5, armor: 25, casing: false });
 auto('se40t', '40 mm/60 Bofors 1936 twin', 3500, { cal: 40, len: 60, mass: 0.9, v0: 850, maxElev: 45, maxRange: 10000, rof: 120, barrels: 2, train: 30, rounds: 3000, size: 1.8 });
-auto('se25t', '25 mm/64 Bofors 1932 twin', 2000, { cal: 25, len: 64, mass: 0.25, v0: 850, maxElev: 45, maxRange: 6000, rof: 150, barrels: 2, train: 50, rounds: 3000, size: 1.2 });
+auto('se25t', '25 mm/64 Bofors 1932 twin', 2000, { cal: 25, len: 64, mass: 0.25, v0: 850, maxElev: 45, maxRange: 6100, rof: 150, barrels: 2, train: 50, rounds: 3000, size: 1.2 });
 torp('se53q5', '53 cm M/30 quintuple', 5, 40, 8000, 250, 2.6);
 auto('us25m2', '25 mm Mk 38 Mod 2, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 180, barrels: 1, train: 60, rounds: 700, size: 1.1 });
 auto('il25', '25 mm Typhoon, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 45, maxRange: 6800, rof: 200, barrels: 1, train: 60, rounds: 600, size: 1.1 });

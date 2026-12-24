@@ -38,7 +38,7 @@ export const SHEETS: Record<string, (p: Paint) => MountModel> = {
   de88_45f: (p) => { const m = open(p, { cal: 0.088, l: 2.9, tz: 1.55, r: 0.75, rec: 'top', sh: { x: 0.75, w: 0.95, h: 2.35, d: 1.5, roof: 0.6, lean: 0.4, round: true } }); m.base.box(-0.95, 0, 0.1, 0.35, 0.9, 0.75, p.steel, shade(p.roof, 1.1)); return m; },
   de105_40: (p) => open(p, { cal: 0.105, l: 3.3, tz: 1.35, r: 0.85, rec: 'top', sh: { x: 0.8, w: 1.1, h: 2.2, d: 1.0, roof: 0.45, lean: 0.25, round: true } }), de52_55: (p) => light(p, 0.052, 2.3, 1.25), de5_40: (p) => light(p, 0.05, 1.65, 1.2),
   // ---- Japan
-  jp15_45s: (p) => open(p, { cal: 0.152, l: 5.3, tz: 1.3, r: 1.05, rec: 'both', sh: { x: 1.0, w: 1.35, h: 2.2, d: 1.2, lean: 0.3 } }), jp10_50: (p) => open(p, { cal: 0.1, l: 3.6, tz: 1.45, r: 0.85, rec: 'under', plat: 1.0 }),
+  jp15_45s: (p) => open(p, { cal: 0.152, l: 5.3, tz: 1.3, r: 1.05, rec: 'both', sh: { x: 1.0, w: 1.35, h: 2.2, d: 1.2, roof: 0.5, lean: 0.3 } }), jp10_50: (p) => open(p, { cal: 0.1, l: 3.6, tz: 1.45, r: 0.85, rec: 'under', plat: 1.0 }),
   // ---- Sweden
   se152_55c: (p) => MEDIUM.uk6_45c(p), se40t: (p) => fit(p, LIGHT.uk40t(p), { b: 0.95 }), se25t: (p) => fit(p, LIGHT.uk40t(p), { b: 0.72, z: 0.8, l: 0.72, t: 0.65 }), se53q5: (p) => ASW.ukt5(p),
   // ---- Later mounts
