@@ -60,6 +60,8 @@ uk8_30|Britain|1885|Medium breech-loader for cruisers and colonial gunboats.
 uk6_26 uk6_26c|Britain|1884|Standard medium gun of British cruisers before the quick-firing gun came in.
 uk47_40p uk47_40c|Britain|1888|The first large British quick-firing gun. It fired many times faster than the 5-inch gun it replaced.
 uk11ml|Britain|1877|The gun sank below the edge of its pit after each shot and was loaded there under cover.
+uk9mls|Britain|1866|One heavy gun alone in a turning turret, trained by men at a winch. Turrets like this were the first in the Royal Navy.
+uk105sbs uk105sbt|Britain|1864|Smooth-bore that threw a 150-pound round ball from the first turrets of the Royal Navy. It was soon replaced by rifled guns.
 uk10mlt uk9mlt uk8mlt uk7mlt|Britain|1865|Muzzle-loading rifles in an early turning turret, whose crew ran the guns in after every shot to load them.
 uk9ml uk7ml uk5ml|Britain|1866|Muzzle-loading rifle on a sliding carriage that could be pulled round on rails to fire to either side.
 ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
