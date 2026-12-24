@@ -85,6 +85,7 @@ export const AXIS: Record<string, GearMaker> = {
   ops18: M((b, t) => { b.ped(0.6, 0.3); t.cyl(0, 0.3, 0.26); t.box(-0.1, 0, 0.2, 0.5, 0.6, 0.3, t.m); t.cheese(3.6, 0.45, 0.72, 0.75, { x: -0.3 }); for (const s of [1, -1]) t.rod([-0.1, s * 0.25, 0.3], [-0.12, s * 0.9, 0.52], 0.05); return 0.6; }),
   ops20: bar(2.2, 0.26, 0.22),
   ops28: net(2.9, 0.95, { n: 3, ph: 0.65, pr: 0.32, ribs: 6, kind: K.STEEL, cut: 0.4 }),
+  zps6: M((b, t) => { b.cyl(0, 0.16, 0.13); t.cyl(0, 0.12, 0.14); t.slab(0.02, 0, 0.22, 0.2, 1.1, 0.2, 0, t.s); t.slab(0.13, 0, 0.22, 0.03, 1, 0.12, 0, GREY); return 0.16; }),
   ops24: plate(4.6, 3.2, 0.25, 14),
   ops12: plate(4.6, 3.4, 0.35, 12),
   fcs1: sized(1.25, tracker(0.85, 1.25, 1.35, { cam: 1 })),

@@ -21,7 +21,7 @@ test('every one of them dives, and a battery boat uses up her battery and charge
 });
 test('minelaying boats sow a field under water as well as on top, and stop when they are empty', () => {
   const boats = Object.values(SUBPLANS).filter((p) => p.mines); assert.ok(boats.length >= 6);
-  for (const p of boats) for (const depth of [0, 14]) { const w = sea(p.id, { depth, speed: 6 }), s = w.ships[0], i = SHIPS[p.id].batteries.findIndex((b) => b.id === 'mine'); s.orderDepth = depth; s.throttle = 0.8; assert.ok(i >= 0, p.id); run(w, 20); assert.equal(w.mines.length, 0, p.id); s.laying = true; run(w, 200); assert.ok(w.mines.length > 3, `${p.id} laid ${w.mines.length} at ${depth} m`); for (const j of SHIPS[p.id].batteries[i].mounts) s.mounts[j].ammo = 0; const n = w.mines.length; run(w, 60); assert.equal(w.mines.length, n, p.id); assert.ok(!s.sunk, p.id + ' struck her own mine'); }
+  for (const p of boats) for (const depth of [0, 14]) { const w = sea(p.id, { depth, speed: 6 }), s = w.ships[0], i = SHIPS[p.id].batteries.findIndex((b) => b.id === 'mine'); s.orderDepth = depth; s.throttle = 0.8; assert.ok(i >= 0, p.id); run(w, 20); assert.equal(w.mines.length, 0, p.id); s.laying = true; run(w, 200); assert.ok(w.mines.length > 3 || w.mines.length === p.mines!.n, `${p.id} laid ${w.mines.length} at ${depth} m`); for (const j of SHIPS[p.id].batteries[i].mounts) s.mounts[j].ammo = 0; const n = w.mines.length; run(w, 60); assert.equal(w.mines.length, n, p.id); assert.ok(!s.sunk, p.id + ' struck her own mine'); }
 });
 test('every one of them can fire every kind of weapon she carries', () => {
   for (const id of Object.keys(SUBPLANS)) SHIPS[id].batteries.forEach((def, i) => {

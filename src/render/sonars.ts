@@ -20,6 +20,9 @@ const SET: Row = {
   ...keel('t128', 0.3, 'achates icarus faulknor35 jervis legion onslaught ambuscade brissenden wellington kittiwake'), ...keel('t144', 0.29, 'hind hadleigh egret rocket caesar'), ...keel('t177', 0.3, 'torquay mohawk63 londonderry'), ...keel('t184', 0.3, 'bristol73 alacrity euryalus64 canterbury71'), ...keel('t2016', 0.3, 'andromeda gloucester85 coventry88'), ...bow('t2050', 'cornwall88 norfolk90'),
   ...bow('dubv23', 'suffren67 aconit tourville gleygues galisson56'), ...bow('oqs4', 'hatsuyuki hatakaze asagiri murasame'), ...keel('oqs3', 0.3, 'haruna tachikaze minegumo chikugo'),
   ...keel('t93sonar', 0.3, 'mutsuki hatsuharu shigure asashio yugumo shimakaze matsu otori shimushu mikura kaibokan2 ch28 w19 kitakami nagara'),
+  ...keel('t128', 0.3, 'stlaurent plover dragonfly bendigo sheffield penelope hobart'), ...keel('t170', 0.28, 'puma salisbury mermaid73'), ...keel('t184', 0.3, 'godavari'), ...keel('sgeraet', 0.32, 'z23'), ...keel('argun', 0.26, 'kotor kaszub'), ...bow('moosejaw', 'moskva'),
+  ...keel('sqs23', 0.31, 'lutjens doria64 vveneto impavido baleares73'), ...keel('sqs56', 0.3, 'descubierta minerva yavuz hydra92'), ...keel('sqs4', 0.3, 'isuzu'), ...bow('sqs26', 'kongo atago07 maya20'), ...bow('oqs4', 'takanami'), ...bow('dsqs23', 'brandenburg sejong'), ...bow('sjd', 'lanzhou kunming'), ...keel('bullhorn', 0.33, 'guangzhou maanshan xuzhou'),
+  ...keel('qc', 0.34, 'tarpon sargo balao tench'), ...bow('sharkgill', 'su_typhoon su_delta4 su_sierra su_komsomolets'), ...bow('kerch', 'su_yankee su_delta1 su_delta2 su_delta3 su_victor1 su_victor2 su_papa'), ...keel('tamir', 0.34, 'su_whiskey su_quebec su_zulu'), ...bow('bqq5', 'sturgeon'), ...bow('t2020', 'ssn_swiftsure'),
   ...bow('bullnose', 'kynda kanin'), ...keel('argun', 0.26, 'koni parchim2'), ...keel('hercules', 0.28, 'petya mirka poti'), ...keel('tamir', 0.28, 'sverdlov skoryy t43 t58'),
 };
 const TOWED: Record<string, [string, number][]> = { kirov: [['horsetail', -0.44]], udaloy: [['horsetail', -0.46]], kiev: [['marestail', -0.46]] };
@@ -31,7 +34,7 @@ function bowArray(y: Yard, id: string) {
   let last: [number, number, number] | undefined; for (let k = Math.ceil(h); k > h * 0.3; k--) { const r = ring.get(k); if (r) last = r; else if (last) ring.set(k, last); }
   const mid = (x: number) => { const r = ring.get(Math.round(x)); return r ? (r[1] + r[2]) / 2 : 0; };
   let x = h * 0.92; for (; x > h * 0.55; x -= 0.5) { const z = mid(x) - z0 / 2; let ok = true; for (let i = 0; i < m.length && ok; i += 3) { const r = ring.get(Math.floor(x + m[i] + 1)); ok = !!r && Math.hypot(m[i + 1] / r[0], (z + m[i + 2] - (r[1] + r[2]) / 2) / ((r[2] - r[1]) / 2)) < 0.97; } if (ok) break; }
-  y.fit(id, x, 0, mid(x) - z0 / 2);
+  y.fit(id, x, 0, mid(x) - z0 / 2); const r = ring.get(Math.round(x)); if (r) y.g.tube([x, 0, mid(x)], [x, 0, r[1] + 0.02], 0.3, 0.3, y.p.steel, 8); // its seat on the keel
 }
 export function hullSonar(y: Yard) {
   const have = y.fitted.some((f) => GEARS[f.id]?.kind === 'sonar' && !/tail|sqr/.test(f.id)); if (have) return;
