@@ -70,7 +70,7 @@ export const PLANS_LATIN3: Plan[] = [
     guns: [['us40s', 81, 0, 0.4], ['us20', 62, 0.72, 0.1]],
   },
   {
-    id: 'irizar', name: 'ARA Almirante Irízar', num: 'Q5', cls: 'Almirante Irízar', nation: 'Argentina', type: 'AK', role: 'Icebreaker', year: 1982, side: 0x7a2c22, dim: [121.3, 25.2, 9.5], t: [11811, 14899], kts: 16.5, power: '16,200 shp, 2 shafts, diesel-electric', crew: 133, air: [['sh3', 2]],
+    id: 'irizar', name: 'ARA Almirante Irízar', num: 'Q5', cls: 'Almirante Irízar', nation: 'Argentina', type: 'AK', role: 'Icebreaker', year: 1982, side: 0x7a2c22, dim: [121.3, 25.2, 9.5], t: [11811, 14899], kts: 16.5, power: '16,200 shp, 2 shafts, diesel-electric', crew: 133, air: [['sh3ar', 2]],
     blurb: 'A Finnish-built icebreaker for the supply of the Antarctic stations. She carried troops and helicopters to the Falklands in April 1982 and came back in June painted white, as a hospital ship.',
     hull: { z: [0, 3.4, 11.7, 3.4, 11.7, 6.3, 78, 6.3, 82, 8.4, 100, 8.6], rake: 7, stern: 'cruiser', sd: 0.7, sw: 0.6, ports: 1, form: 'mod' },
     parts: [['h', 11.7, 28, 0.74, 2.8], ['h', 3, 28.4, 0.86, 0.4, { z: 9, rail: 0 }], ['h', 28, 57, 0.72, 10.6], ['h', 57, 77, 0.86, 11.4], ['h', 58, 76, 0.7, 2.8], ['b', 62, 76.6, 0.86, 'mod', 1, { top: 23.4 }], ['f', 46, 25.5, 7.4, 4.6, { cap: 'band' }], ['m', 63.4, 42.5, 'lattice', { at: 34, r: 1.4, yards: [36, 3], arms: [33.6, 2.4] }], ['g', 'sps10', 65.8, 0, 33.8], ['g', 't978', 70, 0, 1.4], ['m', 35, 38, 'pole', { yards: [30, 1.4] }], ['k', 29.6, 0.62, 7, 9, 0.4], ['o', [36, 45], 0.86, 9, 1], ['p', 12, 8.4]],

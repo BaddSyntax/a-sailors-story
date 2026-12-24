@@ -45,7 +45,7 @@ export const PLANS_EUROPE_CV: Plan[] = [
   DOORMAN,
   {
     ...DOORMAN, id: 'mayo25', name: 'Veinticinco de Mayo', nation: 'Argentina', year: 1982, kts: 24, power: '42,000 shp, 2 shafts', crew: 1250, num: 'V2', blurb: 'The former Karel Doorman, with new boilers from an unfinished sister. On 2 May 1982 she was ready to send her Skyhawks against the British fleet, but the wind was too light for a loaded take-off.',
-    air: [['a4', 8], ['s2', 5], ['sh3', 4], ['alouette3', 1]], fd: { ...DOORMAN.fd!, cats: [[70, 8.2, -1]] }, guns: [['uk40s', [18.6, 23.6, 78.8], 1], ['uk40s', 48, 1, 0, { side: 1 }], ['uk40s', 68, -1.2, 0.1, { side: -1 }]],
+    air: [['a4q', 8], ['s2ar', 6], ['sh3ar', 4], ['alouette3', 1]], fd: { ...DOORMAN.fd!, cats: [[70, 8.2, -1]] }, guns: [['uk40s', [18.6, 23.6, 78.8], 1], ['uk40s', 48, 1, 0, { side: 1 }], ['uk40s', 68, -1.2, 0.1, { side: -1 }]],
   },
   {
     ...DOORMAN, id: 'minasgerais', name: 'Minas Gerais (1973)', nation: 'Brazil', year: 1973, dim: [211.2, 24.5, 7.5], t: [15890, 19890], kts: 24, crew: 1300, num: 'A11', blurb: 'Once HMS Vengeance, rebuilt at Rotterdam with an angled deck and steam catapult. The air force flew her Trackers and the navy her helicopters, a treaty between services that lasted for decades.',
