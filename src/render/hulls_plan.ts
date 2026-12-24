@@ -15,10 +15,11 @@ import type { Station } from '../sim/hullform.ts';
 import { doors, falls, gate } from './hulls_amph.ts';
 import { rimAt } from '../sim/flightdeck.ts';
 import { AMPH } from '../sim/landing.ts';
-import type { FunnelOpt, MastOpt, MastStyle, Part, Plan, Solid } from '../sim/shipplan.ts';
+import type { FunnelOpt, Layout, MastOpt, MastStyle, Part, Plan, Solid } from '../sim/shipplan.ts';
 import './mounts_plan.ts';
 import './mounts_plan_usa.ts';
 import './mounts_euro.ts';
+import { roomOf } from './slip.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { barbette, bitten, bodyOf, crosser, sweeper } from '../sim/sweep.ts';
 
@@ -85,6 +86,11 @@ class PlanYard extends Yard {
 const closedBow = (p: Plan) => !!p.fd && p.fd.port[p.fd.port.length - 2] > 97 && (p.fd.sides ?? (p.year > 1950 ? 'hull' : '')) === 'hull';
 const wall = (y: Yard, n: string) => (n === 'dark' ? y.p.dark : y.p.steel);
 /** A house or bridge tier: walls, deck edge, doors and ports, rail. */
+/** Stanchions under the edge of a boat or gun deck that reaches more than a metre past the house below it. */
+function posts(y: PlanYard, l: Layout, s: Solid) {
+  if (s.round || s.x1 - s.x0 < 6) return; const n = Math.max(2, Math.round((s.x1 - s.x0) / 4.6)); for (let i = 0; i <= n; i++) { const x = s.x0 + 0.9 + ((s.x1 - s.x0 - 1.8) * i) / n, w = s.h0 + ((s.h1 - s.h0) * i) / n - 0.35, z = y.z(x); if (s.z0 - z < 1.2 || s.z0 - z > 4 || w > y.hb(x) - 0.3) continue;
+    for (const k of [1, -1]) { const Y = s.y + k * w, held = l.solids.some((q) => q !== s && !q.thin && q.z0 < s.z0 - 0.5 && q.z1 > z + 0.3 && x > q.x0 - 0.5 && x < q.x1 + 0.5 && Math.abs(Y - q.y) < Math.max(q.h0, q.h1) + 0.9), gun = y.c.mounts.some((m) => m.z > 0 && m.z < s.z0 && m.z > z - 1 && Math.hypot(m.x - x, m.y - Y) < roomOf(m.w)[1] + 0.2); if (!held && !gun) y.g.tube([x, Y, z - 0.05], [x, Y, s.z0 + 0.05], 0.11, 0.11, y.p.steel, 6, K.STEEL, false); } }
+}
 function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: number; deck?: 1; rail?: 0 | 1 | 2; next?: Solid }) {
   const { g, p } = y, late = y.plan.year > 1950, l = s.x1 - s.x0, a = s.h0, b = s.h1, ch = Math.min(o.ch ?? Math.min(1.4, Math.min(a, b) * 0.3), l * 0.4, Math.min(a, b) * 0.6), pts: P2[] = [];
   const arc = (x: number, hw: number, dir: number) => { const R = Math.min(hw, l * 0.45), n = 6; for (let i = 0; i <= n; i++) { const t = -Math.PI / 2 + (Math.PI * i) / n; pts.push([x + dir * (Math.cos(t) * R - R), s.y + dir * Math.sin(t) * hw]); } };
@@ -263,7 +269,7 @@ export function planHull(c: ShipClass): Yard {
     const { g } = y, kin = l.items.flatMap((k) => (k.oy === oy ? [k.q] : [])); y.kin = kin; // the island is drawn on a shifted piece, and its masts carry its own radars
     const mine = l.solids.filter((s) => s.part === i).map((s) => (oy ? { ...s, y: s.y - oy, bites: s.bites?.map(([u, v, r]): [number, number, number] => [u, v - oy, r]) } : s)), roof = (x: number, yy: number) => Math.max(l.top(x, yy + oy, p.fd && !oy ? p.fd.z - 1.5 : 999), y.z(x)), top = (x: number, yy: number) => { const z = roof(x, yy), s = l.solids.find((v) => v.style === 'fly' && Math.abs(v.z1 - z) < 0.01 && x >= v.x0 && x <= v.x1); if (!s) return z; /* round the chart house of a flying bridge lies the deck of its wings */ const w = s.x1 - s.x0; return x < s.x0 + w * 0.16 || x > s.x1 - w * 0.16 || Math.abs(yy + oy - s.y) > s.h0 * 0.58 ? z - Math.min(2.4, (s.z1 - s.z0) * 0.5) + 0.06 : z; };
     switch (q[0]) {
-      case 'h': { const o = q[5] ?? {}; for (const s of mine) block(y, s, { r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail }); break; }
+      case 'h': { const o = q[5] ?? {}; for (const s of mine) block(y, s, { r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail }); if (p.year < 1950 && !p.fd) for (const s of mine) posts(y, l, s); break; }
       case 'b': { if (q[4] === 'fly') { flying(y, mine[0]); break; } const o = q[6] ?? {}, r = ['open', 'usdd', 'ijn', 'fr', 'it'].includes(q[4]) || o.r ? 1 : 0; mine.forEach((s, k) => block(y, s, { r: o.r ?? r, ch: o.ch, lean: o.lean, rail: ['turm', 'it', 'fr', 'pagoda'].includes(q[4]) && k && k < mine.length - 1 ? 0 : k === mine.length - 1 ? 1 : 2, next: mine[k + 1] })); crown(y, mine, q[4]); break; }
       case 'f': { const [, a, t, len, w, o = {}] = q; if (o.down !== undefined) { for (const s of mine) downcast(y, X(a), Math.sign(s.y), (o.y ?? 1) * y.c.B / 2, t, o.down, len, w, o.rake ?? 0); break; } for (const s of mine) if (!s.round) block(y, s, { rail: 0, ch: 0.6 }); for (const s of mine.filter((k) => k.round && k.z1 === t)) { funnel(y, X(a), s.y, s.z0, t, len, w, o); for (const u of o.to ?? []) trunk(y, X(u), l.top(X(u), 0, s.z0 + 3), X(a) - (o.rake ?? 0) * 0.3 + Math.sign(X(u) - X(a)) * len * 0.12, s.z0 + (t - s.z0) * 0.5, len, w); } break; }
       case 'm': { const [, a, t, st, o = {}] = q; const base = top(X(a), (o.y ?? 0) * B); mast(y, X(a), base, t, st, o, stepOf(y, q)); const A = o.arms ?? []; for (let i = 0; i < A.length; i += 2) { const x = X(a), z = A[i], r = A[i + 1], d = Math.sign(r) * 0.6, e = [Math.min(x - d, x + r + d), Math.max(x - d, x + r + d)], Y = (o.y ?? 0) * B; g.prism([[e[0], Y - 0.6], [e[1], Y - 0.6], [e[1], Y + 0.6], [e[0], Y + 0.6]], z - 0.2, z, y.p.steel, y.p.roof, K.DECK); for (const u of [0.45, -0.45]) g.tube([x, Y + u, Math.max(base + 0.1, z - 0.2 - Math.abs(r) * 0.8)], [x + r, Y + u, z - 0.2], 0.08, 0.08, y.p.steel, 5, K.STEEL, false); } break; }
