@@ -34,6 +34,7 @@ gun('uk55_50', '5.5"/50 BL Mk I', { cal: 139.7, len: 50, mass: 37.2, v0: 850, ma
 gun('uk16mlt', '16"/18 muzzle-loading rifle twin', { cal: 406, len: 18, mass: 764, v0: 485, maxElev: 13, maxRange: 6400, rof: 0.3, barrels: 2, rounds: 80, size: 5.8, armor: 432 });
 gun('uk125mlt', '12.5" 38-ton muzzle-loading rifle twin', { cal: 317, len: 16, mass: 367, v0: 480, maxElev: 13, maxRange: 6200, rof: 0.5, barrels: 2, rounds: 120, size: 5.4, armor: 356 });
 gun('uk12mlt', '12" 35-ton muzzle-loading rifle twin', { cal: 305, len: 13, mass: 320, v0: 396, maxElev: 14, maxRange: 5200, rof: 0.5, barrels: 2, rounds: 120, size: 5.4, armor: 356 });
+gun('uk12ml', '12" 25-ton muzzle-loading rifle in a fixed gun house', { cal: 305, len: 12, mass: 272, v0: 396, maxElev: 12, maxRange: 4800, rof: 0.5, barrels: 1, rounds: 60, size: 5, armor: 254 });
 gun('uk12mlc', '12" 25-ton muzzle-loading rifle, broadside', { cal: 305, len: 12, mass: 272, v0: 396, maxElev: 12, maxRange: 4800, rof: 0.5, barrels: 1, rounds: 60, size: 2.6, armor: 254, train: 2 });
 gun('uk10mlc', '10" 18-ton muzzle-loading rifle, broadside', { cal: 254, len: 14, mass: 181, v0: 416, maxElev: 12, maxRange: 5000, rof: 0.6, barrels: 1, rounds: 80, size: 2.4, armor: 229, train: 2 });
 gun('uk9mlc', '9" 12-ton muzzle-loading rifle, broadside', { cal: 229, len: 14, mass: 115, v0: 433, maxElev: 12, maxRange: 4800, rof: 0.7, barrels: 1, rounds: 90, size: 2.2, armor: 152, train: 2 });
