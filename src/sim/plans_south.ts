@@ -2,7 +2,7 @@ import type { Plan } from './shipplan.ts';
 
 /* Israel. The Cherbourg boats share one hull: the all-gun first form, the missile boats made of it, and the second six with a 76 mm gun. */
 const SAAR: Plan = {
-  id: 'saar1', name: 'INS Mivtach (1968)', cls: "Sa'ar 1 class", nation: 'Israel', type: 'PG', role: 'Fast attack craft', year: 1968, dim: [45, 7, 1.8], t: [220, 250], kts: 40, power: '13,500 bhp, 4 shafts, diesel', crew: 35, range: '2,500 nm at 15 kts',
+  id: 'saar1', fix: { ecm: 0.35, chaff: 8 }, name: 'INS Mivtach (1968)', cls: "Sa'ar 1 class", nation: 'Israel', type: 'PG', role: 'Fast attack craft', year: 1968, dim: [45, 7, 1.8], t: [220, 250], kts: 40, power: '13,500 bhp, 4 shafts, diesel', crew: 35, range: '2,500 nm at 15 kts',
   batch: ['saar1', "Sa'ar 1", 'Guns only, three of 40 mm, with homing torpedoes and a sonar against submarines.'],
   blurb: 'First of twelve boats built at Cherbourg to a German design. She came home with guns alone, because her missiles were not ready when the war of June 1967 broke out.',
   hull: { z: [0, 2.1, 55, 2.2, 100, 3.1], rake: 2.2, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sd: 0.8, sw: 0.7 },
@@ -13,19 +13,19 @@ const SAAR: Plan = {
 export const PLANS_SOUTH: Plan[] = [
   SAAR,
   {
-    ...SAAR, id: 'saar2', name: 'INS Mivtach', cls: "Sa'ar 2 class", role: 'Missile boat', year: 1973, crew: 40, batch: ['saar1', "Sa'ar 2", 'Gabriel missiles in a turning triple launcher amidships and two fixed boxes forward, for one of the three guns.'],
+    ...SAAR, id: 'saar2', fix: { ecm: 0.55, chaff: 24 }, name: 'INS Mivtach', cls: "Sa'ar 2 class", role: 'Missile boat', year: 1973, crew: 40, batch: ['saar1', "Sa'ar 2", 'Gabriel missiles in a turning triple launcher amidships and two fixed boxes forward, for one of the three guns.'],
     blurb: 'The Cherbourg gunboat with Gabriel missiles added. In October 1973 these boats fought off Latakia and Damietta, the first battles of missile boats against each other, and lost none of their number.',
     parts: [...SAAR.parts, ['g', 'rtn10', 55.6, 0, 0.1]],
     guns: [['se40_70', [22, 79.6], 0, 0.1], ['gabriel3', 38.4, 0, 0.1, { face: 0 }], ['gabriel', 70, 0.42, 0.1, { face: 0 }], ['us50s', 57, 0.5, 0.1]],
   },
   {
-    ...SAAR, id: 'saar3', name: 'INS Hanit', cls: "Sa'ar 3 class", role: 'Missile boat', year: 1973, crew: 40, num: '342', batch: ['saar1', "Sa'ar 3", 'A 76 mm gun forward and two triple launchers for Gabriel aft; the bridge has small wings.'],
+    ...SAAR, id: 'saar3', fix: { ecm: 0.6, chaff: 32 }, name: 'INS Hanit', cls: "Sa'ar 3 class", role: 'Missile boat', year: 1973, crew: 40, num: '342', batch: ['saar1', "Sa'ar 3", 'A 76 mm gun forward and two triple launchers for Gabriel aft; the bridge has small wings.'],
     blurb: 'One of the last five of the Cherbourg boats, slipped out of harbour on Christmas Eve 1969 in spite of the French embargo. At Latakia the 76 mm guns of her group finished what the missiles had begun.',
     parts: [['h', 7.8, 12.8, 0.36, 1.1], ['h', 27, 31.6, 0.46, 1], ['h', 43.4, 47, 0.5, 1.9], ['h', 47.6, 66.6, 0.7, 1.9], ['h', 49.6, 55.4, 0.72, 1.3], ['b', 54.4, 62.8, 0.54, 'late', 1, { top: 6.4 }], ['m', 50.6, 11.2, 'lattice', { at: 10.9, r: 0.75, arms: [8.8, 1.8] }], ['g', 'neptune', 53, 0, 8.8], ['m', 59, 13.4, 'pole', { yards: [] }], ['g', 'rtn10', 57, 0, 0.1]],
     guns: [['us76_62', 72.8, 0, 0.1], ['gabriel3', [37, 20.4], 0, 0.1, { face: 0 }], ['us50s', 57, 0.48, 0.1]],
   },
   {
-    id: 'reshef', name: 'INS Reshef', cls: "Reshef class, Sa'ar 4", nation: 'Israel', type: 'PG', role: 'Missile boat', year: 1973, dim: [58.1, 7.6, 2.4], t: [415, 450], kts: 32, power: '14,000 bhp, 4 shafts, diesel', crew: 45, range: '4,000 nm at 17 kts',
+    id: 'reshef', fix: { ecm: 0.6, chaff: 36 }, name: 'INS Reshef', cls: "Reshef class, Sa'ar 4", nation: 'Israel', type: 'PG', role: 'Missile boat', year: 1973, dim: [58.1, 7.6, 2.4], t: [415, 450], kts: 32, power: '14,000 bhp, 4 shafts, diesel', crew: 45, range: '4,000 nm at 17 kts',
     batch: ['reshef', "Sa'ar 4", 'Two 76 mm guns and seven Gabriel missiles.'],
     blurb: 'Built at Haifa so that no embargo could stop her, and longer than the Cherbourg boats for the passage round Africa to the Red Sea. She joined in time for the battle off Latakia in October 1973.',
     hull: { z: [0, 2.4, 55, 2.6, 100, 3.3], rake: 2.8, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sd: 0.8, sw: 0.7 },
@@ -33,7 +33,7 @@ export const PLANS_SOUTH: Plan[] = [
     guns: [['us76_62', [74.8, 9.6], 0, 0.1], ['gabriel', [30, 37.2], 0.42, 0.1, { face: 0 }], ['gabriel3', 20.4, 0, 0.1, { face: 0 }], ['us20', 46, 0.5, 0.1]],
   },
   {
-    id: 'aliya', name: 'INS Aliya', cls: "Aliya class, Sa'ar 4.5", nation: 'Israel', type: 'PG', role: 'Missile boat', year: 1981, dim: [61.7, 7.6, 2.5], t: [450, 500], kts: 31, power: '14,000 bhp, 4 shafts, diesel', crew: 53, range: '3,000 nm at 17 kts',
+    id: 'aliya', fix: { ecm: 0.62, chaff: 40 }, name: 'INS Aliya', cls: "Aliya class, Sa'ar 4.5", nation: 'Israel', type: 'PG', role: 'Missile boat', year: 1981, dim: [61.7, 7.6, 2.5], t: [450, 500], kts: 31, power: '14,000 bhp, 4 shafts, diesel', crew: 53, range: '3,000 nm at 17 kts',
     batch: ['reshef', "Sa'ar 4.5", 'Three and a half metres longer, with a hangar and landing deck for a helicopter in place of the after gun and launchers.'],
     blurb: 'A missile boat with a hangar as large as the rest of her superstructure. Her helicopter looks over the horizon and finds targets for the whole flotilla.',
     air: [['panther', 1]],

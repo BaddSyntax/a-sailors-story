@@ -1,3 +1,4 @@
+import { ewFit } from './ewfit.ts';
 import type { DeckSpec } from './deck.ts';
 import type { Shed } from './sheds.ts';
 import { formOf } from './hullform.ts';
@@ -251,12 +252,12 @@ export function shedOf(id: string): Shed {
   const roof = (x: number, y = 0) => l.top(x, y) - z, h = Math.min(4.9, Math.min(...[0.6, 2, 4, 6, 8].map((d) => roof(door + d))) - 0.3); let deep = 6, half = 1; while (deep < 15.6 && roof(door + deep + 0.5) > h) deep += 0.2; while (half < 9 && [0.6, 4].every((d) => roof(door + d, half + 0.4) > h && roof(door + d, -half - 0.4) > h)) half += 0.1;
   const pair = two && half > 4.3, w = Math.min(pair ? 5.2 : 6.6, pair ? half - 0.5 : half * 2 - 0.6), y = r(w / 2 + 0.3); return { z: r(z), pad: r(pad), door: r(door), ys: pair ? [y, -y] : [0], hb: r(hb), w: r(w), h: r(h), deep: r(deep), ...p.shed };
 }
-const HEAVY = ['hull', 'mounts', 'batteries', 'accel', 'turn', 'eye', 'top', 'radar', 'airR', 'sonar', 'citadel', 'superstr', 'tds', 'crew', 'range', 'searchlights', 'smoke', 'magRisk'] as const;
+const HEAVY = ['hull', 'mounts', 'batteries', 'accel', 'turn', 'eye', 'top', 'radar', 'airR', 'sonar', 'citadel', 'superstr', 'tds', 'crew', 'range', 'searchlights', 'smoke', 'magRisk', 'ecm', 'chaff', 'defense'] as const;
 /** The class data of a plan. The parts that need working out wait until somebody asks for them, so a long list of plans costs nothing at start. */
 export function shipOf(p: Plan): ShipClass {
   PLANS[p.id] = p; const arm = p.arm ?? [0, 0, 0], era = p.year < 1906 ? 'Steam' : p.year < 1922 ? 'WW1' : p.year < 1950 ? 'WW2' : p.year < 1992 ? 'Cold War' : 'Modern';
   const c = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), ...(p.batch ? { batch: p.batch } : {}), ...(p.air ? { air: airOf(p) } : {}), ...(p.fd ? { deckBeam: +Math.max(...p.fd.port.filter((_, i) => i % 2), ...(p.fd.star ?? []).filter((_, i) => i % 2)).toFixed(1) } : {}), nation: p.nation, era, type: p.type, year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts, power: p.power, belt: arm[0], deck: arm[1], turret: arm[2] } as unknown as ShipClass;
-  const plain = { ...c }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const l = layoutOf(p.id), r = { ...rules(p, l), hull: l.hull, ...p.fix }, k = cls({ ...plain, ...r, mounts: mountsOf(l) } as never, { ...LABELS, ...p.labels }); done = { ...r, mounts: k.mounts, batteries: k.batteries }; } return done; };
+  const plain = { ...c }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const l = layoutOf(p.id), r = { ...rules(p, l), hull: l.hull, ...p.fix }, k = cls({ ...plain, ...r, mounts: mountsOf(l) } as never, { ...LABELS, ...p.labels }); done = { ...ewFit({ ...plain, ...r, mounts: k.mounts } as ShipClass), ...r, mounts: k.mounts, batteries: k.batteries }; } return done; };
   for (const k of HEAVY) Object.defineProperty(c, k, { enumerable: true, configurable: true, get: () => all()[k], set: (v) => { Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true }); } });
   if (p.fd) { const w = c.deckBeam ?? 0; Object.defineProperty(c, 'deckBeam', { enumerable: true, configurable: true, get: () => Math.max(w, ...all().mounts!.map((m) => Math.abs(m.y) + 0.3)) }); } // the gun galleries hang outside the deck
   return c;

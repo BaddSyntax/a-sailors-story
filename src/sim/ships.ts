@@ -1,3 +1,5 @@
+import { PLANS } from './shipplan.ts';
+import { ewFit } from './ewfit.ts';
 import { WEAPONS } from './weapons.ts';
 import { cls, pair } from './shipdef.ts';
 import { lines } from './shape.ts';
@@ -96,3 +98,4 @@ export const SHIPS: Record<string, ShipClass> = {
 Object.assign(SHIPS, lateUsn(SHIPS.iowa, SHIPS.fletcher));
 // Tubes that train lie fore and aft until there is something to shoot at. Ships built from plans get this from the layout.
 for (const id of ['iowa', 'fletcher', 'kidd661', 'bismarck', 'tirpitz', ...[FLEET2, FLEET_IJN, FLEET3, FLEET_WW2B, FLEET_CW, FLEET_CV, FLEET_WW1, FLEET_NEW, FLEET_LATE, FLEET_AMPH, FLEET_USF].flatMap((f) => Object.keys(f))]) for (const m of SHIPS[id]?.mounts ?? []) { const w = WEAPONS[m.w]; if (w.kind === 'torp' && w.train && m.z > 0 && m.stow === undefined) m.stow = m.x >= 0 ? 0 : 180; }
+for (const c of Object.values(SHIPS)) if (!PLANS[c.id]) Object.assign(c, ewFit(c)); // ships from plans see to it when they are laid out
