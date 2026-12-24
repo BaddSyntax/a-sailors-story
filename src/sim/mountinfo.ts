@@ -1,4 +1,6 @@
+import { AIR_ARMS } from './mountinfo_air.ts';
 import { ARMS } from './mountinfo_arms.ts';
+import { BOMBS } from './planedefs.ts';
 import { GUNS } from './mountinfo_guns.ts';
 import { WEAPONS } from './weapons.ts';
 
@@ -12,5 +14,5 @@ const read = (t: string) => t.trim().split('\n').map((l): [string, MountInfo] =>
   const e: [number | undefined, number | undefined] = [num(lo), num(hi)]; if (e[1] !== undefined && e[0] !== undefined) m.elevation = [e[0], e[1]]; const set = (k: 'weight' | 'train' | 'rate' | 'crew', v?: number) => { if (v !== undefined) m[k] = v; }; set('weight', num(wt)); set('train', num(tr)); set('rate', num(rt)); set('crew', num(cr)); if (users) m.users = users;
   if (w?.kind === 'gun') m.barrels = w.barrels; else if (w && w.kind !== 'dc') { m.barrels = w.tubes; m.ready = w.rounds; } else if (w) m.ready = w.rounds; return [id, m];
 });
-export const MOUNTINFO: Record<string, MountInfo> = Object.fromEntries([...read(GUNS), ...read(ARMS)]);
+export const MOUNTINFO: Record<string, MountInfo> = Object.fromEntries([...read(GUNS), ...read(ARMS), ...AIR_ARMS.trim().split('\n').map((l): [string, MountInfo] => { const [id, nation, y, description] = l.split('|'), w = WEAPONS[id]; return [id, { designation: w?.name ?? BOMBS[id].name, nation, year: Number(y), description }]; })]);
 export const infoOf = (id: string): MountInfo | undefined => MOUNTINFO[id];
