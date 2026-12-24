@@ -8,6 +8,7 @@ const gun = (id: string, name: string, g: G) => { WEAPONS[id] = { kind: 'gun', i
 gun('de88_76t', '8.8 cm SK C/32 twin', { cal: 88, len: 76, mass: 9, v0: 950, maxElev: 45, maxRange: 17200, rof: 15, barrels: 2, rounds: 800, size: 2.6, armor: 12 });
 gun('ah305_45tr', '30.5 cm/45 Skoda triple', { cal: 305, len: 45, mass: 450, v0: 800, maxElev: 20, maxRange: 20000, rof: 2, barrels: 3, rounds: 228, size: 6.6, armor: 280 });
 gun('ah305_45t', '30.5 cm/45 Skoda twin', { cal: 305, len: 45, mass: 450, v0: 800, maxElev: 20, maxRange: 20000, rof: 2, barrels: 2, rounds: 160, size: 6, armor: 250 });
+gun('uk4_62', '4"/62 Vickers Mk N(R) single', { cal: 101.6, len: 62, mass: 16, v0: 900, maxElev: 45, maxRange: 18500, rof: 40, barrels: 1, rounds: 400, size: 2.7, armor: 5 });
 gun('dk240_43', '240 mm/43 Bofors single', { cal: 240, len: 43, mass: 160, v0: 804, maxElev: 13, maxRange: 11000, rof: 2, barrels: 1, rounds: 80, size: 3.8, armor: 190 });
 gun('ah240_45t', '24 cm/45 Skoda twin', { cal: 238, len: 45, mass: 229, v0: 800, maxElev: 20, maxRange: 16000, rof: 2.5, barrels: 2, rounds: 160, size: 4.8, armor: 200 });
 gun('ah150_50c', '15 cm/50 Skoda casemate', { cal: 149, len: 50, mass: 45.5, v0: 880, maxElev: 15, maxRange: 15000, rof: 6, barrels: 1, rounds: 150, size: 2.6, armor: 180 });
@@ -33,5 +34,4 @@ gun('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 62.8, v0:
 gun('de24_40t', '24 cm SK L/40 twin', { cal: 238, len: 40, mass: 140, v0: 835, maxElev: 30, maxRange: 16900, rof: 1.5, barrels: 2, rounds: 150, size: 4.8, armor: 250 });
 gun('se254_45t', '254 mm/45 Bofors twin', { cal: 254, len: 45, mass: 225, v0: 850, maxElev: 50, maxRange: 30300, rof: 2.5, barrels: 2, rounds: 160, size: 5, armor: 100 });
 gun('se105_50t', '105 mm/50 Bofors twin', { cal: 105, len: 50, mass: 16, v0: 800, maxElev: 85, maxRange: 18200, rof: 15, barrels: 2, rounds: 500, size: 2.5, armor: 5 });
-gun('uk4_62', '4"/62 Vickers Mk N(R) single', { cal: 101.6, len: 62, mass: 16, v0: 900, maxElev: 45, maxRange: 18500, rof: 40, barrels: 1, rounds: 400, size: 2.7, armor: 5 });
 gun('se105_50', '105 mm/50 Bofors single', { cal: 105, len: 50, mass: 16, v0: 800, maxElev: 45, maxRange: 18200, rof: 12, barrels: 1, rounds: 250, size: 2, armor: 5 });
