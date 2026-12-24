@@ -59,7 +59,7 @@ function dreadnought(c: ShipClass) {
   tripod(y, { x: 15.6, z0: 9.75, zt: 27.6, dx: 3.4, dy: 2.7, l: 2.7, w: 2.5, tm: 13.7, ztm: 46, dir: false, low: 17 });
   // After control position and its short tripod.
   y.house(oct(-37.4, -32.6, 2.8, 2.8, 0.8), y.z(-34), 7.7, {}); y.house(oct(-37, -33, 2, 2, 0.6), 7.7, 9.7, { rail: 'solid' }); y.pole(-34.8, 0, 9.7, 26, 0.42, 0.12); y.legs(-34.8, 15.4, 1.4, 1.5, 9.7, 0.26); y.plat(oct(-37.4, -31.6, 2.2, 2.2, 0.8), 15.2, { rail: 'solid' }); y.lamp(-32.6, 1.2, 15.2, 0.4); y.lamp(-32.6, -1.2, 15.2, 0.4); y.yard(-34.8, 24, 3.4); y.aerial(13.7, 41, 4, -34.8, 24, 3);
-  y.lamp(24.4, 4.6, 9.75, 0.5); y.lamp(24.4, -4.6, 9.75, 0.5); y.seat('brrange9', -33.6, 0, 11.2, 0.5, Math.PI); boom(y, [-33.8, 0, 7.9], [-26.6, 0, 18.5], [-34.8, 0, 20]);
+  y.lamp(24.4, 4.6, 9.75, 0.5); y.lamp(24.4, -4.6, 9.75, 0.5); y.seat('brrange9', -32.8, 0, 11.2, 0.5, Math.PI); boom(y, [-33.8, 0, 7.9], [-26.6, 0, 18.5], [-34.8, 0, 20]);
   nestBoats(y, [1.4], 2.6, 9.2, 'cabin'); nestBoats(y, [-6.8], 4.9, 6.6, 'open'); two((s) => { y.davit(19.4, s * 6.9, 10, 8, s, 'whaler'); y.cowl(-8.4, s * 2.6, 1.9, 0.5); y.cowl(17.4, s * 2.4, 1.8, 0.45, 0, 9.75); });
   y.arm(ARMS); y.cables(64, 77.6, 1.5, 1, 0.75); y.anchor(75.6, 5.4, true, 0.95); ground(y, -74, 60, 44, 57, -77.5); void p; void g; return y;
 }
