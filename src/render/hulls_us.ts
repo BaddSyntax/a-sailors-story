@@ -2,7 +2,7 @@ import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { heliDeck, line } from './hulls_mod.ts';
-import { DK, WHITE, ladder, pipe, platform, sym, trim } from './fittings.ts';
+import { DK, WHITE, ladder, pipe, platform, sym, trim, openRail } from './fittings.ts';
 import { block, bracket, bubble, bulwark, cans, deckNet, gig, fitOn, glass, hullNo, louvre, onWall, rollDoor, slope, stackGT, truss, two, usn, whip, wings, yard } from './kit_us.ts';
 import type { Yard } from './yard.ts';
 import type { Entry } from './kit.ts';
@@ -146,10 +146,37 @@ export function knox(c: ShipClass): Yard {
   y.anchors(53, 60, 0.9, 1, 0.55); hullNo(y, '1052', 53.4, 4.9, 2.3); hullNo(y, '1052', -61, 2.5, 1, false); y.clutter(28, 58, 14, [[30.6, 0, 6], [45, 0, 7], [56, 0, 6]]); y.flag('USA', -4.7, 28.4, 2); return y;
 }
 
+/** Long Beach after her 1980s refit: a square block on a narrower trunk, the fixed arrays gone from its sides, Terrier houses forward, Phalanx, Harpoon and Tomahawk boxes aft. */
+export function longbeach(c: ShipClass): Yard {
+  const { y, g, p, S, lite } = usn(c, { rake: [3.4, 2.4], flare: 1.5, rails: [-107, 94], keep: () => 0 }), half = Math.PI / 2, D = 6.7, A = 9.7; bulwark(y, 94, 109, 1.5);
+  // Long low first level: missile house forward, full-width under the bridge, narrow between the guns.
+  block(y, [[75, 3], [73, 4.6], [62, 5.6], [40, 6.4]], D, A, { step: 5 }); block(y, [[40, 7.4], [22, 8], [-3, 8]], D, A, { step: 5 }); block(y, [[-3, 6.2], [-13, 6.2]], D, A); block(y, [[-13, 5.4], [-34, 5.4], [-36, 6.6], [-44, 6.6]], D, 10.6, { step: 5 });
+  // Two levels carrying the forward Terrier directors.
+  block(y, [[49, 3.2], [45.6, 4.4], [32, 4.6]], A, 12.9, { top: [[46.4, 3], [45, 4], [32, 4.4]] }); block(y, [[39.8, 3.8], [32, 4]], 12.9, 15.2); block(y, [[32, 4.6], [22, 5]], A, 15.1, { step: 5 });
+  const spg = (x: number, z0: number, z1: number, face = 0) => { g.cyl(x, 0, z0 - 0.05, z1, 1.65, 1.5, S, p.roof, K.STEEL, 1, 20); g.cyl(x, 0, z1 - 0.12, z1, 1.95, 1.95, S, p.roof, K.STEEL, 1, 20); y.fit('spg55', x, 0, z1, face); }; spg(35.6, 15.2, 18); spg(41.8, 12.9, 15.5);
+  // Block bridge: trunk, gallery, then the overhanging square with bare plates where the arrays were.
+  block(y, [[21, 5.4], [2.6, 5.4]], A, 18.9, { step: 3.4, rail: false }); const gl = sym([[15.2, 7.2], [2.2, 7.2]]); g.prism(gl, 17.6, 17.75, S, p.roof, K.DECK); openRail(y, gl, 17.75); two((s) => { for (const x of [3, 8.6, 14.4]) pipe(g, [x, s * 6.9, 17.6], [x, s * 5.4, 15.6], 0.13, S); });
+  const sq: P2[] = [[21.6, 7.4], [2, 7.4]]; block(y, sq, 18.9, 30, { trim: false, rail: false }); y.coam(sym(sq), 30, 1); glass(y, sym(sq), 19.35, 18.2, 0.95, 1.1); for (const x of [21.72, 1.88]) g.box(x, 0, 22.4, 0.24, 12.2, 6.9, shade(S, 0.97), S); two((s) => { g.box(5.9, s * 7.5, 22.3, 7, 0.24, 7.3, shade(S, 0.97), S); g.box(15.6, s * 7.5, 23.1, 11, 0.24, 6, shade(S, 0.97), S); g.box(12, s * 7.42, 20.3, 19, 0.1, 0.12, lite, S); });
+  two((s) => { const w: P2[] = [[25.2, s * 4.6], [25.2, s * 8], [17, s * 8.6], [17, s * 5.4]]; g.prism(w, 12.8, 12.95, S, p.roof, K.DECK); openRail(y, [...w], 12.95); g.prism(w, 15, 15.15, S, p.roof, K.DECK); openRail(y, [...w], 15.15); for (const [x, yy] of [[24.8, 7.8], [17.4, 8.3]]) pipe(g, [x, s * yy, A], [x, s * yy, 15], 0.14, S); y.light(23.6, s * 7.2, 15.15); });
+  // Roof house, two more trackers and the foremast with the three-dimensional radar.
+  block(y, [[20.4, 5.2], [3.2, 5.2]], 30, 31.4, { trim: false }); block(y, [[18.6, 3.6], [4.8, 3.6]], 31.4, 34); spg(17, 34, 35.6); spg(12, 34, 37.2); truss(y, [5.2, 9, 1.7], 34, [5.8, 8, 1], 43.6, 6, 0.17); platform(y, 7.2, 0, 43.6, 5.4, 4.6); y.fit('sps48', 7.4, 0, 43.8); g.tube([4.8, 0, 43.6], [4.8, 0, 54.4], 0.26, 0.14, S, 8); pipe(g, [5.6, 0, 40], [4.8, 0, 43.6], 0.2, S); yard(y, 4.8, 50.4, 4.6, 3); yard(y, 5.6, 41.4, 6, 4); bracket(y, 9.9, 0, 39.4, 2.8, 2.6, 7.8, 2); y.fit('sps67', 10, 0, 39.4); y.fit('urn20', 4.8, 0, 54.4);
+  block(y, [[2.6, 4.6], [-2.8, 4.6]], A, 15.1, { step: 3.6 });
+  // Exhaust post and boats amidships.
+  block(y, [[-12, 1], [-13.6, 1]], A, 16.6, { trim: false, rail: false }); g.tube([-12.4, 0, 16.6], [-12.4, 0, 22.4], 0.18, 0.08, S, 6); two((s) => { gig(y, 8.6, s, 8.4, 11.6, 9.4, A); gig(y, -26, s, 4.4, 11.2, 8, 10.6); for (const x of [0, 27, 30]) y.fit('srboc', x, s * 3.6, 15.1, s * half); bracket(y, 0, s * 5.7, 13.4, 2.6, 2.2, 0, 2, s * 4.6); y.fit('slq32', 0, s * 5.7, 13.4, s * half); cans(y, 29.6, s * 6.5, A, 4); cans(y, -42.6, s * 5.7, 10.6, 3); cans(y, -31.6, s * 4.7, 10.6, 2); g.box(-22, s * 8.6, y.z(-22) - 0.1, 5.4, 4.2, 0.35, S, p.roof, K.DECK); });
+  // After house stepped up to the mainmast.
+  block(y, [[-44, 6.6], [-60, 6.4], [-66, 5.4], [-69.8, 3.6]], D, 12.1, { top: [[-44, 6.4], [-60, 6.2], [-65.6, 5.2], [-68.4, 3.4]], step: 5 }); block(y, [[-44, 5.6], [-60, 5.4], [-64, 4.4]], 12.1, 14.5, { step: 5 }); block(y, [[-44, 3.4], [-53, 3.4]], 14.5, 19.3, { step: 3.6 }); truss(y, [-50.6, -45.4, 2.2], 19.3, [-49.2, -46.8, 1.1], 30, 6, 0.18); platform(y, -48, 0, 30, 5.4, 5); y.fit('sps49', -48, 0, 30.2); g.tube([-44.7, 0, 19.3], [-44.7, 0, 40], 0.42, 0.14, S, 10); pipe(g, [-46.6, 0, 29.7], [-44.7, 0, 29.7], 0.16, S); yard(y, -44.7, 37.6, 3.4, 3); yard(y, -44.7, 26, 5.4, 3); block(y, [[-54.4, 1.9], [-58.6, 1.9]], 14.5, 16.1, { trim: false });
+  two((s) => { g.prism([[-48.4, s * 6.2], [-48.4, s * 9.2], [-57.4, s * 8.8], [-57.4, s * 6]], 9.4, 9.6, S, p.roof, K.DECK); for (const x of [-48.8, -53, -57]) pipe(g, [x, s * 8.6, D - 0.1], [x, s * 8.6, 9.4], 0.14, S); gig(y, -53, s, 8.2, 10, 7.6, 9.6); whip(y, -62.6, s * 4, 14.5, 9, s); whip(y, -38, s * 6, 10.6, 11, s); whip(y, 56, s * 5, A, 11, s); whip(y, 65, s * 4.6, A, 11, s); ladder(y, -14.4, s * 5.6, D, 10.6); });
+  y.fit('wsc3', -46, 4.6, 14.5, half); y.fit('wsc3', -46, -4.6, 14.5, -half); y.fit('wsc6', 4.6, 0, 31.4, Math.PI);
+  g.cyl(52.4, 0, A - 0.05, 10.2, 2.4, 2.3, S, p.roof, K.STEEL, 1, 22); g.cyl(79, 0, 6.7, 7.4, 2.4, 2.3, S, p.roof, K.STEEL, 1, 22);
+  const f = y.z(-94) + 0.06; heliDeck(y, -94, f, 6); two((s) => line(g, [-105, s * 5.6], [-83, s * 7.4], f, 0.18)); deckNet(y, -106, -82, f, (x) => y.hb(x)); y.breakwater(87, 4, 1); y.anchors(90, 103, 1.2, 1.6, 0.8); hullNo(y, '9', 97, 5.6, 3); hullNo(y, '9', -101, 3.6, 1.3, false);
+  y.clutter(-104, 104, 34, [[79, 0, 9], [52, 0, 12], [15, 0, 32], [-30, 0, 34], [-94, 0, 12], [-76, 0, 9], [94, 0, 7]]); y.flag('USA', -45, 34, 2.8); return y;
+}
+
 export const HULLS_US: Record<string, Entry> = {
   bunkerhill: { f: bunkerhill, paint: 'usn80', funnels: [[13.4, 3.2, 25.6], [-19, -3.4, 23.2]] },
   arleighburke: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] }, preble: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] },
   perry: { f: perry, paint: 'usn80', funnels: [[-25.2, 0, 13]] },
   knox: { f: knox, paint: 'usn80', funnels: [[0, 0, 22]] },
+  longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };
