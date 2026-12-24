@@ -384,6 +384,8 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
   }
   // On an escort the helicopter goes back under cover when it is not wanted, or when another needs the spot.
   if (d.spec.small) for (const p of d.planes) if (p.st === 'spot' && p.flight < 0 && w.t - p.since > 12 && w.t >= p.retry && (!open.some((f) => f.type === p.type) || p.busy > w.t || w.planes.some((q) => q.mode === 'land' && q.flight.home === s.id))) { p.retry = w.t + 5; toLift(w, d, p, false, false); }
+  // A helicopter that comes home to full spots: one of those standing there goes below to make room.
+  if (!d.spec.small && w.tick % 20 === 0 && d.spec.helo.length && d.spec.helo.every((_, k) => d.planes.some((q) => q.spot === 1000 + k)) && w.planes.some((q) => !q.dead && q.mode === 'land' && q.type.kind === 'helo' && q.flight.home === s.id && Math.hypot(q.x - s.x, q.y - s.y) < 9000) && !d.planes.some((q) => isHelo(q) && onDeck(q) && q.goal === 'hangar')) for (const p of d.planes) if (isHelo(p) && p.st === 'spot' && p.flight < 0 && w.t >= p.retry) { p.retry = w.t + 20; toLift(w, d, p, false, landing && !d.spec.fwd); if (p.goal === 'hangar') break; }
   // Ready aircraft: crews strapped in, engines warm.
   const al = d.planes.filter((p) => p.alert); if (al.length > s.std.alert) al[0].alert = false; else if (al.length < s.std.alert) { const p = d.planes.filter((q) => q.st === 'spot' && q.flight < 0 && !q.alert && q.busy <= w.t && PLANES[q.type].loads.some((l) => l.role === 'cap')).sort((a, b) => b.x - a.x)[0]; if (p) p.alert = true; }
   // Quiet moments: bring aircraft up to fill the gaps left by those that flew, keeping room for the ones still up.

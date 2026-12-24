@@ -122,7 +122,7 @@ export const PLANS_JAPAN_CV: Plan[] = [
     air: [['a6m5', 20], ['d4y', 27], ['b6n', 13], ['c6n', 3]],
     hull: { z: [0, 6.8, 8, 7.4, 20, 8.6, 78, 8.6, 88, 9.6, 100, 11], rake: 5.4, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.62, sw: 0.12, form: 'cr', bilge: 0.65 },
     fd: {
-      z: 12.6, port: [0.6, 10, 5, 13, 12, 15, 78, 15, 90, 12.6, 99.4, 8.6], hangar: [14, 80, 10, 5], sides: 'hull', flare: 8, lifts: [[73, 0, 14, 14], [24, 0, 14, 14]], ropes: [4, 7, 10, 13, 16, 19, 30, 33], stuff: 'steel',
+      z: 12.6, port: [0.6, 10, 5, 13, 12, 15, 78, 15, 90, 12.6, 99.4, 8.6], hangar: [14, 80, 10, 5], sides: 'hull', flare: 8, lifts: [[73, 0, 14, 14], [24, 0, 14, 14]], ropes: [4, 7, 10, 13, 16, 19, 30, 33], park: 11, stuff: 'steel',
       gal: [[21, 35.6, 0, 5, 2.4], [69, 75, 0, 5, 2.4], [10, 19, 0, 3.4, 1.6], [38, 45.6, 0, 3.4, 1.6], [78, 85, 0, 3, 1.6]],
       isle: [-16.6, [['h', 48, 66, 2.5, 3.2], ['h', 50.4, 62, 2.5, 3.6], ['b', 58.6, 61.6, 2.5, 'ijn', 1, { top: 22.6 }], ['f', 54.4, 29, 11.4, 3.8, { tilt: 24 }], ['g', 't94', 64.4, 0, 0.5], ['g', 't94', 49.2, 0, 0.5], ['g', 't21', 60, 0, 0.4], ['m', 57.8, 33.6, 'pole', { yards: [28, 2.4] }]]],
     },
@@ -168,8 +168,8 @@ export const PLANS_JAPAN_CV: Plan[] = [
   },
 ];
 
-// Nothing is parked beside the two runs to the ski jump, nor where the angled deck ends.
-const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x) => ({ x, y: 27, r: 0, t: heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -7, r: 0.04, run: 112 }], park: [[-96, -21.2, 1.35], [-86.5, -23.6, 1.5], [-77, -25, 1.6], [-67.5, -25, 1.75]].map(([x, y, r]) => ({ x, y, r, t })) });
+// One helicopter spot stays free, for whoever comes back or up from below. The two forward places lie just clear of the runs to the ski jump.
+const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x, i) => ({ x, y: 29.5, r: 0, t: i ? '' : heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -7, r: 0.04, run: 112 }], park: [[-96, -21.2, 1.35], [-86.5, -23.6, 1.5], [-77, -25, 1.6], [-67.5, -25, 1.75], [27, -27, 1.5], [57, -25.5, 0.3]].map(([x, y, r]) => ({ x, y, r, t })) });
 const KUZNETSOV: Plan = {
   id: 'kuznetsov', name: 'Admiral Kuznetsov', cls: 'Admiral Kuznetsov, Project 1143.5', nation: 'Russia', type: 'CV', role: 'Aircraft-carrying cruiser', year: 1995, dim: [304.5, 35.4, 9.6], t: [46540, 59100], kts: 29, power: '200,000 shp, 4 shafts', crew: 1960, range: '8,500 nm at 18 kts', arm: [0, 60, 0, 0.35],
   blurb: 'Fighters leave her over a ski jump instead of from catapults, light on fuel or weapons. Called a cruiser so that she may pass the Turkish straits, she carried twelve large anti-ship missiles under the deck forward.',
@@ -204,7 +204,7 @@ export const PLANS_CV_LATE: Plan[] = [
     fd: {
       z: 9.7, port: [0.4, 7, 2, 11, 5, 14, 10, 16, 20, 17.2, 36, 17.2, 46, 16.4, 60, 14, 73, 10.8], hangar: [8, 44, 9, 3.4], sides: 'hull', flare: 5, lifts: [[12.5, -4.4, 16, 5], [29.6, 6.8, 16, 5]], col: 0x54483f, marks: 'plain',
       isle: [0.01, [['h', 44.6, 59.6, 13, 2.3], ['h', 45, 61.6, 6.6, 4.8, { ch: 2 }], ['h', 45, 57, 5, 7.4, { lean: 0.8 }], ['b', 58, 62.4, 5, 'late', 1, { top: 19 }], ['h', 63, 70, 3.8, 3], ['f', 46.6, 31, 7.6, 5.4, { cap: 'mack' }], ['m', 51.4, 38, 'lattice', { at: 31.4, r: 1.8, yards: [29, 4] }], ['g', 'topsail', 51.4, 0, 31.6], ['g', 'headlight', 55.2, 0, 0.3], ['g', 'headlight', 60, 0, 0.3], ['m', 57.2, 30, 'pole', { r: 0.4 }], ['g', 'muffcob', 58, 9, 0.6], ['g', 'don2', 47.6, 9.4, 0.5]]],
-      spec: { lane: 0, lanes: [2, -2, 5, -5], launch: [{ x: -80, y: 0, r: 0, run: 62 }], land: { x: -86, y: 0, r: 0, run: 50 }, park: [], fwd: [], helo: [[-81, 7.4], [-62, 8.4], [-52, -8.2], [-32, -8.2]].map(([x, y]) => ({ x, y, r: 0, t: 'ka25' })) },
+      spec: { lane: 0, lanes: [2, -2, 5, -5], launch: [{ x: -80, y: 0, r: 0, run: 62 }], land: { x: -86, y: 0, r: 0, run: 50 }, park: [], fwd: [], helo: [[-81, 7.4], [-62, 8.4], [-52, -8.2], [-32, -8.2]].map(([x, y], i) => ({ x, y, r: 0, t: ['ka25', 'ka25', 'ka27', ''][i] })) },
     },
     parts: [['h', 74.6, 81, 0.5, 2.4], ['h', 73.4, 74.6, 0.6, 3.2]],
     guns: [['san3', [77.8, 66.4], 0, 0.1], ['suwn1', 84.4, 0, 0.1], ['rbu6000', [89, 93.6], 0, 0.1], ['ru57t', 56.2, 0.88, 0.1, { side: 1 }], ['ru57t', 50.4, 0.88, 0.1, { side: -1 }]],
@@ -217,7 +217,7 @@ export const PLANS_CV_LATE: Plan[] = [
     fd: {
       z: 14.6, port: [0.4, 13, 4, 15, 12, 16.4, 82, 16.4, 92, 12, 99.4, 8], hangar: [16, 74, 10, 7.4], sides: 'hull', flare: 7, lifts: [[64.6, 0.6, 20, 10], [29, 0.6, 20, 13]], num: '81', marks: 'plain', col: 0x50565a, stuff: 'steel',
       isle: [-12.6, [['h', 38, 72, 3.4, 5.6], ['h', 40, 71, 3.3, 3.4], ['b', 62, 70.4, 3.4, 'mod', 1, { top: 28.6 }], ['g', 'fcs3', 71.4, 0.6, 2.2, 45], ['g', 'fcs3', 39, 0.6, 2.2, 135], ['f', 45.4, 29, 7, 4.6, { cap: 'box' }], ['f', 56, 29, 7, 4.6, { cap: 'box' }], ['m', 60.4, 46, 'tower', { r: 1.6, at: 38, yards: [35, 4] }], ['g', 'ops20', 60.4, 0, 38.2], ['g', 'nolr', 51, 0, 0.5], ['g', 'nora', 67.6, 1.4, 0.4]]],
-      spec: { lane: 6, lanes: [4, 8, 1, 10], launch: [{ x: -60, y: 6, r: 0, run: 120 }], land: { x: -86, y: 6, r: 0, run: 60 }, park: [], fwd: [], helo: [62, 24, -14, -66].map((x) => ({ x, y: 6.4, r: 0, t: 'sh60' })) },
+      spec: { lane: 6, lanes: [4, 8, 1, 10], launch: [{ x: -60, y: 6, r: 0, run: 120 }], land: { x: -86, y: 6, r: 0, run: 60 }, park: [], fwd: [], helo: [62, 24, -14, -66].map((x, i) => ({ x, y: 6.4, r: 0, t: ['sh60', 'sh60', '', 'merlin'][i] })) },
     },
     parts: [],
     guns: [['essm', 8.6, 0.68, 0.05, { side: -1, face: 0 }], ['asrocm', 5.4, 0.6, 0.05, { side: -1, face: 0 }], ['phalanx', 94, 0.3, 0.1, { side: -1 }], ['phalanx', 3, 0.72, 0.1, { side: 1 }]],
@@ -230,7 +230,7 @@ export const PLANS_CV_LATE: Plan[] = [
     fd: {
       z: 16.2, port: [0.4, 15, 4, 17, 12, 19, 84, 19, 93, 14, 99.4, 9], hangar: [18, 74, 11, 8], sides: 'hull', flare: 8, lifts: [[69, 0, 20, 13], [26, -17, 15, 14]], num: '83', marks: 'plain', col: 0x50565a, stuff: 'steel',
       isle: [-14.6, [['h', 34, 62, 3.8, 5.8], ['h', 36, 61, 3.7, 3.4], ['b', 53.4, 60.4, 3.8, 'mod', 1, { top: 30.6 }], ['g', 'fcs3', 61.4, 0.6, 2.2, 45], ['g', 'fcs3', 35.2, 0.6, 2.2, 135], ['f', 41, 31, 8, 5, { cap: 'box' }], ['f', 49, 31, 8, 5, { cap: 'box' }], ['m', 52, 48, 'tower', { r: 1.6, at: 40, yards: [37, 4] }], ['g', 'ops28', 52, 0, 40.2], ['g', 'nolr', 45, 0, 0.5], ['g', 'nora', 58, 1.6, 0.4]]],
-      spec: { lane: 6, lanes: [4, 8, 1, 10], launch: [{ x: -60, y: 6, r: 0, run: 140 }], land: { x: -108, y: 6, r: 0, run: 70 }, park: [], fwd: [], helo: [84, 24, -10, -44, -78].map((x) => ({ x, y: 7.4, r: 0, t: 'sh60' })) },
+      spec: { lane: 6, lanes: [4, 8, 1, 10], launch: [{ x: -60, y: 6, r: 0, run: 140 }], land: { x: -108, y: 6, r: 0, run: 70 }, park: [], fwd: [], helo: [84, 24, -10, -44, -78].map((x, i) => ({ x, y: 7.4, r: 0, t: ['sh60', 'sh60', '', 'merlin', 'sh60'][i] })) },
     },
     parts: [],
     guns: [['phalanx', 95, 0.3, 0.1, { side: -1 }], ['phalanx', 3, 0.8, 0.1, { side: 1 }], ['searam', 66, 0.94, 0.1, { side: -1 }], ['searam', 5, 0.8, 0.1, { side: -1 }]],
