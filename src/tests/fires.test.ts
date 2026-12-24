@@ -10,7 +10,7 @@ import { MOST, deckBurns, ignite } from '../sim/fires.ts';
 import { canLand, deckTick } from '../sim/deck.ts';
 import { launch } from '../sim/air.ts';
 
-const alone = (cls: string, seed = 1): [World, Ship] => { const q = BRIEFS[0].make(seed); q.ships = [{ ...q.ships[0], cls, ai: false }, { ...q.ships[1], x: 90000, y: 90000, ai: false }]; const w = new World(q); return [w, w.ships[0]]; };
+const alone = (cls: string, seed = 1): [World, Ship] => { const q = BRIEFS.find((q) => q.id === 'duel')!.make(seed); q.ships = [{ ...q.ships[0], cls, ai: false }, { ...q.ships[1], x: 90000, y: 90000, ai: false }]; const w = new World(q); return [w, w.ships[0]]; };
 const sum = (s: Ship) => s.fires.reduce((a, f) => a + f.size, 0);
 const told: string[] = [];
 /** Damage control alone, a second at a time. */

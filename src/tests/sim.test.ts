@@ -30,14 +30,14 @@ test('same seed gives the same battle', () => {
   assert.deepEqual(run(), run());
 });
 test('a manual battery holds fire until ordered, then fires one salvo', () => {
-  const w = new World(BRIEFS[0].make(1)), s = w.ships[0], e = w.ships[1]; e.ai = false; e.bats.forEach((b) => (b.auto = false)); e.x = 9000; e.y = 9000; s.bats[0].targetId = 1;
+  const w = new World(BRIEFS.find((q) => q.id === 'duel')!.make(1)), s = w.ships[0], e = w.ships[1]; e.ai = false; e.bats.forEach((b) => (b.auto = false)); e.x = 9000; e.y = 9000; s.bats[0].targetId = 1;
   for (let i = 0; i < 900; i++) w.step();
   assert.equal(s.shots, 0); w.fire(s, 0);
   for (let i = 0; i < 700; i++) w.step();
   assert.ok(s.shots > 0 && s.shots <= 9, `shots ${s.shots}`);
 });
 test('guns hold fire on a submerged submarine', () => {
-  const w = new World(BRIEFS[2].make(1)), s = w.ships[0], u = w.ships[1]; u.ai = false; u.bats.forEach((b) => (b.auto = false)); u.x = 0; u.y = 1500; s.bats.forEach((b) => { b.auto = false; b.targetId = 1; b.salvo = 1; });
+  const w = new World(BRIEFS.find((q) => q.id === 'hunter')!.make(1)), s = w.ships[0], u = w.ships[1]; u.ai = false; u.bats.forEach((b) => (b.auto = false)); u.x = 0; u.y = 1500; s.bats.forEach((b) => { b.auto = false; b.targetId = 1; b.salvo = 1; });
   for (let i = 0; i < 300; i++) w.step();
   assert.equal(s.shots, 0); assert.equal(w.torps.length, 0);
 });

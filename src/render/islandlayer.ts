@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { V3 } from './geo.ts';
-import { LAID } from './sea.ts';
+import { OVER } from './sea.ts';
 import { loneUniforms, shipMaterial } from './shipmodel.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { PK } from './particles.ts';
@@ -70,7 +70,7 @@ export class IslandLayer {
   private v: View; root = new THREE.Group(); private u: ShipUniforms = loneUniforms(); private mat = shipMaterial(this.u); private g: Ground | null = null; private works: THREE.Mesh[] = []; private men: THREE.InstancedMesh; private tanks: THREE.InstancedMesh; private pits: THREE.InstancedMesh; private pm: THREE.ShaderMaterial; private o = new THREE.Object3D(); private col = new THREE.Color(); private smoke = 0; /** at the headquarters mast: the garrison's flag, and the other once it is taken */ private flags: Flags[] = [];
   constructor(v: View) {
     this.v = v; const lit = new THREE.MeshLambertMaterial({ color: 0xffffff }); this.men = new THREE.InstancedMesh(soldier().build(), lit, MAX); this.tanks = new THREE.InstancedMesh(tank().build(), this.mat, 60); for (const m of [this.men, this.tanks]) { m.castShadow = true; m.frustumCulled = false; m.count = 0; this.root.add(m); } this.men.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX * 3), 3);
-    this.pm = new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSide, uniforms: { light: { value: new THREE.Color(1, 1, 1) } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 light;varying vec2 p;void main(){float r=length(p)+.12*sin(atan(p.y,p.x)*7.)+.07*sin(atan(p.y,p.x)*13.+2.);float a=smoothstep(1.,.62,r);vec3 c=mix(vec3(.055,.045,.035),vec3(.30,.25,.18),smoothstep(.25,.6,r));gl_FragColor=vec4(c*light,a*.88);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
+    this.pm = new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: { light: { value: new THREE.Color(1, 1, 1) } }, vertexShader: 'varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 light;varying vec2 p;void main(){float r=length(p)+.12*sin(atan(p.y,p.x)*7.)+.07*sin(atan(p.y,p.x)*13.+2.);float a=smoothstep(1.,.62,r);vec3 c=mix(vec3(.055,.045,.035),vec3(.30,.25,.18),smoothstep(.25,.6,r));gl_FragColor=vec4(c*light,a*.88);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' });
     this.pits = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4, 2.4), this.pm, 230); this.pits.frustumCulled = false; this.pits.renderOrder = -8; this.pits.count = 0; this.root.add(this.pits);
   }
   private park = new Dispersal();
@@ -86,7 +86,7 @@ export class IslandLayer {
   update(w: World, dt: number) {
     const g = w.ground, v = this.v, near = v.mpp; this.root.visible = !!g && near < 9; if (!g || near >= 9) return; if (this.g !== g) this.build(g); this.hoist(w, g, dt); if (!this.park.root.parent) this.root.add(this.park.root); this.park.update(w, v); this.pm.uniforms.light.value.copy(v.lightC);
     this.works.forEach((m) => { const q = m.userData as { x: number; y: number }; m.position.set(q.x - v.x, q.y - v.y, 0); m.visible = near < 5; });
-    const o = this.o; let n = 0, k = 0; o.rotation.set(0, 0, 0); this.pits.count = g.pits.length; g.pits.forEach((p, i) => { o.position.set(p.x - v.x, p.y - v.y, 0.06); o.rotation.z = p.x; o.scale.setScalar(p.r); o.updateMatrix(); this.pits.setMatrixAt(i, o.matrix); }); this.pits.instanceMatrix.needsUpdate = true;
+    const o = this.o; let n = 0, k = 0; o.rotation.set(0, 0, 0); this.pits.count = g.pits.length; g.pits.forEach((p, i) => { o.position.set(p.x - v.x, p.y - v.y, 0.4); o.rotation.z = p.x; o.scale.setScalar(p.r); o.updateMatrix(); this.pits.setMatrixAt(i, o.matrix); }); this.pits.instanceMatrix.needsUpdate = true;
     for (const s of g.squads) {
       const lag = v.lag * s.v, x = s.x + Math.sin(s.hdg) * lag, y = s.y + Math.cos(s.hdg) * lag; if (!v.onScreen(x, y, 60)) continue; const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), rot = Math.PI / 2 - s.hdg;
       if (s.kind === 'tank') { if (k < 60) { o.position.set(x - v.x, y - v.y, 0); o.rotation.z = rot; o.scale.setScalar(1); o.updateMatrix(); this.tanks.setMatrixAt(k++, o.matrix); } continue; }
