@@ -4,7 +4,7 @@ import type { R } from './flags.ts';
 import { clamp, smooth } from '../sim/math.ts';
 
 /** A flag on its staff: hoist in ship metres and the size of the cloth. */
-export interface FlagSpot { nation: string; x: number; /** metres to port of the middle line */ y?: number; z: number; s: number }
+export interface FlagSpot { nation: string; x: number; /** off the centreline, to port */ y?: number; z: number; s: number }
 /** The ensign flown in a given year. */
 export const ensign = (nation: string, year: number): R[] => FLAGS[nation + (year < 1918 ? '-old' : year < 1950 ? '-mid' : '')] ?? FLAGS[nation] ?? FLAGS.Germany;
 

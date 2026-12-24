@@ -19,6 +19,7 @@ import type { Aim, Tracker } from './directors.ts';
 import { DeckLayer } from './decklayer.ts';
 import { WellLayer } from './landinglayer.ts';
 import { AMPH, newLanding } from '../sim/landing.ts';
+import { holdElev } from '../sim/elevation.ts';
 
 const NOISE = /* glsl */ `
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -60,7 +61,7 @@ export function shipMaterial(u: ShipUniforms) {
       #endif
       c*=1.-.35*uWet*up;float ch=smoothstep(1.-uChar*.75,1.25-uChar*.6,fbm(vL.xy*.12+3.)+.12*fine);ch*=step(.01,uChar);if(uBurns>0){float rag=fbm(vL.xy*.33+vL.z*.2)*.9+.25*fine;for(int i=0;i<16;i++){if(i>=uBurns)break;vec4 b=uBurn[i];ch=max(ch,smoothstep(1.25,.45,length((vL.xy-b.xy)*vec2(.8,1.))/b.z+rag-.5)*b.w*.93);}}c=mix(c,vec3(.025,.023,.022),ch);
       c=mix(c,vec3(.8,.84,.88),uSnow*up*smoothstep(.25,.6,big+fine*.4)*ao);
-      if(uWash.z>.01&&vL.z>0.){float h=uWash.y-vL.z,j=vn(vec2(vL.x*.35+uWash.w*2.4,vL.y*.5))*.6+vn(vec2(vL.x*1.1+uWash.w*4.4,vL.y*1.4))*.4,e=smoothstep(uWash.x-2.,uWash.x+7.,vL.x+(j-.5)*9.-abs(vL.y)*.35),w=e*smoothstep(-.25,.35,h+(j-.5)*.9)*uWash.z;
+      if(uWash.z>.01&&vL.z>0.){float h=uWash.y-vL.z,j=vn(vec2(vL.x*.35+uWash.w*2.4,vL.y*.5))*.6+vn(vec2(vL.x*1.1+uWash.w*4.4,vL.y*1.4))*.4,e=smoothstep(.25,.6,vLN.z/max(length(vLN),1e-4))*smoothstep(uWash.x-2.,uWash.x+7.,vL.x+(j-.5)*9.-abs(vL.y)*.35),w=e*smoothstep(-.25,.35,h+(j-.5)*.9)*uWash.z;
         float f=smoothstep(.42,.72,j+.35*(1.-smoothstep(uWash.x+1.,uWash.x+14.,vL.x))-.12*min(h,1.5));c=mix(c,mix(vec3(.05,.13,.135),vec3(.80,.86,.87),f),clamp(w*(.72+.28*f),0.,.97));}
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,uWet*up);`)
@@ -149,7 +150,7 @@ export class ShipModel {
     if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u); this.body.add(this.deck.root); }
     if (GEAR[c.id]) { this.floats = new FloatLayer(this); this.body.add(this.floats.root); }
     if (AMPH[c.id]) { this.well = new WellLayer(c, this.u); this.body.add(this.well.root); this.well.pose(newLanding(c.id)!); }
-    this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
+    this.pose(c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }
   /** Search aerials go round while the radars are up; directors share out `aims` and go back to rest when there is nothing left to look at. */
   turn(dt: number, up: boolean, aims: Aim[], mpp: number, /** shaft speed, 1 for full ahead */ shaft = 1) {
@@ -176,8 +177,8 @@ export class ShipModel {
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
-        const j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
-        if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
+        const el = holdElev(d.w, s.elev), j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(el * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -el * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.lids && g.lids.visible) {
         const { cells, hinge, lidZ } = g.model, n = cells!.length;

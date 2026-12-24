@@ -8,7 +8,7 @@ const W: Record<string, Weapon> = {};
 const gun = (id: string, name: string, g: G) => { W[id] = { kind: 'gun', id, name, train: g.cal > 200 ? 3 : g.cal > 100 ? 7 : 15, casing: g.cal < 130, ap: g.cal > 70, engage: Math.round(g.maxRange * 0.65), icon: g.barrels > 1 ? (g.cal > 200 ? 'turret2' : 'dual') : 'single', armor: 0, ...g } as Weapon; };
 const like = (id: string, of: string, o: Partial<Weapon>) => { W[id] = { ...(W[of] ?? WEAPONS[of]), ...o, id } as Weapon; };
 gun('uk12_35t', '12"/35 Mk VIII twin', { cal: 305, len: 35, mass: 386, v0: 721, maxElev: 13, maxRange: 12000, rof: 0.7, barrels: 2, rounds: 160, size: 5.6, armor: 254 });
-gun('uk12_40t', '12"/40 Elswick twin', { cal: 305, len: 40, mass: 386, v0: 732, maxElev: 14, maxRange: 13700, rof: 0.75, barrels: 2, rounds: 160, size: 5.8, armor: 254 });
+gun('uk12_40t', '12"/40 Elswick twin', { cal: 305, len: 40, mass: 386, v0: 732, maxElev: 13, maxRange: 13700, rof: 0.75, barrels: 2, rounds: 160, size: 5.8, armor: 254 });
 gun('uk6_40', '6"/40 QF single', { cal: 152.4, len: 40, mass: 45.4, v0: 671, maxElev: 15, maxRange: 9140, rof: 5, barrels: 1, rounds: 200, size: 2.3 });
 gun('uk6_40c', '6"/40 QF casemate', { cal: 152.4, len: 40, mass: 45.4, v0: 671, maxElev: 14, maxRange: 9140, rof: 5, barrels: 1, rounds: 200, size: 2.5, armor: 152 });
 gun('uk47mm', '3 pdr/40 Hotchkiss', { cal: 47, len: 40, mass: 1.5, v0: 610, maxElev: 25, maxRange: 4600, rof: 20, barrels: 1, rounds: 300, size: 0.9 });
@@ -57,7 +57,7 @@ gun('ru203_50c', '8"/50 Obukhov 1905 casemate', { cal: 203, len: 50, mass: 112, 
 gun('ru203_45', '8"/45 Canet single', { cal: 203, len: 45, mass: 87.8, v0: 900, maxElev: 18, maxRange: 13500, rof: 1, barrels: 1, rounds: 110, size: 3 });
 gun('ru203_45b', '8"/45 Canet, single turret', { cal: 203, len: 45, mass: 87.8, v0: 900, maxElev: 18, maxRange: 13500, rof: 1, barrels: 1, rounds: 95, size: 3.6, armor: 152 });
 gun('ru229_35', '9"/35 Obukhov single', { cal: 229, len: 35, mass: 126, v0: 650, maxElev: 15, maxRange: 9100, rof: 0.6, barrels: 1, rounds: 60, size: 3, armor: 25 });
-gun('ru102_60t', '102 mm/60 Obukhov twin in a monitor turret', { cal: 102, len: 60, mass: 17.5, v0: 823, maxElev: 60, maxRange: 16800, rof: 10, barrels: 2, rounds: 300, size: 4, armor: 50 });
+gun('ru102_60t', '102 mm/60 Obukhov twin in a monitor turret', { cal: 102, len: 60, mass: 17.5, v0: 823, maxElev: 30, maxRange: 16100, rof: 10, barrels: 2, rounds: 300, size: 4, armor: 50 });
 gun('bm14', 'WM-18 140 mm rocket launcher, 18 tubes', { cal: 140, len: 8, mass: 39.6, v0: 400, maxElev: 45, maxRange: 9800, rof: 4, barrels: 18, rounds: 180, size: 1.4, armor: 0 });
 gun('ru203_35', '8"/35 Obukhov single', { cal: 203, len: 35, mass: 87.8, v0: 666, maxElev: 15, maxRange: 9100, rof: 0.6, barrels: 1, rounds: 100, size: 2.8 });
 gun('ru203_35t', '8"/35 Obukhov twin barbette', { cal: 203, len: 35, mass: 87.8, v0: 666, maxElev: 15, maxRange: 9100, rof: 0.6, barrels: 2, rounds: 200, size: 3.8, armor: 51 });

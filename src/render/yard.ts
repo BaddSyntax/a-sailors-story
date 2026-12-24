@@ -1,6 +1,6 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { openRail, trim } from './fittings.ts';
+import { decksIn, openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
 import { headOf } from './directors.ts';
 import type { Head } from './directors.ts';
@@ -80,7 +80,7 @@ export class Yard {
       if (o.rail !== false && z1 - z0 > 1.5) { if (late) openRail(this, pts, z1); else this.coam(pts, z1, 0.75); }
       if (z1 - z0 > 1.9) trim(this, pts, z0, z1, { ports: late, step: late ? 2.7 : 4.6 }); if (late) continue;
       // Portholes and doors along the sides.
-      for (let x = x0 + 1.6; x < x1 - 1.4; x += 2.3) { const f = (x - x0) / (x1 - x0), h = h0 + (h1 - h0) * f; for (const q of [1, -1]) this.g.box(x, s * y + q * (h + 0.01), z0 + (z1 - z0) * 0.55, 0.35, 0.04, 0.35, this.p.dark, this.p.dark, K.DARK); }
+      for (let x = x0 + 1.6; x < x1 - 1.4; x += 2.3) { const f = (x - x0) / (x1 - x0), h = h0 + (h1 - h0) * f; const D = decksIn(z1 - z0), dh = (z1 - z0) / D; for (const q of [1, -1]) for (let d = 0; d < D; d++) this.g.box(x, s * y + q * (h + 0.01), z0 + d * dh + Math.min(1.5, dh * 0.55), 0.35, 0.04, 0.35, this.p.dark, this.p.dark, K.DARK); }
     }
   }
   /** Bulwark round a deck edge. */
@@ -169,7 +169,7 @@ export class Yard {
     if (m.top) { const g = new Geo(); g.add(m.top); const track = d.move === 'track'; this.spins.push({ gear: id, tip: track ? headOf(id, m) ?? undefined : undefined, x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
-  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length, k0 = this.flags.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; for (const q of this.flags.slice(k0)) q.y = (q.y ?? 0) + dy; }
+  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length, e0 = this.flags.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; for (const q of this.flags.slice(e0)) q.y = (q.y ?? 0) + dy; }
   catapult(x: number, y: number, z: number, l: number, rot: number) { const { p } = this, g = new Geo(); this.g.cyl(x, y, z - 0.6, z, 1.6, 1.6, p.steel, p.roof); g.box(0, 0, 0, l, 1.7, 1, p.steel, shade(p.roof, 1.1), K.GRATE); for (const d of [0.55, -0.55]) g.box(0, d, 1, l, 0.16, 0.13, p.dark, shade(p.steel, 1.3), K.STEEL); this.spins.push({ x, y, z, g, kind: 'cat', rate: 0, face: 0, rest: rot, l }); }
   crane(x: number, y: number, z: number, h: number, tx: number, ty: number, tz: number) { const { g, p } = this; g.cyl(x, y, z, z + h, 0.7, 0.7, p.steel, p.roof); const l = Math.hypot(tx - x, ty - y), up = tz - z - h * 0.8, b = new Geo(); b.tube([0, 0, 0], [l, 0, up], 0.32, 0.14, shade(p.steel, 1.12), 6); b.tube([0, 0, h * 0.2], [l, 0, up], 0.05, 0.05, p.dark, 4); this.spins.push({ x, y, z: z + h * 0.8, g: b, kind: 'crane', rate: 0, face: 0, rest: Math.atan2(ty - y, tx - x), l, up }); }
   /** Cargo hatch with coaming and tarpaulin. */

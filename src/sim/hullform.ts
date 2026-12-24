@@ -8,7 +8,7 @@ import type { Plan } from './shipplan.ts';
    body floats at the tonnage in the book. */
 
 export type P3 = [number, number, number];
-export interface Station { t: number; x: number; /** half beam at the deck and at the waterline, height of the deck */ d: number; w: number; z: number }
+export interface Station { t: number; x: number; /** half beam at the deck and at the waterline, height of the deck */ d: number; w: number; z: number; /** beside a step in the deck: height of the lower side */ low?: number }
 /** Shares of a full rectangle that a section fills: amidships, at the bow and at the stern, for the finest and the fullest hull of the kind. */
 const FILL: Record<string, [number, number, number, number, number, number]> = {
   bb: [0.86, 0.99, 0.4, 0.9, 0.48, 0.94], pre: [0.8, 0.985, 0.42, 0.86, 0.45, 0.88], cr: [0.78, 0.985, 0.4, 0.92, 0.46, 0.96],
@@ -29,7 +29,7 @@ export class HullForm {
     let i = 1; for (const [t, k] of ts) { const near = cuts.find((q) => Math.abs(q - t) < E * 1.5), x = (Math.min(0.99999, Math.max(0.00001, near ?? t)) - 0.5) * L; while (i < a.length - 1 && a[i][0] < t) i++; const A = a[i - 1], B = a[i], f = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0] || 1))), q = (j: number) => ((A[j] + (B[j] - A[j]) * f) * p.dim[1]) / 2; this.st.push({ t, x, d: Math.max(0.03, q(1)), w: Math.max(0.0, q(2)), z: deckZ(o.z, near ?? t, k) }); }
     // Fair the widths; heights keep their steps.
     const st = this.st; for (let k = 0; k < 4; k++) for (const f of ['d', 'w'] as const) { let was = st[0][f]; for (let j = 1; j < st.length - 1; j++) { const v = st[j][f]; st[j][f] = (was + 2 * v + st[j + 1][f]) / 4; was = v; } }
-    for (let j = 1; j < st.length; j++) if (st[j].x === st[j - 1].x) for (const f of ['d', 'w'] as const) st[j][f] = st[j - 1][f] = (st[j][f] + st[j - 1][f]) / 2; // both sides of a step meet
+    for (let j = 1; j < st.length; j++) if (st[j].x === st[j - 1].x) { st[j].low = st[j - 1].low = Math.min(st[j].z, st[j - 1].z); for (const f of ['d', 'w'] as const) st[j][f] = st[j - 1][f] = (st[j][f] + st[j - 1][f]) / 2; } // both sides of a step meet
   }
   /** Shift of the stem (towards the stern) at a height, m. */
   stem(z: number) {
@@ -55,7 +55,7 @@ export class HullForm {
     if (tw) { const O = this.ty + s.w * this.tk * this.slim; for (let i = 0; i <= ROWS; i++) { const u = i < ROWS ? u0 + (1 - u0) * Math.pow(SIN[i], this.slim < 1 ? 1 : 2 / n) : u0; r.push(P(this.ty + this.arm(s, u), -D * u)); } for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) { const z = 0.5 + (s.z - 0.5) * h; r.push(P(O + (Math.max(s.d, 0.03) - O) * Math.min(1, Math.max(0, (z - 0.5) / Math.max(0.5, tw[1] - 0.5))), z)); } return r; }
    
     for (let i = 0; i < ROWS; i++) { const u = u0 + (1 - u0) * Math.pow(SIN[i], 2 / n); r.push(P(s.w * this.out(n, u), -D * u)); } r.push(P(s.w * this.out(n, u0), -D * u0));
-    for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) r.push(P(s.w + (s.d - s.w) * Math.pow(h, fl), 0.5 + (s.z - 0.5) * h)); return r;
+    for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) { const z = 0.5 + (s.z - 0.5) * h, e = s.low === undefined ? h : Math.min(1, (z - 0.5) / Math.max(0.1, s.low - 0.5)); r.push(P(s.w + (s.d - s.w) * Math.pow(e, fl), z)); } return r;
   }
   private wide(x: number) { let i = 1; const st = this.st; while (i < st.length - 1 && st[i].x < x) i++; const a = st[i - 1], b = st[i]; return a.w + (b.w - a.w) * Math.max(0, Math.min(1, (x - a.x) / (b.x - a.x || 1))); }
   /** Half breadth at a height below the waterline. */

@@ -48,7 +48,7 @@ export function sovremennyy(c: ShipClass) {
   g.cyl(-57, 0, d(-57) - 0.2, 5.1, 3.2, 3.2, S, ROOF, K.DECK, 1, 28); g.prism(slab(-66, -57, 1.4, 1.4, 0.2), d(-60), d(-60) + 0.5, S, WELL, K.DECK); two((s) => { tram(g, [[-76, s * 3.6], [-66, s * 4.2], [-54, s * 7.2], [-24, s * 7.9]], d); g.cyl(-74.6, s * 5.4, d(-74), d(-74) + 1, 0.9, 0.9, S, ROOF, K.STEEL, 1, 14); }); for (const [x, v] of [[-68, 0], [-65, 2], [-65, -2]]) g.box(x, v, d(x), 1.4, 1.4, 0.8, S, WELL, K.STEEL, v * 0.3);
   // Forecastle: gun ring with its handling crane, breakwater, windlass.
   g.cyl(48.6, 0, d(48) - 0.3, d(48.6) + 0.3, 3.4, 3.4, S, ROOF, K.DECK, 1, 28); two((s) => { g.box(44.6, s * 1.2, d(44), 1.2, 1.4, 0.8, S, WELL); for (const x of [15.6, 18, 20.4, 22.8, 25.2]) g.box(x, s * 6.7, d(x) - 0.1, 0.5, 2.8, 0.5, S); for (const q of [5.5, 7.9]) pipe(g, [15, s * q, d(15) + 0.3], [26, s * q, d(26) + 0.3], 0.16, S); });
-  gearRow(y, [-72, -66, -61, -54, -48, 30, 34, 43, 48, 54, 60, 66]); hullNo(y, '441', 44, 4.9, 2.4, F); y.breakwater(57.6, 5.4, 1.1); y.anchors(63, 72.5, 1.5, 1.1, 0.8); g.tube([77, 0, d(77)], [77, 0, d(77) + 4], 0.06, 0.04, lite, 5); y.flag('USSR', -20.6, 26.4, 2.2); return y;
+  gearRow(y, [-72, -66, -61, -54, -48, 30, 34, 43, 48, 54, 60, 66]); hullNo(y, '441', 44, 4.9, 2.4, F); y.breakwater(57.6, 5.4, 1.1); y.anchors(63, 72.5, 1.5, 1.1, 0.8); g.tube([77, 0, d(77)], [77, 0, d(77) + 4], 0.06, 0.04, lite, 5); for (const z of [23.76, 26.2]) g.tube([-20.6, 0, z], [-17.8, 0, z], 0.07, 0.07, S, 5); y.flag('USSR', -20.6, 26.4, 2.2); return y;
 }
 
 /** Krivak: box launcher and low houses along the forecastle, bridge under a crowd of masts, squat funnel, two gun houses on the step down to the quarterdeck. */

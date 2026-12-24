@@ -259,8 +259,16 @@ export function movePlanes(w: World) {
 }
 
 /** The AI air officer: patrol, search, strike and hunt submarines. */
+/** Should this boat be on the surface for her aircraft: to send it up, or to take it back? */
+export function scoutUp(w: World, s: Ship) {
+  if (!s.air.length || w.weather.wind > 6 || w.light < 0.4 || [...w.contacts[s.side].values()].some((c) => { const o = w.ships[c.id]; return !o.sunk && !o.out && w.t - c.t < 300 && Math.hypot(c.x - s.x, c.y - s.y) < 12000; })) return false;
+  const f = flights(w, s); if (f.length) return f.some((q) => q.left > 0 || q.phase === 'home'); return s.air.some((a) => a.ready > 0 && PLANES[a.type].loads.some((l) => l.role === 'scout')) && !w.contacts[s.side].size && w.t - (s.mind.flown ?? -1e9) > 5400;
+}
 function airBoss(w: World, s: Ship) {
-  if (s.cls.type === 'SS') return; // too long on the surface to be worth it unless a player says so
+  if (s.cls.type === 'SS') { // one look round, when nobody is near; the boat dives while it is away
+    if (!s.ai || !scoutUp(w, s)) return; const g = s.air.find((a) => a.ready > 0 && PLANES[a.type].loads.some((l) => l.role === 'scout')); if (!g || flights(w, s).length || deckState(w, s, PLANES[g.type])) return;
+    const t = PLANES[g.type], r = Math.min(60000, t.cruise * t.endurance * 0.2), b = (s.mind.x || s.mind.y ? bearing(s.x, s.y, s.mind.x, s.mind.y) : s.hdg) + w.rng.gauss() * 0.3; if (!launch(w, s, g.type, t.loads.find((l) => l.role === 'scout')!.id, 1, { x: s.x + Math.sin(b) * r, y: s.y + Math.cos(b) * r })) s.mind.flown = w.t; return;
+  }
   const mine = flights(w, s), up = (r: Role) => mine.filter((f) => f.load.role === r), ready = (r: Role, pred = (_: PlaneType, l: Load) => !!l) => { let best: { g: AirGroup; t: PlaneType; l: Load } | null = null; for (const g of s.air) { const t = PLANES[g.type]; if (g.ready < 1 || deckState(w, s, t)) continue; for (const l of t.loads) if (l.role === r && pred(t, l) && canArm(s, t, l).n > 0 && (!best || g.ready > best.g.ready)) best = { g, t, l }; } return best; };
   s.mind.wind = s.cls.type === 'CV' && s.air.some((g) => g.ready > 0 && PLANES[g.type].kind !== 'helo' && deckState(w, s, PLANES[g.type])?.startsWith('Needs')) ? w.t + 300 : s.mind.wind;
   if (mine.some((f) => f.left > 0)) { s.mind.wind = w.t + 60; return; } const foes = [...w.contacts[s.side].values()].filter((c) => !w.ships[c.id].sunk && !w.ships[c.id].out && w.t - c.t < 300), ships = foes.filter((c) => w.ships[c.id].depth < 3 && w.ships[c.id].cls.type !== 'SS'), subs = foes.filter((c) => w.ships[c.id].cls.maxDepth); const threat = foes.length ? bearing(s.x, s.y, foes[0].x, foes[0].y) : s.mind.x || s.mind.y ? bearing(s.x, s.y, s.mind.x, s.mind.y) : s.hdg;

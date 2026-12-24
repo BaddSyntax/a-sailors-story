@@ -19,6 +19,8 @@ const SAM = { role: 'sam' as const, launcher: 'arm' as const }, ACT = { homing: 
 
 // ---- United States, guns
 heavy('us14_45tr', '14"/45 triple', { cal: 355.6, len: 45, mass: 680, v0: 792, maxElev: 30, maxRange: 31360, rof: 1.75, barrels: 3, rounds: 300, size: 7.6, armor: 457 });
+heavy('us5_54t', '5"/54 Mk 41 twin', { cal: 127, len: 54, mass: 31.75, v0: 808, maxElev: 45, maxRange: 23690, rof: 15, barrels: 2, train: 25, casing: true, ap: false, engage: 14500, rounds: 900, icon: 'dual', size: 3, armor: 60 });
+heavy('de508', '50.8 cm twin (H-44 study)', { cal: 508, len: 52, mass: 2200, v0: 820, maxElev: 30, maxRange: 47500, rof: 1.5, barrels: 2, train: 4, casing: true, rounds: 400, size: 10.4, armor: 385 });
 heavy('us14_45t', '14"/45 twin', { cal: 355.6, len: 45, mass: 680, v0: 792, maxElev: 15, maxRange: 21000, rof: 1.75, barrels: 2, rounds: 200, size: 6.8, armor: 406 });
 heavy('us14_50tr', '14"/50 triple', { cal: 355.6, len: 50, mass: 680, v0: 823, maxElev: 30, maxRange: 33650, rof: 1.75, barrels: 3, rounds: 300, size: 7.8, armor: 457 });
 heavy('us16_45t', '16"/45 Mk 5 twin', { cal: 406.4, len: 45, mass: 1016, v0: 768, maxElev: 30, maxRange: 32000, rof: 1.5, barrels: 2, rounds: 200, size: 7.6, armor: 457 });
@@ -286,6 +288,9 @@ msl('talos7', 'Talos, Mk 7 launcher', { ...SAM, speed: 850, range: 185000, min: 
 msl('essm56', 'Evolved Sea Sparrow, Mk 56, 12 cells', { role: 'sam', launcher: 'vls', speed: 1200, range: 50000, min: 1500, warhead: 39, ceil: 15000, tubes: 12, rounds: 12, gap: 1.5, size: 1.8, channels: 2, pk: 0.8, len: 3.66, dia: 0.25 });
 small('uk55', '5.5"/50 BL Mk I single', { cal: 139.7, len: 50, mass: 37.2, v0: 850, maxElev: 25, maxRange: 16250, rof: 12, barrels: 1, rounds: 150, size: 2.1 });
 small('uk47s', '4.7"/45 BL Mk I single', { cal: 119.4, len: 45, mass: 22.7, v0: 814, maxElev: 30, maxRange: 14450, rof: 6, barrels: 1, rounds: 120, size: 2, armor: 3 });
+heavy('uk18_40', '18"/40 Mk I single', { cal: 457.2, len: 40, mass: 1506, v0: 692, maxElev: 30, maxRange: 26400, rof: 1, barrels: 1, rounds: 60, size: 7.4, armor: 229 });
+small('uk47how', '4.7" howitzer', { cal: 120, len: 18, mass: 20.4, v0: 300, maxElev: 45, maxRange: 6200, rof: 5, barrels: 1, rounds: 100, size: 1.4, armor: 3 });
+small('uk37how', '3.7" howitzer', { cal: 94, len: 13, mass: 9.1, v0: 297, maxElev: 40, maxRange: 5500, rof: 8, barrels: 1, rounds: 150, size: 1.3, armor: 3 });
 small('uk3ha', '3"/45 QF 20 cwt high-angle', { cal: 76.2, len: 45, mass: 7.3, v0: 762, maxElev: 45, maxRange: 10740, rof: 13, barrels: 1, rounds: 250, size: 1.4, armor: 0 });
 auto('uk40staag', '40 mm Bofors twin, STAAG Mk 2', 4500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 2, train: 35, rounds: 3000, size: 2 });
 auto('uk40bof', '40 mm Bofors single, Boffin', 3500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 1, train: 40, rounds: 1500, size: 1.2 });
@@ -297,7 +302,7 @@ small('jp127a', '12.7 cm/50 3rd Year twin, Model A', { cal: 127, len: 50, mass: 
 torp('t93q5', '61 cm Type 93 quintuple', 5, 48, 20000, 490, 2.7, { engage: 11000, train: 8 });
 auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 219, maxElev: 45, maxRange: 4800, rof: 3, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
-small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 45, maxRange: 22200, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
+small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 40, maxRange: 21900, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });
 msl('yj12s', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 7, dia: 0.6, rcs: 0.5 });
 // Drums and universal cells of the Type 051C, 052C and 052D, and the Korean missiles.

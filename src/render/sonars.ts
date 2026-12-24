@@ -11,7 +11,7 @@ const SET: Row = {
   losangeles: [['bqq5']], virginia: [['bqq10']], zumwalt: [['sqs60']], avenger: [['sqq32', 0.18]],
   z39: [['sgeraet', 0.32]], typeXXI: [['ghg', 0.36]], bremen: [['dsqs23']], sachsen: [['dsqs23']], dezeven: [['dsqs23']], type212: [['dbqs40']],
   belfast: [['t128', 0.32]], cossack: [['t128', 0.3]], bluebell: [['t128', 0.28]], abdiel: [['t128', 0.3]], hunt2: [['t128', 0.3]], upholder: [['t128', 0.34]], lochfada: [['t144', 0.28]], riverff: [['t144', 0.28]], algerine: [['t144', 0.28]],
-  exeter: [['t184', 0.3]], antrim: [['t184', 0.32]], leander: [['t184', 0.3], ['t170', 0.2]], broadsword: [['t2016', 0.3]], invincible: [['t2016', 0.33]], daring: [['mfs7000']], trafalgar: [['t2020']], astute: [['t2076']],
+  exeter: [['t184', 0.3]], antrim: [['t184', 0.32]], leander: [['t184', 0.3], ['t170', 0.2]], broadsword: [['t2016', 0.3]], invincible: [['t2016', 0.33]], illustrious14: [['t2016', 0.33]], daring: [['mfs7000']], trafalgar: [['t2020']], astute: [['t2076']],
   fubuki: [['t93sonar', 0.3]], yukikaze: [['t93sonar', 0.3]], akizuki: [['t93sonar', 0.3]], yubari: [['t93sonar', 0.3]], i19: [['t93sonar']],
   kirov: [['horsejaw']], udaloy: [['horsejaw']], sovremennyy: [['bullhorn', 0.33]], slava: [['bullhorn', 0.34]], kara: [['bullnose']], krivak: [['bullnose']], kronstadt: [['bullnose']], kashin: [['wolfpaw', 0.3]], grisha: [['argun', 0.26]], kiev: [['moosejaw']], neustrashimy: [['zvezda']], gorshkov: [['zarya']],
   foxtrot: [['hercules']], charlie: [['kerch']], alfa: [['alfaokean']], victor3: [['sharkgill']], akula: [['sharkgill']], oscar2: [['sharkgill']], kilo: [['rubikon']], severodvinsk: [['irtysh']], nanchang: [['sjd']],
@@ -22,7 +22,7 @@ const SET: Row = {
   ...keel('t93sonar', 0.3, 'mutsuki hatsuharu shigure asashio yugumo shimakaze matsu otori shimushu mikura kaibokan2 ch28 w19 kitakami nagara'),
   ...keel('t128', 0.3, 'stlaurent plover dragonfly bendigo sheffield penelope hobart'), ...keel('t170', 0.28, 'puma salisbury mermaid73'), ...keel('t184', 0.3, 'godavari'), ...keel('sgeraet', 0.32, 'z23'), ...keel('argun', 0.26, 'kotor kaszub'), ...bow('moosejaw', 'moskva'),
   ...keel('sqs23', 0.31, 'lutjens doria64 vveneto impavido baleares73'), ...keel('sqs56', 0.3, 'descubierta minerva yavuz hydra92'), ...keel('sqs4', 0.3, 'isuzu'), ...bow('sqs26', 'kongo atago07 maya20'), ...bow('oqs4', 'takanami'), ...bow('dsqs23', 'brandenburg sejong'), ...bow('sjd', 'lanzhou kunming'), ...keel('bullhorn', 0.33, 'guangzhou maanshan xuzhou'),
-  ...keel('qc', 0.34, 'tarpon sargo balao tench'), ...bow('sharkgill', 'su_typhoon su_delta4 su_sierra su_komsomolets'), ...bow('kerch', 'su_yankee su_delta1 su_delta2 su_delta3 su_victor1 su_victor2 su_papa'), ...keel('tamir', 0.34, 'su_whiskey su_quebec su_zulu'), ...bow('bqq5', 'sturgeon'), ...bow('t2020', 'ssn_swiftsure'),
+  ...keel('qc', 0.34, 'tarpon sargo balao tench'), ...bow('sharkgill', 'su_typhoon su_delta4 su_sierra su_komsomolets'), ...bow('kerch', 'su_yankee su_delta1 su_delta2 su_delta3 su_victor1 su_victor2 su_papa'), ...keel('tamir', 0.34, 'su_whiskey su_quebec su_zulu'), ...bow('bqq5', 'sturgeon'), ...bow('t2020', 'ssn_swiftsure hms_splendid'),
   ...bow('bullnose', 'kynda kanin'), ...keel('argun', 0.26, 'koni parchim2'), ...keel('hercules', 0.28, 'petya mirka poti'), ...keel('tamir', 0.28, 'sverdlov skoryy t43 t58'),
 };
 const TOWED: Record<string, [string, number][]> = { kirov: [['horsetail', -0.44]], udaloy: [['horsetail', -0.46]], kiev: [['marestail', -0.46]] };

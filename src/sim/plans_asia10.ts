@@ -91,14 +91,14 @@ export const PLANS_ASIA10: Plan[] = [
     blurb: 'The last of the armoured Baltic gunboats, with an 8-inch gun on each bow. Renamed Krasnoye Znamya she fought for Leningrad, was sunk by Finnish motor torpedo boats in 1942, and was raised to fight on.',
     hull: { z: [0, 2.1, 22, 2.2, 22.4, 3.4, 61, 3.4, 61.4, 4.7, 100, 5], rake: 1.4, form: 'cr', bow: 'ram', stern: 'round', ports: 1, plank: true },
     parts: [['h', 23.6, 35, 0.4, 2], ['h', 47, 62, 0.4, 0.9], ['b', 73, 77.6, 0.56, 'fly', 1, { top: 7.6 }], ['f', 56.1, 12.8, 2.8, 2.6, { rake: 0.4 }], ['m', 18.9, 26.4, 'pole', { rake: 0.8, gaff: 1 }], ['m', 66.3, 28.4, 'pole', { rake: 0.8, yards: [14.4, 3.2] }], ['o', [42, 57.4], 0.8, 8.5, 0.8], ['v', [50, 54, 60], 0.3, 0.5]],
-    guns: [['ru203_45', 70.4, 0.86, 0], ['ru6_45', 13.4, 0, 0.1], ['uk47mm', [53, 41.4, 30.4, 92, 65], 0.8, 0.05], ['uk18t', [88], 0.5]],
+    guns: [['ru203_45', 70.4, 0.86, 0], ['ru6_45', 13.4, 0, 0.1], ['uk47mm', [53, 41.4, 30.4, 92, 65], 0.8, 0.05], ['uk18t', 88, 0.3]],
   },
   {
     id: 'kazarsky', name: 'Kazarsky', cls: 'Kazarsky class', nation: 'Russia', type: 'PG', role: 'Torpedo gunboat', year: 1890, paint: 'victorian', dim: [60.2, 7.4, 2.6], t: [394, 432], kts: 21, power: '3,500 ihp, 1 shaft, triple expansion', crew: 65,
     blurb: 'A Schichau boat meant to hunt torpedo boats and to be one herself if she got the chance. Two of her sisters, scuttled at Port Arthur, were raised and served in the Japanese navy.',
     hull: { z: [0, 2.7, 60, 2.8, 100, 3.8], rake: 0.4, over: 1.4, form: 'dd', bow: 'plumb', stern: 'round', ports: 1, sw: 0.14, run: 0.48, ent: 0.64, flare: 0.65 },
     parts: [['h', 48, 62, 0.4, 0.7], ['b', 63, 68.8, 0.5, 'fly', 1, { top: 6.8 }], ['f', 55.2, 9.4, 2.2, 1.7, { rake: 0.3, cap: 'band' }], ['m', 19.8, 18.7, 'pole', { rake: 0.7 }], ['m', 61.6, 20.1, 'pole', { rake: 0.7 }], ['o', [50.6], 0.72, 6.5, 0.8], ['v', [34, 46, 72], 0.3, 0.4]],
-    guns: [['uk47mm', [86.8, 9], 0, 0.1], ['uk47mm', [74, 45, 28], 0.7, 0.05], ['uk18t', 38, 0.6], ['uk18t', 92, 0.4]],
+    guns: [['uk47mm', [86.8, 9], 0, 0.1], ['uk47mm', [74, 45, 28], 0.7, 0.05], ['uk18t', 38, 0.6], ['uk18t', 92, 0.2]],
   },
   {
     id: 'pruitky', name: 'Sokol', cls: 'Sokol, later Prytky', nation: 'Russia', type: 'DD', role: 'Torpedo boat destroyer', year: 1895, dim: [57.9, 5.6, 2.1], t: [220, 240], kts: 29.8, power: '3,800 ihp, 2 shafts, triple expansion', crew: 54,
