@@ -1,6 +1,7 @@
 import type { BatteryState, Shell, Ship, World } from './world.ts';
 import type { Gun } from './weapons.ts';
 import { solve } from './ballistics.ts';
+import { bringsTank, disembark, groundStep, newGround } from './ashore.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /* Landing ships: the dock or bow doors, the boats at the davits, the run to the beach and the way back.
@@ -52,26 +53,38 @@ export interface Craft {
 }
 export interface Landing {
   spec: Amph; st: 'idle' | 'open' | 'work' | 'close'; /** gate, 0 shut */ gate: number; /** m ballasted down */ low: number; /** craft inside, by type */ stock: { type: string; n: number; next: number }[]; /** davits with a boat in them */ davit: boolean[]; davitNext: number[]; /** men still aboard the ship */ hold: number;
-  goal: { x: number; y: number; hdg: number } | null; /** practice: swim out, circle, come back */ drill: boolean; home: boolean; lane: number; wave: number; waveN: number; type: string; formT: number; next: number; done: boolean; said: number;
+  goal: { x: number; y: number; hdg: number } | null; /** practice: swim out, circle, come back */ drill: boolean; home: boolean; lane: number; wave: number; waveN: number; type: string; /** the only kind of craft to use, or '' for all */ only: string; formT: number; next: number; done: boolean; said: number;
 }
 /** A stretch of shore. (x, y) is the middle of the waterline and `hdg` points inland. */
-export interface Zone { x: number; y: number; hdg: number; w: number; name: string; side: number; ashore: [number, number] }
-export interface ZoneDef { x: number; y: number; hdg: number; w?: number; name?: string; side: number; /** men to put ashore, and minutes to do it in */ need?: number; minutes?: number }
+export interface Zone { x: number; y: number; hdg: number; w: number; name: string; side: number; ashore: [number, number]; /** depth of the land behind the beach, m */ deep: number; /** an island, with sea all round and a garrison */ isle: boolean; coast?: [number, number][] }
+export interface ZoneDef { x: number; y: number; hdg: number; w?: number; name?: string; side: number; /** men to put ashore, and minutes to do it in */ need?: number; minutes?: number; /** make it an island this deep, m, held by the other side */ isle?: number }
 
 export function newLanding(id: string): Landing | null {
   const spec = AMPH[id]; if (!spec) return null;
-  return { spec, st: 'idle', gate: 0, low: 0, stock: spec.stock.map(([type, n]) => ({ type, n, next: 0 })), davit: spec.davits.map(() => true), davitNext: spec.davits.map(() => 0), hold: spec.troops, goal: null, drill: false, home: false, lane: -1, wave: 0, waveN: 0, type: '', formT: 0, next: 0, done: false, said: 0 };
+  return { spec, st: 'idle', gate: 0, low: 0, stock: spec.stock.map(([type, n]) => ({ type, n, next: 0 })), davit: spec.davits.map(() => true), davitNext: spec.davits.map(() => 0), hold: spec.troops, goal: null, drill: false, home: false, lane: -1, wave: 0, waveN: 0, type: '', only: '', formT: 0, next: 0, done: false, said: 0 };
 }
-export const newZone = (d: ZoneDef): Zone => ({ x: d.x, y: d.y, hdg: d.hdg, w: d.w ?? 5200, name: d.name ?? 'Landing zone', side: d.side, ashore: [0, 0] });
+export const newZone = (d: ZoneDef): Zone => ({ x: d.x, y: d.y, hdg: d.hdg, w: d.w ?? 5200, name: d.name ?? 'Landing zone', side: d.side, ashore: [0, 0], deep: d.isle ?? LAND, isle: !!d.isle });
 
 /** Distance along the shore, and out to sea from the mean waterline. */
 export function toShore(z: Zone, x: number, y: number) { const dx = x - z.x, dy = y - z.y, s = Math.sin(z.hdg), c = Math.cos(z.hdg); return { a: dx * c - dy * s, off: -(dx * s + dy * c) }; }
 export function fromShore(z: Zone, a: number, off: number) { const s = Math.sin(z.hdg), c = Math.cos(z.hdg); return { x: z.x + a * c - off * s, y: z.y - a * s - off * c }; }
 /** How far seaward the waterline stands at `a` metres along; it curls away at the ends of the strip. */
-export function shoreAt(z: Zone, a: number) { const e = Math.max(0, Math.abs(a) - z.w * 0.36) / (z.w * 0.14); return 9 * Math.sin(a / 170) + 6 * Math.sin(a / 61 + 1) - 900 * e * e; }
+export function shoreAt(z: Zone, a: number) { if (z.isle) { const e = Math.min(1, Math.abs(a) / (z.w / 2)); return 9 * Math.sin(a / 170) * (1 - e) + 6 * Math.sin(a / 61 + 1) * (1 - e) - z.deep * 0.48 * (1 - Math.sqrt(1 - e ** 6)); } const e = Math.max(0, Math.abs(a) - z.w * 0.36) / (z.w * 0.14); return 9 * Math.sin(a / 170) + 6 * Math.sin(a / 61 + 1) - 900 * e * e; }
 export const LAND = 1500;
+/** The far shore of an island, in the same measure as shoreAt. */
+const backAt = (z: Zone, a: number) => { const e = Math.min(1, Math.abs(a) / (z.w / 2)); return -z.deep + (60 * Math.sin(a / 390 + 2) + 22 * Math.sin(a / 130)) * (1 - e) + z.deep * 0.52 * (1 - Math.sqrt(1 - e ** 3)); };
+/** Outline of an island in shore coordinates. */
+export function coast(z: Zone) { if (z.coast) return z.coast; const l: [number, number][] = [], n = 90; for (let i = 0; i <= n; i++) { const a = -Math.cos((i / n) * Math.PI) * z.w / 2; l.push([a, shoreAt(z, a)]); } for (let i = n - 1; i > 0; i--) { const a = -Math.cos((i / n) * Math.PI) * z.w / 2; l.push([a, backAt(z, a)]); } return (z.coast = l); }
+/** Distance to the coast of an island, negative on land. */
+function isleOff(z: Zone, x: number, y: number) {
+  const q = toShore(z, x, y), far = Math.hypot(Math.max(0, Math.abs(q.a) - z.w / 2), Math.max(0, q.off - 20, -z.deep - 90 - q.off)); if (far > 3500) return far; const c = coast(z); let d = 1e18, inside = false;
+  for (let i = 0, j = c.length - 1; i < c.length; j = i++) { const [ax, ay] = c[j], [bx, by] = c[i], dx = bx - ax, dy = by - ay, t = clamp(((q.a - ax) * dx + (q.off - ay) * dy) / (dx * dx + dy * dy || 1), 0, 1), u = q.a - ax - t * dx, v = q.off - ay - t * dy; d = Math.min(d, u * u + v * v); if (ay > q.off !== by > q.off && q.a < ((bx - ax) * (q.off - ay)) / (by - ay) + ax) inside = !inside; }
+  return Math.sqrt(d) * (inside ? -1 : 1);
+}
+/** Roughest sea, on the wind scale, a craft may be launched in. Tractors sit low and swamp first. */
+export const seaLimit = (d: CraftDef) => (d.swims ? 4 : d.air ? 6 : 5);
 /** Metres of water between a place and the beach; negative on dry land, large where there is no shore. */
-export function clearOf(z: Zone, x: number, y: number) { const q = toShore(z, x, y); if (Math.abs(q.a) > z.w * 0.56) return 1e9; const s = shoreAt(z, q.a); return q.off < -LAND ? (-LAND - q.off) : s < -LAND ? 1e9 : q.off - s; }
+export function clearOf(z: Zone, x: number, y: number) { if (z.isle) return isleOff(z, x, y); const q = toShore(z, x, y); if (Math.abs(q.a) > z.w * 0.56) return 1e9; const s = shoreAt(z, q.a); return q.off < -LAND ? (-LAND - q.off) : s < -LAND ? 1e9 : q.off - s; }
 /** Sea depth close in. */
 export const shelve = (w: World, x: number, y: number, d: number) => { for (const z of w.zones) { const c = clearOf(z, x, y); if (c < 1e8) d = Math.min(d, Math.max(1, 2 + c * 0.028)); } return d; };
 
@@ -80,17 +93,17 @@ export const landLimit = (s: Ship) => (s.landing && s.landing.st !== 'idle' ? 2.
 const mine = (w: World, s: Ship) => w.craft.filter((c) => c.home === s.id);
 
 /** Send the landing craft to a place on the shore. Where there is no shore a zone is marked, with a strip of beach. */
-export function landTroops(w: World, s: Ship, x: number, y: number): string | null {
-  const l = s.landing; if (!l) return 'This ship carries no landing craft'; if (s.sunk || s.out) return 'The ship is lost'; if (l.hold <= 0 && !w.craft.some((c) => c.home === s.id && c.troops > 0)) return 'All troops are already ashore';
+export function landTroops(w: World, s: Ship, x: number, y: number, only = ''): string | null {
+  const l = s.landing; if (!l) return 'This ship carries no landing craft'; if (s.sunk || s.out) return 'The ship is lost'; if (l.hold <= 0 && !w.craft.some((c) => c.home === s.id && c.troops > 0)) return 'All troops are already ashore'; const kinds = [...new Set([...l.stock.map((q) => q.type), ...l.spec.davits.map((q) => q.craft)])].filter((q) => !only || q === only).map((q) => CRAFT[q]); if (!kinds.length) return 'No landing craft aboard'; if (kinds.every((q) => w.weather.wind > seaLimit(q))) return `Sea too rough for ${kinds[0].name}: wind force ${Math.round(w.weather.wind)}, limit ${seaLimit(kinds[0])}`;
   let z = w.zones.slice().sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-  if (z) { const q = toShore(z, x, y); if (Math.abs(q.a) > z.w * 0.5 + 600 || Math.abs(q.off) > 2500) return `No beach there. Pick a spot on ${z.name}`; const a = clamp(q.a, -z.w * 0.3, z.w * 0.3), p = fromShore(z, a, 0); x = p.x; y = p.y; }
+  if (z) { const me = toShore(z, s.x, s.y); if (z.isle && (me.off < 500 || Math.abs(me.a) > z.w * 0.5 + me.off * 1.5)) return `Bring her round to the sea off ${z.name} first`; const q = toShore(z, x, y); if (Math.abs(q.a) > z.w * 0.5 + 600 || Math.abs(q.off) > 2500) return `No beach there. Pick a spot on ${z.name}`; const a = clamp(q.a, -z.w * 0.3, z.w * 0.3), p = fromShore(z, a, 0); x = p.x; y = p.y; }
   else {
     const d = Math.hypot(x - s.x, y - s.y); if (d < 2500) return 'Too close: mark a landing zone at least 2.5 km off'; if (d > 40000) return 'Too far for the landing craft';
     if (w.ships.some((o) => !o.sunk && Math.hypot(o.x - x, o.y - y) < 4500 && o !== s)) return 'Ships are too close to that spot';
     z = newZone({ x, y, hdg: bearing(s.x, s.y, x, y), side: s.side }); w.zones.push(z);
   }
   if (Math.hypot(x - s.x, y - s.y) > 45000) return 'Too far for the landing craft';
-  l.goal = { x, y, hdg: z.hdg }; l.drill = false; l.home = false; l.done = false; if (l.st === 'idle' || l.st === 'close') l.st = 'open'; w.msg(s.side, `${s.name}: landing force away to ${z.name}`, 1); return null;
+  l.only = only; l.goal = { x, y, hdg: z.hdg }; l.drill = false; l.home = false; l.done = false; if (l.st === 'idle' || l.st === 'close') l.st = 'open'; w.msg(s.side, `${s.name}: landing force away to ${z.name}`, 1); return null;
 }
 /** Swim out, circle and come home, with nobody landed. */
 export function drill(s: Ship) { const l = s.landing; if (l && l.st === 'idle') { l.st = 'open'; l.goal = null; l.drill = true; l.home = false; l.done = false; } }
@@ -125,6 +138,7 @@ function spawn(w: World, s: Ship, type: string, davit: number): Craft {
 /** Ship-local place to world. Craft leave a stern dock stern to the land, an air-cushion or swimming one bow first. */
 function place(w: World, s: Ship, c: Craft) { const p = w.toWorld(s, c.lx, c.ly), d = s.landing!.spec.dock; c.x = p.x; c.y = p.y; c.hdg = c.davit >= 0 || d?.at === 'bow' ? s.hdg : wrap(s.hdg + Math.PI); c.v = s.spd; }
 
+const fit = (w: World, l: Landing, type: string) => (!l.only || l.only === type) && w.weather.wind <= seaLimit(CRAFT[type]);
 function shipSecond(w: World, s: Ship) {
   const l = s.landing!; if (l.st === 'idle') return; const own = mine(w, s), d = l.spec.dock, R = w.t;
   if (l.lane >= 0 && !own.some((c) => c.uid === l.lane && (c.st === 'out' || c.st === 'dock'))) l.lane = -1;
@@ -133,7 +147,7 @@ function shipSecond(w: World, s: Ship) {
   // One kind of craft at a time makes a wave: they form up together and go in together.
   const left = l.drill ? !l.done : l.hold > 0, go = !l.home && left;
   if (go && l.lane < 0 && R >= l.next) {
-    if (!l.type) { const k = l.stock.find((q) => q.n > 0 && q.next <= R); if (k) { l.type = k.type; l.wave++; l.waveN = 0; l.formT = R; } else if (l.davit.some((q, i) => q && l.davitNext[i] <= R)) { l.type = 'davit'; l.wave++; l.waveN = 0; l.formT = R; l.davit.forEach((q, i) => { if (q && l.davitNext[i] <= R && (l.drill || l.hold > 0)) { spawn(w, s, l.spec.davits[i].craft, i); l.davit[i] = false; } }); l.waveN = l.spec.davits.length; } }
+    if (!l.type) { const k = l.stock.find((q) => q.n > 0 && q.next <= R && fit(w, l, q.type)); if (k) { l.type = k.type; l.wave++; l.waveN = 0; l.formT = R; } else if (l.davit.some((q, i) => q && l.davitNext[i] <= R && fit(w, l, l.spec.davits[i].craft))) { l.type = 'davit'; l.wave++; l.waveN = 0; l.formT = R; l.davit.forEach((q, i) => { if (q && l.davitNext[i] <= R && fit(w, l, l.spec.davits[i].craft) && (l.drill || l.hold > 0)) { spawn(w, s, l.spec.davits[i].craft, i); l.davit[i] = false; } }); l.waveN = l.spec.davits.length; } }
     else if (l.type !== 'davit') { const k = l.stock.find((q) => q.type === l.type)!; if (k.n > 0 && k.next <= R && d) { k.n--; l.lane = spawn(w, s, k.type, -1).uid; l.next = R + 2; } }
   }
   if (l.type) {
@@ -172,7 +186,7 @@ function move(w: World, c: Craft, dt: number) {
     else if (c.z < p.z) { c.lx = p.x; c.z = Math.min(p.z, c.z + dt * 0.3); } else { c.ly = approach(c.ly, p.y, dt * 0.5); if (Math.abs(c.ly - p.y) < 0.02) { l!.davit[c.davit] = true; l!.davitNext[c.davit] = w.t + (l!.drill ? 1e9 : 120); stow(w, c, l!); return; } }
     const h = c.hdg; place(w, s, c); c.hdg = wrap(h + clamp(wrap(s.hdg - h), -0.4 * dt, 0.4 * dt)); return;
   }
-  if (c.st === 'ashore') { if (age > c.def.unload) { const z = near(w, c); if (z) z.ashore[c.side] += c.troops; w.landed[c.side] += c.troops; c.troops = 0; set(w, c, gone ? 'stay' : 'back'); } return; }
+  if (c.st === 'ashore') { if (age > c.def.unload) { const z = near(w, c); if (z) z.ashore[c.side] += c.troops; w.landed[c.side] += c.troops; disembark(w, c.side, c.x, c.y, z?.hdg ?? c.hdg, c.troops, bringsTank(c.def)); c.troops = 0; set(w, c, gone ? 'stay' : 'back'); } return; }
   if (c.st === 'stay') return;
   if (c.fuel <= 0) { c.v = approach(c.v, 0, dt * 0.5); if (c.t0 >= 0 && c.v < 0.05) { w.msg(c.side, `${c.def.name} out of fuel, crew taken off`, 1); lose(w, c, true); } return; }
   let tx = c.tx, ty = c.ty, want = V * k;
@@ -204,6 +218,7 @@ function lose(w: World, c: Craft, saved = false) { const l = w.ships[c.home]?.la
 
 /** Every simulation step. */
 export function landingStep(w: World, dt: number) {
+  groundStep(w, dt);
   if (w.tick % 10 === 0) { for (const s of w.ships) if (s.landing && !s.sunk && !s.out) shipSecond(w, s); if (w.zones.length) shoals(w); if (w.craft.length) look(w); objective(w); }
   for (const s of w.ships) { const l = s.landing; if (!l) continue; if (s.sunk || s.out) { if (l.hold > 0 && s.sunk) { w.drowned[s.side] += Math.round(l.hold * 0.4); w.saved[s.side] += l.hold - Math.round(l.hold * 0.4); l.hold = 0; } continue; } const open = l.st === 'open' || l.st === 'work'; if (open && l.st === 'open' && s.spd > 5 * KTS) continue; l.low = approach(l.low, open ? l.spec.sink : 0, (dt * l.spec.sink) / 45); l.gate = approach(l.gate, open && l.low >= l.spec.sink * 0.6 ? 1 : l.st === 'close' || !open ? 0 : l.gate, dt / 25); if (!l.spec.dock) l.gate = open ? 1 : 0; }
   for (const c of w.craft.slice()) move(w, c, dt);
@@ -217,8 +232,8 @@ function look(w: World) { for (const c of w.craft) { const k = 1 - c.side; c.see
 /** Ships keep off the beach: a warning, then the bottom. */
 function shoals(w: World) {
   for (const s of w.ships) for (const z of w.zones) {
-    if (s.sunk) continue; const c = clearOf(z, s.x, s.y), keep = 120 + s.cls.T * 38; if (c > 2600) continue; const sea = z.hdg + Math.PI, inward = Math.cos(wrap(s.hdg - z.hdg)) * Math.sign(s.spd || 1);
-    if (s.ai && inward > -0.1 && c < keep + 900 + s.spd * 70) { s.waypoint = null; s.orderHdg = wrap(z.hdg + (Math.sin(wrap(s.hdg - z.hdg)) >= 0 ? 1.75 : -1.75)); s.throttle = Math.max(0.3, s.throttle); }
+    if (s.sunk) continue; const c = clearOf(z, s.x, s.y), keep = 120 + s.cls.T * 38; if (c > 2600) continue; const E = 40, sea = z.isle ? Math.atan2(clearOf(z, s.x + E, s.y) - clearOf(z, s.x - E, s.y), clearOf(z, s.x, s.y + E) - clearOf(z, s.x, s.y - E)) : z.hdg + Math.PI, into = wrap(sea + Math.PI), inward = Math.cos(wrap(s.hdg - into)) * Math.sign(s.spd || 1);
+    if (s.ai && inward > -0.1 && c < keep + 900 + s.spd * 70) { s.waypoint = null; s.orderHdg = wrap(into + (Math.sin(wrap(s.hdg - into)) >= 0 ? 1.75 : -1.75)); s.throttle = Math.max(0.3, s.throttle); }
     if (!s.ai && inward > 0.2 && c < keep + s.spd * 90 && w.tick % 200 === 0) w.msg(s.side, 'Shoaling water ahead', 2);
     if (c < keep && s.spd > 0 && inward > 0) { s.spd *= 0.6; s.hdg = wrap(s.hdg + clamp(wrap(sea - s.hdg), -0.03, 0.03)); }
   }
@@ -232,8 +247,8 @@ function objective(w: World) {
 /** Where a computer-commanded landing ship lies off the beach. True while it has something to do there. */
 export function beachhead(w: World, s: Ship, steer: (s: Ship, hdg: number, throttle: number) => void) {
   const l = s.landing!, z = w.zones.find((q) => q.side === s.side); if (!z) return l.st !== 'idle'; if (l.st !== 'idle') { steer(s, s.hdg, l.spec.dock?.at === 'bow' ? 0.02 : 0.05); return true; }
-  const all = w.ships.filter((o) => o.side === s.side && !o.sunk && !o.out && o.landing), i = all.indexOf(s), a = (i - (all.length - 1) / 2) * 1100; if (l.hold <= 0 || (!l.stock.some((q) => q.n) && !l.davit.some((q) => q))) { const p = fromShore(z, a, 12000), d = Math.hypot(p.x - s.x, p.y - s.y); steer(s, d < 900 ? z.hdg + Math.PI / 2 : bearing(s.x, s.y, p.x, p.y), d < 900 ? 0.15 : 0.7); return true; }
-  const p = fromShore(z, a, 3600 + (i % 2) * 700 + s.cls.L), d = Math.hypot(p.x - s.x, p.y - s.y); if (d < 700) { const q = fromShore(z, clamp(a * 0.45, -z.w * 0.28, z.w * 0.28), 0); steer(s, z.hdg + Math.PI, 0.05); landTroops(w, s, q.x, q.y); } else steer(s, bearing(s.x, s.y, p.x, p.y), d < 2500 ? 0.4 : 0.85); return true;
+  const all = w.ships.filter((o) => o.side === s.side && !o.sunk && !o.out && o.landing), i = all.indexOf(s), wait = z.isle && w.ships.some((o) => o.side === s.side && !o.ai && !o.sunk && !o.out), a = (i - (all.length - 1) / 2) * 1100; if (l.hold <= 0 || (!l.stock.some((q) => q.n) && !l.davit.some((q) => q))) { const p = fromShore(z, a, 12000), d = Math.hypot(p.x - s.x, p.y - s.y); steer(s, d < 900 ? z.hdg + Math.PI / 2 : bearing(s.x, s.y, p.x, p.y), d < 900 ? 0.15 : 0.7); return true; }
+  const p = fromShore(z, a, 3600 + (i % 2) * 700 + s.cls.L), d = Math.hypot(p.x - s.x, p.y - s.y); if (d < 700) { const q = fromShore(z, clamp(a * 0.45, -z.w * 0.28, z.w * 0.28), 0); steer(s, z.hdg + Math.PI / 2, 0.05); if (!wait && l.spec.stock.length + l.spec.davits.length) landTroops(w, s, q.x, q.y); } else steer(s, bearing(s.x, s.y, p.x, p.y), d < 2500 ? 0.4 : 0.85); return true;
 }
 
 /** With no ship to shoot at, guns turn on the landing craft in sight. */

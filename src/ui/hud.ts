@@ -4,7 +4,9 @@ import { spot } from '../sim/command.ts';
 import { cloudEcho, knows } from '../sim/ew.ts';
 import type { Ship, World } from '../sim/world.ts';
 import { WEAPONS } from '../sim/weapons.ts';
-import { DEG, KTS, wrap } from '../sim/math.ts';
+import { clamp, DEG, KTS, wrap } from '../sim/math.ts';
+import { RING_COLOR, rings } from './rings.ts';
+import { km } from './foe.ts';
 import { radarRange, sonarRange, eyeHeight, horizon } from '../sim/sensors.ts';
 import { hullAt } from '../sim/ships.ts';
 import { sweeping } from '../sim/undersea.ts';
@@ -39,7 +41,7 @@ export class Hud {
     const g = this.g; g.clearRect(0, 0, v.w, v.h);
     if (me && !me.sunk) {
       const X = v.sx(me.x), Y = v.sy(me.y);
-      if (selected >= 0) this.arcs(v, me, selected, X, Y);
+      if (selected >= 0) this.arcs(v, me, selected, X, Y); if (this.rings) this.circles(v, me, X, Y);
       const od = w.boss >= 0 && me.order && me.order.kind !== 'withdraw' ? spot(w, me.order) : null; if (od) { const a = v.sx(od.x), b = v.sy(od.y), r = 11; g.strokeStyle = me.order!.done ? 'rgba(125,205,140,.8)' : 'rgba(255,190,80,.95)'; g.lineWidth = 2; g.beginPath(); g.moveTo(a, b - r); g.lineTo(a + r, b); g.lineTo(a, b + r); g.lineTo(a - r, b); g.closePath(); g.stroke(); g.setLineDash([3, 8]); g.lineWidth = 1; g.beginPath(); g.moveTo(X, Y); g.lineTo(a, b); g.stroke(); g.setLineDash([]); }
       if (me.waypoint) { const a = v.sx(me.waypoint.x), b = v.sy(me.waypoint.y); g.strokeStyle = 'rgba(255,217,138,.7)'; g.setLineDash([7, 7]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(X, Y); g.lineTo(a, b); g.stroke(); g.setLineDash([]); g.beginPath(); g.arc(a, b, 7, 0, 7); g.moveTo(a - 11, b); g.lineTo(a + 11, b); g.moveTo(a, b - 11); g.lineTo(a, b + 11); g.stroke(); }
       if (me.depth > 1.5) { this.hull(v, me, me.x, me.y); g.strokeStyle = OWN; g.lineWidth = 1.5; g.stroke(); }
@@ -99,6 +101,30 @@ export class Hud {
     for (const mi of def.mounts) { const m = me.cls.mounts[mi], key = `${m.face}/${m.arc}`; if (seen.has(key)) continue; seen.add(key); if (me.mounts[mi].hp <= 0) continue; const a = me.hdg + m.face * DEG - Math.PI / 2; g.beginPath(); g.moveTo(X, Y); g.arc(X, Y, R, a - m.arc * DEG, a + m.arc * DEG); g.closePath(); g.fillStyle = 'rgba(255,217,138,.045)'; g.fill(); g.strokeStyle = 'rgba(255,217,138,.32)'; g.lineWidth = 1; g.stroke(); }
     g.setLineDash([3, 6]); for (const mi of def.mounts) { const m = me.mounts[mi]; if (m.hp <= 0) continue; const md = me.cls.mounts[mi], sn = Math.sin(me.hdg), cs = Math.cos(me.hdg), px = v.sx(me.x + md.x * sn - md.y * cs), py = v.sy(me.y + md.x * cs + md.y * sn), a = me.hdg + m.brg; g.strokeStyle = m.onTarget ? (m.load <= 0 ? 'rgba(127,230,150,.75)' : 'rgba(255,217,138,.5)') : 'rgba(255,255,255,.16)'; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.sin(a) * Math.min(R, 2600), py - Math.cos(a) * Math.min(R, 2600)); g.stroke(); } g.setLineDash([]);
     const b = me.bats[bi]; if (b.aim) { const x = v.sx(b.aim.x), y = v.sy(b.aim.y); g.strokeStyle = '#ff5a44'; g.lineWidth = 1.5; g.beginPath(); g.arc(x, y, 10, 0, 7); g.moveTo(x - 15, y); g.lineTo(x + 15, y); g.moveTo(x, y - 15); g.lineTo(x, y + 15); g.stroke(); }
+  }
+
+  /** Circles for everything the ship can reach, each with its name on the rim. */ rings = false;
+  private circles(v: View, me: Ship, X: number, Y: number) {
+    const g = this.g, l = rings(me); g.font = '600 11.5px "Segoe UI",Roboto,sans-serif'; g.textAlign = 'center'; const put: { x: number; y: number; w: number }[] = [];
+    const boxes = [...document.querySelectorAll('.tl,.tc,.tr,.tv,.br,.bats,.bl,.airp')].map((e) => e.getBoundingClientRect()).filter((o) => o.width > 0); // keep the names clear of the panels
+    l.forEach((q, i) => {
+      const R = q.r / v.mpp, col = RING_COLOR[q.kind]; if (R < 14 || R > Math.hypot(v.w, v.h) * 1.5) return; g.strokeStyle = `rgba(${col},.8)`; g.lineWidth = 1.5; g.setLineDash(q.kind === 'air' ? [10, 5] : q.kind === 'sub' ? [2, 5] : q.kind === 'sense' ? [2, 10] : []); g.beginPath(); g.arc(X, Y, R, 0, 7); g.stroke(); g.setLineDash([]);
+      const t = `${q.label}, ${km(q.r)}`, tw = g.measureText(t).width + 12; let spot: { x: number; y: number; w: number } | null = null;
+      for (let k = 0; k < 24 && !spot; k++) { const a = -0.5 + ((k + 1) >> 1) * (k % 2 ? 0.26 : -0.26) + (i % 3) * 0.12, x = X + Math.cos(a - 1.2) * R, y = Y + Math.sin(a - 1.2) * R; if (x > tw / 2 + 6 && x < v.w - tw / 2 - 6 && y > 20 && y < v.h - 20 && !boxes.some((o) => x + tw / 2 > o.left && x - tw / 2 < o.right && y + 10 > o.top && y - 10 < o.bottom) && !put.some((o) => Math.abs(o.x - x) < (o.w + tw) / 2 && Math.abs(o.y - y) < 19)) spot = { x, y, w: tw }; }
+      if (!spot) return; put.push(spot); g.fillStyle = 'rgba(6,18,26,.82)'; g.fillRect(spot.x - tw / 2, spot.y - 9, tw, 18); g.fillStyle = `rgb(${col})`; g.fillText(t, spot.x, spot.y + 4);
+    });
+  }
+  /** The target window: what is flying at the target, and what each hit just did. */
+  window(w: World, v: View, me: Ship) {
+    const q = v.inset, g = this.g; if (!q) return; const X = (x: number) => q.px + q.w / 2 + (x - q.x) / q.mpp, Y = (y: number) => q.py + q.h / 2 - (y - q.y) / q.mpp; g.save(); g.beginPath(); g.rect(q.px, q.py, q.w, q.h); g.clip(); g.clearRect(q.px, q.py, q.w, q.h);
+    const dash = (x: number, y: number, a: number, l: number, c: string, wd: number) => { g.strokeStyle = c; g.lineWidth = wd; g.beginPath(); g.moveTo(X(x), Y(y)); g.lineTo(X(x) - Math.sin(a) * l, Y(y) + Math.cos(a) * l); g.stroke(); };
+    for (const p of w.shells) { if (w.t < p.t0) continue; const k = (w.t - p.t0) / (p.t1 - p.t0); dash(p.x0 + (p.x1 - p.x0) * k, p.y0 + (p.y1 - p.y0) * k, Math.atan2(p.x1 - p.x0, p.y1 - p.y0), p.gun.cal < 60 ? 7 : 14, p.gun.cal < 60 ? 'rgba(255,196,110,.9)' : 'rgba(255,240,214,.95)', p.gun.cal > 250 ? 2.6 : 1.5); }
+    for (const p of w.torps) if (p.aliveT > 0 && w.ships[p.from].side === me.side) dash(p.x, p.y, p.hdg, Math.max(9, 7 / q.mpp), '#bfe6ff', 2);
+    for (const m of w.missiles) if (!m.dead && (m.side === me.side || w.airTracks[me.side].get(m.uid)?.live)) dash(m.x, m.y, m.hdg, Math.max(12, m.w.len / q.mpp), m.side === me.side ? '#d6efff' : '#ff4a30', 2.4);
+    for (const p of w.tracers) { if (w.t < p.t0 || p.t1 <= w.t) continue; const k = (w.t - p.t0) / (p.t1 - p.t0); dash(p.x0 + (p.x1 - p.x0) * k, p.y0 + (p.y1 - p.y0) * k, Math.atan2(p.x1 - p.x0, p.y1 - p.y0), 7, 'rgba(255,186,96,.9)', 1.2); }
+    g.font = '600 11.5px "Segoe UI",Roboto,sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(4,14,20,.85)'; const o = w.ships[q.id], rows: number[] = [];
+    if (o) for (let i = w.strikes.length - 1; i >= 0 && rows.length < 4; i--) { const k = w.strikes[i], age = w.t - k.t; if (age > 5) break; if (k.ship !== q.id || k.by !== me.id) continue; const p = w.toWorld(o, k.x, k.y), t = k.need >= 5 ? (k.pen ? `Through ${Math.round(k.need)} mm` : `Stopped by ${Math.round(k.need)} mm`) : k.what.startsWith('Near') ? 'Near miss' : 'Hit'; let y = Y(p.y) - 12 - age * 5; while (rows.some((r) => Math.abs(r - y) < 13)) y -= 13; rows.push(y); g.globalAlpha = clamp(2 - age / 2.5, 0, 1); g.fillStyle = k.pen ? '#a8efb4' : '#ffb089'; const x = clamp(X(p.x), q.px + 50, q.px + q.w - 50); g.strokeText(t, x, y); g.fillText(t, x, y); g.globalAlpha = 1; }
+    g.restore();
   }
 
   /** PPI radar or sonar plot, own ship centred, north up. */
