@@ -39,9 +39,11 @@ const make = (q: number[]): Foot => {
 };
 const FEET = new Map<string, [Foot, Foot]>();
 export function foot(type: string, spread: boolean): Foot { let f = FEET.get(type); if (!f) { const s = SLICES[type]; f = s ? [make(s[0]), make(s[1])] : [box(6, 3), box(6, 7)]; FEET.set(type, f); } return f[spread ? 1 : 0]; }
+/** Work done so far, in outline comparisons. Searches are cut into pieces by this count, never by the clock, so that a battle runs the same everywhere. */
+export const work = { n: 0 };
 /** Do two footprints come within `gap` of each other? Positions and headings in the ship's axes. */
 export function meets(A: Foot, ax: number, ay: number, ar: number, B: Foot, bx: number, by: number, br: number, gap = 0): boolean {
-  const X = bx - ax, Y = by - ay, m = A.R + B.R + gap; if (X * X + Y * Y > m * m) return false; const ca = Math.cos(ar), sa = Math.sin(ar), cb = Math.cos(br), sb = Math.sin(br), c = Math.abs(ca * cb + sa * sb), s = Math.abs(ca * sb - sa * cb);
+  const X = bx - ax, Y = by - ay, m = A.R + B.R + gap; work.n++; if (X * X + Y * Y > m * m) return false; work.n += 4; const ca = Math.cos(ar), sa = Math.sin(ar), cb = Math.cos(br), sb = Math.sin(br), c = Math.abs(ca * cb + sa * sb), s = Math.abs(ca * sb - sa * cb);
   for (const [p, l, w] of A.b) for (const [q, k, v] of B.b) { const dx = X + q * cb - p * ca, dy = Y + q * sb - p * sa; if (Math.abs(dx * ca + dy * sa) > l + k * c + v * s + gap || Math.abs(dy * ca - dx * sa) > w + k * s + v * c + gap || Math.abs(dx * cb + dy * sb) > k + l * c + w * s + gap || Math.abs(dy * cb - dx * sb) > v + l * s + w * c + gap) continue; return true; }
   return false;
 }
