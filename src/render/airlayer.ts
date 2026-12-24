@@ -31,7 +31,7 @@ export class AirLayer {
         else { const p = o as Plane; if (near && p.hp < p.type.hp * 0.75) P.add(PK.SMOKE, o.x, o.y, 1.2, 7, 7, [0.1, 0.1, 0.1], 0.5); if (near && p.dip) P.add(PK.RING, o.x + (Math.random() - 0.5) * 4, o.y + (Math.random() - 0.5) * 4, 3, 13, 1, [0.8, 0.88, 0.9], 0.18); a.x = o.x; a.y = o.y; }
       }
     };
-    for (const p of w.planes) if (p.bolt === undefined) { /* the Ohka is gone from under its bomber */ const gone = p.type.id === 'g4m2e' && !p.stores.some((q) => q.n > 0), a = gone ? this.map.get(p.uid) : undefined; if (a && !a.bare) { v.scene.remove(a.g); this.map.delete(p.uid); } const home = w.ships[p.flight.home]?.cls, id = gone ? 'betty' : p.type.id; each(p, id, p.type.len, wearing(id, p.type.nation, home?.nation, home?.year)); const b = gone ? this.map.get(p.uid) : undefined; if (b) b.bare = true; } for (const m of w.missiles) each(m, m.w.id, m.w.len);
+    for (const p of w.planes) if (p.bolt === undefined) { /* the Ohka is gone from under its bomber */ const gone = p.type.id === 'g4m2e' && !p.stores.some((q) => q.n > 0), a = gone ? this.map.get(p.uid) : undefined; if (a && !a.bare) { v.scene.remove(a.g); this.map.delete(p.uid); } const home = p.flight.flag ?? w.ships[p.flight.home]?.cls, id = gone ? 'betty' : p.type.id; each(p, id, p.type.len, wearing(id, p.type.nation, home?.nation, home?.year)); const b = gone ? this.map.get(p.uid) : undefined; if (b) b.bare = true; } for (const m of w.missiles) each(m, m.w.id, m.w.len);
     for (const [id, a] of this.map) if (a.seen !== stamp) { v.scene.remove(a.g); this.map.delete(id); }
   }
 }
