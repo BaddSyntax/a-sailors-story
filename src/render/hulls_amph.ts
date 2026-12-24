@@ -56,7 +56,7 @@ function tarawa(c: ShipClass) {
   two((s) => { const q: P2[] = [[-126.6, s * 10.2], [-105.6, s * 10.2], [-105.6, s * 15.6], [-125, s * 15.2]]; g.prism(q, H, 16.4, S, p.roof, K.DECK); y.coam(q, 16.4, 1); }); g.box(-113, -13, 16.4, 3, 2.4, 1.6, S, p.roof);
   gate(y, 2, 3); catwalk(y, -104, 97, 17.6, Z - 1.7, [[-70, -47, 1], [-46, 42, -1]]);
   // Boats in their pockets, side ports, fuelling bays and the rubbing strakes.
-  for (const [x, s] of [[-40, 1], [27, 1], [-40, -1], [27, -1]]) pocket(y, x, s, 10.4, 13, 3.4); two((s) => { for (const x of [-86, -20, 6, 50, 66]) { const w = y.hb(x); g.box(x, s * (w + 0.02), 9.8, 4.6, 0.2, 2.4, shade(S, 0.5), S, K.SLAT); } for (const x of [-94, -76, -28, 14, 40, 54, 69]) g.box(x, s * (y.wl(x) * 0.35 + y.hb(x) * 0.65 + 0.05), 1, 0.35, 0.5, 9, shade(S, 0.9)); g.box(74, s * y.hb(74), 5.4, 5, 0.3, 2.8, shade(S, 0.7), S); });
+  for (const [x, s] of [[-40, 1], [27, 1], [-40, -1], [27, -1]]) pocket(y, x, s, 10.4, 13, 3.4); two((s) => { for (const x of [-86, -20, 6, 50, 66]) { const w = y.hb(x); g.box(x, s * (w + 0.02), 9.8, 4.6, 0.2, 2.4, shade(S, 0.5), S, K.SLAT); } for (const x of [-94, -76, -28, 14, 40, 54, 69]) g.box(x, s * (y.wl(x) * 0.35 + y.hb(x) * 0.65 + 0.05), 1, 0.35, 0.5, 9, shade(S, 0.9)); });
   // Deck markings: landing spots, tram line for the jump jets, foul lines, hull number on the bow.
   for (const x of [-79, -42, -4, 31, 60, 88]) spotMark(y, x, 9.6, Z + 0.02); dashes(y, -100, 97, 9.6, Z + 0.015, 0.4, 5, hex(0xd2b04a)); dashes(y, -100, 97, -1.6, Z + 0.015, 0.25, 4); two((s) => { line(g, [-103, s * 17.2], [98.6, s * 17.2], Z + 0.015, 0.25); line(g, [110, s * 10.2], [125, s * 10.2], Z + 0.015, 0.25); }); digits(g, '1', 119, 4, Z + 0.02, 7, WHITE);
   y.offset(-9.6, () => {
