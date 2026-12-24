@@ -3,14 +3,14 @@ import * as THREE from 'three';
 export type P2 = [number, number];
 export type V3 = [number, number, number];
 /** Surface kinds understood by the ship shader. */
-export const K = { STEEL: 0, TEAK: 1, DARK: 2, CANVAS: 3, GRATE: 4, DECK: 5, HULL: 6, SLAT: 7, BRASS: 8, FLIGHT: 9, GLASS: 10 };
+export const K = { STEEL: 0, TEAK: 1, DARK: 2, CANVAS: 3, GRATE: 4, DECK: 5, HULL: 6, SLAT: 7, BRASS: 8, FLIGHT: 9, GLASS: 10, /** see-through: open grid, level slats, fine wire */ MESH: 11, BARS: 12, WIRE: 13 };
 
 export const hex = (h: number): V3 => { const c = new THREE.Color(h); return [c.r, c.g, c.b]; };
 export const shade = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Collects flat-shaded triangles with a color and a surface kind. x bow, y port, z up. */
 /** A part that turns, built round its own axis and placed on the aircraft. `rate` in rad/s; blades 0 for a radar dish. */
-export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y' | 'z'; rate: number; blades: number; r: number }
+export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y' | 'z'; rate: number; blades: number; r: number; /** the axis leans this far (radians) round the fore-and-aft line, as on a canted tail rotor */ tilt?: number; /** nose-up lean of the axis (radians), for an aircraft sitting on its tail wheel */ pitch?: number }
 export class Geo {
   movers: Mover[] = [];
   p: number[] = []; n: number[] = []; c: number[] = []; k: number[] = [];
