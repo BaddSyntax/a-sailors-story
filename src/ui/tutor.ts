@@ -11,7 +11,9 @@ export interface Host { screen: () => Pick<Look, 'mpp' | 'sel' | 'paused' | 'fol
 const KEY = 'sailor.lessons';
 export function finished(): string[] { try { const l = JSON.parse(localStorage.getItem(KEY) ?? '[]'); return Array.isArray(l) ? l.filter((q) => typeof q === 'string') : []; } catch { return []; } }
 function remember(id: string) { try { localStorage.setItem(KEY, JSON.stringify([...new Set([...finished(), id])])); } catch { /* private mode: not kept */ } }
-const touch = () => matchMedia('(pointer: coarse)').matches || innerWidth < 640;
+/** Finger or mouse: whatever was used last, and until then a guess from the device. */
+let finger: boolean | null = null; addEventListener('pointerdown', (e) => { if (e.isTrusted) finger = e.pointerType !== 'mouse'; }, true);
+const touch = () => finger ?? (/Android|iPhone|iPad|Mobile/.test(navigator.userAgent) || innerWidth < 640);
 const el = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 
 /** The page of lessons. */
@@ -23,7 +25,7 @@ export function lessonList(start: (l: Lesson) => void, back: () => void) {
 
 /** The card with one step at a time. It outlines the control that is meant and watches the battle to see when the step is done. */
 export class Tutor {
-  el: HTMLElement; private ring = el('<div class="lring" hidden></div>'); private i = -1; private c: Look; private t0 = 0; private ok = 0; private seen: Element | null = null; private shown = false; private end = false;
+  el: HTMLElement; private ring = el('<div class="lring" hidden></div>'); private i = -1; private c: Look; private t0 = 0; private ok = 0; private seen: Element | null = null; private shown = false; private end = false; private moved = 0;
   private l: Lesson; private w: World; private s: Ship; private v: View; private h: Host;
   constructor(l: Lesson, ui: HTMLElement, w: World, s: Ship, v: View, h: Host) {
     this.l = l; this.w = w; this.s = s; this.v = v; this.h = h; this.c = { w, s, t: 0, mem: {}, ...h.screen() };
@@ -35,7 +37,7 @@ export class Tutor {
   /** Number of the step on show, for tests in the browser. */
   get step() { return this.i; }
   go(i: number) {
-    this.i = i; this.ok = 0; this.shown = false; this.c.mem = {}; this.t0 = this.w.t; this.c.t = 0; this.point(null); this.ring.hidden = true; const st = this.l.steps[i], n = this.q('[data-k=next]'), phone = touch(); this.el.classList.remove('done', 'min');
+    this.i = i; this.ok = 0; this.shown = false; this.c.mem = {}; this.t0 = this.w.t; this.c.t = 0; this.point(null); this.ring.hidden = true; const st = this.l.steps[i], n = this.q('[data-k=next]'), phone = touch(); this.el.classList.remove('done', 'min', 'alt'); this.el.classList.toggle('guns', !!st?.at?.some((k) => /^\.bat|#fire/.test(k)));
     if (!st) { this.end = true; remember(this.l.id); const k = LESSONS.indexOf(this.l); this.el.classList.add('done'); this.q('small').textContent = ''; this.q('.tx').textContent = 'Lesson finished.'; this.q('.wy').textContent = LESSONS[k + 1] ? `Next: ${LESSONS[k + 1].title}. ${LESSONS[k + 1].about}` : 'That was the last one. Try a battle.'; this.q('.nw').textContent = ''; n.textContent = LESSONS[k + 1] ? 'Next lesson' : 'All lessons'; n.className = 'on'; return; }
     if (st.slow) this.h.slow(); Object.assign(this.c, this.h.screen()); st.begin?.(this.c);
     this.q('small').textContent = `${i + 1} of ${this.l.steps.length}`; this.q('.tx').textContent = say(st.text, phone); this.q('.wy').textContent = say(st.why ?? '', phone); this.q('.nw').textContent = ''; n.textContent = st.done ? 'Skip step' : i === this.l.steps.length - 1 ? 'Finish' : 'Next'; n.className = st.done ? '' : 'on';
@@ -48,7 +50,7 @@ export class Tutor {
     if (this.s.sunk || this.s.out) { this.q('.tx').textContent = 'Your ship is lost. Restart the lesson to try again.'; this.q('.wy').textContent = ''; this.point(null); this.ring.hidden = true; return; }
     if (this.ok) { if (performance.now() - this.ok > 1300) this.go(this.i + 1); return; }
     let on: Element | null = null; for (const k of st.at ?? []) { const e = document.querySelector(k); if (e && e.getClientRects().length) { on = e; break; } } this.point(on);
-    const m = st.mark?.(c); this.ring.hidden = !m; if (m) { const p = Hud.pin(this.v, m.x, m.y); this.ring.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; }
+    const m = st.mark?.(c); this.ring.hidden = !m; if (m) { const p = Hud.pin(this.v, m.x, m.y); this.ring.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; const b = this.el.getBoundingClientRect(), g = 26; /* get out of the way of what is being pointed at */ if (p.x > b.left - g && p.x < b.right + g && p.y > b.top - g && p.y < b.bottom + g && performance.now() - this.moved > 2500) { this.moved = performance.now(); this.el.classList.toggle('alt'); } }
     const now = st.now?.(c) ?? '', nw = this.q('.nw'); if (nw.textContent !== now) nw.textContent = now;
     if (st.done?.(c)) { this.ok = performance.now(); this.el.classList.add('done'); nw.textContent = 'Done'; this.point(null); this.ring.hidden = true; }
   }
