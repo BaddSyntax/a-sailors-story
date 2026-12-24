@@ -107,6 +107,9 @@ it203_45t|Britain|1906|Twin turrets with this gun stood along the sides of fast 
 fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
 it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
 it120_50c it120_50|Britain|1909|Armstrong gun sold widely, in the sides of battleships and on the decks of scouts and destroyers.
+uk92_31t|Britain|1883|Twin turret on armoured trunks, worked by water pressure, made for the two Brazilian turret ships.
+fr270_34|France|1888|Slow-firing Canet gun on an armoured barbette under a light steel hood.
+cn120_45t|France|1890|Small electric twin turret with Armstrong quick-firing guns, fitted in Capitan Prat, the first ship to have such turrets.
 it102_45t|Italy|1923|Two 4-inch guns in one mounting behind one shield, first carried by the Curtatone class.
 it102_45|Italy|1917|Common gun of Italian destroyers from the First World War, also sent abroad with ships built in Italy.
 it76_50|Italy|1911|Light gun for torpedo defense, later set on mountings that could rise against aircraft.

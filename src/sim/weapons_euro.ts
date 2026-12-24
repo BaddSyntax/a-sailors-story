@@ -47,6 +47,9 @@ gun('it254_45t', '254 mm/45 Armstrong 1908 twin', { cal: 254, len: 45, mass: 221
 gun('it190_45t', '190 mm/45 Armstrong 1908 twin', { cal: 190, len: 45, mass: 90.9, v0: 864, maxElev: 20, maxRange: 18000, rof: 2.5, barrels: 2, rounds: 220, size: 4, armor: 178 });
 gun('it120_50c', '120 mm/50 Armstrong 1909 casemate', { cal: 120, len: 50, mass: 22.1, v0: 850, maxElev: 20, maxRange: 13000, rof: 7, barrels: 1, rounds: 200, size: 2.3, armor: 110 });
 gun('it120_50', '120 mm/50 Armstrong 1909 single', { cal: 120, len: 50, mass: 22.1, v0: 850, maxElev: 25, maxRange: 14000, rof: 7, barrels: 1, rounds: 200, size: 2.2 });
+gun('uk92_31t', '9.2"/31 Armstrong twin turret', { cal: 233.7, len: 31, mass: 172, v0: 634, maxElev: 13, maxRange: 9200, rof: 0.6, barrels: 2, rounds: 200, size: 4.8, armor: 254, train: 2 });
+gun('fr270_34', '270 mm/34 Canet on a barbette', { cal: 274, len: 34, mass: 216, v0: 650, maxElev: 14, maxRange: 10500, rof: 0.6, barrels: 1, rounds: 60, size: 4, armor: 305, train: 2 });
+gun('cn120_45t', '120 mm/45 Armstrong twin turret', { cal: 120, len: 45, mass: 20.4, v0: 790, maxElev: 20, maxRange: 11000, rof: 8, barrels: 2, rounds: 400, size: 3, armor: 51 });
 gun('it102_45t', '102 mm/45 Schneider twin', { cal: 102, len: 45, mass: 13.8, v0: 850, maxElev: 35, maxRange: 15000, rof: 7, barrels: 2, rounds: 400, size: 2.4 });
 gun('it102_45', '102 mm/45 Schneider single', { cal: 102, len: 45, mass: 13.8, v0: 850, maxElev: 35, maxRange: 15000, rof: 7, barrels: 1, rounds: 200, size: 1.9 });
 gun('it76_50', '76 mm/50 Armstrong 1909 single', { cal: 76.2, len: 50, mass: 6.4, v0: 760, maxElev: 40, maxRange: 10000, rof: 12, barrels: 1, rounds: 300, size: 1.6 });
