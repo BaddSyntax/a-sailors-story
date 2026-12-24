@@ -2,17 +2,19 @@ import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
 import type { Mover } from './geo.ts';
-import { plane, planeMaterial, stance } from './planes.ts';
+import { plane, planeMaterial, stance, afterburner, nozzles } from './planes.ts';
 import { rotors } from './planes_helo.ts';
 import { attitude, moverGeo, swing } from './movers.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
-import { newDeck, slotAt } from '../sim/deck.ts';
+import { JBD, TUG, hitch, hook, newDeck, slotAt } from '../sim/deck.ts';
+import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
+import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
-const ZED = new THREE.Vector3(0, 0, 1), Q = new THREE.Quaternion();
+const ZED = new THREE.Vector3(0, 0, 1), WYE = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), BQ = new THREE.Quaternion(), V = new THREE.Vector3(), FLAT = { a: 0, x: 0, z: 0 };
 const CAP = 96, geos = new Map<string, THREE.BufferGeometry>(); let mat: THREE.MeshStandardMaterial | null = null, plate: THREE.MeshStandardMaterial | null = null;
 const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
 /** An aircraft standing on its wheels, or with the engine running. */
@@ -22,6 +24,7 @@ function standing(id: string, st: 'parked' | 'folded' | 'run') {
   if (kind === 'jet' && stance(id) === undefined) { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); }
   q = g.build(); geos.set(k, q); return q;
 }
+const cached = (k: string, f: () => Geo) => { let q = geos.get(k); if (!q) geos.set(k, (q = f().build())); return q; };
 /** The hangar with the flight deck lifted off: hull outline, side bays, walls, bulkhead tracks and lift wells. */
 function hangarGeo(c: ShipClass, d: Deck) {
   const g = new Geo(), h = d.spec.hangar, steel = hex(0x59656e), floor = hex(0x434c52), wall = hex(0x8a959c), half = c.B / 2, out: P2[] = [], N = 26;
@@ -42,6 +45,7 @@ interface Batch { m: THREE.InstancedMesh; n: number }
 /** Aircraft on the flight deck, on the lifts, and below when the hangar is open to view. */
 export class DeckLayer {
   root = new THREE.Group(); c: ShipClass; first: Deck; hangar = false; private batches = new Map<string, Batch>(); private o = new THREE.Object3D(); private col = new THREE.Color(); private wells: Well[]; private room: THREE.Mesh | null = null; private spin = new Map<string, number>(); private u: ShipUniforms;
+  /** steam from the catapults; its light is the light of day */ steam: Puffs | null = null; private flame: THREE.InstancedMesh | null = null; private burn = 0; private clock = 0; /** blades of each helicopter: how far spread, how fast they turn, and where they are */ private rotor = new Map<number, { open: number; spin: number; a: number }>();
   constructor(c: ShipClass, u: ShipUniforms) {
     this.c = c; this.u = u; this.o.rotation.order = 'ZYX'; this.first = newDeck(c.id, c.air)!; mat ??= planeMaterial(); plate ??= new THREE.MeshStandardMaterial({ color: 0x3a4147, roughness: 0.9 });
     const sp = this.first.spec, dark = new THREE.MeshStandardMaterial({ color: 0x1b2024, roughness: 1, side: THREE.BackSide }), V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
@@ -50,19 +54,59 @@ export class DeckLayer {
       if (l.door !== undefined) { const s = SHEDS[c.id], w = s.w! / 2, h = s.h!; box(l.door + 7.6, l.y, sp.z - 0.04, sp.z + h + 0.1, 16.2, w * 2 + 0.2); return { cut: [V(l.door - 1.1, l.y - w, sp.z), V(l.door + 15.6, l.y + w, sp.z + h)], in: g, plate: null, depth: 0, open: 0 }; }
       const depth = sp.z - sp.hangar.z, side = Math.abs(l.y) + l.w / 2 > sp.hangar.half + 3, m = new THREE.Mesh(new THREE.BoxGeometry(l.l - 0.1, l.w - 0.1, 0.4), plate!); m.receiveShadow = m.castShadow = true; m.position.set(l.x, l.y, sp.z - 0.17); g.add(m);
       if (!side) box(l.x, l.y, sp.hangar.z - 0.5, sp.z - 0.02, l.l + 0.1, l.w + 0.1); return { cut: [V(l.x - l.l / 2, l.y - l.w / 2, sp.hangar.z - 0.4), V(l.x + l.l / 2, l.y + l.w / 2, sp.z + 0.3)], in: g, plate: m, depth, open: 0 };
-    }); this.pose(this.first, 0);
+    }); if (sp.launch.some((l) => l.cat)) { this.steam = new Puffs(260); this.flame = new THREE.InstancedMesh(flameGeo(), flameMat(), 24); this.flame.frustumCulled = false; this.flame.renderOrder = 5; this.root.add(this.steam.mesh, this.flame); } this.pose(this.first, 0);
   }
   private put(k: string, geo: () => THREE.BufferGeometry, dim: number) {
     let b = this.batches.get(k); if (!b) { const m = new THREE.InstancedMesh(geo(), mat!, CAP); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.setColorAt(0, this.col.setScalar(1)); this.root.add(m); this.batches.set(k, (b = { m, n: 0 })); } if (b.n >= CAP) return;
     this.o.updateMatrix(); b.m.setMatrixAt(b.n, this.o.matrix); b.m.setColorAt(b.n++, this.col.setScalar(dim));
   }
+  /** A bar from one point to another. */
+  private rod(k: string, geo: () => THREE.BufferGeometry, a: [number, number, number], b: [number, number, number], dim = 1) { const o = this.o, x = b[0] - a[0], y = b[1] - a[1], h = Math.hypot(x, y), l = Math.hypot(h, b[2] - a[2]); if (l < 0.02) return; o.position.set(...a); o.rotation.set(0, -Math.atan2(b[2] - a[2], h), Math.atan2(y, x)); o.scale.set(l, 1, 1); this.put(k, geo, dim); o.scale.set(1, 1, 1); }
+  /** Catapults, wires, tractors and the men who push. */
+  private gear(d: Deck, z: number, dt: number) {
+    const sp = d.spec, o = this.o; this.clock += dt;
+    sp.launch.forEach((t, i) => {
+      if (!t.cat) return; const c = Math.cos(t.r), s = Math.sin(t.r), v = d.jbd[i], up = v * v * (3 - 2 * v); o.position.set(t.x - c * JBD.d, t.y - s * JBD.d, z + 0.03); o.rotation.set(0, up * 0.88, t.r); this.put('jbd', () => cached('jbd', deflector), 1);
+      // Steam: a little from the slot while an aircraft waits, then wisps all along it as the piston goes by.
+      const age = d.now - d.shot[i], S = this.steam!, puff = (x: number, a: number, seed: number, k: number) => { if (a < 0 || a > 6) return; const j = Math.sin(seed * 12.9898 + i) * 43758.5453, r = j - Math.floor(j), life = 2.6 + r * 3.2, f = a / life; if (f < 1) S.add(t.x + c * x - 3.4 * a, t.y + s * x + (r - 0.5) * (0.5 + a * 0.8), z + 0.25 + a * (0.35 + r * 0.5), 0.8 + a * (1.1 + r), k * (0.35 + 0.65 * r) * Math.min(1, a * 5) * (1 - f) ** 1.5); };
+      if (age >= 0 && age < 8) for (let n = 0; n < 44; n++) { const x = 5 + (n / 43) * (t.run - 8); puff(x, age - Math.sqrt((2 * x) / 26), n + 1, 0.6); }
+      if (d.planes.some((p) => p.track === i && (p.st === 'ready' || p.st === 'spread'))) for (let n = 0; n < 5; n++) { const T = this.clock * 0.5 + n * 0.2, a = (T - Math.floor(T)) * 2; puff(6 + ((n * 7 + Math.floor(T) * 3) % 5), a, n + Math.floor(T) * 5, 0.2); }
+    });
+    if (sp.wires) { const l = sp.land, c = Math.cos(l.r), n = Math.sin(l.r), at = (a: number, b: number): [number, number, number] => [l.x + c * a - n * b, l.y + n * a + c * b, z + 0.1]; sp.wires.forEach((w, i) => { const m = at(w + d.wires[i], 0); for (const e of [1, -1]) this.rod('wire', () => cached('wire', () => bar(0.055, hex(0x1d1f20), 5)), at(w, e * 17), m); }); }
+    for (const p of d.planes) if (p.touch >= 0 && p.low < 0.5) { const c = Math.cos(p.r), n = Math.sin(p.r), H = hook(p.type), a = H - Math.min(2.6, H * 0.35), up = lift0(p.type) - 0.55; this.rod('hook', () => cached('hook', () => bar(0.07, hex(0xb9bcb6), 6)), [p.x - c * a, p.y - n * a, z + p.h + up], [p.x - c * H, p.y - n * H, z + p.h + 0.1]); }
+    for (const t of d.tugs) {
+      o.position.set(t.x, t.y, z); o.rotation.set(0, 0, t.r); this.put('tug', () => cached('tug', tractor), 1); const p = t.st === 'on' ? d.planes.find((q) => q.id === t.job) : undefined, back = TUG.l / 2 + 0.2, c = Math.cos(t.r), n = Math.sin(t.r); if (!p) continue; const h = hitch(p), nx = JETS[p.type]?.gear?.nx ?? (h.x - p.x) * Math.cos(p.r) + (h.y - p.y) * Math.sin(p.r) - TUG.ahead - 3; this.rod('bar', () => cached('bar', () => bar(0.08, hex(0xd8ae28), 6)), [t.x - c * back, t.y - n * back, z + 0.5], [p.x + Math.cos(p.r) * nx, p.y + Math.sin(p.r) * nx, z + 0.35]);
+    }
+    if (!sp.small) for (const p of d.planes) { if (p.st !== 'move' || p.running || p.low > 0.5 || p.plan?.tow || p.v < 0.05) continue; const l = PLANES[p.type].len, c = Math.cos(p.r), n = Math.sin(p.r); for (const e of [1, -1]) for (const x of [-0.05, -0.17, -0.29]) { const y = e * (x < -0.2 ? 1.1 : 1.5), X = x * l; o.position.set(p.x + X * c - y * n, p.y + X * n + y * c, z); o.rotation.set(0, 0, p.r); this.put('man', () => cached('man', pusher), 1); } }
+  }
+  private fire(p: DeckPlane, z: number) {
+    const F = this.flame; if (!F || !p.full || p.folded || !afterburner(p.type)) return; const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type), o = this.o; for (const { x, y, z: h, r: r0 } of nozzles(p.type)) { const r = r0 * 1.25; if (this.burn >= 24) return; const k = 1 + 0.14 * Math.sin(this.clock * 47 + y * 3 + this.burn); o.position.set(p.x + x * c - y * n, p.y + x * n + y * c, z + p.h + up + h); o.rotation.set(0, 0, p.r); /* the deflector turns it aside */ o.scale.set((p.st === 'ready' ? Math.max(1, Math.min(5.6, JBD.d + x + 0.5)) : 5.6) * k, r, r); o.updateMatrix(); F.setMatrixAt(this.burn++, o.matrix); } o.scale.set(1, 1, 1);
+  }
+  /** Helicopters spread their blades before the rotor starts, and stop it before they fold. */
+  private heli(p: DeckPlane, z: number, dt: number) {
+    const o = this.o, dim = this.hangar ? 1 : 1 - 0.6 * p.low; let q = this.rotor.get(p.id); if (!q) this.rotor.set(p.id, (q = { open: p.folded ? 0 : 1, spin: p.running ? 1 : 0, a: 0 })); if (!p.folded) { q.open = Math.min(1, q.open + dt / 5); if (q.open >= 1) q.spin = Math.min(1, Math.max(0, q.spin + (p.running ? dt : -dt) / 7)); } else { q.spin = Math.max(0, q.spin - dt / 4); if (!q.spin) q.open = Math.max(0, q.open - dt / 5); }
+    o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); if (q.open <= 0) { this.put(p.type + 'folded', () => standing(p.type, 'folded'), dim); return; } this.put(p.type + 'run', () => standing(p.type, 'run'), dim); const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type), e = q.open * q.open * (3 - 2 * q.open), T = 6.2832;
+    running(p.type).forEach((m, i) => {
+      if (i === 0) q.a = (q.a + swing(m, dt) * q.spin * q.spin) % T; const a = i === 0 ? q.a : Math.sign(m.rate) * Math.abs(q.a) * (m.axis === 'z' ? 1 : 3); o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z);
+      if (m.axis === 'z' && m.r > 3 && e < 1) { for (let b = 0; b < m.blades; b++) { const f = Math.PI + (b - (m.blades - 1) / 2) * 0.11; let g = ((b / m.blades) * T + a - f) % T; if (g > Math.PI) g -= T; if (g < -Math.PI) g += T; o.rotation.set(0, 0, p.r + f + g * e); this.put(p.type + '~blade', () => cached(p.type + '~blade', () => rotorBlade(m.r)), dim); } const X = o.position.x, Y = o.position.y, Z = o.position.z, low = running(p.type).reduce((v, q) => (q.axis === 'z' && q.r > 3 ? Math.min(v, q.z) : v), m.z); /* the shaft between two rotors, or into the roof */ this.rod('shaft', () => cached('shaft', () => bar(0.13, hex(0x4a5053), 8)), [X, Y, Z - (m.z - low) - 0.95], [X, Y, Z], dim); return; }
+      o.quaternion.setFromAxisAngle(ZED, p.r).multiply(attitude(m, a, Q)); this.put(`${p.type}~${i}`, () => moverGeo(m), dim);
+    });
+  }
   private one(p: DeckPlane, z: number, dt: number) {
-    const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.6 * p.low; o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return;
-    const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type); running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z); o.quaternion.setFromAxisAngle(ZED, p.r).multiply(attitude(m, a, Q)); this.put(k, () => moverGeo(m), dim); });
+    if (PLANES[p.type].kind === 'helo') { this.heli(p, z, dt); return; } this.fire(p, z);
+    const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.6 * p.low, B = this.lift(p, dt), base = (x: number, y: number, h: number) => { V.set(x, y, h).applyQuaternion(BQ); o.position.set(p.x + V.x + B.x * Math.cos(p.r), p.y + V.y + B.x * Math.sin(p.r), z + p.h + V.z + B.z); }; BQ.setFromAxisAngle(ZED, p.r).multiply(Q.setFromAxisAngle(WYE, B.a));
+    base(0, 0, 0); o.quaternion.copy(BQ); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return; const up = lift0(p.type);
+    running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } base(m.x, m.y, up + m.z); o.quaternion.copy(BQ).multiply(attitude(m, a, Q)); this.put(k, () => moverGeo(m), dim); });
+  }
+  private tails = new Map<number, number>();
+  /** Tail-wheel aircraft sit nose up. The tail rises as the take-off run gathers speed and comes down as they slow after landing: the lean to take off, and how that moves the middle of the aircraft. */
+  private lift(p: DeckPlane, dt: number) {
+    const t = tailDown(p.type); if (!t || (p.st !== 'roll' && p.st !== 'trap')) { this.tails.delete(p.id); return FLAT; } const f = Math.max(0, Math.min(1, (p.v - 7) / 15)), to = p.h > 0.05 ? 1 : f * f * (3 - 2 * f); let k = this.tails.get(p.id) ?? (p.st === 'trap' ? 1 : 0); k += Math.max(-0.5 * dt, Math.min(0.9 * dt, to - k)); this.tails.set(p.id, k);
+    const a = t.a * k, c = Math.cos(a), n = Math.sin(a), h = lift0(p.type) + t.z; return { a, x: t.x - t.x * c - h * n - 1.95 * (Math.sin(t.a) - Math.sin(t.a - a)), z: h + t.x * n - h * c };
   }
   private done = new Set<string>();
   pose(d: Deck, dt: number) {
-    this.done.clear(); for (const b of this.batches.values()) b.n = 0; const sp = d.spec, h = sp.hangar, u = this.u; let n = 0;
+    this.done.clear(); this.burn = 0; for (const b of this.batches.values()) b.n = 0; const sp = d.spec, h = sp.hangar, u = this.u; let n = 0;
     if (this.hangar && !this.room) { this.room = new THREE.Mesh(hangarGeo(this.c, d), mat!); this.room.castShadow = this.room.receiveShadow = true; this.root.add(this.room); } if (this.room) this.room.visible = this.hangar;
     d.lifts.forEach((l, i) => {
       const w = this.wells[i], shed = !w.plate; w.open = shed ? Math.max(0, Math.min(1, w.open + (l.who >= 0 ? dt : -dt) / 3)) : l.low; w.in.visible = !this.hangar && w.open > 0.005; if (w.plate) w.plate.position.z = sp.z - 0.17 - l.low * w.depth;
@@ -72,7 +116,8 @@ export class DeckLayer {
       if (this.hangar) { if (p.low < 0.02 || (p.st === 'hangar' && !slotAt(h, p.slot).shown)) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
       const w = this.wells[p.lift]; if (p.low > 0.98 && !(w && w.open > 0.02 && (p.st !== 'hangar' || !w.plate))) continue; this.one(p, sp.z + 0.02 - p.low * (w?.depth ?? 0), dt);
     }
+    if (!this.hangar) this.gear(d, sp.z + 0.02, dt); if (this.steam) this.steam.done(); if (this.flame) { this.flame.count = this.burn; this.flame.visible = this.burn > 0; this.flame.instanceMatrix.needsUpdate = true; } if (this.rotor.size > d.planes.length + 8) for (const k of this.rotor.keys()) if (!d.planes.some((p) => p.id === k)) this.rotor.delete(k);
     for (const b of this.batches.values()) { b.m.count = b.n; b.m.visible = b.n > 0; b.m.instanceMatrix.needsUpdate = true; b.m.instanceColor!.needsUpdate = true; }
   }
-  dispose() { for (const b of this.batches.values()) b.m.dispose(); this.room?.geometry.dispose(); }
+  dispose() { for (const b of this.batches.values()) b.m.dispose(); this.room?.geometry.dispose(); this.steam?.dispose(); this.flame?.geometry.dispose(); }
 }

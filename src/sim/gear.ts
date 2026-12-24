@@ -105,6 +105,8 @@ const LIST: Gear[] = [
   G('sqr19', 'AN/SQR-19', 'sonar', 'USA', 1982, 2.4, 2, 'fixed', 'Towed array and winch', 110, 'A mile of cable with a listening line at its end. Winch and guide sit under the after deck of destroyers, cruisers and frigates.'),
   G('puffs', 'BQG-4 PUFFS', 'sonar', 'USA', 1963, 0.5, 1.9, 'fixed', 'Passive ranging sonar', 20, 'Three shark fins along a submarine\'s back that found range by listening alone.'),
   G('bqq5', 'BQQ-5 sphere', 'sonar', 'USA', 1974, 4.7, 5, 'fixed', 'Submarine bow sphere', 110, 'A ball of transducers filling the nose of Los Angeles and Ohio class submarines, normally hidden by the bow dome.'),
+  G('sjradar', 'SJ', 'radar', 'USA', 1942, 1.1, 1, 'spin', 'Submarine surface search', 14, 'A small framed dish on a mast behind the periscopes. It let American submarines find and shadow convoys at night and attack on the surface.'),
+  G('bps15', 'AN/BPS-15', 'radar', 'USA', 1965, 1.1, 0.5, 'spin', 'Submarine surface search', 40, 'The short mast-top bar that nuclear submarines raise from the sail when entering harbour.'),
   // Soviet Union and Russia
   G('mr300', 'MR-300 Angara (Head Net A)', 'radar', 'USSR', 1960, 5.5, 2.2, 'spin', 'Air search', 167, 'A long open lattice strip with rounded ends and a balance vane behind. Kashin, Kynda and other ships of the early 1960s.'),
   G('headnetc', 'MR-310 (Head Net C)', 'radar', 'USSR', 1963, 6.5, 2.9, 'spin', 'Three-dimensional air search', 167, 'Two Head Net strips back to back, one tilted upward so the pair can judge height. Kresta, Krivak, Kashin and Moskva.'),
@@ -225,6 +227,7 @@ const LIST: Gear[] = [
   G('marestail', 'MG-325 Vega (Mare Tail)', 'sonar', 'USSR', 1969, 2.9, 2.5, 'fixed', 'Towed variable-depth sonar', 15, 'The hoist on the stern of Krivak, Kara, Moskva and Kiev.'),
   G('foaltail', 'MG-329 (Foal Tail)', 'sonar', 'USSR', 1972, 1.2, 2.3, 'fixed', 'Dipping sonar', 7, 'A helicopter\'s dipping sonar on a small davit, for Turya, Stenka, Pauk and Grisha.'),
   G('sharkgill', 'MGK-503 Skat (Shark Gill)', 'sonar', 'USSR', 1977, 7.4, 7.2, 'fixed', 'Submarine bow array', 90, 'The great drum of hydrophones in the bow of Victor III, Akula, Sierra, Oscar and Typhoon.'),
+  G('kdp', 'KDP director post', 'director', 'USSR', 1937, 6, 3, 'track', 'Gun director', 25, 'Round armoured post with two rangefinders one above the other. Kirov class cruisers and the 1930s destroyers.'),
   // Britain and western Europe
   G('t279', 'Type 279', 'radar', 'Britain', 1940, 3.6, 2, 'spin', 'Air search', 139, 'Early British air warning set, one light frame of long dipoles on each mast. King George V, the older battleships and many cruisers.'),
   G('t281', 'Type 281', 'radar', 'Britain', 1940, 3.5, 2.9, 'spin', 'Air search', 194, 'Improved air warning set with two stacked pairs of dipoles in an H-shaped frame. The usual big-ship set from 1941 onward.'),
@@ -355,6 +358,18 @@ const LIST: Gear[] = [
   G('scanter', 'Scanter Mil / 2001', 'nav', 'Denmark', 1990, 3.6, 0.52, 'spin', 'Surface search and helicopter control', 89, 'A wide slotted bar for search close to the sea and for helicopter control. Danish ships and many allied frigates.'),
   G('ceafar', 'CEAFAR', 'radar', 'Australia', 2010, 2.6, 3, 'fixed', 'Phased array', 200, 'Flat plates all round a tall faceted mast, half of them for search and half for guidance. Modernised Anzac class, and chosen for the Hunter class.'),
   G('mfstar', 'EL/M-2248 MF-STAR', 'radar', 'Israel', 2014, 3, 3, 'fixed', 'Four-face phased array', 450, 'One of four square faces on the mast. Indian Kolkata and Visakhapatnam classes and the Israeli Sa\'ar 6.'),
+  G('frdct', '12 m director, French', 'director', 'France', 1936, 9, 3, 'track', 'Main battery director', 35, 'The big faceted director with stereo rangefinder on the towers of Dunkerque and Richelieu.'),
+  G('frdct5', '5 m director, French', 'director', 'France', 1934, 5, 2.4, 'track', 'Gun director', 22, 'Smaller French director with a 5 m rangefinder, on the bridges of large destroyers and cruisers.'),
+  G('nldct', 'Hazemeyer cruiser director', 'director', 'Netherlands', 1936, 5, 2.8, 'track', 'Main battery director', 25, 'Dutch director and rangefinder house on top of the tower of De Ruyter.'),
+  G('t278', 'Type 278', 'radar', 'Britain', 1956, 2.4, 2.4, 'track', 'Height finding', 90, 'A nodding dish on a tall yoke, grown from Type 277, that measured how high a target flew. County class.'),
+  G('t1048', 'Type 1047/1048', 'nav', 'Britain', 2009, 2.6, 0.45, 'spin', 'Surface search and navigation', 60, 'Two long bars at different heights on the masts of the Type 45 destroyers.'),
+  G('gsa9', 'GSA 9 electro-optical director', 'director', 'Britain', 2009, 1.2, 1.3, 'track', 'Gun director, camera and laser', 20, 'A ball with cameras and a laser rangefinder, one on each side above the bridge of a Type 45. It aims the 4.5 inch gun without sending out any radar.'),
+  G('uat', 'UAT', 'ew', 'Britain', 1990, 1.2, 1.4, 'fixed', 'Radar warning', undefined, 'A drum with a ring of small horns that listens for radars all round. Type 23 and Type 45.'),
+  G('scout', 'Scout', 'nav', 'Netherlands', 1995, 1.8, 0.4, 'spin', 'Quiet surface search', 25, 'A radar with so little power that warning receivers seldom hear it. De Zeven Provinciën class and many patrol ships.'),
+  G('sabre', 'Sabre', 'ew', 'Netherlands', 2002, 1.4, 1.5, 'fixed', 'Radar warning and jamming', undefined, 'Boxes with flat receiving and jamming faces on each side of the superstructure. De Zeven Provinciën class.'),
+  G('n3rm20', '3RM20', 'nav', 'Germany', 1978, 2.4, 0.4, 'spin', 'Surface search and navigation', 45, 'The navigation set of German warships of the 1970s and 1980s, among them the Bremen class.'),
+  G('msp500', 'MSP 500', 'director', 'Germany', 2004, 0.9, 1.2, 'track', 'Gun director, camera and laser', 15, 'A small turning head with thermal camera, television and laser that aims the gun of the Sachsen class.'),
+  G('satnato', 'Satellite aerial', 'comms', 'Germany', 1990, 2, 2.2, 'fixed', 'Satellite communications, in a dome', undefined, 'White domes placed in pairs so that one always has a clear view. German and Dutch frigates.'),
   // Germany, Japan, Italy and China
   G('fumo21', 'FuMO 21', 'radar', 'Germany', 1941, 6, 1.5, 'track', 'Surface search and ranging', 20, 'A long low mattress on a small turning base. Light cruisers and destroyers in the middle of the war.'),
   G('fumo23', 'FuMO 23 Seetakt', 'radar', 'Germany', 1941, 4, 2.2, 'track', 'Surface search and ranging', 25, 'A 4 m by 2 m mattress on the front of the rangefinder cupolas. Bismarck had three of them.'),
@@ -431,5 +446,6 @@ const LIST: Gear[] = [
   G('t984ew', 'Type 984 jammer', 'ew', 'China', 1995, 1.4, 1.5, 'fixed', 'Jamming', undefined, 'A flat box with square and round windows, on each side of the superstructure of Chinese destroyers.'),
   G('cnsat', 'Satellite aerial', 'comms', 'China', 1996, 2, 2.05, 'fixed', 'Satellite communications, in a dome', undefined, 'A white dome for the satellite link, usually two or more on modern Chinese ships.'),
   G('sjd', 'SJD-9 bow sonar', 'sonar', 'China', 2004, 3.2, 2.8, 'fixed', 'Bow sonar', 18, 'Bow sonar of the Type 052 series and Type 054A frigates, developed from a French set.'),
+  G('itdct', 'Italian director tower', 'director', 'Italy', 1935, 5, 2.8, 'track', 'Main battery director', 25, 'Two round houses one on the other, the rangefinder in the lower one. Battleships, cruisers and destroyers of the 1930s.'),
 ];
 export const GEARS: Record<string, Gear> = Object.fromEntries(LIST.map((g) => [g.id, g]));

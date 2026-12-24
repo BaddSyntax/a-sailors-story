@@ -9,6 +9,7 @@ import { gearModel } from './gearkit.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
+import { FLAGS } from './flags.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
 export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane'; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
@@ -175,6 +176,7 @@ export class Yard {
   flag(nation: string, x: number, z: number, s: number) {
     const g = this.g, q = (a: number, b: number, l: number, h: number, col: V3, d: number) => { const f = (u: number, v: number): V3 => [x - 0.2 - u * s, (v - 0.5) * s * 0.45 + d, z + (v - 0.5) * s * 0.42 + d]; g.quad(f(a + l, b), f(a, b), f(a, b + h), f(a + l, b + h), col, K.CANVAS); g.quad(f(a + l, b + h), f(a, b + h), f(a, b), f(a + l, b), col, K.CANVAS); };
     g.tube([x, 0, z - s * 1.4], [x, 0, z + s * 0.4], 0.07, 0.05, this.p.steel, 5);
+    const old = FLAGS[nation + (this.c.year < 1918 ? '-old' : this.c.year < 1950 ? '-mid' : '')] ?? FLAGS[nation]; if (old) { old.forEach(([a, b, l, h, c], i) => q(a * 1.6, b, l * 1.6, h, hex(c), i * 0.012)); return; }
     if (nation === 'China') { q(0, 0, 1.6, 1, hex(0xb8262a), 0); q(0, 0, 1.6, 0.4, hex(0xd6d4cb), 0.02); q(0, 0.1, 1.6, 0.1, hex(0x2f5a9a), 0.03); q(0.16, 0.62, 0.22, 0.22, hex(0xe0b83a), 0.03); }
     else if (nation === 'Netherlands') { q(0, 0.67, 1.6, 0.33, hex(0xa82a2c), 0); q(0, 0.33, 1.6, 0.34, hex(0xd8d6cc), 0); q(0, 0, 1.6, 0.33, hex(0x264a86), 0); }
     else if (nation === 'Russia') { q(0, 0, 1.6, 1, hex(0xd8d6cc), 0); for (let i = 0; i < 9; i++) { q(0.02 + i * 0.172, i * 0.108, 0.18, 0.12, hex(0x2b4f95), 0.02); q(0.02 + i * 0.172, 0.88 - i * 0.108, 0.18, 0.12, hex(0x2b4f95), 0.02); } }

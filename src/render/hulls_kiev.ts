@@ -64,7 +64,7 @@ export function kiev(c: ShipClass) {
 function forecastle(y: Yard, Z: number) {
   const g = y.g, p = y.p, S = p.steel, lite = shade(S, 1.1), d = (x: number) => y.z(x);
   // Stepped front of the flight deck, blast fence and ladders.
-  two((s) => ladder(y, 63.4, s * 6 - 1, d(63), Z, -1)); for (let i = 0; i < 7; i++) g.box(60.9, -6 + i * 1.9, Z, 0.16, 1.5, 1.3, S, lite);
+  two((s) => ladder(y, 63.4, s * 6 - 1, d(63), Z, -1)); for (let i = 1; i < 6; i++) g.box(60.9, -6 + i * 1.9, Z, 0.16, 1.5, 1.3, S, lite);
   // Port sponson for two gun mounts and the retractable Osa launcher beside them.
   { const o: P2[] = [[50, 17], [50.4, 23.6], [60, 22.8], [61.6, 20.6], [67.4, 18.6], [67.8, 14.6], [58, 15]], z = Z - 1.4; g.prism(o, z - 0.9, z, SIDE, WELL, K.DECK); openRail(y, [[50.6, 23.4], [60, 22.7], [61.6, 20.5], [67.3, 18.5]], z, 0); for (let i = 1; i < 5; i++) { const a = o[i], b = o[i + 1], u = (q: P2): V3 => { const m = skinAt(y, q[0], 8.4, 1, FL); return [q[0], Math.min(q[1], m[1]), 8.4]; }; g.quad([a[0], a[1], z - 0.9], [b[0], b[1], z - 0.9], u(b), u(a), shade(SIDE, 0.92), K.HULL); } g.quad([50, 17, 9], [50.4, 23.6, z - 0.9], [50.4, 23.6, z], [50, 17, z], SIDE, K.HULL); }
   g.cyl(58.2, 13.2, d(58) - 0.2, d(58) + 0.6, 2.4, 2.4, S, p.roof, K.STEEL, 1, 24);

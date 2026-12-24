@@ -32,9 +32,9 @@ export const FLEET_CV: Record<string, ShipClass> = {
     id: 'invincible', name: 'HMS Invincible', cls: 'Invincible class', nation: 'Britain', era: 'Cold War', type: 'CV', year: 1983,
     blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier. The ramp at the bow lets a loaded Sea Harrier leap off a deck half the usual length.',
     L: 209.1, B: 27.5, T: 6.6, std: 16860, full: 20600, speed: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 1051, range: '7,000 nm at 19 kts', air: [['sharrier', 8], ['seaking', 11]],
-    belt: 0, deck: 0, turret: 0, tds: 0.15, hull: form({ bow: 0.42, run: 0.26, stern: 0.8, swl: 0.56, z: [11, 11.4, 14], full: 2.5 }), citadel: [-52, 56], superstr: [-100, 80, 14, 17], eye: 28, top: 46, turn: 720, accel: 0.08, deckBeam: 17,
+    belt: 0, deck: 0, turret: 0, tds: 0.15, hull: form({ bow: 0.42, run: 0.26, stern: 0.93, swl: 0.6, z: [12.7, 12.7, 12.8], full: 2.5 }), citadel: [-52, 56], superstr: [-100, 80, 14, 17], eye: 28, top: 46, turn: 720, accel: 0.08, deckBeam: 17,
     radar: [r('Type 992 surface search', 45, 38), r('Type 909 fire control', 36, 28, true)], airR: 270, sonar: { active: 8000, passive: 9000 }, ecm: 0.4, chaff: 32, decoys: 6, defense: 3, noise: 0.7, searchlights: 0, smoke: false,
-    mounts: [at('seadart', 82, -5, 14.8, 0, 140, 'dart'), at('phalanx', 95, 0, 14.6, 0, 140, 'ciws'), at('phalanx', -98, -13, 14.6, 180, 140, 'ciws')],
+    mounts: [at('seadart', 82, -5, 14.8, 0, 140, 'dart'), at('phalanx', 95, 0, 12.9, 0, 140, 'ciws'), at('phalanx', -98, -13, 14.6, 180, 140, 'ciws')],
   }, UK),
   kiev: build({
     id: 'kiev', name: 'Kiev', cls: 'Project 1143 Krechyet', nation: 'USSR', era: 'Cold War', type: 'CV', year: 1977,
@@ -42,7 +42,7 @@ export const FLEET_CV: Record<string, ShipClass> = {
     L: 273, B: 32.7, T: 9.5, std: 30530, full: 41370, speed: 32, power: '200,000 shp, 4 shafts', crew: 1612, range: '13,500 nm at 18 kts', air: [['yak38', 12], ['ka27', 16], ['ka25', 2]],
     belt: 0, deck: 20, turret: 5, tds: 0.3, hull: kievHull, citadel: [-72, 72], superstr: [-132, 56, 14, 20], eye: 34, top: 56, turn: 900, accel: 0.07, deckBeam: 31,
     radar: [r('Volga surface search', 48, 44), r('Argument targeting', 70, 34, true)], airR: 330, sonar: { active: 12000, passive: 15000 }, tow: { name: 'Vega variable-depth sonar', gain: 1.6, max: 16 }, ecm: 0.42, chaff: 48, decoys: 8, defense: 7, noise: 1, searchlights: 2, smoke: false,
-    mounts: [...both('bazalt', 91.4, 6, 0.4, 4, 180, 'bazalt', true), ...both('bazalt', 65.4, 7.6, 0.4, 4, 180, 'bazalt', true), on('san3', 66, 0, 2.5, 0, 140, 'shtorm'), at('san3', -25.5, ISL, 19.5, 180, 130, 'shtorm'), on('ru76t', 95, 0, 2.7, 0, 145, 'g76'), at('ru76t', -39.5, ISL, 15.7, 180, 120, 'g76'), on('san4', 58.2, 13.2, 0.7, -70, 110, 'osa'), at('san4', -39, -14.6, 14.2, 110, 110, 'osa'), on('rbu6000', 122.4, 0, 0.1, 0, 150, 'rbu'), on('rbu6000', 112.4, 0, 0.1, 0, 150, 'rbu'),
-      at('ak630', 57.6, 20.4, 12.7, -60, 110, 'ciws.P'), at('ak630', 64.4, 17.2, 12.7, -50, 110, 'ciws.P'), at('ak630', 48.8, ISL, 17.4, 50, 110, 'ciws.S'), at('ak630', 52.2, ISL, 17.4, 50, 110, 'ciws.S'), at('ak630', -132, 17.4, 9.5, -130, 100, 'ciws.P'), at('ak630', -128, 18.6, 9.5, -120, 100, 'ciws.P'), at('ak630', -131.8, -10.9, 9.5, 130, 100, 'ciws.S'), at('ak630', -127.8, -11.7, 9.5, 120, 100, 'ciws.S')],
+    mounts: [...both('bazalt', 91.4, 6, 0.4, 4, 180, 'bazalt', true), ...both('bazalt', 65.4, 7.6, 0.4, 4, 180, 'bazalt', true), on('san3', 66, 0, 2.5, 0, 140, 'shtorm'), at('san3', -25.5, ISL, 19.5, 180, 130, 'shtorm'), on('ru76t', 95, 0, 2.7, 0, 145, 'g76'), at('ru76t', -39.5, ISL, 15.7, 180, 120, 'g76'), on('san4', 58.2, 13.2, 0.7, -70, 110, 'osa'), at('san4', -39, -14.6, 14.2, 110, 110, 'osa'), on('rbu6000', 121, 0, 0.1, 0, 150, 'rbu'), on('rbu6000', 112.4, 0, 0.1, 0, 150, 'rbu'),
+      at('ak630', 57.4, 19.8, 12.7, -60, 110, 'ciws.P'), at('ak630', 64.4, 17.2, 12.7, -50, 110, 'ciws.P'), at('ak630', 48.8, ISL, 17.4, 50, 110, 'ciws.S'), at('ak630', 52.2, ISL, 17.4, 50, 110, 'ciws.S'), at('ak630', -132, 17.4, 9.5, -130, 100, 'ciws.P'), at('ak630', -128, 18.6, 9.5, -120, 100, 'ciws.P'), at('ak630', -131.8, -10.9, 9.5, 130, 100, 'ciws.S'), at('ak630', -127.8, -11.7, 9.5, 120, 100, 'ciws.S')],
   }, SU),
 };

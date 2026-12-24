@@ -1,4 +1,4 @@
-import { both, build, form, on } from './shape.ts';
+import { both, build, form, on, sheer } from './shape.ts';
 import type { ShipClass } from './shipdef.ts';
 import { sh } from './ships_mod.ts';
 
@@ -44,25 +44,25 @@ export const FLEET_CW: Record<string, ShipClass> = {
     id: 'exeter', name: 'HMS Exeter', cls: 'Type 42 destroyer', nation: 'Britain', era: E, type: 'DD', year: 1987,
     blurb: 'Area air defense on a tight budget. Exeter shot down four aircraft in the Falklands with Sea Dart, two of them on one afternoon.',
     L: 125, B: 14.3, T: 4.2, std: 3850, full: 4350, speed: 30, power: '50,000 shp, 2 gas turbines, 2 shafts', crew: 299, range: '4,000 nm at 18 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.46, run: 0.24, stern: 0.68, swl: 0.56, z: [5.8, 6.2, 9.6] }), citadel: [-28, 26], superstr: [-36, 26, 6, 12], eye: 21, top: 37, turn: 620, accel: 0.15,
+    hull: form({ bow: 0.46, run: 0.24, stern: 0.68, swl: 0.56, z: [5.3, 5.3, 7] }), citadel: [-28, 26], superstr: [-44, 25, 6, 12], eye: 21, top: 37, turn: 620, accel: 0.15,
     radar: [r('Type 1006 navigation', 40, 27), r('Type 909 fire control', 36, 18, true)], airR: 270, sonar: { active: 8000, passive: 9000 }, ecm: 0.4, chaff: 32, decoys: 4, defense: 2, noise: 0.6, searchlights: 1, smoke: false,
-    mounts: [on('uk45_55', 44, 0, 0.2, 0, 150, 'gun'), on('seadart', 32.4, 0, 0.6, 0, 145, 'dart'), ...both('phalanx', -4.5, 5, 5.4, 90, 120, 'ciws', true), ...both('stingray', -22, 5.8, 0.2, 90, 60, 'tt', true)],
+    mounts: [on('uk45_55', 42.2, 0, 0.1, 0, 150, 'gun'), on('seadart', 31, 0, 0.2, 0, 145, 'dart'), ...both('phalanx', -2.6, 5, 2.6, 90, 120, 'ciws', true), ...both('stingray', -22, 5.6, 0.2, 90, 60, 'tt', true)],
   }, UK),
   broadsword: build({
     id: 'broadsword', name: 'HMS Broadsword', cls: 'Type 22 frigate', role: 'Frigate', nation: 'Britain', era: E, type: 'DD', year: 1982,
     blurb: 'Submarine hunter with two Sea Wolf launchers that can hit a shell in flight. A bomb went through her stern off Pebble Island and out again without exploding.',
     L: 131.2, B: 14.8, T: 4.3, std: 4000, full: 4400, speed: 30, power: '54,000 shp, 2 gas turbines, 2 shafts', crew: 222, range: '4,500 nm at 18 kts', air: [['lynx', 2]], ...none,
-    hull: form({ bow: 0.46, run: 0.24, stern: 0.7, swl: 0.58, z: [5.8, 6.4, 9.8] }), citadel: [-30, 28], superstr: [-42, 34, 6.4, 13], eye: 22, top: 38, turn: 650, accel: 0.15,
+    hull: sheer(form({ bow: 0.46, run: 0.24, stern: 0.7, swl: 0.58, z: [5.8, 6.4, 8] }), 131.2, [[-65.6, 4.1], [-35, 4.1], [-32, 6.4], [6, 6.5], [36, 7.2], [37.6, 5.8], [46.5, 5.9], [49.5, 7.6], [65.6, 8.2]]), citadel: [-30, 28], superstr: [-46, 30, 6.4, 13], eye: 22, top: 38, turn: 650, accel: 0.15,
     radar: [r('Type 1006 navigation', 40, 28), r('Type 910 tracker', 30, 20, true)], airR: 200, sonar: { active: 13000, passive: 16000 }, tow: { name: 'Type 2031 towed array', gain: 2.6, max: 14 }, ecm: 0.42, chaff: 32, decoys: 6, defense: 2, noise: 0.4, searchlights: 1, smoke: false,
-    mounts: [...both('exocet', 47, 2, 0.2, 8, 180, 'exo', true), on('seawolf', 34.5, 0, 3.2, 0, 145, 'wolf'), on('seawolf', -31, 0, 7.6, 180, 145, 'wolf'), ...both('uk30', 6, 6, 3.2, 90, 85, 'aa', true), ...both('stingray', -14, 6.6, 0.2, 90, 60, 'tt', true)],
+    mounts: [...both('exocet', 43, 2, 0.1, 8, 180, 'exo', true), on('seawolf', 38.8, 0, 2.2, 0, 145, 'wolf'), on('seawolf', -42.3, 0, 4.85, 180, 145, 'wolf'), ...both('uk30', 8, 4.7, 2.35, 90, 85, 'aa', true), ...both('stingray', -17, 6.3, 0.2, 90, 60, 'tt', true)],
   }, UK),
   bremen: build({
     id: 'bremen', name: 'Bremen', cls: 'Bremen class (F122)', role: 'Frigate', nation: 'Germany', era: E, type: 'DD', year: 1984,
     blurb: 'West Germany\'s workhorse: eight Harpoons, Sea Sparrow, two Lynx helicopters, and a posting at the mouth of the Baltic.',
     L: 130, B: 14.6, T: 4.3, std: 3700, full: 3800, speed: 30, power: '51,600 shp, 2 gas turbines, 2 shafts', crew: 189, range: '4,000 nm at 18 kts', air: [['lynx', 2]], ...none,
-    hull: form({ bow: 0.46, run: 0.24, stern: 0.68, swl: 0.56, z: [5, 6.2, 9.4] }), citadel: [-28, 28], superstr: [-42, 30, 6.2, 12], eye: 20, top: 35, turn: 620, accel: 0.15,
+    hull: sheer(form({ bow: 0.46, run: 0.24, stern: 0.68, swl: 0.56, z: [4.7, 5, 7.3] }), 130, [[-65, 4.7], [0, 5.1], [18, 6], [65, 7.3]]), citadel: [-28, 28], superstr: [-38, 30, 6.2, 12], eye: 20, top: 35, turn: 620, accel: 0.15,
     radar: [r('3RM20 surface search', 40, 27), r('WM25 fire control', 38, 24, true)], airR: 190, sonar: { active: 9000, passive: 11000 }, ecm: 0.38, chaff: 24, decoys: 6, defense: 2, noise: 0.45, searchlights: 1, smoke: false,
-    mounts: [on('us76_62', 45, 0, 0.2, 0, 150, 'gun'), on('ssparrow', 36.2, 0, 2.7, 0, 145, 'sam'), ...both('harpoon', 10.2, 2.8, 0.3, 90, 180, 'ssm', true), ...both('mk32', -17.5, 6.4, 0.2, 90, 60, 'tt', true)],
+    mounts: [on('us76_62', 43.6, 0, 0.1, 0, 150, 'gun'), on('ssparrow', 35.8, 0, 2.1, 0, 145, 'sam'), ...both('harpoon', 10.2, 2.8, 0.2, 90, 180, 'ssm', true), ...both('mk32', -12.2, 6.2, 0.2, 90, 60, 'tt', true)],
   }, { ...US, gun: '76 mm gun' }),
   slava: build({
     id: 'slava', name: 'Slava', cls: 'Project 1164 Atlant', nation: 'USSR', era: E, type: 'CG', year: 1983,
@@ -70,7 +70,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 186.4, B: 20.8, T: 7.6, std: 10000, full: 12500, speed: 32, power: '110,000 shp, 4 gas turbines, 2 shafts', crew: 480, range: '7,500 nm at 15 kts', air: [['ka25', 1]], ...none, turret: 10,
     hull: [[0, 0.72, 0.5, 4.2], [0.02, 0.81, 0.62, 4.2], [0.06, 0.9, 0.76, 4.1], [0.115, 0.97, 0.88, 4.1], [0.145, 1, 0.92, 4.1], [0.165, 1, 0.94, 6.8], [0.3, 1, 1, 6.8], [0.5, 1, 0.99, 6.9], [0.6, 1, 0.92, 7.1], [0.68, 1, 0.8, 7.5], [0.75, 0.99, 0.66, 8.1], [0.8, 0.94, 0.53, 8.6], [0.85, 0.81, 0.39, 9.3], [0.9, 0.63, 0.24, 10.1], [0.94, 0.44, 0.12, 10.8], [0.97, 0.27, 0.05, 11.3], [0.985, 0.17, 0.02, 11.6], [1, 0.02, 0, 11.8]], citadel: [-46, 44], superstr: [-58, 44, 6, 15], eye: 30, top: 48, turn: 900, accel: 0.12,
     radar: [r('Volga surface search', 45, 34), r('Argument targeting', 70, 28, true)], airR: 300, sonar: { active: 9000, passive: 13000 }, tow: { name: 'Platina towed sonar', gain: 1.6, max: 14 }, ecm: 0.42, chaff: 32, decoys: 6, defense: 6, noise: 1, searchlights: 2, smoke: false,
-    mounts: [on('ru130_70', 63.2, 0, 0.6, 0, 145, 'gun'), ...[48.2, 36.4, 24.6, 12.8].flatMap((x) => both('bazalt', x, 7.9, 2.1, 0, 180, 'bazalt', true)), on('san6s', -42, 0, 0.7, 0, 180, 'fort'), ...both('san4', -71.2, 5.6, 2.9, 130, 120, 'osa', true), on('ak630', 52.4, 0, 5.5, 0, 140, 'ciws.P'), on('ak630', 46.4, 0, 5.8, 0, 140, 'ciws.S'), ...both('ak630', -9.4, 8.6, 3.2, 90, 100, 'ciws'), ...both('ak630', -2.6, 8.6, 3.2, 90, 100, 'ciws'), ...both('rbu6000', 40, 2.6, 5.9, 10, 150, 'rbu', true), ...both('ru533t5', -69.6, 7.6, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
+    mounts: [on('ru130_70', 63.2, 0, 0.6, 0, 145, 'gun'), ...[48.9, 36.9, 24.9, 12.9].flatMap((x) => both('bazalt', x, 7.9, 2.1, 0, 180, 'bazalt', true)), on('san6s', -42, 0, 0.7, 0, 180, 'fort'), ...both('san4', -71.2, 5.6, 2.9, 130, 120, 'osa', true), on('ak630', 52.4, 0, 5.5, 0, 140, 'ciws.P'), on('ak630', 46.4, 0, 5.8, 0, 140, 'ciws.S'), ...both('ak630', -9.4, 8.6, 3.2, 90, 100, 'ciws'), ...both('ak630', -2.6, 8.6, 3.2, 90, 100, 'ciws'), ...both('rbu6000', 40, 2.6, 5.9, 10, 150, 'rbu', true), ...both('ru533t5', -69.6, 7.6, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, SU),
   kara: build({
     id: 'kara', name: 'Nikolayev', cls: 'Project 1134B Berkut-B (Kara)', nation: 'USSR', era: E, type: 'CG', year: 1976,
@@ -78,7 +78,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 173.4, B: 18.5, T: 5.4, std: 6700, full: 8565, speed: 32, power: '120,000 shp, 4 gas turbines, 2 shafts', crew: 389, range: '7,100 nm at 18 kts', air: [['ka25', 1]], ...none,
     hull: [[0, 0.55, 0.36, 3], [0.025, 0.69, 0.52, 3], [0.06, 0.77, 0.64, 3], [0.068, 0.785, 0.66, 5.2], [0.18, 0.93, 0.86, 4.7], [0.33, 1, 1, 4.3], [0.5, 1, 1, 4.2], [0.57, 1, 0.97, 4.2], [0.66, 0.955, 0.85, 4.4], [0.75, 0.86, 0.66, 5], [0.84, 0.67, 0.4, 5.9], [0.9, 0.48, 0.22, 6.7], [0.95, 0.29, 0.085, 7.4], [0.985, 0.12, 0.015, 7.9], [1, 0.03, 0, 8.1]], citadel: [-44, 42], superstr: [-48, 44, 6.4, 14], eye: 28, top: 46, turn: 850, accel: 0.13,
     radar: [r('Volga surface search', 45, 32), r('Turel fire control', 34, 18, true)], airR: 260, sonar: { active: 11000, passive: 14000 }, tow: { name: 'Vega variable-depth sonar', gain: 1.6, max: 16 }, ecm: 0.36, chaff: 24, decoys: 6, defense: 4, noise: 1, searchlights: 2, smoke: false,
-    mounts: [...both('ssn14', 31.6, 6.6, 0.7, 0, 180, 'metel', true), on('san3', 51.8, 0, 2.4, 0, 145, 'shtorm'), on('san3', -49.6, 0, 3.7, 180, 145, 'shtorm'), ...both('san4', -10.6, 6, 3.35, 90, 90, 'osa', true), ...both('ru76t', 4.4, 6.3, 3.3, 90, 90, 'g76'), ...both('ak630', -26, 7.7, 3, 90, 100, 'ciws'), ...both('ak630', -20.6, 7.8, 3, 95, 100, 'ciws'), ...both('rbu6000', 65.4, 2.4, 0.2, 10, 150, 'rbu', true), ...both('rbu1000', -62, 5.4, 0.2, 170, 110, 'rbu1', true), ...both('ru533t5', -41.4, 6.7, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
+    mounts: [...both('ssn14', 31.6, 6.7, 0.05, 0, 180, 'metel', true), on('san3', 51.8, 0, 2.4, 0, 145, 'shtorm'), on('san3', -49.6, 0, 3.7, 180, 145, 'shtorm'), ...both('san4', -10.6, 6, 3.35, 90, 90, 'osa', true), ...both('ru76t', 4.4, 6.3, 3.3, 90, 90, 'g76'), ...both('ak630', -26, 7.7, 3, 90, 100, 'ciws'), ...both('ak630', -20.6, 7.8, 3, 95, 100, 'ciws'), ...both('rbu6000', 65.4, 2.4, 0.2, 10, 150, 'rbu', true), ...both('rbu1000', -62, 5.4, 0.2, 170, 110, 'rbu1', true), ...both('ru533t5', -41.4, 6.7, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, SU),
   krivak: build({
     id: 'krivak', name: 'Bditelnyy', cls: 'Project 1135 Burevestnik (Krivak)', role: 'Frigate', nation: 'USSR', era: E, type: 'DD', year: 1977,
@@ -94,7 +94,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 38.6, B: 7.6, T: 1.7, std: 186, full: 226, speed: 40, power: '15,000 bhp, 3 diesels', crew: 28, range: '800 nm at 30 kts', ...none,
     hull: [[0, 1, 0.86, 1.8], [0.3, 1, 0.9, 1.85], [0.6, 1, 0.82, 2], [0.66, 0.995, 0.75, 2.1], [0.72, 0.96, 0.65, 2.25], [0.78, 0.9, 0.52, 2.45], [0.85, 0.77, 0.34, 2.7], [0.9, 0.62, 0.21, 2.9], [0.94, 0.44, 0.1, 3.05], [0.97, 0.27, 0.04, 3.15], [1, 0.02, 0, 3.25]], citadel: [-12, 4], superstr: [-12, 9, 2, 4.5], eye: 7, top: 12, turn: 420, accel: 0.3,
     radar: [r('Rangout (Square Tie)', 40, 9, true)], ecm: 0.12, defense: 0, searchlights: 1, smoke: true,
-    mounts: [...both('ssn2c', -1.5, 2.6, 0.2, 2, 180, 'termit', true), ...both('ssn2c', -12.9, 2.7, 0.3, 2, 180, 'termit', true), on('ru30t', 10.4, 0, 0.15, 0, 140, 'aa'), on('ru30t', -16.4, 0, 0.9, 180, 140, 'aa')],
+    mounts: [...both('ssn2c', -1.5, 2.5, 0.2, 2, 180, 'termit', true), ...both('ssn2c', -12.9, 2.55, 0.3, 2, 180, 'termit', true), on('ru30t', 10.4, 0, 0.15, 0, 140, 'aa'), on('ru30t', -16.4, 0, 0.9, 180, 140, 'aa')],
   }, SU),
   tarantul: build({
     id: 'tarantul', name: 'R-47', cls: 'Project 1241.1 Molniya (Tarantul III)', nation: 'USSR', era: E, type: 'PG', year: 1987,
@@ -107,19 +107,19 @@ export const FLEET_CW: Record<string, ShipClass> = {
   trafalgar: build({
     id: 'trafalgar', name: 'HMS Trafalgar', cls: 'Trafalgar class', nation: 'Britain', era: E, type: 'SS', year: 1985,
     blurb: 'Tiled, pump-jetted and probably the quietest nuclear submarine of her day. Spent her life listening to people who did not know she was there.',
-    L: 85.4, B: 9.8, T: 9.5, std: 4740, full: 5208, speed: 20, subSpeed: 30, power: '15,000 shp, PWR reactor', crew: 130, range: 'Unlimited by fuel', ...sub, hull: sh('trafalgar', 85.4, 9.8), superstr: [6, 15, 1, 8], eye: 8, top: 9, turn: 380, accel: 0.11,
+    L: 85.4, B: 9.8, T: 9.5, std: 4740, full: 5208, speed: 20, subSpeed: 30, power: '15,000 shp, PWR reactor', crew: 130, range: 'Unlimited by fuel', ...sub, hull: sh('trafalgar', 85.4, 9.8), superstr: [7, 16, 1, 8], eye: 8, top: 9, turn: 380, accel: 0.11,
     radar: [r('Type 1007', 30, 11)], sonar: { active: 0, passive: 42000 }, tow: { name: 'Type 2026 towed array', gain: 1.6, max: 12 }, maxDepth: 400, battery: 1e12, decoys: 6, noise: 0.14, mounts: [on('tigerfish', 34, 0, 0, 0, 110, 'tube'), on('harpoonsub', 34, 0, 0, 0, 180, 'ssm')].map((m) => ({ ...m, z: -4 })),
   }, UK),
   victor3: build({
     id: 'victor3', name: 'K-324', cls: 'Project 671RTM Shchuka (Victor III)', nation: 'USSR', era: E, type: 'SS', year: 1982,
     blurb: 'The pod on her rudder holds a towed array. In 1983 K-324 surfaced off Carolina with an American array wrapped round her screw.',
-    L: 107.1, B: 10.6, T: 7.4, std: 6990, full: 7250, speed: 12, subSpeed: 30, power: '31,000 shp, 2 reactors', crew: 98, range: 'Unlimited by fuel', ...sub, hull: sh('victor3', 107.1, 10.6, 0.3), superstr: [6, 20, 1.4, 7], eye: 7, top: 8, turn: 400, accel: 0.11,
+    L: 107.1, B: 10.6, T: 7.4, std: 6990, full: 7250, speed: 12, subSpeed: 30, power: '31,000 shp, 2 reactors', crew: 98, range: 'Unlimited by fuel', ...sub, hull: sh('victor3', 107.1, 10.6, 0.3), superstr: [2, 20, 1.4, 7], eye: 7, top: 8, turn: 400, accel: 0.11,
     radar: [r('MRK-50 Snoop Tray', 28, 10)], sonar: { active: 0, passive: 27000 }, tow: { name: 'Skat towed array', gain: 1.5, max: 12 }, maxDepth: 400, battery: 1e12, decoys: 5, noise: 0.36, mounts: [on('ru5365', 45, 0, 0, 0, 100, 'tube'), on('ruset65', 45, 0, 0, 0, 100, 'asw'), on('ssn16', 45, 0, 0, 0, 180, 'vodopad')].map((m) => ({ ...m, z: -3.5 })),
   }, SU),
   akula: build({
     id: 'akula', name: 'K-317 Pantera', cls: 'Project 971 Shchuka-B (Akula)', nation: 'USSR', era: E, type: 'SS', year: 1990,
     blurb: 'The boat that ended NATO\'s easy advantage in silence. Long low sail, teardrop array pod, and eight torpedo tubes of two sizes.',
-    L: 110.3, B: 13.6, T: 9.7, std: 8140, full: 12770, speed: 11, subSpeed: 33, power: '43,000 shp, 1 reactor', crew: 73, range: 'Unlimited by fuel', ...sub, hull: sh('akula', 110.3, 13.6, 0.3), superstr: [-2, 24, 1.6, 8], eye: 8, top: 9, turn: 430, accel: 0.11,
+    L: 110.3, B: 13.6, T: 9.7, std: 8140, full: 12770, speed: 11, subSpeed: 33, power: '43,000 shp, 1 reactor', crew: 73, range: 'Unlimited by fuel', ...sub, hull: sh('akula', 110.3, 13.6, 0.3), superstr: [-6, 19, 1.6, 8], eye: 8, top: 9, turn: 430, accel: 0.11,
     radar: [r('Medyanka', 30, 11)], sonar: { active: 0, passive: 34000 }, tow: { name: 'Skat-3 towed array', gain: 1.6, max: 12 }, maxDepth: 480, battery: 1e12, decoys: 6, noise: 0.2, mounts: [on('ru5365', 46, 0, 0, 0, 100, 'tube'), on('ruset65', 46, 0, 0, 0, 100, 'asw'), on('ru65', 46, 0, 0, 0, 80, 'heavy'), on('ssn16', 46, 0, 0, 0, 180, 'vodopad')].map((m) => ({ ...m, z: -4 })),
   }, SU),
   kilo: build({
