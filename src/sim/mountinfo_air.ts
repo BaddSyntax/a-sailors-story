@@ -170,6 +170,7 @@ it160as|Italy|1941|Anti-submarine bomb with a delay fuse, carried by the flying 
 uk20c|Britain|1915|Small bomb with a pointed tail, the usual load of fighters in the First World War.
 uk65|Britain|1915|Light case bomb of the Royal Naval Air Service, carried by seaplanes looking for submarines.
 uk112|Britain|1914|Heavy case bomb of the Royal Laboratory pattern, for large seaplanes and bombers.
+uk230d|Britain|1917|Delay-fused bomb that burst under water over a diving submarine.
 uk230|Britain|1917|Anti-submarine bomb with a delay fuse for flying boats of the spider-web patrol.
 uk520|Britain|1916|Light case bomb with half its weight in explosive, among the largest carried by the big flying boats.
 de12|Germany|1915|Smooth steel bomb with canted fins that made it spin as it fell.
