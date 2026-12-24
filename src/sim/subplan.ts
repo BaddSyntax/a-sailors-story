@@ -109,7 +109,7 @@ function mountsOf(p: SubPlan): MountDef[] {
   }
   for (const [w, u, y = 0, rounds] of p.guns ?? []) {
     const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const x = X(p, u), aft = u < (p.tower[0] + p.tower[1]) / 2, z = +(subTop(p, u) + (k.kind === 'gun' ? 0.06 : 0)).toFixed(2), msl = k.kind !== 'gun', b = k.kind === 'torp' ? 'beam' : msl ? 'ssm' : k.kind === 'gun' && k.cal < 45 ? 'aa' : 'gun';
-    for (const s of y ? [1, -1] : [0]) out.push({ w, x: +x.toFixed(2), y: s * y, z: msl && !k.train && k.kind === 'msl' && k.launcher === 'vls' ? 0 : z, face: msl ? 0 : aft ? 180 : 0, arc: msl ? 180 : u >= p.tower[0] && u <= p.tower[1] ? 180 : 150, b, ...(rounds ? { rounds } : {}) });
+    for (const s of y ? [1, -1] : [0]) out.push({ w, x: +x.toFixed(2), y: s * y, z: msl && !k.train && k.kind === 'msl' && (k.launcher === 'vls' || w === 'granit24') ? 0 : z, face: msl ? 0 : aft ? 180 : 0, arc: msl ? 180 : u >= p.tower[0] && u <= p.tower[1] ? 180 : 150, b, ...(rounds ? { rounds } : {}) });
   }
   return out;
 }
