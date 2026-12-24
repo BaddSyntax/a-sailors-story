@@ -64,4 +64,21 @@ export const PLANS_USA_FLIGHTS2: Plan[] = [
     parts: [],
     guns: [['us5_38t', [37.2, 41.8], 0.845, [0.3, 0.2], { side: -1, face: 180, arc: 130 }], ['us5_38t', [70, 65.4], 0.845, [0.3, 0.2], { side: -1, face: 0, arc: 130 }], ['us5_38o', [17.4, 21.6], 1, 0, { side: 1 }], ['us5_38o', [77, 81.4], 1, 0, { side: 1 }], ['us40q', 2.4, 0.4, 0, { z: 8.9 }], ['us40q', [30, 34, 38], 1, 0, { side: -1 }], ['us40q', 97, 0.19, 0, { arc: 80, z: 10 }], ['us40q', [24.4, 84], 1, 0, { side: 1 }], ['us40q', [46.7, 61], 0.845, 0, { side: -1 }], ['us20', [6, 8, 10, 29, 31, 33, 35, 37, 39, 41, 87, 89, 91], 1], ['us20', [62, 64, 66, 68, 70], 1, 0, { side: 1 }]],
   },
+  {
+    id: 'jouett88', name: 'USS Jouett', num: '29', cls: 'Belknap class', nation: 'USA', type: 'CG', year: 1988, dim: [166.8, 16.7, 5.8], t: [6570, 8200], kts: 32, power: '85,000 shp, 2 shafts', crew: 479, range: '7,100 nm at 20 kts',
+    batch: ['belknap', 'New Threat Upgrade, 1980s', 'Standard ER in place of Terrier, Harpoon and two Phalanx in place of the 3-inch guns, and new air search radar.'],
+    blurb: 'With the New Threat Upgrade the old Belknaps could aim several missiles at once and even hand them to another ship to guide. It kept them useful beside the Aegis cruisers until the Cold War was over.',
+    hull: { z: [0, 5.2, 20.6, 4.7, 20.6, 6.7, 70, 7, 84, 8.2, 100, 9.6], stern: 'transom', rake: 6, sd: 0.7, sw: 0.5, ports: 1 },
+    parts: [['h', 27.2, 30.6, 0.62, 5], ['h', 30.6, 44, 0.6, 7], ['h', 27.2, 28.8, 0.24, 2.6], ['g', 'spg53', 28, 0, 0.2], ['m', 39.4, 23.4, 'mack', { at: 22.4, r: 3, yards: [] }], ['g', 'sps49', 38.6, 0, 24.4], ['m', 41.4, 33, 'pole', { at: 19, yards: [23, 2.4, 29, 2.2] }], ['g', 'urn20', 41.4, 0, 33], ['h', 44, 49, 0.44, 4.2], ['h', 49.6, 66, 0.66, 5], ['b', 50, 65.6, 0.56, 'late', 1, { top: 15.4 }], ['h', 50.4, 57.4, 0.36, 2.4], ['m', 54.2, 27.4, 'mack', { at: 26.4, r: 3.4, yards: [] }], ['m', 52.2, 41, 'pole', { at: 26, yards: [34, 3.2] }], ['g', 'sps67', 52.2, 0, 41], ['g', 'sps48', 55, 0, 27.8], ['h', 58, 60.4, 0.24, 2.8], ['g', 'spg55', 59, 0, 0.2], ['g', 'spg55', 62, 0, 0.6], ['g', 'slq32v3', 52.4, 0.6, 0.2], ['g', 'srboc', 65.4, 0.5, 0.2], ['o', [40.6], 0.74, 8, 0.5], ['w', 78, 2.2], ['p', 22, 5]],
+    guns: [['us5_54rf', 12, 0, 0.1], ['sm2er', 80.4, 0, 0.6], ['harpoon', 32.6, 0.74, 0.1], ['phalanx', 45.4, 0.62, 0.1], ['mk32', 48.4, 0.72]],
+    air: [['sh2f', 1]],
+  },
+  {
+    id: 'bainbridge84', name: 'USS Bainbridge (1984)', num: '25', cls: 'Bainbridge', nation: 'USA', type: 'CG', year: 1984, dim: [172.3, 17, 6.1], t: [7600, 8592], kts: 30, power: '60,000 shp, 2 reactors, 2 shafts', crew: 556, range: 'Unlimited by fuel',
+    batch: ['bainbridge', 'Rebuilt, 1980s', 'A bigger bridge structure and after deckhouse, Standard ER missiles, and Harpoon in place of the 3-inch guns.'],
+    blurb: 'Between 1974 and 1977 her upper works were torn down and built again larger to hold the computers of the missile age. She sailed on for twenty years after that.',
+    hull: { z: [0, 4.9, 12.6, 4.2, 19, 3.8, 21.6, 6.4, 60, 7, 76, 8, 100, 10.2], stern: 'transom', rake: 6, sd: 0.7, sw: 0.5, ports: 1 },
+    parts: [['h', 22.6, 29, 0.46, 2.2], ['g', 'spg55', 24.2, 0, 0.2], ['h', 26, 28.4, 0.24, 3], ['g', 'spg55', 27.2, 0, 0.2], ['h', 29.6, 39.6, 0.62, 7.2], ['m', 30.6, 17.4, 'lattice', { at: 17.2, r: 1.8, k: 0.9, yards: [] }], ['g', 'sps40', 30.4, 0, 17.8], ['m', 32.6, 33, 'pole', { yards: [25, 2.4] }], ['g', 'urn20', 32.6, 0, 33], ['h', 39.6, 44.6, 0.4, 2.2], ['h', 44.6, 59.4, 0.68, 5], ['b', 48, 59, 0.6, 'late', 1, { top: 15 }], ['h', 48.4, 53.8, 0.42, 2.4], ['m', 47, 27, 'lattice', { at: 26.6, r: 2.4, k: 0.8, yards: [21.6, 2.6] }], ['m', 45.4, 42, 'pole', { yards: [35, 2.8] }], ['g', 'sps48', 47.8, 0, 27.2], ['g', 'spg55', 52.4, 0, 0.2], ['g', 'spg55', 56, 0, 0.3], ['g', 'slq32v3', 50, 0.6, 0.2], ['g', 'srboc', 42, 0.36, 0.2], ['o', [35.4], 0.76, 8, 0.5], ['w', 71.6, 2.2]],
+    guns: [['sm2er', [75.4, 15.4], 0, [0.6, 0.1]], ['asroc', 63.2, 0, 0.1], ['harpoon', 41, 0.68, 0.1], ['mk32', 46.4, 0.8]],
+  },
 ];
