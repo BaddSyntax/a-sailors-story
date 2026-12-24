@@ -137,6 +137,8 @@ heavy('it203_50', '203 mm/50 Ansaldo 1924 twin', { cal: 203, len: 50, mass: 125.
 heavy('it152_55tr', '152 mm/55 triple', { cal: 152.4, len: 55, mass: 50, v0: 910, maxElev: 45, maxRange: 25740, rof: 4.5, barrels: 3, rounds: 630, size: 4.6, armor: 145 });
 heavy('it152_55t', '152 mm/55 twin', { cal: 152.4, len: 55, mass: 50, v0: 910, maxElev: 45, maxRange: 25740, rof: 4.5, barrels: 2, rounds: 420, size: 4.2, armor: 135 });
 heavy('it152_53t', '152 mm/53 twin', { cal: 152.4, len: 53, mass: 47.5, v0: 850, maxElev: 45, maxRange: 24600, rof: 5, barrels: 2, rounds: 400, size: 3.8, armor: 23 });
+small('it135_45', '135 mm/45 single', { cal: 135, len: 45, mass: 32.7, v0: 825, maxElev: 45, maxRange: 19600, rof: 6, barrels: 1, train: 10, rounds: 300, size: 2.6, armor: 8, casing: true });
+small('it65_64', '65 mm/64 Ansaldo 1939 single', { cal: 65, len: 64, mass: 4.08, v0: 950, maxElev: 45, maxRange: 7500, rof: 20, barrels: 1, train: 20, rounds: 500, size: 1.7, armor: 0 });
 heavy('it135_45t', '135 mm/45 twin', { cal: 135, len: 45, mass: 32.7, v0: 825, maxElev: 45, maxRange: 19600, rof: 6, barrels: 2, train: 10, rounds: 600, size: 3.4, armor: 20, casing: true });
 heavy('it135_45tr', '135 mm/45 triple', { cal: 135, len: 45, mass: 32.7, v0: 825, maxElev: 45, maxRange: 19600, rof: 6, barrels: 3, train: 8, rounds: 620, size: 4.2, armor: 120, casing: true });
 small('it120_50t', '120 mm/50 twin', { cal: 120, len: 50, mass: 23.5, v0: 920, maxElev: 33, maxRange: 19600, rof: 7, barrels: 2, train: 8, rounds: 360, size: 2.8 });
@@ -162,6 +164,7 @@ heavy('fr330_50', '330 mm/50 Mle 1931 quadruple', { cal: 330, len: 50, mass: 560
 heavy('fr340_45', '340 mm/45 Mle 1912 twin', { cal: 340, len: 45, mass: 575, v0: 780, maxElev: 23, maxRange: 26600, rof: 2, barrels: 2, rounds: 200, size: 6.8, armor: 340 });
 heavy('fr305_45', '305 mm/45 Mle 1906 twin', { cal: 305, len: 45, mass: 432, v0: 783, maxElev: 23, maxRange: 26000, rof: 1.5, barrels: 2, rounds: 200, size: 6.2, armor: 290 });
 heavy('fr203_50', '203 mm/50 Mle 1924 twin', { cal: 203, len: 50, mass: 134, v0: 820, maxElev: 45, maxRange: 31000, rof: 4, barrels: 2, rounds: 300, size: 4.6, armor: 30 });
+heavy('fr155_50c', '155 mm/50 Mle 1920 casemate', { cal: 155, len: 50, mass: 56.5, v0: 850, maxElev: 40, maxRange: 26100, rof: 3, barrels: 1, casing: false, rounds: 200, size: 2.8, armor: 70 });
 heavy('fr155_50', '155 mm/50 Mle 1920 twin', { cal: 155, len: 50, mass: 56.5, v0: 850, maxElev: 40, maxRange: 26100, rof: 4, barrels: 2, rounds: 300, size: 4, armor: 30 });
 heavy('fr152_55', '152 mm/55 Mle 1930 triple', { cal: 152.4, len: 55, mass: 54.2, v0: 870, maxElev: 45, maxRange: 26500, rof: 6, barrels: 3, train: 12, rounds: 660, size: 4.8, armor: 100, casing: true });
 heavy('fr130_45q', '130 mm/45 Mle 1932 quadruple', { cal: 130, len: 45, mass: 32.1, v0: 800, maxElev: 45, maxRange: 20800, rof: 10, barrels: 4, train: 12, rounds: 1600, size: 4.4, armor: 135, casing: true });

@@ -124,8 +124,8 @@ export const PLANS_FRANCE3: Plan[] = [
   {
     id: 'lafayette', name: 'La Fayette', cls: 'La Fayette class', nation: 'France', type: 'DD', role: 'Stealth frigate', year: 1996, num: 'F710', dim: [125, 15.4, 4.1], t: [3230, 3600], kts: 25, power: '21,000 bhp, 2 shafts, diesel', crew: 156, range: '7,000 nm at 15 kts',
     air: [['panther', 1]], blurb: 'The ship that made stealth the fashion: flat leaning walls, no clutter on deck and boats hidden behind mesh give her the radar echo of a fishing vessel. The design was sold to Taiwan, Saudi Arabia and Singapore.',
-    hull: { z: [0, 5.6, 26, 5.8, 78, 6, 100, 7.6], rake: 7, stern: 'transom', sd: 0.55, sw: 0.4, tumble: 0.08 },
-    parts: [['p', 12.6, 7], ['h', 26, 70, 0.96, 6.4, { lean: 1, rail: 0, blind: 1 }], ['h', 42, 47, 0.4, 5, { lean: 0.5, rail: 0, blind: 1 }], ['h', 53, 70, 0.72, 2.6, { lean: 0.6, rail: 0, blind: 1 }], ['m', 59.6, 28, 'tower', { at: 24, r: 3, yards: [] }], ['m', 60, 40, 'pole', { yards: [32, 2] }], ['g', 'goaldir', 45.4, 0, 0.3], ['b', 64, 71, 0.76, 'mod', 1, { top: 16.4 }], ['g', 'castor', 63.6, 0, 1], ['h', 70, 78, 0.9, 2.6, { lean: 0.8, rail: 0, blind: 1 }], ['g', 'dagaie', 39.6, 0.5, 0.2], ['g', 'syracuse', 56, 0.4, 0.4]],
+    hull: { z: [0, 5.6, 26, 5.8, 78, 6, 100, 7.6], rake: 7, stern: 'transom', sd: 0.55, sw: 0.4, tumble: 0.08 }, smooth: 1,
+    parts: [['p', 12.6, 7], ['h', 26, 70, 0.96, 6.4, { lean: 1, rail: 0 }], ['h', 42, 47, 0.4, 5, { lean: 0.5, rail: 0 }], ['h', 53, 70, 0.72, 2.6, { lean: 0.6, rail: 0 }], ['m', 59.6, 28, 'tower', { at: 24, r: 3, yards: [] }], ['m', 60, 40, 'pole', { yards: [32, 2] }], ['g', 'goaldir', 45.4, 0, 0.3], ['b', 64, 71, 0.76, 'mod', 1, { top: 16.4 }], ['g', 'castor', 63.6, 0, 1], ['h', 70, 78, 0.9, 2.6, { lean: 0.8, rail: 0 }], ['g', 'dagaie', 39.6, 0.5, 0.2], ['g', 'syracuse', 56, 0.4, 0.4]],
     guns: [['fr100_55', 83, 0, 0.1], ['crotale', 31, 0, 0.1], ['mm40', 50, 0, 0.1], ['fr20', 75, 0.6, 0.1]],
   },
   {

@@ -1,6 +1,6 @@
 /* What each carrier aircraft covers on deck. The lengths are cut into six slices, each as wide as the aircraft is
    there, wings folded and wings spread (rotors turning for helicopters). Measured from the models: node src/tests/foot.ts */
-export const AIRWINGS = ['hellcat', 'corsair', 'helldiver', 'avenger', 'wildcat', 'dauntless', 'swordfish', 'fulmar', 'zero', 'val', 'kate', 'f14', 'fa18', 'a6', 'ea6', 'a7', 'e2', 's3', 'sharrier', 'av8b', 'yak38', 'seaking', 'sh3', 'sh60', 'ka27', 'ka25', 'buffalo', 'devastator', 'vindicator', 'f3f', 'soc', 'seahawk1', 'bearcat', 'tigercat', 'f4', 'f9f', 'f8', 'a4', 'a1', 'a3', 'fa18e', 'ea18g', 'f35b', 'f35c', 's2', 'a5', 'f3h', 'f4d', 'f9f8', 'f2h', 'f3d', 'f7u', 'f11f', 'fj4', 'e1', 'c2', 'aj1', 'sh34', 'mh60r', 'mh60s', 'sh2', 'ch46', 'ch53e', 'mv22', 'b25', 'walrus', 'buccaneer', 'seavixen', 'phantomfg', 'gannet', 'gannetaew', 'seahawk', 'scimitar', 'seavenom', 'wyvern', 'attacker', 'whirlwind', 'wessex', 'skyraideraew', 'seafire', 'seahurricane', 'skua', 'albacore', 'firefly', 'barracuda', 'seafury', 'hornet', 'gladiator', 'roc', 'a6m5', 'a6m2n', 'a5m', 'b6n', 'd4y', 'b4y', 'c6n', 'su33', 'mig29k', 'ka29', 'ka31', 'crusaderfn', 'etendard', 'superetendard', 'alize', 'rafale', 'superfrelon', 'alouette3', 'panther', 'j15', 'j35', 'kj600', 'z8', 'z9', 'z20', 'lynx', 'merlin', 'wildcathma'];
+export const AIRWINGS = ['hellcat', 'corsair', 'helldiver', 'avenger', 'wildcat', 'dauntless', 'swordfish', 'fulmar', 'zero', 'val', 'kate', 'f14', 'fa18', 'a6', 'ea6', 'a7', 'e2', 's3', 'sharrier', 'av8b', 'yak38', 'seaking', 'sh3', 'sh60', 'ka27', 'ka25', 'buffalo', 'devastator', 'vindicator', 'f3f', 'soc', 'seahawk1', 'bearcat', 'tigercat', 'f4', 'f9f', 'f8', 'a4', 'a1', 'a3', 'fa18e', 'ea18g', 'f35b', 'f35c', 's2', 'a5', 'f3h', 'f4d', 'f9f8', 'f2h', 'f3d', 'f7u', 'f11f', 'fj4', 'e1', 'c2', 'aj1', 'sh34', 'mh60r', 'mh60s', 'sh2', 'ch46', 'ch53e', 'mv22', 'b25', 'walrus', 'buccaneer', 'seavixen', 'phantomfg', 'gannet', 'gannetaew', 'seahawk', 'scimitar', 'seavenom', 'wyvern', 'attacker', 'whirlwind', 'wessex', 'skyraideraew', 'seafire', 'seahurricane', 'skua', 'albacore', 'firefly', 'barracuda', 'seafury', 'hornet', 'gladiator', 'roc', 'a6m5', 'a6m2n', 'a5m', 'b6n', 'd4y', 'b4y', 'c6n', 'su33', 'mig29k', 'ka29', 'ka31', 'crusaderfn', 'etendard', 'superetendard', 'alize', 'rafale', 'superfrelon', 'alouette3', 'panther', 'j15', 'j35', 'kj600', 'z8', 'z9', 'z20', 'lynx', 'merlin', 'wildcathma', 'bf109', 'g50', 'ju87', 'fi167', 're2001', 'ln401', 'ab212', 'bo105', 'wasp'];
 /** Tail end, nose, then the half width of each slice from the tail: folded, spread. */
 export const SLICES: Record<string, [number[], number[]]> = {
   hellcat: [[-5.83, 4.32, 2.82, 2.43, 2.43, 2.43, 1.98, 1.75], [-5.83, 4.32, 2.82, 0.86, 1.11, 6.52, 6.53, 1.75]],
@@ -120,6 +120,15 @@ export const SLICES: Record<string, [number[], number[]]> = {
   lynx: [[-6.99, 5.32, 1.45, 1.22, 1.23, 1.5, 1.29, 0.89], [-6.99, 7.55, 2.83, 5.42, 6.32, 6.4, 6.17, 5.02]],
   merlin: [[-11.68, 8.8, 2.45, 2.14, 2.15, 2.2, 1.88, 1.42], [-11.68, 11.6, 2.45, 6.73, 8.98, 9.3, 9.16, 7.54]],
   wildcathma: [[-7.91, 6, 1.27, 1.27, 0.93, 1.47, 1.38, 0.95], [-7.91, 8.1, 1.27, 4.63, 6.18, 6.4, 6.31, 5.15]],
+  bf109: [[-4.89, 4.01, 1.5, 0.4, 0.44, 4.96, 4.96, 1.32], [-4.89, 4.01, 1.5, 0.4, 0.44, 4.96, 4.96, 1.32]],
+  g50: [[-4.39, 3.52, 1.75, 1.3, 0.48, 5.39, 5.49, 1.63], [-4.39, 3.52, 1.75, 1.3, 0.48, 5.39, 5.49, 1.63]],
+  ju87: [[-6.56, 4.81, 2.62, 3.02, 3.03, 6, 2.91, 1.77], [-6.56, 4.81, 2.62, 2.62, 1.18, 6.9, 6.87, 1.77]],
+  fi167: [[-6.67, 4.57, 2.55, 2.55, 2.53, 2.5, 2.41, 2.16], [-6.67, 4.57, 2.55, 0.48, 0.56, 6.75, 6.65, 2.16]],
+  re2001: [[-4.67, 3.55, 1.75, 1.43, 0.64, 5.5, 5.5, 1.52], [-4.67, 3.55, 1.75, 1.43, 0.64, 5.5, 5.5, 1.52]],
+  ln401: [[-5.38, 4.16, 2.05, 1.99, 1.21, 2.15, 2.15, 1.4], [-5.38, 4.16, 2.05, 1.99, 0.46, 7, 6.83, 1.4]],
+  ab212: [[-7.72, 5.76, 0.5, 1.42, 0.68, 1.8, 1.71, 1.33], [-7.72, 9.28, 2.57, 6.13, 7.23, 7.33, 7.12, 5.74]],
+  bo105: [[-5.17, 3.9, 0.42, 1.22, 0.65, 1.25, 1.28, 1.25], [-5.17, 6.22, 1.73, 4.12, 4.86, 4.92, 4.78, 3.86]],
+  wasp: [[-5.72, 4.1, 1.1, 1.1, 0.78, 1.32, 1, 1.27], [-5.72, 6.67, 1.1, 3.56, 4.74, 4.92, 4.85, 4]],
 };
 /** Rectangles in the aircraft's own axes: middle, half length, half width. */
 export interface Foot { b: [number, number, number][]; /** reach from the origin */ R: number }

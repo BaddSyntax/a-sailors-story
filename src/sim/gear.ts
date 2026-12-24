@@ -404,6 +404,8 @@ const LIST: Gear[] = [
   G('ran20', 'RAN-20S / 21S', 'radar', 'Italy', 1985, 4.6, 2.4, 'spin', 'Air and surface search', 150, 'A deep mesh dish for corvettes and patrol ships, mostly for export.'),
   G('spq2', 'SPQ-2', 'radar', 'Italy', 1962, 3.1, 1.6, 'spin', 'Surface search', 137, 'Small combined search set on Italian frigates, corvettes and patrol ships from the 1960s.'),
   G('empar', 'EMPAR', 'radar', 'Italy', 2005, 3.4, 3.5, 'spin', 'Phased array', 180, 'One large leaning face in a turning house at the head of the mast. Horizon class, Cavour and Italian FREMM.'),
+  G('ran40l', 'RAN-40L', 'radar', 'Italy', 2009, 5.8, 3.2, 'spin', 'Long-range air search', 400, 'A wide flat turning array on the after mast of Cavour, for distant aircraft while EMPAR watches closer in.'),
+  G('lanza', 'Lanza-N', 'radar', 'Spain', 2010, 5.2, 2.8, 'spin', 'Three-dimensional air search', 330, 'Naval form of a Spanish land radar, a broad flat box on the main mast of Juan Carlos I.'),
   G('kronos', 'Kronos', 'radar', 'Italy', 2010, 2, 2.4, 'spin', 'Three-dimensional air search', 180, 'A small flat turning array for corvettes and patrol frigates.'),
   G('rtn10', 'RTN-10X Orion', 'director', 'Italy', 1970, 1.2, 1.3, 'track', 'Gun and missile director', 40, 'A small dish on a tilting head, on a cone-shaped foot. Lupo, Audace and the Type 21 frigates, which called it Type 912.'),
   G('st1802', 'ST1802', 'director', 'Britain', 1983, 2, 2.2, 'track', 'Gun and missile director', 40, 'Marconi tracker for export with one flat round array on an offset head and a television camera above.'),
