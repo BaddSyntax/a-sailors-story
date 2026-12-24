@@ -75,7 +75,7 @@ export function bremen(c: ShipClass) {
   // Hangar for two helicopters, flush with the hull; air-search radar at its forward end.
   flush(y, -38.5, -20.6, 10.7); flush(y, -20.7, -15.4, 7.6); two((s) => { doorsAft(y, -38.56, s * 3, z - 0.4, 5, 4.6); g.prism([[-15.5, s * (y.hb(-15) - 0.1)], [-13, s * (y.hb(-13) - 0.1)], [-13, s * (y.hb(-13) - 0.3)], [-15.5, s * (y.hb(-15) - 0.3)]], z - 0.2, 6.4, S, S); y.fit('srboc', -18.6, s * 4.8, 7.6, s * 1.57); });
   y.p = mast; tower4(y, [-23.6, -18.9, 1.8], 10.7, [-22.4, -20, 1.1], 14.6, 2, 0.17); y.p = keep; g.prism(slab(-23, -19.4, 1.8, 1.8, 0.4), 14.6, 15.4, DK, DK, K.DARK); y.fit('da08', -21.2, 0, 15.4); y.fit('scot', -35, 3.8, 10.7); y.fit('scot', -35, -3.8, 10.7);
-  two((s) => { whip(y, -31.4, s * 5.4, 10.7, 9); whip(y, -27.6, s * 5.4, 10.7, 9); whip(y, -9.6, s * 5, 7.7, 11); whip(y, 28.8, s * 3.6, 13.9, 8); cans(y, 13.6, s * 6.3, d(15), 4); y.fit('fl1800', 19, s * 5.4, 11, s * 1.57); g.box(-30, s * (y.hb(-30) - 0.02), 7.6, 1, 0.12, 0.7, DK, DK, K.SLAT); });
+  two((s) => { whip(y, -31.4, s * 5.4, 10.7, 9); whip(y, -27.6, s * 5.4, 10.7, 9); whip(y, -9.6, s * 5, 7.7, 11); whip(y, 28.8, s * 3.6, 13.9, 8); cans(y, 13.6, s * 6.3, d(15), 4); y.fit('fl1800', 19, s * 5.4, 11, s * 1.57); });
   heliDeck(y, -50, d(-50) + 0.05, 5.4); nets(y, -62, -41, d(-51)); bulwark(y, 48, 59, 0.8, BUND); sideNo(y, 'F207', 33, 3.6, 2.4, PALE); return finish(y, [-0.6, 24, 2.1], { water: 51, keep: [[-50, 0, 9], [10.2, 0, 5]] });
 }
 
@@ -112,10 +112,10 @@ export function leander(c: ShipClass) {
   // Foremast: plated and tapering, the cheese aerial on top and the navigation set on a bracket.
   stack(y, [6.6, 9.8, 1.5], 10.4, [7.2, 9.2, 0.9], 21.6, 21.6); platform(y, 8.4, 0, 21.5, 4.4, 3); y.fit('t993', 8.7, 0, 21.7); platform(y, 11, 0, 15.8, 3, 2.4); y.fit('t1006', 11.2, 0, 16); g.tube([6.4, 0, 21.6], [6.4, 0, 26.6], 0.16, 0.08, S, 10); y.fit('ffo', 6.4, 0, 25.4); arm(y, 8.2, 20.4, 4.4); arm(y, 8.2, 17.8, 3); y.fit('uaa1', 7.5, 0, 21.6);
   // Funnel and boats.
-  stack(y, [-4.4, 0.4, 2.1], 6.7, [-4.2, 0.2, 1.9], 13.9, 13.9); stack(y, [-4.25, 0.25, 1.95], 13.9, [-3.3, -0.5, 1.2], 15.7, 15.9, 1.79); for (const x of [-2.6, -1.2]) pit(y, x, 0, 15.2, 0.6); davits(y, -5, 5.6, 6.8, 7.2, 7.4, 2);
+  stack(y, [-4.4, 0.4, 2.1], 6.7, [-4.2, 0.2, 1.93], 13.9, 13.9); stack(y, [-4.25, 0.25, 1.95], 13.9, [-3.95, 0, 1.75], 15.1, 15.1, 1.19); stack(y, [-3.95, 0, 1.75], 15.1, [-3.2, -0.7, 1.05], 15.9, 15.9, 0.79); for (const x of [-2.6, -1.2]) pit(y, x, 0, 15.3, 0.6); davits(y, -5, 5.6, 6.8, 7.2, 7.4, 2);
   // Mainmast on the hangar.
   g.box(-10.6, 0, 9.1, 3, 4.4, 2.4, S, p.roof); stack(y, [-15.2, -12.4, 1.2], 9, [-14.6, -13.2, 0.6], 16.7, 16.7); platform(y, -13.9, 0, 16.6, 2.4, 2.4); g.tube([-13.9, 0, 16.6], [-13.9, 0, 22], 0.17, 0.07, S, 10); arm(y, -13.9, 15, 3.2); two((s) => { y.fit('scot', -10.6, s * 1.2, 11.5); });
-  doorsAft(y, -23.46, 0, z, 6, 4); two((s) => { y.fit('corvus', 2.2, s * 3.4, 6.8, s * 1.57); cans(y, -21.6, s * 5.1, z, 4); cans(y, 4, s * 5.2, z, 3); whip(y, -22.8, s * 4.2, 9.1, 10); whip(y, -9.6, s * 4, 9.1, 11); whip(y, 3.8, s * 3.2, 10.5, 12); whip(y, 19.6, s * 3.2, 11, 9); ladder(y, 9, s * 5, z, 6.8); g.box(-19.5, s * 2.8, 9, 2.4, 2.4, 0.1, S, p.roof); });
+  doorsAft(y, -23.46, 0, z, 6, 4); two((s) => { y.fit('corvus', -7.6, s * 3.2, 6.8, s * 1.57); cans(y, -21.6, s * 5.1, z, 4); cans(y, 4, s * 5.2, z, 3); whip(y, -22.8, s * 4.2, 9.1, 10); whip(y, -9.6, s * 4, 9.1, 11); whip(y, 3.8, s * 3.2, 10.5, 12); whip(y, 19.6, s * 3.2, 11, 9); ladder(y, 9, s * 5, z, 6.8); g.box(-19.5, s * 2.8, 9, 2.4, 2.4, 0.1, S, p.roof); });
   // Mortar well on the quarterdeck.
   { const zz = d(-50); two((s) => g.box(-50, s * 2.8, zz, 6.4, 0.14, 1.1, S, p.roof)); g.box(-46.8, 0, zz, 0.14, 5.6, 1.1, S, p.roof); }
   heliDeck(y, -32, d(-32) + 0.05, 4.6); nets(y, -41, -25, d(-32)); sideNo(y, 'F109', 26, 2.6, 1.9, INK); return finish(y, [-14.4, 16, 2], { water: 38.5, keep: [[-32, 0, 7], [-50, 0, 5]] });

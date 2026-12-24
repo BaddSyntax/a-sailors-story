@@ -39,7 +39,7 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'Her gun was traded for Ikara, a pilotless aircraft that carries a homing torpedo out to where the sonar points. A Limbo mortar aft looks after anything closer.',
     L: 113.4, B: 12.5, T: 4.5, std: 2450, full: 3200, speed: 28, power: '30,000 shp steam, 2 shafts', crew: 257, range: '4,000 nm at 15 kts', air: [['lynx', 1]], ...none,
     hull: sheer(form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [4.6, 5.2, 7] }), 113.4, [[-56.7, 4.2], [30.4, 4.3], [40, 6.7], [56.7, 6.9]]), citadel: [-24, 24], superstr: [-23, 21, 5, 11], eye: 21, top: 35, turn: 480, accel: 0.12, radar: [r('Type 994 search', 40, 27), r('GWS 22 director', 26, 16, true)], airR: 150, sonar: { active: 13000, passive: 10000 }, ecm: 0.3, chaff: 16, decoys: 2, defense: 0.6, noise: 0.45, searchlights: 1,
-    mounts: [on('ikara', 29, 0, 0.1, 0, 150, 'ikara'), ...both('seacat', -19.5, 2.8, 4.8, 120, 120, 'cat', true), ...both('us20', 12, 4.8, 2.5, 80, 90, 'aa', true), on('limbo', -50, 0, 0.1, 180, 179, 'limbo')],
+    mounts: [on('ikara', 29, 0, 0.1, 0, 150, 'ikara'), ...both('seacat', -19.5, 2.8, 4.8, 120, 120, 'cat', true), ...both('us20', 1.4, 3.8, 2.5, 80, 90, 'aa', true), on('limbo', -50, 0, 0.1, 180, 179, 'limbo')],
   }, L),
   kashin: build({
     id: 'kashin', name: 'Obraztsovy', cls: 'Project 61 (Kashin)', nation: 'USSR', era: C, type: 'DD', year: 1970,
