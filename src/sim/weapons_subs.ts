@@ -69,6 +69,8 @@ bare('us20sub', 'us20', '20 mm Oerlikon, submarine mounting', 'USA', 1942, '-5|8
 bare('de20sub', 'de20', '2 cm Flak C/30, U-boat mounting', 'Germany', 1935, '-11|85', 3, 'Stood on the platform behind the bridge and stayed there when the boat dived.', 'Types II, VII and IX');
 bare('uk40sub', 'uk40s', '40 mm Bofors, submarine mounting', 'Sweden', 1936, '-5|90', 4, 'Folded down into a watertight well behind the tower before the boat dived.', 'O 21 class, K XIV class, Orzel class');
 deck('se105s', 'se105_50', '105 mm/41 submarine mounting', [0.105, 4.3, 1.35, 0.85], 'Sweden', 1928, '-5|35', 5, 'Bofors deck gun, set close ahead of the tower.', 'Draken class');
+deck('se75s', 'it76_50', '75 mm submarine gun, Bofors and Krupp', [0.075, 3, 1.3, 0.72], 'Sweden', 1916, '-5|60', 4, 'Small enough for a boat of five hundred tons. The Dutch bought theirs from Krupp and the Swedes from Bofors, who had learned the trade there.', 'Bävern, Valen, K III and K V classes');
+deck('se57s', 'us57_45', '57 mm submarine mounting', [0.057, 3, 1.3, 0.62], 'Sweden', 1934, '-10|70', 4, 'Bofors gun for boats too light for a 75 mm, set close ahead of the tower.', 'Delfinen class (1934)');
 deck('se25s', 'se25t', '25 mm/64 submarine mounting', [0.025, 1.7, 1.3, 0.42], 'Sweden', 1932, '-10|85', 3, 'Light gun on the after end of the bridge.', 'Draken class');
 deck('us6_53s', 'us6_53c', '6"/53 Mk 17 wet mounting', [0.152, 8.1, 1.5, 1.2], 'USA', 1928, '-10|25', 8, 'The biggest guns ever put in American submarines, made to fight armed merchant ships far from help.', 'Argonaut and Narwhal class');
 WEAPONS.fr203s = { ...WEAPONS.fr203_50, id: 'fr203s', name: '203 mm/50 Mle 1924 in a watertight turret', rounds: 60, rof: 2.5, maxRange: 27400, engage: 12000, maxElev: 30 } as Weapon;
