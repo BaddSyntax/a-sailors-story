@@ -1,7 +1,7 @@
 import type { ShipClass } from './shipdef.ts';
 
 /** US hull numbers, as borne in the year the ship is shown. Ships that never had one are left out. */
-const HULL = `iowa BB-61 fletcher DD-445 essex CV-9 atlanta CL-51 gato SS-212 iowa84 BB-61 nimitz CVN-68 longbeach CGN-9 spruance DD-963 pegasus PHM-1 losangeles SSN-719 washington BB-56 baltimore CA-68 cleveland CL-55 sumner DD-692 sanfrancisco CA-38 bunkerhill CG-52
+const HULL = `iowa BB-61 fletcher DD-445 essex CV-9 atlanta CL-51 gato SS-212 iowa84 BB-61 nimitz CVN-68 nimitz86 CVN-68 longbeach CGN-9 spruance DD-963 pegasus PHM-1 losangeles SSN-719 washington BB-56 baltimore CA-68 cleveland CL-55 sumner DD-692 sanfrancisco CA-38 bunkerhill CG-52
 arleighburke DDG-51 perry FFG-58 knox FF-1052 enterprise CV-6 southdakota BB-57 brooklyn CL-40 buckley DE-51 littlerock CLG-4 leahy DLG-16 avenger MCM-1 preble DDG-88 zumwalt DDG-1000 virginia SSN-774 tarawa LHA-1 wasp LHD-1 america LHA-6 whidbey LSD-41 austin LPD-4 sanantonio LPD-17
 newport LST-1179 haskell APA-117 arizona BB-39 nevada BB-36 newmexico BB-40 tennessee BB-43 wyoming BB-32 alaska CB-1 portland CA-33 benson DD-421 gearing DD-710 clemson DD-186 maine95 ACR-1 pennsylvania45 BB-38 westvirginia BB-48 newmexico42 BB-40 pensacola CA-24 wichita CA-45
 desmoines CA-148 worcester CL-144 terror CM-5 mahan DD-371 gridley DD-382 somers DD-395 benham DD-404 butler DE-345 edsall DE-329 erie PG-50 treasury WPG-36 colorado BB-45 texas BB-35 utah BB-31 delaware BB-28 southcarolina BB-27 omaha CL-8 caldwell DD-73 sampson DD-63 paulding DD-26
