@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { OVER, WakeRibbon, kelvinMaterial, skirtMaterial } from '../render/sea.ts';
 import { smooth } from '../sim/math.ts';
+import { SWELL } from './pool.ts';
 import type { ShipClass } from '../sim/shipdef.ts';
 
 /** Order of drawing: on the water and its foam, under the spray. */
 const ON = 7, WHITE = new THREE.Color(1, 1, 1);
-type Swell = Record<'sw' | 'rough', { value: unknown }>;
-const LIFT = 'uniform vec4 sw[5];uniform float rough;float swell(vec2 p){float h=0.;if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z);return h;}';
+type Swell = Record<'sw' | 'rough' | 'dk' | 'dh' | 'db', { value: unknown }>;
+const LIFT = SWELL;
 
 /** Bow wave, wake and churned water of a ship on show, the same as in a battle but seen from any side and riding on the waves. The ship lies at the origin with her bow along x. */
 export class Wash {

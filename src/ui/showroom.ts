@@ -57,7 +57,7 @@ export class Showroom {
   /** speed through the water, m/s */ private spd = 0; private wash: Wash | null = null; private inside: HangarView | null = null;
   private lap = (x: number, y: number) => this.pool.height(x, y);
   /** Landing ships work only in sheltered water, so they never get more than a ripple. */
-  private rough() { this.now = this.way && this.land && this.way.force > 2 ? seaway(2, this.way.dir) : this.way; this.pool.way(this.now); if (this.m) { this.m.u.uWash.value.z = 0; if (!this.range?.damaged) { this.m.body.rotation.set(0, 0, 0); if (!this.land) this.m.root.position.z = 0; } if (this.air) { this.air.root.position.z = 0; this.air.root.rotation.set(0, 0, 0); } } }
+  private rough() { this.now = this.way && this.land && this.way.force > 2 ? seaway(2, this.way.dir) : this.way; this.pool.way(this.now); this.pool.deck(null); if (this.m) { this.m.u.uWash.value.z = 0; if (!this.range?.damaged) { this.m.body.rotation.set(0, 0, 0); if (!this.land) this.m.root.position.z = 0; } if (this.air) { this.air.root.position.z = 0; this.air.root.rotation.set(0, 0, 0); } } }
   /** Move the ship on her sea and let the flags fly. A damaged one already lies as the test range has put her, and the sea lifts her from there. */
   /** What she is making for: all she has, unless landing craft are in the water. */
   private get best() { const c = this.m!.c; return this.land?.busy ? LandShow.SPEED : (this.kts >= 0 ? this.kts : c.speed) * 0.5144; }
@@ -65,9 +65,11 @@ export class Showroom {
   private get foils() { const c = this.m!.c; return c.foil && !this.range?.damaged ? Math.max(0, Math.min(1, (this.spd / (c.speed * 0.5144) - 0.35) / 0.3)) : 0; }
   private ride(dt: number, v: number, hurt: boolean) {
     const m = this.m!, c = m.c, s = this.now, [wx, wy] = felt(s ? windMs(s.force) : 3, s ? s.dir : Math.PI * 1.1, 0, v); m.flags.blow(dt, wx, wy); const up = this.foils, rise = (c.foil ?? 0) * up; this.wash?.step(v, this.pool.gone, s?.force ?? 0, up); if (rise && !hurt) m.root.position.z = rise; if (!s || s.hs <= 0.15) return; this.pool.roll(s); if (this.range) this.range.sea = this.lap; if (this.land) return;
-    const o = motion(s, c, 0, this.pool.gone, 0, v, this.pool.clock), b = m.body.rotation, w = m.u.uWash.value; if (hurt) { m.root.position.z += o.heave; b.x -= o.roll; b.y -= o.pitch; w.z = 0; this.pool.lace(b, m.root.position.z); this.pool.spray(dt, 0, c.L, () => 0, v, wx, wy); return; }
-    const calm = 1 - 0.8 * up; o.heave = o.heave * calm + rise; m.root.position.z = o.heave; b.set(-o.roll * calm, -o.pitch * calm, 0); if (this.air) { this.air.root.position.z = o.heave; this.air.root.rotation.copy(b); }
-    this.pool.lace(b, o.heave); const q = this.stem, free = Math.max(0.6, hullAt(c, c.L * 0.46).z), hit = up > 0.5 ? 0 : q.step(dt, o.bow, free, v, c.L); w.set(c.L * 0.5 - q.run, free + q.level, up > 0.5 ? 0 : Math.min(1, q.level / 0.35), this.pool.clock % 4000); this.pool.spray(dt, hit, c.L, (x) => hullAt(c, x, true).hb, v, wx, wy);
+    const o = motion(s, c, 0, this.pool.gone, 0, v, this.pool.clock), b = m.body.rotation, w = m.u.uWash.value; if (hurt) { this.pool.deck(null); m.root.position.z += o.heave; b.x -= o.roll; b.y -= o.pitch; w.z = 0; this.pool.lace(b, m.root.position.z); this.pool.spray(dt, 0, c.L, () => 0, v, wx, wy); return; }
+    const calm = 1 - 0.8 * up; o.heave = o.heave * calm + rise; m.root.position.z = o.heave; b.set(-o.roll * calm, -o.pitch * calm, 0); this.pool.deck(up > 0.2 || c.maxDepth ? null : [-0.5, -1 / 6, 1 / 6, 0.5].map((k) => hullAt(c, k * c.L * 0.98).z), c.L, c.B); o.heave += this.pool.lie(b, o.heave); m.root.position.z = o.heave; if (this.air) { this.air.root.position.z = o.heave; this.air.root.rotation.copy(b); }
+    this.pool.lace(b, o.heave); const q = this.stem, free = Math.max(0.6, hullAt(c, c.L * 0.46).z), was = q.run, hit = up > 0.5 ? 0 : q.step(dt, o.bow, free, v, c.L), aft = (hullAt(c, c.L * 0.22).z - free) / (c.L * 0.24); w.set(c.L * 0.5 - q.run, free, up > 0.5 ? 0 : Math.min(1, q.level / 0.35), this.pool.clock % 4000); m.u.uWashB.value.set(c.L * 0.5 - q.tail, aft, c.L * 0.46, q.level);
+    // The front of it breaks on every turret and house in its way.
+    if (q.level > 0.3 && q.run > was) for (const d of c.mounts) { const s = c.L * 0.5 - d.x - c.B * 0.15; if (Math.abs(d.y) < c.B * 0.15 && s > was && s <= q.run) this.pool.burst(d.x + c.B * 0.15, free + aft * s + o.heave - d.x * Math.sin(b.y), c.B * 0.35, Math.min(1, q.level / 2)); } this.pool.spray(dt, hit, c.L, (x) => hullAt(c, x, true).hb, v, wx, wy);
   }
   /** hears what the weapons do */ ear: TestRange['ear'] = null;
   /** for the weapons of what is shown */ range: TestRange | null = null; private tex: THREE.Texture; private seen = 0;
