@@ -24,6 +24,10 @@ export const BATCHES: Record<string, Batch> = {
   su_delta1: ['su_delta1', 'Delta I', 'Twelve missiles.'], su_delta2: ['su_delta1', 'Delta II', 'Sixteen metres longer for sixteen missiles.'], su_delta3: ['su_delta1', 'Delta III', 'A higher casing over missiles with several warheads each.'], su_delta4: ['su_delta1', 'Delta IV', 'Quieter, with a towed array and torpedo tubes for missiles.'],
   bluebell: ['bluebell', 'Original', 'Short forecastle and minesweeping gear.'], charlock43: ['bluebell', 'Modified', 'Long forecastle, more sheer and flare, Hedgehog.'],
   fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
+  // northern and central Europe
+  z5: ['z1', 'Type 1934A', 'Slightly longer, with slanting funnel caps and, from 1941, radar.'], z20: ['z1', 'Type 1936', 'Lower funnels, a cleaner bridge and, in the last three, a clipper bow.'], z23: ['z1', 'Type 1936A, single gun', 'Four 15 cm guns in place of five of 12.8 cm; the twin turret was late.'], z39: ['z1', 'Type 1936A (Mob)', 'Built in the war with the twin 15 cm turret from the start.'],
+  mowe: ['mowe', 'Type 1923', 'The first six, named after birds of prey.'], t35: ['t35', 'Type 1935', 'Torpedo carriers with one gun, aft.'],
+  scharnhorst: ['scharn39', 'Scharnhorst, 1943', 'Clipper bow, mainmast moved back behind the hangar, torpedo tubes and much more light flak.'], prinzeugen: ['hipper39', 'Prinz Eugen', 'Second group: five metres longer, with a bulbous bow and clipper stem from the start.'], grafspee: ['deutsch39', 'Admiral Graf Spee', 'Thicker armour and a high armoured tower in place of the slim foremast.'],
 };
 /** The flight or batch of a ship, if her class had several. */
 export const batchOf = (c: ShipClass): Batch | undefined => c.batch ?? BATCHES[c.id];

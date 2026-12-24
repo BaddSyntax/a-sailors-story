@@ -43,7 +43,7 @@ export const PLANS_NORDIC: Plan[] = [
     blurb: 'Eight destroyers with a Yarrow design, Swedish guns and a floatplane carried over the after torpedo tubes. All eight were lost in the first months of the war with Japan or before; Kortenaer broke in two within a minute of a torpedo hit in the Java Sea.',
     hull: { z: [0, 2.6, 60, 3, 60, 5.2, 100, 6.6], bow: 'raked', rake: 1.6, stern: 'cruiser', sd: 0.5, ports: 1 },
     parts: [
-      ['h', 14, 21.6, 0.5, 2.3, { r: 1 }], ['h', 32, 35.4, 0.4, 2.7], ['m', 22.8, 13.5, 'pole', { yards: [11, 2] }], ['h', 25, 32.6, 0.3, 0.3, { z: 5 }], ['h', 42.6, 48.6, 0.36, 1.2], ['f', 45.8, 12.6, 3, 2.5, { cap: 'flat', base: 0.6 }],
+      ['h', 14, 21.8, 0.5, 2.6], ['h', 32, 35.4, 0.4, 2.7], ['m', 22.8, 13.5, 'pole', { yards: [11, 2] }], ['h', 21.4, 29.3, 0.3, 0.3, { z: 5 }], ['h', 42.6, 48.6, 0.36, 1.2], ['f', 45.8, 12.6, 3, 2.5, { cap: 'flat', base: 0.6 }],
       ['h', 50.4, 53.6, 0.7, 2.2], ['h', 55, 60, 0.4, 1.6], ['f', 58.6, 13.8, 3.4, 2.7, { cap: 'cowl', base: 1 }], ['h', 62, 80.6, 0.54, 2.3, { r: 1 }], ['h', 64.6, 74.4, 0.54, 2.2, { r: 1 }], ['b', 66, 74, 0.6, 'open', 1, { top: 12.4 }], ['g', 'derange3', 70.6, 0, 0.6], ['m', 65.6, 25, 'tripod', { legs: 2, at: 17, r: 0.7, yards: [19.6, 2.8] }],
       ['o', [55.4, 62.4], 0.76, 6.6, 0.5], ['l', [34.8], 0, 0.5], ['v', [49.6], 0.4, 0.35], ['w', 89.6, 0.6],
     ],
