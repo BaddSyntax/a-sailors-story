@@ -26,7 +26,7 @@ export const FLEET_WW1: Record<string, ShipClass> = {
     blurb: 'The ship that made every other battleship obsolete: ten big guns, turbines and 21 knots. By 1914 the newer ships outshoot her.',
     L: 160.6, B: 25, T: 8.1, std: 18120, full: 20730, speed: 21, power: '23,000 shp coal turbines, 4 shafts', crew: 773, range: '6,620 nm at 10 kts', belt: 279, deck: 55, turret: 279, tds: 0.2, magRisk: 2,
     hull: hullOf(160.6, 25, 'rn', [[-80.3, 5.1], [-30, 4.9], [27, 5.0], [27, 7.6], [80.3, 8.3]]), citadel: [-52, 45], superstr: [-36, 34, 5, 12], eye: 28, top: 38, turn: 415, accel: 0.035, radar: [], searchlights: 12, smoke: true,
-    mounts: [gun('uk12_45', 36.6, 8.3, 0, 145), ...both('uk12_45', 11.7, 8.6, 0.7, 90, 88, 'main', true), gun('uk12_45', -16.4, 5.8, 180, 140), gun('uk12_45', -44.5, 5.7, 180, 145),
+    mounts: [gun('uk12_45', 36.6, 8.3, 0, 145), ...both('uk12_45', 11.7, 8.6, 0.7, 90, 83, 'main', true), gun('uk12_45', -16.4, 5.8, 180, 128), gun('uk12_45', -44.5, 5.7, 180, 145),
       ...[5, -2, -7].flatMap((x) => pair('uk12pdr', x, 4.4, 9.9, 90, 80, 'sec')), ...pair('uk12pdr', 29.6, 5.2, 7.9, 70, 85, 'sec'), ...pair('uk12pdr', 60, 4.4, 7.95, 50, 90, 'sec'), ...pair('uk12pdr', -66, 4.4, 5.15, 130, 90, 'sec'), ...torp('ukt1b', 44)],
   }, RN),
   ironduke: build({
@@ -34,7 +34,7 @@ export const FLEET_WW1: Record<string, ShipClass> = {
     blurb: 'Jellicoe\'s flagship at Jutland. Ten 13.5-inch guns on the centerline, all able to fire on either beam.',
     L: 189.8, B: 27.4, T: 9, std: 25000, full: 29560, speed: 21.25, power: '29,000 shp coal turbines, 4 shafts', crew: 1022, range: '7,780 nm at 10 kts', belt: 305, deck: 64, turret: 279, tds: 0.25, magRisk: 2,
     hull: hullOf(189.8, 27.4, 'rn', [[-94.9, 5.4], [-40, 5.2], [0.5, 5.3], [0.5, 7.3], [50, 7.5], [94.9, 8.6]]), citadel: [-64, 58], superstr: [-45, 31, 6, 14], eye: 34, top: 44, turn: 740, accel: 0.032, radar: [], searchlights: 8, smoke: true,
-    mounts: [gun('uk135_45', 50, 8.2, 0, 145), gun('uk135_45', 37, 11.5, 0, 145), gun('uk135_45', -11.6, 6.2, 180, 145), gun('uk135_45', -42.2, 9.4, 180, 145), gun('uk135_45', -57, 6.1, 180, 145),
+    mounts: [gun('uk135_45', 50, 8.2, 0, 145), gun('uk135_45', 37, 11.5, 0, 145), gun('uk135_45', -11.6, 6.2, 180, 140), gun('uk135_45', -42.2, 9.4, 180, 145), gun('uk135_45', -57, 6.1, 180, 145),
       ...battery('uk6_45c', 189.8, 27.4, 'rn', [52, 45.5, 37, 28.5, 20], 4.9, 1.25, (x) => 90 - (x - 20) * 0.8, 62, 'sec'), ...pair('uk6_45', 22, 9.4, 7.7, 85, 75, 'sec'), ...torp('ukt1b', 62)],
   }, RN),
   lion: build({
@@ -42,7 +42,7 @@ export const FLEET_WW1: Record<string, ShipClass> = {
     blurb: 'Beatty\'s flagship, a "splendid cat". Faster than any battleship, with cruiser armor and powder handling that will not forgive a turret hit.',
     L: 213.4, B: 27, T: 8.4, std: 26270, full: 29680, speed: 27, power: '70,000 shp coal turbines, 4 shafts', crew: 997, range: '5,610 nm at 10 kts', belt: 229, deck: 45, turret: 229, tds: 0.2, magRisk: 6,
     hull: hullOf(213.4, 27, 'rn', [[-106.7, 5.3], [-60, 5.1], [-37, 5.2], [-37, 7.5], [40, 7.6], [106.7, 9]]), citadel: [-76, 66], superstr: [-62, 42, 6, 14], eye: 34, top: 45, turn: 1050, accel: 0.04, radar: [], searchlights: 8, smoke: true,
-    mounts: [gun('uk135_45', 58.6, 8.3, 0, 145), gun('uk135_45', 46.2, 11.7, 0, 145), gun('uk135_45', -6.6, 8.3, 180, 140), gun('uk135_45', -68.6, 6.1, 180, 145),
+    mounts: [gun('uk135_45', 58.6, 8.3, 0, 145), gun('uk135_45', 46.2, 11.7, 0, 145), gun('uk135_45', -6.6, 8.3, 180, 140), gun('uk135_45', -68.6, 6.1, 180, 135),
       ...[39, 34.4, 30].flatMap((x) => pair('uk4_50', x, 6.9, 7.72, 80, 78, 'sec')), ...pair('uk4_50', 33, 6, 10.6, 80, 78, 'sec'), ...[-33, -40, -47.5, -54].flatMap((x) => pair('uk4_50', x, 6.6, 7.9, 100, 78, 'sec')), ...torp('ukt1b', 70)],
   }, RN),
   konig: build({
@@ -50,14 +50,14 @@ export const FLEET_WW1: Record<string, ShipClass> = {
     blurb: 'Head of the German line at Jutland. Thick armor and fine subdivision make her very hard to sink.',
     L: 175.4, B: 29.5, T: 9.2, std: 25390, full: 28600, speed: 21, power: '43,000 shp coal turbines, 3 shafts', crew: 1136, range: '8,000 nm at 12 kts', belt: 350, deck: 60, turret: 300, tds: 0.45,
     hull: hullOf(175.4, 29.5, 'hsf', [[-87.7, 4.7], [-37.5, 4.6], [-37.5, 6.9], [20, 6.9], [50, 7.1], [87.7, 7.9]]), citadel: [-52, 52], superstr: [-28, 28, 6, 14], eye: 32, top: 42, turn: 700, accel: 0.032, radar: [], searchlights: 8, smoke: true,
-    mounts: [gun('de305_50', 45.4, 7.8, 0, 145), gun('de305_50', 34.4, 11.0, 0, 145), gun('de305_50', 3.8, 7.7, 180, 145), gun('de305_50', -34.4, 8.6, 180, 145), gun('de305_50', -45.4, 5.3, 180, 145),
+    mounts: [gun('de305_50', 45.7, 7.8, 0, 140), gun('de305_50', 34.4, 11.0, 0, 145), gun('de305_50', 3.8, 7.7, 180, 125), gun('de305_50', -34.4, 8.6, 180, 145), gun('de305_50', -45.7, 5.3, 180, 140),
       ...battery('de15_45c', 175.4, 29.5, 'hsf', [30.5, 22, 13.5, 2.5, -10.5, -20, -28.5], 4.45, 1.25, (x) => 90 - x * 0.7, 62, 'sec'), ...pair('de88tb', -22.5, 4.4, 9.4, 100, 80, 'aa'), ...torp('det1b', 40)],
   }, { ...RN, aa: '8.8 cm guns' }),
   seydlitz: build({
     id: 'seydlitz', name: 'SMS Seydlitz', cls: 'Seydlitz class', nation: 'Germany', era: W, type: 'BB', year: 1916,
     blurb: 'Came home from Jutland with thousands of tons of water aboard and her forecastle awash. Nothing in the war took more punishment and floated.',
     L: 200.5, B: 28.5, T: 9.2, std: 24594, full: 28100, speed: 26.5, power: '67,700 shp coal turbines, 4 shafts', crew: 1068, range: '4,200 nm at 14 kts', belt: 300, deck: 60, turret: 250, tds: 0.45,
-    hull: hullOf(200.5, 28.5, 'hsf', [[-100.2, 4.5], [-47, 4.3], [-47, 6.4], [32, 6.4], [32, 8.5], [100.2, 9.0]]), citadel: [-60, 62], superstr: [-36, 47, 6, 14], eye: 32, top: 42, turn: 900, accel: 0.04, radar: [], searchlights: 8, smoke: true,
+    hull: hullOf(200.5, 28.5, 'hsf', [[-100.2, 4.5], [-45.4, 4.3], [-45.4, 6.4], [32, 6.4], [32, 8.5], [100.2, 9.0]]), citadel: [-60, 62], superstr: [-36, 47, 6, 14], eye: 32, top: 42, turn: 900, accel: 0.04, radar: [], searchlights: 8, smoke: true,
     mounts: [gun('de28_50', 54.6, 9.2, 0, 145), { ...gun('de28_50', 9.4, 7.1, 90, 105, 'main', -8.8), stow: 0 }, { ...gun('de28_50', -15, 7.1, -90, 105, 'main', 8.8), stow: 180 }, gun('de28_50', -41.4, 8.4, 180, 145), gun('de28_50', -52.8, 5.1, 180, 145),
       ...battery('de15_45c', 200.5, 28.5, 'hsf', [36, 28.5, 20.5], 3.95, 1.25, (x) => 80 - (x - 20) * 0.8, 62, 'sec'), ...battery('de15_45c', 200.5, 28.5, 'hsf', [1.5, -6.5, -26], 3.95, 1.25, (x) => 90 - x * 0.5, 62, 'sec'), ...pair('de88tb', -30.5, 4.2, 9.4, 100, 80, 'aa'), ...torp('det1b', 44)],
   }, { ...RN, aa: '8.8 cm guns' }),

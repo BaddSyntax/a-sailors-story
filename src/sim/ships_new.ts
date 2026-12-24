@@ -28,8 +28,8 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     id: 'bayern', name: 'SMS Bayern', cls: 'Bayern class', nation: 'Germany', era: W1, type: 'BB', year: 1916,
     blurb: 'Germany\'s answer to the 15-inch gun, finished six weeks too late for Jutland. British officers who examined her at Scapa Flow came away worried.',
     L: 180, B: 30, T: 9.4, std: 28530, full: 32200, speed: 22, power: '35,000 shp coal and oil turbines, 3 shafts', crew: 1187, range: '5,000 nm at 12 kts', belt: 350, deck: 60, turret: 350, tds: 0.45,
-    hull: hullOf(179.8, 30, 'hsf', [[-90, 4.8], [-37, 4.6], [-37, 6.9], [30, 7.0], [90, 7.9]]), citadel: [-54, 56], superstr: [-24, 26, 6, 15], eye: 34, top: 44, turn: 650, accel: 0.032, radar: [], searchlights: 8, smoke: true,
-    mounts: [gun('de38_45', 47.4, 7.8, 0, 145), gun('de38_45', 33, 11.3, 0, 145), gun('de38_45', -30.4, 8.9, 180, 145), gun('de38_45', -45.4, 5.3, 180, 145),
+    hull: hullOf(179.8, 30, 'hsf', [[-90, 4.8], [-35.8, 4.6], [-35.8, 6.9], [30, 7.0], [90, 7.9]]), citadel: [-54, 56], superstr: [-24, 26, 6, 15], eye: 34, top: 44, turn: 650, accel: 0.032, radar: [], searchlights: 8, smoke: true,
+    mounts: [gun('de38_45', 47.4, 7.8, 0, 145), gun('de38_45', 33.4, 11.3, 0, 145), gun('de38_45', -30.4, 8.9, 180, 145), gun('de38_45', -45.4, 5.3, 180, 145),
       ...battery('de15_45c', 179.8, 30, 'hsf', [41, 33.5, 25.5, 15, 4.5, -5.5, -16, -26.5], 4.5, 1.25, (x) => 90 - x * 0.8, 62, 'sec'), ...pair('de88tb', 21.5, 6.6, 9.8, 85, 85, 'aa'), ...both('det1b', 62, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -3))],
   }, { ...L1, sec: '15 cm guns' }),
   gneisenau14: build({
@@ -37,7 +37,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     blurb: 'Gunnery champion of the China station. With her sister Scharnhorst she destroyed Cradock\'s squadron off Coronel, and five weeks later met battlecruisers off the Falklands.',
     L: 144.6, B: 21.6, T: 8.4, std: 11616, full: 12985, speed: 23.6, power: '27,700 ihp triple expansion, 3 shafts', crew: 764, range: '4,800 nm at 14 kts', belt: 150, deck: 50, turret: 170, tds: 0.1, magRisk: 1.4,
     hull: hullOf(144.6, 21.6, 'ca', [[-72.3, 5.7], [-37.5, 5.6], [23.5, 5.7], [23.5, 8.1], [72.3, 8.6]]), citadel: [-46, 46], superstr: [-37, 35, 5, 12], eye: 27, top: 38, turn: 620, accel: 0.034, radar: [], searchlights: 6, smoke: true,
-    mounts: [gun('de21_40', 39, 9, 0, 145), gun('de21_40', -41.6, 6.0, 180, 145), ...pair('de21_40c', 13.4, 9.5, 5.95, 72, 75, 'mid'), ...pair('de21_40c', -8.4, 9.5, 5.95, 108, 75, 'mid'),
+    mounts: [gun('de21_40', 39, 9, 0, 132), gun('de21_40', -41.6, 6.0, 180, 130), ...pair('de21_40c', 13.4, 9.5, 5.95, 72, 75, 'mid'), ...pair('de21_40c', -8.4, 9.5, 5.95, 108, 75, 'mid'),
       ...battery('de15_45c', 144.6, 21.6, 'ca', [17.5, 3, -13], 3.1, 1.2, () => 90, 62, 'sec'), ...pair('de88tb', 6.6, 6.4, 8.5, 90, 80, 'aa'), ...pair('de88tb', 0.4, 6.4, 8.5, 90, 80, 'aa'), ...both('det1b', 30, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -3))],
   }, { ...L1, mid: '21 cm casemates', sec: '15 cm guns', aa: '8.8 cm guns' }),
   emden: build({
@@ -76,7 +76,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     L: 207.3, B: 33, T: 10.7, std: 35412, full: 44519, speed: 27.5, power: '130,000 shp, 4 shafts', crew: 1793, range: '15,000 nm at 15 kts', air: [['kingfisher', 3]], belt: 310, deck: 146, turret: 457, tds: 0.5,
     hull: lines(207.3, 33, { d: [[-102, 5.6], [-96, 8.6], [-86, 11.4], [-70, 14.4], [-50, 16.1], [-30, 16.5], [10, 16.5], [22, 15.9], [40, 13.7], [58, 10.8], [75, 7.8], [88, 5.2], [97, 3.2], [101, 1.9]],
       w: [[-103.6, 0], [-92, 6], [-78, 11], [-60, 15.2], [-40, 16.5], [5, 16.5], [20, 15.2], [40, 11.6], [60, 7.4], [80, 3.4], [92, 1.3], [103.6, 0]], z: [[-103.6, 6.4], [-40, 6.4], [20, 6.5], [50, 6.9], [80, 8.2], [103.6, 9.6]] }), citadel: [-52, 54], superstr: [-30, 28, 9, 18], eye: 36, top: 46, turn: 640, accel: 0.05, radar: [search('SG surface search', 35, 34), search('Mk 3 fire control', 36, 31, true)], searchlights: 4, smoke: true,
-    mounts: [one('us16_45', 47, 0, 7.4, 0, 148, 'main'), one('us16_45', 28.6, 0, 10.4, 0, 145, 'main'), one('us16_45', -47.6, 0, 7.1, 180, 148, 'main'),
+    mounts: [one('us16_45', 47, 0, 7.4, 0, 148, 'main'), one('us16_45', 28.6, 0, 10.4, 0, 140, 'main'), one('us16_45', -47.6, 0, 7.1, 180, 138, 'main'),
       ...[-17, -4].flatMap((x) => pair('us5_38t', x, 12.7, 9.5, 90, 82, 'sec')), ...[-23.4, 2.6].flatMap((x) => pair('us5_38t', x, 9, 12.3, 90, 80, 'sec')),
       ...pair('us40q', 13.4, 12.6, 10.2, 75, 90, 'aa40'), ...pair('us40q', -29.4, 5.4, 13.4, 110, 90, 'aa40'), ...pair('us40q', 4.4, 4.7, 18.4, 85, 90, 'aa40'), ...pair('us40q', -33.4, 12.6, 7, 105, 90, 'aa40'), ...pair('us40q', -68, 9.4, 6.9, 150, 100, 'aa40'),
       ...[27.4, 29.6, 32].flatMap((x) => pair('us20', x, 12.2 - (x - 27.4) * 0.62, 6.7, 55, 85, 'aa20')), ...[-13.6, -11.4, -9.2].flatMap((x) => pair('us20', x, 7.8, 15.2, 90, 85, 'aa20')), ...[66, 69].flatMap((x) => pair('us20', x, 5.4, 7.7, 45, 95, 'aa20'))],

@@ -9,7 +9,7 @@ import type { Yard } from './yard.ts';
 export type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 export const two = (f: (s: number) => void) => { f(1); f(-1); };
 export const RNG = hex(0x727b7f), HSF = hex(0x7d8587), RED = hex(0x6b2f29), TEAK = hex(0x8c7a60);
-export const ARMS: Parameters<Slip['arm']>[0] = { uk12_45: ['bar', 4.3], uk135_45: ['bar', 4.45], uk15_42: ['bar', 4.9], de305_50: ['bar', 4.45], de28_50: ['bar', 4.3], de38_45: ['bar', 5.1], de21_40: ['bar', 3], uk6_45c: ['none', 0], de15_45c: ['none', 0], de21_40c: ['none', 0], uk6_45: ['ring', 1.5], de15_45: ['ring', 1.5], uk4_50: ['ring', 1.1], uk4_40: ['ring', 1.05], uk12pdr: ['ring', 0.75], de88tb: ['ring', 0.85], de105_45: ['ring', 1.05], ukt2: ['ring', 1.1], det1: ['ring', 0.8], det2: ['ring', 1] };
+export const ARMS: Parameters<Slip['arm']>[0] = { uk12_45: ['bar', 4.3], uk135_45: ['bar', 4.45], uk15_42: ['bar', 4.9], de305_50: ['bar', 4.1], de28_50: ['bar', 4.3], de38_45: ['bar', 4.8], de21_40: ['bar', 3], uk6_45c: ['none', 0], de15_45c: ['none', 0], de21_40c: ['none', 0], uk6_45: ['ring', 1.5], de15_45: ['ring', 1.5], uk4_50: ['ring', 1.1], uk4_40: ['ring', 1.05], uk12pdr: ['ring', 0.75], de88tb: ['ring', 0.85], de105_45: ['ring', 1.05], ukt2: ['ring', 1.1], det1: ['ring', 0.8], det2: ['ring', 1] };
 
 /** Recessed ports behind the guns of a battery in the ship's side. */
 export function ports(y: Slip, w: string, l = 4.4, h = 1.75) {
@@ -129,17 +129,17 @@ export const krupp = (y: Slip, belt: [number, number, number, number, number], T
 function konig(c: ShipClass) {
   const y = plate(c, 'HSF'); krupp(y, [-52, 54, 0.56, 1.9, 0.18], c.T); ports(y, 'de15_45c'); y.rails(-86.6, -38.4, 2.5); y.rails(-36.6, 86, 2.5); y.scuttles(-80, 50, 3.2, 3.1); y.scuttles(52, 80, 5.4, 3); const d = y.z(0);
   // Fore block on the forecastle deck, conning tower at its fore end.
-  y.house(sym([[29.2, 3.6], [26, 6.2], [12, 7], [10, 5.6]]), d, 10, { ports: 3, top: 'wood' }); y.house(oct(10.6, 28.2, 4.6, 3.6, 1.2, 1.6), 10, 12.9, { ports: 2.8 }); tower(y, 25.2, 12.9, 15.4, 2.7, 2.5); basis(y, 24.8, 0, 15.4, 4); y.plat(oct(10.8, 21.6, 6, 6, 1.4), 15.2, { rail: 'solid', wall: 0.95, prop: [[11.6, 4.8, 12.9], [11.6, -4.8, 12.9], [20.6, 4.8, 10], [20.6, -4.8, 10]] }); y.house(oct(16.8, 21, 2.2, 2.2, 0.6), 12.9, 17.2, { win: [[3.2, 130]] });
+  y.house(sym([[29.2, 3.6], [26, 6.2], [12, 7], [10, 5.6]]), d, 10, { ports: 3, top: 'wood' }); y.house(oct(10.6, 28.2, 4.6, 3.6, 1.2, 1.6), 10, 12.9, { ports: 2.8 }); tower(y, 24.2, 12.9, 15.4, 2.7, 2.5); basis(y, 23.8, 0, 15.4, 4); y.plat(oct(10.8, 21.6, 6, 6, 1.4), 15.2, { rail: 'solid', wall: 0.95, prop: [[11.6, 4.8, 12.9], [11.6, -4.8, 12.9], [20.6, 4.8, 10], [20.6, -4.8, 10]] }); y.house(oct(16.8, 21, 2.2, 2.2, 0.6), 12.9, 17.2, { win: [[3.2, 130]] });
   casing(y, 14.8, 12.9, 15.6, 3.6, 3.4, 2.8, 2.6, 23.2, 3.3, 2.1); y.plat(sym([[21.2, 3.4], [16, 4.8], [11.4, 4.8], [10.4, 3]]), 17.4, { rail: 'open', prop: [[12, 3.9, 15.2], [12, -3.9, 15.2]] }); two((s) => { y.lamp(12.4, s * 4, 18, 0.5); y.lamp(19.4, s * 2.9, 20.4, 0.5); });
-  pfahl(y, 20.6, 12.9, 30.8, 41.6, { r: 0.8, top: 1.9, rf: true, w: 4.2 }); y.house(oct(-24.6, -6.4, 4.2, 5, 1.2), d, 9.2, { ports: 3, top: 'wood' });
+  pfahl(y, 20.6, 12.9, 30.8, 41.6, { r: 0.8, top: 1.9, rf: true, w: 4.2 }); y.house(oct(-24.6, -9.8, 4.2, 5, 1.2), d, 9.2, { ports: 3, top: 'wood' });
   casing(y, -12.7, 9.2, 12.9, 2.9, 2.6, 2.8, 2.3, 23.2, 2.4, 1.9); y.plat(oct(-18.2, -9.6, 3.6, 3.6, 1), 14, { rail: 'solid', wall: 0.95, prop: [[-17.6, 2.8, 9.2], [-17.6, -2.8, 9.2]] }); two((s) => { y.lamp(-16.4, s * 2.6, 16.2, 0.45); y.lamp(-16.4, s * 2.6, 14, 0.45); });
   tower(y, -21.6, 9.2, 12.4, 1.7, 1.7); basis(y, -21.6, 0, 12.4, 3); pfahl(y, -17.8, 9.2, 28.4, 36.8, { r: 0.42, top: 0.9, w: 3.6 }); y.aerial(19.3, 37, 2.4, -17.9, 33.2, 2.2);
-  jib(y, -9, 5.6, 8.2, 16.2, 1, 19.2); two((s) => { y.craft(-6.2, s * 6.6, d + 0.55, 10.4, 'cabin'); y.craft(-1.8, s * 9.4, d + 0.55, 9, 'open'); y.craft(16.6, s * 9.6, d + 0.55, 9.6, 'cover'); y.craft(-16.4, s * 7.6, d + 0.55, 9, 'open'); y.cowl(8.4, s * 3, 2.2, 0.55); y.cowl(-26.2, s * 3.2, 2, 0.5); y.cowl(-8.2, s * 3.4, 1.8, 0.45); });
+  jib(y, -9, 5.6, d, 16.2, 1, 19.2); two((s) => { y.craft(-6.2, s * 6.6, d + 0.55, 10.4, 'cabin'); y.craft(-1.8, s * 9.4, d + 0.55, 9, 'open'); y.craft(16.6, s * 9.6, d + 0.55, 9.6, 'cover'); y.craft(-16.4, s * 7.6, d + 0.55, 9, 'open'); y.cowl(8.4, s * 3, 2.2, 0.55); y.cowl(-26.2, s * 3.2, 2, 0.5); y.cowl(-8.2, s * 3.4, 1.8, 0.45); });
   y.arm(ARMS); y.cables(66, 83, 1.6, 1.1, 0.85); y.anchor(81, 5, true, 1); ground(y, -82, 62, 48, 62, -84.4); return y;
 }
 
 function seydlitz(c: ShipClass) {
-  const y = plate(c, 'HSF'); krupp(y, [-60, 64, 0.56, 1.8, 0.18], c.T); ports(y, 'de15_45c'); y.rails(-99, -48, 2.5); y.rails(-46, 31, 2.5); y.rails(33, 98.6, 2.5); y.scuttles(-92, 34, 2.9, 3.1); y.scuttles(38, 92, 5.6, 3.2); const d = y.z(0), f = y.z(40);
+  const y = plate(c, 'HSF'); krupp(y, [-60, 64, 0.56, 1.8, 0.18], c.T); ports(y, 'de15_45c'); y.rails(-99, -46.4, 2.5); y.rails(-44.4, 31, 2.5); y.rails(33, 98.6, 2.5); y.scuttles(-92, 34, 2.9, 3.1); y.scuttles(38, 92, 5.6, 3.2); const d = y.z(0), f = y.z(40);
   y.house(sym([[47.4, 3], [44.6, 5.4], [33, 6]]), f, 11, { ports: 2.8 }); y.house(sym([[33.4, 6], [24, 6.4], [20, 5]]), d, 11, { ports: 3, top: 'wood' }); y.house(oct(22, 46.4, 4, 3.8, 1.2, 1.6), 11, 13.4, { ports: 2.8 }); tower(y, 43, 13.4, 15.8, 2.6, 2.5); basis(y, 42.6, 0, 15.8, 3.6); y.house(oct(34, 39.8, 2.4, 2.4, 0.7), 13.4, 16.8, { win: [[2, 130]] }); y.plat(oct(32.6, 41, 4.4, 4.4, 1.2), 14.9, { rail: 'solid', prop: [[33.6, 3.6, 13.4], [33.6, -3.6, 13.4], [40, 3.6, 13.4], [40, -3.6, 13.4]] });
   casing(y, 26.9, 13.4, 15.2, 3.7, 3.4, 2.9, 2.7, 22.4, 3.15, 2.15, { capH: 1.6 }); y.plat(oct(22.6, 33, 4.8, 4.8, 1.2), 16.2, { rail: 'open', prop: [[23.4, 4, 13.4], [23.4, -4, 13.4], [32, 4, 13.4], [32, -4, 13.4]] }); two((s) => { y.lamp(23.8, s * 3.9, 16.8, 0.5); y.lamp(31.8, s * 3.4, 18.6, 0.5); });
   pfahl(y, 36.2, 13.4, 30, 41, { r: 0.5, top: 1.15, w: 3.8 });
@@ -163,8 +163,8 @@ function derfflinger(c: ShipClass) {
 }
 
 function bayern(c: ShipClass) {
-  const y = plate(c, 'HSF'); krupp(y, [-54, 58, 0.56, 1.9, 0.2], c.T); ports(y, 'de15_45c'); y.rails(-89, -38, 2.5); y.rails(-36, 88.6, 2.5); y.scuttles(-82, 54, 3.2, 3.1); y.scuttles(56, 82, 5.4, 3); const d = y.z(0);
-  y.house(sym([[26.4, 3.4], [23.4, 6.4], [8, 7.4], [-2, 7], [-4, 5]]), d, 9.8, { ports: 3, top: 'wood' }); y.house(oct(3, 25.6, 4.6, 3.6, 1.4, 1.6), 9.8, 13, { ports: 2.8 }); tower(y, 22.6, 13, 15.6, 2.8, 2.6); basis(y, 22.2, 0, 15.6, 4); y.house(oct(14.8, 19.4, 2.4, 2.4, 0.7), 13, 16.4, { win: [[2, 130]] });
+  const y = plate(c, 'HSF'); krupp(y, [-54, 58, 0.56, 1.9, 0.2], c.T); ports(y, 'de15_45c'); y.rails(-89, -36.8, 2.5); y.rails(-34.8, 88.6, 2.5); y.scuttles(-82, 54, 3.2, 3.1); y.scuttles(56, 82, 5.4, 3); const d = y.z(0);
+  y.house(sym([[26.4, 3.4], [23.4, 6.4], [8, 7.4], [-2, 7], [-4, 5]]), d, 9.8, { ports: 3, top: 'wood' }); y.house(oct(3, 25.6, 4.6, 3.6, 1.4, 1.6), 9.8, 13, { ports: 2.8 }); tower(y, 21.4, 13, 15.6, 2.8, 2.6); basis(y, 21.2, 0, 15.6, 4); y.house(oct(14.8, 19.4, 2.4, 2.4, 0.7), 13, 16.4, { win: [[2, 130]] });
   casing(y, 6.4, 13, 18.2, 3.5, 3.4, 2.7, 2.6, 25, 3.1, 2.1, { capH: 0.6 }); y.plat(oct(3, 20.4, 5, 4.6, 1.4), 16.4, { rail: 'solid', wall: 0.95, prop: [[4, 4.2, 13], [4, -4.2, 13], [12, 4.2, 13], [12, -4.2, 13]] }); two((s) => { y.lamp(12.2, s * 2.6, 20, 0.5); y.lamp(13.6, s * 2.6, 16.4, 0.5); });
   // Heavy tripod with the main fire-control top.
   y.pole(17.3, 0, 13, 32.6, 0.7, 0.55); y.legs(17.3, 31, -3.6, 3, 13, 0.42); y.plat(oct(15.6, 21, 2.4, 2.4, 0.8), 21.4, { rail: 'solid', wall: 0.9 }); top(y, 17.3, 32.4, 1.7, 1.6); y.house(disc(17.6, 0, 1.9, 1.9, 14), 34.4, 36.6, { win: [[1.1, 180]], rail: 'none', doors: false }); basis(y, 17.6, 0, 36.6, 4); y.pole(15.9, 0, 34.6, 52, 0.22, 0.07); y.yard(15.9, 40.4, 4.2); y.yard(17.3, 31, 4.8, 0.1);
