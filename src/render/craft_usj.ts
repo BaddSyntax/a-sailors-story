@@ -2,6 +2,7 @@ import { bubble, crown, register, tip } from './airframe.ts';
 import type { Craft, Ctx } from './airframe.ts';
 import { plan } from './craft_ukw.ts';
 import { K, hex } from './geo.ts';
+import { hungAs, missileGeo } from './missile_shapes.ts';
 import type { Geo, V3 } from './geo.ts';
 import { cutAt, foil } from './planes_base.ts';
 import { lettering } from './planes_jets.ts';
@@ -17,7 +18,7 @@ export const hook = (c: Ctx, x0: number, z0: number, x1: number, z1: number) => 
 /** Round body such as a tip tank that stays with the outer wing when it folds up. l: x and radius. */
 const onWing = (c: Ctx, o: Craft, folded: boolean, y: number, z: number, l: [number, number][], col?: number) => { for (const s of [1, -1]) { let Y = y, Z = z; if (folded && o.fold) { const a = ((o.fold.ang ?? 95) + (s > 0 ? 3 : 0)) * Math.PI / 180, w = o.wing, i = Math.max(1, w.findIndex((q) => q[2] >= o.fold!.y)), f = (o.fold.y - w[i - 1][2]) / (w[i][2] - w[i - 1][2]), hz = w[i - 1][3] + (w[i][3] - w[i - 1][3]) * f; Y = o.fold.y + (y - o.fold.y) * Math.cos(a) - (z - hz) * Math.sin(a); Z = hz + 0.08 + (y - o.fold.y) * Math.sin(a) + (z - hz) * Math.cos(a); } c.hull(l.map(([x, r]) => [x, r, Z + r, Z - r, 2, s * Y]), col); } };
 /** Missile on a body rail or in a place where the builder would hang a wing pylon. x of its middle. */
-export const missile = (g: Geo, c: Ctx, x: number, y: number, z: number, l: number, r: number, col = WHITE, both = true) => { c.hull([[x - l / 2, r * 0.1, z + r * 0.1, z - r * 0.1, 2, y], [x - l * 0.38, r, z + r, z - r, 2, y], [x + l / 2, r * 0.9, z + r * 0.9, z - r * 0.9, 2, y]], col, both); const q = hex(col); for (const s of both ? [1, -1] : [1]) for (const [a, b, h] of [[-0.3, -0.18, 2.8], [0.36, 0.49, 3.6]]) for (const u of [1, -1]) for (const v of [1, -1]) { const A = c.P(x + l * a, s * y, z), D = c.P(x + l * b, s * y + u * r * h * 0.7, z + v * r * h * 0.7), E = c.P(x + l * b, s * y, z); g.tri(A, D, E, q, K.CANVAS); g.tri(A, E, D, q, K.CANVAS); } };
+export const missile = (g: Geo, c: Ctx, x: number, y: number, z: number, l: number, r: number, col = WHITE, both = true) => { const id = hungAs(l, r, ['aim7', 'aim9', 'aim9b', 'magic', 'agm114']); if (id) { for (const s of both ? [1, -1] : [1]) g.add(missileGeo(id, 'boost', 7), ...c.P(x, s * y, z)); return; } c.hull([[x - l / 2, r * 0.1, z + r * 0.1, z - r * 0.1, 2, y], [x - l * 0.38, r, z + r, z - r, 2, y], [x + l / 2, r * 0.9, z + r * 0.9, z - r * 0.9, 2, y]], col, both); const q = hex(col); for (const s of both ? [1, -1] : [1]) for (const [a, b, h] of [[-0.3, -0.18, 2.8], [0.36, 0.49, 3.6]]) for (const u of [1, -1]) for (const v of [1, -1]) { const A = c.P(x + l * a, s * y, z), D = c.P(x + l * b, s * y + u * r * h * 0.7, z + v * r * h * 0.7), E = c.P(x + l * b, s * y, z); g.tri(A, D, E, q, K.CANVAS); g.tri(A, E, D, q, K.CANVAS); } };
 /** Low-visibility greys, from about 1980. */
 const LOWVIS = { top: 0x727d85, low: 0x929da3, line: -0.25 }, SHADE = 0x4a545b;
 /** Super Hornet and Growler: `ew` is the two-seat jamming aircraft. */
@@ -150,7 +151,7 @@ export const US_JET = register({
     duct: [{ rake: -0.4, wall: 0.9, st: [[4.0, 0.3, 0.46, -0.6, 2.8, 0.96], [4.8, 0.38, 0.5, -0.68, 2.8, 0.96], [6.8, 0.38, 0.46, -0.68, 2.6, 0.9], [9.8, 0.3, 0.3, -0.56, 2.4, 0.76]] }], more: [{ st: [[3.95, 0.02, 0.44, -0.56, 5, 0.68], [4.4, 0.03, 0.48, -0.6, 5, 0.74]], both: true }],
     canopy: [{ st: [[1.55, 0.1, 0.48, 0.36], [2.0, 0.34, 0.8, 0.3], [2.5, 0.44, 1.12, 0.2], [3.0, 0.46, 1.22, 0.2], [3.7, 0.43, 1.18, 0.4], [4.4, 0.36, 1.08, 0.56], [5.4, 0.24, 0.96, 0.6], [6.8, 0.08, 0.82, 0.6]], rail: 0.1, frames: [2.45, 3.85], solid: [[3.9, 7]], seats: [[3.3, 0]] }], noz: [[11.0, 12.0, 0.46, -0.05, 0.4]],
     wing: [[4.9, 10.1, 0.7, -0.02, 0.5], [5.55, 10.15, 1.5, -0.02, 0.46], [8.7, 11.5, 5.7, -0.02, 0.3], [9.1, 11.55, 5.95, -0.02, 0.2], [9.7, 11.5, 6.05, -0.02, 0.08]], fold: { y: 3.4, how: 'up', ang: 95 },
-    fins: [{ y: 2.75, pts: [[-0.6, 10.2, 11.6, 0.08], [-0.05, 8.2, 12.3, 0.24], [0.5, 8.7, 12.5, 0.24], [2.0, 10.6, 13.3, 0.14], [2.3, 11.2, 13.45, 0.08]] }], stores: [[7.6, 1.75, -0.62, 3.75, 0.1, WHITE], [8.6, 3.15, -0.6, 3.75, 0.1, WHITE]],
+    fins: [{ y: 2.75, pts: [[-0.6, 10.2, 11.6, 0.08], [-0.05, 8.2, 12.3, 0.24], [0.5, 8.7, 12.5, 0.24], [2.0, 10.6, 13.3, 0.14], [2.3, 11.2, 13.45, 0.08]] }], stores: [[7.6, 1.75, -0.62, 3.75, 0.1, WHITE, 'aim7a'], [8.6, 3.15, -0.6, 3.75, 0.1, WHITE, 'aim7a']],
     gear: { h: 2.12, nose: [2.7, 0.26, 2], main: [8.6, 2.2, 0.42, 1, 1, 2.2, -0.1] }, extra: (g, c) => { code(g, c, 'X', 11.0, 1.05, 0.7, INK, { y: 2.75, t: 0.095 }); hook(c, 9.6, -0.72, 11.6, -0.7); for (const y of [0.88, 1.04]) c.tube([4.0, y, 0.45], [4.7, y, 0.47], 0.035, 0.035, BLACK, true); },
   },
   f11f: {

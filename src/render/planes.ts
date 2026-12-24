@@ -7,7 +7,12 @@ import { PROPS, propPlane } from './planes_prop.ts';
 import { HELOS, helo } from './planes_helo.ts';
 import { camoGLSL } from './camo.ts';
 import { craft, craftPipes, lit } from './airframe.ts';
+import type { Craft } from './airframe.ts';
+type Hung = NonNullable<Craft['stores']>[number];
 import { CRAFTS } from './crafts.ts';
+import { hungAs, missileGeo } from './missile_shapes.ts';
+import { PLANES } from '../sim/planedefs.ts';
+import type { Stage } from './missile_shapes.ts';
 import { DRESS } from './airmarks.ts';
 import type { Badge } from './airmarks.ts';
 
@@ -40,17 +45,14 @@ export function nozzles(id: string): { x: number; y: number; z: number; r: numbe
 }
 /** True for aircraft that light an afterburner on take-off. */
 export const afterburner = (id: string) => (CRAFTS[id] ? lit(CRAFTS[id]) : !!(JETS[id] ?? HEAVY[id])?.burner);
+/** The craft with each missile under its wings named, so that the right one is drawn. */
+const armed = (id: string): Craft => { const c = CRAFTS[id]; if (!c.stores?.length) return c; const own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); return { ...c, stores: c.stores.map((s): Hung => [s[0], s[1], s[2], s[3], s[4], s[5], s[6] ?? hungAs(s[3], s[4], own)]) }; };
 const cache = new Map<string, Geo>();
 /** Builds a model in the markings of another navy. */
 function dressed<T>(as: Badge | undefined, f: () => T): T { DRESS.as = as ?? null; DRESS.used = []; try { return f(); } finally { DRESS.as = null; } }
 /** id: the type, or `type@marking` for one in the markings of another navy (see wearing). state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
 export function plane(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  const k = skin + state; let g = cache.get(k); if (!g) { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...CRAFTS[id], mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : CRAFTS[id], state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); cache.set(k, g); } return g;
+  const k = skin + state; let g = cache.get(k); if (!g) { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); cache.set(k, g); } return g;
 }
-/** A missile, nose forward, centred on its middle. */
-export function missileGeo(len: number, dia: number, id = ''): Geo {
-  if (id === 'mxy7') return plane('ohka', 'flying'); const k = `m${id}${len}/${dia}`; let g = cache.get(k); if (g) return g; g = new Geo(); const L = len / 2, r = dia / 2, big = dia > 0.6, body = hex(id.startsWith('ss') || id.startsWith('sa') ? 0x8f9896 : 0xd9dad5), dk = hex(0x3a3f42);
-  g.tube([-L, 0, 0], [L * 0.72, 0, 0], r, r, body, 10, K.CANVAS); g.tube([L * 0.72, 0, 0], [L, 0, 0], r, r * 0.12, big ? dk : body, 10, K.CANVAS); g.tube([-L - 0.02, 0, 0], [-L, 0, 0], r * 0.7, r * 0.7, dk, 10, K.DARK); const f = big ? 2.4 : 2.6;
-  for (const s of [1, -1]) { g.prism([[L * 0.1, s * r * 0.6], [-L * 0.12, s * r * f * (big ? 1.5 : 1)], [-L * 0.28, s * r * f * (big ? 1.5 : 1)], [-L * 0.3, s * r * 0.6]], -0.02, 0.03, body, body, K.CANVAS); g.prism([[-L * 0.72, s * r * 0.6], [-L * 0.86, s * r * f], [-L, s * r * f], [-L, s * r * 0.6]], -0.02, 0.03, body, body, K.CANVAS); g.box(-L * 0.86, 0, s > 0 ? r * 0.8 : -r * f, len * 0.12, 0.04, r * (f - 0.8), body, body, K.CANVAS); }
-  cache.set(k, g); return g;
-}
+/** A missile in flight, nose forward, centred on the middle of the whole thing with its booster. The Ohka is an aircraft. */
+export const missileModel = (id: string, stage: Stage = 'whole'): Geo => (id === 'mxy7' ? plane('ohka', 'flying') : missileGeo(id, stage));

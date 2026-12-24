@@ -4,6 +4,7 @@
  * A shot is  id,azimuth,elevation,metresAcross[,x,z,y]   e.g.  nimitz,-40,30,340   p:f14,20,25,24   w:us40q,30,25,8   g:sps48,30,20,8
  *   azimuth 0 looks from the bow, 90 from port, -90 from starboard, 180 from astern. Elevation 90 is straight down.
  *   p:f4/parked and p:f4/folded show an aircraft on its wheels; p:sh3@spain/parked one in the markings of another navy (src/render/airmarks.ts).
+ *   m:harpoon shows the missile a weapon fires; m:harpoon/boost as launched, m:harpoon/cruise with the booster gone.
  *   nimitz@120 runs the flight deck for 120 s first.
  *   --js "code"  runs code in the page instead of drawing a sheet, then pictures the whole window. `game` is available, and `return x` prints x.
  */

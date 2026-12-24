@@ -14,7 +14,8 @@ import { DEG, wrap } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { DeckShow } from './deckshow.ts';
 import { LandShow } from './landshow.ts';
-import { plane, planeMaterial } from '../render/planes.ts';
+import { missileModel, plane, planeMaterial } from '../render/planes.ts';
+import type { Stage } from '../render/missile_shapes.ts';
 import { Movers } from '../render/movers.ts';
 import { Wash } from './wash.ts';
 import { HangarView, hasHangar } from '../render/hangarview.ts';
@@ -99,6 +100,8 @@ export class Showroom {
   }
   /** A weapon mount by itself, guns raised a little. */
   showMount(id: string, paint = 'USA') { if (this.id === 'm:' + id) return; const m = mountModel(id, paint); this.lone('m:' + id, this.parts(m).map((q) => q.p), WEAPONS[id].size); }
+  /** A missile by itself, for checking the artwork. */
+  showMissile(id: string, stage: Stage = 'whole') { const key = `s:${id}:${stage}`; if (this.id !== key) this.lone(key, [[missileModel(id, stage), 0, 0, 0, 0]], 3); }
   /** A radar, director or other fitting by itself. */
   showGear(id: string, paint = 'USA', elev = 0) { const key = 'g:' + id + (elev || ''); if (this.id === key) return; const m = gearModel(id, paint), h = elev ? headOf(id, m) : null; this.lone(key, [[m.base, 0, 0, 0, 0], ...(h ? [[h.body, 0, 0, m.tz, 0], [h.head, h.x, 0, m.tz + h.z, -Math.min(elev, h.up)]] as Part[] : m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])], 4); }
   private parts(m: MountModel): { p: Part; is: 'base' | 'gun' | 'lid' }[] { const o: { p: Part; is: 'base' | 'gun' | 'lid' }[] = [{ p: [m.base, 0, 0, 0, 0], is: 'base' }]; if (m.barrel) for (const y of m.ys) o.push({ p: [m.barrel, m.tx, y, m.tz, -8 * DEG], is: 'gun' }); if (m.lid) for (const [x, y] of m.cells!) o.push({ p: [m.lid, x + m.hinge!, y, m.lidZ ?? 0.03, 0], is: 'lid' }); return o; }

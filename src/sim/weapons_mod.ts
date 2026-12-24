@@ -29,7 +29,7 @@ export const MODERN: Record<string, Weapon> = {
   ssn7: msl({ id: 'ssn7', name: 'P-70 Ametist (SS-N-7)', role: 'ssm', speed: 310, range: 65000, warhead: 530, alt: 60, term: 30, seek: 14000, tubes: 4, rounds: 4, launcher: 'vls', size: 0.5, len: 7, dia: 0.55, rcs: 0.7, gap: 4, nuke: 200 }),
 
   // ---- Anti-submarine missiles and rockets
-  asroc: msl({ id: 'asroc', name: 'ASROC, Mk 16 launcher', role: 'asw', speed: 300, range: 10000, min: 800, warhead: 44, alt: 900, term: 300, tubes: 8, rounds: 16, reload: 60, launcher: 'arm', train: 20, size: 3, icon: 'asw', payload: 'mk46air', gap: 4, len: 4.6, nuke: 10 }),
+  asroc: msl({ id: 'asroc', name: 'ASROC, Mk 16 launcher', role: 'asw', speed: 300, range: 10000, min: 800, warhead: 44, alt: 900, term: 300, tubes: 8, rounds: 16, reload: 60, launcher: 'arm', train: 20, size: 3, icon: 'asw', payload: 'mk46air', gap: 4, len: 4.5, nuke: 10 }),
   vlasroc: msl({ id: 'vlasroc', name: 'ASROC, Mk 41 cells', role: 'asw', speed: 300, range: 12000, min: 1000, warhead: 44, alt: 900, term: 300, tubes: 16, rounds: 16, launcher: 'vls', size: 0.5, icon: 'asw', payload: 'mk46air', gap: 4, len: 4.9 }),
   ssn14: msl({ id: 'ssn14', name: 'Rastrub (SS-N-14)', role: 'asw', nuke: 5, speed: 290, range: 50000, min: 5000, warhead: 185, alt: 400, term: 150, tubes: 4, rounds: 4, size: 2.8, icon: 'asw', payload: 'ut40air', gap: 5, len: 7.2, dia: 0.57, rcs: 0.6 }),
   ssn14l: msl({ id: 'ssn14l', name: 'Rastrub (SS-N-14), deck launcher', role: 'asw', nuke: 5, speed: 290, range: 50000, min: 5000, warhead: 185, alt: 400, term: 150, tubes: 4, rounds: 4, size: 2.8, icon: 'asw', payload: 'ut40air', gap: 5, len: 7.2, dia: 0.57, rcs: 0.6 }),
@@ -45,9 +45,9 @@ export const MODERN: Record<string, Weapon> = {
   san9: msl({ id: 'san9', name: 'Kinzhal (SA-N-9)', role: 'sam', speed: 800, range: 12000, min: 1500, warhead: 15, ceil: 6000, tubes: 32, rounds: 32, gap: 1.5, launcher: 'vls', size: 3.4, icon: 'sam', channels: 4, pk: 0.62, len: 2.9, dia: 0.24 }),
 
   // ---- Air-launched weapons
-  aim54: msl({ id: 'aim54', name: 'AIM-54 Phoenix', role: 'aam', speed: 1300, range: 135000, min: 4000, warhead: 60, ceil: 30000, pk: 0.6, len: 4 }),
-  aim7: msl({ id: 'aim7', name: 'AIM-7 Sparrow', role: 'aam', speed: 1000, range: 40000, min: 1500, warhead: 39, ceil: 24000, pk: 0.55, len: 3.7 }),
-  aim9: msl({ id: 'aim9', name: 'AIM-9 Sidewinder', role: 'aam', speed: 850, range: 9000, min: 500, warhead: 9.4, ceil: 18000, pk: 0.68, len: 2.9 }),
+  aim54: msl({ id: 'aim54', name: 'AIM-54 Phoenix', role: 'aam', speed: 1300, range: 135000, min: 4000, warhead: 60, ceil: 30000, pk: 0.6, len: 4.01, dia: 0.38 }),
+  aim7: msl({ id: 'aim7', name: 'AIM-7 Sparrow', role: 'aam', speed: 1000, range: 40000, min: 1500, warhead: 39, ceil: 24000, pk: 0.55, len: 3.66, dia: 0.2 }),
+  aim9: msl({ id: 'aim9', name: 'AIM-9 Sidewinder', role: 'aam', speed: 850, range: 9000, min: 500, warhead: 9.4, ceil: 18000, pk: 0.68, len: 2.87, dia: 0.13 }),
   agm84: msl({ id: 'agm84', name: 'AGM-84 Harpoon', role: 'ssm', speed: 285, range: 120000, warhead: 222, alt: 25, term: 3, len: 3.8 }),
   agm88: msl({ id: 'agm88', name: 'AGM-88 HARM', role: 'arm', speed: 680, range: 70000, warhead: 66, alt: 6000, term: 20, seek: 70000, len: 4.2, dia: 0.25 }),
 
