@@ -1,0 +1,204 @@
+import type { MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
+import { cls, hullAt } from './shipdef.ts';
+import { WEAPONS } from './weapons.ts';
+import { GEARS } from './gear.ts';
+import './weapons_plan.ts';
+
+/* Ships as short plans. A plan says where things are, read off a drawing; the class data and the drawn
+   ship both come from it. Positions along the ship are percent of the length from the stern (0) to the
+   stem (100). Widths are shares of the beam, sideways positions shares of the half beam. Heights are
+   metres. Every part and mount stands on whatever lies under it in the list so far. */
+
+export type BowType = 'plumb' | 'raked' | 'clipper' | 'ram' | 'spoon' | 'bulb';
+export type SternType = 'round' | 'cruiser' | 'transom' | 'counter';
+export interface Lines {
+  /** deck height, pairs of position and metres. The same position twice makes a step in the deck. */ z: number[];
+  /** set of proportions to start from */ form?: 'bb' | 'pre' | 'cr' | 'dd' | 'mod' | 'tub';
+  bow?: BowType; /** overhang of the stem at deck level, m; length of the ram */ rake?: number; stern?: SternType; /** overhang of the stern, m */ over?: number;
+  /** shares of the length over which bow and stern narrow */ ent?: number; run?: number; /** fullness forward: 1.6 fine, 3 bluff */ full?: number; /** stern half-beam at deck and waterline, share of the beam */ sd?: number; sw?: number;
+  /** how far the topsides lean in amidships, share of the half beam */ tumble?: number; /** how much finer the waterline is than the deck forward, below 1 */ flare?: number; /** planked deck, or not */ plank?: boolean; /** portholes in rows along the side */ ports?: number;
+}
+export interface HouseOpt { /** bridges: height of the roof above water, read from the drawing; the levels share it out */ top?: number; /** sideways position, both sides */ y?: number; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; /** width at the fore end, if different */ w1?: number; /** rounded front, and back */ r?: 1 | 2; /** corner cut, m */ ch?: number; /** walls lean in, m */ lean?: number; /** foot of the walls, metres above water, if not the deck below */ z?: number; /** windows round the top */ glass?: 1; /** planked or bare roof, solid bulwark, open rail or none */ deck?: 1; rail?: 0 | 1 | 2 }
+export type BridgeStyle = 'open' | 'step' | 'slab' | 'us' | 'usdd' | 'ijn' | 'pagoda' | 'tower' | 'turm' | 'it' | 'fr' | 'late' | 'mod';
+export interface FunnelOpt { rake?: number; cap?: 'flat' | 'band' | 'cowl' | 'slant' | 'clinker' | 'hood'; /** pair abreast */ y?: number; /** height of the casing at the foot, m */ base?: number; /** positions of further uptakes trunked into it */ to?: number[]; /** painted bands: colour */ band?: number }
+export type MastStyle = 'pole' | 'tripod' | 'cage' | 'lattice' | 'fight' | 'tower' | 'mack' | 'rig';
+export interface MastOpt { /** crosstrees, pairs of height and half length */ yards?: number[]; /** height of the platform or top */ at?: number; /** legs of a tripod spread aft (positive) or forward, m */ legs?: number; /** size of the top, m */ r?: number; rake?: number; y?: number; gaff?: number }
+export type Part =
+  | ['h', number, number, number, number, HouseOpt?] // house: from, to, width, height
+  | ['b', number, number, number, BridgeStyle, number, HouseOpt?] // bridge: from, to, width, style, levels
+  | ['f', number, number, number, number, FunnelOpt?] // funnel: position, top above water, length m, width m
+  | ['m', number, number, MastStyle, MastOpt?] // mast: position, top above water
+  | ['g', string, number | number[], number?, number?, number?] // gear by id: position, side, height of its stand (above 4: on a mast, this high above the water), face in degrees
+  | ['o', number[], number, number?, number?] // boats: positions, side, length m, height above what is below
+  | ['k', number, number, number, number, number?] // crane or derrick: position, side, height m, reach in percent of length, side of the tip
+  | ['c', number, number, number, number] // catapult: position, side, length m, degrees to port of the bow
+  | ['l', number[], number, number?] // searchlights
+  | ['v', number[], number, number?] // ventilator cowls: positions, side, radius m
+  | ['t', number | number[], number, number, number] // round platform: position, side, radius m, height m
+  | ['r', number[], number] // rafts
+  | ['w', number, number?] // breakwater: position, height
+  | ['p', number, number?] // helicopter deck: middle of the circle, radius m
+  | ['n', number, number]; // torpedo net booms, from, to
+export interface MOpt { /** height above water, m */ z?: number; face?: number; arc?: number; b?: string; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; stow?: number; rounds?: number; /** both sides fire as one battery */ one?: 1 }
+/** weapon, position or positions, side (0 on the centre line, otherwise a pair), height of its stand, extras */
+export type MountPlan = [string, number | number[], number?, (number | number[])?, MOpt?];
+export interface Plan {
+  id: string; name: string; cls: string; nation: ShipClass['nation']; type: ShipType; role?: string; year: number; blurb: string; /** key of a paint scheme, if not the nation's */ paint?: string; /** hull colour */ side?: number;
+  dim: [number, number, number]; /** standard and full displacement, t */ t: [number, number]; kts: number; power: string; crew?: number; range?: string; /** belt, deck, turret face, mm; share of a torpedo hit the side protection takes */ arm?: [number, number, number, number?];
+  hull: Lines; parts: Part[]; guns: MountPlan[]; labels?: Record<string, string>; /** where the ensign flies: position, height above water */ flag?: [number, number];
+  /** anything the rules get wrong */ fix?: Partial<Omit<ShipClass, 'mounts' | 'batteries' | 'id'>>;
+}
+
+// ---- hull lines
+const FORMS = {
+  bb: { ent: 0.42, run: 0.32, full: 2.2, sd: 0.3, sw: 0.1, flare: 0.8 }, pre: { ent: 0.38, run: 0.36, full: 2.1, sd: 0.2, sw: 0.06, flare: 0.95 }, cr: { ent: 0.52, run: 0.36, full: 1.95, sd: 0.34, sw: 0.14, flare: 0.72 },
+  dd: { ent: 0.56, run: 0.4, full: 1.9, sd: 0.5, sw: 0.36, flare: 0.72 }, mod: { ent: 0.52, run: 0.3, full: 2.1, sd: 0.72, sw: 0.6, flare: 0.6 }, tub: { ent: 0.36, run: 0.34, full: 2.4, sd: 0.4, sw: 0.12, flare: 0.8 },
+};
+const FORM_OF: Partial<Record<ShipType, keyof typeof FORMS>> = { BB: 'bb', CV: 'bb', CA: 'cr', CL: 'cr', CG: 'mod', DD: 'dd', PG: 'dd', PT: 'dd' };
+/** The plan's hull proportions with the gaps filled in. */
+export function linesOf(p: Plan) {
+  const h = p.hull, f = h.form ?? (p.year < 1906 && p.type !== 'DD' ? 'pre' : p.year > 1955 && p.type !== 'CV' ? 'mod' : FORM_OF[p.type] ?? 'cr'), old = p.year < 1906;
+  const bow = h.bow ?? (old && p.type !== 'DD' ? 'ram' : p.year < 1922 ? 'plumb' : 'raked'), stern = h.stern ?? (f === 'mod' || (f === 'dd' && p.year > 1935) ? 'transom' : old ? 'counter' : 'cruiser');
+  return { ...FORMS[f], tumble: 0, plank: p.type === 'BB' || p.type === 'CA' || (old && p.type !== 'DD'), ports: p.dim[0] > 120 ? 2 : 1, ...h, form: f, bow, stern, rake: h.rake ?? p.dim[0] * (bow === 'plumb' ? 0.004 : bow === 'ram' ? 0.022 : bow === 'clipper' ? 0.045 : 0.028), over: h.over ?? p.dim[0] * (stern === 'transom' ? 0.008 : stern === 'round' ? 0.012 : 0.022) };
+}
+/** Deck height at a share of the length. Fair curves between the given points, crisp at steps. `side` picks the fore (1) or after side of a step. */
+export function deckZ(z: number[], t: number, side = 1) {
+  const n = z.length / 2, X = (i: number) => z[i * 2] / 100, Y = (i: number) => z[i * 2 + 1]; if (n === 1) return Y(0);
+  let i = 0; while (i < n - 2 && (t > X(i + 1) || (t === X(i + 1) && side > 0) || X(i + 1) === X(i))) i++; const a = X(i), b = X(i + 1), d = b - a; if (d <= 0) return Y(side > 0 ? i + 1 : i);
+  const f = Math.max(0, Math.min(1, (t - a) / d)), sl = (Y(i + 1) - Y(i)) / d, m0 = i > 0 && X(i - 1) < a ? ((Y(i) - Y(i - 1)) / (a - X(i - 1)) + sl) / 2 : sl * (i ? 1 : 0.6), m1 = i < n - 2 && X(i + 2) > b ? ((Y(i + 2) - Y(i + 1)) / (X(i + 2) - b) + sl) / 2 : sl * 1.4;
+  const lim = (m: number) => (m * sl <= 0 ? 0 : Math.sign(sl) * Math.min(Math.abs(m), Math.abs(sl) * 2.6)), q = f * f, c = q * f; return (2 * c - 3 * q + 1) * Y(i) + (c - 2 * q + f) * d * lim(m0) + (3 * q - 2 * c) * Y(i + 1) + (c - q) * d * lim(m1);
+}
+export const stepsOf = (z: number[]) => { const r: number[] = []; for (let i = 2; i < z.length; i += 2) if (z[i] === z[i - 2]) r.push(z[i] / 100); return r; };
+export function stations(p: Plan): number[][] {
+  const o = linesOf(p), ts = [0, 0.004, 0.012, 0.025, 0.045, 0.07, 0.1, 0.14, 0.18, 0.23, 0.28, 0.34, 0.4, 0.46, 0.52, 0.58, 0.63, 0.68, 0.73, 0.775, 0.815, 0.85, 0.88, 0.91, 0.935, 0.955, 0.972, 0.985, 0.994, 1], E = 0.0004, st = stepsOf(o.z);
+  const all = [...ts.filter((t) => !st.some((s) => Math.abs(s - t) < 0.004)).map((t): [number, number] => [t, 1]), ...st.flatMap((s): [number, number][] => [[s - E, -1], [s + E, 1]])].sort((a, b) => a[0] - b[0]);
+  return all.map(([t, k]) => {
+    const s = st.find((q) => Math.abs(q - t) < E * 1.5), aft = t < o.run ? Math.pow(Math.sin((t / o.run) * Math.PI / 2), o.sd > 0.5 ? 1.1 : 0.85) : 1, u = t > 1 - o.ent ? (t - 1 + o.ent) / o.ent : 0, end = o.stern === 'transom' ? 1 : Math.min(1, Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, t / 0.035), 2))) + 0.03);
+    const mid = 1 - o.tumble * Math.min(1, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.04) / 0.92))) * 1.6), d = (o.sd + (1 - o.sd) * aft) * (1 - Math.pow(u, o.full)) * mid * end, w = (o.sw + (1 - o.sw) * aft) * (1 - Math.pow(u, o.full * o.flare)) * (o.stern === 'transom' ? 1 : Math.min(1, t / 0.03));
+    return [t, Math.max(0.012, d), Math.max(0, w), deckZ(o.z, s ?? t, k)];
+  });
+}
+
+// ---- solids: what the parts stand on, and what blocks a gun
+export interface Solid { x0: number; x1: number; /** half widths aft and forward */ h0: number; h1: number; y: number; z0: number; z1: number; /** round: radius along the ship */ round?: boolean; part: number; /** too light to stand on */ thin?: boolean; glass?: boolean; style?: BridgeStyle; level?: number }
+export const at = (p: Plan, x: number) => (x / 100 - 0.5) * p.dim[0];
+const inside = (s: Solid, x: number, y: number, m = 0) => { if (x < s.x0 - m || x > s.x1 + m) return false; const f = (x - s.x0) / (s.x1 - s.x0 || 1), c = (s.x0 + s.x1) / 2, h = s.round ? s.h0 * Math.sqrt(Math.max(0, 1 - ((x - c) / ((s.x1 - s.x0) / 2 + m)) ** 2)) : s.h0 + (s.h1 - s.h0) * Math.max(0, Math.min(1, f)); return Math.abs(y - s.y) <= h + m; };
+export class Layout {
+  p: Plan; hull: number[][]; solids: Solid[] = []; stub: ShipClass;
+  constructor(p: Plan) { this.p = p; this.hull = stations(p); this.stub = { L: p.dim[0], B: p.dim[1], T: p.dim[2], hull: this.hull } as ShipClass; p.parts.forEach((q, i) => this.part(q, i)); }
+  deck(x: number) { const e = this.p.dim[0] * 0.4999; return hullAt(this.stub, Math.max(-e, Math.min(e, x))); }
+  /** Height of the deck or roof at a point. Beyond the ship's side the deck edge counts. */
+  top(x: number, y: number, below = 999) { let z = this.deck(x).z; for (const s of this.solids) if (!s.thin && s.z1 > z && s.z0 < below && inside(s, x, y)) z = s.z1; return z; }
+  /** Lowest and highest support under a round foot. */
+  foot(x: number, y: number, r: number, z: number): [number, number] { let a = 999, b = -999; for (let i = 0; i < 8; i++) { const q = this.top(x + Math.cos(i * 0.7854) * r, y + Math.sin(i * 0.7854) * r, z); a = Math.min(a, q); b = Math.max(b, q); } return [a, b]; }
+  private put(x0: number, x1: number, w0: number, w1: number, y: number, h: number, part: number, o: Partial<Solid> & { from?: number } = {}) {
+    // A house on the deck never sticks out past the ship's side.
+    if (!y && !o.round && !o.from) { w0 = Math.min(w0, this.deck(x0).hb - 0.35); w1 = Math.min(w1, this.deck(x1).hb - 0.35); }
+    let z0 = o.from ?? 0; if (o.from === undefined) { z0 = 999; const n = Math.max(2, Math.ceil((x1 - x0) / 4)); for (let i = 0; i <= n; i++) { const x = x0 + 0.1 + ((x1 - x0 - 0.2) * i) / n; z0 = Math.min(z0, Math.max(this.top(x, y), this.top(x, y + w0 * 0.6), this.top(x, y - w0 * 0.6))); } }
+    // On a sloping deck the wall reaches down to the low end and the roof stays level.
+    let hi = z0; if (o.from === undefined) for (let i = 0; i <= 4; i++) hi = Math.max(hi, this.deckLike(x0 + ((x1 - x0) * i) / 4, y, z0)); this.solids.push({ x0, x1, h0: w0, h1: w1, y, z0, z1: hi + h, part, ...o }); return hi + h;
+  }
+  /** Sheer only: the highest point of the surface that is within a metre and a half of `z`. */
+  private deckLike(x: number, y: number, z: number) { const t = this.top(x, y); return t < z + 1.5 ? t : z; }
+  private part(q: Part, i: number) {
+    const p = this.p, B = p.dim[1] / 2, X = (v: number) => at(p, v), sides = (y: number, side?: number) => (y ? (side ? [side * y] : [y, -y]) : [0]).map((v) => v * B);
+    if (q[0] === 'h') { const [, a, b, w, h, o = {}] = q; for (const y of sides(o.y ?? 0, o.side)) this.put(X(a), X(b), w * B, (o.w1 ?? w) * B, y, h, i, { from: o.z, glass: !!o.glass }); }
+    else if (q[0] === 'b') { const [, a, b, w, st, n, o = {}] = q; const ts = bridgeTiers(st, X(a), X(b), w * B, n, p.nation), base = o.z ?? this.top(X((a + b) / 2), 0), f = o.top ? (o.top - base) / ts.reduce((v, t) => v + t.h, 0) : 1; let z = base; ts.forEach((t, k) => { z += t.h * f; this.put(t.x0, t.x1, t.h0, t.h1, 0, t.h * f, i, { glass: t.glass, style: st, level: k, from: k ? this.solids[this.solids.length - 1].z1 : o.z }); if (o.top) this.solids[this.solids.length - 1].z1 = z; }); }
+    else if (q[0] === 'f') { const [, a, top, l, w, o = {}] = q; const ys = sides(o.y ?? 0); if (o.base) for (const y of ys) this.put(X(a) - l * 0.72, X(a) + l * 0.72, w * 0.8, w * 0.8, y, o.base, i); for (const u of o.to ?? []) this.put(X(u) - l * 0.42, X(u) + l * 0.42, w * 0.46, w * 0.46, 0, (top - this.top(X(u), 0)) * 0.3, i, { round: true, thin: true }); for (const y of ys) { const z = this.top(X(a), y); this.solids.push({ x0: X(a) - l / 2, x1: X(a) + l / 2, h0: w / 2, h1: w / 2, y, z0: z, z1: top, round: true, thin: true, part: i }); } }
+    else if (q[0] === 't') { const [, a, y, r, h] = q; for (const u of [a].flat()) for (const v of sides(y)) this.put(X(u) - r, X(u) + r, r, r, v, h, i, { round: true }); }
+    else if (q[0] === 'm' && (q[3] === 'tower' || q[3] === 'mack' || q[3] === 'cage')) { const r = q[4]?.r ?? 1.8, z = this.top(X(q[1]), 0); this.solids.push({ x0: X(q[1]) - r, x1: X(q[1]) + r, h0: r * 0.8, h1: r * 0.8, y: 0, z0: z, z1: q[2], thin: true, round: q[3] !== 'tower', part: i }); }
+  }
+}
+/** Tiers of a bridge, from the deck up, in metres. The drawing adds the character. */
+export function bridgeTiers(st: BridgeStyle, x0: number, x1: number, w: number, n: number, nation: string) {
+  const r: { x0: number; x1: number; h0: number; h1: number; h: number; glass?: boolean }[] = [], l = x1 - x0, add = (a: number, b: number, h0: number, h1: number, h: number, glass = false) => r.push({ x0: x0 + a * l, x1: x0 + b * l, h0: h0 * w, h1: h1 * w, h, glass });
+  for (let i = 0; i < n; i++) {
+    const top = i === n - 1, k = n > 1 ? i / (n - 1) : 0;
+    switch (st) {
+      case 'open': add(0.05 * i, 1 - 0.08 * i, 1 - 0.1 * i, 0.72 - 0.06 * i, top ? 2.3 : 2.4, n > 1 && i === n - 2); break;
+      case 'slab': add(0.1 * k, 1, 1 - 0.1 * k, 0.94 - 0.06 * k, 2.5, n > 2 ? i === n - 2 : top); break;
+      case 'us': add(0.05 * i, 1 - 0.07 * i, 1 - 0.13 * i, 0.8 - 0.1 * i, 2.5, n > 2 ? i === n - 2 : top); break;
+      case 'usdd': add(0.04 * i, 1 - 0.05 * i, i ? 0.86 : 1, i ? 0.8 : 0.92, 2.5, top); break;
+      case 'ijn': add(0.03 * i, 1 - 0.05 * i, 1 - 0.07 * i, 0.72 - 0.05 * i, 2.35, i > 0); break;
+      case 'pagoda': add(0.02 + 0.045 * i + (i % 2 ? 0.06 : 0), 1 - 0.07 * i - (i % 2 ? 0.05 : 0), (1 - 0.09 * i) * (i % 2 ? 0.8 : 1), (0.86 - 0.08 * i) * (i % 2 ? 0.8 : 1), i % 2 ? 1.9 : 2.5, i % 2 === 1); break;
+      case 'tower': add(0.1 * k, 1 - 0.12 * k, 1 - 0.3 * k, 0.8 - 0.3 * k, 2.6, i === n - 2); break;
+      case 'turm': case 'it': case 'fr': add(i ? 0.12 : 0, i ? 0.92 - 0.05 * k : 1, i ? 0.72 - 0.16 * k : 1, i ? 0.6 - 0.14 * k : 0.84, 2.6, i === 1 || i === n - 2 || n === 1); break;
+      case 'late': add(0.05 * i, 1 - 0.04 * i, 1 - 0.08 * i, 0.94 - 0.08 * i, 2.5, i === n - 2 || (n < 3 && top)); break;
+      default: add(0.03 * i, 1 - 0.05 * i, 1 - 0.05 * i, 0.94 - 0.05 * i, 2.6, i === n - 2 || (n < 3 && top));
+    }
+  }
+  void nation; return r;
+}
+
+// ---- mounts: seated, faced and given clear arcs
+const isCase = (w: string) => /\d[a-z]*c$/.test(w) && WEAPONS[w].kind === 'gun';
+/** Gap a gun barrel needs: how high the barrel lies, and how far it reaches. */
+const bore = (w: string, z: number) => z + (WEAPONS[w].kind === 'torp' ? 0.9 : Math.max(0.9, WEAPONS[w].size * 0.26));
+function blocked(l: Layout, x: number, y: number, z: number, w: string, brg: number, self: Set<Solid>) {
+  const a = -brg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), h = bore(w, z);
+  for (const q of l.solids) { if (q.z1 < h + 0.15 || q.z0 > h + 1.5 || self.has(q)) continue; let t0 = 0.4, t1 = 90; const hw = Math.max(q.h0, q.h1) * 0.96; for (const [o, d, lo, hi] of [[x, c, q.x0, q.x1], [y, s, q.y - hw, q.y + hw]]) { if (Math.abs(d) < 1e-6) { if (o < lo || o > hi) t1 = -1; continue; } const u = (lo - o) / d, v = (hi - o) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } if (t1 > t0) return true; }
+  return false;
+}
+const small = (w: string) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal < 65; };
+/** Battery a weapon belongs to when the plan does not say. */
+function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (k.kind === 'torp') return 'torp'; if (k.kind === 'dc') return k.mine ? 'mine' : 'dc'; if (k.kind === 'msl') return k.role; if (k.cal >= big * 0.98) return 'main'; if (k.cal < 26) return 'aa20'; if (k.cal < 65) return p.year < 1922 ? 'light' : 'aa40'; return k.cal > 65 && k.cal < 90 && big > 100 ? 'light' : 'sec'; }
+const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
+export function mountsOf(l: Layout): MountDef[] {
+  const p = l.p, B = p.dim[1] / 2, out: MountDef[] = [], big = Math.max(0, ...p.guns.map(([w]) => { const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); return k.kind === 'gun' ? k.cal : 0; }));
+  for (const [w, xs, y = 0, up = 0, o = {}] of p.guns) [xs].flat().forEach((px, i) => {
+    const k = WEAPONS[w], x = at(p, px), hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
+    for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
+      let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, (e.z - 2.55 + u) / e.z)); Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - 0.95 : e.hb - 0.95); }
+      // Light mounts step aside when a house takes up their place: outboard along the deck, else inboard onto the roof.
+      if (s && !hull && !c && o.z === undefined) {
+        const lim = Math.max(0.6, e.hb - Math.min(1, k.size * 0.45)), r = k.size * 0.5, bad = (v: number) => { const [lo, hi] = l.foot(x, s * v, r, 999); return hi - lo > 0.6 && hi > l.top(x, s * v) + 0.4; }, v0 = Math.min(Math.abs(Y), k.kind === 'gun' && k.cal > 100 ? 99 : lim); let v = v0;
+        if (bad(v)) { while (v < lim && bad(v)) v += 0.25; if (bad(v) || v > lim) { v = v0; while (v > 0.5 && bad(v)) v -= 0.25; if (bad(v)) v = v0; } } Y = s * v;
+      }
+      const z = o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : l.top(x, Y) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03)));
+      const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
+      const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
+      if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
+      if (Number.isNaN(face)) {
+        if (hull) face = s ? -s * 90 : x < 0 ? 180 : 0; else if (!s) { const f = clear(0, 150), a = clear(180, 150); face = f === a ? (x >= 0 ? 0 : 180) : f > a ? 0 : 180; // Boxed in fore and aft: such a mount fires on either beam.
+          if (Math.max(f, a) < 40 && k.kind === 'gun') { boxed = true; o.stow === undefined && (wait = face); face = 90; arc = 180; } }
+        else { let a = 90, b = 90; const bl = (t: number) => blocked(l, x, Y, z, w, -s * t, self); while (a > 5 && !bl(a - 5)) a -= 5; while (b < 175 && !bl(b + 5)) b += 5; if (c) { a = Math.max(a, 25); b = Math.min(b, 155); if (x > 0) b = Math.min(b, 135); else a = Math.max(a, 45); } face = -s * Math.round((a + b) / 2); if (Number.isNaN(arc)) arc = Math.max(20, Math.min(c ? 65 : 100, Math.round((b - a) / 2) - 2)); }
+      }
+      if (Number.isNaN(arc)) arc = hull ? 12 : k.train === 0 && k.kind !== 'gun' ? 12 : Math.max(20, clear(face, 150) - 2);
+      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
+      if (k.kind === 'torp' && k.train && !s) { m.stow = o.stow ?? (x >= 0 ? 0 : 180); if (o.face === undefined) { m.face = 90; m.arc = 180; } } else if (o.stow !== undefined) m.stow = s ? -s * Math.abs(o.stow) : o.stow; if (boxed && m.stow === undefined) m.stow = wait; if (o.rounds) m.rounds = o.rounds; out.push(m);
+    }
+  });
+  return out;
+}
+
+// ---- figures the simulation needs, worked out from size, power, type and year
+const FULL_RANGE: Partial<Record<ShipType, [number, number]>> = { BB: [6500, 12], CV: [9000, 15], CA: [8000, 14], CL: [6000, 14], CG: [6000, 18], DD: [4500, 15], PG: [1500, 15], PT: [600, 25] };
+export const shp = (p: Plan) => +(p.power.match(/[\d,]+/)?.[0].replace(/,/g, '') ?? 1000);
+export function rules(p: Plan, l: Layout) {
+  const full = p.t[1], hp = shp(p) / full, late = p.year > 1955 ? 1 : 0, L = p.dim[0], fast = p.type === 'DD' && !late && p.kts > 32 && p.year > 1925 ? 1 : 0;
+  const r3 = (v: number) => +v.toPrecision(2), accel = r3(Math.exp(-1.734 + 0.368 * Math.log(hp) - 0.169 * Math.log(full) + 0.324 * late)), turn = Math.round(L * Math.exp(1.26 - 0.09 * Math.log(full) + 0.283 * Math.log(p.kts) + 0.036 * late + 0.279 * fast));
+  const gear = p.parts.flatMap((q) => (q[0] === 'g' ? [{ id: q[1], x: [q[2]].flat()[0], y: q[3] ?? 0, up: q[4] ?? 0 }] : [])), masts = p.parts.flatMap((q) => (q[0] === 'm' ? [q] : [])), roof = Math.max(8, ...l.solids.filter((s) => !s.thin).map((s) => s.z1)), top = Math.round(Math.max(roof + 2, ...masts.map((q) => q[2])));
+  const eye = Math.round(Math.max(roof + 1.6, ...masts.map((q) => q[4]?.at ?? 0), top * 0.55)), radar: RadarDef[] = []; let airR = 0;
+  for (const g of gear) { const d = GEARS[g.id]; if (!d) throw new Error(`${p.id}: unknown gear ${g.id}`); const h = Math.round(l.top(at(p, g.x), g.y * p.dim[1] / 2) + g.up + d.h / 2); if (d.kind === 'radar') { if (/air|dimension|warning/i.test(d.job)) airR = Math.max(airR, d.range ?? 60); radar.push({ name: `${d.name} ${/air/i.test(d.job) && !/surface/i.test(d.job) ? 'air search' : 'search'}`, range: Math.round(/air/i.test(d.job) && !/surface/i.test(d.job) ? Math.min(32, h * 0.8) : Math.min(d.range ?? 30, 45)), h, fc: false }); } else if (d.kind === 'director' && (late || /with|\d{3}|FuMO/.test(d.name)) && p.year >= 1940) radar.push({ name: `${d.name.replace(/ with.*/, '')} fire control`, range: late ? 36 : 28, h, fc: true }); }
+  for (const [w] of l.p.guns) if (!WEAPONS[w]) throw new Error(`${p.id}: unknown weapon ${w}`);
+  const bigs = l.p.guns.filter(([w]) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal > 170 && !isCase(w); }).flatMap(([w, x]) => [x].flat().map((q) => [at(p, q), WEAPONS[w].size])), arm = p.arm ?? [0, 0, 0], small = p.type === 'DD' || p.type === 'PG' || p.type === 'PT', end = small ? 0.2 : p.type === 'CL' ? 0.29 : 0.33;
+  const cit: [number, number] = bigs.length && !small ? [Math.max(-0.4 * L, Math.min(-0.2 * L, ...bigs.map(([x, s]) => x - s))), Math.min(0.4 * L, Math.max(0.2 * L, ...bigs.map(([x, s]) => x + s)))] : [-end * L, end * L];
+  const ss = l.solids.filter((s) => !s.thin && s.z1 - s.z0 > 1.5 && Math.abs(s.y) < 1), sup: [number, number, number, number] = ss.length ? [Math.min(...ss.map((s) => s.x0)), Math.max(...ss.map((s) => s.x1)), Math.max(...ss.map((s) => Math.max(s.h0, s.h1))), Math.min(22, roof)] : [-L * 0.2, L * 0.2, p.dim[1] * 0.3, 8];
+  const w = p.guns.map(([q]) => WEAPONS[q]), asw = w.some((q) => q.kind === 'dc' && !q.mine) || (late && small), age = Math.max(0, Math.min(1, (p.year - 1935) / 45)), sonar = asw && p.year > 1928 ? { active: Math.round((1800 + 9000 * age * age) / 100) * 100, passive: Math.round((3000 + 9000 * age * age) / 100) * 100 } : undefined;
+  const tds = p.arm?.[3] ?? (p.type === 'BB' ? (p.year < 1906 ? 0.05 : p.year < 1914 ? 0.2 : p.year < 1922 ? 0.35 : 0.45) : p.type === 'CV' ? 0.35 : p.type === 'CA' ? 0.12 : p.type === 'CL' ? 0.06 : 0), rg = FULL_RANGE[p.type] ?? [5000, 14], old = p.year < 1920 ? 0.7 : 1;
+  return { accel, turn, eye, top, radar, ...(airR ? { airR } : {}), ...(sonar ? { sonar } : {}), citadel: cit.map((v) => Math.round(v)) as [number, number], superstr: sup.map((v) => +v.toFixed(1)) as typeof sup, belt: arm[0], deck: arm[1], turret: arm[2], tds, crew: p.crew ?? Math.round(Math.exp(-0.741 + 0.776 * Math.log(full) - 0.367 * late)), range: p.range ?? `${Math.round((rg[0] * old * (small ? Math.min(1.2, Math.sqrt(full / 2500)) : 1)) / 100) * 100} nm at ${rg[1] - (p.year < 1920 ? 2 : 0)} kts`, searchlights: late ? 1 : p.type === 'BB' ? 6 : small ? 1 : 4, smoke: p.year > 1914 && !(late && p.type !== 'DD'), ...(p.year < 1920 && p.type === 'BB' ? { magRisk: 2 } : {}) };
+}
+const layouts = new Map<string, Layout>();
+export const PLANS: Record<string, Plan> = {};
+export function layoutOf(id: string) { let l = layouts.get(id); if (!l) layouts.set(id, (l = new Layout(PLANS[id]))); return l; }
+const HEAVY = ['hull', 'mounts', 'batteries', 'accel', 'turn', 'eye', 'top', 'radar', 'airR', 'sonar', 'citadel', 'superstr', 'tds', 'crew', 'range', 'searchlights', 'smoke', 'magRisk'] as const;
+/** The class data of a plan. The parts that need working out wait until somebody asks for them, so a long list of plans costs nothing at start. */
+export function shipOf(p: Plan): ShipClass {
+  PLANS[p.id] = p; const arm = p.arm ?? [0, 0, 0], era = p.year < 1906 ? 'Steam' : p.year < 1922 ? 'WW1' : p.year < 1950 ? 'WW2' : p.year < 1992 ? 'Cold War' : 'Modern';
+  const c = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), nation: p.nation, era, type: p.type, year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts, power: p.power, belt: arm[0], deck: arm[1], turret: arm[2] } as unknown as ShipClass;
+  const plain = { ...c }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const l = layoutOf(p.id), r = { ...rules(p, l), hull: l.hull, ...p.fix }, k = cls({ ...plain, ...r, mounts: mountsOf(l) } as never, { ...LABELS, ...p.labels }); done = { ...r, mounts: k.mounts, batteries: k.batteries }; } return done; };
+  for (const k of HEAVY) Object.defineProperty(c, k, { enumerable: true, configurable: true, get: () => all()[k], set: (v) => { Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true }); } });
+  return c;
+}
+export const fleetOf = (ps: Plan[]): Record<string, ShipClass> => Object.fromEntries(ps.map((p) => [p.id, shipOf(p)]));
+export { isCase, small as isLight };

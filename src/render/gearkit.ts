@@ -6,12 +6,13 @@ import { US } from './gear_us.ts';
 import { USSR } from './gear_ussr.ts';
 import { EU } from './gear_eu.ts';
 import { AXIS } from './gear_axis.ts';
+import { PLAN_GEAR } from './gear_plan.ts';
 import { GEARS } from '../sim/gear.ts';
 
 /** One radar, director or other fitting. The origin is where it stands on the ship; it faces +x.
  *  `top` turns about the vertical through (0, 0, tz); `base` stays put. */
 export type { GearMaker, GearModel } from './gearparts.ts';
-export const MAKERS: Record<string, GearMaker> = { ...US, ...USSR, ...EU, ...AXIS };
+export const MAKERS: Record<string, GearMaker> = { ...US, ...USSR, ...EU, ...AXIS, ...PLAN_GEAR };
 const cache = new Map<string, GearModel>();
 export function gearModel(id: string, paint: string): GearModel {
   const key = id + '/' + paint; let m = cache.get(key); if (m) return m; const d = GEARS[id]; if (!d) throw new Error('unknown gear ' + id);
