@@ -28,7 +28,7 @@ function gearOf(c: ShipClass): Map<string, number> {
   for (const n of [...c.radar.map((r) => r.name), ...(c.tow ? [c.tow.name] : [])]) { const g = gearNamed(n, c.nation); if (g && !m.has(g.id)) m.set(g.id, 0); } fitted.set(c.id, m); return m;
 }
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const link = (id: string, name: string) => `<button class="lk" data-o="${id}">${esc(name)}</button>`, dim = (s: string) => `<span class="dm">${s}</span>`;
 const row = (a: string, b: string) => `<tr><th>${a}</th><td>${b}</td></tr>`, table = (r: string[]) => (r.length ? `<table>${r.join('')}</table>` : ''), part = (t: string, r: string[]) => (r.length ? `<h3>${t}</h3>${table(r)}` : '');
 const title = (name: string, sub: string, text = '') => `<h2>${esc(name)}</h2><div class="dm">${esc(sub)}</div>${text ? `<p>${esc(text)}</p>` : ''}`;
