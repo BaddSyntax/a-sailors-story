@@ -2,7 +2,7 @@ import { Geo, K, hex } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 
 /** National markings, drawn flat round the origin (x = up or forward) as coloured triangles, then laid on a surface by the caller. */
-export type Badge = 'star' | 'star42' | 'usaf' | 'lowvis' | 'cross' | 'iron' | 'sun' | 'sunw' | 'red' | 'russia' | 'roundel' | 'raf' | 'rafc' | 'raflow' | 'sea' | 'france' | 'francew' | 'aero' | 'italy' | 'fasci' | 'sweden' | 'china' | 'chinalow' | 'argentina' | 'canada' | 'anzac' | 'greece' | 'yugo' | 'star30' | 'ironw' | 'dutch' | 'norway' | 'denmark' | 'spain' | 'turkey' | 'india' | 'brazil' | 'colombia' | 'none';
+export type Badge = 'nigeria' | 'star' | 'star42' | 'usaf' | 'lowvis' | 'cross' | 'iron' | 'sun' | 'sunw' | 'red' | 'russia' | 'roundel' | 'raf' | 'rafc' | 'raflow' | 'sea' | 'france' | 'francew' | 'aero' | 'italy' | 'fasci' | 'sweden' | 'china' | 'chinalow' | 'argentina' | 'canada' | 'anzac' | 'greece' | 'yugo' | 'star30' | 'ironw' | 'dutch' | 'norway' | 'denmark' | 'spain' | 'turkey' | 'india' | 'brazil' | 'colombia' | 'none';
 type Tri = [P2, P2, P2, V3, number];
 const W = hex(0xe2e2dc), INK = hex(0x202833), RED = hex(0xa8262a), NAVY = hex(0x24325a), BLUE = hex(0x2f4c86), YEL = hex(0xd3b23a);
 const ring = (o: Tri[], r0: number, r1: number, c: V3, lay = 0) => { const n = 24; for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832, b = ((i + 1) / n) * 6.2832, p = (t: number, r: number): P2 => [Math.cos(t) * r, Math.sin(t) * r]; if (r0 > 0.001) { o.push([p(a, r0), p(a, r1), p(b, r1), c, lay]); o.push([p(a, r0), p(b, r1), p(b, r0), c, lay]); } else o.push([[0, 0], p(a, r1), p(b, r1), c, lay]); } };
@@ -29,6 +29,7 @@ const DRAW: Record<Badge, (o: Tri[]) => void> = {
   norway: (o) => { rings(o, [[1, BLUE], [0.93, W], [0.86, RED]]); rect(o, -0.36, 0.36, -0.8, 0.8, W, 1); rect(o, -0.2, 0.2, -0.83, 0.83, BLUE, 2); }, denmark: (o) => rings(o, [[1.1, W], [1, RED], [0.5, W]]), spain: (o) => rings(o, [[1, RED], [0.7, YEL], [0.38, RED]]), turkey: (o) => rings(o, [[1, RED], [0.7, W], [0.4, RED]]),
   india: (o) => rings(o, [[1, hex(0xd9822f)], [0.68, W], [0.36, hex(0x2f6b3f)]]), brazil: (o) => rings(o, [[1, hex(0x2f6b3f)], [0.78, YEL], [0.52, BLUE]]),
   colombia: (o) => { for (let i = 0; i < 24; i++) { const p = (q: number): P2 => [Math.cos((q / 24) * 6.2832 - Math.PI / 2) , Math.sin((q / 24) * 6.2832 - Math.PI / 2)]; o.push([[0, 0], p(i), p(i + 1), i < 12 ? YEL : i < 18 ? RED : BLUE, 0]); } star(o, 0.5, W); },
+  nigeria: (o) => rings(o, [[1, hex(0x1f6b45)], [0.68, W], [0.36, hex(0x1f6b45)]]),
   none: () => {},
 };
 const cut = (o: Tri[], max: number): Tri[] => { const out: Tri[] = [], go = (t: Tri, d: number) => { const l = [0, 1, 2].map((i) => Math.hypot((t[i] as P2)[0] - (t[(i + 1) % 3] as P2)[0], (t[i] as P2)[1] - (t[(i + 1) % 3] as P2)[1])), m = Math.max(...l); if (d > 4 || m < max) { out.push(t); return; } const i = l.indexOf(m), a = t[i] as P2, b = t[(i + 1) % 3] as P2, c = t[(i + 2) % 3] as P2, e: P2 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; go([a, e, c, t[3], t[4]], d + 1); go([e, b, c, t[3], t[4]], d + 1); }; for (const t of o) go(t, 0); return out; };
@@ -43,7 +44,7 @@ export function lay(g: Geo, own: Badge, r: number, n: V3, at: (u: number, v: num
 export const DRESS: { as: Badge | null; used: Badge[] } = { as: null, used: [] };
 const MARKS: Record<string, (year: number) => Badge> = {
   USA: (y) => (y < 1942 ? 'star42' : y < 1947 ? 'star' : y < 1980 ? 'usaf' : 'lowvis'), Britain: (y) => (y < 1946 ? 'rafc' : y < 1985 ? 'sea' : 'raflow'), France: (y) => (y < 1945 ? 'francew' : 'aero'), Germany: (y) => (y < 1950 ? 'cross' : 'iron'), Italy: (y) => (y < 1945 ? 'fasci' : 'italy'), Japan: (y) => (y < 1945 ? 'sun' : 'sunw'),
-  USSR: () => 'red', Russia: () => 'red', China: () => 'china', Netherlands: () => 'dutch', Canada: () => 'canada', Australia: () => 'anzac', 'New Zealand': () => 'anzac', India: () => 'india', Greece: () => 'greece', Sweden: () => 'sweden', Norway: () => 'norway', Denmark: () => 'denmark', Spain: () => 'spain', Turkey: () => 'turkey', Brazil: () => 'brazil', Argentina: () => 'argentina', Colombia: () => 'colombia', Yugoslavia: () => 'yugo',
+  Nigeria: () => 'nigeria', USSR: () => 'red', Russia: () => 'red', China: () => 'china', Netherlands: () => 'dutch', Canada: () => 'canada', Australia: () => 'anzac', 'New Zealand': () => 'anzac', India: () => 'india', Greece: () => 'greece', Sweden: () => 'sweden', Norway: () => 'norway', Denmark: () => 'denmark', Spain: () => 'spain', Turkey: () => 'turkey', Brazil: () => 'brazil', Argentina: () => 'argentina', Colombia: () => 'colombia', Yugoslavia: () => 'yugo',
 };
 /** The marking on aircraft of a navy, or none where it has not been drawn. */
 export const markOf = (nation: string, year: number): Badge => MARKS[nation]?.(year) ?? 'none';
