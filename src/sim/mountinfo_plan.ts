@@ -1,0 +1,118 @@
+/* Guns, tubes and mines of ships built from plans: ids | nation | year | note. Mounts of the same gun share a row; the name comes from the weapon. ELEV holds limits found in a reference; the rest show only the upper limit used in the game. */
+export const PLAN_ARMS = `
+uk12_35t|Britain|1895|The first big British gun made for smokeless powder. Only the later ships could load it at any bearing.
+uk12_40t|Britain|1897|Armstrong gun made for Japan's first battleships and then for the Royal Navy.
+uk6_40 uk6_40c|Britain|1892|Quick-firing gun with a brass case. It made the slow breech-loaders of the 1880s out of date almost at once.
+uk47mm|Britain|1886|Small Hotchkiss gun against torpedo boats, often placed in a fighting top.
+uk68c|Britain|1846|The heaviest smooth-bore in general use at sea, cast in one piece and fired with solid round shot.
+uk110c|Britain|1861|Early Armstrong breech-loader. The loose vent piece could blow out, so the navy went back to loading from the muzzle.
+uk14_45o|Britain|1915|Elswick gun designed for Chile. HMS Canada carried ten of them at Jutland and later went to Chile under her first name.
+us10_30t us6_30|USA|1889|Among the first modern steel guns built in America, slow to load and fired with brown powder.
+us57_45|USA|1886|Six-pounder against torpedo boats, light enough for a man to swing by hand.
+ru12_40t|Russia|1895|Main gun of most Russian battleships at Tsushima, made at the Obukhov works in Saint Petersburg.
+ru6_45t ru6_45 ru6_45c|Russia|1892|Quick-firing gun to a French Canet design, built in Russia and carried by most of the large ships before 1905.
+ru120_50c|Russia|1907|Vickers gun chosen for the armored cruiser Rurik and later set in the sides of the first Russian dreadnoughts.
+ru75_50 ru75_50c|Russia|1892|Canet gun against torpedo boats. In 1904 it fired solid shot, which did little harm to a destroyer.
+se152_50 se152_50t|Sweden|1912|Bofors gun for coast defense ships, in single or twin turrets.
+nl15_50|Netherlands|1926|Bofors gun behind a shield on the big Dutch gunboats built for the East Indies.
+uk4_44t|Britain|1916|Three guns on one mounting, each with its own crew. The loaders got in each other's way and the rate never reached the promise.
+uk6_50 uk6_50s|Britain|1910|Long and fast-shooting, but heavy to handle. Later British cruisers went back to a shorter gun.
+uk6_45t|Britain|1903|Two guns in one small turret. It was cramped, and British cruisers did not have the like again for twenty years.
+uk55_50|Britain|1914|First ordered by Greece. Its lighter shell could be loaded quickly for much longer than a 6-inch one.
+jp203_40t jp203_40|Japan|1899|Armstrong gun of the armored cruisers that fought in the line at Tsushima.
+jp254_45t|Japan|1910|Gun of the side turrets of Satsuma, where 12-inch guns had been wanted.
+jp254_40|Japan|1904|Armstrong gun that could rise higher and shoot farther than many 12-inch guns of its day. One stood in the bow of Kasuga.
+jp260_35|Germany|1884|Krupp gun on an open mounting at bow and stern of cruisers built abroad for Asian navies.
+jp320_38|France|1891|A huge Canet gun put in a small cruiser to beat Chinese battleships. In battle it fired only a few rounds.
+jp120_40 jp120_40c|Britain|1889|Elswick quick-firing gun. A row of them gave the Japanese cruisers their hail of shells off the Yalu in 1894.
+jp240_20c|Germany|1877|Short Krupp breech-loader set in an armored box in the middle of the ship.
+cn305_25t|Germany|1884|Krupp guns in two turrets amidships, set one ahead of the other so that both could fire toward the bow.
+cn210_35t cn210_35|Germany|1887|Krupp guns of the Chinese cruisers that fought on the Yalu, two forward and one aft.
+cn150_35 kr15_35 kr15_35c|Germany|1884|Krupp gun sold to many navies, in turrets, on open pivots or in the ship's side.
+kr12_35|Germany|1881|Light Krupp breech-loader for the broadsides of small cruisers and sloops.
+ru305_30t ru305_30|Russia|1889|Obukhov gun of the first Black Sea battleships, able to fire about one shot in three minutes.
+ru305_20t|Russia|1877|Short gun in the two turrets of Petr Veliky, one of the strongest warships of the 1870s.
+ru254_45t|Russia|1897|Lighter main gun that let Peresvet save weight for speed and coal.
+ru229_35c ru229_35|Russia|1889|Obukhov gun that gave gunboats and older battleships one heavy shot to each side.
+ru203_50t ru203_50c|Russia|1908|Second battery of the last Russian pre-dreadnoughts, in turrets at the corners and behind armor between them.
+ru203_45 ru203_45b|Russia|1897|Heavy gun of the cruisers built to hunt British merchant ships on the oceans.
+ru102_60t|USSR|1936|Two old destroyer guns in the turret of a river monitor, able to rise far enough to fire at aircraft.
+bm14|USSR|1967|Fires its rockets within seconds to sweep a beach before the landing craft reach it.
+ru203_35 ru203_35t|Russia|1885|Obukhov gun carried by many Russian cruisers and gunboats of the 1880s.
+ru6_35 ru6_35c|Russia|1880|Short gun with separate powder and shell, loaded far more slowly than the Canet gun that followed.
+ru120_45|Russia|1892|Canet quick-firing gun, the main battery of light cruisers such as Novik.
+ru130_55 ru130_55c|Russia|1913|Main gun of the light cruisers and second battery of the Black Sea dreadnoughts.
+ru180_60|USSR|1931|Single gun turret made for one rebuilt cruiser. It fired very far and wore out its barrels very fast.
+ru102_60|Russia|1911|The gun that made the Novik type some of the strongest destroyers of their day.
+uk16mlt|Britain|1880|An 80-ton gun loaded from the muzzle. The turret turned toward a sloping cover in the deck, where machines pushed the charge in.
+uk125mlt uk12mlt|Britain|1873|Rifled gun loaded from the muzzle, worked in a heavy turret turned by steam.
+uk12ml|Britain|1871|One gun in a house that did not turn. Inside, the gun was moved round from port to port on a turntable.
+uk12mlc uk10mlc uk9mlc uk8mlc uk7mlc|Britain|1866|Rifled muzzle-loader on a sliding carriage, run out through a port in the ship's side by its crew.
+uk1625t uk1625|Britain|1887|The heaviest British gun of its day at about 111 tons. The long barrel drooped under its own weight and wore out after few shots.
+uk135_30 uk135_30t|Britain|1888|Big breech-loader for brown powder. On open barbettes it stood high above the water and could be worked in a sea.
+uk12_25t|Britain|1882|One of the first heavy breech-loaders the Royal Navy accepted after its return to muzzle-loading.
+uk10_32t uk10_32|Britain|1892|Gun of the second-class battleships meant for service in the Far East.
+uk10_32g|Britain|1881|Elswick gun in a house that did not turn, a heavy blow from a very small ship.
+uk92_31 uk92_40|Britain|1889|Bow and stern gun of the big cruisers. The longer pattern stood in a closed turret.
+uk75_50|Britain|1905|High-velocity gun of the last British armored cruisers, singly in turrets along the side.
+uk8_30|Britain|1885|Medium breech-loader for cruisers and colonial gunboats.
+uk6_26 uk6_26c|Britain|1884|Standard medium gun of British cruisers before the quick-firing gun came in.
+uk47_40p uk47_40c|Britain|1888|The first large British quick-firing gun. It fired many times faster than the 5-inch gun it replaced.
+uk11ml|Britain|1877|The gun sank below the edge of its pit after each shot and was loaded there under cover.
+uk10mlt uk9mlt uk8mlt uk7mlt|Britain|1865|Muzzle-loading rifles in an early turning turret, whose crew ran the guns in after every shot to load them.
+uk9ml uk7ml uk5ml|Britain|1866|Muzzle-loading rifle on a sliding carriage that could be pulled round on rails to fire to either side.
+ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
+uk64c|Britain|1871|Muzzle-loading rifle for the broadsides of cruising ships on distant stations.
+uk5_25c|Britain|1881|Small breech-loader for the broadsides of corvettes.
+uk18t uk14t|Britain|1877|Tube through the hull below the waterline, out of reach of enemy shells.
+uk18s uk21s|Britain|1890|One tube on a turntable on deck, trained by hand.
+it533q|Italy|1942|Four tubes on one turntable, two groups to a ship in the fast Capitani Romani cruisers.
+jp12_45t|Japan|1926|Twin anti-aircraft gun, trained and raised by power but loaded by hand.
+ru450tr ru450t|Russia|1906|Deck tubes on a common turntable, the main weapon of Russian destroyers until larger torpedoes came in.
+jp20_50c|Japan|1927|Heavy cruiser gun in the side of a carrier, near the water and seldom of use. Akagi and Kaga still had theirs at Midway.
+jpmine|Japan|1933|Moored contact mine with horns, laid over the stern from rails.
+ru6_28|Russia|1877|Early Obukhov breech-loader of the clippers and corvettes that cruised in the Pacific.
+de88_76t|Germany|1932|Twin gun on a stabilized mounting, able to follow aircraft while the ship rolled.
+ah305_45tr|Austria-Hungary|1912|One of the first triple turrets at sea. It was compact, but the air inside turned foul when the guns fired quickly.
+ah305_45t|Austria-Hungary|1910|Skoda gun of the last Austrian battleships with a mixed main battery.
+uk4_62|Britain|1960|Automatic gun made by Vickers for two Chilean destroyers and used by no other navy.
+dk240_43|Denmark|1908|Bofors gun at bow and stern of a small coast defense ship.
+ah240_45t|Austria-Hungary|1910|Second battery in turrets along the side, nearly as heavy as the main guns of older ships.
+ah150_50c ah100_50 ah100_50c ah66_50|Austria-Hungary|1910|Skoda gun for the defense of large ships and the main battery of smaller ones.
+fr240_50t|France|1911|Six twin turrets of these stood along the sides of each Danton class ship, firing faster than the 305 mm guns.
+fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
+it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
+it120_50c it120_50|Britain|1909|Armstrong gun sold widely, in the sides of battleships and on the decks of scouts and destroyers.
+it102_45|Italy|1917|Common gun of Italian destroyers from the First World War, also sent abroad with ships built in Italy.
+it76_50|Italy|1911|Light gun for torpedo defense, later set on mountings that could rise against aircraft.
+uk4_50c|Britain|1913|Vickers gun along the sides of the small Spanish dreadnoughts.
+ar190_52t|Italy|1931|Unusual size chosen by Argentina for two cruisers built in Italy.
+no210_44|Britain|1897|Single gun in a small turret at each end of the ship.
+nl280_42|Germany|1909|Krupp gun in single turrets, the heaviest of the Dutch coast defense ships.
+se120_50 se120_50t|Sweden|1912|Bofors destroyer gun, also bought by Poland and Norway.
+de21_45t|Germany|1910|Main gun of Blücher, the last and largest of the German armored cruisers.
+de24_40t|Germany|1901|Smaller than the 12-inch guns of other battleships, but quicker to load.
+se254_45t|Sweden|1932|Bofors turrets that gave two small Finnish coast defense ships the punch of much larger ones.
+se105_50t se105_50|Sweden|1932|Bofors gun of small destroyers and coast defense ships.
+us13_35t|USA|1895|Main gun of the battleships of the war with Spain. The early turrets were not balanced, and the ship leaned when they trained to one side.
+us12_35 us12_35t|USA|1895|Gun of early American battleships and monitors, which needed minutes between shots when new.
+us12_40t|USA|1902|American heavy gun made for smokeless powder, which allowed a longer barrel and a flatter shot.
+us10_40t|USA|1906|Main gun of the largest American armored cruisers.
+us8_35t us8_35|USA|1886|Second battery of the first battleships and main gun of the early steel cruisers.
+us7_45c|USA|1906|Its shell was thought to be the heaviest one man could lift. In practice it was too heavy.
+us6_50 us6_50c us6_40 us6_40c|USA|1889|Medium gun of the new steel navy, on open pivots or behind the side plating.
+us6_47s|USA|1936|The cruiser gun on an open mounting, carried only by the two gunboats of the Erie class.
+us5_40 us5_40c us5_50 us5_50c|USA|1892|Quick-firing gun against torpedo boats and light ships.
+us4_40 us4_40c us3_50c|USA|1892|Small quick-firing gun that shared the defense against torpedo craft.
+us15dt us11dt|USA|1862|Smooth-bore guns in Ericsson's turning turret. Iron shutters closed the ports while the crew loaded.
+us11dc us9dc us11p|USA|1856|Dahlgren's bottle-shaped gun, thickest at the breech where the strain was greatest.
+us8rmlc|USA|1876|An old smooth-bore with a rifled tube set inside, a cheap way to a modern gun.
+us64p|USA|1862|Cast-iron rifle with a wrought-iron band round the breech. Cheap and accurate, but it could burst.
+us15z|USA|1888|Three long fixed tubes that threw a dynamite shell with compressed air. The ship herself had to be pointed at the target.
+us18tt us18td|USA|1902|Deck tubes on a turntable, turned by hand.
+usmk6m|USA|1917|Moored mine with a long copper wire above it. A steel hull touching the wire set it off, so one mine guarded a great depth.
+`;
+export const ELEV: Record<string, [number, number]> = {
+  us13_35t: [-5, 15], us12_35: [-5, 15], us12_35t: [-3, 15], us12_40t: [-3, 15], us10_40t: [-3, 14], us8_35t: [-4, 13], us8_35: [-5, 20], us7_45c: [-7, 15], us5_50: [-10, 15], us5_50c: [-10, 15], us4_40: [-15, 20], us4_40c: [-15, 20],
+  uk12_35t: [-3, 13.5], uk12_40t: [-3, 13.5], uk75_50: [-7.5, 15], ru12_40t: [-5, 15], ru130_55: [-5, 30], ru130_55c: [-5, 30], ru102_60: [-10, 30],
+};

@@ -1,5 +1,6 @@
 /* Checks on ships built from plans. Used by plans.test.ts and tools/plan.mjs. */
 import { PLANS, isCase, layoutOf, shp } from '../sim/shipplan.ts';
+import { formOf } from '../sim/hullform.ts';
 import type { Plan } from '../sim/shipplan.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { hullAt } from '../sim/shipdef.ts';
@@ -29,12 +30,11 @@ function gearFaults(fit: { id: string; x: number; y: number; z: number }[], l: L
   });
 }
 /** Tonnes the drawn underwater body displaces. */
-export function drawnTonnes(p: Plan) { const tw = p.hull.twin; if (tw) { const h = layoutOf(p.id).hull, [L, B, T] = p.dim, k = tw[2] === undefined ? 0.85 : 0.29 + 0.56 * tw[2]; let v = 0; for (let i = 1; i < h.length; i++) { const t = (h[i][0] + h[i - 1][0]) / 2, u = Math.max(0, Math.min(1, (0.2 - t) / 0.2)); v += (h[i][0] - h[i - 1][0]) * L * ((h[i][2] + h[i - 1][2]) / 2) * B * tw[0] * T * (1 - 0.74 * Math.pow(u, 1.5)) * k; } return v * 1.025; }
-  const h = layoutOf(p.id).hull, b = p.hull.bilge, belly = b === undefined ? 1 : Math.min(1, 0.72 + 0.35 * b), [L, B, T] = p.dim; let v = 0; for (let i = 1; i < h.length; i++) { const t = (h[i][0] + h[i - 1][0]) / 2, w = ((h[i][2] + h[i - 1][2]) / 2) * B, u = Math.max(0, Math.min(1, (0.2 - t) / 0.2)), d = T * (1 - 0.74 * Math.pow(u, 1.5)), full = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 4)), 0.8); v += (h[i][0] - h[i - 1][0]) * L * w * d * (b === undefined ? 0.45 * (full * 0.55 + 0.45) + 0.5 * (full * 0.7 + 0.2) + 0.05 : 0.25 + 0.485 * (full * 0.55 + 0.45) * belly + 0.25 * full * b); } return v * 1.025; }
+export const drawnTonnes = (p: Plan) => formOf(p).tonnes();
 export interface Fault { id: string; what: string; hard: boolean }
 export function check(id: string, draw = true): { faults: Fault[]; tris: number; bytes: number; tonnes: number } {
   const p = PLANS[id], c = SHIPS[id], l = layoutOf(id), faults: Fault[] = [], bad = (what: string, hard = true) => faults.push({ id, what, hard }); let tris = 0;
-  const [L, B, T] = p.dim, cb = p.t[1] / 1.025 / (L * B * T), tonnes = drawnTonnes(p); if (cb < (p.hull.twin ? 0.08 : 0.33) || cb > 0.78) bad(`displacement ${p.t[1]} t does not fit ${L} x ${B} x ${T} m (block ${cb.toFixed(2)})`); if (L / B < (p.hull.twin ? 1.8 : 3) || L / B > 13) bad('length to beam ' + (L / B).toFixed(1)); if (tonnes / p.t[1] < 0.7 || tonnes / p.t[1] > 1.45) bad(`drawn hull displaces ${Math.round(tonnes)} t against ${p.t[1]}`, false);
+  const [L, B, T] = p.dim, cb = p.t[1] / 1.025 / (L * B * T), tonnes = drawnTonnes(p); if (cb < (p.hull.twin ? 0.08 : 0.33) || cb > 0.78) bad(`displacement ${p.t[1]} t does not fit ${L} x ${B} x ${T} m (block ${cb.toFixed(2)})`); if (L / B < (p.hull.twin ? 1.8 : 3) || L / B > 13) bad('length to beam ' + (L / B).toFixed(1)); if (Math.abs(tonnes / p.t[1] - 1) > 0.03) bad(`drawn hull displaces ${Math.round(tonnes)} t against ${p.t[1]}: look at length, beam and draught`, Math.abs(tonnes / p.t[1] - 1) > 0.1);
   if (p.t[1] < p.t[0]) bad('full displacement below standard'); const hp = shp(p); if (hp / p.t[1] < 0.15 || hp / p.t[1] > 120) bad('power ' + p.power, false);
   for (const { q } of l.items) for (const v of [q[0] === 'g' ? q[2] : q[1]].flat()) if (typeof v === 'number' && (v < 0 || v > 100)) bad(`${q[0]} at ${v}%`);
   // Nothing may hang in the air: houses need something under them, aerials a roof or a mast.
@@ -45,7 +45,7 @@ export function check(id: string, draw = true): { faults: Fault[]; tris: number;
     const k = WEAPONS[m.w], tag = `${m.w} at ${(m.x / L * 100 + 50).toFixed(1)}%${m.y ? (m.y > 0 ? ' port' : ' starboard') : ''}`; if (![m.x, m.y, m.z, m.face, m.arc].every(Number.isFinite)) return bad(`${tag}: not a number`);
     if (m.z > 0 && !isCase(m.w)) {
       const out = Math.abs(m.y) - (p.fd ? l.reach(m.x, m.y) : hullAt(c, m.x).hb) - 0.6; if (out > 0) bad(`${tag}: ${(out + 0.6).toFixed(1)} m past the ship's side`);
-      const r = Math.min(k.size * 0.5, reachOf(m.w) * 0.6), [lo, hi] = l.foot(m.x, m.y, r, /* a gun on the main deck of a carrier, below the flight deck */ p.fd && m.z < p.fd.z - 3 ? p.fd.z - 1.5 : /* tubes may lie under a platform */ k.kind === 'torp' ? m.z + bodyOf(m.w).hi + 0.1 : 999); if (hi > m.z + 0.55) bad(`${tag}: ${(hi - m.z).toFixed(1)} m deep in a house`); if (m.z - Math.max(lo, l.deck(m.x).z) > 8.5) bad(`${tag}: stands ${(m.z - lo).toFixed(1)} m up on nothing`); const over = Math.abs(m.y) - l.reach(m.x, m.y); if (over > 1.2 + k.size * 0.25) bad(`${tag}: ${over.toFixed(1)} m outboard`);
+      const r = Math.min(k.size * 0.5, reachOf(m.w) * 0.6), [lo, hi] = l.foot(m.x, m.y, r, /* a gun on the main deck of a carrier, below the flight deck */ p.fd && m.z < p.fd.z - 3 ? p.fd.z - 1.5 : /* tubes may lie under a platform */ k.kind === 'torp' ? m.z + bodyOf(m.w).hi + 0.1 : 999); const ledge = p.fd && hi <= l.deck(m.x).z + 0.01 && l.solids.some((q) => q.fd && Math.abs(q.z1 - m.z) < 0.4 && m.x >= q.x0 - 0.1 && m.x <= q.x1 + 0.1 && Math.abs(m.y - q.y) < q.h0) /* on a gallery outside the plating the height of the main deck inside does not matter */; if (!ledge && hi > m.z + 0.55) bad(`${tag}: ${(hi - m.z).toFixed(1)} m deep in a house`); if (m.z - Math.max(lo, l.deck(m.x).z) > 8.5) bad(`${tag}: stands ${(m.z - lo).toFixed(1)} m up on nothing`); const over = Math.abs(m.y) - l.reach(m.x, m.y); if (over > 1.2 + k.size * 0.25) bad(`${tag}: ${over.toFixed(1)} m outboard`);
       for (const s of l.solids) if (s.thin && s.z0 < m.z + 1.5 && s.z1 > m.z + 0.4 && Math.abs(m.x - (s.x0 + s.x1) / 2) < (s.x1 - s.x0) / 2 + r && Math.abs(m.y - s.y) < s.h0 + r * 0.8) bad(`${tag}: inside a funnel or mast`);
     }
     if (k.kind === 'gun' && m.arc < (m.y ? 24 : 75)) bad(`${tag}: arc only ${m.arc} either side`); if (k.kind === 'gun' && !m.y && !isCase(m.w) && m.x > L * 0.2 && m.face === 180) bad(`${tag}: forward gun faces aft`, false); if (k.kind === 'gun' && !m.y && m.x < -L * 0.25 && m.face === 0) bad(`${tag}: after gun faces forward`, false);

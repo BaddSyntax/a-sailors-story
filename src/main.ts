@@ -41,7 +41,7 @@ import { byName, listName } from './sim/listing.ts';
 import type { ShipClass } from './sim/shipdef.ts';
 import { Tutor, lessonList } from './ui/tutor.ts';
 import type { Lesson } from './sim/lessons.ts';
-import { airLeft, cavitating, cavSpeed, hasSnort, noiseWord, nuclear, PERISCOPE, snorting } from './sim/subs.ts';
+import { airLeft, cavitating, cavSpeed, hasSnort, noiseWord, nuclear, PERISCOPE, snorting, trail } from './sim/subs.ts';
 
 declare const __BUILT__: string, __VERSION__: string, __BUILD__: number;
 
@@ -53,7 +53,7 @@ try { Object.assign(opts, JSON.parse(localStorage.getItem('sailor.opts') ?? '{}'
 const quality = (): Quality => ({ ...QUALITY[opts.preset] ?? QUALITY.high, brightness: opts.brightness, weatherFx: opts.weatherFx, wakes: opts.wakes && QUALITY[opts.preset]?.wakes !== false });
 document.documentElement.style.setProperty('--s', String(opts.scale));
 
-const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r);
+const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r, view.sea.tex);
 snd.vol = opts.volume;
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
 let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null, stp: StoresPanel | null = null, flt: FleetPanel | null = null;
@@ -144,7 +144,7 @@ function gameUi() {
   <div class="bats" id="bats"></div><div class="hint panel" id="hint" hidden></div>
   <div class="br">${s.cls.belt > 60 ? '<button id="ammo">AP</button>' : ''}<button id="tvb">Target view</button><button id="auto">All auto</button>${s.air.length ? '<button id="airb">Air ops</button>' : ''}<button id="dcb">Damage</button><button id="stb">Stores</button><button id="flb">Fleet</button><button id="snb">Sensors</button>${s.cls.year > 1950 && s.cls.radar.length && !sub ? '<button id="emc">Radar: on</button>' : ''}${s.cls.ecm && s.cls.year > 1950 ? '<button id="chf">Chaff</button><button id="jam">Jammer: auto</button>' : ''}${sub ? '<button id="pd" title="Go to periscope depth">Periscope</button>' : ''}${hasSnort(s.cls) ? '<button id="srt" title="Run the diesels at periscope depth">Snorkel</button>' : ''}${s.cls.tow ? '<button id="tow">Array: in</button>' : ''}${s.cls.mounts.some((m) => { const q = WEAPONS[m.w]; return (q.kind === 'msl' || q.kind === 'torp') && q.nuke; }) ? '<button id="nuk">Nuclear: locked</button>' : ''}${starGun(s) >= 0 ? '<button id="star">Star shell</button>' : ''}${s.cls.sweep ? '<button id="swp">Sweep: in</button>' : ''}${s.cls.mounts.some((m) => isMine(m.w)) ? '<button id="lay">Lay mines</button>' : ''}${s.cls.searchlights ? '<button id="lite">Searchlight</button>' : ''}${s.cls.smoke ? '<button id="smk">Smoke</button>' : ''}<button id="fire" class="fire">FIRE</button></div>`;
   show(...([...tmp.children] as HTMLElement[])); bindTime();
-  const br = $('.br'); new ResizeObserver(() => { if (br.isConnected) ui.style.setProperty('--br', `${br.offsetHeight}px`); }).observe(br); // phone portrait stacks the batteries above the action buttons
+  const br = $('.br'), bl = $('.bl'), fit = new ResizeObserver(() => { if (!br.isConnected) return; ui.style.setProperty('--br', `${Math.max(br.offsetHeight, bl.offsetHeight)}px`); ui.style.setProperty('--bl', `${bl.offsetWidth}px`); }); fit.observe(br); fit.observe(bl); // phone portrait stacks the batteries above the helm and the action buttons, landscape sets them between
   panel = s.air.length ? new AirPanel(world, s, addLog) : null; if (panel) { ui.append(panel.el); click(ui, '#airb', () => { only(panel!); }); }
   amap = new AirMap(world, s, s.side, panel, addLog); ui.append(amap.el); click(ui, '#mapb', () => amap!.toggle()); if (panel) { panel.map = () => amap!.toggle(); panel.look = (hangar) => { view.hangarOf = hangar ? s.id : -1; amap!.el.hidden = true; follow = true; chase = -1; targetMpp = Math.max((s.cls.L * 1.15) / innerWidth, (s.cls.L * 1.25) / innerHeight); }; }
   dcp = new DamagePanel(world, s); ui.append(dcp.el); click(ui, '#dcb', () => only(dcp!)); flt = new FleetPanel(world, s, addLog); ui.append(flt.el); amap.fleet = flt; click(ui, '#flb', () => only(flt!)); stp = new StoresPanel(s); ui.append(stp.el); click(ui, '#stb', () => only(stp!)); if ($('#emc')) click(ui, '#emc', () => { s.radarOn = !s.radarOn; addLog(s.radarOn ? 'Radars transmitting' : 'Radar silence: harder to find, but SAMs are blind', 1); });
@@ -241,9 +241,9 @@ const onOwn = (s: Ship, px: number, py: number) => { if (s.cls.L / view.mpp < 60
 const gl = $('#gl') as HTMLCanvasElement, ptr = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, slide = false, midX = 0, midY = 0; const start = { t: 0, x: 0, y: 0, vx: 0, vy: 0, follow: true, chase: -1 };
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 const zoomAt = (f: number, px: number, py: number) => { const a = view.worldAt(px, py); targetMpp = view.mpp = clamp(view.mpp * f, 0.035, 160); if (!follow) { const b = view.worldAt(px, py); view.x += a.x - b.x; view.y += a.y - b.y; } };
-gl.addEventListener('pointerdown', (e) => { snd.start(); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
+gl.addEventListener('pointerdown', (e) => { snd.start(); if (mode === 'ency') room.aimAt(e.clientX, e.clientY); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
 gl.addEventListener('pointermove', (e) => {
-  const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  if (mode === 'ency') room.aimAt(e.clientX, e.clientY); const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (mode === 'ency') { const X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2; room.pan(X - midX, Y - midY); room.zoomBy(d / (pinch || d), X, Y); midX = X; midY = Y; } else zoomAt((pinch || d) / d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch = d; }
   else if (moved > 8) { if (mode === 'ency') { if (slide) room.pan(dx, dy); else room.swipe(dx, dy); } else if (mode !== 'menu') { follow = false; chase = -1; view.x -= dx * view.mpp; view.y += dy * view.mpp; } }
 });
@@ -280,7 +280,7 @@ function drain(simDt: number) {
     if (!audible) continue;
     if (e.k === 'muzzle') snd.gun(e.gun.cal, near(e.x, e.y), fast); else if (e.k === 'splash') { if (e.cal > 60) snd.splash(e.cal, near(e.x, e.y)); } else if (e.k === 'hit') { if (e.cal > 60) snd.boom(e.cal / 200, near(e.x, e.y), fast); } else if (e.k === 'explode') snd.boom(e.size, near(e.x, e.y), fast); else if (e.k === 'under') snd.under(near(e.x, e.y), e.depth); else if (e.k === 'mlaunch') snd.missile(e.len, near(e.x, e.y), fast); else if (e.k === 'flak') snd.flak(near(e.x, e.y) + e.z, e.size); else if (e.k === 'airkill') snd.boom(1, near(e.x, e.y) + e.z, fast); else if (e.k === 'takeoff') { if (e.jet) snd.jet(near(e.x, e.y)); } else if (e.k === 'nuke') snd.nuke(near(e.x, e.y), fast);
   }
-  world.events.length = 0; if (simDt > 0) for (const p of world.torps) if (p.aliveT > 0 && (mode !== 'play' || p.w.wake || world.ships[p.from].side === me?.side) && Math.random() < simDt * 5) view.torpedoTrack(p.x, p.y, p.w.wake);
+  world.events.length = 0; if (simDt > 0) for (const p of world.torps) if (p.aliveT > 0 && (mode !== 'play' || p.w.wake || world.ships[p.from].side === me?.side) && Math.random() < simDt * 5) view.torpedoTrack(p.x, p.y, trail(p.w));
 }
 let uiT = 0, scoped = -1;
 function refresh(dt: number) {

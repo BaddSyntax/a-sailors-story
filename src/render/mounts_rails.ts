@@ -5,8 +5,9 @@ import { ASW, bank } from './mounts_asw.ts';
 import { LIGHT } from './mounts_light.ts';
 import { open } from './mounts_medium.ts';
 import { boxed, dish, grid2, rack } from './mounts_msl.ts';
+import { TURRETS } from './mounts_turret.ts';
 import { CELLS } from '../sim/cells.ts';
-import { SUB_FISH, SUB_GUNS } from '../sim/weapons_subs.ts';
+import { SUB_FISH, SUB_GUNS, SUB_MINES } from '../sim/weapons_subs.ts';
 import { roundModel } from './rounds.ts';
 import { DK, GLASS, GUN, WHITE, bar, canister, dome, door, gunTube, hatch, mir, ringBase, rowOf, seat, still, two, yoke } from './mountkit.ts';
 
@@ -76,6 +77,12 @@ function gunhouse71(p: Paint): MountModel { const g = new Geo(), S = shade(p.ste
 /** Fixed boxes side by side, tilted up on a frame. */
 function boxedFixed(p: Paint, l: number, w: number, n: number, el: number): MountModel { const g = new Geo(), S = p.steel, C = Math.cos(el), Q = Math.sin(el), z0 = 0.75 + (l / 2) * Q, rot = (q: P2): P2 => [q[0] * C - q[1] * Q, z0 + q[0] * Q + q[1] * C]; for (const y of rowOf(n, w + 0.35)) { slab(g, ([[-l / 2, 0], [l / 2, 0], [l / 2, 0.85], [-l / 2, 0.85]] as P2[]).map(rot), y - w / 2, y + w / 2, steel(p), steel(p, 1.12)); for (const u of [-0.42, -0.15, 0.15, 0.42]) slab(g, ([[l * u - 0.05, -0.04], [l * u + 0.05, -0.04], [l * u + 0.05, 0.89], [l * u - 0.05, 0.89]] as P2[]).map(rot), y - w / 2 - 0.04, y + w / 2 + 0.04, shade(S, 0.92), S); slab(g, ([[l / 2, 0.05], [l / 2 + 0.06, 0.05], [l / 2 + 0.06, 0.8], [l / 2, 0.8]] as P2[]).map(rot), y - w * 0.44, y + w * 0.44, shade(S, 0.82), S); } const W = (n * (w + 0.35)) / 2; for (const u of [-0.3, 0.3]) { const [x, z] = rot([l * u, 0]); g.box(x, 0, 0, 0.26, W * 2, 0.16, S, S); two((s) => { g.box(x, s * (W - 0.12), 0, 0.2, 0.16, z + 0.05, S, S); bar(g, [x, s * (W - 0.15), 0.15], [x, -s * (W - 0.15), z - 0.05], 0.05, S, 4); }); g.box(x, 0, z - 0.14, 0.2, W * 2, 0.16, S, S); } return still(g); }
 /** Tubes inside a hull show nothing on the ship; the encyclopedia draws a cut-away of them. */
-for (const id of 'g7e4 g7e1 mk14b mk14s harpoonsub mk48 ru5365 ruset65 ukt1b det1b ssn16 tigerfish test71 ru5365k ru65 shkval g6b g6s uk18b mk8u lut21 t5 t95 ru533n adcap spearfish dm2a4 fizik sm39 ssn3s ssn9s'.split(' ').concat(Object.keys(SUB_FISH))) RAILS[id] = () => still(new Geo());
+for (const id of 'g7e4 g7e1 mk14b mk14s harpoonsub mk48 ru5365 ruset65 ukt1b det1b ssn16 tigerfish test71 ru5365k ru65 shkval g6b g6s uk18b mk8u lut21 t5 t95 ru533n adcap spearfish dm2a4 fizik sm39 ssn3s ssn9s'.split(' ').concat(Object.keys(SUB_FISH), SUB_MINES)) RAILS[id] = () => still(new Geo());
 RAILS.ssn3s = (p) => { const g = new Geo(); g.box(-0.5, 0, -0.95, 0.6, 0.9, 0.5, shade(p.steel, 0.8), p.steel); return still(g); };
 for (const [id, [cal, l, tz, r]] of Object.entries(SUB_GUNS)) RAILS[id] = (p) => open(p, { cal, l, tz, r, rec: 'top' });
+/** Surcouf's gunhouse: low and smooth, on a drum that runs down through the casing. */
+RAILS.fr203s = (p) => { const m = TURRETS.fr203_50({ ...p }), g = m.base; g.cyl(0, 0, -2.2, 0, 2.55, 2.55, p.steel, p.roof, K.STEEL, 1, 32); g.cyl(0, 0, -0.35, 0.02, 2.75, 2.65, shade(p.steel, 0.9), p.roof, K.STEEL, 1, 32); return m; };
+/** A manned torpedo on its chocks. */
+RAILS.kaiten = () => { const g = new Geo(), C = hex(0x2b2f31), w = hex(0x6b5a44), z = 0.86; g.tube([-4.6, 0, z], [6.3, 0, z], 0.5, 0.5, C, 20); g.tube([6.3, 0, z], [7.0, 0, z], 0.5, 0.36, C, 20); g.tube([7.0, 0, z], [7.35, 0, z], 0.36, 0.1, C, 20); g.tube([-7.0, 0, z], [-4.6, 0, z], 0.12, 0.5, C, 20); for (const s of [1, -1]) { g.prism([[-6.9, s * 0.05], [-6.1, s * 0.05], [-6.1, s * 0.62], [-6.9, s * 0.62]], z - 0.03, z + 0.03, C, C); g.box(-6.5, 0, z + (s > 0 ? 0.1 : -0.62), 0.8, 0.06, 0.52, C, C); }
+  g.cyl(0, 0, z + 0.4, z + 0.82, 0.36, 0.3, C, shade(C, 1.25), K.STEEL, 1, 18); g.cyl(0, 0, z + 0.82, z + 0.88, 0.24, 0.22, shade(C, 1.3), shade(C, 1.4), K.STEEL, 1, 16); g.tube([0.62, 0, z + 0.42], [0.62, 0, z + 1.5], 0.05, 0.05, C, 8); slab(g, [[-1.1, z + 0.44], [-0.3, z + 0.44], [-0.3, z + 0.8]], -0.05, 0.05, C, C);
+  for (const x of [-4.2, -1.6, 1.8, 4.8]) { g.box(x, 0, -0.55, 0.26, 0.86, 0.98, w, w); two((s) => bar(g, [x, s * 0.52, 0.3], [x, s * 0.36, z + 0.38], 0.03, GUN, 5)); g.tube([x - 0.05, 0, z], [x + 0.05, 0, z], 0.525, 0.525, shade(C, 1.5), 20); } return still(g); };

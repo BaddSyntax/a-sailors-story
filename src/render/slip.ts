@@ -1,3 +1,4 @@
+import { decksIn } from './fittings.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { Geo } from './geo.ts';
@@ -66,7 +67,7 @@ export class Slip extends Yard {
     for (const s of [1, -1]) for (let j = 0; j + 1 < cut.length; j++) g.skin(xs.slice(cut[j], cut[j + 1]).map((x) => ring(x, s)), col, K.HULL, false);
     this.hide = [p0, g.p.length]; this.hull0 = g;
     // Flat ends: transoms, and the bulkhead at each step in the deck.
-    const end = (x: number, d: number) => { const a = ring(x, 1), b = ring(x, -1); if (a[a.length - 1][1] < 0.25) return; for (let k = 0; k + 1 < a.length; k++) { if (d > 0) g.quad(b[k], a[k], a[k + 1], b[k + 1], col(0, k), K.HULL); else g.quad(a[k], b[k], b[k + 1], a[k + 1], col(0, k), K.HULL); } }; end(xs[0], -1); end(xs[N - 1], 1);
+    const end = (x: number, d: number) => { const a = ring(x, 1), b = ring(x, -1); if (Math.max(...a.map((q) => q[1])) < 0.004) return; for (let k = 0; k + 1 < a.length; k++) { if (d > 0) g.quad(b[k], a[k], a[k + 1], b[k + 1], col(0, k), K.HULL); else g.quad(a[k], b[k], b[k + 1], a[k + 1], col(0, k), K.HULL); } }; end(xs[0], -1); end(xs[N - 1], 1);
     for (let j = 1; j + 1 < cut.length; j++) { const a = xs[cut[j] - 1], b = xs[cut[j]], za = this.z(a), zb = this.z(b), w = Math.min(this.hb(a), this.hb(b)), lo = Math.min(za, zb), hi = Math.max(za, zb), x = (a + b) / 2; if (zb > za) g.quad([x, w, lo], [x, -w, lo], [x, -w, hi], [x, w, hi], this.p.steel, K.STEEL); else g.quad([x, -w, lo], [x, w, lo], [x, w, hi], [x, -w, hi], this.p.steel, K.STEEL); const n = Math.floor(w / 1.8); for (let i = -n; i <= n; i++) this.pane(x + (zb > za ? -0.02 : 0.02), i * 1.7, lo + 0.25, i % 3 ? 0.36 : 0.8, i % 3 ? 0.36 : 1.8, zb > za ? Math.PI : 0, i % 3 ? DK : shade(this.p.steel, 0.7), i % 3 ? 1.1 : 0); }
     for (let i = 0; i + 1 < N; i++) {
       if (cut.includes(i + 1)) continue; const a = xs[i], b = xs[i + 1], A = hullAt(c, a), B = hullAt(c, b), m = o.margin ?? 0.5, [dc, dk] = this.deckAt?.((a + b) / 2) ?? [this.deck, this.deckKind], e = shade(this.p.roof, 0.9);
@@ -131,8 +132,8 @@ export class Slip extends Yard {
     if (o.plain) return; const q = ccw(pts), rows = o.win ?? [];
     q.forEach((a, i) => { const b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), ang = Math.atan2(-(b[0] - a[0]), b[1] - a[1]), nx = Math.cos(ang), ny = Math.sin(ang), put = (t: number, z: number, w: number, hh: number, cl: V3, kind: number = K.DARK) => { const e = 0.03 - lean * ((z - z0) / h); this.pane(a[0] + (b[0] - a[0]) * t + nx * e, a[1] + (b[1] - a[1]) * t + ny * e, z, w, hh, ang, cl, 0, kind); };
       for (const [zz, arc] of rows) if (Math.abs(ang) * 57.3 <= arc + 0.01) { const n = Math.max(1, Math.round(l / 1.0)), w = (l / n) * 0.76; if (l > 0.4) for (let k = 0; k < n; k++) put((k + 0.5) / n, z0 + zz, w, o.winH ?? 0.75, PANE, K.GLASS); }
-      if (h < 1.7 || l < 2.2) return; const n = Math.floor(l / (o.ports ?? 2.7)), clash = rows.some(([zz, arc]) => Math.abs(ang) * 57.3 <= arc && zz < 2);
-      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, j = (k * 5 + i * 3 + Math.round(z0 * 2)) % 7; if (j === 2 && o.doors !== false) { put(t, z0 + 0.25, 0.86, Math.min(1.8, h - 0.4), shade(st, 0.55), K.STEEL); put(t, z0 + 0.33, 0.7, Math.min(1.62, h - 0.6), shade(st, 0.86), K.STEEL); } else if (j === 5) { const X = a[0] + (b[0] - a[0]) * t + nx * 0.28, Y = a[1] + (b[1] - a[1]) * t + ny * 0.28; g.box(X, Y, z0, 0.6, 1.2, 0.8, shade(st, 1.02), shade(st, 1.15), K.STEEL, ang); } else if (!clash) put(t, z0 + h * 0.56, 0.34, 0.34, DK); }
+      if (h < 1.7 || l < 2.2) return; const n = Math.floor(l / (o.ports ?? 2.7)), clash = rows.filter(([, arc]) => Math.abs(ang) * 57.3 <= arc).map(([zz]) => zz), D = decksIn(h), dh = h / D, port = (t: number, from: number) => { for (let d = from; d < D; d++) { const zp = d * dh + Math.min(1.5, dh * 0.56); if (!clash.some((v) => zp > v - 0.5 && zp < v + 1)) put(t, z0 + zp, 0.34, 0.34, DK); } };
+      for (let k = 0; k < n; k++) { const t = (k + 0.5) / n, j = (k * 5 + i * 3 + Math.round(z0 * 2)) % 7; if (j === 2 && o.doors !== false) { put(t, z0 + 0.25, 0.86, Math.min(1.8, h - 0.4), shade(st, 0.55), K.STEEL); put(t, z0 + 0.33, 0.7, Math.min(1.62, h - 0.6), shade(st, 0.86), K.STEEL); port(t, 1); } else if (j === 5) { const X = a[0] + (b[0] - a[0]) * t + nx * 0.28, Y = a[1] + (b[1] - a[1]) * t + ny * 0.28; g.box(X, Y, z0, 0.6, 1.2, 0.8, shade(st, 1.02), shade(st, 1.15), K.STEEL, ang); port(t, 1); } else port(t, 0); }
     });
   }
   /** Platform or bridge wing: a thin deck with a bulwark or rails. `prop` gives feet for struts below it. */

@@ -13,6 +13,8 @@ import { VLS } from './mounts_vls.ts';
 import { MSL } from './mounts_msl.ts';
 import { ASW } from './mounts_asw.ts';
 import { SHEETS } from './mounts_sheets.ts';
+import { open } from './opening.ts';
+import { elevLimits } from '../sim/elevation.ts';
 
 /** A weapon mount: `base` trains, `barrel` also elevates about its trunnion. All face +x. */
 export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** only a stand-in block, no drawing of its own */ plain?: boolean; /** nothing runs back when it fires */ rigid?: boolean; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
@@ -49,5 +51,5 @@ export function barrel(len: number, r0: number, r1: number, col: V3, bag = 0, br
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
   const key = id + nation; let m = cache.get(key); if (m) return m; const p = PAINT[nation] ?? PAINT.USA;
-  m = (SHEETS[id] ?? MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); cache.set(key, m); return m;
+  m = (SHEETS[id] ?? MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); if (m.barrel) m = open(m, ...elevLimits(id)); cache.set(key, m); return m;
 }

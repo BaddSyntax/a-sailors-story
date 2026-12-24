@@ -6,7 +6,6 @@ const one = (w: string, x: number, y: number, z: number, face: number, arc: numb
 /** Port and starboard mounts that belong to one battery. */
 const two = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string) => pair(w, x, y, z, face, arc, b).map((m) => ({ ...m, b }));
 
-const nimitzHull = [[0, 0.72, 0.3, 11], [0.02, 0.8, 0.45, 11], [0.08, 0.92, 0.72, 11], [0.18, 1, 0.93, 11], [0.3, 1, 1, 11], [0.6, 1, 1, 11], [0.72, 0.96, 0.86, 11.4], [0.82, 0.8, 0.58, 12.6], [0.9, 0.62, 0.3, 14.4], [0.96, 0.46, 0.1, 16], [0.99, 0.3, 0.02, 17], [1, 0.05, 0, 17.4]];
 const lbHull = form({ bow: 0.42, run: 0.24, stern: 0.6, swl: 0.4, z: [6.9, 6.6, 9.2], full: 2, flare: 0.6 });
 const sprHull = [[0, 0.74, 0.62, 4.4], [0.02, 0.78, 0.68, 4.4], [0.08, 0.88, 0.82, 4.4], [0.142, 0.94, 0.9, 4.4], [0.146, 0.95, 0.91, 7.2], [0.28, 1, 0.99, 7.2], [0.5, 1, 1, 7.2], [0.62, 0.98, 0.93, 7.2], [0.72, 0.9, 0.74, 7.5], [0.81, 0.74, 0.5, 8.1], [0.89, 0.52, 0.27, 8.8], [0.95, 0.29, 0.1, 9.4], [0.985, 0.11, 0.02, 9.8], [1, 0.015, 0, 9.9]];
 const phmHull = [[0, 0.84, 0.72, 2.3], [0.08, 0.92, 0.8, 2.3], [0.3, 1, 0.86, 2.45], [0.5, 1, 0.82, 2.65], [0.65, 0.94, 0.66, 2.9], [0.78, 0.76, 0.42, 3.2], [0.88, 0.5, 0.2, 3.5], [0.95, 0.26, 0.06, 3.7], [1, 0.03, 0, 3.8]];
@@ -42,16 +41,6 @@ export const FLEET3: Record<string, ShipClass> = {
       ...pair('phalanx', 12.2, 7, 18.22, 60, 120, 'ciws'), ...pair('phalanx', -24.8, 9, 15.42, 110, 110, 'ciws'),
     ],
   }, { ...US, main: '16" main battery', sec: '5" secondary' }),
-
-  nimitz: cls({
-    id: 'nimitz', name: 'USS Nimitz', cls: 'Nimitz class', nation: 'USA', era: 'Cold War', type: 'CV', year: 1986,
-    blurb: 'Ninety thousand tons of nuclear-powered airfield. Her Tomcats, Intruders and Corsairs decide the battle hundreds of kilometres away.',
-    L: 331.7, B: 40.84, T: 11.3, std: 73973, full: 91440, speed: 31.5, power: '260,000 shp, 2 reactors, 4 shafts', crew: 5621, range: 'Thirteen years between refuellings',
-    air: [['f14', 24], ['a7', 24], ['a6', 10], ['s3', 10], ['ea6', 4], ['e2', 4], ['sh3', 6]],
-    belt: 63, deck: 50, turret: 10, tds: 0.7, hull: nimitzHull, citadel: [-95, 90], superstr: [-164, 166, 18, 39], eye: 45, top: 62, turn: 1000, accel: 0.045, deckBeam: 45,
-    radar: [{ name: 'SPS-10 surface search', range: 50, h: 50, fc: false }], airR: 400, sonar: { active: 0, passive: 6000 }, ecm: 0.38, chaff: 40, decoys: 6, defense: 3, searchlights: 0, smoke: false,
-    mounts: [one('ssparrow', -156, 24.6, 17.2, -100, 130, 'sam'), one('ssparrow', -155, -21.5, 17.2, 100, 130, 'sam'), one('ssparrow', 100, -22.6, 17.2, 80, 120, 'sam'), one('phalanx', 106, 23.4, 17.2, -60, 130, 'ciws'), one('phalanx', 91.5, -22.4, 17.2, 60, 130, 'ciws'), one('phalanx', -134.5, 25.4, 17.2, -120, 130, 'ciws')],
-  }, US),
 
   longbeach: cls({
     id: 'longbeach', name: 'USS Long Beach', cls: 'Long Beach', nation: 'USA', era: 'Cold War', type: 'CG', year: 1986,
