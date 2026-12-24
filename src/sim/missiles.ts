@@ -35,7 +35,7 @@ export function missileBattery(w: World, s: Ship, bi: number) {
   const o = sam && b.airId >= 0 ? w.air(b.airId) : null, a = sam ? null : w.aimPoint(s, b); let tx = 0, ty = 0, ok = false, id = -1;
   if (o && !o.dead) { const d = Math.hypot(o.x - s.x, o.y - s.y), tof = d / mw.speed; tx = o.x + Math.sin(o.hdg) * o.v * tof; ty = o.y + Math.cos(o.hdg) * o.v * tof; const r = Math.hypot(tx - s.x, ty - s.y); ok = r < mw.range && d > mw.min && o.z < mw.ceil && inView(s, mw, o, d); id = o.uid; }
   else if (a && (mw.role !== 'ssm' || a.id < 0 || w.ships[a.id].depth < 3)) { const d = Math.hypot(a.x - s.x, a.y - s.y), tof = d / mw.speed; tx = a.x + a.vx * tof; ty = a.y + a.vy * tof; ok = d > mw.min && Math.hypot(tx - s.x, ty - s.y) < mw.range; id = a.id; }
-  const below = s.depth > 2, wet = below && !(s.cls.maxDepth && s.depth < 60 && s.spd < 9 && mw.role !== 'sam'), brg = bearing(s.x, s.y, tx, ty);
+  const below = s.depth > 2, wet = below && (/^(ssn3|regulus)/.test(mw.id) || !(s.cls.maxDepth && s.depth < 60 && s.spd < 9 && mw.role !== 'sam')), brg = bearing(s.x, s.y, tx, ty);
   b.wait = Math.max(0, b.wait - DT);
   for (const mi of def.mounts) {
     const m = s.mounts[mi], md = s.cls.mounts[mi]; m.load = s.magFlooded ? Math.max(1, m.load) : Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 0.35);
