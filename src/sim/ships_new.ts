@@ -137,8 +137,10 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     id: 'konigsberg', name: 'Köln', cls: 'Königsberg class', nation: 'Germany', era: W2, type: 'CL', year: 1940,
     blurb: 'Nine guns, the after six in turrets set off the centerline to either side. Light, fast and fragile, and fitted with rails for 120 mines.',
     L: 174, B: 15.3, T: 6.3, std: 6750, full: 8130, speed: 32, power: '68,200 shp, 3 shafts', crew: 850, range: '5,700 nm at 19 kts', belt: 50, deck: 40, turret: 30, tds: 0.05,
-    hull: form({ bow: 0.46, run: 0.3, stern: 0.5, swl: 0.36, z: [4.6, 5.2, 8.6], step: [0.62, 5.3] }), citadel: [-48, 44], superstr: [-26, 40, 4.4, 10], eye: 27, top: 37, turn: 680, accel: 0.09, radar: [], searchlights: 4, smoke: true,
-    mounts: [on('de15_60', 57, 0, 0.5, 0, 145, 'main'), on('de15_60', -36, 1.6, 3, 180, 145, 'main'), on('de15_60', -51, -1.4, 0.5, 180, 145, 'main'), ...both('de88_45', -20, 4.2, 5.6, 110, 90, 'flak'), ...both('g7a3', 7, 5.6, 0.3, 90, 65, 'torp'), ...both('g7a3', -7, 5.6, 0.3, 90, 65, 'torp'), ...both('de37', 26, 4, 5.6, 70, 90, 'aa37'), ...both('de37', -26, 3.6, 5.4, 110, 90, 'aa37'), ...both('de20', 34, 5.4, 0.3, 60, 90, 'aa20', true), ...both('mineemc', -83, 2, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 60 }))],
+    hull: lines(174, 15.3, { d: [[-84, 3], [-76, 4.6], [-62, 6.1], [-44, 7.2], [-20, 7.65], [20, 7.65], [34, 7.1], [48, 5.8], [62, 4], [74, 2.3], [82, 1], [86, 0.4]],
+      w: [[-87, 0], [-76, 3], [-60, 5.4], [-40, 7], [-15, 7.65], [12, 7.4], [30, 6.2], [48, 4.1], [64, 2], [76, 0.8], [87, 0]], z: [[-87, 4.8], [-40, 4.5], [20, 4.5], [20, 6.5], [50, 6.7], [87, 8.4]] }), citadel: [-48, 44], superstr: [-26, 40, 4.4, 10], eye: 27, top: 37, turn: 680, accel: 0.09, radar: [], searchlights: 4, smoke: true,
+    mounts: [one('de15_60', 56.4, 0, 7.4, 0, 145, 'main'), one('de15_60', -40.4, 1.4, 7.9, 180, 145, 'main'), one('de15_60', -54.2, -1.4, 5.1, 180, 145, 'main'), ...pair('de88_45', -21.4, 3.2, 9.6, 110, 90, 'flak'), ...pair('g7a3', 15.6, 5.8, 4.8, 90, 65, 'torp'), ...pair('g7a3', -1.6, 5.8, 4.8, 90, 65, 'torp'),
+      ...pair('de37', 24, 4.4, 9, 85, 85, 'aa37'), ...pair('de37', -28, 3.4, 7.3, 110, 90, 'aa37'), ...pair('de20', 46, 3, 9.4, 60, 90, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...both('mineemc', -83, 1.6, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 60 }))],
   }, { ...L2, main: '15 cm guns' }),
   typeXXI: build({
     id: 'typeXXI', name: 'U 2511', cls: 'Type XXI', nation: 'Germany', era: W2, type: 'SS', year: 1945,
