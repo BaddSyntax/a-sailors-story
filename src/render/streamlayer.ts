@@ -28,7 +28,7 @@ export class StreamLayer {
       // Walk back along the track, laying down a ribbon that fades as the line sinks.
       const len = LINE[kind] * s.tow, step = len / (N - 1), X = x0 + sn * s.spd * v.lag, Y = y0 + cs * s.spd * v.lag; let px = X, py = Y, j = 0, dx = -sn, dy = -cs;
       for (let i = 0; i < N; i++) {
-        const f = i / (N - 1), far = f * len, body = kind === 'array' ? f > 0.72 : f > 0.975, wd = Math.max(kind === 'fish' && body ? 0.9 : body ? 0.3 : 0.1, v.mpp * (body ? 1.1 : 0.6)), a = Math.max(0.16, 0.85 - far / (kind === 'fish' ? 340 : 700)) * (body ? 1.15 : 1);
+        const f = i / (N - 1), far = f * len, body = kind === 'array' ? f > 0.72 : f > 0.975, wd = Math.max(kind === 'fish' && body ? 0.9 : body ? 0.3 : 0.1, v.mpp * (body ? 1.3 : 0.75)), a = Math.max(0.38, 0.95 - far / (kind === 'fish' ? 340 : 700)) * (body ? 1.15 : 1);
         e.pos.set([px - v.x - dy * wd, py - v.y + dx * wd, 0.4, px - v.x + dy * wd, py - v.y - dx * wd, 0.4], i * 6); const c = body ? (kind === 'fish' ? [0.85, 0.78, 0.6] : [0.34, 0.4, 0.42]) : [0.05, 0.07, 0.08]; e.col.set([c[0], c[1], c[2], a, c[0], c[1], c[2], a], i * 8);
         let left = step; while (left > 1e-3 && j < t.length) { const d = Math.hypot(t[j][0] - px, t[j][1] - py); if (d < 0.01 || (t[j][0] - px) * dx + (t[j][1] - py) * dy < 0 && j < 2) { j++; continue; } const k = Math.min(1, left / d); dx = (t[j][0] - px) / d; dy = (t[j][1] - py) / d; px += dx * d * k; py += dy * d * k; left -= d * k; if (k >= 1) j++; }
       }
