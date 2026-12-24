@@ -33,7 +33,7 @@ export const PLANS_ASIA: Plan[] = [
   {
     id: 'meklong', name: 'HTMS Maeklong', cls: 'Tachin class', nation: 'Thailand', type: 'PG', role: 'Sloop', year: 1937, dim: [82, 10.4, 3.1], t: [1400, 2000], kts: 17, power: '2,500 ihp triple expansion, 2 shafts', crew: 155, range: '8,000 nm at 12 kts',
     blurb: 'A Japanese-built sloop that trained Thai cadets for nearly sixty years. Maeklong is now a museum near the river mouth at Samut Prakan, one of the last warships of her kind.',
-    hull: { z: [0, 2.4, 52, 2.4, 55, 4.8, 100, 5.8], rake: 1.8, bow: 'raked', stern: 'cruiser', ports: 2, full: 2.9, sw: 0.56 },
+    hull: { z: [0, 2.4, 52, 2.4, 55, 4.8, 100, 5.8], rake: 1.8, bow: 'raked', stern: 'cruiser', ports: 2, full: 4.9, sw: 0.76 },
     parts: [['h', 19.6, 31, 0.56, 2.2], ['h', 28, 31, 0.36, 3.4], ['h', 39, 54.8, 0.56, 2.2], ['h', 45, 53.6, 0.44, 1.6], ['h', 56, 77.4, 0.52, 2.2, { r: 1 }], ['b', 57, 64.4, 0.6, 'ijn', 2, { top: 11.4 }], ['g', 'jprange3', 60, 0, 0.7], ['f', 50.6, 11, 4, 2.8, { cap: 'flat' }], ['m', 56.4, 22, 'tripod', { legs: -1.8, yards: [16, 2] }], ['m', 30, 19, 'tripod', { legs: 1.4 }], ['l', [29.4], 0, 0.8], ['o', [41.6], 0.76, 7.5, 0.4], ['v', [54, 40], 0.4, 0.35]],
     guns: [['jp12_45h', [81.6, 73.4, 24.4, 16.4], 0, [0.05, 0.05, 0.05, 0.05]], ['ru450t', 36, 0.7, 0.05], ['jp25t', 44, 0.4], ['jpthrow', [6, 9], 0.5], ['jprail', 2.6, 0]],
   },

@@ -12,7 +12,7 @@ export const PLANS_JAPAN7: Plan[] = [
   {
     id: 'ataka', name: 'Ataka', cls: 'Ataka', nation: 'Japan', type: 'PG', role: 'Gunboat', year: 1922, dim: [67.7, 9.8, 2.3], t: [880, 1094], kts: 16, power: '1,700 ihp, 2 shafts, triple expansion', crew: 118, range: '2,500 nm at 10 kts',
     blurb: 'Ordered as a tug and tender for submarines and finished as flagship of the Yangtze flotilla. She outlived the war and was given to China, who named her Antung.',
-    hull: { z: [0, 4.3, 30, 4.3, 32, 3.2, 69.6, 3.2, 71, 4.3, 100, 4.6], rake: 0.6, form: 'cr', bow: 'plumb', stern: 'round', ports: 2, full: 2.95, sw: 0.34 },
+    hull: { z: [0, 4.3, 30, 4.3, 32, 3.2, 69.6, 3.2, 71, 4.3, 100, 4.6], rake: 0.6, form: 'cr', bow: 'plumb', stern: 'round', ports: 2, full: 3.95, sw: 0.34 },
     parts: [['h', 34, 66, 0.44, 1.3], ['h', 28, 31, 0.4, 2.4], ['b', 71, 77.4, 0.66, 'fly', 1, { top: 9.6 }], ['f', 50.4, 9.9, 2, 1.8], ['m', 24.4, 15, 'pole'], ['m', 68.6, 22, 'tripod', { at: 11.2, r: 1.2, legs: -1.4, yards: [15, 2] }], ['l', [29.6], 0, 0.2], ['o', [38.4, 60.6], 0.8, 7, 1.8], ['v', [46, 55], 0.24, 0.35]],
     guns: [['jp12_45', [81.4, 17.6], 0, 0.05], ['jp8_40', [57.6, 43.6], 0, 0.6], ['jp13t', 66.4, 0.7, 0.2]],
   },

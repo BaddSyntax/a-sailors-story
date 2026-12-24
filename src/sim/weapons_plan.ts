@@ -101,6 +101,7 @@ like('t93q5', 't93q', { name: '61 cm Type 93 quintuple', tubes: 5, rounds: 5, si
 like('jp12_45t', 'jp12_45h', { name: '12 cm/45 10th Year high-angle twin', barrels: 2, rounds: 400, size: 2.6, icon: 'dual' } as Partial<Weapon>);
 like('ru450tr', 'it450t', { name: '450 mm triple tubes', tubes: 3, rounds: 3, size: 1.9 } as Partial<Weapon>);
 like('ru450t', 'it450t', { name: '450 mm twin tubes' } as Partial<Weapon>);
+like('jp20_50c', 'jp20_50a', { name: '20 cm/50 3rd Year No. 1 in a casemate' } as Partial<Weapon>);
 like('jpmine', 'minekb', { name: 'Type 93 contact mine', charge: 100, rounds: 12 } as Partial<Weapon>);
 like('ru305_30', 'ru305_30t', { name: '12"/30 Obukhov single', barrels: 1, rounds: 60, size: 4.4, icon: 'single' } as Partial<Weapon>);
 like('ru6_28', 'ru6_35', { name: '6"/28 Obukhov single', len: 28, v0: 542, maxRange: 7300, engage: 4700 } as Partial<Weapon>);
