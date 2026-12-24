@@ -99,7 +99,7 @@ class PlanYard extends Yard {
 }
 
 /** A modern flat-top, plated up to the flight deck at the bow. */
-const closedBow = (p: Plan) => !!p.fd && (p.fd.sides ?? (p.year > 1950 ? 'hull' : '')) === 'hull';
+const closedBow = (p: Plan) => !!p.fd && p.fd.port[p.fd.port.length - 2] > 97 && (p.fd.sides ?? (p.year > 1950 ? 'hull' : '')) === 'hull';
 const wall = (y: Yard, n: string) => (n === 'dark' ? y.p.dark : y.p.steel);
 /** A house or bridge tier: walls, deck edge, doors and ports, rail. */
 function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: number; deck?: 1; rail?: 0 | 1 | 2; next?: Solid }) {
