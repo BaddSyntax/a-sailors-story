@@ -273,7 +273,7 @@ export class World {
         if (m.hp <= 0) { m.onTarget = false; continue; }
         const mw = WEAPONS[md.w] as Gun | Torpedo;
         if (m.air >= 0 && mw.kind === 'gun' && fireAA(this, s, mi, mw)) continue;
-        let wantRel = (md.stow ?? md.face) * DEG, wantEl = 0, shot: Shot | null = null, ax = 0, ay = 0, inRange = false;
+        let wantRel = s.floats?.train[mi] ?? (md.stow ?? md.face) * DEG, wantEl = 0, shot: Shot | null = null, ax = 0, ay = 0, inRange = false;
         const pos = this.toWorld(s, md.x, md.y);
         if (a && this.usable(s, mw)) {
           if (mw.kind === 'gun') {

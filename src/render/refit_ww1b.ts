@@ -1,6 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { DK, Slip, disc, oct, oval, sym } from './slip.ts';
+import { DK, Slip, disc, oct, oval, sym, waist } from './slip.ts';
 import type { Shell } from './slip.ts';
 import { ARMS, HSF, RED, RNG, basis, bridge, plate, ports, swan, top, tower, two } from './refit_ww1.ts';
 import type { Entry } from './refit_ww1.ts';
@@ -29,7 +29,7 @@ function frankfurt(c: ShipClass) {
   const y = steelDeck(c, 'HSF'); y.shell({ side: HSF, bottom: RED, margin: 0.35, flare: 1.4, full: 4.5, belt: [-52, 63, 0.56, 1.9, 0.06], stem: [[-c.T, 5.4], [-2.8, 2.8], [0, 2], [7.6, 0]], stern: [[-c.T, 8], [-2, 3.2], [0, 1.4], [4, 0]] });
   y.rails(-71.6, 27, 2.3); y.rails(28, 72, 2.3); y.scuttles(-66, 64, 2.6, 2.7); y.scuttles(30, 66, 5.2, 2.8); const d = y.z(0), f = y.z(34); const { g, p } = y;
   // Long deckhouse amidships and the after house that carries the superfiring gun.
-  y.house(sym([[27.4, 3.4], [-11, 3.2], [-12, 2.4]]), d, 6.2, { ports: 2.8 }); y.house(oct(-50.6, -26.6, 2.6, 3.2, 1.2), y.z(-40), 6.55, { ports: 2.4 });
+  y.house(sym(waist([[27.4, 3.4], [-11, 3.2], [-12, 2.4]], [10.6, 6.6, 0.9])), d, 6.2, { ports: 2.8 }); y.plat(oct(6.5, 10.7, 3.3, 3.3, 0.1), 6.2, { rail: 'none' }); y.house(oct(-50.6, -26.6, 2.6, 3.2, 1.2), y.z(-40), 6.55, { ports: 2.4 });
   y.house(oct(25.4, 34.4, 2.8, 2.5, 0.8, 1), f, 9.3, { ports: 2.4 }); tower(y, 37.8, f, 9.2, 1.7, 1.6); basis(y, 37.8, 0, 9.2, 3); y.house(oct(26, 33.6, 2.4, 2.2, 0.6, 0.8), 9.3, 11.8, { win: [[1.1, 125]] }); y.plat(sym([[35.6, 1.6], [34.6, 3], [33.6, 5.2], [31.6, 5.2], [31, 3], [25.6, 3]]), 11.9, { rail: 'solid', prop: [[32.6, 3.6, f], [32.6, -3.6, f]] });
   spar(y, 26.8, 11.9, 25, 40, 28.8, [33.6]); y.plat(oct(24.8, 28.4, 2, 2, 0.6), 14.6, { rail: 'solid', wall: 0.8, prop: [[25.4, 1.4, 11.9], [25.4, -1.4, 11.9], [27.8, 1.4, 11.9], [27.8, -1.4, 11.9]] }); two((s) => y.lamp(26.6, s * 1.4, 14.6, 0.35));
   for (const x of [16.4, 4.4, -7.2]) { g.prism(oct(x - 3, x + 3, 2.3, 2.3, 0.6), 6.2, 7.4, p.steel, p.roof, K.DECK, oct(x - 2.3, x + 2.3, 1.8, 1.8, 0.5)); y.mark(oct(x - 2.3, x + 2.3, 1.8, 1.8, 0.5), 7.4); y.stack({ x, z0: 7.4, z1: 17.6, l: 1.95, w: 1.45, rake: 0.9, cap: 'flat', capH: 0.4, bands: [0.25, 0.5, 0.75], pipes: 1 }); }
@@ -41,7 +41,7 @@ function frankfurt(c: ShipClass) {
 function bremse(c: ShipClass) {
   const y = steelDeck(c, 'HSF'); y.shell({ side: HSF, bottom: RED, margin: 0.35, flare: 1.4, full: 4.5, belt: [-36, 62, 0.56, 1.7, 0.06], stem: [[-c.T, 5], [-3, 3.2], [0, 2.8], [3, 2.4], [5.6, 1.2], [7.6, 0]], stern: [[-c.T, 9], [-2, 4], [0, 2.4], [3.9, 0]] });
   y.rails(-69, 24, 2.3); y.rails(25, 69.6, 2.3); y.scuttles(-64, 62, 2.5, 2.7); y.scuttles(28, 62, 5.4, 2.8); const d = y.z(0), f = y.z(30); const { g, p } = y;
-  y.house(sym([[24, 3], [-19, 3], [-20, 2.2]]), d, 6.5, { ports: 2.6 }); y.house(oct(-47.4, -21, 2.6, 3, 1.2), y.z(-35), 6.5, { ports: 2.4 });
+  y.house(sym(waist([[24, 3], [-19, 3], [-20, 2.2]], [19.6, 15.6, 0.4])), d, 6.5, { ports: 2.6 }); y.plat(oct(15.5, 19.7, 3, 3, 0.1), 6.5, { rail: 'none' }); y.house(oct(-47.4, -21, 2.6, 3, 1.2), y.z(-35), 6.5, { ports: 2.4 });
   y.house(oct(24.8, 34.6, 2.7, 2.4, 0.8, 1), f, 9.8, { ports: 2.4 }); y.house(oct(25.4, 33.4, 2.2, 2.2, 0.6, 0.9), 9.8, 12.2, { win: [[1.1, 125]] }); y.plat(sym([[34.4, 1.6], [33.6, 3], [32.6, 5], [30.6, 5], [30, 3], [24.6, 3]]), 12.3, { rail: 'solid', prop: [[31.6, 3.6, f], [31.6, -3.6, f]] }); tower(y, 36.8, f, 9.8, 1.6, 1.5); basis(y, 36.8, 0, 9.8, 3);
   spar(y, 29.9, 12.3, 27.4, 42, 24, [33, 37]); y.plat(oct(24.4, 27, 1.7, 1.7, 0.5), 15.4, { rail: 'solid', wall: 0.8, prop: [[25, 1.2, 12.3], [25, -1.2, 12.3], [26.4, 1.2, 12.3], [26.4, -1.2, 12.3]] }); y.lamp(25.6, 0, 15.4, 0.4);
   // Three slim funnels at a marked rake, to pass for a British light cruiser.
