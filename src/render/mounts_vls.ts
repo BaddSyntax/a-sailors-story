@@ -7,7 +7,7 @@ import { DK, WHITE, none, two } from './mountkit.ts';
 /* Vertical launchers. Lids are drawn apart and swing open about their forward edge. */
 /** Square hatch with a stiffened top, lying back from its hinge at x = 0. */
 const lidSq = (p: Paint, l: number, w: number, h = 0.07): Geo => { const g = new Geo(), c = shade(p.roof, 1.16); g.box(-l / 2, 0, 0, l, w, h, shade(c, 0.72), c); g.box(-l / 2, 0, h, l * 0.62, w * 0.6, 0.025, shade(c, 0.85), shade(c, 0.93)); two((s) => g.box(-0.03, s * w * 0.3, h * 0.3, 0.1, 0.09, h * 1.1, shade(c, 0.7), shade(c, 0.8))); return g; };
-const lidRd = (r: number, h: number, c: V3): Geo => { const g = new Geo(); g.cyl(-r, 0, 0, h, r, r, shade(c, 0.8), c, K.STEEL, 1, 18); g.cyl(-r, 0, h, h + 0.03, r * 0.55, r * 0.5, shade(c, 0.9), shade(c, 1.05), K.STEEL, 1, 12); g.box(-0.02, 0, 0, 0.12, r * 0.6, h * 1.1, shade(c, 0.75), shade(c, 0.85)); return g; };
+const lidRd = (r: number, h: number, c: V3): Geo => { const g = new Geo(); g.cyl(-r, 0, 0, h, r, r, shade(c, 0.8), c, K.STEEL, 1, 14); g.cyl(-r, 0, h, h + 0.03, r * 0.55, r * 0.5, shade(c, 0.9), shade(c, 1.05), K.STEEL, 1, 8); g.box(-0.02, 0, 0, 0.12, r * 0.6, h * 1.1, shade(c, 0.75), shade(c, 0.85)); return g; };
 const mouths = (g: Geo, cells: P2[], l: number, w: number, z = 0.012) => { for (const [x, y] of cells) g.quad([x - l / 2, y - w / 2, z], [x + l / 2, y - w / 2, z], [x + l / 2, y + w / 2, z], [x - l / 2, y + w / 2, z], DK, K.DARK); };
 /** Raised rim round a rectangle. */
 const rim = (g: Geo, x: number, y: number, l: number, w: number, h: number, t: number, c: V3) => { two((s) => { g.box(x + s * (l / 2 - t / 2), y, 0, t, w, h, c, shade(c, 1.1)); g.box(x, y + s * (w / 2 - t / 2), 0, l - 2 * t, t, h, c, shade(c, 1.1)); }); };
