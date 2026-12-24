@@ -56,5 +56,10 @@ deck('fr100s', 'fr100_45', '100 mm/45 Modèle 1925', [0.1, 4.3, 1.35, 0.8], 'Fra
 deck('uk4s', 'uk4_40', '4"/40 QF submarine mounting', [0.102, 3.9, 1.3, 0.8], 'Britain', 1918, '-10|20', 5, 'British captains used it on small craft not worth a torpedo and to shell coastal railways.', 'L, O, P, T and S classes');
 deck('us4_50s', 'us4_50', '4"/50 Mk 9, submarine mounting', [0.102, 4.6, 1.3, 0.85], 'USA', 1918, '-15|20', 5, 'A wet mounting without a shield, worked by men who came up through the gun hatch.', 'R and S classes, Barracuda class');
 deck('ru100s', 'ru100_56', '100 mm/51 B-24', [0.1, 4.8, 1.4, 0.85], 'USSR', 1931, '-5|45', 5, 'Deck gun made for submarines from the start, later also mounted in escorts.', 'Dekabrist, Leninets, S and K classes');
+/** Light guns as submarines had them: the same guns without shields. Drawn in render/mounts_light.ts. */
+const bare = (id: string, from: string, name: string, nation: string, year: number, el: string, crew: number, what: string, users: string) => { WEAPONS[id] = { ...WEAPONS[from], id, name } as Weapon; rows.push(`${id}|${name}|${nation}|${year}||${el}||${(WEAPONS[from] as Gun).rof}|${crew}|${what}|${users}`); };
+bare('us20sub', 'us20', '20 mm Oerlikon, submarine mounting', 'USA', 1942, '-5|87', 2, 'The shield was left off, as it caught the water and made noise when the boat ran submerged.', 'American fleet submarines');
+bare('de20sub', 'de20', '2 cm Flak C/30, U-boat mounting', 'Germany', 1935, '-11|85', 3, 'Stood on the platform behind the bridge and stayed there when the boat dived.', 'Types II, VII and IX');
+bare('uk40sub', 'uk40s', '40 mm Bofors, submarine mounting', 'Sweden', 1936, '-5|90', 4, 'Folded down into a watertight well behind the tower before the boat dived.', 'O 21 class, K XIV class, Orzel class');
 Object.assign(WEAPONS.it120s, { barrels: 1, icon: 'single' });
 export const SUB_ARMS = rows.join('\n');

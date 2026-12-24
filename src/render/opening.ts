@@ -23,14 +23,20 @@ export function leaves(g: Geo, o: V3, a: number, side = 0, up = 0, far = 40): Hi
 /** Thickness of the barrel where it passes the shield. */
 export function thick(b: Geo, x: number) { let r = 0; for (let i = 0; i < b.p.length; i += 3) if (Math.abs(b.p[i]) < x + 0.6 && b.p[i] > x - 0.6 && b.k[i / 3] !== K.CANVAS) r = Math.max(r, Math.min(Math.abs(b.p[i + 1]), Math.abs(b.p[i + 2]) || 9)); return r; }
 
+/** Guns that rise little turn on trunnions close behind the port. Where a drawing has them deep in the house, bring them forward and leave the gun where it is. */
+function forward(m: MountModel, hi: number): MountModel {
+  if (hi > 35) return m; const h = m.ys.map((y) => leaves(m.base, [m.tx, y, m.tz], 0, 0, 0, m.muzzle)?.t ?? 0), t = Math.min(...h), keep = Math.min(0.75, m.muzzle * 0.09); if (t < keep + 0.3) return m;
+  const d = t - keep, b = new Geo(), s = m.barrel!; b.p = s.p.map((v, i) => (i % 3 ? v : v - d)); b.n = [...s.n]; b.c = [...s.c]; b.k = [...s.k]; b.movers = s.movers; return { ...m, barrel: b, tx: m.tx + d, muzzle: m.muzzle - d };
+}
+
 /** Cut the slot in shield and roof as far as the guns rise and dip: a dark strip along the line where each barrel comes through. */
 export function open(m: MountModel, lo: number, hi: number): MountModel {
-  if (!m.barrel || !m.ys.length || hi - lo < 1) return m; lo -= 1.5; hi += 1.5; const g = m.base, n = Math.max(2, Math.ceil((hi - lo) / 2.5)), add: [V3, V3, V3, V3][] = [];
-  for (const y of m.ys) {
+  if (!m.barrel || !m.ys.length || hi - lo < 1) return m; m = forward(m, hi); lo -= 1.5; hi += 1.5; const g = m.base, n = Math.max(2, Math.ceil((hi - lo) / 2.5)), add: [V3, V3, V3, V3][] = [];
+  const gun = m.barrel!; for (const y of m.ys) {
     const O: V3 = [m.tx, y, m.tz]; let last: { L: V3; R: V3; n: V3; t: number; dark: boolean } | null = null;
     for (let i = 0; i <= n; i++) {
       const a = (lo + ((hi - lo) * i) / n) * RAD, h = leaves(g, O, a, 0, 0, m.muzzle); if (!h) { last = null; continue; }
-      const r = Math.max(0.05, thick(m.barrel, h.t) || 0.06) * 1.25, c = Math.cos(a), s = Math.sin(a), out = h.n[0] * c + h.n[2] * s < 0 ? -0.03 : 0.03, P = (e: number): V3 => [O[0] + c * h.t + h.n[0] * out, y + e * r, O[2] + s * h.t + h.n[2] * out];
+      const r = Math.max(0.05, thick(gun, h.t) || 0.06) * 1.25, c = Math.cos(a), s = Math.sin(a), out = h.n[0] * c + h.n[2] * s < 0 ? -0.03 : 0.03, P = (e: number): V3 => [O[0] + c * h.t + h.n[0] * out, y + e * r, O[2] + s * h.t + h.n[2] * out];
       const now = { L: P(1), R: P(-1), n: h.n, t: h.t, dark: h.kind === K.DARK };
       if (last && !(last.dark && now.dark) && Math.abs(last.t - now.t) < 0.9 + 0.3 * h.t) add.push([last.R, last.L, now.L, now.R]);
       else if (!now.dark) { const q = Math.hypot(h.n[0], h.n[2]) || 1, d = Math.max(0.06, h.t * 0.06), X = (-h.n[2] / q) * d, Z = (h.n[0] / q) * d, M = (v: V3, e: number): V3 => [v[0] + X * e, v[1], v[2] + Z * e]; add.push([M(now.R, -1), M(now.L, -1), M(now.L, 1), M(now.R, 1)]); } // another plate: a patch of its own

@@ -15,6 +15,7 @@ const AA: Record<string, [number, number]> = {
   us5_54: [9000, 0.02], us76_62: [7000, 0.012], ru130_70: [10000, 0.02], ru100_59: [9000, 0.016], ru57t: [5500, 0.006], phalanx: [1700, 0.0055], ak630: [2300, 0.0032],
   de105_45: [5000, 0.0004], us3_50t: [7000, 0.0045], jp10_65: [11000, 0.0011], ru57_80: [6500, 0.006], us5_62: [10000, 0.024], ru130a: [10000, 0.02], cn130: [11000, 0.022], goalkeeper: [2000, 0.0062], cn1130: [2300, 0.0036], kashtan: [2500, 0.0036], helios: [5500, 0.035],
 };
+for (const [id, from] of [['us20sub', 'us20'], ['de20sub', 'de20'], ['uk40sub', 'us40t'], ['uk40s', 'us40t']]) AA[id] ??= AA[from];
 export const aaReach = (id: string) => AA[id]?.[0] ?? 0;
 
 /** Once a second, give every free gun mount the most dangerous thing it can reach. */

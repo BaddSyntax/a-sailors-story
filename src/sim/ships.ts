@@ -78,7 +78,7 @@ export const SHIPS: Record<string, ShipClass> = {
     radar: [], sonar: { active: 0, passive: 16000 }, maxDepth: 230, battery: 80 * 1852, searchlights: 0, smoke: false,
     mounts: [
       { w: 'g7e4', x: 30, y: 0, z: -2.5, face: 0, arc: 40, b: 'bow' }, { w: 'g7e1', x: -30, y: 0, z: -2, face: 180, arc: 40, b: 'stern' },
-      { w: 'de88s', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
+      { w: 'de88s', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20sub', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
   ...FLEET2, ...FLEET_IJN, ...FLEET3, ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE, ...FLEET_AMPH, ...FLEET_PLAN, ...FLEET_SUBS,
@@ -88,7 +88,7 @@ export const SHIPS: Record<string, ShipClass> = {
   const { batteries, ...b } = SHIPS.bismarck, L = Object.fromEntries(batteries.map((q) => [q.id.split('.')[0], q.label])), add = pair;
   SHIPS.tirpitz = cls({
     ...b, id: 'tirpitz', name: 'Tirpitz', year: 1944, std: 42900, full: 52600, crew: 2608, blurb: 'Bismarck\'s sister hid in Norwegian fjords and never fired at an enemy ship, yet tied down the Home Fleet for two years. It took midget submarines, carrier strikes and five-ton bombs to finish her.', range: '8,870 nm at 19 kts',
-    mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 5.75, 90, 60, 'torp'), ...add('de20', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20', -66, 10, 6, 120, 90, 'aa20')],
+    mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 5.75, 90, 60, 'torp'), ...add('de20sub', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20sub', -66, 10, 6, 120, 90, 'aa20')],
   }, { ...L, torp: 'Torpedoes' });
 }
 // Tubes that train lie fore and aft until there is something to shoot at. Ships built from plans get this from the layout.
