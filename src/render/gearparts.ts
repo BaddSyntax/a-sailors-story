@@ -50,6 +50,12 @@ export class Kit {
     const d = o.d ?? r * 0.3, at = this.dish({ x, y, z, w: r * 2, h: r * 2, d, t: o.t, n: 2, N: r > 0.8 ? 12 : 8, M: r > 0.8 ? 8 : 6, col: o.col ?? shade(this.l, 1.05), rim: r * 0.045, kind: o.kind, a: o.a }), f = o.feed ?? r * 0.85, F = at(0, 0, f), c = Math.cos(o.a ?? 0), s = Math.sin(o.a ?? 0), hr = o.horn ?? r * 0.1;
     if (o.back !== 0) this.drum(at(0, 0, -(o.back ?? r * 0.35)), at(0, 0, -0.01), r * 0.3, { r2: r * 0.52, seg: 14 }); const L = o.legs ?? 3; for (let i = 0; i < L; i++) { const w = (i / L) * 6.2832 + 1.5708, u = Math.cos(w) * 0.8, v = Math.sin(w) * 0.8; this.rod(at(u / Math.sqrt(1 - v * v), v), F, r * 0.02 + 0.01, r * 0.02 + 0.01, 3, this.s, false); } if (!L) this.rod(at(0, 0), F, r * 0.05); this.drum(F, [F[0] - Math.cos(o.t ?? 0) * r * 0.16 * c, F[1] - r * 0.16 * s, F[2] - Math.sin(o.t ?? 0) * r * 0.16], hr, { r2: hr * 1.2, seg: 8 }); return at;
   }
+  /** Cheese aerial: a curved back wall between two level plates, open in front. */
+  cheese(w: number, h: number, z: number, d: number, o: { x?: number; t?: number; feed?: boolean; a?: number } = {}) {
+    const N = 14, x0 = o.x ?? 0, ct = Math.cos(o.t ?? 0), st = Math.sin(o.t ?? 0), ca = Math.cos(o.a ?? 0), sa = Math.sin(o.a ?? 0), q = (i: number, s: number): V3 => { const u = (i / N) * 2 - 1, X = d * u * u, Z = (s * h) / 2, x = X * ct - Z * st, y = (u * w) / 2; return [x0 + x * ca - y * sa, x * sa + y * ca, z + X * st + Z * ct]; }, m = (s: number): V3 => { const X = d, Z = (s * h) / 2; return [x0 + (X * ct - Z * st) * ca, (X * ct - Z * st) * sa, z + X * st + Z * ct]; };
+    this.g.skin([-1, 1].map((s) => Array.from({ length: N + 1 }, (_, i) => q(i, s))), () => this.s, K.STEEL, false); for (const s of [1, -1]) { for (let i = 0; i < N; i++) this.g.tri(m(s), q(i, s), q(i + 1, s), shade(this.s, s > 0 ? 1.12 : 0.8), K.STEEL); this.rod(q(0, s), q(N, s), 0.03); } for (const i of [0, N]) this.rod(q(i, -1), q(i, 1), 0.03);
+    if (o.feed !== false) { const a = m(-1), b = m(1); this.rod([a[0], a[1], a[2] - 0.1], [b[0], b[1], b[2] + 0.1], Math.max(0.05, w * 0.025), undefined, 6); }
+  }
   /** Boom from under the dish out to a horn that looks back at it. */
   horn(z0: number, f: V3, w: number, h: number, x0 = 0, l = 0.45, t = 0) { this.path([[x0, 0, z0], [f[0] * 0.72 + x0 * 0.28, 0, z0 + (f[2] - z0) * 0.12], f], Math.max(0.04, w * 0.07)); this.slab(f[0], f[1], f[2], l, w, h, t, this.s); }
   /** Pedestal with a motor housing on it; ends at z1. */
