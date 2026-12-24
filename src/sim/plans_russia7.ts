@@ -7,7 +7,7 @@ export const PLANS_RUSSIA7: Plan[] = [
     blurb: 'Bought from Vickers after Tsushima, and among the best armoured cruisers ever built. As flagship of the Baltic cruisers she laid mines off the German coast and fought at Gotland in 1915.',
     hull: { z: [0, 4.9, 39.4, 4.9, 40, 7.1, 100, 7.7], rake: 1, bow: 'plumb', stern: 'cruiser', ports: 2, plank: true },
     parts: [['h', 29.6, 39.6, 0.3, 3], ['h', 32.4, 35.4, 0.22, 2.4], ['h', 44, 62, 0.5, 1.6], ['h', 61.8, 69.4, 0.3, 3.4], ['b', 64, 68.4, 0.36, 'fly', 1, { top: 12.6 }], ['f', 47.8, 18, 4.4, 3.6], ['f', 53.7, 18, 4.4, 3.6], ['f', 59.6, 18, 4.4, 3.6], ['m', 37.2, 45, 'pole', { at: 28, r: 1.4, yards: [26.4, 9, 34.8, 4.6] }], ['m', 63.8, 24, 'pole'], ['o', [43, 51.6], 0.56, 10, 1], ['o', [13], 0.5, 9, 1.6], ['v', [50.6, 56.6], 0.4, 0.5]],
-    guns: [['ru254_45t', 73.8, 0, 0.6], ['ru254_45t', 23.2, 0, 0.6], ['ru203_50t', 66, 0.76, 0.4], ['ru203_50t', 34.6, 0.72, 0.4, { z: 5.3 }], ['ru120_50c', [61, 56, 51.6, 47, 43], 0, 0], ['ru120_50c', [83, 8], 0, -0.6], ['uk47mm', 64, 0.6, 0.1], ['uk18b', [88, 13], 0.9, -7.4]],
+    guns: [['ru254_45t', 73.8, 0, 0.6], ['ru254_45t', 23.2, 0, 0.6], ['ru203_50t', 66, 0.76, 0.4], ['ru203_50t', 34.6, 0.72, 0.4, { z: 5.3 }], ['ru120_50c', [61, 56, 51.6, 47, 43], 0, 0], ['ru120_50c', [83, 8], 0, -0.6], ['uk47mm', 64, 0.6, 0.1], ['uk18b', 88, 0.33, -7.4], ['uk18b', 13, 0.6, -7.4]],
   },
   {
     id: 'yurka', name: 'Semyon Roshal', cls: 'Yurka class, Project 266', nation: 'USSR', type: 'PG', role: 'Ocean minesweeper', year: 1963, dim: [52, 9.4, 2.6], t: [520, 560], kts: 16, power: '5,000 bhp diesel, 2 shafts', crew: 56, range: '1,500 nm at 12 kts',
