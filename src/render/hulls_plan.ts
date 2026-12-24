@@ -54,6 +54,7 @@ class PlanYard extends Yard {
       const full = s.w * Math.pow(Math.max(0, 1 - Math.pow(Math.abs((s.x / L) * 2), 4)), 0.8), D = Math.max(0.5, keel(s.x)), fl = 1 + (hollow - 1) * Math.min(1, Math.max(0, (s.x / L - 0.1) / 0.2)), P = (y: number, z: number): V3 => [X(s, z), y, z], up = (h: number) => { const z = 0.5 + (s.z - 0.5) * h; return P(q * (s.w + (s.d - s.w) * Math.pow(h, fl)), z); };
       return [P(0, -D), P(q * full * bulk, -D * 0.97), P(q * (full * 0.55 + s.w * 0.45) * belly, -D * 0.5), P(q * s.w, -0.4), up(0), up(0.2), up(0.4), up(0.6), up(0.8), up(1)];
     };
+    if (o.bilge !== undefined) this.bilgeY = (x, z) => { let i = 1; while (i < st.length - 1 && st[i].x < x) i++; const r = ring(st[i], 1); let k = 1; while (k < 3 && r[k][2] < z) k++; const a = r[k - 1], b = r[k], f = Math.max(0, Math.min(1, (z - a[2]) / (b[2] - a[2] || 1))); return a[1] + (b[1] - a[1]) * f; };
     const bottom = old ? hex(0x5d2f26) : RED, boot = p.paint === 'victorian' || p.paint === 'white' ? bottom : BOOT, segs: (typeof st)[] = []; let cur: typeof st = []; for (const s of st) { cur.push(s); if (cuts.some((q) => Math.abs(s.t - (q - E)) < 1e-6)) { segs.push(cur); cur = []; } } segs.push(cur);
     for (const q of segs) for (const s of [1, -1]) g.skin(q.map((a) => ring(a, s)), (_, k) => (k < 3 ? bottom : k === 3 ? boot : side), K.HULL, false);
     // Bulkheads where the deck steps.
@@ -183,7 +184,7 @@ function mast(y: PlanYard, x: number, z0: number, top: number, st: MastStyle, o:
 /** Sizes of a mount as drawn, for what it stands on. */
 function stand(y: PlanYard) {
   const { g, p, layout: l } = y, c = y.c; for (const m of c.mounts) {
-    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c|us9dc|us8rmlc|us11dc)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
+    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (!y.plan.flush && w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c|us9dc|us8rmlc|us11dc)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
     if (w.kind !== 'gun' && w.size < 1.1 && !w.train) continue; const bigGun = w.kind === 'gun' && w.cal > 100 && w.size > 2.9, aa = w.kind === 'gun' && w.cal < 65, r = bigGun ? w.size * (w.cal > 200 ? 0.6 : 0.52) : aa ? Math.max(0.62, w.size * (w.size > 1.3 ? 0.92 : 0.8)) : w.kind === 'torp' ? 1.35 : w.size * 0.5, [lo, hi] = l.foot(m.x, m.y, r, m.z + 0.2), over = Math.abs(m.y) + r * 0.7 > y.hb(m.x);
     if (over) { // Sponson built out from the side, tapering down to the plating.
       const s = Math.sign(m.y), hb = y.hb(m.x), base = Math.min(lo, y.z(m.x)), a = 8; void a; g.cyl(m.x, m.y, m.z - 0.25, m.z, r, r, p.steel, p.roof, K.DECK, 1, 18); const dz = Math.min(2.2, base - 1.2), foot: P2[] = [[m.x - r * 0.9, s * (hb - 0.6)], [m.x + r * 0.9, s * (hb - 0.6)], [m.x + r * 0.45, s * (hb - 0.05)], [m.x - r * 0.45, s * (hb - 0.05)]], tp: P2[] = [[m.x - r * 0.97, s * (hb - 0.6)], [m.x + r * 0.97, s * (hb - 0.6)], [m.x + r * 0.62, s * (Math.abs(m.y) + r * 0.72)], [m.x - r * 0.62, s * (Math.abs(m.y) + r * 0.72)]]; g.prism(foot, m.z - 0.25 - dz, m.z - 0.2, p.steel, p.steel, K.STEEL, tp); }
@@ -225,5 +226,7 @@ export function planHull(c: ShipClass): Yard {
 }
 /** Landing circle and line on a helicopter deck. */
 function ringPaint(y: Yard, x: number, z: number, r: number) { const w = hex(0xc9c9c2), g = y.g, n = 40; for (let i = 0; i < n; i++) { const q = (j: number, k: number): V3 => [x + Math.cos((j / n) * 6.2832) * k, Math.sin((j / n) * 6.2832) * k, z]; g.quad(q(i, r - 0.25), q(i, r), q(i + 1, r), q(i + 1, r - 0.25), w, K.DECK); } g.box(x, 0, z - 0.02, r * 2.2, 0.25, 0.025, w, w, K.DECK); g.box(x, 0, z - 0.02, 0.25, r * 1.4, 0.026, w, w, K.DECK); }
-export const planEntry = (id: string): Entry | undefined => { const p = PLANS[id]; if (!p) return undefined; return { f: planHull, paint: paintOf(p), funnels: p.parts.flatMap((q): V3[] => (q[0] === 'f' ? (q[5]?.y ? [1, -1] : [0]).map((s): V3 => [at(p, q[1]) - (q[5]?.rake ?? 0), s * (q[5]?.y ?? 0) * p.dim[1] / 2, q[2] + 0.4]) : q[0] === 'm' && q[3] === 'mack' ? [[at(p, q[1]), 0, (q[4]?.at ?? q[2]) + 1.5]] : [])) }; };
+/** The ship's own colours with the side of the hull in place of the upper works, for shields let into it. */
+function sidePaint(p: Plan) { const own = paintOf(p), key = `${own}:${p.side ?? p.nation}`; if (!PAINT[key]) { const s = hex(p.side ?? OLD[p.paint ?? '']?.side ?? SIDE[p.nation] ?? 0x7a8488); PAINT[key] = { ...PAINT[own], steel: s, roof: shade(s, 0.9) }; } return key; }
+export const planEntry = (id: string): Entry | undefined => { const p = PLANS[id]; if (!p) return undefined; return { f: planHull, paint: paintOf(p), side: p.flush && sidePaint(p), funnels: p.parts.flatMap((q): V3[] => (q[0] === 'f' ? (q[5]?.y ? [1, -1] : [0]).map((s): V3 => [at(p, q[1]) - (q[5]?.rake ?? 0), s * (q[5]?.y ?? 0) * p.dim[1] / 2, q[2] + 0.4]) : q[0] === 'm' && q[3] === 'mack' ? [[at(p, q[1]), 0, (q[4]?.at ?? q[2]) + 1.5]] : [])) }; };
 

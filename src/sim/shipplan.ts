@@ -49,7 +49,7 @@ export interface NumOpt { x?: number; z?: number; h?: number; ink?: 'white' | 'b
 export interface Plan {
   id: string; name: string; cls: string; nation: ShipClass['nation']; type: ShipType; role?: string; year: number; blurb: string; /** key of a paint scheme, if not the nation's */ paint?: string; /** hull colour */ side?: number;
   dim: [number, number, number]; /** standard and full displacement, t */ t: [number, number]; kts: number; power: string; crew?: number; range?: string; /** belt, deck, turret face, mm; share of a torpedo hit the side protection takes */ arm?: [number, number, number, number?];
-  hull: Lines; parts: Part[]; guns: MountPlan[]; labels?: Record<string, string>; /** no scuttles in the houses, as on ships since the 1980s */ smooth?: 1; /** where the ensign flies: position, height above water */ flag?: [number, number]; /** hull number or pennant as painted on the bow */ num?: string | [string, NumOpt];
+  hull: Lines; parts: Part[]; guns: MountPlan[]; labels?: Record<string, string>; /** no scuttles in the houses, as on ships since the 1980s */ smooth?: 1; /** broadside guns behind curved shields that lie in the side and wear its colour, instead of standing out on brackets */ flush?: 1; /** where the ensign flies: position, height above water */ flag?: [number, number]; /** hull number or pennant as painted on the bow */ num?: string | [string, NumOpt];
   /** anything the rules get wrong */ fix?: Partial<Omit<ShipClass, 'mounts' | 'batteries' | 'id'>>;
 }
 
@@ -153,7 +153,7 @@ export function mountsOf(l: Layout): MountDef[] {
   for (const [w, xs, y = 0, up = 0, o = {}] of p.guns) [xs].flat().forEach((px, i) => {
     const k = WEAPONS[w], x = at(p, px), hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
     for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
-      let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, (e.z - 2.55 + u) / e.z)); Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - 0.95 : e.hb - 0.95); }
+      let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, (e.z - 2.55 + u) / e.z)); const inb = p.flush && k.kind === 'gun' && k.cal > 100 ? 1.45 : 0.95; Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - inb : e.hb - inb); }
       // Light mounts step aside when a house takes up their place: outboard along the deck, else inboard onto the roof.
       if (s && !hull && !c && o.z === undefined) {
         const lim = Math.max(0.6, e.hb - Math.min(1, k.size * 0.45)), r = k.size * 0.5, bad = (v: number) => { const [lo, hi] = l.foot(x, s * v, r, 999); return hi - lo > 0.6 && hi > l.top(x, s * v) + 0.4; }, v0 = Math.min(Math.abs(Y), k.kind === 'gun' && k.cal > 100 ? 99 : lim); let v = v0;

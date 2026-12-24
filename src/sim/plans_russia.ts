@@ -32,7 +32,7 @@ export const PLANS_RUSSIA: Plan[] = [
   {
     id: 'gangut', name: 'Gangut', cls: 'Gangut class', nation: 'Russia', type: 'BB', year: 1914, dim: [181.2, 26.6, 8.4], t: [23360, 25850], kts: 23, power: '42,000 shp, 4 shafts', crew: 1126, range: '4,000 nm at 16 kts', arm: [229, 76, 203, 0.05],
     blurb: 'Four triple turrets on one level and the least superstructure of any battleship of her day. As Oktyabrskaya Revolutsiya she shelled the Germans outside Leningrad.',
-    hull: { z: [0, 5.8, 100, 6.1], rake: 1, bow: 'ram', stern: 'cruiser', ports: 1, sd: 0.24 },
+    flush: 1, hull: { z: [0, 5.8, 100, 6.1], rake: 1, bow: 'ram', stern: 'cruiser', ports: 1, sd: 0.24 },
     parts: [['h', 24.8, 30, 0.24, 2.4], ['h', 25.4, 27.4, 0.18, 4.4], ['h', 24.8, 29.4, 0.34, 1], ['h', 46.6, 53.8, 0.3, 2], ['h', 65, 72.6, 0.34, 2.4], ['b', 68.2, 73.4, 0.34, 'open', 3], ['f', 50.2, 19.8, 5.8, 4.4], ['f', 66.7, 19.8, 4.8, 4.4], ['m', 28.6, 40, 'pole', { at: 25, r: 1.3, yards: [24.8, 4.4] }], ['m', 69.4, 49, 'pole', { at: 33, r: 1.3, yards: [32.4, 3.6] }], ['g', 'brrange9', 71, 0, 0.6], ['g', 'brrange9', 26.4, 0, 0.8], ['l', [47.6, 52.6], 0.24, 2.4], ['o', [32], 0.4, 10, 0.5], ['k', 34, 0, 7, -5], ['n', 6, 92]],
     guns: [['ru305_52', [79, 59.4, 41, 20.6], 0, 0.6], ['ru120_50c', [82, 76.6, 62.6, 57.6, 44, 38.4, 23.4, 17.6], 0, -0.2], ['uk18t', 80, 0.6]],
   },

@@ -5,7 +5,7 @@ export const PLANS_RUSSIA8: Plan[] = [
   {
     id: 'gangut94', name: 'Gangut (1894)', cls: 'Gangut (1890)', nation: 'Russia', type: 'BB', year: 1894, paint: 'victorian', dim: [88.3, 18.9, 6.4], t: [6590, 7100], kts: 14.7, power: '6,000 ihp, 2 shafts, triple expansion', crew: 521, range: '2,000 nm at 10 kts', arm: [406, 63, 229, 0.05],
     blurb: 'A cut-down battleship for the Baltic with a single 12-inch gun forward, slow, heavy and always wet. She tore herself open on a rock no chart showed off Vyborg in 1897, and sank slowly enough for everyone to get off.',
-    hull: { z: [0, 5.2, 100, 5.8], rake: 1.6, over: 1.2, bow: 'ram', stern: 'round', ports: 1, plank: true },
+    flush: 1, hull: { z: [0, 5.2, 100, 5.8], rake: 1.6, over: 1.2, bow: 'ram', stern: 'round', ports: 1, plank: true },
     parts: [['h', 24, 72, 0.62, 1.7, { deck: 1 }], ['b', 63.6, 69, 0.46, 'fly', 1, { top: 11.8 }], ['h', 28, 34, 0.36, 2.2], ['f', 56.6, 15.6, 3.6, 3.2], ['m', 66.6, 32.4, 'fight', { at: 15.8, r: 1.7, yards: [23, 5, 28, 3] }], ['m', 30.4, 31, 'fight', { at: 15.4, r: 1.6, yards: [22.6, 5, 27.4, 3] }], ['o', [40, 48.6], 0.62, 9, 0.6], ['o', [22, 60.6], 0.86, 7, 1.4], ['v', [52, 60, 44], 0.3, 0.5], ['l', [32.6], 0, 0.6]],
     guns: [['ru305_30', 79.6, 0, 0.4], ['ru229_35c', [66, 29], 0, -0.4], ['ru6_35c', [55, 42], 0, 0], ['uk47mm', [62, 46, 34, 26], 0.56, 0.1], ['uk18t', [84, 13], 0.5]],
   },

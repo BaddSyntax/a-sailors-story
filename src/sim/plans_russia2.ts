@@ -5,7 +5,7 @@ export const PLANS_RUSSIA2: Plan[] = [
   {
     id: 'krasnykrym', name: 'Krasny Krym', cls: 'Svetlana class', nation: 'USSR', type: 'CL', role: 'Light cruiser', year: 1936, dim: [158.4, 15.4, 5.7], t: [6833, 8000], kts: 29, power: '46,300 shp, 2 shafts', crew: 684, arm: [76, 25, 25],
     blurb: 'Laid down for the Tsar in 1913 and finished for the Soviets in 1928, with fifteen guns spread along her sides in the old style. She ran into besieged Sevastopol again and again with troops and shells.',
-    hull: { z: [0, 3.4, 31, 3.5, 31, 4.9, 62, 5, 62, 7.5, 100, 7.7], rake: 1.2, bow: 'plumb', stern: 'cruiser', ports: 2, sd: 0.4, bilge: 0.75 },
+    flush: 1, hull: { z: [0, 3.4, 31, 3.5, 31, 4.9, 62, 5, 62, 7.5, 100, 7.7], rake: 1.2, bow: 'plumb', stern: 'cruiser', ports: 2, sd: 0.4, bilge: 0.75 },
     parts: [['h', 17, 31, 0.72, 2.2], ['h', 25, 30.4, 0.4, 3.4], ['h', 43.6, 49, 0.4, 1.4], ['h', 54.8, 61.6, 0.5, 1.4], ['h', 71.6, 79, 0.44, 2.4, { r: 1 }], ['b', 71.8, 78.6, 0.56, 'open', 2, { top: 15 }], ['f', 46.4, 15.8, 4.6, 4], ['f', 58.5, 15.9, 5.8, 4.4], ['f', 69.6, 16.4, 4.4, 4.2], ['m', 74.2, 33, 'tripod', { at: 28.6, r: 2.2, legs: 5.6, yards: [29.4, 5] }], ['g', 'brrange9', 77, 0, 0.6], ['g', 'brrange9', 27.4, 0, 0.6], ['m', 30.8, 27.6, 'pole', { yards: [22, 3] }], ['k', 32, 0, 11, 6.4], ['o', [38, 52.6], 0.66, 9, 1], ['l', [48.6, 65], 0.3, 1.6], ['v', [43.6, 51.4, 55.6, 64], 0.3, 0.5]],
     guns: [['ru130_55', [90, 20.4, 12], 0, 0], ['ru130_55', 82.6, 0.62], ['ru130_55', 67, 0.84], ['ru130_55c', [75.6, 71, 64.6], 0, -0.2], ['ru130_55c', 33, 0, 0.2], ['ru533tr', 41, 0.78, 0.05], ['it100_47t', 49.6, 0.72], ['ru127t', [79.6], 0.3], ['minekb', 3.6, 0.5]], labels: { mine: 'Mine rails' },
   },
