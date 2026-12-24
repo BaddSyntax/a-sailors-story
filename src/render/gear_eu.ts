@@ -1,6 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { AMBER, BLACK, GLASS, GREEN, GREY, M, RED, RUST, WHITE, dome } from './gearparts.ts';
+import { AMBER, BLACK, GLASS, GREEN, GREY, M, RED, RUST, WHITE, dome, sized } from './gearparts.ts';
 import type { GearMaker, Kit } from './gearparts.ts';
 import { bar, face, fish } from './gear_us.ts';
 
@@ -124,12 +124,12 @@ export const EU: Record<string, GearMaker> = {
   drbv20: M((b, t) => { b.ped(1, 0.45); t.cyl(0, 0.35, 0.45); t.rod([-0.3, 0, 0.1], [-0.3, 0, 2.9], 0.15, 0.1, 6); bed(t, 6.4, 2.4, 1.85, 6, 2, 0.95, false, { x: -0.1, stem: 0.5 }); return 1; }),
   drbv22: search(6.8, 2.4, { n: 0, cut: 0.55, ph: 1.1, pr: 0.5, ribs: 12, kind: K.BARS, t: 0.12, feed: 2.4, fz: -0.05, fw: 1.1, iff: 2.6, ladder: true }),
   drbv23: search(7.6, 3.4, { n: 2.2, d: 1.5, dv: 0.6, ph: 1.4, pr: 0.75, ribs: 13, bars: 3, kind: K.WIRE, boom: true, twin: true, feed: 3, fw: 1.3, fz: 0.25, weight: 1.7, gimbal: true }),
-  drbv26: search(7.4, 2.8, { n: 5, d: 1.1, ph: 1.2, pr: 0.6, ribs: 9, bars: 2, kind: K.MESH, boom: true, feed: 2.7, fw: 1.4, fz: 0.05, iff: 3.4, weight: 1.3 }),
+  drbv26: search(7.4, 3.7, { n: 5, d: 1.1, ph: 1.2, pr: 0.6, ribs: 9, bars: 2, kind: K.MESH, boom: true, feed: 2.7, fw: 1.4, fz: 0.05, iff: 3.4, weight: 1.3 }),
   drbv50: search(3.7, 1.3, { n: 2, d: 0.55, ph: 0.8, pr: 0.35, ribs: 6, feed: 1.3, fz: 0.1, ladder: true }),
   drbv51: search(3.6, 1.5, { n: 2.4, d: 0.7, dv: 0.3, ph: 0.75, pr: 0.42, kind: K.STEEL, col: DOME, ribs: 5, feed: 1.4, fz: -0.05, fw: 0.6, iff: 1.3, gimbal: true }),
   drbv11: search(4.4, 1.6, { n: 6, cut: 0.35, ph: 0.9, pr: 0.45, kind: K.BARS, feed: 1.5, fz: 0 }),
   drbi10: M((b, t) => { b.ped(1, 0.8); t.yoke(2.3, 1.9, 0.9, 0.24); const at = t.dish({ x: 0.45, w: 3.9, h: 4.1, z: 2.5, d: 0.75, dv: 0.75, t: 0.12, n: 2.4, N: 12, M: 10, kind: K.WIRE, ribs: 5, bars: 4, rim: 0.07 }); t.drum([-0.6, 0, 1.9], [0.35, 0, 2.2], 0.5, { seg: 14 }); t.rod([-0.3, 0, 2], at(0, 0.4, -0.05), 0.1); t.path([[0.2, 0, 0.35], [2.3, 0, 0.5], [2.6, 0, 1.6]], 0.11); t.g.prism([[2.45, -0.75], [2.75, -0.75], [2.75, 0.75], [2.45, 0.75]], 1.4, 2.3, t.s, t.l); return 1; }),
-  drbi23: M((b) => { b.cyl(0, 0.8, 3.4); b.ball(4.6, 4.5, { col: DOME, cut: 0.1, seg: 30, n: 12 }); for (const a of [-0.5, 0, 0.5]) b.path(ring(4.52 * Math.cos(a), 30, 4.6 + 4.52 * Math.sin(a)), 0.03, b.m, true, 3); }),
+  drbi23: sized(1.31, M((b) => { b.cyl(0, 0.8, 3.4); b.ball(4.6, 4.5, { col: DOME, cut: 0.1, seg: 30, n: 12 }); for (const a of [-0.5, 0, 0.5]) b.path(ring(4.52 * Math.cos(a), 30, 4.6 + 4.52 * Math.sin(a)), 0.03, b.m, true, 3); })),
   drbj11: slabby(5, 2.6, 0.3, DOME, { th: 0.4, ph: 1.1, pr: 0.7 }),
   herakles: M((b, t) => { b.cyl(0, 0.6, 1.2, { k: 0.9 }); t.cyl(0, 0.35, 1); t.g.prism([[-1, -1.15], [0.95, -1.15], [0.95, 1.15], [-1, 1.15]], 0.3, 3, t.s, t.l, K.STEEL, [[-0.65, -0.85], [0.1, -0.85], [0.1, 0.85], [-0.65, 0.85]]); t.slab(0.55, 0, 1.68, 0.07, 1.75, 2.4, 0.305, DOME); return 0.6; }),
   arabel: M((b, t) => { b.cyl(0, 0.7, 1.1); t.cyl(0, 0.3, 1.15); t.cyl(0.3, 1.5, 1.15, { k: 0.92, col: DOME }); t.ball(1.5, 1.05, { cut: 1, h: 0.8, col: DOME }); return 0.7; }),
@@ -143,7 +143,7 @@ export const EU: Record<string, GearMaker> = {
   dagaie: M((b, t) => { ped2(b, 0.35, 0.55); t.cyl(0, 0.15, 0.6); t.box(-0.1, 0, 0.1, 0.5, 1.68, 0.1); for (const s of [1, -1]) t.box(-0.1, s * 0.8, 0.12, 0.6, 0.1, 0.8); for (let i = 0; i < 5; i++) for (const q of [0, 1]) { const y = -0.6 + i * 0.3; t.slab(-0.05 - q * 0.22, y, 0.6 + q * 0.3, 0.85, 0.27, 0.32, 0.6, t.s); t.slab(-0.05 - q * 0.22 + 0.36, y, 0.6 + q * 0.3 + 0.245, 0.04, 0.22, 0.26, 0.6, BLACK); } return 0.35; }),
   sagaie: M((b, t) => { ped2(b, 0.4, 0.75); t.cyl(0, 0.2, 0.8); for (const s of [1, -1]) t.box(-0.1, s * 0.95, 0.15, 0.9, 0.16, 1.05); for (const z of [0.55, 1.0]) for (const y of [-0.7, -0.35, 0, 0.35, 0.7]) t.drum([-0.6 - (z - 0.55) * 0.5, y, z - 0.35], [0.55 - (z - 0.55) * 0.5, y, z + 0.4], 0.17, { seg: 10, face: BLACK }); t.slab(-0.1, 0, 0.8, 0.5, 1.75, 0.9, 0.58, t.s); return 0.4; }),
   sclar: M((b, t) => { ped2(b, 0.5, 0.7); t.cyl(0, 0.2, 0.75); for (const s of [1, -1]) t.box(-0.1, s * 0.78, 0.15, 0.7, 0.14, 0.95); for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const y = -0.52 + i * 0.26, q = j * 0.23; t.drum([-0.7 - q * 0.4, y, 0.35 + q * 0.9], [0.85 - q * 0.4, y, 0.95 + q * 0.9], 0.085, { seg: 6, face: BLACK }); } t.slab(-0.1, 0, 0.98, 0.5, 1.4, 1.05, 0.4, t.s); return 0.5; }),
-  syracuse: dome(1, 1.2, undefined, 0.85),
+  syracuse: dome(1.35, 1.55, undefined, 0.85),
   dubv23: M((b) => { b.pod(9, 4.2, 3.6, { neck: 0.45, blunt: 0.35, col: hex(0x3a3d40) }); }),
   dubv43: M((b) => { b.box(0, 0, 0, 5, 3.2, 0.18, b.m); b.drum([1.4, -0.9, 1.25], [1.4, 0.9, 1.25], 0.7, { seg: 18, col: BLACK }); for (const s of [1, -1]) { b.drum([1.4, s * 0.9, 1.25], [1.4, s * 1, 1.25], 0.95, { seg: 20 }); b.box(1.4, s * 1.12, 0.18, 0.9, 0.16, 1.1); b.rod([-0.6, s * 1.35, 0.18], [-2.2, s * 1.35, 2.5], 0.13, 0.13, 6); b.rod([-2.2, s * 1.35, 2.5], [-2.2, s * 1.35, 0.18], 0.1, 0.1, 6); } b.rod([-2.2, -1.35, 2.5], [-2.2, 1.35, 2.5], 0.14, 0.14, 6); b.g.add(fish(b, 4.2, 1.1, hex(0xb5a13c)), -0.9, 0, 1.05); b.box(-1.2, 0, 0.18, 1.4, 0.7, 0.45); b.rod([-1.2, 0, 1.55], [-2.2, 0, 2.45], 0.05); }),
   trs3d: M((b, t) => { b.cyl(0, 0.1, 0.8); b.cyl(0.1, 0.75, 0.6, { k: 0.85 }); t.cyl(0, 0.3, 0.45); t.wall([[-0.7, 0.25], [0.15, 0.25], [0.05, 1.5], [-0.45, 1.5]], -0.55, 0.55); t.slab(0.2, 0, 1.15, 0.22, 3.4, 1.5, 0.15, t.s, K.STEEL, 0, DOME); for (let i = 0; i < 16; i++) { const v = (i - 7.5) * 0.09; t.rod([0.33 - v * 0.15, -1.62, 1.17 + v], [0.33 - v * 0.15, 1.62, 1.17 + v], 0.022, 0.022, 3, GREY, false); } t.box(0.05, 0, 1.9, 0.2, 2.6, 0.2, t.m); for (const s of [1, -1]) t.rod([-0.4, s * 0.45, 1], [0.1, s * 1.35, 1.35], 0.06); return 0.75; }),

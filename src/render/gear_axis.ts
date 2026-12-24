@@ -1,6 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { V3 } from './geo.ts';
-import { BLACK, GLASS, GREY, M, RUST, WHITE, dome } from './gearparts.ts';
+import { BLACK, GLASS, GREY, M, RUST, WHITE, dome, sized } from './gearparts.ts';
 import type { GearMaker, Kit } from './gearparts.ts';
 import { bar, face, oct } from './gear_us.ts';
 import { wasp } from './gear_ussr.ts';
@@ -87,8 +87,8 @@ export const AXIS: Record<string, GearMaker> = {
   ops28: net(2.9, 0.95, { n: 3, ph: 0.65, pr: 0.32, ribs: 6, kind: K.STEEL, cut: 0.4 }),
   ops24: plate(4.6, 3.2, 0.25, 14),
   ops12: plate(4.6, 3.4, 0.35, 12),
-  fcs1: tracker(0.85, 1.25, 1.35, { cam: 1 }),
-  fcs2: M((b, t) => { ped2(b, 0.8, 0.75); t.yoke(2, 1.45, 0.9, 0.3); t.ball(1.55, 0.98, { col: DOME, h: 0.98, x: 0.1 }); t.cyl(0.2, 0.75, 0.6, { col: t.m }); t.drum([0, -1.15, 1.95], [0.45, -1.15, 1.96], 0.15, { seg: 10, face: GLASS }); t.box(0, -1.15, 1.62, 0.4, 0.2, 0.2, t.m); return 0.8; }),
+  fcs1: sized(1.25, tracker(0.85, 1.25, 1.35, { cam: 1 })),
+  fcs2: sized(1.2, M((b, t) => { ped2(b, 0.8, 0.75); t.yoke(2, 1.45, 0.9, 0.3); t.ball(1.55, 0.98, { col: DOME, h: 0.98, x: 0.1 }); t.cyl(0.2, 0.75, 0.6, { col: t.m }); t.drum([0, -1.15, 1.95], [0.45, -1.15, 1.96], 0.15, { seg: 10, face: GLASS }); t.box(0, -1.15, 1.62, 0.4, 0.2, 0.2, t.m); return 0.8; })),
   fcs3: M((b) => { face(b, 1.6, 1.6, 0.2, GREY); b.slab(0.02, 0, 2.15, 0.5, 0.95, 0.95, 0, b.s, K.STEEL, 0, DOME); b.box(-0.35, 0, 1.55, 0.5, 1.3, 1.1); }),
   opy2: M((b) => { face(b, 2.2, 2.8, 0.25, GREY); }),
   nolr: M((b) => { b.cyl(0, 0.3, 0.32); for (const [z, r] of [[0.3, 0.55], [0.68, 0.45], [1.06, 0.32]]) { b.cyl(z, z + 0.32, r, { col: DOME, seg: 18 }); b.cyl(z + 0.32, z + 0.4, r * 1.06, { seg: 18 }); } b.ball(1.45, 0.25, { cut: 1, h: 0.2, col: DOME }); }),

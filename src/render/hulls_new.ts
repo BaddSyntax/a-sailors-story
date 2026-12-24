@@ -55,7 +55,7 @@ function rodney(c: ShipClass) {
 }
 const brooklyn = (c: ShipClass) => cruiserUS(c, { b0: 12, b1: 28, f: [6.5, -5], aft: -26, w: 9, hi: 23 });
 function buckley(c: ShipClass) {
-  const { y, g, d } = lay(c, { paint: 'USA', side: USN, deck: USDECK, rake: [2.4, 1.2] }), z = d(0), zf = d(18); y.tier(12, 26, 3.8, 3, zf, zf + 2.4, { ch: 1 }); const t = bridge(y, 12.5, 20.5, 3, zf + 2.4, 2, 2.3); g.cyl(18, 0, t - 0.4, t + 1.4, 1, 0.9, y.p.steel, y.p.roof); y.tier(-26, 11.6, 2.8, 2.8, z, z + 2.5, { ch: 0.8 }); y.funnel(8, z + 2.4, 13.4, 1.9, 1.3, 0.4, 0.9); y.mast(11.6, zf + 4, 27, [[22, 2.4]], 1.4); mattress(y, 11.6, 23.4, 2.6, 1.2);
+  const { y, g, d } = lay(c, { paint: 'USA', side: USN, deck: USDECK, rake: [2.4, 1.2] }), z = d(0), zf = d(18); y.tier(12, 26, 3.8, 3, zf, zf + 2.4, { ch: 1 }); const t = bridge(y, 12.5, 20.5, 3, zf + 2.4, 2, 2.3); g.cyl(18, 0, t - 0.4, t + 1.4, 1, 0.9, y.p.steel, y.p.roof); y.tier(-26, 11.6, 2.8, 2.8, z, z + 2.5, { ch: 0.8 }); y.funnel(8, z + 2.4, 13.4, 1.9, 1.3, 0.4, 0.9); y.mast(11.6, zf + 4, 27, [[22, 2.4]], 1.4); mattress(y, 11.6, 23.4, 2.6, 1.2); g.cyl(11.6, 0, 26.6, 27, 0.4, 0.62, y.p.steel, y.p.roof); y.fit('sl', 11.6, 0, 27, 0);
   y.tier(-10, -4, 2.2, 2.2, z + 2.5, z + 4.6, { ch: 0.6 }); y.light(-7, 0, z + 4.6); boats(y, [6], 4, z + 0.6, 6); rafts(y, [-4, -16, -20], 3.6, z + 0.3); vents(y, [3.4, -12], 1.8, z + 2.5, 0.34); g.box(-41, 0, d(-41), 3, 1.6, 0.8, y.p.steel, y.p.roof); return finish(y, [11, 20.6, 1.6], { water: 30 });
 }
 function lochfada(c: ShipClass) {
