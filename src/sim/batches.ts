@@ -26,6 +26,13 @@ export const BATCHES: Record<string, Batch> = {
   su_delta1: ['su_delta1', 'Delta I', 'Twelve missiles.'], su_delta2: ['su_delta1', 'Delta II', 'Sixteen metres longer for sixteen missiles.'], su_delta3: ['su_delta1', 'Delta III', 'A higher casing over missiles with several warheads each.'], su_delta4: ['su_delta1', 'Delta IV', 'Quieter, with a towed array and torpedo tubes for missiles.'],
   bluebell: ['bluebell', 'Original', 'Short forecastle and minesweeping gear.'], charlock43: ['bluebell', 'Modified', 'Long forecastle, more sheer and flare, Hedgehog.'],
   fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
+  cfadams: ['cfadams', 'As built', 'The Mk 11 launcher with two arms, two 5-inch guns and ASROC.'],
+  coontz: ['coontz', 'As built', 'Terrier aft, two twin 3-inch mounts amidships, gun and ASROC forward.'],
+  leahy: ['leahy', 'As built', 'Terrier at both ends and two twin 3-inch mounts.'],
+  sherman: ['sherman', 'As built', 'Three automatic 5-inch guns and four 3-inch.'],
+  somers68: ['sherman', 'Missile conversion', 'A Tartar launcher aft in place of two guns, and heavy lattice masts for its radars.'],
+  decatur: ['sherman', 'Missile conversion, Decatur', 'The first of the four converted.'],
+  longbeach: ['longbeach61', '1980s', 'Talos and the flat radars gone; Harpoon, Phalanx, Tomahawk and turning radars instead.'],
 };
 /** The flight or batch of a ship, if her class had several. */
 export const batchOf = (c: ShipClass): Batch | undefined => c.batch ?? BATCHES[c.id];

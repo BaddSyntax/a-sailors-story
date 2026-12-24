@@ -7,14 +7,20 @@ import './weapons_plan.ts';
 import './weapons_plan_usa.ts';
 
 /* Other flights and refits of American classes that have a hand-built model: the same hull and builder (render/hulls_us.ts, told apart by id), with their own weapons and sensors. */
-const LABEL: Record<string, string> = { sm1: 'Standard SM-1MR', sm2: 'Standard SM-2MR', sm6: 'Standard SM-6', asroc: 'ASROC', gun: '5" guns', sam: 'Sea Sparrow', essm: 'Evolved Sea Sparrow', mst: 'Tomahawk', aa25: '25 mm guns' };
+const LABEL: Record<string, string> = { sm1: 'Standard SM-1MR', sm2: 'Standard SM-2MR', sm6: 'Standard SM-6', asroc: 'ASROC', terrier: 'Terrier', talos: 'Talos', gun: '5" guns', sam: 'Sea Sparrow', essm: 'Evolved Sea Sparrow', mst: 'Tomahawk', aa25: '25 mm guns' };
 const from = (b: ShipClass, o: Partial<Raw>, drop: string[], add: MountDef[]): ShipClass => { const { batteries, ...r } = b; return build({ ...r, ...o, mounts: [...b.mounts.filter((m) => !drop.includes(m.w)), ...add] } as Raw, { ...LABEL, ...Object.fromEntries(batteries.map((q) => [q.id.replace(/\.[PS]$/, ''), q.label])) }); };
 const r = (name: string, range: number, h: number, fc = false) => ({ name, range, h, fc }), at = (m: MountDef, z: number): MountDef => ({ ...m, z });
-const { spruance } = FLEET3, { bunkerhill, arleighburke, perry, knox } = FLEET_CW, { preble } = FLEET_LATE;
+const { spruance, longbeach } = FLEET3, { bunkerhill, arleighburke, perry, knox } = FLEET_CW, { preble } = FLEET_LATE;
 /** Twin-arm launcher whose magazine holds ASROC as well as Standard. */
 const mk26 = (x: number, z: number, face: number, asroc: number): MountDef[] => [at(on('sm2mk26', x, 0, 0, face, 145, 'sm2'), z), ...(asroc ? [{ ...at(on('asroc26', x, 0, 0, face, 145, 'asroc'), z), rounds: asroc }] : [])];
 
 export const FLEET_USF: Record<string, ShipClass> = {
+  longbeach61: from(longbeach, {
+    id: 'longbeach61', name: 'USS Long Beach', year: 1961, std: 14200, full: 15540, crew: 1107, ecm: 0.2, chaff: 0, decoys: 0, defense: 4, airR: 420,
+    batch: ['longbeach61', 'As completed', 'Talos aft, Terrier forward, no guns at all, and flat fixed radars on the four walls of the tower.'],
+    blurb: 'The first cruiser driven by nuclear power and the first with nothing but missiles. President Kennedy, unhappy at a warship without guns, had two old 5-inch mounts put in the next year.',
+    radar: [r('SPS-10 surface search', 42, 40), r('SPG-55 guidance', 38, 36, true)],
+  }, ['sm2er', 'tasm', 'harpoon', 'phalanx', 'us5_38s'], [at(on('terrier', 79, 0, 0, 0, 150, 'terrier'), 7.4), at(on('terrier', 52.4, 0, 0, 0, 145, 'terrier'), 10.2), at(on('talos', -78, 0, 0, 180, 150, 'talos'), 6.3)]),
   elliot: from(spruance, {
     id: 'elliot', name: 'USS Elliot', cls: 'Spruance class, as built', year: 1979, std: 5770, full: 7800, crew: 296, air: [['sh2', 1]], ecm: 0.25, chaff: 24, defense: 1, tow: undefined,
     batch: ['elliot', 'As built', 'An ASROC box before the bridge, two guns and little else: people asked where the weapons were.'],
