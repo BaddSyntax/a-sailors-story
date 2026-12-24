@@ -4,7 +4,7 @@ import type { R } from './flags.ts';
 import { clamp, smooth } from '../sim/math.ts';
 
 /** A flag on its staff: hoist in ship metres and the size of the cloth. */
-export interface FlagSpot { nation: string; x: number; z: number; s: number }
+export interface FlagSpot { nation: string; x: number; /** metres to port of the middle line */ y?: number; z: number; s: number }
 /** The ensign flown in a given year. */
 export const ensign = (nation: string, year: number): R[] => FLAGS[nation + (year < 1918 ? '-old' : year < 1950 ? '-mid' : '')] ?? FLAGS[nation] ?? FLAGS.Germany;
 
@@ -32,7 +32,7 @@ export class Flags {
   constructor(spots: FlagSpot[], year: number) {
     for (const f of spots) {
       const bend = (m: THREE.Material) => { m.onBeforeCompile = (s) => { Object.assign(s.uniforms, this.u, { uSize: { value: f.s } }); s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nuniform vec4 uFly;uniform float uBeat,uSize;${BEND}`).replace('#include <begin_vertex>', 'vec3 transformed=fly(position.xy,uSize,uFly,uBeat);'); }; this.mats.push(m); return m; };
-      const o = new THREE.Mesh(SHEET, bend(new THREE.MeshStandardMaterial({ map: texture(f.nation, year), roughness: 0.95, side: THREE.DoubleSide, flatShading: true }))); o.customDepthMaterial = bend(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })); o.position.set(f.x, 0, f.z); o.castShadow = true; o.frustumCulled = false; this.root.add(o);
+      const o = new THREE.Mesh(SHEET, bend(new THREE.MeshStandardMaterial({ map: texture(f.nation, year), roughness: 0.95, side: THREE.DoubleSide, flatShading: true }))); o.customDepthMaterial = bend(new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })); o.position.set(f.x, f.y ?? 0, f.z); o.castShadow = true; o.frustumCulled = false; this.root.add(o);
     }
   }
   /** Wind along x and y of whatever carries the flags, m/s. */

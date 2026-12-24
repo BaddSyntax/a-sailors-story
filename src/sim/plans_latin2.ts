@@ -14,7 +14,7 @@ export const PLANS_LATIN2: Plan[] = [
     air: [['alouette3', 1]], blurb: 'Six corvettes built at Ensenada with German help, small sisters of the Almirante Brown class. The last two lay unfinished for years; Gómez Roca, the sixth, was not in service until 2004.',
     hull: { z: [0, 3.4, 30, 3.6, 75, 5.2, 100, 6.4], rake: 3.4, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['h', 18.6, 75, 0.74, 2.8, { rail: 1 }], ['p', 25, 5], ['h', 37, 66.6, 0.7, 2.8], ['h', 43, 47.6, 0.5, 2.4], ['g', 'da05', 45.4, 0, 1.2], ['h', 56, 66, 0.56, 2.6], ['m', 60, 18, 'tower', { at: 17.6, r: 1.3, yards: [14.6, 2.6] }], ['g', 'wm25', 60, 0, 18], ['m', 56.4, 26, 'pole', { yards: [24, 2, 20, 2], rake: 1 }], ['b', 62, 66.8, 0.6, 'late', 1, { top: 13.4 }]],
-    guns: [['it76_62m', 80.8, 0, 0.1], ['it40t', [71.6, 9], 0, 0.1], ['exocet', 15, 0.34, 0.1, { face: 40 }], ['mk32', 34, 0.88, 0.1]],
+    guns: [['it76_62m', 80.8, 0, 0.1], ['it40t', [71.6, 7.4], 0, 0.1], ['exocet', 12.6, 0, 0.1, { face: -90 }], ['exocet', 17.3, 0, 0.1, { face: 90 }], ['mk32', 34, 0.88, 0.1]],
   },
   {
     id: 'nesparta', name: 'Nueva Esparta', cls: 'Nueva Esparta class', nation: 'Venezuela', type: 'DD', year: 1970, num: 'D11', dim: [122.5, 13.1, 3.9], t: [2600, 3300], kts: 34.5, power: '50,000 shp, 2 shafts', crew: 254, range: '5,000 nm at 11 kts',
