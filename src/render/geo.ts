@@ -58,7 +58,7 @@ export class Geo {
   }
   box(x: number, y: number, z0: number, l: number, w: number, h: number, col: V3, roof = col, kind = K.STEEL, rot = 0) {
     const c = Math.cos(rot), s = Math.sin(rot), q = (a: number, b: number): P2 => [x + a * c - b * s, y + a * s + b * c];
-    this.prism([q(-l / 2, -w / 2), q(l / 2, -w / 2), q(l / 2, w / 2), q(-l / 2, w / 2)], z0, z0 + h, col, roof, kind);
+    this.prism([q(-l / 2, -w / 2), q(l / 2, -w / 2), q(l / 2, w / 2), q(-l / 2, w / 2)], z0, z0 + h, col, roof, kind, undefined, kind === K.GLASS || kind === K.DARK ? kind : K.STEEL);
   }
   /** Elliptical cylinder or cone with smooth sides. */
   cyl(x: number, y: number, z0: number, z1: number, rx: number, ry: number, col: V3, roof: V3 | null = col, kind = K.STEEL, topScale = 1, seg = 20, shift = 0) {

@@ -18,6 +18,18 @@ export function openRail(y: Yard, pts: P2[], z: number, inset = 0.12) {
   q.forEach((a, i) => { const b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.2)); for (const h of [0.55, 1.05]) y.g.tube([a[0], a[1], z + h], [b[0], b[1], z + h], 0.032, 0.032, col, 4, K.STEEL, false); for (let j = 0; j < n; j++) { const t = j / n, X = a[0] + (b[0] - a[0]) * t, Y = a[1] + (b[1] - a[1]) * t; y.g.tube([X, Y, z], [X, Y, z + 1.05], 0.04, 0.04, col, 4, K.STEEL, false); } });
 }
 interface HouseOpt { /** metres the walls lean in by the top */ lean?: number; roof?: V3; rail?: 'open' | 'solid' | 'none'; ports?: boolean; /** a row of square windows at this height */ glass?: number; bare?: boolean }
+/** Portholes that ended up behind or against a window are taken out again. */
+export function clearHoles(g: Geo) {
+  const cell = (x: number, y: number, z: number) => `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`, at = new Map<string, V3[]>();
+  for (let i = 0; i < g.p.length; i += 9) if (g.k[i / 3] === K.GLASS) { const q: V3 = [0, 1, 2].map((j) => (g.p[i + j] + g.p[i + 3 + j] + g.p[i + 6 + j]) / 3) as V3, k = cell(...q), l = at.get(k); if (l) l.push(q); else at.set(k, [q]); }
+  // A porthole is a small dark box, ten triangles running.
+  if (at.size) for (let h = 0; h + 90 <= g.p.length; h += 9) {
+    let dark = true; for (let t = 0; t < 10 && dark; t++) dark = g.k[h / 3 + t * 3] === K.DARK; if (!dark) continue; const lo = [1e9, 1e9, 1e9], up = [-1e9, -1e9, -1e9]; for (let i = h; i < h + 90; i++) { lo[i % 3] = Math.min(lo[i % 3], g.p[i]); up[i % 3] = Math.max(up[i % 3], g.p[i]); }
+    const H = up[2] - lo[2]; if (H < 0.3 || H > 0.4 || up[0] - lo[0] > 0.45 || up[1] - lo[1] > 0.45) continue; const c = lo.map((v, j) => (v + up[j]) / 2); let hit = false;
+    for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) for (let d = -1; d < 2; d++) for (const q of at.get(cell(c[0] + a, c[1] + b, c[2] + d)) ?? []) hit ||= Math.hypot(q[0] - c[0], q[1] - c[1]) < 0.75 && Math.abs(q[2] - c[2]) < 0.75;
+    if (hit) for (let i = h; i < h + 90; i++) g.p[i] = c[i % 3]; h += 81;
+  }
+}
 /** Decks in a wall: about 2.5 m from one to the next. */
 export const decksIn = (h: number) => Math.max(1, Math.round(h / 2.6));
 /** What clutters a real bulkhead: doors, louvres, lockers, hose points, pipes, the odd port. */
