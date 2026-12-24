@@ -1,10 +1,11 @@
 import { K, hex, shade } from './geo.ts';
+import { PAINT } from './mounts.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { heliDeck, line } from './hulls_mod.ts';
-import { DK, WHITE, ladder, pipe, platform, sym, trim, openRail } from './fittings.ts';
-import { block, bracket, bubble, bulwark, cans, deckNet, gig, fitOn, glass, hullNo, louvre, onWall, rollDoor, slope, stackGT, truss, two, usn, whip, wings, yard } from './kit_us.ts';
-import type { Yard } from './yard.ts';
+import { DK, GLASS, WHITE, ladder, pipe, platform, sym, trim, openRail } from './fittings.ts';
+import { BLK, BOOT, RED, USN, block, bracket, bubble, bulwark, cans, deckNet, gig, fitOn, glass, hullNo, louvre, onWall, rollDoor, slope, stackGT, truss, two, usn, whip, wings, yard } from './kit_us.ts';
+import { Yard, mountsBase } from './yard.ts';
 import type { Entry } from './kit.ts';
 
 /* American destroyers and frigates of the turbine age, each measured from its side elevation. */
@@ -216,6 +217,42 @@ export function leahy(c: ShipClass): Yard {
   g.box(-55.3, 0, 5.1, 0.12, 6, 1.2, shade(S, 0.8), S); y.breakwater(56, 4.4, 1); y.anchors(66, 75, 1, 1.2, 0.65); hullNo(y, '16', 65.6, 6.4, 2.8); hullNo(y, '16', -76, 2.6, 1.1, false); y.clutter(-78, 78, 24, [[46, 0, 9], [32, 0, 9], [0, 0, 28], [-30, 0, 24], [-61, 0, 8], [57, 0, 5]]); y.flag('USA', -24.6, 24.6, 2.4); return y;
 }
 
+/** Iowa as she came back in 1984: the wartime tower and stacks, a missile deck between the stacks and another round the after tower, launchers and Phalanx beside the after stack. */
+export function iowa84(c: ShipClass): Yard {
+  const p = { ...PAINT.usn80, roof: hex(0x565f65) }, y = new Yard(c, p, hex(0x8a7c66), K.TEAK), g = y.g, S = p.steel, lite = shade(S, 1.1), half = Math.PI / 2, D = 6.1, A = 8.5, B = 10.8, C = 13.1, E = 15.1, F = 17.1; y.paint = 'usn80';
+  y.deckAt = (x) => (x > 107 ? [shade(p.roof, 1), K.DECK] : [y.deck, y.deckKind]); y.hull(USN, BOOT, RED, 0.9, 6.5, 2.5, 1.8, [3.2, 2.6]); y.rails(-132, 130, 2.6); mountsBase(y, (w) => (w === 'us16_50' ? -5.7 : w === 'us5_38t' ? -0.7 : 0));
+  // Two broad levels stepped out under the 5-inch mounts, which stand high, low, high.
+  block(y, [[30, 4.4], [27.6, 8], [17, 9.2], [15, 13.8], [-10.6, 13.8], [-12.4, 11.2], [-36, 11], [-38, 10.2], [-53, 9.2], [-56, 6]], D, A, { step: 5, ports: true }); block(y, [[28.2, 3.4], [25.6, 7], [15.4, 7.6], [14.4, 13], [6.8, 13], [5.6, 8.8], [-1.6, 8.8], [-2.8, 13], [-10.2, 13], [-11.4, 9], [-36, 8.8], [-52.6, 8.4], [-54.6, 5.6]], A, B, { step: 5, ports: true });
+  block(y, [[27, 3], [25, 5.8], [14, 6.2], [-35.6, 6.2], [-37, 4.6], [-54, 3.2]], B, C, { step: 4.4, ports: true }); block(y, [[26.4, 2.8], [24.6, 5.6], [-8.6, 5.6]], C, E, { step: 4.4 }); block(y, [[-24, 5.4], [-34.4, 5.4]], C, E, { step: 3.4 }); block(y, [[14.8, 5.4], [-8, 5.4]], E, F, { step: 4.4 });
+  // Conning tower, seen through the front of the bridge that wraps round it.
+  g.cyl(23, 0, D, 20.2, 2.9, 2.75, S, p.roof, K.STEEL, 1, 26); const br: P2[] = [[28.8, 1.6], [27.8, 4.2], [25.2, 6.2], [19.4, 8.8], [16.4, 8.8], [14.8, 5.8]]; g.prism(sym(br), E, 18.4, S, p.roof, K.DECK); trim(y, sym(br), E, 16.2, { ports: false, step: 9, lean: 0 }); glass(y, sym(br), 16.55, 15.4, 0.95, 1.1); y.coam(sym(br), 18.4, 1.1); two((s) => { pipe(g, [18, s * 8.3, E], [18, s * 5.8, C], 0.16, S); pipe(g, [24, s * 6.4, E], [24, s * 5.4, C], 0.16, S); });
+  g.cyl(23, 0, 20.1, 21, 1.6, 1.4, S, p.roof, K.STEEL, 1, 18); const mk37 = (x: number, yy: number, z0: number, z1: number, face = 0) => { g.cyl(x, yy, z0 - 0.05, z1, 1.75, 1.6, S, p.roof, K.STEEL, 1, 20); g.cyl(x, yy, z1 - 0.12, z1, 2.3, 2.3, S, p.roof, K.STEEL, 1, 20); y.fit('mk37', x, yy, z1, face); }; mk37(18, 0, 18.4, 20.4); mk37(-51.4, 0, C, 14.6, Math.PI); two((s) => { const w = (x0: number, x1: number, z1: number) => { const q: P2[] = [[x0, s * 5], [x1, s * 5], [x1, s * 8.7], [x0 + 0.6, s * 9.2], [x0, s * 8.7]]; g.prism(q, B, z1, S, p.roof, K.DECK); openRail(y, q, z1); }; w(1.2, -4.4, F); w(14.4, 13.2, E); mk37(-2, s * 7.3, F, 19.8, s * half); });
+  // The fire-control tower with its three lookout platforms and the main battery director on top.
+  g.prism(sym([[10, 2.6], [8.8, 3.7], [3.2, 3.7], [2.2, 2.8]]), F, 32, S, p.roof, K.STEEL, sym([[9.8, 2.2], [8.6, 3.1], [4.6, 3.1], [3.6, 2.4]])); const deck = (pts: P2[], z: number, h: number) => { const q = sym(pts); g.prism(q, z - 0.18, z, S, p.roof, K.DECK); y.coam(q, z, h); };
+  deck([[13, 2.4], [11, 5], [3, 5], [1.8, 3.4]], 24.2, 1.1); deck([[13, 2], [11, 4.4], [4, 4.4], [3, 3]], 29.2, 1); deck([[12.6, 2.2], [10.4, 4.6], [2, 4.4], [0.4, 2.6]], 32, 1); two((s) => { for (const [z, w, l] of [[24.1, 4.6, 2.2], [29.1, 4, 2], [31.9, 4.1, 1.8]]) for (const x of [4, 7.4, 10]) pipe(g, [x, s * w, z], [Math.min(x, 9), s * 3.1, z - l], 0.12, S); for (const x of [4.6, 7]) g.box(x, s * 3.34, 26.6, 1.1, 0.14, 0.7, GLASS, GLASS, K.GLASS); g.box(9.86, s * 1.1, 26.6, 0.2, 1.1, 0.7, GLASS, GLASS, K.GLASS); ladder(y, 6, s * 3.75, F, 24); });
+  g.cyl(8, 0, 32, 34.4, 1.9, 1.7, S, p.roof, K.STEEL, 1, 22); y.fit('mk38', 8, 0, 34.4);
+  // Foremast on three legs with the long-range radar, surface radar and TACAN.
+  g.tube([2, 0, F], [2, 0, 48], 0.62, 0.3, S, 12); two((s) => g.tube([5.4, s * 2.8, 32], [2, 0, 41], 0.36, 0.28, S, 8)); platform(y, 4.6, 0, 40.6, 7.4, 4.4); pipe(g, [7.6, 0, 40.4], [2, 0, 37], 0.2, S); y.fit('sps49', 6.4, 0, 40.8); platform(y, 1.6, 0, 46, 4.4, 2.8); y.fit('sps67', 3.4, 0, 46.2); y.fit('urn20', 2, 0, 48); yard(y, 2, 38.4, 7.4, 4); yard(y, 2, 44, 4.6, 3); platform(y, -0.6, 0, 34.6, 4.6, 5); two((s) => bubble(y, -1.6, s * 1.6, 34.8, 0.7));
+  // Stacks with their sloped caps.
+  const el = (x: number, a: number, b: number): P2[] => Array.from({ length: 28 }, (_, i) => { const t = (i / 28) * 6.2832; return [x + Math.cos(t) * a, Math.sin(t) * b] as P2; });
+  for (const [x, z0, z1] of [[-2.8, F, 24.8], [-28.8, E, 24.2]] as const) { g.prism(el(x, 4.5, 3.4), z0, z1, S, S, K.STEEL, el(x - 0.3, 4.1, 3.1)); g.prism(el(x, 5, 3.9), z0, z0 + 1.6, S, p.roof, K.STEEL, el(x, 4.6, 3.5)); g.prism(el(x - 0.3, 4.5, 3.5), z1 - 0.1, z1 + 0.08, S, p.roof, K.GRATE); const n = 28, r0 = el(x - 0.3, 4.15, 3.15), r1 = el(x - 0.5, 3.9, 2.95), h = (px: number) => z1 + 1.5 + (px - (x - 4.4)) * 0.27; for (let i = 0; i < n; i++) { const a = r0[i], b = r0[(i + 1) % n], q = r1[i], w = r1[(i + 1) % n]; g.quad([a[0], a[1], z1], [b[0], b[1], z1], [w[0], w[1], h(w[0])], [q[0], q[1], h(q[0])], BLK, K.DARK); } g.prism(r1.map(([u, v]): P2 => [x - 0.5 + (u - x + 0.5) * 0.98, v * 0.98]), z1, z1 + 1.3, BLK, hex(0x0a0a0b), K.DARK); two((s) => { for (const d of [-2.6, 0, 2.6]) pipe(g, [x + d, s * 3.3, z0 + 1.4], [x + d - 0.3, s * 3.15, z1 - 0.4], 0.14, lite); }); }
+  g.tube([-34, 0, E - 0.1], [-34, 0, 38], 0.44, 0.16, S, 9); pipe(g, [-32.6, 0, 23], [-34, 0, 25], 0.2, S); platform(y, -34.4, 0, 30, 3.2, 4.8); two((s) => bubble(y, -34.8, s * 1.6, 30.2, 0.6)); yard(y, -34, 34, 4.2, 3); y.fit('wsc6', -35.6, 0, 30.2, Math.PI);
+  // Missile deck between the stacks, carried across the ship on posts, with the boats under it.
+  const slab = (pts: P2[], z: number) => { const q = sym(pts); g.prism(q, z - 0.25, z, S, p.roof, K.DECK); openRail(y, q, z); }; slab([[-10, 11.6], [-21.4, 11.6]], C + 0.1); two((s) => { for (const x of [-10.6, -14, -17.6, -21]) { pipe(g, [x, s * 11.2, C - 0.1], [x, s * 11.2, A], 0.17, S); pipe(g, [x, s * 11.1, C - 0.2], [x, s * 8.8, B - 0.6], 0.09, S, 5); } y.boat(-17.4, s * 13.4, 6.8, 8.6, 2.6); g.box(-20, s * 13.4, 6, 0.4, 2, 0.8, S, S); g.box(-14.8, s * 13.4, 6, 0.4, 2, 0.8, S, S); y.crane(-23.2, s * 12.2, D, 7.4, -15, s * 13.2, 15.2); });
+  // Harpoon and Phalanx beside the after stack.
+  slab([[-22.8, 10.8], [-36, 10.8]], C + 0.1); two((s) => { for (const x of [-23.4, -28, -32, -35.6]) { pipe(g, [x, s * 10.4, C - 0.1], [x, s * 10.4, A], 0.17, S); pipe(g, [x, s * 10.3, C - 0.2], [x, s * 8.6, B - 0.4], 0.09, S, 5); } g.cyl(-24.8, s * 9, C, 15.4, 1.35, 1.25, S, p.roof, K.STEEL, 1, 18); g.cyl(-24.8, s * 9, 15.3, 15.42, 1.7, 1.7, S, p.roof, K.STEEL, 1, 18); });
+  // Launchers round the after tower.
+  g.prism(sym([[-38, 11.4], [-50.4, 10.8]]), B - 0.2, B + 0.04, S, p.roof, K.DECK); two((s) => { openRail(y, [[-38, s * 11.4], [-50.4, s * 10.8]], B + 0.04); for (const x of [-38.6, -42.4, -46.2, -50]) pipe(g, [x, s * 10.5, B - 0.2], [x, s * 9.6, A - 0.05], 0.14, S); });
+  g.cyl(-43.7, 0, C - 0.05, 20.6, 2.8, 1.75, S, p.roof, K.STEEL, 1, 24); platform(y, -43.7, 0, 16.6, 6, 6); g.cyl(-43.7, 0, 20.4, 20.55, 2.5, 2.5, S, p.roof, K.STEEL, 1, 22); y.fit('mk38', -43.7, 0, 20.6, Math.PI);
+  // Forward Phalanx, jammers and decoys either side of the tower.
+  two((s) => { g.cyl(12.2, s * 7, B, 18.2, 1.35, 1.25, S, p.roof, K.STEEL, 1, 18); g.cyl(12.2, s * 7, 18.1, 18.22, 1.8, 1.8, S, p.roof, K.STEEL, 1, 18); bracket(y, 6.4, s * 6.9, 19.4, 3.4, 2.6, 6.4, 2.6, s * 3.4); y.fit('slq32', 6.4, s * 6.9, 19.4, s * half); for (const x of [1.6, 3.6]) y.fit('srboc', x, s * 4.6, F, s * half); y.fit('srboc', -11, s * 4.6, C + 0.1, s * half); y.fit('wsc3', 16.6, s * 6.6, 18.4, s * half); y.light(20.6, s * 6.8, 18.4); y.light(-26, s * 4.6, E);
+    whip(y, 27, s * 3.6, 18.4, 10, s); whip(y, -53.6, s * 4.6, B, 10, s); whip(y, -8, s * 4.8, F, 10, s * 1.6); cans(y, 17.6, s * 8, A, 4); cans(y, -52.6, s * 7.4, A, 2); cans(y, 7.2, s * 7.6, B, 2); y.raft(20, s * 8, A + 1.6); ladder(y, 28.8, s * 6, D, A, -1); ladder(y, 16, s * 6.6, B, C); });
+  // Helicopter spot, stern crane and the big discone on the bow.
+  const fd = y.z(-112) + 0.06, pale = hex(0xd4d1c4); heliDeck(y, -112, fd, 7.4, pale); two((s) => line(g, [-128, s * 8], [-94, s * 11.4], fd, 0.24, pale)); g.cyl(-133.3, 0, 6, 10.5, 0.6, 0.6, S); g.tube([-133.3, 0, 10.3], [-126.6, 0, 13.4], 0.3, 0.14, S, 6);
+  const bz = y.z(118.6), r = (k: number, t: number, z: number): V3 => [118.6 + Math.cos(t) * k, Math.sin(t) * k, bz + z]; g.tube([118.6, 0, bz], [118.6, 0, bz + 9.2], 0.3, 0.2, S, 8); for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.283, b = a + 0.5236; pipe(g, r(2.9, a, 5.2), r(0.35, a, 9), 0.035, lite, 4); pipe(g, r(2.9, a, 5.2), r(0.5, a, 1.4), 0.035, lite, 4); pipe(g, r(2.9, a, 5.2), r(2.9, b, 5.2), 0.05, lite, 4); }
+  y.iowaBow(true); hullNo(y, '61', 119, 7.2, 2.6); hullNo(y, '61', -129, 3.6, 1.6, false); y.clutter(-128, 128, 100, [[59.5, 0, 22], [39, 0, 20], [-64, 0, 22], [-20, 0, 46], [15, 0, 24], [-112, 0, 14], [111, 0, 9], [118.6, 0, 3], [-128, 0, 5]]); y.flag('USA', -34.4, 35.4, 3.2); return y;
+}
+
 export const HULLS_US: Record<string, Entry> = {
   bunkerhill: { f: bunkerhill, paint: 'usn80', funnels: [[13.4, 3.2, 25.6], [-19, -3.4, 23.2]] },
   arleighburke: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] }, preble: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] },
@@ -224,5 +261,6 @@ export const HULLS_US: Record<string, Entry> = {
   longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
   littlerock: { f: littlerock, paint: 'usn80', funnels: [[6, 0, 24.4], [-7.6, 0, 24.4]] },
   leahy: { f: leahy, paint: 'usn80', funnels: [[-2, 0, 22.6], [-25.6, 0, 18.6]] },
+  iowa84: { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };

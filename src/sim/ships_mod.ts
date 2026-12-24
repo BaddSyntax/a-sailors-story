@@ -34,10 +34,10 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 42, fc: false }, { name: 'Mk 13 fire control', range: 41, h: 35, fc: true }], airR: 330, ecm: 0.42, chaff: 40, decoys: 4, defense: 1.5, searchlights: 2, smoke: false,
     mounts: [
       one('us16_50', 59.5, 0, 7.9, 0, 150, 'main'), one('us16_50', 39, 0, 11, 0, 150, 'main'), one('us16_50', -64, 0, 7, 180, 150, 'main'),
-      ...pair('us5_38t', 10, 12.2, 9.4, 90, 80, 'sec'), ...pair('us5_38t', 0.5, 10.2, 12.2, 90, 80, 'sec'), ...pair('us5_38t', -31, 12.2, 9.4, 90, 80, 'sec'),
-      ...two('tasm', -12.5, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -20, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -42.6, 7.7, 12.5, 90, 180, 'tlam'), ...two('tasm', -48.6, 5.9, 12.5, 90, 180, 'tlam'),
-      ...two('harpoon', -27.5, 7.8, 15.2, 90, 180, 'ssm'), ...two('harpoon', -32, 7.8, 15.2, 90, 180, 'ssm'),
-      ...pair('phalanx', 21, 6.6, 20.6, 60, 120, 'ciws'), ...pair('phalanx', -26, 9.2, 15.2, 110, 110, 'ciws'),
+      ...pair('us5_38t', 10.6, 10.2, 11.5, 90, 80, 'sec'), ...pair('us5_38t', 2, 12.2, 9.2, 90, 80, 'sec'), ...pair('us5_38t', -6.6, 10.2, 11.5, 90, 80, 'sec'),
+      ...two('tasm', -13.4, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -18, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -41, 5.2, 10.84, 90, 180, 'tlam'), ...two('tasm', -47.2, 5.2, 10.84, 90, 180, 'tlam'),
+      ...two('harpoon', -29, 7.6, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 7.6, 13.2, 90, 180, 'ssm'),
+      ...pair('phalanx', 12.2, 7, 18.22, 60, 120, 'ciws'), ...pair('phalanx', -24.8, 9, 15.42, 110, 110, 'ciws'),
     ],
   }, { ...US, main: '16" main battery', sec: '5" secondary' }),
 
