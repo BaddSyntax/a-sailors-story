@@ -1,0 +1,35 @@
+import { WEAPONS } from './weapons.ts';
+import type { Gun, Weapon } from './weapons.ts';
+import './weapons_plan.ts';
+
+/* Guns of the smaller European and South American navies, for ships built from plans. Drawings in render/mounts_euro.ts. */
+type G = Partial<Gun> & Pick<Gun, 'cal' | 'len' | 'mass' | 'v0' | 'maxElev' | 'maxRange' | 'rof' | 'barrels' | 'rounds' | 'size'>;
+const gun = (id: string, name: string, g: G) => { WEAPONS[id] = { kind: 'gun', id, name, train: g.cal > 200 ? 3 : g.cal > 100 ? 7 : 15, casing: g.cal < 130, ap: g.cal > 70, engage: Math.round(g.maxRange * 0.65), icon: g.barrels > 2 ? 'turret3' : g.barrels > 1 ? (g.cal > 180 ? 'turret2' : 'dual') : 'single', armor: 0, ...g } as Weapon; };
+gun('de88_76t', '8.8 cm SK C/32 twin', { cal: 88, len: 76, mass: 9, v0: 950, maxElev: 45, maxRange: 17200, rof: 15, barrels: 2, rounds: 800, size: 2.6, armor: 12 });
+gun('ah305_45tr', '30.5 cm/45 Skoda triple', { cal: 305, len: 45, mass: 450, v0: 800, maxElev: 20, maxRange: 20000, rof: 2, barrels: 3, rounds: 228, size: 6.6, armor: 280 });
+gun('ah305_45t', '30.5 cm/45 Skoda twin', { cal: 305, len: 45, mass: 450, v0: 800, maxElev: 20, maxRange: 20000, rof: 2, barrels: 2, rounds: 160, size: 6, armor: 250 });
+gun('ah240_45t', '24 cm/45 Skoda twin', { cal: 238, len: 45, mass: 229, v0: 800, maxElev: 20, maxRange: 16000, rof: 2.5, barrels: 2, rounds: 160, size: 4.8, armor: 200 });
+gun('ah150_50c', '15 cm/50 Skoda casemate', { cal: 149, len: 50, mass: 45.5, v0: 880, maxElev: 15, maxRange: 15000, rof: 6, barrels: 1, rounds: 150, size: 2.6, armor: 180 });
+gun('ah100_50', '10 cm/50 Skoda single', { cal: 100, len: 50, mass: 13.8, v0: 880, maxElev: 14, maxRange: 11000, rof: 8, barrels: 1, rounds: 200, size: 1.9 });
+gun('ah100_50c', '10 cm/50 Skoda casemate', { cal: 100, len: 50, mass: 13.8, v0: 880, maxElev: 14, maxRange: 11000, rof: 8, barrels: 1, rounds: 200, size: 2.2, armor: 120 });
+gun('ah66_50', '7 cm/50 Skoda single', { cal: 66, len: 50, mass: 4.5, v0: 880, maxElev: 20, maxRange: 9000, rof: 12, barrels: 1, rounds: 300, size: 1.5 });
+gun('fr240_50t', '240 mm/50 Mle 1902 twin', { cal: 240, len: 50, mass: 220, v0: 800, maxElev: 13, maxRange: 14000, rof: 2, barrels: 2, rounds: 160, size: 4.8, armor: 225 });
+gun('fr75_65c', '75 mm/65 Mle 1908 in a gunport', { cal: 75, len: 65, mass: 6.4, v0: 850, maxElev: 15, maxRange: 8000, rof: 12, barrels: 1, rounds: 300, size: 1.5 });
+gun('it254_45t', '254 mm/45 Armstrong 1908 twin', { cal: 254, len: 45, mass: 221, v0: 864, maxElev: 20, maxRange: 20000, rof: 2, barrels: 2, rounds: 160, size: 5.2, armor: 200 });
+gun('it190_45t', '190 mm/45 Armstrong 1908 twin', { cal: 190, len: 45, mass: 90.9, v0: 864, maxElev: 20, maxRange: 18000, rof: 2.5, barrels: 2, rounds: 220, size: 4, armor: 178 });
+gun('it120_50c', '120 mm/50 Armstrong 1909 casemate', { cal: 120, len: 50, mass: 22.1, v0: 850, maxElev: 20, maxRange: 13000, rof: 7, barrels: 1, rounds: 200, size: 2.3, armor: 110 });
+gun('it120_50', '120 mm/50 Armstrong 1909 single', { cal: 120, len: 50, mass: 22.1, v0: 850, maxElev: 25, maxRange: 14000, rof: 7, barrels: 1, rounds: 200, size: 2.2 });
+gun('it102_45', '102 mm/45 Schneider single', { cal: 102, len: 45, mass: 13.8, v0: 850, maxElev: 35, maxRange: 15000, rof: 7, barrels: 1, rounds: 200, size: 1.9 });
+gun('it76_50', '76 mm/50 Armstrong 1909 single', { cal: 76.2, len: 50, mass: 6.4, v0: 760, maxElev: 40, maxRange: 10000, rof: 12, barrels: 1, rounds: 300, size: 1.6 });
+gun('uk4_50c', '4"/50 Vickers casemate', { cal: 101.6, len: 50, mass: 14, v0: 870, maxElev: 15, maxRange: 10600, rof: 8, barrels: 1, rounds: 200, size: 2.2, armor: 76 });
+gun('ar190_52t', '190 mm/52 OTO 1927 twin', { cal: 190.5, len: 52, mass: 90.9, v0: 800, maxElev: 45, maxRange: 27300, rof: 3, barrels: 2, rounds: 300, size: 4.4, armor: 50 });
+gun('no210_44', '21 cm/44 Armstrong single turret', { cal: 209.3, len: 44, mass: 140, v0: 700, maxElev: 20, maxRange: 14000, rof: 1.5, barrels: 1, rounds: 60, size: 3.8, armor: 200 });
+gun('nl280_42', '28 cm/42.5 Krupp single turret', { cal: 283, len: 42, mass: 270, v0: 820, maxElev: 20, maxRange: 17000, rof: 1.5, barrels: 1, rounds: 60, size: 5, armor: 248 });
+gun('se120_50', '12 cm/50 Bofors single', { cal: 120, len: 50, mass: 24, v0: 850, maxElev: 40, maxRange: 19000, rof: 10, barrels: 1, rounds: 200, size: 2.2, armor: 5 });
+gun('se120_50t', '12 cm/50 Bofors twin', { cal: 120, len: 50, mass: 24, v0: 900, maxElev: 35, maxRange: 19500, rof: 10, barrels: 2, rounds: 400, size: 2.8, armor: 5 });
+WEAPONS.de21_45t = { ...WEAPONS.de21_40, id: 'de21_45t', name: '21 cm SK L/45 twin', len: 45, v0: 900, maxRange: 19100, engage: 14500 } as Weapon;
+gun('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 62.8, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.7, armor: 160 });
+gun('de24_40t', '24 cm SK L/40 twin', { cal: 238, len: 40, mass: 140, v0: 835, maxElev: 30, maxRange: 16900, rof: 1.5, barrels: 2, rounds: 150, size: 4.8, armor: 250 });
+gun('se254_45t', '254 mm/45 Bofors twin', { cal: 254, len: 45, mass: 225, v0: 850, maxElev: 50, maxRange: 30300, rof: 2.5, barrels: 2, rounds: 160, size: 5, armor: 100 });
+gun('se105_50t', '105 mm/50 Bofors twin', { cal: 105, len: 50, mass: 16, v0: 800, maxElev: 45, maxRange: 18200, rof: 15, barrels: 2, rounds: 500, size: 2.5, armor: 5 });
+gun('se105_50', '105 mm/50 Bofors single', { cal: 105, len: 50, mass: 16, v0: 800, maxElev: 45, maxRange: 18200, rof: 12, barrels: 1, rounds: 250, size: 2, armor: 5 });
