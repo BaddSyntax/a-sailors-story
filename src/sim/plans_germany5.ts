@@ -65,4 +65,58 @@ export const PLANS_GERMANY5: Plan[] = [
     hull: { ...D39.hull, z: [0, 5, 22, 4.9, 22, 7.1, 75, 7.2, 100, 8.4], bow: 'clipper', rake: 5 },
     parts: [...pocket({ tower: [['h', 60.2, 64, 0.34, 3, { r: 1 }], ...turm(62, 2.4, 0.2, 15.2, [18.4, 23], 2.2, 0.4), ['g', 'derange10', 62, 0, 0.5], ['m', 60.4, 33, 'pole', { yards: [27, 3.4] }]], cap: true })], guns: [...PG_, ['de20q', 71, 0, 0.1]],
   },
+  // merchant raiders
+  {
+    id: 'atlantis40', name: 'Atlantis', cls: 'Atlantis class raider', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3a3b3d, dim: [155, 18.7, 8.7], t: [7862, 17600], kts: 16, power: '7,600 bhp, 1 shaft, diesel', crew: 351, range: '60,000 nm at 10 kts', air: [['ar196', 1]],
+    blurb: 'A freighter with old battleship guns behind hinged plates, false funnels and a wardrobe of flags. In 622 days at sea she took twenty-two ships, until Devonshire caught her fuelling a submarine in November 1941. Pinguin was her sister.',
+    hull: { form: 'tub', z: [0, 8, 18.6, 7.6, 18.6, 5.9, 50, 5.9, 78, 6.6, 92, 7.6, 92, 9.2, 100, 10], bow: 'raked', rake: 4, stern: 'cruiser', ports: 0, plank: true },
+    parts: [
+      ['h', 41.6, 70.6, 0.97, 2, { deck: 1 }], ['h', 43, 50.6, 0.6, 3.2], ['f', 49.6, 21.8, 5.8, 5, { cap: 'flat' }], ['h', 53, 64, 0.5, 2.2], ['h', 64, 70.4, 0.72, 5, { glass: 1 }], ['h', 64.4, 70, 0.6, 2.4, { glass: 1 }], ['g', 'derange3', 67.4, 0, 0.3],
+      ['h', 20.4, 27, 0.4, 0.9], ['h', 32, 40, 0.4, 0.9], ['h', 72.4, 80, 0.4, 0.9], ['h', 85, 87, 0.36, 0.9],
+      ['m', 30, 34, 'pole', { r: 0.9, at: 24, yards: [28, 2] }], ['m', 82.8, 34, 'pole', { r: 0.9, at: 24, yards: [28, 2] }], ['k', 29, 0.14, 5, -7, 0.3], ['k', 31, 0.14, 5, 7, 0.3], ['k', 81.8, 0.14, 5, -7, 0.3], ['k', 83.8, 0.14, 5, 6, 0.3],
+      ['o', [45, 51.6, 58], 0.84, 8.5, 0.8], ['v', [52, 46.6, 61], 0.4, 0.5],
+    ],
+    guns: [['de15_45', 89.6, 0.42, 0.1], ['de15_45', 73.6, 0.74, 0.1], ['de15_45', 26, 0, 0.1], ['de15_45', 6, 0, 0.1], ['de37', 96, 0, 0.1], ['de20t', [66, 14], 0.4, 0.1], ['det2', 35, 0.8, 0.1], ['mineemc', 4.6, 0.46]], labels: { mine: 'Mine rails' },
+  },
+  {
+    id: 'kormoran', name: 'Kormoran', cls: 'Kormoran', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1941, side: 0x3c4044, dim: [164, 20.2, 8.5], t: [8736, 19900], kts: 18, power: '16,000 bhp, 2 shafts, diesel-electric', crew: 400, range: '70,000 nm at 10 kts', air: [['ar196', 2]],
+    blurb: 'The largest of the raiders. On 19 November 1941 the cruiser Sydney came close alongside to question a Dutch freighter, and both ships were sunk; nobody from Sydney lived to tell of it.',
+    hull: { form: 'tub', z: [0, 9.2, 9, 9.2, 9, 6.3, 30.4, 6.1, 30.4, 8.2, 59.4, 8.2, 59.4, 6, 88, 6.8, 88, 9.3, 100, 10.8], bow: 'raked', rake: 4, stern: 'cruiser', ports: 1, plank: true },
+    parts: [
+      ['h', 42.6, 59.2, 0.9, 2.6], ['h', 52.8, 59.2, 0.8, 5], ['h', 53, 59, 0.66, 2.4, { glass: 1 }], ['g', 'derange3', 56, 0, 0.3], ['f', 48, 22.4, 7, 5.2, { cap: 'flat' }], ['h', 93.4, 96.4, 0.24, 1.6],
+      ['h', 11, 17.4, 0.4, 0.9], ['h', 21.6, 29, 0.4, 0.9], ['h', 33, 41, 0.4, 0.9], ['h', 66.6, 74, 0.4, 0.9], ['h', 78.6, 86.6, 0.4, 0.9],
+      ['m', 19.4, 35, 'pole', { r: 0.9, at: 24.6, yards: [28, 2] }], ['m', 76.2, 35, 'pole', { r: 0.9, at: 24.6, yards: [28, 2] }], ['m', 31.4, 25, 'pole', { y: 0.4, yards: [24, 0.8] }], ['m', 64.2, 25, 'pole', { y: 0.4, yards: [24, 0.8] }],
+      ['k', 18.6, 0.14, 5, -7, 0.3], ['k', 20.2, 0.14, 5, 7, 0.3], ['k', 75.4, 0.14, 5, -7, 0.3], ['k', 77, 0.14, 5, 7, 0.3], ['o', [45, 50], 0.78, 8.5, 0.8], ['l', [20.8], 0, 4], ['v', [44], 0.4, 0.5],
+    ],
+    guns: [['de15_45', 90.6, 0.44, 0.1], ['de15_45', 62.4, 0, 0.1], ['de15_45', 38, 0, 1.1], ['de15_45', 5, 0.52, 0.1], ['de37', 95, 0, 0.1], ['de20', [57, 34.6], 0.6, 0.1], ['de20', 2, 0, 0.1], ['det2', 64.6, 0.84, 0.1], ['mineemc', 10.6, 0.6]], labels: { mine: 'Mine rails' },
+  },
+  {
+    id: 'thor40', name: 'Thor', cls: 'Thor', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3f4346, dim: [122, 16.7, 7.1], t: [3862, 9200], kts: 18, power: '6,500 shp, 1 shaft', crew: 345, range: '40,000 nm at 10 kts', air: [['ar196', 1]],
+    blurb: 'A small banana carrier that fought three British armed liners and beat every one: Alcantara and Carnarvon Castle limped away, Voltaire sank. She burnt out at Yokohama in 1942 when the tanker beside her blew up.',
+    hull: { form: 'tub', z: [0, 5.2, 24.6, 4.8, 24.6, 6.2, 60, 6.2, 90, 7.4, 90, 8.8, 100, 9.8], bow: 'raked', rake: 2.4, stern: 'cruiser', ports: 1, plank: true },
+    parts: [
+      ['h', 9.6, 13.4, 0.5, 2.2], ['h', 25.6, 60, 0.92, 2.2, { deck: 1 }], ['h', 38.4, 60, 0.7, 2.4], ['h', 52.8, 59.2, 0.76, 2.4, { glass: 1 }], ['h', 53, 59, 0.6, 2.4, { glass: 1 }], ['g', 'derange3', 56, 0, 0.3], ['f', 48.3, 21.8, 5.6, 4.6, { cap: 'flat' }],
+      ['h', 62.6, 73.4, 0.44, 0.9], ['h', 79.6, 88, 0.4, 0.9], ['m', 23.6, 32, 'pole', { r: 0.8, at: 21.4, yards: [26, 2] }], ['m', 76.2, 32, 'pole', { r: 0.8, at: 21.4, yards: [26, 2] }],
+      ['k', 22.6, 0.14, 4, -7, 0.3], ['k', 24.4, 0.14, 4, 7, 0.3], ['k', 75.2, 0.14, 4, -8, 0.3], ['k', 77.2, 0.14, 4, 7, 0.3], ['o', [31, 42.4], 0.78, 7.5, 0.7], ['v', [35, 41, 45], 0.3, 0.45],
+    ],
+    guns: [['de15_45', 92, 0.4, 0.1], ['de15_45', 74.6, 0.62, 0.1], ['de15_45', 17.6, 0, 0.1], ['de15_45', 5, 0, 0.1], ['de37', 11.6, 0, 0.1], ['de20t', [57, 34], 0.5, 0.1], ['det2', 64, 0.8, 0.1]],
+  },
+  {
+    id: 'orion39', name: 'Orion', cls: 'Orion', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3a3c3e, dim: [148, 18.6, 8.2], t: [7021, 15700], kts: 13.5, power: '6,200 shp, 1 shaft', crew: 376, range: '18,000 nm at 10 kts', air: [['ar196', 1]],
+    blurb: 'An old steamer with tired engines that laid the mines off Auckland which sank the liner Niagara and her gold. She crossed every ocean in 511 days, often towing or being nursed by her consorts.',
+    hull: { form: 'tub', z: [0, 6.2, 36, 6.2, 60, 6.2, 90, 7.4, 90, 8.8, 100, 9.6], bow: 'plumb', rake: 1.4, stern: 'counter', ports: 1, plank: true },
+    parts: [
+      ['h', 2.6, 10.6, 0.5, 2.4], ['h', 36.8, 56, 0.86, 2, { deck: 1 }], ['h', 47.6, 53.6, 0.5, 1.8], ['f', 51.2, 19.2, 5.7, 4.6, { cap: 'flat' }], ['h', 55.4, 62, 0.8, 5], ['h', 56, 61.8, 0.66, 2.4, { glass: 1 }], ['h', 57, 61, 0.4, 1.4], ['g', 'derange3', 58.6, 0, 0.3],
+      ['h', 17, 25, 0.4, 0.9], ['h', 30.6, 35.8, 0.4, 0.9], ['h', 64, 69.6, 0.4, 0.9], ['h', 74.4, 82, 0.4, 0.9], ['m', 28, 35, 'pole', { r: 0.9, at: 27, yards: [30, 2] }], ['m', 71.8, 35, 'pole', { r: 0.9, at: 27, yards: [30, 2] }], ['m', 83.6, 19, 'pole', { r: 0.7, at: 18, yards: [] }],
+      ['k', 27, 0.14, 5, -8, 0.3], ['k', 29, 0.14, 5, 7, 0.3], ['k', 72.8, 0.14, 5, 7, 0.3], ['k', 84.4, 0.14, 4, 6, 0.3], ['o', [40, 45.4], 0.74, 8, 0.7], ['v', [43, 49, 54.2], 0.4, 0.5],
+    ],
+    guns: [['de15_45', 92, 0.4, 0.1], ['de15_45', 66, 0.66, 0.1], ['de15_45', 14, 0, 0.1], ['de15_45', 7.6, 0, 0.1], ['de37', [58, 38.4], 0.44, 0.1], ['de20t', 4, 0, 0.1], ['de20', 94.6, 0, 0.1], ['det2', 33, 0.78, 0.1], ['mineemc', 6, 0.7]], labels: { mine: 'Mine rails' },
+  },
+  {
+    id: 'm43', name: 'M 601', cls: 'Type 1943 minesweeper', nation: 'Germany', type: 'PG', role: 'Minesweeper', batch: ['m35', 'Type 1943', 'Longer and built from seven welded sections brought by train, with exhaust turbines on the old engines.'], year: 1944, dim: [67.8, 9, 2.7], t: [582, 821], kts: 16.7, power: '2,400 ihp, 2 shafts, triple expansion', crew: 107, range: '3,600 nm at 10 kts',
+    blurb: 'A wartime answer to bombed shipyards: yards from Toulon to Königsberg were to send sections to be welded together in weeks. Eighteen were finished, and they swept mines for the Allies after the surrender.',
+    hull: { z: [0, 2.4, 63, 2.7, 63, 4, 100, 5.6], rake: 2.6, stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
+    parts: [['h', 24.4, 63, 0.5, 1.5], ['h', 37.4, 44, 0.44, 1.8], ['f', 54.4, 10.8, 3.6, 2.5, { cap: 'slant', rake: 0.5 }], ['b', 62.6, 72.6, 0.6, 'slab', 2, { top: 9.6, r: 1 }], ['h', 72.6, 78, 0.44, 2.2, { r: 1 }], ['m', 65, 21, 'tripod', { legs: 1.4, at: 16.6, r: 0.4, yards: [15.6, 2] }], ['g', 'fumo63', 66.8, 0, 13], ['m', 45, 10, 'pole', { yards: [8.6, 1] }], ['o', [59], 0.66, 5.5, 0.5], ['r', [48], 0.6], ['l', [69], 0, 0.6], ['k', 4, 0.3, 3, -3, 0.4]],
+    guns: [['de105_65s', [84, 19.4], 0, 0.1], ['de37s', [75.6, 27.6], 0, 0.1], ['de20q', 40.6, 0, 0.1], ['de20t', 68, 0.7], ['dcrail', 6, 0.5]],
+  },
 ];
