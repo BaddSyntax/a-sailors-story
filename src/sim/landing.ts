@@ -35,6 +35,7 @@ export const AMPH: Record<string, Amph> = {
   haskell: { stock: [], davits: [...dv('lcvp', [-31, -18.5, 9, 20.5], 9.1, 10.6), ...dv('lcvp', [-47, 34.5], 6.6, 9.4), ...dv('lcm3', [48.5], 4.6, 9.4)], troops: 1561, sink: 0 },
   rogov: { dock: { at: 'stern', x: -77, half: 6.6, z: 0.3, top: 7.6, deep: 68 }, stock: [['btr60', 10], ['lebed', 3]], davits: [], troops: 550, sink: 2 },
   ropucha: { dock: { at: 'bow', x: 53, half: 2.4, z: 0.8, top: 5.6, deep: 50, doors: true }, stock: [['btr60', 12]], davits: [], troops: 230, sink: 0.6 },
+  polnocny: { dock: { at: 'bow', x: 34.5, half: 2.2, z: 0.7, top: 4.6, deep: 34, doors: true }, stock: [['btr60', 8]], davits: [], troops: 180, sink: 0.4 },
   alligator: { dock: { at: 'bow', x: 52, half: 2.4, z: 0.9, top: 6, deep: 50, doors: true }, stock: [['btr60', 14]], davits: [], troops: 300, sink: 0.7 },
   fearless: { dock: { at: 'stern', x: -77.5, half: 7.4, z: 0.4, top: 7.6, deep: 54 }, stock: [['lcm9', 4]], davits: dv('lcvp', [2, 15], 10.6, 11), troops: 400, sink: 2.2 },
   ocean: { stock: [], davits: dv('lcvp', [-50, -34], 14.8, 7.4), troops: 700, sink: 0 },
