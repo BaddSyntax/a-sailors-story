@@ -1,3 +1,4 @@
+import { FATE, planeFate, shipFate, type Fate } from '../sim/unbuilt.ts';
 import { ENTRIES, KINDS, filterBar, gearSection, gearType } from './filters.ts';
 import { ARMS, armType, figures, holes, infoOf, kg, km, paintOf, planesWith, roundsOf, shipsWith } from './arms.ts';
 import type { Look, Showroom } from './showroom.ts';
@@ -36,6 +37,7 @@ const row = (a: string, b: string) => `<tr><th>${a}</th><td>${b}</td></tr>`, tab
 const title = (name: string, sub: string, text = '') => `<h2>${esc(name)}</h2><div class="dm">${esc(sub)}</div>${text ? `<p>${esc(text)}</p>` : ''}`;
 const VIEWS: [Look, string][] = [['orbit', 'Orbit'], ['top', 'Top'], ['side', 'Side'], ['below', 'Below']];
 
+const never = (f?: Fate) => (f ? `<p class="never"><b>${f[0].toUpperCase() + f.slice(1)}</b>${FATE[f]}</p>` : '');
 export class Ency {
   room: Showroom; id = ''; private host: { menu: () => void; tick: () => void; show: (e: HTMLElement) => void; drive: (ship: string) => void }; private page: HTMLElement | null = null; private trail: { id: string; at: number }[] = []; private one = -1; private job = 0;
   constructor(room: Showroom, host: Ency['host']) { this.room = room; this.host = host; }
@@ -83,14 +85,14 @@ export class Ency {
     const sens = c.radar.map((r) => { const g = gearNamed(r.name, c.nation); if (g) seen.add(g.id); return row('Radar', `${g ? link('g:' + g.id, r.name) : esc(r.name)}<br>${dim(`${r.range} km on a large ship`)}`); });
     if (c.sonar) sens.push(row('Sonar', `${c.sonar.active ? `Active ${km(c.sonar.active)}, p` : 'P'}assive up to ${(c.sonar.passive / 1000).toFixed(0)} km`)); if (c.tow) { const g = gearNamed(c.tow.name, c.nation); if (g) seen.add(g.id); sens.push(row('Towed', g ? link('g:' + g.id, c.tow.name) : esc(c.tow.name))); }
     const rest = [...set].filter(([g]) => !seen.has(g)).map(([g, n]) => [GEARS[g], n] as const).sort((a, b) => Object.keys(KINDS).indexOf(gearSection(a[0])) - Object.keys(KINDS).indexOf(gearSection(b[0]))).map(([g, n]) => row(n > 1 ? `${n} ×` : '1 ×', `${link('g:' + g.id, g.name)}<br>${dim(esc(g.job))}`));
-    return title(listName(c), `${classLine(c)}${batchOf(c) && !classLine(c).includes(batchOf(c)![1]) ? `, ${batchOf(c)![1]}` : ''}, ${c.role ?? sortOfShip(c)}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}`, c.blurb) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
+    return title(listName(c), `${classLine(c)}${batchOf(c) && !classLine(c).includes(batchOf(c)![1]) ? `, ${batchOf(c)![1]}` : ''}, ${c.role ?? sortOfShip(c)}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}`, c.blurb) + never(shipFate(c.id)) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
       + table([row('Length', c.L.toFixed(1) + ' m'), row('Beam', c.B.toFixed(1) + ' m'), row('Draft', c.T.toFixed(1) + ' m'), row('Displacement', `${c.std.toLocaleString()} t standard, ${c.full.toLocaleString()} t ${c.type === 'SS' ? 'submerged' : 'full load'}`), row('Speed', c.speed + ' kts' + (c.subSpeed ? `, ${c.subSpeed} kts submerged` : '')), row('Machinery', c.power), row('Range', c.range), row('Crew', c.crew.toLocaleString()), ...(c.belt ? [row('Armor', `Belt ${c.belt} mm, deck ${c.deck} mm, turrets ${c.turret} mm`)] : []), ...(c.maxDepth ? [row('Diving depth', c.maxDepth + ' m')] : [])])
       + part('Flights and batches', family(c).map((s) => { const [, n, d] = batchOf(s)!; return `<tr${s === c ? ' class="me"' : ''}><td>${s === c ? `<b>${esc(n)}</b>, shown here` : link(s.id, n)}<br>${dim(`${listName(s)}, ${s.L.toFixed(0)} m, ${s.full.toLocaleString()} t`)}<br>${dim(esc(d))}</td></tr>`; }))
       + part('Weapons', arms) + part('Aircraft', (c.air ?? []).map(([a, n]) => row(`${n} ×`, `${link('p:' + a, PLANES[a].name)}<br>${dim(PLANES[a].job)}`))) + part('Sensors', sens) + part('Radars, directors and electronics fitted', rest);
   }
   private plane(id: string) {
     const c = PLANES[id], k = (v: number) => `${Math.round(v / KTS)} kts`;
-    return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
+    return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + never(planeFate(id)) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
       + part('Loads', c.loads.map((l) => `<tr><td>${esc(l.label)}${l.stores.length ? '<br>' + l.stores.map((s) => `${dim(s.n + ' ×')} ${link('w:' + s.w, ARMS[s.w].name)}`).join('<br>') : ''}</td></tr>`))
       + part('Carried by', Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id)).sort(byName).map((s) => row(`${s.air!.find((a) => a[0] === id)![1]} ×`, link(s.id, listName(s)))));
   }

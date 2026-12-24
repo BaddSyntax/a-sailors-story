@@ -1,3 +1,4 @@
+import { shipFate } from './unbuilt.ts';
 import type { ShipClass } from './shipdef.ts';
 
 /** US hull numbers, as borne in the year the ship is shown. Ships that never had one are left out. */
@@ -21,7 +22,7 @@ export const hullNo = (c: Pick<ShipClass, 'id'>): string | undefined => NO[c.id]
 const series = (h: string) => { const [a] = h.split('-'); return /^CV(?!E)/.test(a) ? 'CV' : /SS/.test(a) ? 'SS' : /^(DL|CG)/.test(a) ? 'CG' : /^(DD|DDE|DDK|DDR)$/.test(a) ? 'DD' : /^(DE|FF)$/.test(a) ? 'DE' : a; };
 type Named = Pick<ShipClass, 'id' | 'name' | 'nation' | 'year'>;
 /** What a ship is called wherever one is picked or shown: "1944 USS Iowa (BB-61)", "1941 HMS Hood". */
-export const listName = (c: Named) => { const n = c.name.replace(/ \([^)]*\)$/, ''), h = NO[c.id]; return `${c.year} ${n}${h ? ` (${h})` : ''}`; };
+export const listName = (c: Named) => { const n = c.name.replace(/ \([^)]*\)$/, ''), h = NO[c.id], f = shipFate(c.id); return `${c.year} ${n}${h ? ` (${h})` : ''}${f ? `, ${f}` : ''}`; };
 const bare = (n: string) => n.replace(/^[A-Z]{2,5} (?=\p{L})/u, '');
 /** By name, whatever the prefix; American ships after the rest, by hull number, those without one last. */
 export function byName(a: Named, b: Named): number {
