@@ -101,7 +101,6 @@ torp('ukt5', '21" Mk IX pentad tubes', 5, 41, 10050, 340, 2.3, { engage: 5500 })
 // ---- Germany
 heavy('de28_45t', '28 cm SK L/45 twin', { cal: 283, len: 45, mass: 302, v0: 855, maxElev: 20, maxRange: 20400, rof: 3, barrels: 2, rounds: 165, size: 6.2, armor: 230 });
 heavy('de28_40t', '28 cm SK L/40 twin', { cal: 283, len: 40, mass: 240, v0: 820, maxElev: 30, maxRange: 18830, rof: 2, barrels: 2, rounds: 170, size: 5.6, armor: 250 });
-small('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 64, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.6, armor: 170 });
 small('de128_45', '12.8 cm SK C/34 single', { cal: 128, len: 45, mass: 28, v0: 830, maxElev: 30, maxRange: 17400, rof: 15, barrels: 1, train: 10, rounds: 120, size: 2.3 });
 small('de105_65s', '10.5 cm SK C/32 single', { cal: 105, len: 45, mass: 15.1, v0: 785, maxElev: 45, maxRange: 15175, rof: 15, barrels: 1, rounds: 240, size: 2 });
 auto('de37s', '3.7 cm Flak M42 single', 3500, { cal: 37, len: 69, mass: 0.64, v0: 865, maxElev: 40, maxRange: 6400, rof: 160, barrels: 1, train: 30, rounds: 2000, size: 1.2 });
