@@ -34,7 +34,7 @@ export const BATCHES: Record<string, Batch> = {
   decatur: ['sherman', 'Missile conversion, Decatur', 'The first of the four converted.'],
   longbeach: ['longbeach61', '1980s', 'Talos and the flat radars gone; Harpoon, Phalanx, Tomahawk and turning radars instead.'],
   cleveland: ['cleveland', 'As in the war', 'Two thin funnels and a tall superstructure.'],
-  baltimore: ['baltimore', 'As in the war', 'Two funnels.'],
+  baltimore: ['baltimore', 'As in the war', 'Two funnels, and light guns on every deck.'],
   wickes: ['wickes', 'As built', 'Four 4-inch guns and twelve torpedo tubes.'],
   clemson: ['clemson', 'As built', 'Four 4-inch guns, twelve torpedo tubes and 35 knots.'],
   buckley: ['buckley', 'As built', 'Three 3-inch guns and three torpedo tubes.'],

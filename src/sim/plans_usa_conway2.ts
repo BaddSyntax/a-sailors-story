@@ -19,7 +19,7 @@ export const PLANS_USA_CONWAY2: Plan[] = [
     air: [['hh52', 1]],
   },
   {
-    id: 'polarstar', name: 'USCGC Polar Star', num: '10', cls: 'Polar class', nation: 'USA', type: 'PG', role: 'Icebreaker', year: 1976, paint: 'liner', dim: [121.6, 25.5, 8.5], t: [10863, 13190], kts: 18, power: '60,000 shp gas turbines and 18,000 bhp diesels, 3 shafts', crew: 163, range: '28,000 nm at 13 kts',
+    id: 'polarstar', name: 'USCGC Polar Star', num: '10', cls: 'Polar class', nation: 'USA', type: 'PG', role: 'Icebreaker', year: 1976, paint: 'liner', dim: [121.6, 25.5, 8.5], t: [10863, 13190], kts: 18, power: '18,000 bhp diesels, or 60,000 shp gas turbines in heavy ice, 3 shafts', crew: 163, range: '28,000 nm at 13 kts',
     blurb: 'The most powerful icebreaker not driven by reactors, able to push without stopping through six feet of ice. Half a century on she still opens the channel to McMurdo Station every southern summer.',
     hull: { z: [0, 6, 25, 6.4, 60, 7, 100, 11], rake: 6, stern: 'cruiser', ports: 1, form: 'cr', sd: 0.66, sw: 0.36, full: 2.4, flare: 0.62 },
     parts: [['h', 4.6, 25, 0.84, 1.5, { rail: 1 }], ['p', 13.6, 7], ['h', 27, 46, 0.66, 6.2], ['h', 46, 60, 0.7, 2.6], ['h', 46.4, 54, 0.56, 6], ['f', 45.4, 21.4, 6, 5, { cap: 'flat', base: 1 }], ['h', 60, 75.4, 0.72, 5], ['h', 61, 66.4, 0.42, 9.8], ['b', 67.6, 75.2, 0.74, 'late', 1, { top: 18.6 }], ['m', 64.6, 41, 'tower', { r: 1.1, at: 32, yards: [38, 3, 35, 2], black: 32, decks: [32, -1.6, 2.4, 1.4] }], ['g', 'sps64', 65.6, 0, 32.2], ['k', 27.6, 0.6, 8, 12, 0.5], ['k', 76.8, 0, 7, 10], ['o', [36], 0.88, 9.6, 1.2], ['r', [57], 0.8]],
