@@ -2,17 +2,14 @@
 
 A real-time, top-down naval combat game for phones and PC. You command one ship or submarine. Sizes, ranges, speeds and shell flight are to scale.
 
-**Status:** playable. 119 ships and submarines, 47 aircraft types, 73 scenarios, AI battles to watch and a mission editor.
-
-- **First World War:** 17 British and German ships, from Dreadnought, Barham, Lion, Bayern and Seydlitz to the raider Emden, the minelayer Bremse, E11 and U 35.
-- **Second World War:** 49 American, British, German and Japanese ships, including Iowa, South Dakota, Bismarck, Tirpitz, Yamato, Warspite, Rodney, Scharnhorst, Enterprise, Essex, Illustrious, Shokaku, Belfast, Fletcher, U-96 and PT-109.
-- **Cold War:** 38 NATO and Soviet ships, including Nimitz, Bunker Hill, Arleigh Burke, Little Rock, Leahy, Antrim, Kashin, Kresta II, Broadsword, Exeter, Invincible, Bremen, Kiev, Kirov, Slava, Krivak, Osa II, Trafalgar, Akula and Kilo.
-- **Modern:** 15 ships from the 1990s on, including Preble with her laser, Zumwalt, Daring, Sachsen, De Zeven Provinciën, Admiral Gorshkov, Nanchang (Type 055), Virginia, Astute, Severodvinsk and Kursk.
+**Status:** playable. More than a thousand classes of ship and submarine and nearly four hundred aircraft types, from the ironclads of the 1860s to the 2010s, with battles, a test drive, a mission editor, and an encyclopedia that shows every ship, aircraft, weapon, radar, director and sonar in 3D.
 
 What is simulated:
 
 - Shell flight from real muzzle velocities, armour penetration, torpedoes, missiles, point defence.
 - Damage above the waterline (fires, wrecked systems) kept apart from flooding below it, which is what sinks or capsizes a ship.
+- Fires that start where the hit was, grow, spread and are fought. Aircraft, fuel and bombs make them far worse on carriers.
+- Landings on a beach or an island: landing craft, air-cushion craft, amphibious tractors and helicopters, a garrison that fights back, troops who form up and attack, and guns and aircraft on call.
 - Minefields, minelaying, wire and influence sweeps, minehunting and CAPTOR.
 - Ahead-throwing mortars, rocket-carried torpedoes, supercavitating and nuclear torpedoes, anti-torpedo rockets.
 - Star shell, radio-guided bombs, sprinting, hypersonic and ballistic anti-ship missiles, a shipboard laser.
