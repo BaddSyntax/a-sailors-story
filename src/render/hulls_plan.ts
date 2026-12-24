@@ -157,7 +157,7 @@ function mast(y: PlanYard, x: number, z0: number, top: number, st: MastStyle, o:
 /** Sizes of a mount as drawn, for what it stands on. */
 function stand(y: PlanYard) {
   const { g, p, layout: l } = y, c = y.c; for (const m of c.mounts) {
-    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
+    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c|uk6_26c|uk47_40c|uk\d+mlc)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
     if (w.kind !== 'gun' && w.size < 1.1 && !w.train) continue; const bigGun = w.kind === 'gun' && w.cal > 100 && w.size > 2.9, aa = w.kind === 'gun' && w.cal < 65, r = bigGun ? w.size * (w.cal > 200 ? 0.6 : 0.52) : aa ? Math.max(0.62, w.size * (w.size > 1.3 ? 0.92 : 0.8)) : w.kind === 'torp' ? 1.35 : w.size * 0.5, [lo, hi] = l.foot(m.x, m.y, r, m.z + 0.2), over = Math.abs(m.y) + r * 0.7 > y.hb(m.x);
     if (over) { // Sponson built out from the side, tapering down to the plating.
       const s = Math.sign(m.y), hb = y.hb(m.x), base = Math.min(lo, y.z(m.x)), a = 8; void a; g.cyl(m.x, m.y, m.z - 0.25, m.z, r, r, p.steel, p.roof, K.DECK, 1, 18); const dz = Math.min(2.2, base - 1.2), foot: P2[] = [[m.x - r * 0.9, s * (hb - 0.6)], [m.x + r * 0.9, s * (hb - 0.6)], [m.x + r * 0.45, s * (hb - 0.05)], [m.x - r * 0.45, s * (hb - 0.05)]], tp: P2[] = [[m.x - r * 0.97, s * (hb - 0.6)], [m.x + r * 0.97, s * (hb - 0.6)], [m.x + r * 0.62, s * (Math.abs(m.y) + r * 0.72)], [m.x - r * 0.62, s * (Math.abs(m.y) + r * 0.72)]]; g.prism(foot, m.z - 0.25 - dz, m.z - 0.2, p.steel, p.steel, K.STEEL, tp); }
