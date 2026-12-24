@@ -55,7 +55,7 @@ function apar(y: Yard, x: number, z0: number, z1: number, z2: number, foot: [num
 /** F124: flush block amidships, APAR tower forward, SMART-L on its own pedestal over the hangar. */
 export function sachsen(c: ShipClass) {
   const { y, g, d } = lay(c, { paint: 'bund', side: hex(0x868f91), deck: hex(0x4b5457), rake: [8, 1.4] }), S = y.p.steel, R = 10.9;
-  const roof = flush(y, -43, 25, 5.6, R, { t: 0.75, f: 0.2, a: 0.9 }); openRail(y, roof, R); flush(y, 25, 39.6, 7, 11.6, { k: 0.5, t: 0.8, f: 1, cut: 1.4, rail: true }); flush(y, 38.8, 46.8, 7.4, 9.3, { k: 1.8, t: 0.3, f: 0.5, cut: 1 });
+  const roof = flush(y, -43, 25, 5.7, R, { k: 0.28, t: 0.55, f: 0.2, a: 0.9 }); openRail(y, roof, R); flush(y, 25, 39.6, 7, 11.6, { k: 0.5, t: 0.8, f: 1, cut: 1.4, rail: true }); flush(y, 38.8, 46.8, 7.4, 9.3, { k: 1.8, t: 0.3, f: 0.5, cut: 1 });
   // Bridge above the forward block, its windows wrapping round.
   const br = sym([[29, 3.2], [27.4, 6], [20, 6.6]]); house(y, br, 11.5, 14.6, { lean: 0.3 }); glass(y, br, 13, 21); y.fit('msp500', 26.4, 0, 14.6); two((s) => { y.fit('satnato', 22.6, s * 4, 14.6); g.box(23.4, s * 6.9, 11.4, 3.4, 1.8, 0.2, S, y.p.roof); openRail(y, [[21.7, s * 6], [25.1, s * 6], [25.1, s * 7.8], [21.7, s * 7.8]], 11.6); }); y.fit('t1006', 24.4, 0, 14.6);
   // Tower and head.
@@ -69,14 +69,14 @@ export function sachsen(c: ShipClass) {
 export function dezeven(c: ShipClass) {
   const { y, g, d } = lay(c, { paint: 'bund', side: hex(0x8f9895), deck: hex(0x48534f), rake: [9, 1.8] }), S = y.p.steel, W = 8.4;
   const hr = flush(y, -42, -16, 5.6, 12.2, { t: 0.85, f: 1.6, a: 1.2 }); openRail(y, hr, 12.2); flush(y, -17, 9, 6, W, { t: 0.2, f: 0, a: 0, rail: true });
-  const fb = flush(y, 7, 35, 6.6, 14.7, { t: 1.1, f: 5, a: 1.4, cut: 3 }); openRail(y, fb, 14.7); const br = sym([[30.6, 2.6], [28.8, 5.9], [20.6, 6.3]]); house(y, br, 14.6, 17.2, { lean: 0.35 }); glass(y, br, 15.6, 21.4);
+  const fb = flush(y, 7, 35, 6.6, 14.7, { k: 0.3, t: 0.95, f: 5, a: 1.4, cut: 3 }); openRail(y, fb, 14.7); const br = sym([[30.6, 2.6], [28.8, 5.9], [20.6, 6.3]]); house(y, br, 14.6, 17.2, { lean: 0.35 }); glass(y, br, 15.6, 21.4);
   g.prism(sym([[37, 2.4], [36.2, 3.4], [29, 3.8]]), 7, 12.2, S, y.p.roof, K.DECK, sym([[36.6, 2.1], [35.8, 3], [29, 3.4]])); openRail(y, sym([[36.5, 2.2], [35.7, 3], [32.2, 3.2]]), 12.2);
   // Mast tower with the round satellite covers low on its shoulders.
   g.prism(quad(13, 0, 6, 4.8), 14.6, 17.4, S, y.p.roof, K.STEEL, quad(12.6, 0, 5, 3.9)); apar(y, 12, 17.4, 22.2, 28, [3.3, 3], 2.3, 3, 1.35); two((s) => { g.cyl(11, s * 4.9, 14.6, 17.4, 0.9, 0.8, S, y.p.roof, K.STEEL, 1, 18); y.fit('satnato', 11, s * 4.9, 17.4); y.fit('sabre', 22, s * 4.2, 17.2, s * 1.57); }); g.box(18.6, 0, 14.6, 2.2, 3, 4.6, S, y.p.roof); y.fit('sirius', 18.6, 0, 19.2); y.fit('scout', 27, 0, 17.2);
   // House in the waist, funnel, hangar roof and the search radar.
   house(y, quad(-6.6, 0, 7.2, 4.8), W, 13.2, { lean: 0.3 }); uptake(y, -5.4, 13.2, 17.6, 3.2, 3.1, 2, 0.2); house(y, quad(-27.6, 0, 9.4, 5.4), 12.2, 14, { lean: 0.3 }); g.prism(oct(-30, 3), 14, 17.4, S, y.p.roof, K.STEEL, oct(-30, 1.8)); g.cyl(-30, 0, 17.3, 17.9, 1.6, 1.4, S, y.p.roof, K.STEEL, 1, 22); y.fit('smartl', -30, 0, 17.9); g.prism(quad(-18.4, 0, 1.3, 1.6), 12.2, 15.8, S, BLK, K.STEEL, quad(-18.4, 0, 1, 1.3));
   launch(y, -9.6, 7.2, W, 7); two((s) => { whip(y, -20.6, s * 4.8, 14, 9, s); whip(y, -13.4, s * 4.4, 13.2, 8, s * 3); whip(y, -1, s * 4, 13.2, 10, s * 2); y.fit('srboc', 15.4, s * 5.2, 14.7, s * 1.2); y.fit('srboc', 18, s * 5.2, 14.7, s * 1.2); g.box(-36.4, s * 5.6, 12.2, 2.6, 1.4, 1.2, S, y.p.roof); for (const x of [-32, -28.4, -24.8]) g.box(x, s * (y.hb(x) - 0.62), 10.3, 2.4, 0.12, 1.1, shade(S, 0.7), S); });
-  canisters(y, [-23, -24.6, 22, 23.6], 6.9, 12.2); door(y, -41.6, 0, d(-42) + 0.1, 7.4, 5.4); aft(y, -57, 5.8, -42.6); sideNo(y, 'F802', 49, 4.8, 2.4, PALE); return finish(y, [9.9, 27.3, 2.2], { water: 57, keep: [[-57, 0, 10]] });
+  canisters(y, [-23, -24.6, 22, 23.6], 6.9, 12.2); g.box(-41.4, 0, d(-42) - 0.1, 1.3, 8.4, 5.9, S, S); door(y, -42.08, 0, d(-42) + 0.05, 7.4, 5.4); aft(y, -57, 5.8, -42.6); sideNo(y, 'F802', 49, 4.8, 2.4, PALE); return finish(y, [9.9, 27.3, 2.2], { water: 57, keep: [[-57, 0, 10]] });
 }
 /** Project 22350: a low flush hull, one big pyramid with four dark arrays, everything else kept down. */
 export function gorshkov(c: ShipClass) {
