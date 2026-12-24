@@ -27,6 +27,12 @@ gun('ru75_50c', '75 mm/50 Canet in a gunport', { cal: 75, len: 50, mass: 4.9, v0
 gun('se152_50', '152 mm/50 Bofors 1912 single', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 1, rounds: 150, size: 2.6, armor: 125 });
 gun('se152_50t', '152 mm/50 Bofors 1912 twin', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 2, rounds: 300, size: 3.8, armor: 125 });
 gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7, v0: 900, maxElev: 45, maxRange: 25500, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
+gun('uk4_44t', '4"/44 BL Mk IX triple', { cal: 101.6, len: 44, mass: 14.1, v0: 800, maxElev: 30, maxRange: 12660, rof: 18, barrels: 3, rounds: 360, size: 2.9, ap: false });
+gun('uk6_50', '6"/50 BL Mk XI', { cal: 152.4, len: 50, mass: 45.4, v0: 884, maxElev: 15, maxRange: 13100, rof: 6, barrels: 1, rounds: 150, size: 2.7 });
+gun('uk6_45t', '6"/45 BL Mk VII twin', { cal: 152.4, len: 45, mass: 45.4, v0: 773, maxElev: 14, maxRange: 11200, rof: 8, barrels: 2, rounds: 260, size: 3.4, armor: 127 });
+gun('uk55_50', '5.5"/50 BL Mk I', { cal: 139.7, len: 50, mass: 37.2, v0: 850, maxElev: 25, maxRange: 16250, rof: 10, barrels: 1, rounds: 150, size: 2.6 });
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);
+like('uk18s', 'det1', { name: '18" single deck tube', speed: 30, range: 1500, warhead: 90, engage: 1100, rounds: 2 } as Partial<Weapon>);
+like('uk21s', 'det1', { name: '21" single deck tube', speed: 45, range: 4115, warhead: 181, rounds: 2 } as Partial<Weapon>);
 like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
