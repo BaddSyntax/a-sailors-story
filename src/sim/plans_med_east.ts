@@ -23,7 +23,7 @@ export const PLANS_MED_EAST: Plan[] = [
     id: 'mussa', name: 'Mussa ibn Nussair', cls: 'Assad class, helicopter version', nation: 'Iraq', type: 'PG', role: 'Missile corvette', year: 1986, dim: [62.3, 9.3, 2.6], t: [600, 675], kts: 37.5, power: '24,400 bhp diesel, 4 shafts', crew: 51, range: '4,000 nm at 18 kts', air: [['ab212', 1]],
     blurb: 'One of two with a sliding hangar and a deck over the stern in place of four of the missiles. War with Iran and then the embargo of 1990 kept her at La Spezia, where an Iraqi crew waited for her for years.',
     smooth: 1, num: 'F210', hull: { z: [0, 2.9, 60, 3, 100, 4.7], rake: 3.2, bow: 'raked', stern: 'transom', ports: 0 },
-    parts: [['h', 0.8, 46, 0.86, 2.4], ['p', 11, 4.3], ['h', 23.6, 36, 0.62, 4.6], ['h', 46, 73.6, 0.68, 4.8, { ch: 0.8 }], ['b', 66, 73.4, 0.6, 'late', 1, { top: 9.8 }], ['h', 58, 65, 0.4, 1.6], ['m', 58.4, 18, 'lattice', { at: 17, r: 1, yards: [15.6, 1.8] }], ['g', 'ran11', 58.4, 0, 18.4], ['m', 57, 23, 'pole', { yards: [] }], ['g', 'rtn10', 69.6, 0, 0.5], ['g', 'rtn20', 62.6, 0, 0.2], ['v', [55.6], 0.3, 0.35], ['w', 93, 0.6]],
+    parts: [['h', 0.8, 46, 0.86, 2.4], ['p', 11, 3.3], ['h', 23.6, 36, 0.62, 4.6], ['h', 46, 73.6, 0.68, 4, { ch: 0.8 }], ['b', 66, 73.4, 0.6, 'late', 1, { top: 9.4 }], ['h', 58, 65, 0.4, 1.6], ['m', 58.4, 18, 'lattice', { at: 17, r: 1, yards: [15.6, 1.8] }], ['g', 'ran11', 58.4, 0, 18.4], ['m', 57, 23, 'pole', { yards: [] }], ['g', 'rtn10', 69.6, 0, 0.5], ['g', 'rtn20', 62.6, 0, 0.2], ['v', [55.6], 0.3, 0.35], ['w', 93, 0.6]],
     guns: [['us76_62', 79.4, 0, 0.05], ['it40t', 50, 0, 0.1], ['otomat1', 40.6, 0.5, 0.05, { face: 28 }]],
   },
   {
