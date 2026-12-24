@@ -2,6 +2,7 @@ import type { MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
 import { cls, hullAt } from './shipdef.ts';
 import { WEAPONS } from './weapons.ts';
 import { GEARS } from './gear.ts';
+import { nudge, settle } from './sweep.ts';
 import './weapons_plan.ts';
 import './weapons_euro.ts';
 
@@ -83,11 +84,11 @@ export function stations(p: Plan): number[][] {
 }
 
 // ---- solids: what the parts stand on, and what blocks a gun
-export interface Solid { x0: number; x1: number; /** half widths aft and forward */ h0: number; h1: number; y: number; z0: number; z1: number; /** round: radius along the ship */ round?: boolean; part: number; /** too light to stand on */ thin?: boolean; glass?: boolean; style?: BridgeStyle; level?: number }
+export interface Solid { x0: number; x1: number; /** half widths aft and forward */ h0: number; h1: number; y: number; z0: number; z1: number; /** round: radius along the ship */ round?: boolean; part: number; /** too light to stand on */ thin?: boolean; glass?: boolean; style?: BridgeStyle; level?: number; /** recesses cut out for the mounts beside it: middle and radius */ bites?: [number, number, number][] }
 export const at = (p: Plan, x: number) => (x / 100 - 0.5) * p.dim[0];
-const inside = (s: Solid, x: number, y: number, m = 0) => { if (x < s.x0 - m || x > s.x1 + m) return false; const f = (x - s.x0) / (s.x1 - s.x0 || 1), c = (s.x0 + s.x1) / 2, h = s.round ? s.h0 * Math.sqrt(Math.max(0, 1 - ((x - c) / ((s.x1 - s.x0) / 2 + m)) ** 2)) : s.h0 + (s.h1 - s.h0) * Math.max(0, Math.min(1, f)); return Math.abs(y - s.y) <= h + m; };
+const inside = (s: Solid, x: number, y: number, m = 0) => { if (x < s.x0 - m || x > s.x1 + m) return false; if (s.bites?.some(([bx, by, r]) => Math.hypot(x - bx, y - by) < r - m)) return false; const f = (x - s.x0) / (s.x1 - s.x0 || 1), c = (s.x0 + s.x1) / 2, h = s.round ? s.h0 * Math.sqrt(Math.max(0, 1 - ((x - c) / ((s.x1 - s.x0) / 2 + m)) ** 2)) : s.h0 + (s.h1 - s.h0) * Math.max(0, Math.min(1, f)); return Math.abs(y - s.y) <= h + m; };
 export class Layout {
-  p: Plan; hull: number[][]; solids: Solid[] = []; stub: ShipClass;
+  p: Plan; hull: number[][]; solids: Solid[] = []; stub: ShipClass; /** small shifts that let mounts turn, by plan entry */ nudge = new Map<string, [number, number, number]>(); /** what kept a house from being cut back */ held = new Map<string, string>();
   constructor(p: Plan) { this.p = p; this.hull = stations(p); this.stub = { L: p.dim[0], B: p.dim[1], T: p.dim[2], hull: this.hull } as ShipClass; p.parts.forEach((q, i) => this.part(q, i)); }
   deck(x: number) { const e = this.p.dim[0] * 0.4999; return hullAt(this.stub, Math.max(-e, Math.min(e, x))); }
   /** Height of the deck or roof at a point. Beyond the ship's side the deck edge counts. */
@@ -149,8 +150,8 @@ function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (
 const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
 export function mountsOf(l: Layout): MountDef[] {
   const p = l.p, B = p.dim[1] / 2, out: MountDef[] = [], big = Math.max(0, ...p.guns.map(([w]) => { const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); return k.kind === 'gun' ? k.cal : 0; }));
-  for (const [w, xs, y = 0, up = 0, o = {}] of p.guns) [xs].flat().forEach((px, i) => {
-    const k = WEAPONS[w], x = at(p, px), hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
+  for (const [gi, [w, xs, y = 0, up = 0, o = {}]] of p.guns.entries()) [xs].flat().forEach((px, i) => {
+    const from = `${gi}.${i}`, [dx, dy, dz] = l.nudge.get(from) ?? [0, 0, 0], k = WEAPONS[w], x = at(p, px) + dx, hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
     for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
       let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, (e.z - 2.55 + u) / e.z)); Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - 0.95 : e.hb - 0.95); }
       // Light mounts step aside when a house takes up their place: outboard along the deck, else inboard onto the roof.
@@ -158,7 +159,7 @@ export function mountsOf(l: Layout): MountDef[] {
         const lim = Math.max(0.6, e.hb - Math.min(1, k.size * 0.45)), r = k.size * 0.5, bad = (v: number) => { const [lo, hi] = l.foot(x, s * v, r, 999); return hi - lo > 0.6 && hi > l.top(x, s * v) + 0.4; }, v0 = Math.min(Math.abs(Y), k.kind === 'gun' && k.cal > 100 ? 99 : lim); let v = v0;
         if (bad(v)) { while (v < lim && bad(v)) v += 0.25; if (bad(v) || v > lim) { v = v0; while (v > 0.5 && bad(v)) v -= 0.25; if (bad(v)) v = v0; } } Y = s * v;
       }
-      const z = o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : l.top(x, Y) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03)));
+      Y += s * dy; const z = dz + (o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : l.top(x, Y) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03))));
       const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
@@ -169,7 +170,7 @@ export function mountsOf(l: Layout): MountDef[] {
         else { let a = 90, b = 90; const bl = (t: number) => blocked(l, x, Y, z, w, -s * t, self); while (a > 5 && !bl(a - 5)) a -= 5; while (b < 175 && !bl(b + 5)) b += 5; if (c) { a = Math.max(a, 25); b = Math.min(b, 155); if (x > 0) b = Math.min(b, 135); else a = Math.max(a, 45); } face = -s * Math.round((a + b) / 2); if (Number.isNaN(arc)) arc = Math.max(20, Math.min(c ? 65 : 100, Math.round((b - a) / 2) - 2)); }
       }
       if (Number.isNaN(arc)) arc = hull ? 12 : k.train === 0 && k.kind !== 'gun' ? 12 : Math.max(20, clear(face, 150) - 2);
-      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
+      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { from, w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
       if (k.kind === 'torp' && k.train && !s) { m.stow = o.stow ?? (x >= 0 ? 0 : 180); if (o.face === undefined) { m.face = 90; m.arc = 180; } } else if (o.stow !== undefined) m.stow = s ? -s * Math.abs(o.stow) : o.stow; if (boxed && m.stow === undefined) m.stow = wait; if (o.rounds) m.rounds = o.rounds; out.push(m);
     }
   });
@@ -195,7 +196,8 @@ export function rules(p: Plan, l: Layout) {
 }
 const layouts = new Map<string, Layout>();
 export const PLANS: Record<string, Plan> = {};
-export function layoutOf(id: string) { let l = layouts.get(id); if (!l) layouts.set(id, (l = new Layout(PLANS[id]))); return l; }
+/** The plan laid out, with its houses cut back from the turrets. */
+export function layoutOf(id: string) { let l = layouts.get(id); if (!l) { layouts.set(id, (l = new Layout(PLANS[id]))); const go = () => { for (let i = 0; i < 3 && settle(l!, mountsOf(l!)); i++); }; go(); for (let i = 0; i < 2 && nudge(l, mountsOf(l)); i++) go(); } return l; }
 const HEAVY = ['hull', 'mounts', 'batteries', 'accel', 'turn', 'eye', 'top', 'radar', 'airR', 'sonar', 'citadel', 'superstr', 'tds', 'crew', 'range', 'searchlights', 'smoke', 'magRisk'] as const;
 /** The class data of a plan. The parts that need working out wait until somebody asks for them, so a long list of plans costs nothing at start. */
 export function shipOf(p: Plan): ShipClass {

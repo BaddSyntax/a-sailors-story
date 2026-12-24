@@ -13,6 +13,7 @@ import './mounts_plan.ts';
 import './mounts_plan_usa.ts';
 import './mounts_euro.ts';
 import { WEAPONS } from '../sim/weapons.ts';
+import { bitten } from '../sim/sweep.ts';
 
 /* Draws a ship from its plan in sim/shipplan.ts: hull, houses, bridge, funnels, masts and fittings. */
 /** Hull and deck colours by nation, for steel decks and painted sides. */
@@ -91,6 +92,8 @@ function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: numbe
   const arc = (x: number, hw: number, dir: number) => { const R = Math.min(hw, l * 0.45), n = 6; for (let i = 0; i <= n; i++) { const t = -Math.PI / 2 + (Math.PI * i) / n; pts.push([x + dir * (Math.cos(t) * R - R), s.y + dir * Math.sin(t) * hw]); } };
   if (s.round) { for (let i = 0; i < 20; i++) { const t = (i / 20) * 6.2832; pts.push([(s.x0 + s.x1) / 2 + Math.cos(t) * (l / 2), s.y + Math.sin(t) * a]); } }
   else { if (o.r) arc(s.x1, b, 1); else pts.push([s.x1 - ch, s.y - b], [s.x1, s.y - b + ch], [s.x1, s.y + b - ch], [s.x1 - ch, s.y + b]); if (o.r === 2) arc(s.x0, a, -1); else pts.push([s.x0 + ch * 0.6, s.y + a], [s.x0, s.y + a - ch * 0.6], [s.x0, s.y - a + ch * 0.6], [s.x0 + ch * 0.6, s.y - a]); }
+  // Recesses for the mounts that turn beside it.
+  if (s.bites) { const d: P2[] = []; pts.forEach((u, i) => { const v = pts[(i + 1) % pts.length], n = Math.max(1, Math.ceil(Math.hypot(v[0] - u[0], v[1] - u[1]) / 0.7)), near = s.bites!.some(([x, yy, r]) => Math.hypot(Math.max(Math.min(u[0], v[0]) - x, 0, x - Math.max(u[0], v[0])), Math.max(Math.min(u[1], v[1]) - yy, 0, yy - Math.max(u[1], v[1]))) < r); for (let k = 0; k < (near ? n : 1); k++) d.push([u[0] + ((v[0] - u[0]) * k) / n, u[1] + ((v[1] - u[1]) * k) / n]); }); pts.length = 0; pts.push(...d.map(([x, yy]) => bitten(s, x, yy))); }
   // Sink the foot to the deck wherever the sheer falls away beneath it.
   let z0 = s.z0; for (const [x, yy] of pts) { const u = y.z(x); if (Math.abs(yy) < y.hb(x) + 0.5 && u < z0 && z0 - u < 1.6) z0 = u - 0.05; } const cx = (s.x0 + s.x1) / 2, h = s.z1 - s.z0, lean = o.lean ?? 0, top = lean ? pts.map(([x, yy]): P2 => [x - Math.sign(x - cx) * Math.min(Math.abs(x - cx), lean), yy - Math.sign(yy - s.y) * Math.min(Math.abs(yy - s.y), lean)]) : pts;
   const levels = Math.max(1, Math.round(h / 2.6)), planked = o.deck && y.plan.year < 1950; g.prism(pts, z0, s.z1, p.steel, planked ? TEAK : late && (y.c.nation === 'USSR' || y.c.nation === 'Russia') ? hex(0x60463d) : p.roof, planked ? K.TEAK : K.DECK, top);
@@ -190,7 +193,7 @@ declare module './yard.ts' { interface Yard { layout: ReturnType<typeof layoutOf
 /** Builds the whole ship. */
 export function planHull(c: ShipClass): Yard {
   const p = PLANS[c.id], l = layoutOf(c.id); Yard.prototype.layout = l; const y = new PlanYard(c, p); y.layout = l; const { g } = y, B = c.B / 2, L = c.L, X = (v: number) => at(p, v), top = (x: number, yy: number) => Math.max(l.top(x, yy), y.z(x));
-  const busy: [number, number, number][] = []; stand(y);
+  const busy: [number, number, number][] = [], hollow = (x: number, yy: number) => l.solids.some((s) => s.bites?.some(([bx, by, r]) => Math.hypot(x - bx, yy - by) < r + 0.5)); stand(y);
   p.parts.forEach((q, i) => {
     const mine = l.solids.filter((s) => s.part === i);
     switch (q[0]) {
@@ -202,8 +205,8 @@ export function planHull(c: ShipClass): Yard {
       case 'o': { const [, xs, yy, len = 8, up = 0.35] = q; for (const a of xs) for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = Math.max(yy * B, 0) * s, z = top(x, Math.min(Math.abs(Y), y.hb(x) - 0.4) * Math.sign(Y || 1)); y.boat(x, Y, z + up, len, len * 0.26); for (const d of [-0.32, 0.32]) { g.box(x + d * len, Y, z - 0.05, 0.3, len * 0.18, up + 0.1, y.p.steel, y.p.roof); if (yy > 0.45) g.tube([x + d * len, Y - s * len * 0.17, z], [x + d * len, Y - s * 0.1, z + up + 2.5], 0.12, 0.09, y.p.steel, 5); } busy.push([x, Y, len * 0.6]); } break; }
       case 'k': { const [, a, yy, h, reach, ty = 0] = q; for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); y.crane(x, Y, z - 0.05, h * 0.42, x + (reach / 100) * L, s * ty * B, z + h); busy.push([x, Y, 1.4]); } break; }
       case 'c': { const [, a, yy, len, deg] = q; for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); y.catapult(x, Y, z + 0.9, len, (s * deg * Math.PI) / 180); g.cyl(x, Y, z - 0.1, z + 0.4, 1.7, 1.7, y.p.steel, y.p.roof); busy.push([x, Y, len * 0.5]); } break; }
-      case 'l': { const [, xs, yy, up = 0] = q; for (const a of xs) for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); if (up) { g.cyl(x, Y, z - 0.1, z + up, 0.55, 0.5, y.p.steel, null, K.STEEL, 0.8, 12); g.cyl(x, Y, z + up - 0.12, z + up, 1, 1, y.p.steel, y.p.roof, K.DECK, 1, 14); } y.light(x, Y, z + up); } break; }
-      case 'v': { const [, xs, yy, r = 0.45] = q; for (const a of xs) for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); g.cyl(x, Y, z - 0.05, z + 2.1 * r / 0.5, r, r, y.p.steel, null, K.STEEL, 1, 12); g.tube([x - r * 0.4, Y, z + (2.15 * r) / 0.5], [x + r * 1.4, Y, z + (2.35 * r) / 0.5], r * 1.1, r * 1.4, y.p.steel, 10); g.tube([x + r * 1.39, Y, z + (2.35 * r) / 0.5], [x + r * 1.42, Y, z + (2.35 * r) / 0.5], r * 1.2, r * 1.2, y.plan.paint === 'victorian' || y.plan.paint === 'white' ? hex(0x8c2f24) : DK, 10, K.DARK); busy.push([x, Y, 1]); } break; }
+      case 'l': { const [, xs, yy, up = 0] = q; for (const a of xs) for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); if (hollow(x, Y)) continue; if (up) { g.cyl(x, Y, z - 0.1, z + up, 0.55, 0.5, y.p.steel, null, K.STEEL, 0.8, 12); g.cyl(x, Y, z + up - 0.12, z + up, 1, 1, y.p.steel, y.p.roof, K.DECK, 1, 14); } y.light(x, Y, z + up); } break; }
+      case 'v': { const [, xs, yy, r = 0.45] = q; for (const a of xs) for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); if (hollow(x, Y)) continue; g.cyl(x, Y, z - 0.05, z + 2.1 * r / 0.5, r, r, y.p.steel, null, K.STEEL, 1, 12); g.tube([x - r * 0.4, Y, z + (2.15 * r) / 0.5], [x + r * 1.4, Y, z + (2.35 * r) / 0.5], r * 1.1, r * 1.4, y.p.steel, 10); g.tube([x + r * 1.39, Y, z + (2.35 * r) / 0.5], [x + r * 1.42, Y, z + (2.35 * r) / 0.5], r * 1.2, r * 1.2, y.plan.paint === 'victorian' || y.plan.paint === 'white' ? hex(0x8c2f24) : DK, 10, K.DARK); busy.push([x, Y, 1]); } break; }
       case 't': for (const s of mine) { g.cyl((s.x0 + s.x1) / 2, s.y, s.z0 - 0.3, s.z1, s.h0, s.h0, y.p.steel, y.p.roof, K.DECK, 1, 20); if (s.h0 > 1.6) ringRail(y, (s.x0 + s.x1) / 2, s.y, s.z1, s.h0 - 0.1, s.h0 - 0.1, 14); } break;
       case 'r': for (const a of q[1]) two((s) => { const x = X(a), Y = s * q[2] * B; y.raft(x, Y, top(x, Y)); busy.push([x, Y, 1.3]); }); break;
       case 'w': y.breakwater(X(q[1]), Math.min(6, y.hb(X(q[1])) * 0.75), q[2] ?? (L > 130 ? 1.2 : 0.7)); break;

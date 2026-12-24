@@ -7,6 +7,7 @@ import { GEARS } from '../sim/gear.ts';
 import type { ShipClass } from '../sim/shipdef.ts';
 import type { Layout } from '../sim/shipplan.ts';
 import { WEAPONS } from '../sim/weapons.ts';
+import { sweepFaults } from '../sim/sweep.ts';
 import { buildHull } from '../render/hulls.ts';
 import { mountModel } from '../render/mounts.ts';
 
@@ -47,6 +48,7 @@ export function check(id: string, draw = true): { faults: Fault[]; tris: number;
     if (k.kind === 'gun' && m.arc < (m.y ? 24 : 75)) bad(`${tag}: arc only ${m.arc} either side`); if (k.kind === 'gun' && !m.y && !isCase(m.w) && m.x > L * 0.2 && m.face === 180) bad(`${tag}: forward gun faces aft`, false); if (k.kind === 'gun' && !m.y && m.x < -L * 0.25 && m.face === 0) bad(`${tag}: after gun faces forward`, false);
     for (let j = i + 1; j < ms.length; j++) { const o = ms[j]; if (m.z < 0 || o.z < 0) continue; const q = WEAPONS[o.w], d = Math.hypot(m.x - o.x, m.y - o.y), a = Math.min(reachOf(m.w), m.y || k.size > 3 ? 99 : 99) * 0.66, b = reachOf(o.w) * 0.66, dz = Math.abs(m.z - o.z), low = m.z < o.z ? k : q, h = low.kind === 'gun' ? Math.max(1.3, low.size * 0.45) : 1.6; if (d < a + b && dz < h) bad(`${tag} overlaps ${o.w} at ${(o.x / L * 100 + 50).toFixed(1)}% (${d.toFixed(1)} m apart)`); }
   });
+  for (const f of sweepFaults(l, ms)) bad(f);
   if (draw) { const h = buildHull(c); tris = h.geo.p.length / 9; for (const m of ms) if (m.z > 0) { const q = mountModel(m.w, h.paint); if (!q.base.p.length) bad(`no model for ${m.w}`, false); } if (!h.geo.p.every(Number.isFinite)) bad('geometry is not finite'); gearFaults(h.fitted, l, c, bad); if (tris > LIMIT[c.type]) bad(`${Math.round(tris)} triangles in the hull`); if (h.funnels.some((f) => !f.every(Number.isFinite))) bad('funnel position'); }
   return { faults, tris, bytes: JSON.stringify(p).length, tonnes };
 }
