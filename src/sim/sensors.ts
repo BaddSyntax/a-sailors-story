@@ -1,5 +1,6 @@
 import type { Contact, Ship, World } from './world.ts';
 import { clamp, DEG, KTS } from './math.ts';
+import { WEAPONS } from './weapons.ts';
 import type { AirObj, MslRun } from './missiles.ts';
 import { starlit } from './undersea.ts';
 import { cavNoise, snorting } from './subs.ts';
@@ -27,8 +28,37 @@ export function smokeBetween(w: World, ax: number, ay: number, bx: number, by: n
   return o;
 }
 
+/* Sighting by night after the charts D2 and D5 of Seekrieg 5: how far one ship makes out another depends on the height of the lookout, the size of the target, the clearness of the air and the moon. */
+const YD = 0.9144;
+/** Size of a target from -1, boats and surfaced submarines, over 1, destroyers, to 4, battleships. */
+export const targetSize = (o: Ship) => (o.cls.maxDepth || o.cls.full < 500 ? -1 : clamp(Math.log10(o.cls.full / 1500) * 2.45, -1, 4));
+/** How clear the air is: 0 haze, 1 very clear, 2 exceptionally clear. */
+const clearness = (w: World) => clamp(w.weather.vis >= 24000 ? 1 + (w.weather.vis - 24000) / 16000 : (w.weather.vis - 6000) / 18000, 0, 2);
+const between = (k: number, a: number, b: number, c: number) => (k < 1 ? a + (b - a) * k : b + (c - b) * (k - 1));
+/** Moonlight that comes through the clouds, 0 to 1. */
+export const moonlight = (w: World) => clamp((w.moon * (1 - 0.8 * w.weather.cloud)) / 0.5, 0, 1);
+/** How far a searchlight shows a target. */
+export const beamReach = (w: World, o: Ship) => { const s = targetSize(o), k = clamp((s + 1) / 5, 0, 1); return between(clearness(w), 1500 + 2500 * k, 2000 + 4000 * k, 3500 + 6500 * k) * YD; };
+/** Where the beam of a searchlight ends. */
 export function lit(w: World, o: Ship) {
-  return w.ships.some((s) => s.lightOn && !s.sunk && s.side !== o.side && s.depth < 1 && s.targetId === o.id && Math.hypot(s.x - o.x, s.y - o.y) < 9000);
+  return w.ships.some((s) => s.lightOn && !s.sunk && s.side !== o.side && s.depth < 1 && s.targetId === o.id && Math.hypot(s.x - o.x, s.y - o.y) < beamReach(w, o));
+}
+const burning = (o: Ship) => o.fire > 1 || o.out;
+/** A burning ship or a star shell beyond the target shows it as a black shape. */
+const behind = (s: Ship, o: Ship, x: number, y: number) => { const a = o.x - s.x, b = o.y - s.y, c = x - s.x, d = y - s.y, R = Math.hypot(a, b), Q = Math.hypot(c, d); return Q > R + 300 && Q < R + 9000 && a * c + b * d > R * Q * 0.992; };
+/** Range at which a ship is made out in the dark, with three chances in four, m. */
+export function nightRange(w: World, s: Ship, o: Ship) {
+  const h = Math.sqrt(eyeHeight(s) * 3.28), z = targetSize(o), k = clearness(w), good = 1280 + 547 * h + 380 * z, v = s.spd / KTS, u = o.spd / KTS;
+  let r = between(k, good * 0.65, good, 2764 + 862 * h + 780 * z) * YD * (0.6 + 0.4 * moonlight(w)) * (u < 10 ? 0.8 : u > 29 ? 1.2 : 1) * (v < 1 ? 1.4 : v < 15 ? 1.1 : 1) * (s.cls.type === 'AK' ? 0.85 : 1);
+  // Japanese lookouts had the best night glasses and the most practice.
+  if (s.cls.nation === 'Japan' && s.cls.year < 1950) r *= 1.25;
+  if (w.ships.some((q) => q !== o && q !== s && !q.sunk && burning(q) && behind(s, o, q.x, q.y)) || w.stars.some((q) => w.t > q.t0 && w.t < q.until && behind(s, o, q.x, q.y))) r *= 2.5;
+  if (w.weather.vis < 6000) r = Math.min(r, w.weather.vis * 0.6); return r;
+}
+/** Range at which a ship gives itself away in the dark, by its own light or somebody else's, m. */
+export function glareRange(w: World, o: Ship) {
+  const k = clearness(w); let r = 0; if (w.t - o.lastFired < 12) r = o.cls.mounts.some((m) => { const g = WEAPONS[m.w]; return g.kind === 'gun' && g.cal >= 152; }) ? between(k, 10000, 15000, 22000) : between(k, 8000, 12000, 17500);
+  if (burning(o)) r = Math.max(r, between(k, 24000, 33000, 58000)); if (o.lightOn) r = Math.max(r, between(k, 20000, 28000, 50000)); if (starlit(w, o) || lit(w, o)) r = Math.max(r, 16000); return r * YD;
 }
 
 export function visualRange(w: World, s: Ship, o: Ship) {
@@ -36,17 +66,17 @@ export function visualRange(w: World, s: Ship, o: Ship) {
   if (!eye || !top) return 0;
   const geo = horizon(eye) + horizon(top);
   if (o.depth > 1) return Math.min(geo, (snorting(o) ? 3000 : 1700) * w.light * Math.max(0.15, 1 - w.weather.wind * 0.12)); // a periscope and its feather, or a snorkel and its exhaust
-  const size = Math.sqrt(o.cls.L / 250), dark = w.light < 0.95;
-  // Low hulls melt into the dark; Japanese lookouts had the best night glasses and the most practice.
-  let night = 40000 * Math.pow(w.light, 1.25) * size * (o.cls.type === 'SS' ? 0.4 : o.cls.type === 'PT' ? 0.55 : 1) * (s.cls.nation === 'Japan' ? 1.35 : 1);
-  if (dark) {
-    if (w.t - o.lastFired < 12) night = Math.max(night, 22000);
-    if (o.fire > 1) night = Math.max(night, 18000);
-    if (o.lightOn) night = Math.max(night, 20000);
-    if (starlit(w, o)) night = Math.max(night, 15000); if (lit(w, o)) night = Math.max(night, 11000);
-  }
-  return Math.min(geo, w.weather.vis * Math.sqrt(size) * (o.cls.type === 'SS' ? 0.6 : 1), night);
+  const size = Math.sqrt(o.cls.L / 250), day = w.weather.vis * Math.sqrt(size) * (o.cls.type === 'SS' ? 0.6 : 1), dusk = clamp((w.light - 0.27) / 0.6, 0, 1); if (dusk >= 1) return Math.min(geo, day);
+  const dark = Math.min(day, nightRange(w, s, o)); return Math.min(geo, Math.max(dark + (day - dark) * dusk * dusk, Math.min(glareRange(w, o), w.weather.vis * 1.4)));
 }
+/** Luck of the lookouts after chart D4: some see farther than the chart says for a couple of minutes, others are late. Whoever has the target already keeps it a little longer. */
+function luck(w: World, s: Ship, o: Ship, has: boolean) {
+  if (w.light > 0.6) return 1; const n = Math.floor(w.t / 120), x = Math.sin((s.id + 1) * 12.9898 + (o.id + 1) * 78.233 + n * 37.719 + w.hour0 * 4.17) * 43758.5453, u = x - Math.floor(x), k = u < 0.1 ? 1.6 : u < 0.4 ? 1.35 : u < 0.75 ? 1.1 : u < 0.95 ? 0.85 : 0.6; return has ? Math.max(1.15, k) : k;
+}
+/** Gun radar that can lay the guns on a target nobody sees. */
+const blindFire = (s: Ship) => radarUp(s) && s.cls.radar.some((r) => r.fc);
+/** May this ship's guns open up on a contact? Until the fifties she has to see it herself, or have it on her own gun radar: a report from another ship is not enough. */
+export const sighted = (w: World, s: Ship, c: Contact) => s.cls.year >= 1950 || w.t - (c.eyes[s.id] ?? -999) < 20;
 
 export function radarRange(w: World, s: Ship, o: Ship) {
   if (!radarUp(s) || s.depth > 1 || (o.depth > 1 && !snorting(o))) return 0;
@@ -120,19 +150,19 @@ export function updateContacts(w: World) {
     for (const o of w.ships) {
       if (o.side === side) continue;
       if (o.sunk) { map.delete(o.id); continue; }
-      let src: Contact['src'] | null = null, err = 1e9; const own: number[] = []; let link = false;
+      const had = map.get(o.id), eyes: Record<number, number> = had?.eyes ?? {}; let src: Contact['src'] | null = null, err = 1e9; const own: number[] = []; let link = false;
       for (const s of w.ships) {
         if (s.side !== side || s.sunk) continue;
         const d = Math.hypot(o.x - s.x, o.y - s.y);
-        const see = d < visualRange(w, s, o) && smokeBetween(w, s.x, s.y, o.x, o.y) < 1.3;
-        let got = see; if (see) { src = 'visual'; err = Math.min(err, d * 0.004); }
-        if (d < radarRange(w, s, o)) { if (src !== 'visual') src = 'radar'; err = Math.min(err, d * 0.0025 + 15); got = true; }
+        const see = d < visualRange(w, s, o) * (o.depth > 1 ? 1 : luck(w, s, o, w.t - (eyes[s.id] ?? -999) < 5)) && smokeBetween(w, s.x, s.y, o.x, o.y) < 1.3;
+        let got = see; if (see) { eyes[s.id] = w.t; src = 'visual'; err = Math.min(err, d * 0.004); }
+        if (d < radarRange(w, s, o)) { if (src !== 'visual') src = 'radar'; err = Math.min(err, d * 0.0025 + 15); got = true; if (blindFire(s)) eyes[s.id] = w.t; }
         if (!got && d < sonarRange(w, s, o)) { got = true; src ??= 'sonar'; if (src === 'sonar') err = Math.min(err, s.cls.sonar!.active && o.depth > 2 ? 12 + d * 0.02 : d * (s.cls.year > 1950 ? 0.05 : 0.09)); }
         if (got) { own.push(s.id); link ||= linked(s); }
       }
       if (!src) for (const s of w.ships) { if (s.side !== side || s.sunk) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < esmRange(w, s, o)) { own.push(s.id); link ||= linked(s); src = 'esm'; err = Math.min(err, 300 + d * 0.05); } }
       for (const p of w.planes) {
-        if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { link = true; if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
+        if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { link = true; if (q === 'visual' && p.flight.home >= 0) eyes[p.flight.home] = w.t; if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
         if (p.dip && p.type.sonar && o.depth > 2 && d < dipRange(p, o)) { link = true; src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
       }
       if (o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && w.t - b.t0 > 20 && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { b.heard = { id: o.id, t: w.t, d }; if (src && src !== 'sonar') continue; link = true; src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }
@@ -142,7 +172,7 @@ export function updateContacts(w: World) {
       if (!old) w.events.push({ k: 'msg', side, level: 1, text: `${src === 'visual' ? 'Lookouts' : src === 'radar' ? 'Radar' : src === 'esm' ? 'Radar warning' : 'Sonar'}: new contact${src === 'visual' ? `, ${o.cls.cls}` : ''}` });
       map.set(o.id, {
         id: o.id, x: o.x + w.rng.gauss() * noise * (src === 'visual' ? 0 : 1), y: o.y + w.rng.gauss() * noise * (src === 'visual' ? 0 : 1),
-        vx: old ? old.vx + (vx - old.vx) * k * 0.4 : vx * 0.6, vy: old ? old.vy + (vy - old.vy) * k * 0.4 : vy * 0.6, err, t: w.t, src, live: true, firstT: old?.firstT ?? w.t, own, linked: link,
+        vx: old ? old.vx + (vx - old.vx) * k * 0.4 : vx * 0.6, vy: old ? old.vy + (vy - old.vy) * k * 0.4 : vy * 0.6, err, t: w.t, src, live: true, firstT: old?.firstT ?? w.t, own, eyes, linked: link,
       });
     }
   }

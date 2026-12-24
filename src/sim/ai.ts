@@ -7,13 +7,14 @@ import { mineCourse } from './undersea.ts';
 import { beachhead } from './landing.ts';
 import { aiSnort } from './subs.ts';
 import { scoutUp } from './air.ts';
+import { beamReach } from './sensors.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
 export function captain(w: World, s: Ship) {
   let t = pickTarget(w, s); if (s.order?.kind === 'attack') t = w.contact(s.side, s.order.target) ?? t;
   s.targetId = t ? t.id : -1;
-  s.lightOn = s.cls.searchlights > 0 && w.light < 0.4 && !!t && w.ships[t.id].depth < 1 && !s.radarOk && Math.hypot(t.x - s.x, t.y - s.y) < 8000;
+  s.lightOn = s.cls.searchlights > 0 && w.light < 0.4 && !!t && w.ships[t.id].depth < 1 && s.cls.year < 1950 && !(s.radarOk && s.radarOn && s.cls.radar.some((r) => r.fc)) && w.t - s.lastFired < 90 && Math.hypot(t.x - s.x, t.y - s.y) < beamReach(w, w.ships[t.id]);
   const y = s.cls.type;
   if (s.landing && !comb(w, s) && beachhead(w, s, steer)) { avoid(w, s); return; }
   if (s.cls.sweep || s.lay) { if (mineCraft(w, s, t)) { avoid(w, s); return; } }

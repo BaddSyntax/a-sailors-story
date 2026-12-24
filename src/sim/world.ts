@@ -11,7 +11,7 @@ import { solve } from './ballistics.ts';
 import type { Shot } from './ballistics.ts';
 import { ambient, windMs } from './weather.ts';
 import type { Weather } from './weather.ts';
-import { updateContacts } from './sensors.ts';
+import { sighted, updateContacts } from './sensors.ts';
 import type { Fire, Scorch } from './fires.ts';
 import { OLD, blast, damageTick, depthChargeHit, dudRate, hullPoints, nearMiss, shellHit, torpedoHit } from './damage.ts';
 import { captain } from './ai.ts';
@@ -60,7 +60,7 @@ export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: nu
 export interface TorpRun { w: Torpedo; from: number; x: number; y: number; hdg: number; run: number; aliveT: number; depth: number; tgt: number; spin: number; nuke?: boolean; /** missile that carried it */ as?: string }
 export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx: number; vy: number; air: number; depth: number; set: number }
 export interface Smoke { x: number; y: number; r: number; age: number; life: number; op: number }
-export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number; /** ships holding it on their own sensors */ own: number[]; /** at least one of those can pass it on */ linked: boolean }
+export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number; /** ships holding it on their own sensors */ own: number[]; /** when each ship last saw it herself or had it on her gun radar */ eyes: Record<number, number>; /** at least one of those can pass it on */ linked: boolean }
 export type Ev =
   | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
@@ -85,7 +85,7 @@ export const DT = 0.1;
 /** Standard deviation of one mount's elevation error, degrees. */
 const LAYING = 0.2;
 export class World {
-  vampT = [-99, -99]; quiet = 0; t = 0; tick = 0; hour: number; moon: number; weather: Weather; baseDepth: number; title: string;
+  vampT = [-99, -99]; quiet = 0; t = 0; tick = 0; hour: number; /** when the battle began */ hour0: number; moon: number; weather: Weather; baseDepth: number; title: string;
   ships: Ship[] = []; shells: Shell[] = []; torps: TorpRun[] = []; charges: Charge[] = []; smoke: Smoke[] = [];
   contacts: Map<number, Contact>[] = [new Map(), new Map()];
   clouds: Cloud[] = []; support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
@@ -95,7 +95,7 @@ export class World {
   /** the fight for an island */ ground: Ground | null = null; craft: Craft[] = []; zones: Zone[] = []; /** men ashore, lost, and taken off sinking ships, by side */ landed = [0, 0]; drowned = [0, 0]; saved = [0, 0]; landGoal: { side: number; need: number; minutes?: number } | null = null;
 
   constructor(s: Setup) {
-    this.rng = new Rng(s.seed); this.hour = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive;
+    this.rng = new Rng(s.seed); this.hour = this.hour0 = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive;
     s.ships.forEach((d, i) => {
       const c = SHIPS[d.cls], maxHp = hullPoints(c.std);
       this.ships.push({
@@ -239,7 +239,7 @@ export class World {
         if (o.sunk || o.out || !c.live || !knows(s, c) || (o.depth > 2 && !(w.kind === 'torp' && w.asw)) || (w.kind === 'gun' && o.cls.type === 'SS' && o.depth > 1)) continue;
         const d = Math.hypot(c.x - s.x, c.y - s.y);
         if (d > w.engage) continue;
-        let score = -d / w.engage + (c.id === s.targetId ? 0.6 : 0) + (c.id === b.targetId ? 0.2 : 0);
+        let score = -d / w.engage - (w.kind === 'gun' && !sighted(this, s, c) ? 3 : 0) + (c.id === s.targetId ? 0.6 : 0) + (c.id === b.targetId ? 0.2 : 0);
         if (w.kind === 'torp') { if ((o.cls.type === 'SS' && !w.asw) || o.cls.T < 2.2) continue; if (w.homing && this.torps.filter((q) => q.w.homing && this.ships[q.from].side === s.side && Math.hypot(q.x - c.x, q.y - c.y) < d + 500).length >= 2) continue; score += o.cls.full / 60000; }
         const rel = wrap(bearing(s.x, s.y, c.x, c.y) - s.hdg);
         if (!def.mounts.some((m) => Math.abs(wrap(rel - s.cls.mounts[m].face * DEG)) < s.cls.mounts[m].arc * DEG)) score -= 1.5;
@@ -277,6 +277,7 @@ export class World {
       if (w.kind === 'msl') { missileBattery(this, s, i); continue; }
       let a = this.aimPoint(s, b);
       if (a && a.id >= 0 && this.ships[a.id].depth > 2 && !(w.kind === 'torp' && w.asw)) a = null; // neither shells nor straight-running torpedoes reach a submerged boat
+      const blind = !!a && a.id >= 0 && w.kind === 'gun' && !sighted(this, s, this.contact(s.side, a.id)!); // the turrets follow, but nobody has the target in sight
       let fired = false;
       for (const mi of def.mounts) {
         const m = s.mounts[mi], md = c.mounts[mi];
@@ -293,7 +294,7 @@ export class World {
               const r = Math.hypot(ax - pos.x, ay - pos.y); shot = solve(mw, r); if (!shot) break;
               ax = a.x + a.vx * shot.tof; ay = a.y + a.vy * shot.tof;
             }
-            inRange = !!shot; if (shot) wantEl = shot.elev;
+            inRange = !!shot && !blind; if (shot) wantEl = shot.elev;
           } else {
             const v = mw.speed * KTS, dx = a.x - pos.x, dy = a.y - pos.y, A = a.vx * a.vx + a.vy * a.vy - v * v, B = 2 * (dx * a.vx + dy * a.vy), C = dx * dx + dy * dy, D = B * B - 4 * A * C;
             if (D > 0) { const t = (-B - Math.sqrt(D)) / (2 * A); if (t > 0 && t * v < mw.range) { inRange = true; ax = a.x + a.vx * t; ay = a.y + a.vy * t; } }
