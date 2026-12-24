@@ -147,16 +147,16 @@ export class Yard {
   /** Scatter hatches, lockers, vents and bollards on clear deck. `clear` lists occupied circles. */
   clutter(x0: number, x1: number, n: number, clear: [number, number, number][]) {
     const { g, p, r } = this;
-    const step = (x1 - x0) / Math.max(4, n / 3);
+    const step = (x1 - x0) / Math.max(4, n / 3), brk = (x: number) => Math.abs(this.z(x + 1.2) - this.z(x - 1.2)) > 0.4; // at a break of the deck there is nothing level to stand on
     for (let x = x0 + step; x < x1; x += step * r.range(0.7, 1.3)) {
-      const m = this.hb(x) - 1.9; if (m < 1) continue; const k = r.next(), y = k < 0.3 ? 0 : m * (r.chance(0.5) ? 0.9 : r.range(0.35, 0.6)), z = this.z(x);
+      const m = this.hb(x) - 1.9; if (m < 1) continue; const k = r.next(), y = k < 0.3 ? 0 : m * (r.chance(0.5) ? 0.9 : r.range(0.35, 0.6)), z = this.z(x); if (brk(x)) continue;
       for (const s of y ? [1, -1] : [1]) {
         if (clear.some(([a, b, q]) => Math.hypot(a - x, b - s * y) < q)) continue;
         if (k < 0.3) { g.box(x, 0, z, 2.2, 1.7, 0.3, p.steel, shade(p.roof, 1.15)); g.box(x, 0, z + 0.3, 1.9, 1.4, 0.05, p.roof, shade(p.roof, 0.95)); }
         else if (k < 0.55) g.box(x, s * y, z, 1.3, 1.0, 0.3, p.steel, shade(p.roof, 1.2)); else if (k < 0.8) g.cyl(x, s * y, z, z + 0.8, 0.36, 0.36, p.steel, shade(p.roof, 1.25)); else g.box(x, s * y, z, 2.0, 0.55, 0.6, p.steel, shade(p.roof, 1.15));
       }
     }
-    for (let x = x0; x < x1; x += 14) for (const s of [1, -1]) { const y = s * (this.hb(x) - 0.55); if (Math.abs(y) < 0.5) continue; for (const d of [-0.45, 0.45]) g.cyl(x + d, y, this.z(x), this.z(x) + 0.55, 0.2, 0.2, p.dark, shade(p.roof, 0.7)); }
+    for (let x = x0; x < x1; x += 14) for (const s of [1, -1]) { const y = s * (this.hb(x) - 0.55); if (Math.abs(y) < 0.5 || brk(x)) continue; for (const d of [-0.45, 0.45]) g.cyl(x + d, y, this.z(x), this.z(x) + 0.55, 0.2, 0.2, p.dark, shade(p.roof, 0.7)); }
   }
   /** Build a part in place, but on its own turntable at (x, y). Aerials sharing a mast share the turntable. */
   turn(kind: Spin['kind'], x: number, y: number, z: number, w: number, f: () => void, face = 0, rest = face) {
