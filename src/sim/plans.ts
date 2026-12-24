@@ -6,6 +6,7 @@ import { PLANS_ITALY } from './plans_italy.ts';
 import { PLANS_JAPAN } from './plans_japan.ts';
 import { PLANS_RUSSIA } from './plans_russia.ts';
 import { PLANS_USA } from './plans_usa.ts';
+import { PLANS_USA_WW2 } from './plans_usa_ww2.ts';
 
 /** Every ship built from a plan. One file for each nation. */
-export const FLEET_PLAN = fleetOf([...PLANS_USA, ...PLANS_BRITAIN, ...PLANS_FRANCE, ...PLANS_ITALY, ...PLANS_JAPAN, ...PLANS_RUSSIA, ...PLANS_EUROPE]);
+export const FLEET_PLAN = fleetOf([...PLANS_USA, ...PLANS_USA_WW2, ...PLANS_BRITAIN, ...PLANS_FRANCE, ...PLANS_ITALY, ...PLANS_JAPAN, ...PLANS_RUSSIA, ...PLANS_EUROPE]);
