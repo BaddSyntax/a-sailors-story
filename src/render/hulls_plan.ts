@@ -197,7 +197,7 @@ export function planHull(c: ShipClass): Yard {
   const busy: [number, number, number][] = []; stand(y);
   /* Things on the hull of a carrier stand on the main deck, not on the flight deck above them. */
   const part = (q: typeof p.parts[number], i: number, B: number, oy: number) => {
-    const mine = l.solids.filter((s) => s.part === i).map((s) => (oy ? { ...s, y: s.y - oy } : s)), top = (x: number, yy: number) => Math.max(l.top(x, yy + oy, p.fd && !oy ? p.fd.z - 1.5 : 999), y.z(x));
+    const g = /* an island's own, while that is drawn */ y.g, mine = l.solids.filter((s) => s.part === i).map((s) => (oy ? { ...s, y: s.y - oy } : s)), top = (x: number, yy: number) => Math.max(l.top(x, yy + oy, p.fd && !oy ? p.fd.z - 1.5 : 999), y.z(x));
     switch (q[0]) {
       case 'h': { const o = q[5] ?? {}; for (const s of mine) block(y, s, { r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail }); break; }
       case 'b': { if (q[4] === 'fly') { flying(y, mine[0]); break; } const o = q[6] ?? {}, r = ['open', 'usdd', 'ijn', 'fr', 'it'].includes(q[4]) || o.r ? 1 : 0; mine.forEach((s, k) => block(y, s, { r: o.r ?? r, ch: o.ch, lean: o.lean, rail: ['turm', 'it', 'fr', 'pagoda'].includes(q[4]) && k && k < mine.length - 1 ? 0 : k === mine.length - 1 ? 1 : 2, next: mine[k + 1] })); crown(y, mine, q[4]); break; }
