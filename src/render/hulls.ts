@@ -1,3 +1,5 @@
+import { settle } from './directors.ts';
+import { clearHoles } from './fittings.ts';
 import { aerials, runningGear } from './running_gear.ts';
 import { hullSonar } from './sonars.ts';
 import { HULLS_BIG } from './hulls_big.ts';
@@ -9,6 +11,7 @@ import { SUBS_FLEET } from './hulls_sub.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard } from './yard.ts';
 import type { SailLine } from './boatwaves.ts';
+import type { FlagSpot } from './flagcloth.ts';
 import type { Spin } from './yard.ts';
 import { FLEET_MOD } from './hulls_mod.ts';
 import { HULLS_CV } from './hulls_cv.ts';
@@ -65,9 +68,17 @@ function typeVII(c: ShipClass) {
   y.flag('Germany', -4.4, 5.6, 0.6); y.sail = { lead: [[1.5, 5.4], [2.4, 4.85], [5, 4.85]], trail: [[1.5, -0.6], [5, -0.6]], w: 1.08, scope: 1.55, tips: [[1.55, 6.1]] }; return y;
 }
 
-export interface HullModel { /** paint of the guns let into the side */ side?: string; /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
+export interface HullModel { /** paint of the guns let into the side */ side?: string; /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; flags: FlagSpot[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_US,
   ...REFIT,
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };
+/** A flag staff drawn beside a mast gets two brackets to hold it there. */
+function gaffs(y: Yard) {
+  const P = y.g.p, n = P.length; for (const f of y.flags) {
+    const fy = f.y ?? 0; let held = false; const best = [0.5, -1.2].map((k) => { const z = f.z + k * f.s * 0.6; let d = 5, at: V3 | null = null;
+      for (let i = 0; i < n && !held; i += 9) for (const [a, b] of [[0, 1], [1, 2], [2, 0]]) { const u = i + a * 3, v = i + b * 3; if (P[u + 2] > z === P[v + 2] > z) continue; const t = (z - P[u + 2]) / (P[v + 2] - P[u + 2]), X = P[u] + (P[v] - P[u]) * t, Y = P[u + 1] + (P[v + 1] - P[u + 1]) * t, r = Math.hypot(X - f.x, Y - fy); if (r > 0.12 && r < 0.3) held = true; if (r > 0.12 && r < d) { d = r; at = [X, Y, z]; } } return at; });
+    if (!held) for (const q of best) if (q) y.g.tube([f.x, fy, q[2]], [q[0] + Math.sign(q[0] - f.x) * 0.1, q[1], q[2]], 0.05, 0.05, y.p.steel, 4);
+  }
+}
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); clearHoles(y.g); gaffs(y); settle(y.spins, y.g.p); return { fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };

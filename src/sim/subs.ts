@@ -16,6 +16,14 @@ export const snorting = (s: Ship) => s.snort && s.depth > 3 && s.depth < 14.5 &&
 /** Speed in knots at which the propeller begins to cavitate: bubbles form and collapse with a roar. Water pressure holds it off, so a deep boat may go faster. */
 export function cavSpeed(s: Ship) { const n = s.cls.noise, k = n === undefined ? (s.cls.year < 1920 ? 4.5 : s.cls.year < 1945 ? 5 : 6) : n < 0.1 ? 10 : n < 0.5 ? 8 : 6.5; return k * Math.sqrt((10.3 + s.depth) / (10.3 + PERISCOPE)); }
 export const cavitating = (s: Ship) => !!s.cls.maxDepth && s.depth > 3 && s.spd / KTS > cavSpeed(s);
+/** How thick the bubbles behind the screws are, 0 to 1. Surface ships cavitate too, from about three fifths of full speed. */
+export function bubbles(s: Ship) {
+  const v = Math.abs(s.spd) / KTS; if (s.sunk || s.out) return 0; if (s.cls.maxDepth && s.depth > 3) return cavitating(s) ? clamp(0.3 + (v / cavSpeed(s) - 1) * 1.2, 0.3, 1) : 0;
+  const from = Math.max(11, s.cls.speed * 0.6); return v < from ? 0 : clamp(0.25 + (v - from) / Math.max(4, s.cls.speed * 0.5), 0.25, 1);
+}
+/** Torpedoes run by a battery leave no trail; those that burn fuel leave a thin line of bubbles, or a plain wake. */
+const BATTERY = new Set('g7e4 g7e1 lut21 t5 fido ut40air at1 ru533t2 ru533t4 ru533t5 ruset65 ru400t set53 at2 test71 tigerfish stingray stingrayair mk37t mk44 dm1 dm2 sut dm2a4 e14 l4 l5 f17 a184 tp42 yu4 yu7 mu90'.split(' '));
+export const trail = (w: { id: string; wake?: boolean }) => (w.wake ? 2 : BATTERY.has(w.id) ? 0 : 1);
 /** How much louder the propeller is for it. */
 export const cavNoise = (s: Ship) => (cavitating(s) ? 1.25 + clamp((s.spd / KTS / cavSpeed(s) - 1) * 4, 0, 1.5) : 1);
 /** The boat's own noise in a word. */

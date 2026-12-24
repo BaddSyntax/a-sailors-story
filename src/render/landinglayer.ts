@@ -2,12 +2,13 @@ import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { LAID } from './sea.ts';
-import { loneUniforms, shipMaterial } from './shipmodel.ts';
+import { CUTS, loneUniforms, shipMaterial } from './shipmodel.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { PK } from './particles.ts';
 import type { View } from './view.ts';
 import { IslandLayer, isleGround } from './islandlayer.ts';
-import { AMPH, CRAFT, LAND, fromShore, shoreAt } from '../sim/landing.ts';
+import { MERDC, abrams, hmmwv, lvtp7 } from './tracks.ts';
+import { AMPH, CRAFT, GATE, LAND, berthOf, fromShore, shoreAt, wade } from '../sim/landing.ts';
 import type { Craft, Landing, Zone } from '../sim/landing.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -18,7 +19,8 @@ const GREY = hex(0x6d777c), SEA = hex(0x55636f), GREEN = hex(0x4f573f), DARK = h
 const rr = (l: number, w: number, c: number): P2[] => [[l, -w + c], [l, w - c], [l - c, w], [-l + c, w], [-l, w - c], [-l, -w + c], [-l + c, -w], [l - c, -w]];
 const mirror = (h: P2[]): P2[] => [...h.map(([a, b]): P2 => [a, -b]), ...[...h].reverse()];
 
-interface Model { hull: Geo; load: Geo; ramp: { g: Geo; x: number; z: number; shut: number; down: number } | null; fans: V3[]; fan: Geo | null; /** raised on dry land */ dry: number }
+interface Model { hull: Geo; load: Geo; ramp: { g: Geo; x: number; z: number; shut: number; down: number } | null; fans: V3[]; fan: Geo | null; /** raised on dry land */ dry: number; /** splash board: hinge x and z, and the angle it is stowed at */ vane?: { g: Geo; x: number; z: number; stow: number }; /** what leaves it on the beach: a path of points, seconds after the ramp is down, m/s */ cargo?: Cargo[]; /** centre line of each water jet, m out */ jets?: number }
+interface Cargo { g: Geo; /** seen before it moves off */ shown: boolean; path: V3[]; t0: number; v: number }
 /** Men standing in ranks, seen from above as helmets and shoulders. */
 function men(g: Geo, x0: number, x1: number, half: number, z: number, step = 1.1) { for (let x = x0; x <= x1; x += step) for (let y = -half; y <= half + 0.01; y += Math.max(0.7, (half * 2) / Math.max(1, Math.round((half * 2) / 0.85)))) { g.box(x, y, z, 0.34, 0.5, 1.35, KHAKI, KHAKI, K.CANVAS); g.cyl(x, y, z + 1.35, z + 1.62, 0.16, 0.16, GREEN, GREEN, K.CANVAS, 0.6, 6); } }
 /** A tank or lorry for the well of a craft. */
@@ -45,7 +47,7 @@ function swimmer(L: number, B: number, o: { col: V3; low: number; top: number; n
   return { hull: g, load, ramp: null, fans: [], fan: null, dry: o.low };
 }
 /** Air-cushion craft: skirt, deck, side houses, and ducted propellers astern. */
-function cushion(L: number, B: number, o: { col: V3; fan: number; side: number; cab: number; load: (g: Geo) => void }): Model {
+function cushion(L: number, B: number, o: { col: V3; fan: number; side: number; cab: number; /** has a ramp of its own at the bow */ open?: boolean; load: (g: Geo) => void }): Model {
   const g = new Geo(), h = L / 2, b = B / 2, c = o.col, D = 1.55; g.prism(rr(h - 0.3, b - 0.3, 1.8), 0.04, D, RUB, RUB, K.CANVAS, rr(h, b, 2.1)); const ring = rr(h - 0.15, b - 0.15, 1.95); ring.forEach((a, i) => { const e = ring[(i + 1) % ring.length], l = Math.hypot(e[0] - a[0], e[1] - a[1]), n = Math.max(1, Math.round(l / 1.5)); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = a[0] + (e[0] - a[0]) * f, y = a[1] + (e[1] - a[1]) * f; g.tube([x * 0.985, y * 0.985, 0.02], [x, y, D * 0.75], 0.4, 0.34, shade(RUB, 1.25), 6, K.CANVAS); } });
   g.prism(rr(h - 0.7, b - 0.7, 1.6), D, D + 0.45, c, DECK, K.DECK); for (const y of [-1, 0, 1]) g.box(0.6, y * (b - o.side - 1.4) * 0.8, D + 0.46, L * 0.72, 0.12, 0.02, hex(0xc9b14a), hex(0xc9b14a), K.CANVAS); const z = D + 0.45;
   for (const s of [1, -1]) {
@@ -53,7 +55,7 @@ function cushion(L: number, B: number, o: { col: V3; fan: number; side: number; 
     g.tube([h - 5.2, y, z], [h - 5.2, y, z + 1.3], 0.62, 0.62, c, 10); g.tube([h - 5.3, y, z + 1.3], [h - 6.7, y, z + 1.6], 0.55, 0.45, c, 10); 
   }
   const cy = -(b - 0.9 - o.side / 2); g.box(h - 9, cy, z + 1.8, o.cab, o.side * 0.95, 1.7, c, shade(c, 1.15)); g.box(h - 9 + o.cab / 2, cy, z + 2.4, 0.05, o.side * 0.85, 0.75, DARK, DARK, K.GLASS); for (const s of [1, -1]) g.box(h - 9 + 0.2, cy + s * o.side * 0.475, z + 2.4, o.cab * 0.75, 0.05, 0.75, DARK, DARK, K.GLASS); g.box(h - 9.6, cy, z + 3.5, 0.2, 1.6, 0.25, WHITE2, WHITE2); g.tube([h - 10, cy, z + 3.5], [h - 10, cy, z + 5.6], 0.05, 0.03, DARK, 5); g.box(h - 9.6, -cy, z + 1.8, o.cab * 0.7, o.side * 0.8, 1.2, c, shade(c, 1.12));
-  g.box(h - 0.5, 0, D + 0.1, 0.25, B * 0.52, 1.5, c, shade(c, 1.1)); g.box(-h + 0.7, 0, D + 0.1, 0.25, B * 0.24, 1.2, c, shade(c, 1.1));
+  if (!o.open) g.box(h - 0.5, 0, D + 0.1, 0.25, B * 0.52, 1.5, c, shade(c, 1.1)); g.box(-h + 0.7, 0, D + 0.1, 0.25, B * 0.24, 1.2, c, shade(c, 1.1));
   const r = o.fan, fans: V3[] = [1, -1].map((s): V3 => [-h + 2.6, s * (b - 0.6 - r), z + r + 0.35]), N = 22; for (const [x, y, zz] of fans) { for (let i = 0; i < N; i++) { const q = (a: number, k: number, X: number): V3 => [X, y + Math.cos(a) * k, zz + Math.sin(a) * k], u = (i / N) * 6.2832, v = ((i + 1) / N) * 6.2832; g.quad(q(u, r + 0.2, x - 0.8), q(u, r + 0.12, x + 0.8), q(v, r + 0.12, x + 0.8), q(v, r + 0.2, x - 0.8), c, K.STEEL); g.quad(q(v, r, x - 0.8), q(v, r, x + 0.8), q(u, r, x + 0.8), q(u, r, x - 0.8), shade(c, 0.6), K.STEEL); g.quad(q(u, r, x + 0.8), q(u, r + 0.12, x + 0.8), q(v, r + 0.12, x + 0.8), q(v, r, x + 0.8), shade(c, 1.2), K.STEEL); g.quad(q(u, r + 0.2, x - 0.8), q(u, r, x - 0.8), q(v, r, x - 0.8), q(v, r + 0.2, x - 0.8), shade(c, 1.1), K.STEEL); } g.box(x, y, z, 1.2, 0.9, 0.7, c); g.tube([x + 0.9, y, zz], [x - 0.5, y, zz], 0.3, 0.34, c, 10); g.box(x + 0.5, y, z + 0.2, 0.2, 0.22, r, c); for (const e of [-0.45, 0.45]) { g.box(x - 1.2, y + e * r, zz - r * 0.85, 0.75, 0.09, r * 1.7, shade(c, 0.9), c); g.box(x - 0.95, y + e * r, zz - r * 0.9, 0.3, 0.12, 0.2, c); } }
   const fan = new Geo(); for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.2832, C = Math.cos(a), S = Math.sin(a), p = (k: number, w: number, x: number): V3 => [x, C * k - S * w, S * k + C * w]; fan.quad(p(0.2, -0.18, 0.1), p(r * 0.95, -0.2, 0.06), p(r * 0.95, 0.2, -0.06), p(0.2, 0.18, -0.1), DARK, K.STEEL); } fan.tube([0.3, 0, 0], [-0.2, 0, 0], 0.3, 0.36, shade(c, 0.6), 10);
   const load = new Geo(), lift = new Geo(); o.load(load); lift.add(load, 0, 0, z); return { hull: g, load: lift, ramp: null, fans, fan, dry: 0 };
@@ -61,8 +63,8 @@ function cushion(L: number, B: number, o: { col: V3; fan: number; side: number; 
 const WHITE2 = hex(0xc8cdce);
 const models = new Map<string, Model>();
 /** Origin amidships on the waterline, +x forward. */
-export function craftModel(id: string): Model {
-  let m = models.get(id); if (m) return m; const d = CRAFT[id], L = d.len, B = d.beam;
+export function craftModel(id: string, kind = 0): Model {
+  const key = id === 'lvtp7' || id === 'lcac' ? id + kind % 4 : id; let m = models.get(key); if (m) return m; const d = CRAFT[id], L = d.len, B = d.beam;
   switch (id) {
     case 'lcvp': m = barge(L, B, { col: SEA, side: 1.25, draft: 0.65, aft: 2.6, house: [-L / 2 + 2.9, 0.75, 0.9, 0.9, 0.5] }); men(m.load, -L / 2 + 4.3, L / 2 - 1.2, 1, 0.12); break;
     case 'lcm3': m = barge(L, B, { col: SEA, side: 1.6, draft: 0.9, aft: 3.6, house: [-L / 2 + 2, 0, 1.6, 1.7, 1.25], twin: true }); truck(m.load, 0.6, 0, 0.12); break;
@@ -74,49 +76,80 @@ export function craftModel(id: string): Model {
     case 'lvt4': m = swimmer(L, B, { col: hex(0x5b6666), low: 1.35, top: 1.05, nose: 0.7, tail: 0.3, open: true, turret: [0, 0, 0, 0], gun: 0 }); break;
     case 'btr60': m = swimmer(L, B, { col: GREEN, low: 1.45, top: 0.75, nose: 1.7, tail: 0.5, wheels: 4, turret: [0.7, 0, 0.62, 0.42], gun: 1.3 }); break;
     case 'zbd05': m = swimmer(L, B, { col: hex(0x5b6b74), low: 1.75, top: 0.95, nose: 1.3, tail: 0.3, turret: [0.2, 0, 1.15, 0.75], gun: 2.6 }); m.hull.box(L / 2 - 0.2, 0, 0.1, 0.12, B * 0.9, 1.5, hex(0x5b6b74)); break;
-    case 'lcac': m = cushion(L, B, { col: GREY, fan: 1.85, side: 2.5, cab: 3.2, load: (g) => { tank(g, 3, 0, 0); truck(g, -5.4, 1.4, 0, 0.9); truck(g, -5.4, -1.4, 0, 0.9); } }); break;
+    case 'lcac': m = cushion(L, B, { col: GREY, fan: 1.85, side: 2.5, cab: 3.2, open: true, load: (g) => men(g, -9.2, -7.4, 2.1, 0, 0.9) }); aboard(m, L / 2, 2, kind % 4); break;
     case 'type726': m = cushion(L, B, { col: hex(0x8b9599), fan: 2.05, side: 2.9, cab: 3.6, load: (g) => { tank(g, 4.6, 0, 0); truck(g, -4.4, 0, 0); } }); break;
     case 'lebed': m = cushion(L, B, { col: SOV, fan: 1.55, side: 1.9, cab: 2.9, load: (g) => { truck(g, 4, 0, 0, 0.95); truck(g, -2.6, 0, 0, 0.95); } }); break;
-    default: m = swimmer(L, B, { col: GREEN, low: 1.8, top: 1.05, nose: 1.6, tail: 0.25, turret: [1.5, -0.95, 0.55, 0.5], gun: 0.9 });
+    default: m = tractor(d.low!, kind % 4);
   }
-  models.set(id, m); return m;
+  models.set(key, m); return m;
+}
+/** The amphibian tractor. Its people leave over the stern door, round both sides, and go on up the beach. */
+function tractor(low: number, kind: number): Model {
+  const t = lvtp7(MERDC[kind]), hull = new Geo(), squad = (s: number): Cargo => { const g = new Geo(); for (let i = 0; i < 6; i++) { const x = -i * 1.5, y = (i % 2 ? 0.35 : -0.35) * s; g.box(x, y, 0.75, 0.3, 0.46, 0.7, GREEN, GREEN, K.CANVAS); g.box(x, y, 0, 0.24, 0.36, 0.75, KHAKI, KHAKI, K.CANVAS); g.cyl(x, y, 1.45, 1.75, 0.15, 0.13, GREEN, GREEN, K.CANVAS, 0.7, 6); g.box(x + 0.25, y + 0.1, 1.05, 0.7, 0.05, 0.08, DARK); } return { g, shown: false, path: [[-4, s * 0.4, -low], [-8, s * 0.5, -low], [-9.5, s * 4, -low], [-6, s * 5, -low], [160, s * 14, -low]], t0: s > 0 ? 1 : 3, v: 2.6 }; };
+  hull.add(t.hull, 0, 0, -low); return { hull, load: new Geo(), ramp: { g: t.door, x: -3.88, z: 1.02 - low, shut: 0, down: -1.95 }, fans: [], fan: null, dry: low, vane: { g: t.vane, x: 3.99, z: 1.84 - low, stow: 4.16 }, cargo: [squad(1), squad(-1)], jets: 1.33 };
+}
+/** What an LCAC carries: a tank, or four light trucks. They drive off over the bow ramp and on inland. */
+function aboard(m: Model, h: number, z: number, kind: number) {
+  const run = (g: Geo, x: number, y: number, t0: number, v: number): Cargo => ({ g, shown: true, path: [[x, y, z], [h - 1.5, y, z], [h + 2.8, y, 0.05], [h + 30, y * 1.6, 0.05], [700, y * 9, 0.05]], t0, v }); m.cargo = kind % 2 ? [0, 1, 2, 3].map((i) => run(hmmwv(MERDC[(i + kind) % 4], (i + kind) % 3 === 0), i < 2 ? 3.4 : -2.6, i % 2 ? -1.75 : 1.75, 2 + i * 5, 5)) : [run(abrams(MERDC[kind]), -0.4, 0, 2, 4)];
+  const g = new Geo(); g.box(1.9, 0, -0.16, 3.9, 7.2, 0.16, GREY, shade(DECK, 1.5), K.DECK); for (const y of [-2.6, -1, 1, 2.6]) g.box(1.9, y, 0, 3.7, 0.5, 0.05, shade(GREY, 0.8), shade(GREY, 0.8), K.GRATE); m.ramp = { g, x: h - 0.75, z: z - 0.05, shut: -1.42, down: 0.5 };
 }
 
 const geos = new Map<string, THREE.BufferGeometry>(), built = (k: string, g: Geo) => { let q = geos.get(k); if (!q) geos.set(k, (q = g.build())); return q; };
-interface One { g: THREE.Group; ramp: THREE.Mesh | null; load: THREE.Mesh | null; fans: THREE.Mesh[]; a: number; r: number; used: boolean }
-export interface Pose { x: number; y: number; z: number; /** counter-clockwise */ rot: number; v: number; ramp: boolean; full: boolean; /** on dry land */ ashore: boolean; /** still inside a ship or on her falls: no wake */ quiet: boolean }
+interface One { g: THREE.Group; ramp: THREE.Mesh | null; load: THREE.Mesh | null; vane: THREE.Mesh | null; cargo: THREE.Mesh[]; fans: THREE.Mesh[]; a: number; r: number; /** splash board, 1 up */ s: number; /** s since the ramp went down on the beach */ t: number; used: boolean }
+export interface Pose { x: number; y: number; z: number; /** counter-clockwise */ rot: number; v: number; ramp: boolean; full: boolean; /** on dry land */ ashore: boolean; /** still inside a ship or on her falls: no wake */ quiet: boolean; /** nose down, rad */ pitch?: number; /** climbing out of the water, 0 to 1 */ rise?: number; /** m its nose has gone since it drove into the water */ wet?: number; /** which of four liveries or loads */ kind?: number }
 /** A set of craft and the water they churn up. The same set serves the battle and the encyclopedia. */
 export class CraftSet {
-  root = new THREE.Group(); u: ShipUniforms = loneUniforms(); light: { value: THREE.Color }; private mat = shipMaterial(this.u); private map = new Map<number, One>(); private foam: THREE.InstancedMesh; private A = new Float32Array(120 * 4); private fm: THREE.ShaderMaterial; private n = 0; private o = new THREE.Object3D();
+  root = new THREE.Group(); u: ShipUniforms = loneUniforms(); light: { value: THREE.Color }; private mat = shipMaterial(this.u); private map = new Map<number, One>(); private foam: THREE.InstancedMesh; private A = new Float32Array(120 * 4); private fm: THREE.ShaderMaterial; private n = 0; private o = new THREE.Object3D(); /** water thrown up over the nose of a swimmer */ private crest: THREE.InstancedMesh; private cm: THREE.ShaderMaterial; private K = new Float32Array(40); private nk = 0;
   constructor() {
     this.fm = new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSide, uniforms: { time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) } },
-      vertexShader: 'attribute vec4 q;varying vec2 p;varying vec4 f;void main(){f=q;p=position.xy;vec3 s=q.w>.5?vec3((position.xy)*vec2(q.y*.5+4.,q.z*.5+4.),0.):vec3((position.x-1.)*.5*(q.y*.6+q.x*7.)+q.y*.42,position.y*(q.z*.5+1.+q.x*.55*(1.-position.x)),0.);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(s,1.);}',
+      vertexShader: 'attribute vec4 q;varying vec2 p;varying vec4 f;void main(){f=q;p=position.xy;vec3 s=q.w>2.5?vec3(position.xy*vec2(q.y,q.z*.5+2.4),0.):q.w>1.5?vec3((position.x-1.)*.5*(q.y+4.+q.x*7.)+q.y*.5+1.5,position.y*(q.z*.5+1.8+q.x*.3*(1.-position.x)),0.):q.w>.5?vec3((position.xy)*vec2(q.y*.5+4.,q.z*.5+4.),0.):vec3((position.x-1.)*.5*(q.y*.6+q.x*7.)+q.y*.42,position.y*(q.z*.5+1.+q.x*.55*(1.-position.x)),0.);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(s,1.);}',
       fragmentShader: `uniform float time;uniform vec3 light;varying vec2 p;varying vec4 f;float h(vec2 a){vec3 q=fract(vec3(a.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 a){vec2 i=floor(a),r=fract(a);r=r*r*(3.-2.*r);return mix(mix(h(i),h(i+vec2(1,0)),r.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),r.x),r.y);}
-      void main(){float a;if(f.w>.5){vec2 m=p*vec2(f.y*.5+4.,f.z*.5+4.);float d=max(abs(p.x),abs(p.y)),e=smoothstep(1.,.72,length(p)*.35+d*.65);float s=n(m*.9+normalize(m+.01)*-time*5.)*.6+n(m*2.3-time*2.)*.4;a=e*smoothstep(.36,.75,s+.12)*.85;}
+      void main(){float a;if(f.w>2.5){vec2 m=p*vec2(f.y,f.z*.5+2.4);float r=length(p*vec2(1.,1.)+vec2(.35,0.));a=smoothstep(1.,.45,r)*smoothstep(.25,.6,n(m*1.6-vec2(time*1.5,0.))*.6+n(m*4.+time)*.4+f.x*.25)*f.x*.95;}
+        else if(f.w>1.5){float l=f.y+4.+f.x*7.,X=(p.x-1.)*.5*l+f.y*.5+1.5,Y=abs(p.y*(f.z*.5+1.8+f.x*.3*(1.-p.x))),d=-X-f.y*.5+.4;vec2 m=vec2(X+time*(f.x+1.5),Y);float s=n(m*vec2(1.1,2.2))*.55+n(m*vec2(2.6,4.6)+7.)*.45,j=0.;
+          if(d>0.){float w=.34+d*.055;j=exp(-pow((Y-1.33)/w,2.))*smoothstep(.16,.5,s+.35*exp(-d*.12))*smoothstep(0.,.8,d)*smoothstep(l-f.y-1.5,l*.3,d);}
+          float e=f.z*.5+.25+max(0.,f.y*.5-X)*.16,b=exp(-pow((Y-e)/(.3+max(0.,f.y*.5-X)*.03),2.))*step(X,f.y*.5)*smoothstep(-f.y,f.y*.2,X)+exp(-pow((X-f.y*.5-.5+Y*Y*.16)/.55,2.))*smoothstep(e+.5,e-.6,Y);
+          a=clamp(j+b*smoothstep(.2,.65,s)*.9,0.,1.)*clamp(f.x/2.,0.,1.)*.9;}
+        else if(f.w>.5){vec2 m=p*vec2(f.y*.5+4.,f.z*.5+4.);float d=max(abs(p.x),abs(p.y)),e=smoothstep(1.,.72,length(p)*.35+d*.65);float s=n(m*.9+normalize(m+.01)*-time*5.)*.6+n(m*2.3-time*2.)*.4;a=e*smoothstep(.36,.75,s+.12)*.85;}
         else{float l=f.y*.6+f.x*7.;vec2 m=vec2((p.x-1.)*.5*l+time*f.x,p.y*3.);float s=n(m*vec2(.55,1.3))*.55+n(m*vec2(1.6,2.7)+7.)*.45,g=(p.x+1.)*.5,w=smoothstep(1.,.45,abs(p.y)),v=smoothstep(.18,.0,abs(abs(p.y)-.8+.1*g));a=(w*smoothstep(.62-.4*g,.95-.35*g,s+.18*g)+v*.35*s)*smoothstep(0.,.35,g)*clamp(f.x/2.2,0.,1.)*.85;}
         gl_FragColor=vec4(vec3(.84,.9,.92)*light,a);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }` });
     const g = new THREE.PlaneGeometry(2, 2); g.setAttribute('q', new THREE.InstancedBufferAttribute(this.A, 4)); this.foam = new THREE.InstancedMesh(g, this.fm, 120); this.foam.frustumCulled = false; this.foam.renderOrder = -5; this.foam.count = 0; this.root.add(this.foam); this.light = this.fm.uniforms.light as { value: THREE.Color };
+    this.cm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: this.fm.uniforms, vertexShader: 'attribute float q;varying vec2 p;varying float f;void main(){p=uv;f=q;float a=(uv.x-.5)*2.7,h=q*(1.-.55*abs(uv.x-.5)*2.),v=uv.y;vec3 s=vec3(cos(a)*1.15+(1.-v)*.5-v*v*h*.55-.75,sin(a)*(1.95-v*.35),v*h*(1.1-.35*v*v)-.05);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(s,1.);}',
+      fragmentShader: `uniform float time;uniform vec3 light;varying vec2 p;varying float f;float h(vec2 a){vec3 q=fract(vec3(a.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 a){vec2 i=floor(a),r=fract(a);r=r*r*(3.-2.*r);return mix(mix(h(i),h(i+vec2(1,0)),r.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),r.x),r.y);}
+      void main(){float s=n(vec2(p.x*16.,p.y*3.-time*2.2))*.6+n(vec2(p.x*37.,p.y*7.-time*4.))*.4,a=smoothstep(.0,.35,s+.75-p.y*1.1)*smoothstep(0.,.14,p.x)*smoothstep(1.,.86,p.x)*smoothstep(1.02,.7,p.y+s*.3)*min(1.,f*2.5);gl_FragColor=vec4(mix(vec3(.50,.64,.68),vec3(.88,.94,.96),smoothstep(.1,.75,p.y+s*.5-.2))*light,a*.92);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+    const w = new THREE.PlaneGeometry(1, 1, 18, 5); w.setAttribute('q', new THREE.InstancedBufferAttribute(this.K, 1)); this.crest = new THREE.InstancedMesh(w, this.cm, 40); this.crest.frustumCulled = false; this.crest.renderOrder = 6; this.crest.count = 0; this.root.add(this.crest);
   }
-  begin(dt: number) { this.n = 0; this.fm.uniforms.time.value = (this.fm.uniforms.time.value + dt) % 1000; for (const q of this.map.values()) q.used = false; }
+  begin(dt: number) { this.n = this.nk = 0; this.fm.uniforms.time.value = (this.fm.uniforms.time.value + dt) % 1000; for (const q of this.map.values()) q.used = false; }
   put(key: number, id: string, p: Pose, dt: number) {
-    const m = craftModel(id), d = CRAFT[id]; let q = this.map.get(key); if (!q) {
-      const g = new THREE.Group(), add = (k: string, geo: Geo) => { const e = new THREE.Mesh(built(id + k, geo), this.mat); e.castShadow = e.receiveShadow = true; g.add(e); return e; }; add('', m.hull); const load = m.load.p.length ? add('l', m.load) : null, ramp = m.ramp ? add('r', m.ramp.g) : null; if (ramp) ramp.position.set(m.ramp!.x, 0, m.ramp!.z);
-      q = { g, ramp, load, fans: m.fans.map((f) => { const e = add('f', m.fan!); e.position.set(...f); return e; }), a: 0, r: 0, used: true }; this.root.add(g); this.map.set(key, q);
+    const kind = p.kind ?? key % 4, m = craftModel(id, kind), d = CRAFT[id]; let q = this.map.get(key); if (!q) {
+      const g = new THREE.Group(), add = (k: string, geo: Geo) => { const e = new THREE.Mesh(built(id + kind + k, geo), this.mat); e.castShadow = e.receiveShadow = true; g.add(e); return e; }; add('', m.hull); const load = m.load.p.length ? add('l', m.load) : null, ramp = m.ramp ? add('r', m.ramp.g) : null; if (ramp) ramp.position.set(m.ramp!.x, 0, m.ramp!.z); const vane = m.vane ? add('v', m.vane.g) : null; if (vane) vane.position.set(m.vane!.x, 0, m.vane!.z); g.rotation.order = 'ZYX';
+      q = { g, ramp, load, vane, cargo: (m.cargo ?? []).map((e, i) => add('c' + i, e.g)), s: 0, t: 0, fans: m.fans.map((f) => { const e = add('f', m.fan!); e.position.set(...f); return e; }), a: 0, r: 0, used: true }; this.root.add(g); this.map.set(key, q);
     }
-    q.used = true; q.g.position.set(p.x, p.y, p.z + (p.ashore ? m.dry : 0)); q.g.rotation.set(0, d.air || p.quiet ? 0 : -Math.min(0.05, p.v * 0.006), p.rot); if (q.load) q.load.visible = p.full; q.a += dt * (p.ashore && p.v < 0.1 ? 4 : 26); for (const f of q.fans) f.rotation.x = q.a; if (q.ramp) { q.r += Math.max(-dt / 5, Math.min(dt / 5, (p.ramp ? 1 : 0) - q.r)); const r = m.ramp!; q.ramp.rotation.y = r.shut + (r.down - r.shut) * q.r; }
-    if (p.quiet || (p.ashore && !d.air) || (!d.air && Math.abs(p.v) < 0.4) || this.n > 118) return; const lay = (w: number) => { this.A.set([Math.min(Math.abs(p.v), 16), d.len, d.beam, w], this.n * 4); this.o.position.set(p.x, p.y, 0); this.o.rotation.z = p.rot; this.o.updateMatrix(); this.foam.setMatrixAt(this.n++, this.o.matrix); }; if (d.air && !p.ashore) lay(1); if (Math.abs(p.v) > 0.4 && !p.ashore) lay(0);
+    q.used = true; q.g.position.set(p.x, p.y, p.z + (p.rise ?? (p.ashore ? 1 : 0)) * m.dry); q.g.rotation.set(0, p.pitch ?? (d.air || p.quiet || p.ashore ? 0 : -Math.min(0.05, p.v * 0.006)), p.rot); if (q.load) q.load.visible = p.full; q.a += dt * (p.ashore && p.v < 0.1 ? 4 : 26); for (const f of q.fans) f.rotation.x = q.a; if (q.ramp) { q.r += Math.max(-dt / 5, Math.min(dt / 5, (p.ramp ? 1 : 0) - q.r)); const r = m.ramp!; q.ramp.rotation.y = r.shut + (r.down - r.shut) * q.r; } if (q.vane) { q.s += Math.max(-dt / 3, Math.min(dt / 3, (p.ashore ? 0 : 1) - q.s)); q.vane.rotation.y = m.vane!.stow + (0.2 - m.vane!.stow) * q.s; }
+    if (q.cargo.length) { q.t = p.ramp ? (q.r >= 1 ? q.t + dt : 0) : 0; q.cargo.forEach((e, i) => { const c = m.cargo![i], u = (q!.t - c.t0) * c.v; e.visible = p.full && (c.shown || u > 0); if (e.visible) follow(e, c.path, Math.max(0, u)); }); }
+    if (m.jets && p.wet !== undefined && p.wet > 0 && this.n < 118) { const k = Math.sin(Math.min(1, p.wet / 13) * Math.PI), C = Math.cos(p.rot) * d.len * 0.42, S = Math.sin(p.rot) * d.len * 0.42; if (k > 0.02) { this.lay(p.x + C, p.y + S, p.rot, k, 3.4, d.beam, 3); this.wave(p.x + C, p.y + S, p.rot, k * 1.25); } if (p.wet > d.len) this.lay(p.x, p.y, p.rot, Math.min(2.6, (p.wet - d.len) * 0.25), d.len, d.beam, 2); }
+    if (p.quiet || (p.ashore && !d.air) || (!d.air && Math.abs(p.v) < 0.4) || this.n > 118) return; const lay = (w: number) => this.lay(p.x, p.y, p.rot, Math.min(Math.abs(p.v), 16), d.len, d.beam, w); if (d.air && !p.ashore) lay(1); if (Math.abs(p.v) > 0.4 && !p.ashore) { lay(m.jets ? 2 : 0); if (m.jets) this.wave(p.x + Math.cos(p.rot) * d.len * 0.45, p.y + Math.sin(p.rot) * d.len * 0.45, p.rot, Math.min(0.45, Math.abs(p.v) * 0.13)); }
   }
-  end() { for (const [k, q] of this.map) if (!q.used) { this.root.remove(q.g); this.map.delete(k); } this.foam.count = this.n; this.foam.instanceMatrix.needsUpdate = true; this.foam.geometry.attributes.q.needsUpdate = true; }
-  dispose() { this.mat.dispose(); this.fm.dispose(); this.foam.geometry.dispose(); this.foam.dispose(); }
+  private wave(x: number, y: number, rot: number, h: number) { if (this.nk > 39) return; this.K[this.nk] = h; this.o.position.set(x, y, 0); this.o.rotation.z = rot; this.o.updateMatrix(); this.crest.setMatrixAt(this.nk++, this.o.matrix); }
+  private lay(x: number, y: number, rot: number, v: number, l: number, b: number, w: number) { this.A.set([v, l, b, w], this.n * 4); this.o.position.set(x, y, 0); this.o.rotation.z = rot; this.o.updateMatrix(); this.foam.setMatrixAt(this.n++, this.o.matrix); }
+  end() { for (const [k, q] of this.map) if (!q.used) { this.root.remove(q.g); this.map.delete(k); } this.foam.count = this.n; this.foam.instanceMatrix.needsUpdate = true; this.foam.geometry.attributes.q.needsUpdate = true; this.crest.count = this.nk; this.crest.instanceMatrix.needsUpdate = true; this.crest.geometry.attributes.q.needsUpdate = true; }
+  dispose() { this.mat.dispose(); this.fm.dispose(); this.foam.geometry.dispose(); this.foam.dispose(); this.cm.dispose(); this.crest.geometry.dispose(); this.crest.dispose(); }
 }
+
+/** Puts something `u` metres along a path, looking the way it goes. */
+function follow(e: THREE.Object3D, path: V3[], u: number) { for (let i = 0; i + 1 < path.length; i++) { const [a, b] = [path[i], path[i + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]); if (u > l && i + 2 < path.length) { u -= l; continue; } const f = Math.min(1, u / l); e.position.set(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f); e.rotation.order = 'ZYX'; e.rotation.set(0, u > 0 ? Math.atan2(a[2] - b[2], Math.hypot(b[0] - a[0], b[1] - a[1])) : 0, u > 0 ? Math.atan2(b[1] - a[1], b[0] - a[0]) : 0); return; } }
+/** A craft as it stands in the dock: everything stowed. */
+function stowed(id: string, kind: number) { const k = id + kind + '#'; let q = geos.get(k); if (q) return q; const m = craftModel(id, kind), g = new Geo(), t = (e: Geo, x: number, z: number, a: number) => { const o = new Geo(); o.add(e); const C = Math.cos(a), S = Math.sin(a), turn = (v: number[], from: number) => { for (let i = from; i < v.length; i += 3) { const X = v[i], Z = v[i + 2]; v[i] = X * C + Z * S; v[i + 2] = Z * C - X * S; } }; turn(o.p, 0); turn(o.n, 0); g.add(o, x, 0, z); }; g.add(m.hull); g.add(m.load); if (m.ramp) t(m.ramp.g, m.ramp.x, m.ramp.z, m.ramp.shut); if (m.vane) t(m.vane.g, m.vane.x, m.vane.z, m.vane.stow); for (const c of m.cargo ?? []) if (c.shown) g.add(c.g, ...c.path[0]); if (m.fan) for (const f of m.fans) g.add(m.fan, ...f); geos.set(k, (q = g.build())); return q; }
 
 const MUD = hex(0x3a4246), LAMP = hex(0xd8d2b4);
 /** The well inside a landing ship, her gate or bow doors, and the boats at her davits. */
 export class WellLayer {
-  root = new THREE.Group(); private room = new THREE.Group(); private gate: THREE.Mesh | null = null; private doors: THREE.Mesh[] = []; private tilt = 0; private boats: THREE.Mesh[]; private u: ShipUniforms; private own: ShipUniforms; private cut: [THREE.Vector3, THREE.Vector3] | null = null; private mat: THREE.MeshStandardMaterial;
+  root = new THREE.Group(); private room = new THREE.Group(); private gate: THREE.Mesh | null = null; private doors: THREE.Mesh[] = []; private tilt = 0; private boats: THREE.Mesh[]; private queue: THREE.Mesh[] = []; private kind = ''; private u: ShipUniforms; private own: ShipUniforms; private cut: [THREE.Vector3, THREE.Vector3] | null = null; private mat: THREE.MeshStandardMaterial;
   constructor(c: ShipClass, u: ShipUniforms) {
     this.u = u; const lone = loneUniforms(); this.own = { ...u, uAO: lone.uAO, uAORect: lone.uAORect, uCutA: lone.uCutA, uCutB: lone.uCutB, uCuts: lone.uCuts }; const mat = (this.mat = shipMaterial(this.own)), spec = AMPH[c.id], d = spec.dock, mesh = (g: Geo, to: THREE.Object3D) => { const m = new THREE.Mesh(g.build(), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
     this.boats = spec.davits.map((v) => { const b = craftModel(v.craft), g = new Geo(); g.add(b.hull); const r = b.ramp; if (r) { const t = new Geo(); t.add(r.g); g.add(t, r.x, 0, r.z); } const m = mesh(g, this.root); m.position.set(v.x, v.y, v.z); return m; }); this.root.add(this.room); this.room.visible = false; if (!d) return;
@@ -136,13 +169,20 @@ export class WellLayer {
     }
     mesh(g, this.room);
   }
-  pose(l: Landing) {
-    this.boats.forEach((b, i) => { b.visible = l.davit[i]; }); const u = this.u, c = this.cut; this.own.uWater = u.uWater; if (!c) return; let n = u.uCuts.value; if (n > 0 && u.uCutA.value[n - 1].equals(c[0])) n--; const open = l.gate > 0.002; this.room.visible = open; if (open && n < 4) { u.uCutA.value[n].copy(c[0]); u.uCutB.value[n].copy(c[1]); n++; } u.uCuts.value = n; if (!open) return;
-    if (this.doors.length) { const a = Math.min(1, l.gate / 0.55), r = Math.max(0, (l.gate - 0.5) / 0.5); this.doors.forEach((d, i) => { d.rotation.z = (i ? -1 : 1) * a * 1.95; }); this.gate!.rotation.y = r * 1.72; } else this.gate!.rotation.y = this.tilt + (-1.72 - this.tilt) * l.gate;
+  /** The craft waiting inside, one kind at a time. */
+  private line(l: Landing) {
+    const dry = l.low < l.spec.dock!.z + 0.3, own = l.stock.find((q) => q.type === l.type), s = /* tractors stand on the dry floor, the rest in the flooded dock */ (dry ? l.stock.find((q) => CRAFT[q.type].swims) : undefined) ?? own ?? l.stock.find((q) => q.n > 0 && (dry || !CRAFT[q.type].swims)); if (s) this.kind = s.type; const q = l.stock.find((e) => e.type === this.kind), all = l.spec.stock.find((e) => e[0] === this.kind)?.[1] ?? 0, d = CRAFT[this.kind], z0 = l.spec.dock!.z; let n = 0;
+    /* with the dock flooded they are on the vehicle deck forward */ if (q && d && (dry || !d.swims)) for (let i = 0; i < q.n; i++) { const b = berthOf(l.spec, q.type, i, all); if (!b.shown) continue; let m = this.queue[n]; if (!m) { m = new THREE.Mesh(undefined, this.mat); m.castShadow = m.receiveShadow = true; this.room.add(m); this.queue.push(m); } n++; m.visible = true; m.geometry = stowed(q.type, (((all - 1 - i) % 4) + 4) % 4); m.position.set(b.x, b.y, d.swims ? z0 + d.low! : Math.max(z0 + (d.air ? 0 : craftModel(q.type).dry), l.low)); m.rotation.z = l.spec.dock!.at === 'stern' && (d.swims || d.air) ? Math.PI : 0; }
+    for (; n < this.queue.length; n++) this.queue[n].visible = false;
   }
-  dispose() { this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.mat.dispose(); }
+  pose(l: Landing) {
+    this.boats.forEach((b, i) => { b.visible = l.davit[i]; }); const u = this.u, c = this.cut; this.own.uWater = u.uWater; if (!c) return; let n = u.uCuts.value; if (n > 0 && u.uCutA.value[n - 1].equals(c[0])) n--; const open = l.gate > 0.002; this.room.visible = open; if (open && n < CUTS) { u.uCutA.value[n].copy(c[0]); u.uCutB.value[n].copy(c[1]); n++; } u.uCuts.value = n; if (!open) return; this.line(l);
+    if (this.doors.length) { const a = Math.min(1, l.gate / 0.55), r = Math.max(0, (l.gate - 0.5) / 0.5); this.doors.forEach((d, i) => { d.rotation.z = (i ? -1 : 1) * a * 1.95; }); this.gate!.rotation.y = r * 1.72; } else this.gate!.rotation.y = this.tilt + (-Math.PI / 2 - GATE - this.tilt) * l.gate;
+  }
+  dispose() { for (const m of this.queue) m.geometry = none; this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.mat.dispose(); }
 }
 
+const none = new THREE.BufferGeometry();
 /** A strip of coast: surf, wet and dry sand, and scrub behind it. */
 function beach(z: Zone) {
   const cols = 260, off = [-420, -200, -90, -40, -14, 0, 10, 26, 60, 110, 190, 320, 600, 1000], p: number[] = [], d: number[] = [], ix: number[] = [], R = off.length + 6; let n = 0;
@@ -178,6 +218,6 @@ export class LandingLayer {
 }
 /** How a craft is drawn: ramp, load, and whether it stands on the beach. */
 export function craftPose(w: World, c: Craft, x: number, y: number, rot: number, full = c.troops > 0): Pose {
-  let dry = false; if (c.def.inland) for (const z of w.zones) { const dx = c.x - z.x, dy = c.y - z.y, sn = Math.sin(z.hdg), cs = Math.cos(z.hdg), a = dx * cs - dy * sn; if (Math.abs(a) < z.w / 2 && -(dx * sn + dy * cs) < shoreAt(z, a) + 2) dry = true; }
-  const quiet = c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist'; return { x, y, z: c.z, rot, v: c.v, ramp: c.st === 'ashore', full, ashore: dry, quiet };
+  let dry = false, rise = 0; const g = c.def.low ? 14 : 5; if (c.def.inland) for (const z of w.zones) { const dx = c.x - z.x, dy = c.y - z.y, sn = Math.sin(z.hdg), cs = Math.cos(z.hdg), a = dx * cs - dy * sn; if (Math.abs(a) < z.w / 2) { const off = -(dx * sn + dy * cs) - shoreAt(z, a); if (off < 2) dry = true; if (off < g - 2) rise = Math.max(rise, Math.min(1, (g - 2 - off) / g)); } }
+  const quiet = c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist'; const l = w.ships[c.home]?.landing, e = l ? wade(l, c) : null; return { x, y, z: e ? e.z : c.z, kind: c.slot % 4, ...(e ? { pitch: e.pitch, wet: e.wet } : c.def.low && rise > 0 && rise < 1 ? { pitch: (c.st === 'back' ? 0.12 : -0.12) * Math.sin(rise * Math.PI) } : {}), rise, rot, v: c.v, ramp: c.st === 'ashore', full, ashore: dry, quiet };
 }

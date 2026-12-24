@@ -9,12 +9,12 @@ import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 export interface CraftDef {
   id: string; name: string; len: number; beam: number; /** knots in the water */ kts: number; /** men per trip */ troops: number; /** what it can take from gunfire */ hp: number; /** range afloat, km */ km: number;
-  /** how far past the waterline it drives, m; 0 for boats, which drop a ramp in the shallows */ inland: number; /** s to empty it on the beach */ unload: number; /** turning rate, rad/s */ turn: number; /** rides on an air cushion */ air?: boolean; /** swims with its wheels or tracks */ swims?: boolean;
+  /** how far past the waterline it drives, m; 0 for boats, which drop a ramp in the shallows */ inland: number; /** s to empty it on the beach */ unload: number; /** turning rate, rad/s */ turn: number; /** rides on an air cushion */ air?: boolean; /** swims with its wheels or tracks */ swims?: boolean; /** m from the waterline down to its tracks */ low?: number;
 }
 const D = (id: string, name: string, len: number, beam: number, kts: number, troops: number, hp: number, km: number, inland: number, unload: number, turn: number, x: Partial<CraftDef> = {}): CraftDef => ({ id, name, len, beam, kts, troops, hp, km, inland, unload, turn, ...x });
 export const CRAFT: Record<string, CraftDef> = Object.fromEntries([
   D('lcvp', 'LCVP', 11, 3.2, 9, 36, 55, 190, 0, 45, 0.16), D('lcm3', 'LCM(3)', 15.2, 4.3, 8, 60, 100, 250, 0, 70, 0.12), D('lcm6', 'LCM-6', 17.1, 4.3, 9, 80, 115, 240, 0, 75, 0.12), D('lcm8', 'LCM-8', 22.4, 6.4, 12, 150, 190, 350, 0, 100, 0.1), D('lcu', 'LCU 1610', 41, 8.8, 11, 350, 380, 2200, 0, 200, 0.07),
-  D('lcm9', 'LCM(9)', 25.7, 6.5, 10, 100, 230, 550, 0, 110, 0.1), D('lvt4', 'LVT-4', 7.95, 3.25, 6.5, 24, 70, 120, 60, 40, 0.25, { swims: true }), D('lvtp7', 'LVTP-7', 7.94, 3.27, 13 / 1.852, 25, 110, 72, 70, 40, 0.3, { swims: true }), D('btr60', 'BTR-60PB', 7.2, 2.83, 10 / 1.852, 14, 70, 90, 80, 35, 0.3, { swims: true }), D('zbd05', 'ZBD-05', 9.5, 3.4, 13.5, 10, 120, 130, 80, 35, 0.3, { swims: true }),
+  D('lcm9', 'LCM(9)', 25.7, 6.5, 10, 100, 230, 550, 0, 110, 0.1), D('lvt4', 'LVT-4', 7.95, 3.25, 6.5, 24, 70, 120, 60, 40, 0.25, { swims: true, low: 1.35 }), D('lvtp7', 'LVTP-7', 7.94, 3.27, 13 / 1.852, 25, 110, 72, 70, 40, 0.3, { swims: true, low: 1.8 }), D('btr60', 'BTR-60PB', 7.2, 2.83, 10 / 1.852, 14, 70, 90, 80, 35, 0.3, { swims: true, low: 1.45 }), D('zbd05', 'ZBD-05', 9.5, 3.4, 13.5, 10, 120, 130, 80, 35, 0.3, { swims: true, low: 1.75 }),
   D('lcac', 'LCAC', 26.8, 14.3, 40, 75, 240, 370, 110, 150, 0.09, { air: true }), D('lebed', 'Lebed', 24.8, 10.8, 45, 120, 200, 185, 90, 130, 0.09, { air: true }), D('type726', 'Type 726', 33, 16.8, 45, 80, 280, 370, 110, 150, 0.08, { air: true }), D('ondatra', 'Ondatra', 24.5, 5.2, 10, 120, 170, 900, 0, 100, 0.1),
 ].map((d) => [d.id, d]));
 
@@ -30,11 +30,12 @@ export const AMPH: Record<string, Amph> = {
   whidbey: { dock: { at: 'stern', x: -91, half: 7.7, z: 0.3, top: 9.6, deep: 100 }, stock: [['lvtp7', 8], ['lcac', 4]], davits: [], troops: 440, sink: 1.9 },
   austin: { dock: { at: 'stern', x: -85, half: 7.6, z: 0.4, top: 8.6, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 930, sink: 2.2 },
   sanantonio: { dock: { at: 'stern', x: -102, half: 7.8, z: 0.4, top: 9.8, deep: 57 }, stock: [['lvtp7', 14], ['lcac', 2]], davits: [], troops: 800, sink: 2 },
-  newport: { dock: { at: 'stern', x: -78, half: 2.7, z: 1.1, top: 6.2, deep: 40 }, stock: [['lvtp7', 14]], davits: dv('lcvp', [-15.5, -3.6], 9.4, 9.6), troops: 430, sink: 0.9 },
+  newport: { dock: { at: 'stern', x: -78, half: 2.7, z: 1.1, top: 6.2, deep: 110 }, stock: [['lvtp7', 14]], davits: dv('lcvp', [-15.5, -3.6], 9.4, 9.6), troops: 430, sink: 0.9 },
   lst2: { dock: { at: 'bow', x: 47.5, half: 2.3, z: 0.7, top: 5.2, deep: 44, doors: true }, stock: [['lvt4', 12]], davits: dv('lcvp', [-40, -27.5], 6.9, 7.2), troops: 163, sink: 0.5 },
   haskell: { stock: [], davits: [...dv('lcvp', [-31, -18.5, 9, 20.5], 9.1, 10.6), ...dv('lcvp', [-47, 34.5], 6.6, 9.4), ...dv('lcm3', [48.5], 4.6, 9.4)], troops: 1561, sink: 0 },
   rogov: { dock: { at: 'stern', x: -77, half: 6.6, z: 0.3, top: 7.6, deep: 68 }, stock: [['btr60', 10], ['lebed', 3]], davits: [], troops: 550, sink: 2 },
   ropucha: { dock: { at: 'bow', x: 53, half: 2.4, z: 0.8, top: 5.6, deep: 50, doors: true }, stock: [['btr60', 12]], davits: [], troops: 230, sink: 0.6 },
+  polnocny: { dock: { at: 'bow', x: 34.5, half: 2.2, z: 0.7, top: 4.6, deep: 34, doors: true }, stock: [['btr60', 8]], davits: [], troops: 180, sink: 0.4 },
   alligator: { dock: { at: 'bow', x: 52, half: 2.4, z: 0.9, top: 6, deep: 50, doors: true }, stock: [['btr60', 14]], davits: [], troops: 300, sink: 0.7 },
   fearless: { dock: { at: 'stern', x: -77.5, half: 7.4, z: 0.4, top: 7.6, deep: 54 }, stock: [['lcm9', 4]], davits: dv('lcvp', [2, 15], 10.6, 11), troops: 400, sink: 2.2 },
   ocean: { stock: [], davits: dv('lcvp', [-50, -34], 14.8, 7.4), troops: 700, sink: 0 },
@@ -42,6 +43,7 @@ export const AMPH: Record<string, Amph> = {
   raleigh62: { dock: { at: 'stern', x: -76.4, half: 7.6, z: 0.4, top: 8.4, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 932, sink: 2.2 },
   anchorage: { dock: { at: 'stern', x: -82.5, half: 7.6, z: 0.4, top: 7.2, deep: 120 }, stock: [['lvtp7', 12], ['lcu', 3]], davits: [], troops: 376, sink: 2.1 },
   desoto: { dock: { at: 'bow', x: 62, half: 2.8, z: 0.9, top: 5.6, deep: 60, doors: true }, stock: [['lvt4', 14]], davits: dv('lcvp', [-43, -31], 10.3, 9.2), troops: 634, sink: 0.6 },
+  cabosanantonio: { dock: { at: 'bow', x: 62.4, half: 2.8, z: 0.9, top: 5.4, deep: 60, doors: true }, stock: [['lvtp7', 20]], davits: dv('lcvp', [-49, -37], 9.8, 9.4), troops: 700, sink: 0.6 },
   lsm: { dock: { at: 'bow', x: 29, half: 2.2, z: 0.6, top: 3.1, deep: 38, doors: true }, stock: [['lvt4', 3]], davits: [], troops: 54, sink: 0.4 },
   type071: { dock: { at: 'stern', x: -103, half: 8.6, z: 0.3, top: 9.6, deep: 72 }, stock: [['zbd05', 12], ['type726', 4]], davits: [], troops: 700, sink: 2 },
 };
@@ -52,7 +54,7 @@ export interface Craft {
   /** ship-local place while alongside or inside; z above the water */ lx: number; ly: number; z: number; davit: number; /** where it is steering */ tx: number; ty: number; /** each side has it in sight */ seen: [boolean, boolean];
 }
 export interface Landing {
-  spec: Amph; st: 'idle' | 'open' | 'work' | 'close'; /** gate, 0 shut */ gate: number; /** m ballasted down */ low: number; /** craft inside, by type */ stock: { type: string; n: number; next: number }[]; /** davits with a boat in them */ davit: boolean[]; davitNext: number[]; /** men still aboard the ship */ hold: number;
+  spec: Amph; st: 'idle' | 'open' | 'work' | 'close'; /** gate, 0 shut */ gate: number; /** m ballasted down */ low: number; /** how far down she should be now: less for craft that drive off the gate than for those that float out */ trim: number; /** craft inside, by type */ stock: { type: string; n: number; next: number }[]; /** davits with a boat in them */ davit: boolean[]; davitNext: number[]; /** men still aboard the ship */ hold: number;
   goal: { x: number; y: number; hdg: number } | null; /** practice: swim out, circle, come back */ drill: boolean; home: boolean; lane: number; wave: number; waveN: number; type: string; /** the only kind of craft to use, or '' for all */ only: string; formT: number; next: number; done: boolean; said: number;
 }
 /** A stretch of shore. (x, y) is the middle of the waterline and `hdg` points inland. */
@@ -61,7 +63,7 @@ export interface ZoneDef { x: number; y: number; hdg: number; w?: number; name?:
 
 export function newLanding(id: string): Landing | null {
   const spec = AMPH[id]; if (!spec) return null;
-  return { spec, st: 'idle', gate: 0, low: 0, stock: spec.stock.map(([type, n]) => ({ type, n, next: 0 })), davit: spec.davits.map(() => true), davitNext: spec.davits.map(() => 0), hold: spec.troops, goal: null, drill: false, home: false, lane: -1, wave: 0, waveN: 0, type: '', only: '', formT: 0, next: 0, done: false, said: 0 };
+  return { spec, st: 'idle', gate: 0, low: 0, trim: spec.sink, stock: spec.stock.map(([type, n]) => ({ type, n, next: 0 })), davit: spec.davits.map(() => true), davitNext: spec.davits.map(() => 0), hold: spec.troops, goal: null, drill: false, home: false, lane: -1, wave: 0, waveN: 0, type: '', only: '', formT: 0, next: 0, done: false, said: 0 };
 }
 export const newZone = (d: ZoneDef): Zone => ({ x: d.x, y: d.y, hdg: d.hdg, w: d.w ?? 5200, name: d.name ?? 'Landing zone', side: d.side, ashore: [0, 0], deep: d.isle ?? LAND, isle: !!d.isle });
 
@@ -130,10 +132,25 @@ function around(w: World, c: Craft, tx: number, ty: number) {
 /** Does a segment pass through a box about the origin? */
 function cross(ax: number, ay: number, bx: number, by: number, hx: number, hy: number) { let t0 = 0, t1 = 1; for (const [p, d, h] of [[ax, bx - ax, hx], [ay, by - ay, hy]]) { if (Math.abs(d) < 1e-9) { if (Math.abs(p) >= h) return false; continue; } const u = (-h - p) / d, v = (h - p) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); } return t0 < t1; }
 
+/** Sinking of a ship for this kind of craft, m. Tractors roll down the gate, everything else needs water in the dock. */
+const trimFor = (a: Amph, d: CraftDef) => (d.swims && a.dock ? Math.min(a.sink, Math.max(0, a.dock.z - 0.1)) : a.sink);
+/** Where craft n of its kind stands inside, ship-local. The deepest row is filled first, so the last one in is the first out. `shown`: false where the space ends before the row does. */
+export function berthOf(a: Amph, type: string, n: number, all: number) {
+  const d = a.dock!, c = CRAFT[type], cols = Math.max(1, Math.floor((d.half * 2 - 0.6) / (c.beam + 0.75))), step = c.len + 1.3, first = c.len / 2 + 10, most = Math.max(1, Math.floor((d.deep - first - c.len / 2 - 0.5) / step) + 1), rows = Math.ceil(all / cols), row = rows - 1 - Math.floor(n / cols), k = Math.min(row, most - 1);
+  return { x: d.x + sgn(d) * (first + k * step), y: ((n % cols) - (Math.min(cols, all) - 1) / 2) * (c.beam + 0.75), shown: row < most };
+}
+/** How a swimming tractor lies on its way over the gate: height of its waterline mark, nose down in radians, and metres its nose has gone since it met the water. The nose goes under, comes up and settles. */
+export function wade(l: Landing, c: Craft): { z: number; pitch: number; wet: number } | null {
+  const d = l.spec.dock, low = c.def.low; if (!d || !low || c.davit >= 0 || (c.st !== 'out' && c.st !== 'dock')) return null; const q = sgn(d), out = c.st === 'out' ? 1 : -1, hinge = q > 0 ? d.x : d.x - 6.8, F = (q > 0 ? d.z : d.z - 0.2) - l.low, G = d.top - d.z, s = q * (hinge - c.lx), H = c.def.len * 0.38, slope = Math.sin(GATE), long = G * Math.cos(GATE);
+  const ground = (u: number) => F + low - (u <= 0 ? 0 : u < long ? (u * slope) / Math.cos(GATE) : G * slope + (u - long) * 1.1), float = (() => { let u = 0; while (u < long + 9 && ground(u) > 0) u += 0.2; return u; })(), end = (u: number, a: number) => { const p = u - float; return Math.max(ground(u), 0) - (p > 0 && out > 0 ? a * Math.sin((Math.min(p, 21) * Math.PI) / 7) * Math.exp(-p / 8) : 0); };
+  const nose = end(s + out * H, 1), tail = end(s - out * H, 0.35); return { z: (nose + tail) / 2, pitch: Math.atan2(tail - nose, H * 2), wet: out > 0 ? s + H - float : -1 };
+}
+/** The stern gate goes this far below the level, rad. */
+export const GATE = 0.23;
 function spawn(w: World, s: Ship, type: string, davit: number): Craft {
   const l = s.landing!, def = CRAFT[type], d = l.spec.dock, v = davit >= 0 ? l.spec.davits[davit] : null, n = l.drill ? 0 : Math.min(def.troops, l.hold); l.hold -= n;
-  const c: Craft = { uid: w.uid++, def, side: s.side, home: s.id, x: s.x, y: s.y, hdg: s.hdg, v: 0, hp: def.hp, fuel: 1, troops: n, st: v ? 'lower' : 'out', slot: l.waveN++, wave: l.wave, t0: w.t, lx: v ? v.x : d!.x + sgn(d!) * (Math.min(d!.deep, def.len + 14) - def.len / 2), ly: v ? v.y : 0, z: v ? v.z : 0, davit, tx: 0, ty: 0, seen: [false, false] };
-  if (v) c.slot = davit; place(w, s, c); w.craft.push(c); return c;
+  const c: Craft = { uid: w.uid++, def, side: s.side, home: s.id, x: s.x, y: s.y, hdg: s.hdg, v: 0, hp: def.hp, fuel: 1, troops: n, st: v ? 'lower' : 'out', slot: l.waveN++, wave: l.wave, t0: w.t, lx: v ? v.x : 0, ly: v ? v.y : 0, z: v ? v.z : 0, davit, tx: 0, ty: 0, seen: [false, false] };
+  if (v) c.slot = davit; else { const q = l.stock.find((e) => e.type === type)!, b = berthOf(l.spec, type, q.n, l.spec.stock.find((e) => e[0] === type)?.[1] ?? q.n + 1); c.lx = b.x; c.ly = b.y; } place(w, s, c); w.craft.push(c); return c;
 }
 /** Ship-local place to world. Craft leave a stern dock stern to the land, an air-cushion or swimming one bow first. */
 function place(w: World, s: Ship, c: Craft) { const p = w.toWorld(s, c.lx, c.ly), d = s.landing!.spec.dock; c.x = p.x; c.y = p.y; c.hdg = c.davit >= 0 || d?.at === 'bow' ? s.hdg : wrap(s.hdg + Math.PI); c.v = s.spd; }
@@ -141,14 +158,14 @@ function place(w: World, s: Ship, c: Craft) { const p = w.toWorld(s, c.lx, c.ly)
 const fit = (w: World, l: Landing, type: string) => (!l.only || l.only === type) && w.weather.wind <= seaLimit(CRAFT[type]);
 function shipSecond(w: World, s: Ship) {
   const l = s.landing!; if (l.st === 'idle') return; const own = mine(w, s), d = l.spec.dock, R = w.t;
-  if (l.lane >= 0 && !own.some((c) => c.uid === l.lane && (c.st === 'out' || c.st === 'dock'))) l.lane = -1;
-  if (l.st === 'open') { if (s.spd < 3.4 * KTS && l.gate >= 1 && l.low >= l.spec.sink - 0.01) { l.st = 'work'; l.next = R; l.type = ''; } return; }
+  /* tractors follow each other out closely */ if (l.lane >= 0 && !own.some((c) => c.uid === l.lane && (c.st === 'dock' || (c.st === 'out' && !(c.def.swims && R - c.t0 > 5))))) l.lane = -1;
+  if (l.st === 'open') { if (s.spd < 3.4 * KTS && l.gate >= 1 && Math.abs(l.low - l.trim) < 0.02) { l.st = 'work'; l.next = R; l.type = ''; } return; }
   if (l.st === 'close') { if (l.gate <= 0 && l.low <= 0.01) { l.st = 'idle'; l.home = false; l.goal = null; } return; }
   // One kind of craft at a time makes a wave: they form up together and go in together.
   const left = l.drill ? !l.done : l.hold > 0, go = !l.home && left;
   if (go && l.lane < 0 && R >= l.next) {
     if (!l.type) { const k = l.stock.find((q) => q.n > 0 && q.next <= R && fit(w, l, q.type)); if (k) { l.type = k.type; l.wave++; l.waveN = 0; l.formT = R; } else if (l.davit.some((q, i) => q && l.davitNext[i] <= R && fit(w, l, l.spec.davits[i].craft))) { l.type = 'davit'; l.wave++; l.waveN = 0; l.formT = R; l.davit.forEach((q, i) => { if (q && l.davitNext[i] <= R && fit(w, l, l.spec.davits[i].craft) && (l.drill || l.hold > 0)) { spawn(w, s, l.spec.davits[i].craft, i); l.davit[i] = false; } }); l.waveN = l.spec.davits.length; } }
-    else if (l.type !== 'davit') { const k = l.stock.find((q) => q.type === l.type)!; if (k.n > 0 && k.next <= R && d) { k.n--; l.lane = spawn(w, s, k.type, -1).uid; l.next = R + 2; } }
+    else if (l.type !== 'davit') { const k = l.stock.find((q) => q.type === l.type)!; l.trim = trimFor(l.spec, CRAFT[l.type]); if (k.n > 0 && k.next <= R && d && Math.abs(l.low - l.trim) < 0.02) { k.n--; l.lane = spawn(w, s, k.type, -1).uid; l.next = R + 2; } }
   }
   if (l.type) {
     const forming = mine(w, s).filter((c) => c.wave === l.wave && (c.st === 'out' || c.st === 'lower' || c.st === 'form')), k = l.stock.find((q) => q.type === l.type), more = go && !!k && k.n > 0 && k.next <= R; if (more) l.formT = R;
@@ -158,7 +175,7 @@ function shipSecond(w: World, s: Ship) {
   // Let the craft waiting closest come in; those that need the gate take it in turn.
   for (const c of own) if (c.st === 'back') {
     const p = c.davit >= 0 ? w.toWorld(s, l.spec.davits[c.davit].x, Math.sign(l.spec.davits[c.davit].y) * (s.cls.B / 2 + c.def.beam + 24)) : rally(w, s, c, true); if (Math.hypot(p.x - c.x, p.y - c.y) > (c.davit >= 0 ? 60 : 170 + c.def.len)) continue;
-    if (c.davit >= 0) { local(w, s, c); set(w, c, 'hoist'); } else if (l.lane < 0 && (!l.type || !go)) { l.lane = c.uid; local(w, s, c); set(w, c, 'dock'); }
+    if (c.davit >= 0) { local(w, s, c); set(w, c, 'hoist'); } else if (l.lane < 0 && (!l.type || !go) && !own.some((o) => o.st === 'out')) { const t = trimFor(l.spec, c.def); /* those the dock is ready for come in first */ if (Math.abs(l.low - t) > 0.02) { if (Math.abs(l.trim - l.low) < 0.02 && !own.some((o) => o !== c && o.st === 'back' && trimFor(l.spec, o.def) === l.trim)) l.trim = t; continue; } l.lane = c.uid; local(w, s, c); set(w, c, 'dock'); }
   }
   if (!own.some((c) => c.st !== 'stay') && !go) { l.st = 'close'; if (!l.drill) w.msg(s.side, `${s.name}: ${l.hold <= 0 ? 'all troops landed, ' : ''}craft recovered, ${d ? (d.doors ? 'closing the bow doors' : 'closing the stern gate') : 'boats secured'}`, 1); }
 }
@@ -175,9 +192,10 @@ function move(w: World, c: Craft, dt: number) {
   const age = w.t - c.t0;
   if (c.st === 'out') { const d = l!.spec.dock!, q = sgn(d); c.lx -= q * dt * (c.def.air ? 3.2 : c.def.len > 20 ? 1.8 : 2.4); place(w, s, c); if (q * (d.x - c.lx) > c.def.len * 0.5 + 24) { set(w, c, 'form'); c.v = Math.max(2, s.spd); } return; }
   if (c.st === 'dock') {
-    const d = l!.spec.dock!, q = sgn(d), sp = dt * (c.def.air ? 3.4 : 2.2), gx = d.x - q * (c.def.len * 0.5 + 30), lined = Math.abs(c.ly) < 0.4; if (!lined) { const tx = q * (c.lx - gx) > 0 ? gx - q * 6 : gx, m = Math.hypot(tx - c.lx, c.ly) || 1; if (Math.abs(c.ly) < s.cls.B / 2 + c.def.len || q * (c.lx - gx) < 8) { c.lx += ((tx - c.lx) / m) * Math.min(m, sp * 1.6); c.ly -= (c.ly / m) * Math.min(m, sp * 1.6); } else c.lx -= q * sp * 1.6; } else { c.ly = 0; c.lx += q * sp; }
+    const d = l!.spec.dock!, q = sgn(d), sp = dt * (c.def.air ? 3.4 : 2.2), gx = d.x - q * (c.def.len * 0.5 + 30), lined = Math.abs(c.ly) < 0.4 || q * (c.lx - d.x) > 0; if (!lined) { const tx = q * (c.lx - gx) > 0 ? gx - q * 6 : gx, m = Math.hypot(tx - c.lx, c.ly) || 1; if (Math.abs(c.ly) < s.cls.B / 2 + c.def.len || q * (c.lx - gx) < 8) { c.lx += ((tx - c.lx) / m) * Math.min(m, sp * 1.6); c.ly -= (c.ly / m) * Math.min(m, sp * 1.6); } else c.lx -= q * sp * 1.6; } else { if (q * (c.lx - d.x) < c.def.len) c.ly = 0; c.lx += q * sp; }
     const h = c.hdg; place(w, s, c); const want = lined ? wrap(s.hdg + (q > 0 ? 0 : Math.PI)) : bearing(c.x, c.y, w.toWorld(s, gx, 0).x, w.toWorld(s, gx, 0).y); c.hdg = wrap(h + clamp(wrap(want - h), -0.5 * dt, 0.5 * dt));
-    if (q * (c.lx - d.x) > Math.min(d.deep, c.def.len + 14) - c.def.len / 2) { const st = l!.stock.find((e) => e.type === c.def.id)!; st.n++; st.next = w.t + (l!.drill ? 1e9 : c.def.air ? 420 : c.def.len > 20 ? 600 : 180); stow(w, c, l!); } return;
+    const st = l!.stock.find((e) => e.type === c.def.id)!, b = berthOf(l!.spec, c.def.id, st.n, Math.max(st.n + 1, l!.spec.stock.find((e) => e[0] === c.def.id)?.[1] ?? 0)); if (lined && q * (c.lx - d.x) > c.def.len) { const e = clamp(b.y - c.ly, -0.45 * sp, 0.45 * sp); c.ly += e; }
+    if (q * (c.lx - b.x) > 0) { st.n++; st.next = w.t + (l!.drill ? 1e9 : c.def.air ? 420 : c.def.len > 20 ? 600 : 180); stow(w, c, l!); } return;
   }
   if (c.st === 'lower' || c.st === 'hoist') {
     const p = l!.spec.davits[c.davit], q = Math.sign(p.y), out = q * (s.cls.B / 2 + c.def.beam / 2 + 0.9), y0 = Math.max(Math.abs(out), Math.abs(p.y)) * q;
@@ -220,7 +238,7 @@ function lose(w: World, c: Craft, saved = false) { const l = w.ships[c.home]?.la
 export function landingStep(w: World, dt: number) {
   groundStep(w, dt);
   if (w.tick % 10 === 0) { for (const s of w.ships) if (s.landing && !s.sunk && !s.out) shipSecond(w, s); if (w.zones.length) shoals(w); if (w.craft.length) look(w); objective(w); }
-  for (const s of w.ships) { const l = s.landing; if (!l) continue; if (s.sunk || s.out) { if (l.hold > 0 && s.sunk) { w.drowned[s.side] += Math.round(l.hold * 0.4); w.saved[s.side] += l.hold - Math.round(l.hold * 0.4); l.hold = 0; } continue; } const open = l.st === 'open' || l.st === 'work'; if (open && l.st === 'open' && s.spd > 5 * KTS) continue; l.low = approach(l.low, open ? l.spec.sink : 0, (dt * l.spec.sink) / 45); l.gate = approach(l.gate, open && l.low >= l.spec.sink * 0.6 ? 1 : l.st === 'close' || !open ? 0 : l.gate, dt / 25); if (!l.spec.dock) l.gate = open ? 1 : 0; }
+  for (const s of w.ships) { const l = s.landing; if (!l) continue; if (s.sunk || s.out) { if (l.hold > 0 && s.sunk) { w.drowned[s.side] += Math.round(l.hold * 0.4); w.saved[s.side] += l.hold - Math.round(l.hold * 0.4); l.hold = 0; } continue; } const open = l.st === 'open' || l.st === 'work'; if (open && l.st === 'open' && s.spd > 5 * KTS) continue; if (l.st === 'open') { const k = l.stock.find((q) => q.n > 0 && q.next <= w.t && fit(w, l, q.type)); if (k) l.trim = trimFor(l.spec, CRAFT[k.type]); } l.low = approach(l.low, open ? l.trim : 0, (dt * l.spec.sink) / 45); l.gate = approach(l.gate, open && (l.gate > 0 || l.low >= l.trim * 0.6) ? 1 : l.st === 'close' || !open ? 0 : l.gate, dt / 25); if (!l.spec.dock) l.gate = open ? 1 : 0; }
   for (const c of w.craft.slice()) move(w, c, dt);
   // Keep them out of each other's way.
   const q = w.craft; for (let i = 0; i < q.length; i++) { const a = q[i]; if (a.st !== 'form' && a.st !== 'run' && a.st !== 'back') continue; for (let j = i + 1; j < q.length; j++) { const b = q[j]; if (b.st !== 'form' && b.st !== 'run' && b.st !== 'back') continue; const dx = b.x - a.x, dy = b.y - a.y, r = (a.def.len + b.def.len) * 0.62 + 2, d2 = dx * dx + dy * dy; if (d2 > r * r) continue; const d = Math.sqrt(d2) || 1, e = Math.min(0.12, (r - d) * 0.1); a.x -= (dx / d) * e; a.y -= (dy / d) * e; b.x += (dx / d) * e; b.y += (dy / d) * e; } }

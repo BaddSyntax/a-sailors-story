@@ -47,6 +47,9 @@ agm88|AGM-88 HARM|USA|1985||||||0|Fast missile that homes on radar transmitters.
 lrasm|AGM-158C LRASM|USA|2018||||||0|Stealthy cruise missile that can sort out ships by itself with little help. It keeps low and goes around known defenses.|B-1B, F/A-18E/F
 exocet|MM38 Exocet in box launcher|France|1973|||||||The best-known sea-skimming missile. Each one waits in a ribbed box set at a low angle on deck.|French, British, German, Greek and South American ships
 mm40|MM40 Exocet in quadruple canisters|France|1981|||||||Longer-ranged Exocet with folding wings, so a slim round tube is enough. The newest version has a jet engine.|La Fayette, Cassard, Horizon and many export ships
+mm40t|MM40 Exocet in twin canisters|France|1981|||||||Two round tubes on a light frame, for boats too small to carry four side by side.|Fast missile boats of the Gulf navies
+exocet1|MM38 Exocet in a single box|France|1973|||||||One ribbed box on a fixed frame, set at an angle to the keel. Ships took as many as they had room for.|D'Estienne d'Orves class, Tourville, Argentine destroyers and corvettes
+otomat1|Otomat Mk 2 in a single box|Italy|1977|||||||One box on a sloping frame, fired outward over the ship's side.|Lupo, Maestrale and Vittorio Veneto
 masurca|Masurca on twin launcher|France|1967|||||||France's first long-range naval missile, two stages long like the Terrier. Only three ships had it.|Suffren, Duquesne, Colbert
 malafon|Malafon launcher|France|1965|||||||A glider with a torpedo in its nose, thrown off a ramp by two boosters. It parachutes the torpedo near the submarine.|Suffren, Tourville, D'Estrées, Aconit
 crotale|Crotale Naval, eight-round launcher|France|1979||||||0|Small fast missiles in two groups of four with a tracking radar between them. The magazine below reloads the tubes.|Georges Leygues, Tourville, La Fayette classes, Saudi Arabia

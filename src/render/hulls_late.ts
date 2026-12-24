@@ -32,7 +32,7 @@ export function flush(y: Yard, x0: number, x1: number, z0: number, z1: number, o
 const oct = (x: number, a: number, b = a): P2[] => Array.from({ length: 8 }, (_, i) => { const q = ((i + 0.5) / 8) * 6.28319; return [x + Math.cos(q) * a * 1.08, Math.sin(q) * b * 1.08]; });
 const four = (f: (rot: number, c: number, s: number) => void) => { for (let i = 0; i < 4; i++) { const r = (i * Math.PI) / 2; f(r, Math.round(Math.cos(r)), Math.round(Math.sin(r))); } };
 /** Band of bridge windows round the front and sides of an outline. */
-const glass = (y: Yard, pts: P2[], z: number, from: number, h = 0.95) => around(pts, 1.3, (x, yy, a) => { if (x > from && Math.cos(a) > -0.5) y.g.box(x + Math.cos(a) * 0.04, yy + Math.sin(a) * 0.04, z, 0.12, 1.08, h, GLASS, GLASS, K.GLASS, a); });
+const glass = (y: Yard, pts: P2[], z: number, from: number, h = 0.95) => around(pts, 1.1, (x, yy, a) => { if (x > from && Math.cos(a) > -0.5) y.g.box(x + Math.cos(a) * 0.04, yy + Math.sin(a) * 0.04, z, 0.12, 0.88, Math.min(h, 0.9), GLASS, GLASS, K.GLASS, a); });
 /** Door, louvre or shutter let into a flush side. */
 const inset = (y: Yard, x: number, z: number, l: number, h: number, w: number, col: V3 = DK, k = K.CANVAS) => two((s) => y.g.box(x, s * w, z, l, 0.12, h, col, col, k));
 const door = (y: Yard, x: number, yy: number, z: number, w: number, h: number) => { const g = y.g; g.box(x - 0.05, yy, z, 0.12, w, h, shade(y.p.steel, 0.74), y.p.steel); for (let i = 1; i < 7; i++) g.box(x - 0.12, yy, z + (i * h) / 7, 0.06, w, 0.07, DK, DK); };

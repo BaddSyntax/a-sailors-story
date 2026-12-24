@@ -4,17 +4,17 @@ import { World, DT } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { launch, recall } from '../sim/air.ts';
-import { aboard, BOLT, DECKS, SHARE, TUG } from '../sim/deck.ts';
+import { aboard, BOLT, DECKS, newDeck, SHARE, TUG } from '../sim/deck.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { DeckShow } from '../ui/deckshow.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { box, foot, meets, work } from '../sim/footprint.ts';
 
-const JUMP = new Set(['yak38', 'sharrier', 'av8b', 'f35b']);
+const JUMP = new Set(['yak38', 'sharrier', 'av8b', 'f35b', 'harriergr', 'harriergr3']);
 /** Launch and recover for 25 minutes and look at every pair of aircraft on deck once a second. */
 function fly(id: string, secs: number) {
   const w = new World({ title: '', seed: 11, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 20 }] }), s = w.ships[0], d = s.deck!, touch: string[] = [], offPad: string[] = [], over: string[] = [], off: string[] = []; let up = 0, down = 0, hovering = 0;
-  const kinds = s.air.filter((g) => g.ready > 0).slice(0, 4); for (const g of kinds) { const t = PLANES[g.type]; launch(w, s, g.type, (t.loads.find((l) => l.role === 'cap') ?? t.loads[0]).id, 2, { x: 9000, y: 9000 }); } for (const f of w.flights) f.prep = 4;
+  const kinds = s.air.filter((g) => g.ready > 0).slice(0, 4); for (const g of kinds) { const t = PLANES[g.type]; launch(w, s, g.type, (t.loads.find((l) => l.role === 'cap') ?? t.loads[0]).id, /* a ship with one type of aircraft sends four of it */ kinds.length > 1 ? 2 : 4, { x: 9000, y: 9000 }); } for (const f of w.flights) f.prep = 4;
   for (let i = 0; i < secs / DT; i++) {
     w.over = -1; w.step(); for (const e of w.events) { if (e.k === 'takeoff') up++; if (e.k === 'landed') down++; } w.events.length = 0; if (i % 10) continue; if (w.t > 600) for (const f of w.flights) if (f.phase !== 'home') recall(w, f);
     const l = d.planes.filter((p) => p.low < 0.5 && p.st !== 'hangar' && p.h < 6.5); for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) if (meets(foot(l[a].type, !l[a].folded), l[a].x, l[a].y, l[a].r, foot(l[b].type, !l[b].folded), l[b].x, l[b].y, l[b].r)) touch.push(`${w.t.toFixed(0)} ${l[a].type} ${l[b].type}`);
@@ -29,6 +29,11 @@ for (const id of Object.keys(DECKS)) test(`${id}: aircraft never touch on deck, 
 });
 test('parked aircraft have room on every deck', () => {
   for (const [id, s] of Object.entries(DECKS)) for (const l of [s.park, s.helo]) for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) assert.ok(!meets(foot(l[a].t, false), l[a].x, l[a].y, l[a].r, foot(l[b].t, false), l[b].x, l[b].y, l[b].r, 0.3), `${id} ${a} ${b}`);
+});
+test('no tractor starts inside an aircraft, the island or another tractor', () => {
+  const T = box(TUG.l / 2, TUG.w / 2), bad: string[] = []; for (const id of Object.keys(DECKS)) { if (!SHIPS[id]?.air) continue; const d = newDeck(id, SHIPS[id].air)!; d.tugs.forEach((t, k) => {
+    for (const p of d.planes) if (p.low < 0.5 && meets(T, t.x, t.y, t.r, foot(p.type, !p.folded), p.x, p.y, p.r, 0.3)) bad.push(`${id}: tractor ${k} in ${p.type} at ${p.x},${p.y}`); for (const q of d.spec.walls ?? []) if (meets(T, t.x, t.y, t.r, box(q.l / 2, q.w / 2), q.x, q.y, 0)) bad.push(`${id}: tractor ${k} in the island`); for (const o of d.tugs.slice(k + 1)) if (meets(T, t.x, t.y, t.r, T, o.x, o.y, o.r)) bad.push(`${id}: two tractors`);
+  }); } assert.deepEqual(bad, []);
 });
 /** The encyclopedia's own flying display, without a picture. */
 const show = (id: string) => new DeckShow({ c: SHIPS[id], deck: null, floats: null } as unknown as ConstructorParameters<typeof DeckShow>[0]);
@@ -46,7 +51,7 @@ test('every ship with a flight deck or hangar puts on a show', () => {
   for (const id of [...Object.keys(DECKS), ...Object.keys(SHEDS).filter((k) => SHIPS[k] && DeckShow.fits(k))]) {
     const D = show(id), d = D.w.ships[0].deck!, seen = new Set<string>(), at = new Map<number, string>(); let first = 99, lift = false;
     for (let i = 0; i < 2400; i++) { D.step(0.1); for (const p of d.planes) { const k = `${p.x} ${p.y} ${p.h} ${p.low} ${p.running}`; if (at.has(p.id) && at.get(p.id) !== k) first = Math.min(first, i / 10); at.set(p.id, k); seen.add(p.st); } if (d.lifts.some((l) => l.who >= 0)) { lift = true; /* the doors are opening */ first = Math.min(first, i / 10); } if (first < 99 && lift && seen.has('roll') && seen.has('trap') && i > 100) break; }
-    assert.ok(first < 5, `${id}: first movement after ${first} s`); assert.ok(lift, `${id}: nothing goes to or from the hangar`); assert.ok(seen.has('roll') && seen.has('trap'), `${id}: takes off and lands`);
+    assert.ok(first < 5, `${id}: first movement after ${first} s`); assert.ok(lift || /* Audacity had neither lift nor hangar */ !d.spec.lifts.length, `${id}: nothing goes to or from the hangar`); assert.ok(seen.has('roll') && seen.has('trap'), `${id}: takes off and lands`);
   }
 });
 test('nimitz: an aircraft that misses the wires flies off the angled deck and lands at the next try', () => {

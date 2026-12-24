@@ -2,9 +2,10 @@ import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { PLANES } from './planedefs.ts';
 import { SHEDS } from './sheds.ts';
+import type { Shed } from './sheds.ts';
 import { AMPH_DECKS } from './ships_amph.ts';
 import './plans.ts';
-import { PLANS, deckOf } from './shipplan.ts';
+import { PLANS, deckOf, shedOf } from './shipplan.ts';
 import type { Flight, Plane } from './air.ts';
 import { box, foot, meets, nose, work } from './footprint.ts';
 import type { Foot } from './footprint.ts';
@@ -19,8 +20,8 @@ export interface Track { x: number; y: number; r: number; run: number }
 export interface DeckSpec {
   z: number; /** taxi lane, and others to try */ lane: number; lanes?: number[]; /** half the width kept clear for landing */ half?: number; /** jump jets take off and land on these marks */ pads?: Spot[]; /** island */ walls?: { x: number; y: number; l: number; w: number }[]; park: Spot[]; /** straight decks push everything forward to land aircraft on */ fwd?: Spot[];
   launch: (Track & { /** crosses the landing area */ waist?: boolean; /** steam catapult, with a blast deflector behind it */ cat?: boolean; /** too close to this one for both to be in use */ near?: number })[]; /** arresting wires, metres along the landing line from the middle of the touchdown area */ wires?: number[]; /** half the length of a wire (17) */ wireHalf?: number; /** where the tow tractors stand when there is nothing to tow */ tugs?: { x: number; y: number; r: number }[]; /** seconds between aircraft changing places with the hangar in quiet times */ rota?: number;
-  land: Track; helo: Spot[]; lifts: { x: number; y: number; l: number; w: number; /** not a lift but a hangar on deck: the door is this far along the ship */ door?: number }[];
-  /** outline of the deck: wheels stay inside it */ edge: [number, number][]; /** jump jets also roll off the bow here */ sto?: boolean; /** ski jump: from, to, height at the lip */ ramp?: [number, number, number]; /** landing spot of an escort, with room for one helicopter at a time */ small?: boolean;
+  land: Track; helo: Spot[]; lifts: { x: number; y: number; l: number; w: number; /** not a lift but a hangar on deck: the door is this far along the ship */ door?: number; /** length over which the inner fore corner is cut off */ cut?: number }[];
+  /** outline of the deck: wheels stay inside it */ edge: [number, number][]; /** jump jets also roll off the bow here */ sto?: boolean; /** ski jump: from, to, height at the lip */ ramp?: [number, number, number]; /** deck that slopes down to its ends, drawing only: x where the slope aft begins and its drop at the stern, x where the one forward begins and its drop at the bow, m */ dip?: [number, number, number, number]; /** landing spot of an escort, with room for one helicopter at a time */ small?: boolean;
   hangar: { z: number; x0: number; x1: number; half: number; rows: number[]; lane: number; step: number; r: number };
 }
 /** wait: stands where it is until there is a clear way to go */
@@ -32,7 +33,7 @@ export interface DeckPlane {
 }
 /** A tow tractor. come: on its way to an aircraft; on: hooked to its nose gear */
 export interface Tug { x: number; y: number; r: number; plan: Plan | null; job: number; st: 'idle' | 'come' | 'on'; until: number; retry: number; since: number; home: number; /** has moved its aircraft */ done: boolean }
-export interface Deck { spec: DeckSpec; mode: 'aft' | 'fwd'; planes: DeckPlane[]; lifts: { low: number; who: number }[]; idle: number; /** since when aircraft have been waiting to land */ wait: number; next: number; /** somebody is on final approach */ hot: boolean; /** jump jets sent off so far */ sent: number;
+export interface Deck { spec: DeckSpec; mode: 'aft' | 'fwd'; planes: DeckPlane[]; lifts: { low: number; who: number }[]; idle: number; /** since when aircraft have been waiting to land */ wait: number; /** when somebody last touched down */ last: number; next: number; /** somebody is on final approach */ hot: boolean; /** jump jets sent off so far */ sent: number;
   tugs: Tug[]; /** blast deflectors, 0 flat to 1 raised */ jbd: number[]; /** when each catapult last fired */ shot: number[]; /** metres each wire is pulled out */ wires: number[]; /** aircraft change places with the hangar this often, 0 for the ship's own habit */ rota: number; nextRota: number; /** time of the last step */ now: number;
   /** the search for a way that is going on for an aircraft, and the one for a tractor */ job: Generator<void, void> | null; tugJob: Generator<void, void> | null; /** a search has just ended: decide again at once */ think: boolean; /** aircraft are coming in to land */ landing: boolean; /** take-off places with flames across them, and the landing area */ burning: boolean[]; shut: boolean }
 
@@ -59,15 +60,10 @@ export const DECKS: Record<string, DeckSpec> = {
     fwd: rows(seq(98, 7, -12.4), [5.6, -5.6], ''),
     hangar: { z: 7.4, x0: -72, x1: 66, half: 9.4, rows: [-5.4, 0, 5.4], lane: 0, step: 12.4, r: 0 },
   },
-  invincible: {
-    z: 13.8, lane: 10.6, edge: [[-103, -13], [-98, -15.4], [62, -15.4], [76, -8], [84, 1], [84, 16.7], [-98, 16.7], [-103, 14.2]], sto: true, ramp: [56, 84, 2.4], lanes: [7, 12, 4, 2], walls: [{ x: -4.7, y: -12.2, l: 96.6, w: 5.8 }], pads: [6, -30, -66].map((x): Spot => ({ x, y: 10.6, r: 0, t: 'sharrier' })), launch: [{ x: -44, y: 10.6, r: 0, run: 127 }], land: { x: -84, y: 10.6, r: 0, run: 40 }, lifts: [{ x: 31.75, y: -3.4, l: 16.7, w: 9.7 }, { x: -52.5, y: -3.4, l: 16.7, w: 9.7 }],
-    helo: [{ x: 56.5, y: -6, r: 0, t: 'seaking' }], park: [-67.8, -76.2, -84.6].map((x): Spot => ({ x, y: -8.4, r: 1.15, t: 'sharrier' })),
-    hangar: { z: 7.2, x0: -84, x1: 66, half: 11, rows: [-6.4, 6.4], lane: 0, step: 13, r: 0 },
-  },
-  // From the plan in Conway 1947-1995. The lift behind the island is so narrow that only folded helicopters and Yaks fit it.
+  // Deck as completed, 1975. The lift behind the island is so narrow that only folded helicopters and Yaks fit it.
   kiev: {
-    z: 13.8, lane: 9, edge: [[-136, -8.6], [-116, -9.8], [-110.6, -16.4], [-41, -17.6], [56, -15.2], [60.5, -8], [60.5, 5.5], [54, 9.5], [51, 14], [50.6, 18.4], [48, 31], [-100, 23.6], [-110.6, 23.6], [-116, 18], [-136, 14.6]], lanes: [13, 5, 17, 21, 2], walls: [{ x: 5, y: -6.9, l: 98, w: 9.8 }], pads: [32, -16, -64].map((x): Spot => ({ x, y: 10.6 + (x + 112) * 0.0687, r: 0.0687, t: 'yak38' })), launch: [{ x: -84, y: 12.5, r: 0.0687, run: 128 }], land: { x: -112, y: 10.6, r: 0.0687, run: 46 }, lifts: [{ x: 4, y: 4.1, l: 19.2, w: 10.3 }, { x: -53, y: -4.6, l: 18.5, w: 4.7 }],
-    helo: [{ x: -105, y: 12, r: 0, t: 'ka27' }, { x: -125, y: 3, r: 0, t: 'ka27' }], park: [{ x: 44, y: 7, r: 1.57, t: 'yak38' }, ...[-71.5, -80.5, -89.5, -98.5].map((x): Spot => ({ x, y: -8.4, r: 1.25, t: 'yak38' }))],
+    z: 13.8, lane: 9, edge: [[-136, -13.4], [-116, -15], [-112, -20.6], [20, -20.6], [47, -18.4], [50.5, -14], [50.5, 14], [47, 20], [47, 29.8], [-112, 17.8], [-115, 13], [-136, 10.9]], lanes: [13, 5, 17, 21, 2], walls: [{ x: 1.4, y: -10.2, l: 95, w: 12 }], pads: [10.6, -37.8, -86.2].map((x): Spot => ({ x, y: 7.4 + (x + 110.4) * 0.0756, r: 0.0755, t: 'yak38' })), launch: [{ x: -84, y: 9.4, r: 0.0755, run: 128 }], land: { x: -112, y: 7.3, r: 0.0755, run: 46 }, lifts: [{ x: -0.2, y: 1, l: 18.4, w: 9.2 }, { x: -55.8, y: -9, l: 19.4, w: 5.4 }],
+    helo: [{ x: -105, y: 9, r: 0, t: 'ka27' }, { x: -125, y: 0, r: 0, t: 'ka27' }], park: [{ x: 36, y: 1.6, r: 0, t: 'yak38' }, ...[-75, -84, -93, -102].map((x): Spot => ({ x, y: -11.6, r: 1.25, t: 'yak38' }))],
     hangar: { z: 7.4, x0: -96, x1: 60, half: 11.4, rows: [-6.8, 0, 6.8], lane: 3.4, step: 13.4, r: 0 },
   },
   ...AMPH_DECKS,
@@ -77,19 +73,9 @@ export const DECKS: Record<string, DeckSpec> = {
     fwd: rows(seq(113, 9, -10.7), [6, -6], ''),
     hangar: { z: 8.2, x0: -98, x1: 78, half: 11, rows: [-5.6, 5.6], lane: 0, step: 9.8, r: 0 },
   },
-  // Catapults, lifts and wires measured from the plan in Conway 1947-1995. A launch starts with the nose gear on the shuttle.
-  nimitz: {
-    z: 20, lane: -7.5, edge: [[-165, -16.5], [-154, -17], [-147, -24], [-120, -26.5], [-118, -33.2], [-91, -35], [-36, -36], [66, -36.8], [90, -18.9], [166, -13.4], [166, 13.4], [92, 20.4], [62, 43.4], [32, 43.6], [12, 39.2], [-93, 41], [-95, 43], [-125, 43.4], [-131, 23.8], [-165, 21]],
-    launch: [{ x: 46, y: 6.1, r: 0.017, run: 109, cat: true }, { x: -49, y: 24.3, r: 0.063, run: 111, waist: true, cat: true, near: 2 }, { x: -67, y: 36.2, r: -0.014, run: 111, waist: true, cat: true, near: 1 }, { x: 50, y: -15.5, r: 0.074, run: 111, cat: true }],
-    land: { ...along(68), r: ang, run: 90 }, wires: [-21, -8.5, 4, 16.5], lifts: [{ x: 21, y: -27.8, l: 24, w: 17 }, { x: -26, y: -27, l: 23, w: 17 }],
-    helo: [{ x: -95, y: 32.4, r: -Math.PI / 2, t: 'sh3' }, { x: -115.2, y: 32.4, r: -Math.PI / 2, t: 'sh3' }], tugs: [{ x: -41.2, y: -24, r: Math.PI / 2 }, { x: -41.2, y: -30, r: Math.PI / 2 }, { x: -74.2, y: -23, r: Math.PI / 2 }, { x: -74.2, y: -28.6, r: Math.PI / 2 }], rota: 80,
-    half: 12.4, walls: [{ x: -57.5, y: -27.5, l: 25, w: 11.6 }, { x: -80.5, y: -27.5, l: 4.2, w: 4.2 }],
-    park: [...[78, 88.6, 99.2, 109.8, 120.4, 131].map((x, i): Spot => ({ x, y: -13.6 + i * 0.45, r: 0.85, t: 'a7' })), { x: 42.4, y: -28.2, r: 1.95, t: 'f14' }, { x: 54, y: -28.2, r: 1.95, t: 'f14' }, { x: -7.6, y: -26.5, r: 1.9, t: 'a7' }, { x: 2.4, y: -26.5, r: 1.9, t: 'a7' }, { x: -89.6, y: -25.6, r: 1.15, t: 'f14' }, { x: -101, y: -25, r: 1.15, t: 'f14' }, { x: -112.4, y: -24, r: 1.15, t: 'f14' }, { x: -123.8, y: -19.8, r: 1.15, t: 'ea6' }, { x: -134.6, y: -18.2, r: 0.95, t: 'a6' }, { x: -145.4, y: -17.4, r: 0.95, t: 's3' }, { x: 66.4, y: -27.2, r: 1.95, t: 'e2' }],
-    hangar: { z: 10, x0: -112, x1: 98, half: 17, rows: [-11.4, 0, 11.4], lane: 5.6, step: 10.8, r: 1.05 },
-  },
 };
 // Flight decks of ships built from plans, worked out when somebody asks for them.
-for (const p of Object.values(PLANS)) if (p.fd) { let d: DeckSpec | undefined; Object.defineProperty(DECKS, p.id, { enumerable: true, configurable: true, get: () => (d ??= deckOf(p.id)) }); }
+for (const p of Object.values(PLANS)) if (p.fd) { let d: DeckSpec | undefined; Object.defineProperty(DECKS, p.id, { enumerable: true, configurable: true, get: () => (d ??= deckOf(p.id)) }); } else if (p.air && p.parts.some((q) => q[0] === 'p') && PLANES[p.air[0][0].split('|')[0]]?.kind === 'helo') { let s: Shed | undefined; Object.defineProperty(SHEDS, p.id, { enumerable: true, configurable: true, get: () => (s ??= shedOf(p.id)) }); }
 
 const isHelo = (p: { type: string }) => PLANES[p.type].kind === 'helo';
 /** Distance behind an aircraft on the catapult to the hinge of its blast deflector, and the size of the deflector. */
@@ -108,16 +94,22 @@ export const jumps = (d: Deck | null | undefined, type: string) => !!d?.spec.pad
 export const slots = (h: DeckSpec['hangar']) => Math.floor((h.x1 - h.x0 - 8) / h.step) + 1;
 /** Place n in the hangar. Beyond the last row aircraft are on the lower hangar deck, out of sight. */
 export function slotAt(h: DeckSpec['hangar'], i: number) { const k = slots(h), row = Math.floor(i / k); return { x: h.x0 + 6 + (i % k) * h.step, y: h.rows[row] ?? 0, r: h.r, shown: row < h.rows.length }; }
+/** The y nearest to the one wanted at which this aircraft, heading r, stays between the hangar walls. */
+function within(h: DeckSpec['hangar'], type: string, y: number, r: number) { const s = Math.sin(r), c = Math.abs(Math.cos(r)), b = foot(type, false).b, hi = Math.max(...b.map(([m, l, w]) => m * s + l * Math.abs(s) + w * c)), lo = Math.min(...b.map(([m, l, w]) => m * s - l * Math.abs(s) - w * c)), a = -h.half - 0.5 - lo, z = h.half + 0.5 - hi; return a > z || Number.isNaN(y) ? (a + z) / 2 : clamp(y, a, z); }
+/** Place n for one aircraft, which is pushed in from the wall as far as it needs. */
+function slotOf(h: DeckSpec['hangar'], i: number, type: string) { const q = slotAt(h, i); return { ...q, y: within(h, type, q.y, q.r) }; }
 export const layout = (d: Deck) => (d.mode === 'fwd' ? d.spec.fwd! : d.spec.park);
 const spotAt = (d: Deck, i: number): Spot => (i >= 1000 ? d.spec.helo[i - 1000] : layout(d)[i]);
 
 let uid = 1;
 const fresh = (type: string): DeckPlane => ({ id: uid++, type, x: 0, y: 0, r: 0, low: 1, h: 0, v: 0, st: 'hangar', goal: 'hangar', plan: null, since: 0, retry: 0, until: 0, spot: -1, slot: -1, track: -1, lift: -1, flight: -1, busy: 0, folded: true, alert: false, running: false, seq: 0, full: false, wire: -1, touch: -1, bolt: -1, away: -1, fail: '', tried: 0, vain: [] });
 const freeSlot = (d: Deck) => { const used = new Set(d.planes.map((p) => p.slot)); let i = 0; while (used.has(i)) i++; return i; };
-const stow = (d: Deck, p: DeckPlane) => { p.slot = -1; p.slot = freeSlot(d); const q = slotAt(d.spec.hangar, p.slot); Object.assign(p, { x: q.x, y: q.y, r: q.r, low: 1, st: 'hangar', goal: 'hangar', spot: -1, plan: null, folded: true, running: false, full: false, away: -1 }); };
+const stow = (d: Deck, p: DeckPlane) => { p.slot = -1; p.slot = freeSlot(d); const q = slotOf(d.spec.hangar, p.slot, p.type); Object.assign(p, { x: q.x, y: q.y, r: q.r, low: 1, st: 'hangar', goal: 'hangar', spot: -1, plan: null, folded: true, running: false, full: false, away: -1 }); };
+/** How far from the middle line the wire at `d` ends on side `e`, port 1: short of a lift at the deck edge. */
+export function wireEnd(s: DeckSpec, d: number, e: number) { const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r), full = s.wireHalf ?? 17, clear = (w: number) => s.lifts.every((q) => { const x = l.x + C * d - N * e * w, y = l.y + N * d + C * e * w; return Math.abs(x - q.x) > q.l / 2 + 0.8 || Math.abs(y - q.y) > q.w / 2 + 0.3; }); let w = full; while (w > 9 && !clear(w + 0.9)) w -= 0.25; return w > 9 ? w : full; }
 /** The usual deck park, with everything else below. */
 export function newDeck(id: string, air: [string, number][] | undefined): Deck | null {
-  const spec = specOf(id); if (!spec || !air) return null; if (spec.tugs) grid(spec); const d: Deck = { spec, mode: 'aft', planes: [], lifts: spec.lifts.map(() => ({ low: 0, who: -1 })), idle: 0, wait: 0, next: 0, hot: false, sent: 0, jbd: spec.launch.map(() => 0), shot: spec.launch.map(() => -1e9), wires: (spec.wires ?? []).map(() => 0), rota: 0, nextRota: 0, now: 0, job: null, tugJob: null, think: false, landing: false, burning: spec.launch.map(() => false), shut: false, tugs: (spec.tugs ?? []).map((q, i): Tug => ({ ...q, plan: null, job: -1, st: 'idle', until: 0, retry: 0, since: 0, home: i, done: false })) }, left = new Map(air);
+  const spec = specOf(id); if (!spec || !air) return null; if (spec.tugs) grid(spec); const d: Deck = { spec, mode: 'aft', planes: [], lifts: spec.lifts.map(() => ({ low: 0, who: -1 })), idle: 0, wait: 0, last: 0, next: 0, hot: false, sent: 0, jbd: spec.launch.map(() => 0), shot: spec.launch.map(() => -1e9), wires: (spec.wires ?? []).map(() => 0), rota: 0, nextRota: 0, now: 0, job: null, tugJob: null, think: false, landing: false, burning: spec.launch.map(() => false), shut: false, tugs: (spec.tugs ?? []).map((q, i): Tug => ({ ...q, plan: null, job: -1, st: 'idle', until: 0, retry: 0, since: 0, home: i, done: false })) }, left = new Map(air);
   const place = (q: Spot, i: number) => { const n = left.get(q.t) ?? 0; if (!n) return; left.set(q.t, n - 1); d.planes.push({ ...fresh(q.t), x: q.x, y: q.y, r: q.r, low: 0, st: 'spot', goal: 'spot', spot: i }); };
   spec.park.forEach(place); spec.helo.forEach((q, i) => place(q, 1000 + i)); for (const [t, n] of left) for (let i = 0; i < n; i++) { const p = fresh(t); d.planes.push(p); stow(d, p); } return d;
 }
@@ -150,10 +142,12 @@ const tugClear = (d: Deck, f: Foot, x: number, y: number, r: number, t: number) 
 const JF = box(JBD.l / 2, JBD.w / 2), jbdAt = (d: Deck, i: number) => { const t = d.spec.launch[i], l = JBD.d + JBD.l / 2; return { x: t.x - Math.cos(t.r) * l, y: t.y - Math.sin(t.r) * l, r: t.r }; };
 const jbdUp = (w: number, d: Deck, i: number) => !!d.spec.launch[i].cat && d.planes.some((p) => p.track === i && PLANES[p.type].kind === 'jet' && (p.st === 'spread' || p.st === 'ready' || (p.st === 'roll' && !!p.plan && w - p.plan.t0 < 2)));
 /** What nobody may roll over just now: open lifts and raised deflectors. */
-const holes = (d: Deck, t: number, me = -1, /* a long tail reaches over the deflector behind it */ own = -1): { f: Foot; x: number; y: number; r: number }[] => [...d.spec.lifts.filter((_, i) => d.lifts[i].who !== me && (d.lifts[i].who >= 0 || d.lifts[i].low > 0.01)).map((l) => ({ f: box(l.l / 2, l.w / 2), x: l.x, y: l.y, r: 0 })), ...d.jbd.flatMap((v, i) => (i !== own && (v > 0 || jbdUp(t, d, i)) ? [{ f: JF, ...jbdAt(d, i) }] : []))];
+const holes = (d: Deck, t: number, me = -1, /* a long tail reaches over the deflector behind it */ own = -1): { f: Foot; x: number; y: number; r: number }[] => [...d.spec.lifts.filter((_, i) => d.lifts[i].who !== me && (d.lifts[i].who >= 0 || d.lifts[i].low > 0.01)).map((l) => ({ f: box(l.l / 2, l.w / 2 + (overSide(d.spec, l) ? 1.5 : 0)), x: l.x, y: l.y + (overSide(d.spec, l) ? Math.sign(l.y) * 1.5 : 0), r: 0 })), ...d.jbd.flatMap((v, i) => (i !== own && (v > 0 || jbdUp(t, d, i)) ? [{ f: JF, ...jbdAt(d, i) }] : []))];
 /** The strip an aircraft lands on, as a footprint. */
 const strip = (d: Deck, half: number, from = d.spec.wires ? -30 : -14) => { const t = d.spec.land, l = (t.run + 10 - from) / 2, m = from + l; return { f: box(l, half), x: t.x + Math.cos(t.r) * m, y: t.y + Math.sin(t.r) * m, r: t.r }; };
 const half = (d: Deck) => d.spec.half ?? 9;
+/** Room to keep from a tractor: the usual, unless it stands closer than that already. */
+const slack = (f: Foot, p: DeckPlane, q: Tug) => (meets(f, p.x, p.y, p.r, TF, q.x, q.y, q.r, GAP) ? 0.05 : GAP);
 /** Would this plan touch anything? */
 function clash(d: Deck, p: DeckPlane, plan: Plan): boolean {
   const below = p.low > 0.5, n = plan.ps.length, end = plan.t0 + (n - 1) * STEP, F0 = print(p.type, plan.wide, plan.tow), F1 = print(p.type, plan.wideEnd, plan.tow), others = d.planes.filter((q) => q !== p && (below ? q.low > 0.5 : onDeck(q) && q.low < 0.5)), last = plan.ps[n - 1];
@@ -167,28 +161,42 @@ function clash(d: Deck, p: DeckPlane, plan: Plan): boolean {
   for (const q of others) {
     const fin = doneAt(q), to = q.plan ? Math.max(n - 1, Math.ceil((fin - plan.t0) / STEP)) : n - 1, W0 = foot(q.type, !q.folded); if (!q.plan && (q.x + W0.R < x0 || q.x - W0.R > x1)) continue;
     // Clear of where it is now, whichever moment it is reached: aircraft do not cut in close behind one another.
-    for (let i = 0; i <= to; i++) { const t = plan.t0 + i * STEP; if (i >= n && plan.gone) break; const a = plan.ps[Math.min(i, n - 1)]; if (a[3] > HIGH && !plan.vert) continue; if (q.plan?.gone && t > fin) break; const b = q.plan ? poseAt(q, t) : ([q.x, q.y, q.r, q.h] as Pose); if (b[3] > HIGH && !q.plan?.vert) continue; if (meets(i >= n - 1 ? F1 : F0, a[0], a[1], a[2], q.plan ? footAt(q, t) : W0, b[0], b[1], b[2], GAP)) return true; }
+    for (let i = 0; i <= to; i++) { const t = plan.t0 + i * STEP; if (i >= n && plan.gone) break; const a = plan.ps[Math.min(i, n - 1)]; if (a[3] > HIGH && !plan.vert) continue; if (q.plan?.gone && t > fin) break; const b = q.plan ? poseAt(q, t) : ([q.x, q.y, q.r, q.h] as Pose); if (b[3] > HIGH && !q.plan?.vert) continue; if (meets(i >= n - 1 ? F1 : F0, a[0], a[1], a[2], q.plan ? footAt(q, t) : W0, b[0], b[1], b[2], GAP)) return true; 
+      // Something quick covers a good way between two looks: look in between as well.
+      if (i >= n - 1 && !q.plan) continue; const a1 = plan.ps[Math.min(i + 1, n - 1)], b1 = q.plan ? poseAt(q, t + STEP) : b, far = Math.hypot(a1[0] - a[0] - b1[0] + b[0], a1[1] - a[1] - b1[1] + b[1]), m = Math.min(16, Math.ceil(far / 1.1)); if (m < 2 || Math.hypot(a[0] - b[0], a[1] - b[1]) > F1.R + F0.R + W0.R + foot(q.type, true).R + far) continue;
+      for (let j = 1; j < m; j++) { const e = j / m, c = q.plan ? poseAt(q, t + STEP * e) : b, h = a[3] + (a1[3] - a[3]) * e; if ((h > HIGH && !plan.vert) || (c[3] > HIGH && !q.plan?.vert)) continue; if (meets(i >= n - 1 ? F1 : F0, a[0] + (a1[0] - a[0]) * e, a[1] + (a1[1] - a[1]) * e, a[2] + wrap(a1[2] - a[2]) * e, q.plan ? footAt(q, t + STEP * e) : W0, c[0], c[1], c[2], GAP)) return true; } }
   }
-  if (!below) for (const q of loose(d, plan.tow ? p : null)) { const fin = doneAt(q), to = q.plan ? Math.max(n - 1, Math.ceil((fin - plan.t0) / STEP)) : n - 1; if (!q.plan && (q.x + 3 < x0 || q.x - 3 > x1)) continue; for (let i = 0; i <= to; i++) { if (i >= n && plan.gone) break; const a = plan.ps[Math.min(i, n - 1)]; if (a[3] > HIGH && !plan.vert) continue; const b = poseAt(q, plan.t0 + i * STEP); if (meets(i >= n - 1 ? F1 : F0, a[0], a[1], a[2], TF, b[0], b[1], b[2], GAP)) return true; } }
+  if (!below) for (const q of loose(d, plan.tow ? p : null)) { const g = q.plan ? GAP : slack(F0, p, q), fin = doneAt(q), to = q.plan ? Math.max(n - 1, Math.ceil((fin - plan.t0) / STEP)) : n - 1; if (!q.plan && (q.x + 3 < x0 || q.x - 3 > x1)) continue; for (let i = 0; i <= to; i++) { if (i >= n && plan.gone) break; const a = plan.ps[Math.min(i, n - 1)]; if (a[3] > HIGH && !plan.vert) continue; const a1 = plan.ps[Math.min(i + 1, n - 1)], m = Math.max(1, Math.min(16, Math.ceil(Math.hypot(a1[0] - a[0], a1[1] - a[1]) / 1.5))); for (let j = 0; j < m; j++) { const e = j / m, b = poseAt(q, plan.t0 + (i + e) * STEP); if (Math.hypot(a[0] - b[0], a[1] - b[1]) < F1.R + F0.R + 30 && meets(i >= n - 1 ? F1 : F0, a[0] + (a1[0] - a[0]) * e, a[1] + (a1[1] - a[1]) * e, a[2] + wrap(a1[2] - a[2]) * e, TF, b[0], b[1], b[2], g)) return true; } } }
   return false;
 }
 const inPoly = (l: [number, number][], x: number, y: number) => { let c = false; work.n++; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > y !== l[j][1] > y && x < ((l[j][0] - l[i][0]) * (y - l[i][1])) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
-/** Every wheel on the deck, or on a lift that hangs over the side. */
+/** Every wheel on the deck, or on a lift that hangs over the side. The tail end may reach out beyond that lift. */
 export function aboard(d: DeckSpec, type: string, x: number, y: number, r: number) {
-  const l = PLANES[type].len * 0.33, c = Math.cos(r), s = Math.sin(r); for (const [a, b] of [[l, 0], [-l, 0], [-l * 0.3, 2], [-l * 0.3, -2]]) { const X = x + a * c - b * s, Y = y + a * s + b * c; if (!inPoly(d.edge, X, Y) && !d.lifts.some((q) => Math.abs(X - q.x) < q.l / 2 + 0.6 && Math.abs(Y - q.y) < q.w / 2 + 1.6)) return false; } return true;
+  const l = PLANES[type].len * 0.33, c = Math.cos(r), s = Math.sin(r); for (const [a, b] of [[l, 0], [-l, 0], [-l * 0.3, 2], [-l * 0.3, -2]]) { const X = x + a * c - b * s, Y = y + a * s + b * c; if (!inPoly(d.edge, X, Y) && !d.lifts.some((q) => Math.abs(X - q.x) < q.l / 2 + 0.6 && Math.abs(Y - q.y) < q.w / 2 + (overSide(d, q) ? 5 : 1.6))) return false; } return true;
 }
 const onEdge = (d: DeckSpec, x: number, y: number) => inPoly(d.edge, x, y);
-/** Waypoints, some with a heading to turn to there. */
-type Way = [number, number, number?][];
+/** A lift outside the ship's side, reached through an opening in it. */
+export const overSide = (s: DeckSpec, q: DeckSpec['lifts'][number]) => q.door === undefined && Math.abs(q.y) > s.hangar.half;
+/** Where an aircraft stands on a lift. On one at the edge its nose points inboard and stays clear of the ship's side; the tail may hang out over the water. */
+export function seat(s: DeckSpec, i: number, type: string) {
+  const q = s.lifts[i]; if (!overSide(s, q)) return { x: q.x, y: q.y, r: q.l < 15.5 && q.w > q.l ? Math.PI / 2 : 0, out: 0 }; const e = Math.sign(q.y), a = Math.abs(q.y), y = Math.max(a, a - q.w / 2 + 0.2 + nose(type)); return { x: q.x - (q.cut ?? 0) / 2, y: e * y, r: (-e * Math.PI) / 2, out: y - a };
+}
+/** Waypoints, some with a heading to turn to there. Aircraft are pushed sideways to one that is marked so. */
+type Way = [number, number, number?, boolean?][];
+/** Between a lift at the edge and the hangar: straight through the door, and a turn only when the whole aircraft is inside. */
+function through(d: Deck, p: DeckPlane, x: number, y: number, r1: number): Way | null {
+  const h = d.spec.hangar, near = (X: number, Y: number) => d.spec.lifts.findIndex((_, i) => { const s = seat(d.spec, i, p.type); return overSide(d.spec, d.spec.lifts[i]) && Math.hypot(s.x - X, s.y - Y) < 1; }), a = near(p.x, p.y), b = near(x, y); if (a < 0 && b < 0) return null; const m = Math.max(0, h.half - foot(p.type, false).R - 0.2), tight = m === 0 ? /* in the middle, for the turn */ within(h, p.type, NaN, a >= 0 ? p.r : seat(d.spec, b, p.type).r) : null, L = tight ?? clamp(h.lane, -m, m), from = tight ?? clamp(p.y, -m, m), to = tight ?? clamp(y, -m, m); /* no room to turn beside the wall: out into the hangar first */
+  /* turned to its final heading there, and backed down the hangar if need be */ return a >= 0 ? [[p.x, L, r1], [x, L], [x, to, r1], [x, y, undefined, true]] : [[p.x, from, undefined, true], [p.x, L], [x, L, seat(d.spec, b, p.type).r], [x, y]];
+}
 /** Taxi or tow along waypoints, then turn to the final heading. */
 function drive(p: DeckPlane, t0: number, way: Way, r1: number, o: { top: number; power?: boolean; wide?: boolean; wideEnd?: boolean; tow?: boolean }): Plan {
   let x = p.x, y = p.y, r = p.r, v = 0; const ps: Pose[] = [[x, y, r, 0]], dt = STEP / 2, w = o.tow ? 0.34 : 0.6; let n = 0, i = 0; const tick = () => { if (++n % 2 === 0) ps.push([x, y, r, 0]); };
-  while (i < way.length && n < 900) { const [X, Y, turn] = way[i], dx = X - x, dy = Y - y, q = Math.hypot(dx, dy); if (q < 0.05) { if (turn !== undefined && Math.abs(wrap(turn - r)) > 0.01) { r += clamp(wrap(turn - r), -w * dt, w * dt); v = 0; tick(); continue; } i++; continue; } const a = Math.atan2(dy, dx), back = !o.power && Math.abs(wrap(a - r)) > 1.75, e = wrap(a + (back ? Math.PI : 0) - r); r += clamp(e, -w * dt, w * dt); const slow = Math.abs(e) > 0.5; v = slow ? 0 : Math.min(back ? 2.5 : o.top, v + 1.5 * dt, i === way.length - 1 ? 0.6 + q * 0.8 : 99); const k = Math.min(q, v * dt); x += (dx / q) * k; y += (dy / q) * k; if (k >= q - 1e-6 && turn === undefined) i++; tick(); }
+  while (i < way.length && n < 900) { const [X, Y, turn, push] = way[i], dx = X - x, dy = Y - y, q = Math.hypot(dx, dy); if (q < 0.05) { if (turn !== undefined && Math.abs(wrap(turn - r)) > 0.01) { r += clamp(wrap(turn - r), -w * dt, w * dt); v = 0; tick(); continue; } i++; continue; } const a = Math.atan2(dy, dx), back = !o.power && Math.abs(wrap(a - r)) > 1.75, e = push ? 0 : wrap(a + (back ? Math.PI : 0) - r); r += clamp(e, -w * dt, w * dt); const slow = Math.abs(e) > 0.5; v = slow ? 0 : Math.min(push ? 1 : back ? 2.5 : o.top, v + 1.5 * dt, i === way.length - 1 ? 0.6 + q * 0.8 : 99); const k = Math.min(q, v * dt); x += (dx / q) * k; y += (dy / q) * k; if (k >= q - 1e-6 && turn === undefined) i++; tick(); }
   while (Math.abs(wrap(r1 - r)) > 0.01 && n < 1000) { r += clamp(wrap(r1 - r), -w * dt, w * dt); tick(); } work.n += n; ps.push([x, y, r1, 0], [x, y, r1, 0]); return { t0, ps, wide: !!o.wide, wideEnd: !!o.wideEnd, tow: o.tow };
 }
 /** Ways from here to there: straight, along a taxi lane, or out of the park first. */
 function ways(d: Deck, p: DeckPlane, x: number, y: number, r1: number, tow = false): Way[] {
-  const below = p.low > 0.5, lane = below ? d.spec.hangar.lane : d.spec.lane, s = Math.sign(x - p.x) || 1, l = Math.abs(x - p.x), c = Math.cos(p.r), q = Math.sin(p.r), C = Math.cos(r1), Q = Math.sin(r1), o: Way[] = [[[x, y]], ...[4, 9, 14].map((e): [number, number][] => [[p.x + c * e, p.y + q * e], [x, y]])];
+  const gate = p.low > 0.5 ? through(d, p, x, y, r1) : null; if (gate) return [gate]; const below = p.low > 0.5, lane = below ? d.spec.hangar.lane : d.spec.lane, s = Math.sign(x - p.x) || 1, l = Math.abs(x - p.x), c = Math.cos(p.r), q = Math.sin(p.r), C = Math.cos(r1), Q = Math.sin(r1), o: Way[] = [[[x, y]], ...[4, 9, 14].map((e): [number, number][] => [[p.x + c * e, p.y + q * e], [x, y]])];
   // Along a lane to a point straight ahead of the place, turn there, and back in: the only way into a tight row, and the way tractors work.
   if (tow) { const l: Way[] = [], a: [number, number] = [p.x + c * 8, p.y + q * 8]; for (const L of [lane, ...(d.spec.lanes ?? [lane + 3, lane - 3, lane + 6, lane + 10])]) for (const k of [Math.abs(Q) > 0.3 ? (L - y) / Q : 0]) { if (k < 7 || k > 45) continue; const X = x + C * k, h = X < p.x ? Math.PI : 0; l.push([[p.x, L, h], [X, L, r1], [x, y]], [a, [a[0], L, h], [X, L, r1], [x, y]], [[p.x, L], [X, L, r1], [x, y]]); } for (const k of [9, 13, 18]) l.push([[x + C * k, y + Q * k, r1], [x, y]], [a, [x + C * k, y + Q * k, r1], [x, y]]); o.unshift(...l); }
   for (const L of [lane, ...(d.spec.lanes ?? [lane + 3, lane - 3, lane + 6, lane - 6])]) {
@@ -197,25 +205,27 @@ function ways(d: Deck, p: DeckPlane, x: number, y: number, r1: number, tow = fal
     // A long slant, for lifts and places close beside the island where there is no room to turn.
     for (const f of [-22, 22, -32, 32]) o.push([[x + C * f, L + Q * f * 0.3], [x, y]], [[p.x, L], [x + C * f, L], [x, y]]);
     for (const f of [-10, 10]) o.push([[p.x, L], [x + C * f, L], [x + C * f, y + Q * f], [x, y]]);
+    // To a helicopter spot close to the edge: turn well inboard, then come up to it at a slant.
+    if (!below && isHelo(p) && Math.abs(y) > 8) for (const f of [-20, 20]) for (const e of [0, 9]) o.push([...(e ? [[p.x + c * e, p.y + q * e] as [number, number]] : []), [p.x, L], [x + C * f, y + Q * f - Math.sign(y) * 6, r1], [x, y]]);
   }
   for (const f of [-10, 10]) o.push([[x + C * f, y + Q * f], [x, y]]); return o;
 }
 function find(w: World, d: Deck, p: DeckPlane, x: number, y: number, r1: number): Plan | null { const g = look(w, d, p, x, y, r1); for (;;) { const q = g.next(); if (q.done) return q.value; } }
 /** The same, giving way after each attempt. The way it ends with is clear at that moment. */
 function* look(w: World, d: Deck, p: DeckPlane, x: number, y: number, r1: number, o: { power?: boolean; wideEnd?: boolean } = {}): Generator<void, Plan | null> {
-  const below = p.low > 0.5, wide = !p.folded, tow = !below && !o.power && !p.running && hooked(d, p), F = print(p.type, wide, tow), E = print(p.type, !!o.wideEnd, tow), still: { f: Foot; x: number; y: number; r: number }[] = []; let hit: ((x: number, y: number, r: number) => boolean) | undefined;
+  const below = p.low > 0.5, wide = !p.folded, tow = !below && !o.power && !p.running && hooked(d, p), F = print(p.type, wide, tow), E = print(p.type, !!o.wideEnd, tow), still: { f: Foot; x: number; y: number; r: number; g?: number }[] = []; let dry = false, hit: ((x: number, y: number, r: number) => boolean) | undefined;
   if (!below) {
     for (const q of d.planes) if (q !== p && !q.plan && onDeck(q) && q.low < 0.5) still.push({ f: foot(q.type, !q.folded), x: q.x, y: q.y, r: q.r }); if (still.some((q) => meets(E, x, y, r1, q.f, q.x, q.y, q.r, GAP))) return null;
-    for (const q of d.spec.walls ?? []) still.push({ f: box(q.l / 2, q.w / 2), x: q.x, y: q.y, r: 0 }); still.push(...holes(d, w.t, p.id)); for (const q of loose(d, tow ? p : null)) if (!q.plan) still.push({ f: TF, x: q.x, y: q.y, r: q.r }); const dry = aboard(d.spec, p.type, p.x, p.y, p.r); hit = (X, Y, r) => { if (dry && !aboard(d.spec, p.type, X, Y, r)) return true; if (tow) { const l = nose(p.type) + TUG.ahead + 1.8; if (!onEdge(d.spec, X + Math.cos(r) * l, Y + Math.sin(r) * l)) return true; } for (let i = 0; i < still.length; i++) { const q = still[i]; if (meets(F, X, Y, r, q.f, q.x, q.y, q.r, GAP)) { /* the likeliest next time too */ still.splice(i, 1); still.unshift(q); return true; } } return false; };
+    for (const q of d.spec.walls ?? []) still.push({ f: box(q.l / 2, q.w / 2), x: q.x, y: q.y, r: 0 }); still.push(...holes(d, w.t, p.id)); for (const q of loose(d, tow ? p : null)) if (!q.plan) still.push({ f: TF, x: q.x, y: q.y, r: q.r, /* one that stands close by at the start may stay as close as that */ g: slack(F, p, q) }); dry = aboard(d.spec, p.type, p.x, p.y, p.r); hit = (X, Y, r) => { if (dry && !aboard(d.spec, p.type, X, Y, r)) return true; if (tow) { const l = nose(p.type) + TUG.ahead + 1.8; if (!onEdge(d.spec, X + Math.cos(r) * l, Y + Math.sin(r) * l)) return true; } for (let i = 0; i < still.length; i++) { const q = still[i]; if (meets(F, X, Y, r, q.f, q.x, q.y, q.r, q.g ?? GAP)) { /* the likeliest next time too */ still.splice(i, 1); still.unshift(q); return true; } } return false; };
   }
-  /* off a lift beside the island there may be no room to turn: handlers roll it out backwards */ const rolled = !!d.spec.pads && d.spec.lifts.some((q) => q.x === p.x && q.y === p.y);
+  /* off a lift beside the island there may be no room to turn: handlers roll it out backwards */ const rolled = !!d.spec.pads && d.spec.lifts.some((q) => Math.hypot(q.x - p.x, q.y - p.y) < 4);
   let spent = work.n; const mid = F.b.reduce((m, [x, l, q]) => (Math.abs(x) <= l + 1 ? Math.min(m, q) : m), 9) * 0.7, core = box(mid, mid);
   let first: Plan | null = null; for (const a of ways(d, p, x, y, r1, !below && d.tugs.length > 0 && !o.power)) {
     // Where not even the middle of the aircraft can pass there is no need to work out the whole drive.
     if (hit) { let X = p.x, Y = p.y, bad = false; for (const [u, v] of a) { const n = Math.ceil(Math.hypot(u - X, v - Y) / 4); for (let i = 1; i <= n && !bad; i++) { const x1 = X + ((u - X) * i) / n, y1 = Y + ((v - Y) * i) / n; bad = still.some((q) => meets(core, x1, y1, 0, q.f, q.x, q.y, q.r)); } if (bad) break; X = u; Y = v; } if (work.n - spent > SHARE / 2) { yield; spent = work.n; } if (bad) continue; }
     yield; spent = work.n; const q = drive(p, w.t, a, r1, { top: below ? 2.6 : o.power ? 6 : tow ? 3 : 4.5, power: o.power && !rolled, wide, wideEnd: o.wideEnd, tow });
     // Every eighth place first: most ways that are no good show it there.
-    if (hit) { let bad = false, m = work.n; for (const [a, b] of [[8, 0], [8, 4], [4, 2], [2, 1]]) for (let i = b; i < q.ps.length && !bad; i += a) { const [X, Y, r] = q.ps[i]; bad = hit(X, Y, r); if (work.n - m > SHARE / 2) { yield; m = work.n; } } if (bad) continue; yield; q.t0 = w.t; }
+    if (hit) { let bad = false, m = work.n; for (const [a, b] of [[8, 0], [8, 4], [4, 2], [2, 1]]) for (let i = b; i < q.ps.length && !bad; i += a) { const [X, Y, r] = q.ps[i]; bad = hit(X, Y, r); /* wheels on the deck between two looks as well */ if (!bad && dry && i + 1 < q.ps.length) { const [X1, Y1, r9] = q.ps[i + 1]; for (let e = 0.25; e < 1 && !bad; e += 0.25) bad = !aboard(d.spec, p.type, X + (X1 - X) * e, Y + (Y1 - Y) * e, r + wrap(r9 - r) * e); } if (work.n - m > SHARE / 2) { yield; m = work.n; } } if (bad) continue; yield; q.t0 = w.t; }
     if (below) { first ??= q; if (d.next % 7) return q; } if (!clash(d, p, q)) return q; if (below) break; }
   // Below, handlers squeeze aircraft past each other by hand.
   return first;
@@ -226,10 +236,14 @@ const start = (d: Deck, p: DeckPlane, plan: Plan) => { p.plan = plan; p.st = 'mo
 const hooked = (d: Deck, p: DeckPlane) => d.tugs.some((t) => t.job === p.id && t.st === 'on');
 /** Lets go of the tractor that is with this aircraft or on its way to it. */
 const free = (d: Deck, p: DeckPlane) => { for (const t of d.tugs) if (t.job === p.id) { t.job = -1; t.st = 'idle'; t.done = false; } };
+/** Is this tractor on the run that this aircraft is about to make? */
+const onRun = (d: Deck, p: DeckPlane, q: Tug) => { const t = p.track >= 0 ? d.spec.launch[p.track % 100] : undefined; if (!t) return false; const c = Math.cos(t.r), n = Math.sin(t.r), u = (q.x - p.x) * c + (q.y - p.y) * n, v = (q.y - p.y) * c - (q.x - p.x) * n; return u > 0 && u < t.run + 4 && Math.abs(v) < Math.max(...foot(p.type, true).b.map((b) => b[2])) + 1.6; };
+/** Does it stand there while the aircraft is ready to go? Then nothing else matters: it has to get away. */
+const inRun = (d: Deck, t: Tug) => t.st !== 'on' && !t.plan && d.planes.some((p) => (p.st === 'ready' || p.st === 'spread') && onRun(d, p, t));
 /** Is a tractor hooked on? If not, send for one. After a while the deck crew push the aircraft by hand instead. */
 function called(w: World, d: Deck, p: DeckPlane): boolean {
   if (!d.tugs.length || p.running || p.low > 0.5) return true; let t = d.tugs.find((q) => q.job === p.id); if (t) return t.st === 'on' ? w.t >= t.until : w.t - t.since > 50;
-  t = d.tugs.filter((q) => q.job < 0).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y) || a.home - b.home)[0]; if (t) { t.job = p.id; t.st = 'come'; t.since = t.retry = w.t; t.done = false; } return false;
+  t = d.tugs.filter((q) => q.job < 0 && !inRun(d, q)).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y) || a.home - b.home)[0]; if (t) { t.job = p.id; t.st = 'come'; t.since = t.retry = w.t; t.done = false; } return false;
 }
 const grids = new Map<DeckSpec, Grid>();
 /** Deck a tractor may drive on: clear of the edge and of the island. */
@@ -250,7 +264,7 @@ function* route(w: World, d: Deck, t: Tug, to: { x: number; y: number; r: number
   yield; q.t0 = w.t; return met(d, t, q) ? null : q;
 }
 /** Would a tractor on this way run into anybody, wherever they are by then? */
-function met(d: Deck, t: Tug, q: Plan) { const n = q.ps.length, l = d.planes.filter((p) => onDeck(p) && (p.low < 0.5 || p.plan)), o = loose(d).filter((e) => e !== t); return q.ps.some(([x, y, r], i) => { const k = q.t0 + i * STEP, hit = (p: DeckPlane) => { const a = poseAt(p, k); return (a[3] < HIGH || !!p.plan?.vert) && !(p.plan?.gone && k > doneAt(p)) && meets(TF, x, y, r, footAt(p, k), a[0], a[1], a[2], 0.1); }; return (i % 2 === 0 || i === n - 1) && (l.some(hit) || o.some((e) => { const a = poseAt(e, k); return meets(TF, x, y, r, TF, a[0], a[1], a[2], 0.1); })); }); }
+function met(d: Deck, t: Tug, q: Plan) { const n = q.ps.length, l = d.planes.filter((p) => onDeck(p) && (p.low < 0.5 || p.plan)), o = loose(d).filter((e) => e !== t); return q.ps.some(([x, y, r], i) => { const k = q.t0 + i * STEP, hit = (p: DeckPlane) => { const a = poseAt(p, k); return (a[3] < HIGH || !!p.plan?.vert) && !(p.plan?.gone && k > doneAt(p)) && meets(TF, x, y, r, footAt(p, k), a[0], a[1], a[2], 0.1); }; /* somebody on a take-off run is quick: its whole run is closed */ const run = (p: DeckPlane) => !!p.plan?.gone && !p.plan.vert && k < doneAt(p) + 1 && onRun(d, { ...p, x: p.plan.ps[0][0], y: p.plan.ps[0][1] }, { ...t, x, y }); return (i % 2 === 0 || i === n - 1) && (l.some((p) => hit(p) || run(p)) || o.some((e) => { const a = poseAt(e, k); return meets(TF, x, y, r, TF, a[0], a[1], a[2], 0.1); })); }); }
 /** Drives along the way, turns to the wanted heading and backs up. */
 function haul(t0: number, t: Tug, way: P2[], end: P2, to: { x: number; y: number; r: number }): Plan {
   let { x, y, r } = t, v = 0, n = 0; const ps: Pose[] = [[x, y, r, 0]], dt = STEP / 4, tick = () => { if (++n % 4 === 0) ps.push([x, y, r, 0]); };
@@ -269,11 +283,12 @@ function tugStep(w: World, d: Deck) {
     if (t.st === 'on' && p) {
       if (p.plan?.tow) {
         const h = hitch(p), vx = h.x - t.x, vy = h.y - t.y, v = Math.hypot(vx, vy); if (v > 0.004) { let a = wrap(Math.atan2(vy, vx) - p.r); if (Math.abs(a) > Math.PI / 2) a = wrap(a + Math.PI); a = clamp(a, -1.3, 1.3); t.r = wrap(t.r + clamp(wrap(p.r + a - t.r), -1.1 * DT, 1.1 * DT)); } t.x = h.x; t.y = h.y; t.done = true; t.until = w.t + 2;
+      } else if (!t.done && p.st === 'spot' && w.t - t.until > 60 && d.tugs.every((q) => q.job >= 0)) { /* no way out for this one just now: others need the tractor */ t.job = -1; t.st = 'idle'; t.retry = w.t; p.retry = Math.max(p.retry, w.t + 60); if (p.away >= 0) p.away = -1;
       } else if (t.done && w.t >= t.until) { t.job = -1; t.st = 'idle'; t.done = false; t.retry = w.t; }
       continue;
     }
     if (t.plan) { [t.x, t.y, t.r] = poseAt(t, w.t); if (w.t < doneAt(t) - 1e-6) continue; t.plan = null; t.r = wrap(t.r); if (t.st === 'come' && p) { const h = hitch(p); if (Math.hypot(h.x - t.x, h.y - t.y) < 0.2) { t.st = 'on'; t.until = w.t + 2.5; continue; } } }
-    if (w.t < t.retry) continue; t.retry = w.t + 1.5 + t.home * 0.1;
+    if (w.t < t.retry) continue; t.retry = w.t + 1.5 + t.home * 0.1; if (t.st === 'come' && inRun(d, t)) { t.job = -1; t.st = 'idle'; t.done = false; }
     if (t.st === 'come' && p) { if (!d.tugJob) d.tugJob = send(w, d, t, [hitch(p)], true); else t.retry = w.t; continue; }
     // Nothing to do: back to a place beside the island, its own or any other.
     const H = d.spec.tugs!; if (H.some((q) => Math.hypot(q.x - t.x, q.y - t.y) < 0.5)) continue; const l = H.filter((q) => !d.tugs.some((o) => o !== t && (Math.hypot(o.x - q.x, o.y - q.y) < 3 || (o.plan && Math.hypot(o.plan.ps[o.plan.ps.length - 1][0] - q.x, o.plan.ps[o.plan.ps.length - 1][1] - q.y) < 3)))).sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y));
@@ -287,7 +302,7 @@ const hold = (w: World, p: DeckPlane, goal: DeckPlane['goal']) => { p.st = 'wait
 const overhangs = (d: Deck, type: string, q: Spot) => !!q.t && q.t !== type && d.spec.lifts.some((l) => { const b = box(l.l / 2, l.w / 2), on = (t: string) => meets(foot(t, false), q.x, q.y, q.r, b, l.x, l.y, 0, 0.4); return on(type) && !on(q.t); });
 /** Free parking places, best first. */
 function freeSpots(d: Deck, p: DeckPlane): number[] {
-  /* on a straight deck a place kept for somebody who cannot get to it is there for whoever can */ const used = new Set(d.planes.filter((q) => !d.spec.fwd || q.st !== 'wait' || q.low > 0).map((q) => q.spot)); if (isHelo(p)) return d.spec.helo.map((_, k) => 1000 + k).filter((k) => !used.has(k)).sort((a, b) => Math.abs(spotAt(d, a).x - p.x) - Math.abs(spotAt(d, b).x - p.x));
+  /* on a straight deck a place kept for somebody who cannot get to it is there for whoever can */ const used = new Set(d.planes.filter((q) => !d.spec.fwd || q.st !== 'wait' || q.low > 0).map((q) => q.spot)); /* on a place kept for its own kind before any other */ const other = (k: number) => Number(spotAt(d, k).t !== p.type); if (isHelo(p)) return d.spec.helo.map((_, k) => 1000 + k).filter((k) => !used.has(k)).sort((a, b) => other(a) - other(b) || Math.abs(spotAt(d, a).x - p.x) - Math.abs(spotAt(d, b).x - p.x));
   // Fill from the far end, so that nobody has to pass a parked aircraft.
   const L = layout(d), shut = (q: Spot) => !!d.spec.fwd && d.planes.some((o) => o !== p && o.st === 'spot' && Math.abs(o.y - q.y) < 4.5 && (o.x - p.x) * (q.x - o.x) > 0);
   // Nobody parks on a catapult that is in use.
@@ -333,14 +348,16 @@ function toSpot(w: World, d: Deck, p: DeckPlane): boolean {
   if (!called(w, d, p)) return false;
   return ask(w, d, p, 'spot', () => (p.spot >= 0 && (w.t - p.since < 40 || isHelo(p)) ? [p.spot] : few(d, w, freeSpots(d, p))).filter((i) => spotAt(d, i)).map((i): Aim => { const q = spotAt(d, i); return { x: q.x, y: q.y, r: q.r, ok: () => p.spot === i || freeSpots(d, p).includes(i), go: (k) => { for (const o of d.planes) if (o !== p && o.spot === i) o.spot = -1; p.spot = i; p.track = -1; p.goal = 'spot'; p.running &&= d.tugs.length > 0; start(d, p, k); } }; }));
 }
+/** Tails may hang this far beyond the usual place on a lift. */
+const OUT = 3;
 /** A free lift that this aircraft can get to, or that can come down for it. */
 function toLift(w: World, d: Deck, p: DeckPlane, busyRun: boolean, landing: boolean, f: Flight | null = null): boolean {
-  const below = p.low > 0.5, st = strip(d, half(d)), slim = 2 * Math.max(...foot(p.type, false).b.map((q) => q[2])); if (!below && !called(w, d, p)) return false; const open = (i: number) => {
-    const q = d.spec.lifts[i], b = box(q.l / 2, q.w / 2); if (d.lifts[i].who >= 0 && d.lifts[i].who !== p.id) return false; if (q.door === undefined && Math.min(q.l, q.w) < 6 && slim > Math.min(q.l, q.w) + 0.1) return false; if (below && !tugClear(d, b, q.x, q.y, 0, w.t)) return false; if (landing && !d.spec.pads && meets(b, q.x, q.y, 0, st.f, st.x, st.y, st.r)) return false;
+  const below = p.low > 0.5, st = strip(d, half(d)), slim = 2 * Math.max(...foot(p.type, false).b.map((q) => q[2])), fits = d.spec.lifts.some((_, i) => seat(d.spec, i, p.type).out <= OUT); if (!below && !called(w, d, p)) return false; const open = (i: number) => {
+    const q = d.spec.lifts[i], b = box(q.l / 2, q.w / 2), at = seat(d.spec, i, p.type); if (d.lifts[i].who >= 0 && d.lifts[i].who !== p.id) return false; if (fits && seat(d.spec, i, p.type).out > OUT) return false; if (q.door === undefined && Math.min(q.l, q.w) < 6 && slim > Math.min(q.l, q.w) + 0.1) return false; if (below && !tugClear(d, b, q.x, q.y, 0, w.t)) return false; /* a jump jet about to rise goes out sideways over it */ if (d.spec.pads && d.planes.some((o) => o !== p && o.goal === 'launch' && !isHelo(o) && !rolling(d, o) && Math.abs(o.x - q.x) < q.l / 2 + Math.max(...foot(o.type, true).b.map((e) => e[2])) + 0.6)) return false; if (landing && !d.spec.pads && meets(b, q.x, q.y, 0, st.f, st.x, st.y, st.r)) return false;
     if (busyRun && !d.spec.pads && d.spec.launch.some((t) => meets(b, q.x, q.y, 0, box(t.run / 2, 8), t.x + Math.cos(t.r) * t.run / 2, t.y + Math.sin(t.r) * t.run / 2, t.r))) return false;
-    return !d.planes.some((o) => { if (o === p || !onDeck(o) || o.low > 0.5) return false; if (!o.plan) return meets(foot(o.type, !o.folded), o.x, o.y, o.r, b, q.x, q.y, 0, 0.4); for (let t = w.t; t <= doneAt(o); t += STEP) { const a = poseAt(o, t); if ((a[3] < HIGH || o.plan.vert) && meets(footAt(o, t), a[0], a[1], a[2], b, q.x, q.y, 0, 0.4)) return true; } return false; });
+    return !d.planes.some((o) => { if (o === p || !onDeck(o) || o.low > 0.5) return false; if (!o.plan) return meets(foot(o.type, !o.folded), o.x, o.y, o.r, b, q.x, q.y, 0, 0.4) || meets(foot(o.type, !o.folded), o.x, o.y, o.r, foot(p.type, false), at.x, at.y, at.r, 0.4); for (let t = w.t; t <= doneAt(o); t += STEP) { const a = poseAt(o, t); if ((a[3] < HIGH || o.plan.vert) && meets(footAt(o, t), a[0], a[1], a[2], b, q.x, q.y, 0, 0.4)) return true; } return false; });
   };
-  return ask(w, d, p, 'lift', () => d.spec.lifts.map((_, i) => i).filter(open).sort((a, b) => Math.abs(d.spec.lifts[a].x - p.x) - Math.abs(d.spec.lifts[b].x - p.x)).map((i): Aim => { const q = d.spec.lifts[i], r = q.l < 15.5 && q.w > q.l ? Math.PI / 2 : Math.abs(q.y) > 15 ? (Math.PI / 2) * Math.sign(-q.y) : 0; return { x: q.x, y: q.y, r, ok: () => open(i), go: (k) => { if (f) p.flight = f.id; d.lifts[i].who = p.id; p.lift = i; p.spot = p.slot = -1; p.goal = 'lift'; p.folded = true; p.running &&= d.tugs.length > 0 && !below; p.away = -1; start(d, p, k); } }; }));
+  return ask(w, d, p, 'lift', () => d.spec.lifts.map((_, i) => i).filter(open).sort((a, b) => Math.abs(d.spec.lifts[a].x - p.x) - Math.abs(d.spec.lifts[b].x - p.x)).map((i): Aim => { const { x, y, r } = seat(d.spec, i, p.type); return { x, y, r, ok: () => open(i), go: (k) => { if (f) p.flight = f.id; d.lifts[i].who = p.id; p.lift = i; p.spot = p.slot = -1; p.goal = 'lift'; p.folded = true; p.running &&= d.tugs.length > 0 && !below; p.away = -1; start(d, p, k); } }; }));
 }
 /** Is the landing area free of aircraft and open lifts, `eta` seconds from now? A jump jet only needs a pad. */
 export function canLand(d: Deck, type?: string, t = 0, eta = 0): boolean {
@@ -378,24 +395,37 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
     if (p.goal === 'launch') { if (d.spec.fwd && d.mode === 'fwd') { p.flight = -1; hold(w, p, 'spot'); } else if (toLaunch(w, d, p, landing) || w.t - p.since < 60) continue; else { p.flight = -1; hold(w, p, 'spot'); } }
     if (toSpot(w, d, p)) continue; if (lifted >= 0) { if (w.t - p.since > (d.tugs.length ? 110 : 45) || !freeSpots(d, p).length) { p.goal = 'hangar'; p.st = 'lift'; p.spot = -1; } } else if (!freeSpots(d, p).length || w.t - p.since > (p.running && foul(p) ? 15 : 90)) toLift(w, d, p, false, false);
   }
+  // Straight decks: arrivals stand in front of a park that has closed itself off, with empty places behind it. One of those in front moves further back.
+  if (d.spec.fwd && w.tick % 80 === 40 && !d.planes.some((p) => p.plan) && d.planes.some((p) => p.st === 'wait' && p.goal === 'spot' && p.low < 0.5 && w.t - p.since > 15)) {
+    const L = layout(d), used = new Set(d.planes.map((p) => (p.st === 'wait' ? -1 : p.spot))), back = (x: number, y: number) => (x - y) * way > 4, q = d.planes.filter((p) => p.st === 'spot' && !isHelo(p) && p.low < 0.5 && L.some((k, i) => !used.has(i) && back(k.x, p.x) && !overhangs(d, p.type, k))).sort((x, y) => x.since - y.since || (y.x - x.x) * -way)[0];
+    if (q) { free(d, q); q.spot = -1; q.flight = -1; hold(w, q, 'spot'); }
+  }
   if (!d.spec.fwd || d.mode === 'aft') for (const f of open) {
     const helo = PLANES[f.type].kind === 'helo', jump = jumps(d, f.type), most = jump ? d.spec.pads!.length + 1 : d.spec.launch.length * 2 + 2; let n = d.planes.filter((p) => p.flight === f.id).length; if (!helo && d.planes.filter((p) => p.flight >= 0 && !isHelo(p)).length >= most) break;
     if (n >= Math.min(f.left, helo ? /* assault ships work several spots at once */ (d.spec.helo.length > 6 ? 4 : 2) : 6) || (!helo && !settled && d.spec.fwd)) continue; const can = d.planes.filter((p) => p.type === f.type && p.flight < 0 && p.busy <= w.t), L = jump ? d.spec.pads![0] : d.spec.launch[0];
     const up = can.filter((p) => p.st === 'spot' && p.spot >= 0 && p.away < 0).sort((a, b) => Number(b.alert) - Number(a.alert) || Math.abs(a.x - L.x) - Math.abs(b.x - L.x)); let sent = false;
     for (const p of up.filter((q) => w.t >= q.retry).slice(0, d.tugs.length ? 1 : 3)) if (!toLaunch(w, d, p, landing, f)) p.retry = w.t + 4; else { sent = true; break; } if (sent) continue;
-    const below = can.find((q) => q.st === 'hangar'); if (d.spec.small && d.planes.some((q) => onDeck(q))) continue; /* or those on deck are boxed in behind others */ if (below && (up.length < 2 || up.slice(0, 3).every((p) => p.retry > w.t)) && w.t >= below.retry) { below.retry = w.t + 3; /* the run is only in use while somebody is on it or on the way to it */ toLift(w, d, below, d.planes.some((q) => q !== below && !isHelo(q) && q.goal === 'launch' && q.low < 0.5), landing && !d.spec.fwd, f); }
+    /* a helicopter comes up only when a spot is free for it; one of another kind that stands there idle goes below first */ if (helo && !d.spec.small) { const top = d.planes.filter((q) => isHelo(q) && (q.st !== 'hangar' && !(q.low > 0.5 && q.goal === 'hangar') && !(q.st === 'roll'))); if (top.length >= Math.max(1, d.spec.helo.length)) { const q = top.find((o) => o.st === 'spot' && o.flight < 0 && o.away < 0 && o.type !== f.type && w.t - o.since > 20); if (q && !top.some((o) => o.type === f.type || o.away >= 0 || o.goal === 'hangar' || o.goal === 'lift')) q.away = q.retry = w.t; continue; } }
+    const near = (q: DeckPlane) => Math.min(...d.spec.lifts.map((l) => Math.abs(l.x - q.x))), below = can.filter((q) => q.st === 'hangar').sort((a, b) => near(a) - near(b) || a.id - b.id)[0]; if (d.spec.small && d.planes.some((q) => onDeck(q))) continue; /* or those on deck are boxed in behind others */ if (below && (up.length < 2 || up.slice(0, 3).every((p) => p.retry > w.t)) && w.t >= below.retry) { below.retry = w.t + 3; /* the run is in use while somebody is on it, or on the way to it, also from below */ toLift(w, d, below, d.planes.some((q) => q !== below && !isHelo(q) && ((q.goal === 'launch' && q.low < 0.5) || (q.flight >= 0 && q.lift >= 0 && d.lifts[q.lift].who === q.id))), landing && !d.spec.fwd, f); }
   }
   // On an escort the helicopter goes back under cover when it is not wanted, or when another needs the spot.
   if (d.spec.small) for (const p of d.planes) if (p.st === 'spot' && p.flight < 0 && w.t - p.since > 12 && w.t >= p.retry && (!open.some((f) => f.type === p.type) || p.busy > w.t || w.planes.some((q) => q.mode === 'land' && q.flight.home === s.id))) { p.retry = w.t + 5; toLift(w, d, p, false, false); }
+  // A helicopter that comes home, or has set down on a jet's pad, and no spot is free that is wide enough for it: one of those standing there idle goes below to make room.
+  if (!d.spec.small && d.spec.helo.length && w.tick % 20 === 0 && !d.planes.some((q) => isHelo(q) && (q.away >= 0 || q.goal === 'lift' || q.st === 'trap' || q.goal === 'launch' || (onDeck(q) && q.goal === 'hangar')))) {
+    const lost = d.planes.find((q) => isHelo(q) && q.st === 'wait' && q.goal === 'spot' && q.low < 0.5 && w.t - q.since > 20), away = w.planes.filter((q) => !q.dead && q.mode === 'land' && q.flight.home === s.id && q.type.kind === 'helo' && Math.hypot(q.x - s.x, q.y - s.y) < 9000).sort((a, b) => Number(b.until === -1) - Number(a.until === -1) || a.fuel - b.fuel)[0], type = lost?.type ?? away?.type.id;
+    const room = (gone: DeckPlane | null) => d.spec.helo.some((q, k) => !d.planes.some((o) => o !== gone && o !== lost && (o.spot === 1000 + k || (onDeck(o) && o.low < 0.5 && !o.plan && meets(foot(type!, !lost), q.x, q.y, q.r, foot(o.type, !o.folded), o.x, o.y, o.r, GAP)))));
+    if (type && !room(null)) { const l = d.planes.filter((o) => isHelo(o) && o.st === 'spot' && o.flight < 0 && w.t - o.since > 20 && w.t >= o.retry), q = l.find((o) => o.type !== type && room(o)) ?? l.find(room) ?? l[0]; if (q) q.away = q.retry = w.t; }
+  }
   // Ready aircraft: crews strapped in, engines warm.
   const al = d.planes.filter((p) => p.alert); if (al.length > s.std.alert) al[0].alert = false; else if (al.length < s.std.alert) { const p = d.planes.filter((q) => q.st === 'spot' && q.flight < 0 && !q.alert && q.busy <= w.t && PLANES[q.type].loads.some((l) => l.role === 'cap')).sort((a, b) => b.x - a.x)[0]; if (p) p.alert = true; }
+  /* whoever circles overhead for long comes before the coming and going on deck */ const calm = !near.length || w.t - Math.max(d.last, d.wait) < 50;
   // Quiet moments: bring aircraft up to fill the gaps left by those that flew, keeping room for the ones still up.
-  const rota = d.rota || d.spec.rota || 0; if (rota && (!landing || (d.rota > 0 && d.tugs.length > 0)) && settled && (d.tugs.length || !flown.length) && d.mode === 'aft' && w.t >= d.nextRota) {
-    d.nextRota = w.t + rota; const far = (p: DeckPlane) => Math.min(...d.spec.lifts.map((q) => Math.hypot(q.x - p.x, q.y - p.y))), l = d.planes.filter((p) => p.st === 'spot' && p.flight < 0 && !p.alert && p.away < 0 && (p.spot < 1000 || d.rota > 0) && p.busy <= w.t && (/* on show, one goes below and comes back even if the whole air group fits on deck */ d.rota > 0 || d.planes.some((q) => q.st === 'hangar' && q.type === p.type))).sort((a, b) => a.since - b.since || far(a) - far(b)); if (l.length) l[0].away = l[0].retry = w.t;
+  const rota = d.rota || d.spec.rota || 0; if (rota && calm && (!landing || (d.rota > 0 && d.tugs.length > 0)) && settled && (d.tugs.length || !flown.length) && d.mode === 'aft' && w.t >= d.nextRota) {
+    d.nextRota = w.t + rota; const far = (p: DeckPlane) => Math.min(...d.spec.lifts.map((q) => Math.hypot(q.x - p.x, q.y - p.y))), l = d.planes.filter((p) => p.st === 'spot' && p.flight < 0 && !p.alert && p.away < 0 && !(isHelo(p) && open.some((f) => f.type === p.type)) && (p.spot < 1000 || d.rota > 0) && p.busy <= w.t && (/* on show, one goes below and comes back even if the whole air group fits on deck */ d.rota > 0 || d.planes.some((q) => q.st === 'hangar' && q.type === p.type))).sort((a, b) => a.since - b.since || far(a) - far(b)); if (l.length) l[0].away = l[0].retry = w.t;
   }
   for (const p of d.planes) if (p.away >= 0) { if (p.st !== 'spot' || p.flight >= 0 || w.t - p.away > 160) { p.away = -1; if (p.st === 'spot') free(d, p); } else if (w.t >= p.retry) { p.retry = w.t + 2; toLift(w, d, p, fixed.length > 0, landing); } }
   if (d.rota && settled && w.tick % 40 === 20) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind === 'helo').length, n = d.planes.filter((p) => p.low < 1 && isHelo(p)).length, p = d.planes.filter((q) => q.st === 'hangar' && isHelo(q)).sort((a, b) => a.since - b.since)[0]; if (p && !d.spec.small && n + up < d.spec.helo.length) toLift(w, d, p, fixed.length > 0, landing); }
-  if ((!flown.length || (rota && d.tugs.length)) && (!landing || (d.rota > 0 && d.tugs.length > 0)) && settled && d.mode === 'aft' && w.tick % 40 === 0) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind !== 'helo').length, n = d.planes.filter((p) => p.low < 1 && !isHelo(p)).length; if (n + up < d.spec.park.length) { const used = new Set(d.planes.map((p) => p.spot)), i = d.spec.park.findIndex((q, k) => !used.has(k) && d.planes.some((p) => p.st === 'hangar' && p.type === q.t)), p = i < 0 ? undefined : d.planes.find((q) => q.st === 'hangar' && q.type === d.spec.park[i].t); if (p) toLift(w, d, p, false, false); } }
+  if ((!flown.length || (rota && d.tugs.length)) && calm && (!landing || (d.rota > 0 && d.tugs.length > 0)) && settled && d.mode === 'aft' && w.tick % 40 === 0) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind !== 'helo').length, n = d.planes.filter((p) => p.low < 1 && !isHelo(p)).length; if (n + up < d.spec.park.length) { const used = new Set(d.planes.map((p) => p.spot)), i = d.spec.park.findIndex((q, k) => !used.has(k) && d.planes.some((p) => p.st === 'hangar' && p.type === q.t)), p = i < 0 ? undefined : d.planes.find((q) => q.st === 'hangar' && q.type === d.spec.park[i].t); if (p) toLift(w, d, p, false, false); } }
 }
 
 /** Run down the deck: steady pull to flying speed. */
@@ -431,12 +461,12 @@ export function deckStep(w: World, s: Ship, held: (type: string) => boolean, fly
       if (p.goal === 'spot') { p.st = 'spot'; p.since = w.t; p.running = false; } else if (p.goal === 'hangar') p.st = 'hangar'; else if (p.goal === 'launch') { p.st = 'spread'; p.folded = false; p.until = w.t + 4; } 
       else { const l = d.lifts[p.lift], below = p.low > 0.5, q = d.spec.lifts[p.lift]; if (!below && !tugClear(d, box(q.l / 2, q.w / 2), q.x, q.y, 0, w.t)) continue; if (below ? l.low >= 1 : l.low <= 0.01) { p.goal = below ? 'spot' : 'hangar'; p.st = 'lift'; p.running = false; } } continue;
     }
-    if (p.st === 'lift') { if (p.goal === 'hangar' ? p.low < 1 : p.low > 0) continue; if (p.goal === 'hangar') { p.low = 1; p.slot = freeSlot(d); const q = slotAt(d.spec.hangar, p.slot), k = find(w, d, p, q.x, q.y, q.r); if (k) start(d, p, k); else { p.x = q.x; p.y = q.y; p.r = q.r; p.st = 'hangar'; } } else { p.low = 0; hold(w, p, p.flight >= 0 && !isHelo(p) ? 'launch' : 'spot'); if (isHelo(p)) p.flight = -1; } continue; }
+    if (p.st === 'lift') { if (p.goal === 'hangar' ? p.low < 1 : p.low > 0) continue; if (p.goal === 'hangar') { p.low = 1; p.slot = freeSlot(d); const q = slotOf(d.spec.hangar, p.slot, p.type), k = find(w, d, p, q.x, q.y, q.r); if (k) start(d, p, k); else { p.x = q.x; p.y = q.y; p.r = q.r; p.st = 'hangar'; } } else { p.low = 0; hold(w, p, p.flight >= 0 && !isHelo(p) ? 'launch' : 'spot'); if (isHelo(p)) p.flight = -1; } continue; }
     if (p.st === 'spread') { if (w.t < p.until) continue; p.st = 'ready'; }
     if (p.st === 'ready') {
       const f = w.flights.find((q) => q.id === p.flight), up = !rolling(d, p); if (!f || w.t < s.nextLaunch - (p.full ? 0 : d.spec.launch[p.track]?.cat ? 3.5 : 0) || held(p.type) || (p.track >= 0 && !up && d.spec.launch[p.track % 100].waist && (d.hot || d.planes.some((q) => q.st === 'trap')))) { p.full = false; continue; }
       // Jets on a steam catapult wait for the deflector, then stand at full power for a moment.
-      if (p.track >= 0 && p.track < 100 && d.spec.launch[p.track]?.cat && !p.full) { if (PLANES[p.type].kind === 'jet' && d.jbd[p.track] < 1) continue; p.full = true; p.until = w.t + 3.5; continue; } if (w.t < p.until) continue; const k = up ? [1, -1].map((q) => rise(d, p, w.t, q)).find((q) => !clash(d, p, q)) : run(d, p, w.t); if (!k || (!up && clash(d, p, k))) continue;
+      if (p.track >= 0 && p.track < 100 && d.spec.launch[p.track]?.cat && !p.full) { if (PLANES[p.type].kind === 'jet' && d.jbd[p.track] < 1 && /* something is boxed in on top of it: go without */ !(d.jbd[p.track] <= 0 && w.t > p.until + 30)) continue; p.full = true; p.until = w.t + 3.5; continue; } if (w.t < p.until) continue; const k = up ? [1, -1].map((q) => rise(d, p, w.t, q)).find((q) => !clash(d, p, q)) : run(d, p, w.t); if (!k || (!up && clash(d, p, k))) continue;
       s.nextLaunch = w.t + (isHelo(p) ? (d.spec.helo.length > 6 ? 10 : 25) : PLANES[p.type].kind === 'prop' ? 14 : 11); p.plan = k; p.st = 'roll'; if (d.spec.launch[p.track]?.cat) d.shot[p.track] = w.t; continue;
     }
     if (p.st === 'trap') { if (w.t < p.until) continue; p.wire = p.touch = -1; p.running = d.tugs.length > 0 && !isHelo(p); p.folded = true; p.track = -1; if (isHelo(p) && p.spot >= 0) { p.st = p.goal = 'spot'; p.since = w.t; } else { p.spot = -1; hold(w, p, 'spot'); if (!toSpot(w, d, p)) p.since = w.t; } }
@@ -463,5 +493,5 @@ export function trap(w: World, s: Ship, p: Plane, turn: number): boolean {
     else { const left = t.run - o - slip, a = (v * v) / (2 * left), t1 = slip / v; for (let k = 0; ; k++) { const e = k * STEP, u = clamp(e - t1, 0, v / a), g = v * Math.min(e, t1) + v * u - 0.5 * a * u * u; ps.push([X + c * g, Y + n * g, t.r, 0]); if (u >= v / a) break; } q.plan = { t0: w.t, ps, wide: true, wideEnd: true }; }
     if (clash(d, q, q.plan)) return false; if (bolt) { p.bolt = s.id; w.msg(p.side, `${s.name}: ${p.type.name.replace(/^\S+ /, '')} missed the wires, going round again`, 0); }
   }
-  d.planes.push(q); return true;
+  if (!helo) d.last = w.t; d.planes.push(q); return true;
 }
