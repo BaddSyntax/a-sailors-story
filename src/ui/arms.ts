@@ -1,12 +1,4 @@
-/* What the encyclopedia shows on a weapon page: the mount, facts about it, and what it fires.
- *
- * This is the one place that has to change when the real data arrives:
- *   1. src/render/rounds.ts   import { roundsOf as real } from '../render/rounds.ts';   then set ROUNDS = real below.
- *      It should give Round[] for a weapon id (Geo with the nose to +x, any origin), or an empty list if it has none.
- *   2. src/sim/mountinfo.ts   import { MOUNTINFO } from '../sim/mountinfo.ts';   then set INFO = (id) => MOUNTINFO[id].
- *      Rename the fields in that arrow function if they differ from MountInfo here.
- * Whatever those leave out is filled in from WEAPONS, so a half-finished table is fine.
- */
+/* What the encyclopedia shows on a weapon page: the mount, facts about it (sim/mountinfo.ts), and what it fires (render/rounds.ts). */
 import { Geo, K, hex, shade } from '../render/geo.ts';
 import type { P2, V3 } from '../render/geo.ts';
 import { PAINT, mountModel } from '../render/mounts.ts';
@@ -17,6 +9,8 @@ import type { Bomb } from '../sim/planedefs.ts';
 import { SHIPS } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { WEAPONS } from '../sim/weapons.ts';
+import { MOUNTINFO } from '../sim/mountinfo.ts';
+import { roundsOf as realRounds } from '../render/rounds.ts';
 import type { DepthCharge, Gun, Missile, Torpedo, Weapon } from '../sim/weapons.ts';
 import { penetration, rangeTable, solve } from '../sim/ballistics.ts';
 
@@ -25,8 +19,8 @@ export interface Round { name: string; kind: string; mass: number; model: Geo }
 /** Facts about a mount. Weight in tonnes, elevation in degrees, rates per barrel per minute. */
 export interface MountInfo { designation: string; nation: string; year: number; weight?: number; elevation?: [number, number]; train?: number; rate?: number; crew?: number; description?: string }
 
-const ROUNDS: ((id: string) => Round[]) | null = null;
-const INFO: ((id: string) => Partial<MountInfo> | undefined) | null = null;
+const ROUNDS: ((id: string) => Round[]) | null = realRounds;
+const INFO: ((id: string) => Partial<MountInfo> | undefined) | null = (id) => MOUNTINFO[id];
 
 export type Arm = Weapon | (Bomb & { kind: 'bomb' });
 /** Every weapon there is, ship and air, with the bombs. */
@@ -63,6 +57,7 @@ const HOST: Record<string, string> = { harpoon13: 'sm1mr' };
 /** The mount as it is shown by itself, or null for a weapon only aircraft carry. */
 export function standOf(id: string): MountModel | null {
   const q = ARMS[id], i = infoOf(id); if (q.kind === 'bomb') return null; const paint = paintOf(i.nation, i.year), m = mountModel(HOST[id] ?? id, paint), p = PAINT[paint];
+  if (m.plain && !shipsWith(id).length) return null;
   if (!m.base.p.length) { if (q.kind === 'dc' || !shipsWith(id).length) return null; const r = roundsOf(id)[0], e = r ? box(r.model) : { a: [-3, -0.27, 0], b: [3, 0.27, 0] }; return tubeNest(Math.min(8, q.kind === 'gun' ? 1 : q.tubes), Math.max(0.3, Math.min(e.b[1] - e.a[1], 1)) * 0.5, e.b[0] - e.a[0], paint); }
   const w = box(m.base); if (w.b[0] - w.a[0] > 0.6 || !m.cells) return m;
   // Cells that share a deck with others on board get a piece of deck of their own here.
@@ -159,5 +154,5 @@ export function figures(id: string): [string, string][] {
   if (q.kind === 'msl') { add('Range', km(q.range)); add('Nearest', q.min ? km(q.min) : false); add('Speed', `${Math.round(q.speed)} m/s, Mach ${(q.speed / 340).toFixed(1)}${q.sprint ? `, final dash ${Math.round(q.sprint)} m/s` : ''}`); add('Warhead', q.payload ? WEAPONS[q.payload].name : kg(q.warhead) + (q.nuke ? `, or ${q.nuke} kt nuclear` : '')); add('Length', `${q.len} m`); add('Diameter', `${Math.round(q.dia * 1000)} mm`); add('Ceiling', q.ceil ? `${q.ceil.toLocaleString()} m` : false); add('Flies at', q.role === 'ssm' && !q.plunge ? `${q.alt} m, ${q.term} m at the end` : false); if (shipsWith(id).length) { add(q.launcher === 'vls' ? 'Cells' : 'Rails or tubes', q.tubes); add('Missiles carried', q.rounds); add('Between launches', `${q.gap} s`); add('Targets at once', q.channels > 1 ? q.channels : false); } }
   if (q.kind === 'dc') { add(q.mine ? 'Charge' : 'Charge', kg(q.charge)); add('Sinks at', q.mine ? false : `${q.sink} m/s`); add('Thrown ahead', q.fwd ? `${q.fwd.toLocaleString()} m` : false); add('Thrown abeam', q.throw ? `${q.throw} m` : false); add('Barrels', q.fwd || q.throw ? q.tubes : false); add('Carried', q.rounds); add('Reload', q.reload ? `${q.reload} s` : false); add('Set off by', q.mine ? { contact: 'Touch', influence: 'Magnetism, sound or pressure', captor: 'The sound of a submarine' }[q.mine] : false); }
   if (q.kind === 'bomb') { add('Weight', kg(q.mass)); add('Diameter', `${q.cal} mm`); add('Usual miss', `${q.cep} m`); add('Guided', q.guided ? 'Yes' : false); add('Armor-piercing', q.ap && id !== 'hvar' ? 'Yes' : false); }
-  add('Mount weight', i.weight && `${i.weight} t`); add('Elevation', i.elevation && q.kind !== 'bomb' && !(q.kind === 'gun' && q.beam) ? (INFO?.(id)?.elevation ? `${i.elevation[0]}° to ${i.elevation[1]}°` : `Up to ${i.elevation[1]}° against ships`) : false); add('Training', i.train ? `${i.train}° a second` : false); add('Crew', i.crew); return o;
+  add('Mount weight', i.weight && `${i.weight} t`); add('Elevation', i.elevation && q.kind !== 'bomb' && !(q.kind === 'gun' && q.beam) ? (INFO?.(id)?.elevation ? `${i.elevation[0]}° to ${i.elevation[1]}°` : `Up to ${i.elevation[1]}° against ships`) : false); add('Training', i.train ? `${i.train}° a second` : false); add('Crew', i.crew || false); return o;
 }

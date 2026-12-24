@@ -1,0 +1,88 @@
+import type { Plan } from './shipplan.ts';
+
+export const PLANS_USA: Plan[] = [
+  {
+    id: 'arizona', name: 'USS Arizona', cls: 'Pennsylvania class', nation: 'USA', type: 'BB', year: 1918, dim: [185.4, 29.6, 8.8], t: [31400, 32567], kts: 21, power: '31,500 shp, 4 shafts', crew: 915, range: '8,000 nm at 10 kts', arm: [343, 76, 457, 0.3],
+    blurb: 'An enlarged Nevada with four triple turrets, seen here as completed with her cage masts. Her loss at Pearl Harbor in 1941 took 1,177 lives.',
+    hull: { z: [0, 6, 42, 6, 42, 8.2, 100, 8.6], sd: 0.34 },
+    parts: [['h', 42.6, 64, 0.42, 1.8, { deck: 1 }], ['h', 48, 56, 0.55, 1.7], ['h', 60.2, 63.8, 0.34, 2.2, { r: 1 }], ['b', 60.2, 63.8, 0.3, 'open', 2], ['f', 54.3, 23, 5, 3.6, { base: 2 }], ['m', 58.4, 53, 'cage', { at: 34, r: 3, yards: [42, 4] }], ['m', 38.4, 53, 'cage', { at: 34, r: 3, yards: [44, 4] }], ['g', 'brrange9', 62.4, 0, 0.8], ['o', [45.5, 50.5], 0.5, 11, 0.3], ['o', [45.5], 0.2, 9], ['k', 48, 0.72, 13, 6, 0.4], ['l', [57.2, 40.8], 0.3, 1.4], ['v', [51, 57], 0.24, 0.6], ['w', 88]],
+    guns: [['us14_45tr', [75.8, 67.4, 31.6, 23.7], 0, [0.7, 3.8, 3.8, 0.7]], ['us5_51c', [87, 82, 72.5, 67, 61.5, 56, 50.5, 44.5, 14, 8]], ['us3_50', [63, 54], 0.78], ['ukt1b', 82, 0.6]],
+  },
+  {
+    id: 'nevada', name: 'USS Nevada', cls: 'Nevada class', nation: 'USA', type: 'BB', year: 1916, dim: [177.7, 29.1, 8.7], t: [27500, 28400], kts: 20.5, power: '26,500 shp, 2 shafts', crew: 864, range: '8,000 nm at 10 kts', arm: [343, 76, 457, 0.25],
+    blurb: 'The first battleship built on the all-or-nothing principle: the thickest armour over what mattered and none elsewhere. She was the only battleship to get under way at Pearl Harbor.',
+    hull: { z: [0, 5.4, 48, 5.6, 48, 7.4, 100, 7.7], sd: 0.32 },
+    parts: [['h', 42.7, 47.8, 0.44, 3.9], ['h', 48.1, 66, 0.44, 1.8, { deck: 1 }], ['h', 60.4, 66, 0.32, 2.3, { r: 1 }], ['b', 60.4, 65, 0.28, 'open', 2], ['f', 54, 23, 5.1, 4, { base: 2.2 }], ['m', 58.2, 53, 'cage', { at: 33, r: 2.8, yards: [43, 4] }], ['m', 38.8, 50, 'cage', { at: 33, r: 2.8, yards: [42, 4] }], ['g', 'brrange9', 63.2, 0, 0.8], ['o', [45.2, 51], 0.46, 10], ['k', 48.6, 0.72, 13, 6, 0.4], ['l', [59.8, 36.6], 0.3, 1.4], ['v', [43.8, 52], 0.26, 0.55], ['w', 88]],
+    guns: [['us14_45tr', [76.4, 24], 0, 0.7], ['us14_45t', [69.6, 31.6], 0, [3.6, 3.9]], ['us5_51c', [82, 74.6, 67.5, 62.8, 57, 51.5, 29, 21.2, 12, 6]], ['ukt1b', 82, 0.6]],
+  },
+  {
+    id: 'newmexico', name: 'USS New Mexico', cls: 'New Mexico class', nation: 'USA', type: 'BB', year: 1918, dim: [190.2, 29.7, 9.1], t: [32000, 33000], kts: 21, power: '27,000 shp, 4 shafts, turbo-electric', crew: 1084, range: '8,000 nm at 10 kts', arm: [343, 89, 457, 0.3],
+    blurb: 'Clipper-bowed improvement on the Pennsylvanias with longer 14-inch guns and her five-inch battery lifted out of the wet. New Mexico tried out electric drive for the fleet.',
+    hull: { z: [0, 5.3, 41, 5.3, 41, 7.8, 100, 7.9], bow: 'clipper', rake: 7, sd: 0.32 },
+    parts: [['h', 41.2, 66, 0.78, 2.8, { deck: 1 }], ['h', 36.5, 40.8, 0.4, 3.6], ['h', 50, 62.4, 0.36, 2], ['b', 57.8, 62.2, 0.3, 'open', 3], ['f', 52.2, 23, 5.4, 4, { base: 2.4 }], ['m', 56.4, 48, 'cage', { at: 37, r: 2.7, yards: [42, 4] }], ['m', 39.3, 48, 'cage', { at: 37, r: 2.7, yards: [42, 4] }], ['g', 'brrange9', 59.8, 0, 0.8], ['g', 'brrange9', 34, 0, 2.6], ['o', [44.6], 0.24, 11, 0.4], ['o', [44.6, 54.5], 0.55, 11, 0.4], ['k', 48.9, 0.3, 11, 6, 0.5], ['l', [57.6, 41.5], 0.3, 1.3], ['v', [47.6, 50.2], 0.24, 0.55], ['w', 87]],
+    guns: [['us14_50tr', [73.6, 66.4, 29.4, 22.2], 0, [0.7, 3.7, 4, 0.7]], ['us5_51c', [44, 48, 52, 56, 60, 63.7], 0.71, 2.7], ['us5_51c', [83, 78]], ['us3_50', [47.5, 58.6], 0.66], ['ukt1b', 82, 0.6]],
+  },
+  {
+    id: 'tennessee', name: 'USS Tennessee', cls: 'Tennessee class', nation: 'USA', type: 'BB', year: 1921, dim: [190.4, 29.7, 9.2], t: [32300, 33190], kts: 21, power: '26,800 shp, 4 shafts, turbo-electric', crew: 1083, range: '8,000 nm at 10 kts', arm: [343, 89, 457, 0.55],
+    blurb: 'First American battleship with a deep layered torpedo defence and full director control. Raised from Pearl Harbor and rebuilt, she and California were in the last battle line at Surigao Strait.',
+    hull: { z: [0, 5, 39.6, 5.1, 39.6, 7.2, 100, 7.4], bow: 'clipper', rake: 7, sd: 0.32 },
+    parts: [['h', 39.8, 63, 0.78, 2.7, { deck: 1 }], ['h', 52, 62.8, 0.46, 2.4, { r: 1 }], ['b', 53.4, 61.6, 0.38, 'us', 3], ['f', 41.4, 20.8, 3.7, 3.4, { base: 1.6 }], ['f', 49.3, 21, 3.7, 3.4, { base: 1.6 }], ['m', 55.6, 40, 'cage', { at: 29.5, r: 3.1, yards: [36, 3.5] }], ['m', 36.2, 40, 'cage', { at: 29.5, r: 3.4, yards: [36, 3.5] }], ['g', 'brrange9', 59.8, 0, 0.8], ['g', 'brrange9', 33.4, 0, 2.6], ['o', [45.4], 0.26, 12, 0.4], ['o', [45.4, 54], 0.56, 12, 0.4], ['k', 48.6, 0.74, 12, -5, 0.4], ['l', [58, 37.6], 0.4, 1.3], ['w', 88]],
+    guns: [['us14_50tr', [74.6, 66.6, 29.8, 21.8], 0, [0.7, 4, 4.2, 0.7]], ['us5_51c', [42, 46, 50, 54, 58, 61.4], 0.71, 2.65], ['us3_50', [43.5, 52, 60], 0.68], ['ukt1b', 82, 0.6]],
+  },
+  {
+    id: 'wyoming', name: 'USS Wyoming', cls: 'Wyoming class', nation: 'USA', type: 'BB', year: 1912, dim: [171.3, 28.4, 8.7], t: [26000, 27243], kts: 20.5, power: '28,000 shp, 4 shafts', crew: 1063, range: '8,000 nm at 10 kts', arm: [279, 51, 305, 0.2],
+    blurb: 'Twelve 12-inch guns in six twin turrets, all on the centre line. Wyoming and Arkansas served with the Grand Fleet in 1918.',
+    hull: { z: [0, 6.6, 100, 7.5], ports: 2, sd: 0.3 },
+    parts: [['h', 47.4, 71.5, 0.44, 2, { deck: 1 }], ['h', 66.6, 71.4, 0.32, 2.6, { r: 1 }], ['b', 66.8, 71, 0.28, 'open', 2], ['f', 53.4, 22.2, 4.1, 3.7, { base: 2 }], ['f', 61, 22.2, 4.1, 3.7, { base: 2 }], ['m', 49.3, 45, 'cage', { at: 33, r: 2.6, yards: [39, 3.6] }], ['m', 66, 45, 'cage', { at: 33, r: 2.6, yards: [39, 3.6] }], ['g', 'brrange9', 69.4, 0, 0.8], ['o', [51.5, 60], 0.56, 11, 0.5], ['o', [30.5], 0.4, 9], ['k', 56.8, 0.4, 14, 6, 0.6], ['l', [50.6, 65], 0.3, 1.4], ['v', [57.4, 64], 0.24, 0.55], ['w', 90, 1]],
+    guns: [['us12_50t', [82, 75.8, 43.8, 35.6, 22.4, 15.6], 0, [0.7, 3.2, 3.2, 0.7, 3.4, 0.7], {}], ['us5_51c', [90, 84, 73, 68.5, 64, 59.5, 55, 50.5, 13, 7]], ['ukt1b', 84, 0.6]],
+  },
+  {
+    id: 'alaska', name: 'USS Alaska', cls: 'Alaska class', nation: 'USA', type: 'CA', role: 'Large cruiser', year: 1945, dim: [246.4, 27.8, 9.7], t: [29779, 34253], kts: 33, power: '150,000 shp, 4 shafts', crew: 1517, range: '12,000 nm at 15 kts', arm: [229, 102, 325],
+    blurb: 'Built to hunt down heavy cruisers and raiders, with nine new 12-inch guns on a hull longer than South Dakota. By the time she arrived there was little left to hunt.',
+    hull: { z: [0, 7.2, 66, 7.2, 100, 10.8], bow: 'bulb', rake: 6, stern: 'transom', sd: 0.42, sw: 0.24, plank: true },
+    parts: [['h', 29.5, 60.5, 0.62, 2.7, { deck: 1 }], ['h', 31, 47, 0.42, 2.7], ['h', 50, 60, 0.44, 2.7, { r: 1 }], ['b', 52.5, 59.6, 0.38, 'us', 3], ['h', 49.8, 53.6, 0.24, 14.6], ['h', 49.4, 54, 0.32, 2.2, { glass: 1 }], ['h', 50, 53.4, 0.24, 5.4], ['g', 'mk38', 52.2, 0, 0.6], ['m', 50.2, 48, 'pole', { yards: [38, 5, 43, 3] }], ['g', 'sk2', 50, 0, 40], ['g', 'mk37', 56.4, 0, 0.6], ['f', 43.6, 28.5, 10, 5.4, { base: 3, cap: 'hood' }], ['h', 35, 38, 0.24, 7.6], ['g', 'mk38', 36.3, 0, 0.8], ['g', 'mk37', 32.4, 0, 1.2], ['m', 38.4, 32, 'pole', { yards: [27, 3] }], ['c', 47.6, 0.62, 20.7, 10], ['k', 45.4, 0.8, 15, 5, 0.7], ['l', [41.4], 0.46, 8], ['o', [39.8], 0.72, 8], ['w', 84, 1.4]],
+    guns: [['us12_50tr', [73.8, 66.4, 25.4], 0, [0.8, 3.9, 0.9]], ['us5_38t', [61.6, 30.2], 0, [0.3, 0.3]], ['us5_38t', [55.6, 36.4], 0.8, 0.3], ['us40q', [57.8, 52.6, 33, 39.6], 0.5, 0.6], ['us40q', [22, 78.5], 0.4], ['us40q', [3.5], 0.35], ['us20', [80.5, 82.5, 84.5, 16, 14, 12, 28.5, 26.8], 0.6]],
+  },
+  {
+    id: 'northampton', name: 'USS Northampton', cls: 'Northampton class', nation: 'USA', type: 'CA', year: 1940, dim: [183, 20.14, 5.92], t: [9006, 11420], kts: 32.5, power: '107,000 shp, 4 shafts', crew: 734, range: '10,000 nm at 15 kts', arm: [76, 25, 64],
+    blurb: 'Treaty cruiser with nine 8-inch guns and a hangar round the after funnel for her four aircraft. Lost at Tassafaronga; her sister Houston went down fighting in Sunda Strait.',
+    hull: { z: [0, 5.8, 27, 5.8, 27, 7.8, 60, 7.8, 100, 9.8], rake: 5.5, sd: 0.46, plank: true },
+    parts: [['h', 32.5, 45, 0.74, 3.6], ['h', 54.6, 75, 0.5, 2.7, { deck: 1 }], ['h', 60.4, 68, 0.6, 2.6, { r: 1 }], ['b', 61.4, 67.6, 0.44, 'us', 2], ['f', 39.7, 20, 6, 3.6, { rake: 0.9, base: 0.8 }], ['f', 57.6, 21, 5.8, 3.6, { rake: 0.8, base: 1.4 }], ['m', 63.4, 44, 'tripod', { at: 32, r: 2.5, legs: 3.6, yards: [38, 4] }], ['g', 'mk34', 66.2, 0, 0.7], ['h', 18.8, 22.6, 0.36, 5.4], ['m', 20.5, 33, 'tripod', { at: 23.4, r: 2.3, legs: -2.6, yards: [29, 3] }], ['g', 'mk34', 22, 0, 0.7], ['c', 49.5, 0.66, 18, 8], ['k', 43.6, 0.3, 13, 8, 0.7], ['o', [25.4], 0.62, 8.5], ['o', [57.5], 0.8, 8], ['l', [40.5], 0.4, 6], ['w', 87]],
+    guns: [['us8_55n', [78.4, 71, 16.2], 0, [0.6, 3.1, 0.6]], ['us5_25', [43.6, 40, 36.4, 33.6], 0.6], ['us50s', [61.5, 24, 23], 0.4], ['us11q', [66.5, 29.8], 0.78]],
+  },
+  {
+    id: 'portland', name: 'USS Portland', cls: 'Portland class', nation: 'USA', type: 'CA', year: 1943, dim: [185.9, 20.12, 6.4], t: [10258, 12755], kts: 32.5, power: '107,000 shp, 4 shafts', crew: 1100, range: '10,000 nm at 15 kts', arm: [57, 64, 64],
+    blurb: 'Half-sister of the Northamptons, shown after her 1943 refit with cut-down tops and new guns. Indianapolis, her sister, was lost days before the end of the war.',
+    hull: { z: [0, 5.6, 27, 5.6, 27, 7.6, 60, 7.6, 100, 9.2], rake: 6, sd: 0.46, plank: true },
+    parts: [['h', 19.5, 45.6, 0.52, 3], ['h', 19.8, 22.6, 0.4, 2.6], ['h', 32, 44, 0.74, 2.4], ['h', 54.6, 74, 0.5, 2.7, { deck: 1 }], ['h', 58.4, 67, 0.62, 2.5, { r: 1 }], ['b', 60.6, 66.6, 0.46, 'us', 2], ['f', 39.6, 21, 4.8, 3.6, { base: 0.8 }], ['f', 56.8, 22.4, 5.4, 3.6, { base: 1.4 }], ['m', 62.6, 37, 'tripod', { at: 25, r: 2.2, legs: 3, yards: [32, 3.6] }], ['g', 'sg', 62.2, 0, 34], ['g', 'mk34', 65.4, 0, 0.7], ['m', 41.7, 38, 'tripod', { at: 29.4, r: 2, legs: 2.8 }], ['g', 'sk', 41.4, 0, 38], ['g', 'mk34', 33, 0, 1.6], ['c', 48.8, 0.66, 18, 8], ['k', 43.4, 0.34, 11, 7, 0.7], ['l', [36.8], 0.3, 2], ['o', [57], 0.8, 8], ['w', 87]],
+    guns: [['us8_55n', [78.6, 71.2, 16.4], 0, [0.6, 3.2, 0.6]], ['us5_25', [43, 39.6, 36.2, 33], 0.62], ['us40q', [21.4], 0, 0.8], ['us40q', [30], 0.5], ['us40q', [59.8], 0.5, 0.6], ['us20', [24, 26, 28, 85.5, 88, 6, 9], 0.45]],
+  },
+  {
+    id: 'benson', name: 'USS Benson', cls: 'Benson and Gleaves classes', nation: 'USA', type: 'DD', year: 1941, dim: [106.2, 11, 4], t: [1839, 2395], kts: 35, power: '50,000 shp, 2 shafts', crew: 208, range: '6,500 nm at 12 kts',
+    blurb: 'The last American destroyers with a raised forecastle, and the backbone of the Atlantic escorts. Ninety-six were built with the Gleaves type.',
+    hull: { z: [0, 2.8, 62.5, 2.9, 62.5, 5.4, 100, 6.4], rake: 1.6, ports: 1, stern: 'round' },
+    parts: [['h', 16.8, 60.8, 0.5, 2.3], ['h', 63, 79, 0.62, 2.1], ['h', 63.4, 72.4, 0.62, 2.3], ['b', 64.4, 70.6, 0.56, 'usdd', 1], ['g', 'mk37', 66.6, 0, 1.6], ['f', 43, 13.4, 2.8, 2.2, { rake: 0.5, base: 1 }], ['f', 56.8, 15, 3, 2.3, { rake: 0.5, base: 1 }], ['m', 61.6, 28, 'pole', { rake: 1.6, yards: [24, 2.4] }], ['g', 'sc2', 61.2, 0, 28], ['m', 25.8, 11.6, 'pole', { yards: [11, 0.8] }], ['h', 24.4, 28, 0.34, 1.8], ['o', [58.4], 0.72, 7, 1.2], ['l', [45.8], 0, 1.8], ['r', [40, 53.5], 0.55], ['v', [38.4, 51.8], 0.36, 0.3]],
+    guns: [['us5_38s', [82.8, 76, 30.8, 21.6, 14], 0, [0.05, 0.05, 0.05, 0.05, 0.05]], ['mk15', [49.6, 36.6], 0, 0.1], ['us50s', [72.4, 27.4, 54], 0.42], ['dcrail', 2.5, 0.35], ['kgun', [9.5, 7], 0.75]],
+  },
+  {
+    id: 'gearing', name: 'USS Gearing', cls: 'Gearing class', nation: 'USA', type: 'DD', year: 1945, dim: [119, 12.45, 4.37], t: [2616, 3460], kts: 36.8, power: '60,000 shp, 2 shafts', crew: 336, range: '4,500 nm at 20 kts',
+    blurb: 'A Sumner lengthened by fourteen feet for more fuel. Too late for most of the war, the class served the US and a dozen other navies for the next forty years.',
+    hull: { z: [0, 2.8, 52, 3.1, 100, 6.6], rake: 2.4, ports: 1 },
+    parts: [['h', 18.6, 55, 0.46, 2.4], ['h', 18.8, 26, 0.36, 2.2], ['h', 55.2, 83.4, 0.6, 2.3], ['h', 57, 74.8, 0.62, 2.4], ['b', 63, 74, 0.56, 'usdd', 1], ['g', 'mk37', 66.6, 0, 1], ['f', 43, 12.6, 3.4, 2.4, { rake: 0.7, base: 0.6 }], ['f', 58.6, 14, 3.4, 2.4, { rake: 0.7, base: 0.6 }], ['m', 62, 27, 'tripod', { legs: 2, yards: [23, 2.6], rake: 0.8 }], ['g', 'sc2', 61.6, 0, 27], ['g', 'sg', 62.6, 0, 20], ['h', 46, 48.4, 0.4, 1.8], ['l', [44.8], 0.24, 2], ['o', [60], 0.8, 7.5, 0.4], ['r', [40, 53.6], 0.52]],
+    guns: [['us5_38t', [87, 78.8, 14], 0, [0.05, 0.6, 0.05]], ['mk15', [51.8, 31.4], 0, 0.1], ['us40q', [22.4], 0, 0.5], ['us40q', [38.6], 0.5, 0.4], ['us40t', [70.4], 0.84, 0.2], ['us20', [55, 28, 5], 0.4], ['dcrail', 2.6, 0.35], ['kgun', [12, 9.6, 7.2], 0.78]],
+  },
+  {
+    id: 'clemson', name: 'USS Clemson', cls: 'Clemson class', nation: 'USA', type: 'DD', year: 1920, dim: [95.8, 9.4, 3], t: [1190, 1308], kts: 35, power: '27,000 shp, 2 shafts', crew: 114, range: '2,500 nm at 20 kts',
+    blurb: 'Flush-decked four-stacker of the mass-production programme of 1918. Fifty of them and their Wickes sisters went to Britain for bases in 1940.',
+    hull: { z: [0, 2.7, 60, 3.4, 100, 5.1], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 1 },
+    parts: [['h', 10.4, 19.4, 0.5, 2.1], ['h', 29.4, 39.6, 0.4, 2.9], ['h', 54.6, 63.6, 0.62, 2.1], ['b', 70.4, 76.6, 0.6, 'open', 2], ['f', 47.8, 10.6, 1.9, 1.6, { base: 1.4 }], ['f', 52.4, 10.6, 1.9, 1.6, { base: 1.4 }], ['f', 61.4, 10.9, 2, 1.7], ['f', 66, 10.9, 2, 1.7, { base: 1.4 }], ['m', 69.6, 28.5, 'pole', { at: 20.4, r: 1.2, yards: [25, 1.6] }], ['m', 19.2, 17, 'pole', { yards: [15, 1.4] }], ['l', [35.4], 0.24, 1.5], ['g', 'brrange9', 73.6, 0, 0.6], ['o', [31, 38], 0.72, 6.6, 2.2], ['v', [44.8, 50, 64], 0.3, 0.32]],
+    guns: [['us4_50', [84, 14.6], 0, [0.05, 0.05]], ['us4_50', [58.8], 0.44, 0.05], ['us21tr', [43, 24.6], 0.66], ['us3_50', 7.6], ['dcrail', 2.8, 0.35]],
+  },
+  {
+    id: 'maine95', name: 'USS Maine', cls: 'Maine', nation: 'USA', type: 'CA', role: 'Second-class battleship', year: 1895, paint: 'white', dim: [97.2, 17.4, 6.55], t: [6682, 7180], kts: 17, power: '9,000 ihp, 2 shafts, triple expansion', crew: 374, range: '3,600 nm at 10 kts', arm: [305, 51, 203],
+    blurb: 'Her turrets stood out over the sides, one to each beam. She blew up in Havana harbour on 15 February 1898, and the cry that followed took America to war with Spain.',
+    hull: { z: [0, 3.9, 100, 3.9], rake: 2.6, over: 3, ports: 1, plank: true },
+    parts: [['h', 3, 26, 0.62, 2.4, { deck: 1, r: 2 }], ['h', 38.6, 67.5, 0.6, 2.4, { deck: 1 }], ['h', 74, 95, 0.5, 2.4, { deck: 1, r: 1 }], ['h', 60.8, 66.2, 0.34, 2.4], ['b', 60.8, 66, 0.34, 'open', 1], ['f', 49.4, 19.4, 3, 2.7, { base: 1.4 }], ['f', 57.2, 19.4, 3, 2.7, { base: 1.4 }], ['m', 22.2, 27, 'fight', { at: 16.4, r: 1.7, yards: [20.4, 3.2] }], ['m', 81.5, 28.4, 'fight', { at: 16.6, r: 1.7, yards: [21.6, 3.4] }], ['l', [16, 87], 0, 1], ['o', [44, 52.6], 0.48, 9], ['o', [32], 0, 11, 2.6], ['o', [10], 0.34, 7], ['v', [43, 54], 0.24, 0.5], ['k', 39.4, 0, 10, -8]],
+    guns: [['us10_30t', 69.2, 0.6, 0.4, { side: -1 }], ['us10_30t', 32.6, 0.6, 0.4, { side: 1 }], ['us6_30', [92, 6], 0.36], ['us6_30', 55, 0.84], ['us57_45', [63, 42, 18], 0.4], ['us57_45', 88, 0.24], ['uk18t', [60, 30], 0.6]],
+  },
+];

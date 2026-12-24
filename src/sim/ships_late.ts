@@ -1,4 +1,4 @@
-import { both, build, form, on } from './shape.ts';
+import { both, build, form, on, sheer } from './shape.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 import { sh } from './ships_mod.ts';
 
@@ -34,15 +34,15 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'antrim', name: 'HMS Antrim', cls: 'County class', nation: 'Britain', era: C, type: 'DD', year: 1982,
     blurb: 'A handsome ship round a missile the size of a car. She led the recapture of South Georgia, and off San Carlos took a bomb through the Sea Slug magazine that did not go off.',
     L: 158.7, B: 16.5, T: 6.3, std: 5440, full: 6200, speed: 30, power: '60,000 shp, steam and gas turbines, 2 shafts', crew: 471, range: '3,500 nm at 28 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [5, 7.4, 10], step: [0.145, 5] }), citadel: [-34, 34], superstr: [-46, 36, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.12, radar: [r('Type 992 search', 45, 34), r('Type 901 guidance', 34, 18, true)], airR: 220, sonar: { active: 6500, passive: 7000 }, ecm: 0.34, chaff: 24, decoys: 2, defense: 1, noise: 0.8, searchlights: 1,
-    mounts: [on('uk45_45', 56, 0, 0.4, 0, 145, 'gun'), ...both('exocet', 43.5, 2.2, 0.5, 6, 180, 'exo', true), on('seaslug', -65, 0, 0.6, 180, 130, 'slug'), ...both('seacat', -23, 6.6, 0.4, 100, 110, 'cat', true), ...both('us20', 24, 5.4, 5.7, 80, 90, 'aa', true)],
+    hull: sheer(form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [5, 7.4, 10] }), 158.7, [[-79.4, 3.4], [-57, 3.5], [-53.4, 8.2], [0, 8.2], [40, 8.6], [79.4, 9.6]]), citadel: [-34, 34], superstr: [-36, 40, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.12, radar: [r('Type 992 search', 45, 34), r('Type 901 guidance', 34, 18, true)], airR: 220, sonar: { active: 6500, passive: 7000 }, ecm: 0.34, chaff: 24, decoys: 2, defense: 1, noise: 0.8, searchlights: 1,
+    mounts: [on('uk45_45', 58, 0, 0.1, 0, 145, 'gun'), ...both('exocet', 47, 1.9, 1.5, 6, 180, 'exo', true), on('seaslug', -62, 0, 0.1, 180, 130, 'slug'), ...both('seacat', -23, 6.3, 0.1, 100, 110, 'cat', true), ...both('us20', 27, 5.4, 5.35, 80, 90, 'aa', true)],
   }, L),
   leander: build({
     id: 'leander', name: 'HMS Leander', cls: 'Leander class, Ikara conversion', role: 'Frigate', nation: 'Britain', era: C, type: 'DD', year: 1976,
     blurb: 'Her gun was traded for Ikara, a pilotless aircraft that carries a homing torpedo out to where the sonar points. A Limbo mortar aft looks after anything closer.',
     L: 113.4, B: 12.5, T: 4.5, std: 2450, full: 3200, speed: 28, power: '30,000 shp steam, 2 shafts', crew: 257, range: '4,000 nm at 15 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [4.6, 5.2, 8.6] }), citadel: [-24, 24], superstr: [-28, 26, 5, 11], eye: 21, top: 35, turn: 480, accel: 0.12, radar: [r('Type 994 search', 40, 27), r('GWS 22 director', 26, 16, true)], airR: 150, sonar: { active: 13000, passive: 10000 }, ecm: 0.3, chaff: 16, decoys: 2, defense: 0.6, noise: 0.45, searchlights: 1,
-    mounts: [on('ikara', 36, 0, 0.6, 0, 150, 'ikara'), ...both('seacat', -26, 3.6, 5.4, 120, 120, 'cat', true), ...both('us20', 15, 5, 2.8, 80, 90, 'aa', true), on('limbo', -50, 0, 0.1, 180, 179, 'limbo')],
+    hull: sheer(form({ bow: 0.44, run: 0.26, stern: 0.6, swl: 0.46, z: [4.6, 5.2, 7] }), 113.4, [[-56.7, 4.2], [30.4, 4.3], [40, 6.7], [56.7, 6.9]]), citadel: [-24, 24], superstr: [-23, 21, 5, 11], eye: 21, top: 35, turn: 480, accel: 0.12, radar: [r('Type 994 search', 40, 27), r('GWS 22 director', 26, 16, true)], airR: 150, sonar: { active: 13000, passive: 10000 }, ecm: 0.3, chaff: 16, decoys: 2, defense: 0.6, noise: 0.45, searchlights: 1,
+    mounts: [on('ikara', 29, 0, 0.1, 0, 150, 'ikara'), ...both('seacat', -19.5, 2.8, 4.8, 120, 120, 'cat', true), ...both('us20', 1.4, 3.8, 2.5, 80, 90, 'aa', true), on('limbo', -50, 0, 0.1, 180, 179, 'limbo')],
   }, L),
   kashin: build({
     id: 'kashin', name: 'Obraztsovy', cls: 'Project 61 (Kashin)', nation: 'USSR', era: C, type: 'DD', year: 1970,
@@ -69,7 +69,7 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'foxtrot', name: 'B-59', cls: 'Project 641 (Foxtrot)', nation: 'USSR', era: C, type: 'SS', year: 1962,
     blurb: 'Hot, blind and hunted off Cuba on 27 October 1962 with a nuclear torpedo in the tube. Two officers said fire it. Vasily Arkhipov said no.',
     L: 91.3, B: 7.5, T: 5.9, std: 1952, full: 2475, speed: 16.8, subSpeed: 15, power: '6,000 hp diesel-electric, 3 shafts', crew: 78, range: '17,900 nm at 8 kts', ...sub,
-    hull: form({ bow: 0.34, run: 0.46, stern: 0.08, swl: 0.05, z: [1.3, 2.4, 3.4], full: 2.3 }), superstr: [-4, 11, 1.4, 7], eye: 7, top: 10, turn: 420, accel: 0.06, radar: [r('Snoop Tray', 26, 9)], sonar: { active: 0, passive: 14000 }, maxDepth: 280, battery: 380 * 1852, decoys: 2, noise: 0.3,
+    hull: form({ bow: 0.34, run: 0.46, stern: 0.08, swl: 0.05, z: [1.3, 2.4, 3.4], full: 2.3 }), superstr: [-6.6, 8.4, 1.3, 8], eye: 7, top: 10, turn: 420, accel: 0.06, radar: [r('Snoop Tray', 26, 9)], sonar: { active: 0, passive: 14000 }, maxDepth: 280, battery: 380 * 1852, decoys: 2, noise: 0.3,
     mounts: [tube('ru5365k', 40, 'tube'), tube('test71', 40, 'asw'), tube('ru533n', 40, 'nuk')],
   }, L),
   oscar2: build({
@@ -77,7 +77,7 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'Eighteen metres in the beam, with 24 Granit missiles in the gap between two hulls. She was made to kill a carrier group and died in 2000 of a faulty practice torpedo.',
     L: 154, B: 18.2, T: 9.2, std: 14700, full: 23860, speed: 15, subSpeed: 32, power: '98,000 shp, 2 reactors, 2 shafts', crew: 112, range: 'Unlimited by fuel', ...sub, hull: sh('oscar2', 154, 18.2, 0.4),
     superstr: [2, 33, 2.4, 11], eye: 9, top: 13, turn: 900, accel: 0.05, radar: [r('Snoop Head', 30, 11)], sonar: { active: 0, passive: 34000 }, tow: { name: 'Pelamida towed array', gain: 1.6, max: 12 }, maxDepth: 500, battery: NUC, decoys: 8, noise: 0.24,
-    mounts: [under(on('granit24', 16, 0, 0, 0, 180, 'granit'), 4), tube('ru5365k', 66, 'tube'), tube('test71', 66, 'asw'), tube('shkval', 66, 'shkval')],
+    mounts: [under(on('granit24', 11.5, 0, 0, 0, 180, 'granit'), 1), tube('ru5365k', 66, 'tube'), tube('test71', 66, 'asw'), tube('shkval', 66, 'shkval')],
   }, L),
   avenger: build({
     id: 'avenger', name: 'USS Avenger', cls: 'Avenger class', role: 'Mine countermeasures ship', nation: 'USA', era: C, type: 'DD', year: 1991,
@@ -112,15 +112,15 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'sachsen', name: 'Sachsen', cls: 'Sachsen class (F124)', role: 'Air defense frigate', nation: 'Germany', era: M, type: 'DD', year: 2006,
     blurb: 'A cruiser\'s radar on a frigate\'s hull. SM-2 for the long shots, Sea Sparrow for the middle, and 42 small RAM missiles for whatever is left.',
     L: 143, B: 17.4, T: 6, std: 5000, full: 5800, speed: 29, power: '51,600 shp, gas turbine and 2 diesels, 2 shafts', crew: 230, range: '4,000 nm at 18 kts', air: [['lynx', 2]], ...none,
-    hull: form({ bow: 0.46, run: 0.22, stern: 0.74, swl: 0.62, z: [5.4, 6.4, 10] }), citadel: [-32, 30], superstr: [-42, 32, 7, 13], eye: 24, top: 38, turn: 600, accel: 0.15, radar: [r('Triton surface search', 42, 28), r('APAR', 40, 26, true)], airR: 400, sonar: { active: 11000, passive: 13000 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 7, noise: 0.32,
-    mounts: [on('us76_62', 50.5, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 33.4, 0, 4.5, 'sm2'), vls('essm', 33.4, -2.6, 4.51, 'essm'), on('ram', 42, 0, 1.8, 0, 145, 'ram'), on('ram', -39, 0, 5, 180, 145, 'ram'), ...both('harpoon', 4.6, 3, 4.6, 90, 180, 'ssm', true), ...both('mk32', -22, 7.4, 0.2, 90, 60, 'tt', true)],
+    hull: sheer(form({ bow: 0.46, run: 0.22, stern: 0.74, swl: 0.62, z: [5.4, 6.4, 10] }), 143, [[-71.5, 5.75], [-40, 5.8], [0, 6.4], [24, 7], [48, 8.4], [71.5, 10]]), citadel: [-32, 30], superstr: [-42, 32, 7, 13], eye: 24, top: 38, turn: 600, accel: 0.15, radar: [r('Triton surface search', 42, 28), r('APAR', 40, 26, true)], airR: 400, sonar: { active: 11000, passive: 13000 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 7, noise: 0.32,
+    mounts: [on('us76_62', 50.5, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 34, 0, 4.2, 'sm2'), vls('essm', 34, -2.6, 4.21, 'essm'), on('ram', 43.4, 0, 1.25, 0, 145, 'ram'), on('ram', -39, 0, 5, 180, 145, 'ram'), ...both('harpoon', 4.6, 3, 4.6, 90, 180, 'ssm', true), ...both('mk32', -22, 7.4, 0.2, 90, 60, 'tt', true)],
   }, { ...L, gun: '76 mm gun' }),
   dezeven: build({
     id: 'dezeven', name: 'HNLMS De Zeven Provinciën', cls: 'De Zeven Provinciën class', role: 'Air defense frigate', nation: 'Netherlands', era: M, type: 'DD', year: 2005,
     blurb: 'Named after De Ruyter\'s flagship. Her two Goalkeepers use the seven-barrelled gun of the A-10 tank buster, aimed by their own radar and left to get on with it.',
     L: 144.2, B: 18.8, T: 5.2, std: 5200, full: 6050, speed: 30, power: '52,300 shp, 2 gas turbines and 2 diesels, 2 shafts', crew: 202, range: '5,000 nm at 18 kts', air: [['lynx', 1]], ...none,
-    hull: form({ bow: 0.46, run: 0.22, stern: 0.74, swl: 0.62, z: [5.6, 6.4, 10.2] }), citadel: [-32, 30], superstr: [-42, 32, 7.4, 13], eye: 24, top: 39, turn: 600, accel: 0.15, radar: [r('Scout surface search', 40, 28), r('APAR', 40, 27, true)], airR: 400, sonar: { active: 11000, passive: 13000 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 7, noise: 0.32,
-    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 41, 0, 0.6, 'sm2'), vls('essm', 41, -2.6, 0.61, 'essm'), on('goalkeeper', 35, 0, 4.4, 0, 145, 'keeper'), on('goalkeeper', -38.4, 0, 6.6, 180, 145, 'keeper'), ...both('harpoon', 3, 3, 2.1, 90, 180, 'ssm', true), ...both('mk32', -22, 8, 0.2, 90, 60, 'tt', true)],
+    hull: sheer(form({ bow: 0.46, run: 0.22, stern: 0.74, swl: 0.62, z: [5.6, 6.4, 10.2] }), 144.2, [[-72.1, 5.9], [-40, 5.95], [0, 6.4], [24, 7], [48, 8.5], [72.1, 10.2]]), citadel: [-32, 30], superstr: [-42, 32, 7.4, 13], eye: 24, top: 39, turn: 600, accel: 0.15, radar: [r('Scout surface search', 40, 28), r('APAR', 40, 27, true)], airR: 400, sonar: { active: 11000, passive: 13000 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 7, noise: 0.32,
+    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 41, 0, 0.6, 'sm2'), vls('essm', 41, -2.6, 0.61, 'essm'), on('goalkeeper', 34, 0, 4.7, 0, 145, 'keeper'), on('goalkeeper', -38.4, 0, 6.6, 180, 145, 'keeper'), ...both('harpoon', 3, 3, 2.1, 90, 180, 'ssm', true), ...both('mk32', -22, 8, 0.2, 90, 60, 'tt', true)],
   }, { ...L, gun: '127 mm gun' }),
   daring: build({
     id: 'daring', name: 'HMS Daring', cls: 'Type 45 destroyer', nation: 'Britain', era: M, type: 'DD', year: 2012,
@@ -169,6 +169,6 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'Twenty years on the slip and worth the wait. Eight launch shafts behind the sail hold thirty-two Oniks and Kalibr missiles, and she is the quietest boat Russia has built.',
     L: 139.2, B: 13, T: 9.4, std: 8600, full: 13800, speed: 16, subSpeed: 31, power: '43,000 shp, 1 reactor', crew: 90, range: 'Unlimited by fuel', ...sub, hull: sh('severodvinsk', 139.2, 13, 0.24),
     superstr: [14, 34, 1.8, 9], eye: 8, top: 11, turn: 780, accel: 0.06, radar: [r('Snoop Pair', 30, 10)], sonar: { active: 0, passive: 42000 }, tow: { name: 'Towed array', gain: 1.8, max: 12 }, maxDepth: 450, battery: NUC, decoys: 8, noise: 0.1,
-    mounts: [tube('fizik', 56, 'tube'), under(on('oniks', -4, 0, 0, 0, 180, 'oniks'), 3.8), under(on('kalibr', -14, 0, 0, 0, 180, 'kalibr'), 3.8)],
+    mounts: [tube('fizik', 56, 'tube'), under(on('oniks', -6, 0, 0, 0, 180, 'oniks'), 2), under(on('kalibr', -11, 0, 0, 0, 180, 'kalibr'), 2)],
   }, L),
 };

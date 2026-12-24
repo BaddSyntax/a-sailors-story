@@ -32,6 +32,6 @@ function tarantul(c: ShipClass) {
 const e = (f: Entry['f'], paint: string, funnels: V3[] = []): Entry => ({ f, paint, funnels });
 export const HULLS_CW: Record<string, Entry> = {
   
-  exeter: e(exeter, 'rn80', [[-7.8, 0, 16.8]]), broadsword: e(broadsword, 'rn80', [[-9.8, 0, 18.2]]), bremen: e(bremen, 'rn80', [[-6, 3, 15.3], [-6, -3, 15.3]]), slava: e(slava, 'ussr', [[-18.5, 3, 19.8], [-18.5, -3, 19.8]]), kara: e(kara, 'ussr', [[-19.8, 0, 21.4]]), krivak: e(krivak, 'ussr', [[-17, 0, 11.4]]),
+  exeter: e(exeter, 'rn80', [[-9.6, 0, 15.8]]), broadsword: e(broadsword, 'rn80', [[-9.8, 0, 17.8]]), bremen: e(bremen, 'rn80', [[-6.3, 3, 15.2], [-6.3, -3, 15.2]]), slava: e(slava, 'ussr', [[-18.5, 3, 19.8], [-18.5, -3, 19.8]]), kara: e(kara, 'ussr', [[-19.8, 0, 21.4]]), krivak: e(krivak, 'ussr', [[-17, 0, 11.4]]),
   osa: e(osa, 'ussr'), tarantul: e(tarantul, 'ussr'),
 };
