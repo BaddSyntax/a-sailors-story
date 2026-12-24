@@ -211,6 +211,7 @@ small('ru85_52', '85 mm/52 90-K single', { cal: 85, len: 52, mass: 9.5, v0: 792,
 small('ru76_55', '76 mm/55 34-K single', { cal: 76.2, len: 55, mass: 6.61, v0: 801, maxElev: 45, maxRange: 14640, rof: 15, barrels: 1, rounds: 300, size: 1.8 });
 small('ru57_70q', '57 mm/70 ZIF-75 quadruple', { cal: 57, len: 70, mass: 2.8, v0: 1020, maxElev: 45, maxRange: 12000, rof: 100, barrels: 4, train: 30, rounds: 2200, size: 2.6, engage: 6000 });
 small('ru57_70t', '57 mm/70 ZIF-31 twin', { cal: 57, len: 70, mass: 2.8, v0: 1020, maxElev: 45, maxRange: 12000, rof: 100, barrels: 2, train: 30, rounds: 1100, size: 2.2, engage: 6000 });
+small('ru57_70', '57 mm/70 ZIF-71 single', { cal: 57, len: 70, mass: 2.8, v0: 1020, maxElev: 45, maxRange: 12000, rof: 100, barrels: 1, train: 30, rounds: 600, size: 1.9, engage: 6000 });
 auto('ru45_85q', '45 mm/85 SM-20-ZIF quadruple', 4500, { cal: 45, len: 85, mass: 1.41, v0: 1080, maxElev: 42, maxRange: 11800, rof: 140, barrels: 4, train: 30, rounds: 3200, size: 2.3, armor: 8 });
 auto('ru37t', '37 mm V-11 twin', 4000, { cal: 37, len: 67, mass: 0.73, v0: 880, maxElev: 42, maxRange: 8400, rof: 160, barrels: 2, train: 17, rounds: 2000, size: 1.8 });
 auto('ru37s', '37 mm 70-K single', 4000, { cal: 37, len: 67, mass: 0.73, v0: 880, maxElev: 42, maxRange: 8400, rof: 160, barrels: 1, train: 20, rounds: 1000, size: 1.3 });
