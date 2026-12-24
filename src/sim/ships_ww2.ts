@@ -117,14 +117,11 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'fubuki', name: 'Amagiri', cls: 'Fubuki class', nation: 'Japan', era: 'WW2', type: 'DD', year: 1943,
     blurb: 'The Special Type set the pattern for modern destroyers: enclosed twin turrets and nine heavy torpedo tubes with reloads. Trained to fight at night.',
     L: 118.41, B: 10.36, T: 3.2, std: 2090, full: 2389, speed: 34, power: '50,000 shp, 2 shafts', crew: 221, range: '5,000 nm at 14 kts',
-    belt: 10, deck: 8, turret: 3, tds: 0, hull: fubukiHull, citadel: [-24, 18], superstr: [-36, 31, 3.6, 8], eye: 21, top: 26, turn: 800, accel: 0.13,
+    belt: 10, deck: 8, turret: 3, tds: 0, hull: lines(118.41, 10.36, { d: [[-57.4, 2.46], [-53.3, 3.42], [-46.2, 4.3], [-35.5, 4.82], [-23.7, 5.13], [-8.9, 5.18], [5.9, 5.18], [14.8, 5], [23.7, 4.45], [32.6, 3.57], [41.4, 2.54], [48.5, 1.61], [54.5, 0.78], [57.7, 0.28]],
+      w: [[-59.2, 0.62], [-53.3, 2.46], [-45, 3.87], [-34.3, 4.82], [-20.7, 5.18], [1.2, 5.13], [11.8, 4.56], [22.5, 3.42], [32.6, 2.23], [42.6, 1.14], [51.5, 0.39], [59.2, 0]], z: [[-59.2, 2.6], [19.6, 2.8], [19.6, 4.9], [40, 5.6], [59.2, 7.2]] }), citadel: [-24, 18], superstr: [-36, 31, 3.6, 8], eye: 21, top: 26, turn: 800, accel: 0.13,
     radar: [], sonar: { active: 1600, passive: 3500 }, searchlights: 2, smoke: true,
-    mounts: [
-      one('jp127', 39, 0, 6, 0, 148, 'main'), one('jp127', -33.5, 0, 6.1, 180, 142, 'main'), one('jp127', -42.5, 0, 3.4, 180, 145, 'main'),
-      one('t90', 2.8, 0, 4.4, 90, 180, 'torp'), one('t90', -14.8, 0, 4.4, 90, 180, 'torp'), one('t90', -23.2, 0, 4.4, 90, 180, 'torp'),
-      { ...one('jp25t', 29.5, 0, 9.2, 0, 125, 'aa25') }, ...pair('jp25t', -5.2, 2.6, 7.2, 90, 90, 'aa25').map((m) => ({ ...m, b: 'aa25' })),
-      one('jprail', -56, 1.7, 3, 180, 10, 'dc'), one('jprail', -56, -1.7, 3, 180, 10, 'dc'), ...pair('jpthrow', -51, 2.4, 3, 90, 10, 'dc').map((m) => ({ ...m, b: 'dc' })),
-    ].map((m) => (m.w === 't90' ? { ...m, stow: m.x > 0 ? 0 : 180 } : m)),
+    mounts: [one('jp127', 41.4, 0, 6, 0, 148, 'main'), one('jp127', -32.2, 0, 5.9, 180, 142, 'main'), one('jp127', -42, 0, 3, 180, 145, 'main'), one('t90', 10.6, 0, 4.4, 90, 180, 'torp'), one('t90', -11.8, 0, 3.2, 90, 180, 'torp'), one('t90', -21.4, 0, 3.2, 90, 180, 'torp'),
+      { ...one('jp25t', 29.8, 0, 7.6, 0, 125, 'aa25'), x: 34.4, z: 5.8 }, ...pair('jp25t', 5.6, 2.2, 6.4, 90, 90, 'aa25').map((m) => ({ ...m, b: 'aa25' })), one('jprail', -56, 1.7, 2.7, 180, 10, 'dc'), one('jprail', -56, -1.7, 2.7, 180, 10, 'dc'), ...pair('jpthrow', -51, 2.4, 2.7, 90, 10, 'dc').map((m) => ({ ...m, b: 'dc' })),].map((m) => (m.w === 't90' ? { ...m, stow: m.x > 0 ? 0 : 180 } : m)),
   }, { main: '12.7 cm main battery', torp: '61 cm torpedoes', aa25: '25 mm AA', dc: 'Depth charges' }),
 
   liberty: cls({
