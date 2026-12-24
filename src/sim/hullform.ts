@@ -39,10 +39,12 @@ export class HullForm {
   }
   /** Shift of the stern (towards the bow) at a height, m. */
   tail(z: number) { const o = this.o, ov = o.over, zs = deckZ(o.z, 0), h = Math.max(0, Math.min(1, z / zs)), u = -z / this.plan.dim[2]; if (o.stern === 'transom') return z >= 0 ? ov * (1 - h) : ov * (1 + 2 * u); if (o.stern === 'counter') return z >= 0 ? ov * Math.pow(1 - h, 0.7) : ov * (1 + 1.4 * u); if (o.stern === 'cruiser') return z >= 0 ? ov * 0.45 * (h > 0.35 ? Math.pow((h - 0.35) / 0.65, 1.5) : 0) + ov * 0.12 : ov * (0.12 + 1.6 * u); return z >= 0 ? ov * 0.4 : ov * (0.4 + 1.6 * u); }
-  X(s: { x: number }, z: number) { const L = this.plan.dim[0], u = Math.max(0, (s.x / L) * 2 - 0.7) / 0.3, v = Math.max(0, (-s.x / L) * 2 - 0.76) / 0.24; return s.x - (u ? this.stem(z) * u * u : 0) + (v ? this.tail(z) * v * v : 0); }
-  keel(x: number) { return Math.max(0.5, keelAt(this.plan.dim[0], this.plan.dim[2], x)); }
+  X(s: { x: number }, z: number) { if (this.o.disc) return s.x * this.round(z); const L = this.plan.dim[0], u = Math.max(0, (s.x / L) * 2 - 0.7) / 0.3, v = Math.max(0, (-s.x / L) * 2 - 0.76) / 0.24; return s.x - (u ? this.stem(z) * u * u : 0) + (v ? this.tail(z) * v * v : 0); }
+  /** A round hull is a circle at every depth, smaller toward its flat bottom: radius as a share of that at the waterline. */
+  private round(z: number) { return z >= 0 ? 1 : this.out(this.shape(0), -z / this.plan.dim[2]); }
+  keel(x: number) { if (this.o.disc) return this.plan.dim[2]; return Math.max(0.5, keelAt(this.plan.dim[0], this.plan.dim[2], x)); }
   /** Exponent of the section at x. */
-  shape(x: number) { const f = FILL[this.o.form], q = (this.s + 1) / 2, mix = (i: number) => f[i] + (f[i + 1] - f[i]) * q, r = x / this.plan.dim[0], u = Math.max(0, Math.min(1, (Math.abs(r) - 0.06) / 0.44)), k = Math.pow(u, 1.4), m = mix(0); return power(m + (mix(r > 0 ? 2 : 4) - m) * k); }
+  shape(x: number) { if (this.o.disc) x = 0; const f = FILL[this.o.form], q = (this.s + 1) / 2, mix = (i: number) => f[i] + (f[i + 1] - f[i]) * q, r = x / this.plan.dim[0], u = Math.max(0, Math.min(1, (Math.abs(r) - 0.06) / 0.44)), k = Math.pow(u, 1.4), m = mix(0); return power(m + (mix(r > 0 ? 2 : 4) - m) * k); }
   /** Half breadth below water at a station, as a share of its waterline: u is the depth as a share of the keel's. */
   private out(n: number, u: number) { return Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), n)), 1 / n); }
   /** Distance of the skin from the middle line of one hull of a catamaran at a depth, share of the keel's; a sunken body under a strut when she is a SWATH. */
@@ -59,7 +61,7 @@ export class HullForm {
   }
   private wide(x: number) { let i = 1; const st = this.st; while (i < st.length - 1 && st[i].x < x) i++; const a = st[i - 1], b = st[i]; return a.w + (b.w - a.w) * Math.max(0, Math.min(1, (x - a.x) / (b.x - a.x || 1))); }
   /** Half breadth at a height below the waterline. */
-  half(x: number, z: number) { if (this.o.twin) return this.ty + this.arm({ x, w: this.wide(x) }, Math.max(0, -z) / this.keel(x)); return this.wide(x) * this.out(this.shape(x), Math.max(0, -z) / this.keel(x)); }
+  half(x: number, z: number) { if (this.o.disc) { const r = this.round(z) * this.plan.dim[1] * 0.4925; return Math.sqrt(Math.max(0, r * r - x * x)); } if (this.o.twin) return this.ty + this.arm({ x, w: this.wide(x) }, Math.max(0, -z) / this.keel(x)); return this.wide(x) * this.out(this.shape(x), Math.max(0, -z) / this.keel(x)); }
   /** Turn of the bilge at x: half breadth and height. */
   bilge(x: number): [number, number] { const k = Math.pow(0.5, 1 / this.shape(x)); return [this.wide(x) * k, -this.keel(x) * k]; }
   /** Tonnes of sea water the drawn body pushes aside. */

@@ -4,7 +4,7 @@ import type { Plan } from './shipplan.ts';
 const NORGE: Plan = {
   id: 'norge', name: 'Norge', cls: 'Norge class', nation: 'Norway', type: 'BB', role: 'Coast defence ship', year: 1900, dim: [94.6, 15.4, 5.4], t: [3645, 4165], kts: 16.5, power: '4,500 ihp, 2 shafts, triple expansion', crew: 266, range: '4,000 nm at 9 kts', arm: [152, 50, 229],
   blurb: 'At Narvik on 9 April 1940 Eidsvold refused to surrender and was torpedoed before she could fire. Norge got off a few salvoes in the snow and was sunk too; 282 men died in the two forty-year-old ships.',
-  hull: { z: [0, 3.6, 100, 3.9], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.9 },
+  hull: { z: [0, 3.6, 100, 3.9], rake: 1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.9 },
   parts: [['h', 32.4, 76.4, 0.76, 2.8, { deck: 1 }], ['h', 35, 74, 0.4, 1.8, { deck: 1 }], ['m', 38.8, 41, 'fight', { at: 14, r: 1.1, yards: [26, 3] }], ['f', 56.4, 18, 3, 3, { cap: 'flat' }], ['f', 63, 18, 3, 3, { cap: 'flat' }], ['b', 67.4, 73.6, 0.5, 'open', 1, { top: 11 }], ['m', 71, 39, 'fight', { at: 14, r: 1, yards: [23, 4] }], ['o', [43.6, 50, 59.8], 0.56, 8, 0.6], ['l', [36.4], 0.16, 0.6], ['v', [46.6, 53, 66], 0.24, 0.5]],
   guns: [['no210_44', [80.6, 28], 0, 0.3], ['de15_45c', [72, 38], 0, 0], ['de15_45', 55, 0.86, 0.1], ['uk12pdr', [64, 46], 0.7, 0.1], ['uk12pdr', [73.6, 35.6], 0.3, 0.1]],
 };
@@ -19,7 +19,7 @@ export const PLANS_NORDIC2: Plan[] = [
   {
     id: 'dristig', name: 'HSwMS Dristigheten', cls: 'Dristigheten', nation: 'Sweden', type: 'BB', role: 'Coast defence ship', year: 1901, dim: [86.9, 14.8, 4.9], t: [3270, 3620], kts: 16.5, power: '5,400 ihp, 2 shafts, triple expansion', crew: 262, range: '2,040 nm at 10 kts', arm: [200, 50, 200],
     blurb: 'The first Swedish armoured ship with quick-firing 21 cm guns, and the model for the four of the Äran class. In 1927 the guns came out and she went on for twenty years more as a seaplane tender.',
-    hull: { z: [0, 3.2, 100, 4], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.8 },
+    hull: { z: [0, 3.2, 100, 4], rake: 1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.8 },
     parts: [['h', 32.6, 68, 0.7, 2.5, { deck: 1 }], ['h', 33, 38, 0.4, 2, { r: 1 }], ['m', 38.6, 31, 'fight', { at: 16.6, r: 0.8, yards: [18, 5] }], ['h', 44.6, 60, 0.34, 1], ['f', 49.6, 14.6, 2.8, 2.6, { cap: 'flat' }], ['f', 56.2, 14.6, 2.8, 2.6, { cap: 'flat' }], ['b', 62, 67.4, 0.5, 'open', 1, { top: 10 }], ['m', 62.8, 31, 'fight', { at: 16.6, r: 0.8, yards: [17.4, 5] }], ['o', [42.6, 53, 59], 0.6, 8, 0.6], ['l', [36], 0, 0.5], ['v', [46.4, 53, 60], 0.24, 0.5]],
     guns: [['no210_44', [72.4, 28.4], 0, 0.3], ['de15_45c', [65, 50, 36], 0, 0], ['us57_45', [57, 45.6], 0.66, 0.1], ['us57_45', [82, 18], 0.4, 0.1]],
   },
@@ -83,7 +83,7 @@ export const PLANS_NORDIC2: Plan[] = [
   {
     id: 'hekla', name: 'Hekla', cls: 'Hekla', nation: 'Denmark', type: 'CL', role: 'Small protected cruiser', year: 1891, dim: [70.6, 10.4, 3.5], t: [1300, 1300], kts: 17, power: '3,000 ihp, 2 shafts, triple expansion', crew: 156, range: '2,000 nm at 9 kts', arm: [0, 43, 0],
     blurb: 'A cruiser hardly longer than a torpedo boat, with a gun at each end and four torpedo tubes. Gejser and Heimdal followed to nearly the same plan, and the three trained Danish sailors for a generation.',
-    hull: { z: [0, 3.1, 82, 3.1, 88, 3.4, 100, 3], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true },
+    hull: { z: [0, 3.1, 82, 3.1, 88, 3.4, 100, 3], rake: 1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true },
     parts: [['h', 21, 32.6, 0.62, 2.3, { deck: 1 }], ['h', 47, 60, 0.34, 1.6], ['h', 67.4, 80, 0.62, 2.3, { deck: 1 }], ['l', [26.6], 0, 0.8], ['m', 30, 29, 'pole', { at: 18.4, r: 0.6, yards: [] }], ['f', 55, 11.8, 3, 2.6, { cap: 'flat' }], ['b', 68.6, 73.6, 0.5, 'fly', 1, { top: 8.4 }], ['m', 74.8, 29, 'pole', { at: 18.4, r: 0.6, yards: [15.6, 4] }], ['o', [38, 52], 0.62, 7.5, 0.6], ['l', [61.8], 0, 2.4], ['v', [44.6, 64], 0.24, 0.5]],
     guns: [['kr15_35', [83.6, 17.6], 0, 0.1], ['us57_45', [77, 30], 0.76, 0.1], ['uk47mm', [71, 24], 0.5, 0.1]],
   },
@@ -104,7 +104,7 @@ export const PLANS_NORDIC2: Plan[] = [
   {
     id: 'mhtromp', name: 'HNLMS Marten Harpertszoon Tromp', cls: 'Tromp, 1906', nation: 'Netherlands', type: 'BB', role: 'Coast defence ship', year: 1906, dim: [100.8, 15.2, 5.7], t: [5210, 5300], kts: 16.5, power: '6,400 ihp, 2 shafts, triple expansion', crew: 340, range: '3,000 nm at 10 kts', arm: [150, 50, 200],
     blurb: 'An improved Koningin Regentes built for the Indies station, with her 15 cm guns in turrets. Her older sister Hertog Hendrik ended as the German flak ship Ariadne.',
-    hull: { z: [0, 5, 100, 5.8], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 2, plank: true, full: 1.8 },
+    hull: { z: [0, 5, 100, 5.8], rake: 1, bow: 'ram', stern: 'round', sd: 0.38, ports: 2, plank: true, full: 1.8 },
     parts: [['h', 25, 40, 0.36, 1.4], ['m', 30.8, 40, 'fight', { at: 17, r: 0.8, yards: [26, 4] }], ['h', 45, 60, 0.36, 1.2], ['f', 55.6, 15, 3.4, 3, { cap: 'flat', rake: 0.2 }], ['h', 63.6, 73, 0.44, 2, { r: 1 }], ['b', 65.6, 71.6, 0.56, 'open', 1, { top: 10.6 }], ['m', 65, 40, 'fight', { at: 17, r: 0.8, yards: [26, 4] }], ['l', [70.6], 0, 0.6], ['o', [30, 40.6, 51], 0.7, 8.5, 0.8], ['o', [11.6], 0.66, 7, 0.8], ['v', [46, 49, 61.6], 0.24, 0.5]],
     guns: [['dk240_43', [78.6, 19.4], 0, 0.3], ['de15_45', [69, 37], 0.88, 0], ['uk12pdr', [60, 55, 45.6, 26], 0.84, 0.1]],
   },

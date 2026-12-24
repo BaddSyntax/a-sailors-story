@@ -5,14 +5,14 @@ export const PLANS_GERMANY10: Plan[] = [
   {
     id: 'hessen05', name: 'SMS Hessen', cls: 'Braunschweig class', nation: 'Germany', type: 'BB', role: 'Pre-dreadnought', year: 1905, dim: [127.7, 22.2, 8.1], t: [13208, 14394], kts: 18.2, power: '17,000 ihp, 3 shafts, triple expansion', crew: 743, range: '5,200 nm at 10 kts', arm: [225, 40, 250, 0.1],
     blurb: 'The first German battleships with 28 cm guns, and four of their 17 cm guns in turrets of their own. Hessen fought at Jutland, served the Republic, and then ran without a crew as a radio-controlled target for thirty years.',
-    hull: { z: [0, 5.1, 25, 5.1, 100, 6], rake: -0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2 },
+    hull: { z: [0, 5.1, 25, 5.1, 100, 6], rake: 0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2 },
     parts: [['h', 34, 67, 0.66, 2.8, { deck: 1 }], ['h', 34, 66, 0.4, 2.6, { deck: 1 }], ['h', 34.8, 38, 0.2, 5], ['m', 36.4, 50, 'fight', { at: 15, r: 1.2, yards: [34, 5] }], ['f', 45.6, 20.6, 3.2, 3.2, { cap: 'flat', base: 0.8 }], ['f', 53, 20.6, 3.2, 3.2, { cap: 'flat', base: 0.8 }], ['f', 60.2, 20.6, 3.2, 3.2, { cap: 'flat', base: 0.8 }], ['b', 63.4, 70, 0.4, 'open', 1, { top: 14.4 }], ['m', 65.4, 50, 'fight', { at: 15.4, r: 1.4, yards: [34, 5] }], ['k', 49, 0.4, 6, 9, 0.4], ['o', [41.6, 49.4, 57], 0.52, 10, 0.5], ['v', [42, 57], 0.3, 0.5], ['n', 24, 76]],
     guns: [['de28_40t', [76.4, 21.4], 0, [0.6, 0.6]], ['de17_40s', [69, 31.6], 0.78, 0.1], ['de17_40c', [64, 57, 50, 43, 36.6], 0, -0.1], ['de88_45', [88, 84, 12, 8], 0.4], ['de88tb', [60, 40], 0.4, [0, 0]], ['det1b', 60, 0.6]], labels: { sec: '17 cm guns' },
   },
   {
     id: 'pheinrich02', name: 'SMS Prinz Heinrich', cls: 'Prinz Heinrich', nation: 'Germany', type: 'CA', role: 'Armoured cruiser', year: 1902, dim: [126.5, 19.6, 8], t: [8887, 9806], kts: 20, power: '15,694 ihp, 3 shafts, triple expansion', crew: 567, range: '4,580 nm at 10 kts', arm: [100, 50, 150, 0.1],
     blurb: 'A cheaper Fürst Bismarck with one heavy gun at each end and her armour kept to the middle. Every later German armoured cruiser grew from her; she herself was laid up in 1916 because her crew was wanted elsewhere.',
-    hull: { z: [0, 5, 24, 5.1, 24, 6.8, 70, 6.8, 100, 7.4], rake: -0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.6 },
+    hull: { z: [0, 5, 24, 5.1, 24, 6.8, 70, 6.8, 100, 7.4], rake: 0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.6 },
     parts: [['h', 27, 66, 0.56, 1.6, { deck: 1 }], ['h', 30.6, 34, 0.2, 5], ['m', 32.3, 46, 'fight', { at: 14, r: 1.1, yards: [28, 5] }], ['f', 45.4, 22, 3.6, 3.4, { cap: 'flat', base: 0.8 }], ['f', 56.8, 22, 3.6, 3.4, { cap: 'flat', base: 0.8 }], ['h', 62.6, 70, 0.4, 2.2, { r: 1 }], ['b', 62.6, 69.8, 0.4, 'open', 1, { top: 12.8 }], ['m', 65.6, 46, 'fight', { at: 16.4, r: 1.2, yards: [28, 5] }], ['k', 51, 0.4, 5, 8, 0.4], ['o', [38.6, 51], 0.6, 9, 1], ['v', [49, 53], 0.3, 0.5], ['n', 26, 74]],
     guns: [['de24_40s', [75.4, 20.4], 0, [0.2, 0.2]], ['de15_45c', [59, 50, 41], 0, -0.2], ['de15_45', [55, 45.4], 0.86], ['de88tb', [64, 36, 29], 0.6], ['de88_45', [87, 6], 0.4], ['det1b', 60, 0.6]],
   },

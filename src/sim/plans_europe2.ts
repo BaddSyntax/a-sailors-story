@@ -54,7 +54,7 @@ export const PLANS_EUROPE2: Plan[] = [
   {
     id: 'averof', name: 'Georgios Averof', cls: 'Pisa class, modified', nation: 'Greece', type: 'CA', role: 'Armoured cruiser', year: 1930, dim: [140.8, 21, 7.5], t: [9958, 10200], kts: 22.5, power: '19,000 ihp, 2 shafts, triple expansion', crew: 670, range: '7,125 nm at 10 kts', arm: [203, 51, 203, 0.1],
     blurb: 'Bought with the bequest of a rich Greek, she beat the Turkish fleet at Elli and Lemnos in 1912 and 1913 almost by herself. She escaped to Alexandria in 1941 and is today a museum ship near Athens, the last armoured cruiser afloat.',
-    hull: { z: [0, 6, 60, 6.1, 100, 6.6], rake: -1.4, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.9 },
+    hull: { z: [0, 6, 60, 6.1, 100, 6.6], rake: 1.4, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.9 },
     parts: [['h', 29, 72.32, 0.42, 1.9, { deck: 1 }], ['h', 29.4, 34.6, 0.3, 2], ['m', 34.4, 43, 'tripod', { at: 22, legs: -4, r: 0.9, yards: [36, 4] }], ['f', 45.4, 21, 3.9, 3.8, { cap: 'flat', base: 1 }], ['f', 54.4, 21, 3.9, 3.8, { cap: 'flat', base: 1 }], ['f', 63.4, 21, 3.9, 3.8, { cap: 'flat', base: 1 }], ['b', 67.4, 72.4, 0.44, 'open', 1, { top: 13.6 }], ['m', 66.4, 47, 'tripod', { at: 29, legs: 4, r: 1.2, yards: [42, 3] }], ['g', 'brrange9', 70.6, 0, 0.6], ['k', 38.6, 0.2, 10, 6, 0.4], ['k', 57.6, 0.2, 9, 5, 0.4], ['o', [49.6], 0.4, 10, 0.6], ['l', [31], 0.1, 0.5], ['l', [68.6], 0.24, 0.4], ['v', [42.4, 50.4, 59.4], 0.26, 0.7]],
     guns: [['uk92_47t', [75.8, 24.6], 0, [0.5, 0.5]], ['it190_45t', [58.6, 37.4], 0.74, [0.55, 0.55]], ['us3_50', [66, 48, 31.4], 0.7], ['uk40s', [51.6, 43], 0.3], ['ukt1b', 80, 0.5]],
   },
@@ -110,14 +110,14 @@ export const PLANS_EUROPE2: Plan[] = [
   {
     id: 'viribus', name: 'SMS Viribus Unitis', cls: 'Tegetthoff class', nation: 'Austria-Hungary', type: 'BB', year: 1914, dim: [152.2, 27.3, 8.9], t: [20013, 21595], kts: 20.3, power: '27,000 shp, 4 shafts', crew: 1087, range: '4,200 nm at 10 kts', arm: [280, 48, 280, 0.1],
     blurb: 'The first battleships in service with triple turrets, four of them on a short hull. Szent István capsized in 1918 after an Italian motor boat\'s torpedoes, filmed as she went; two Italian swimmers mined Viribus Unitis in Pola harbour that November.',
-    hull: { z: [0, 6.2, 60, 6.2, 100, 6.7], rake: -0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2.2 },
+    hull: { z: [0, 6.2, 60, 6.2, 100, 6.7], rake: 0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2.2 },
     parts: [['h', 32, 67.6, 0.72, 1.2, { deck: 1 }], ['h', 34.4, 38, 0.34, 4.4], ['l', [36], 0.12, 2], ['m', 38, 50, 'pole', { at: 28.6, r: 0.8, yards: [32, 5] }], ['h', 40, 57, 0.36, 3.6], ['f', 49.4, 21.4, 5, 4.4, { cap: 'flat' }], ['f', 55, 21.4, 5, 4.4, { cap: 'flat' }], ['h', 56.6, 63, 0.4, 3.4, { r: 1 }], ['b', 57.4, 62.4, 0.4, 'open', 2, { top: 17 }], ['m', 58.8, 49, 'pole', { at: 28.6, r: 0.8, yards: [32, 5] }], ['g', 'brrange9', 61, 0, 0.6], ['k', 48.2, 0.5, 7, -7, 0.3], ['o', [44], 0.42, 11, 0.4], ['l', [48.6, 52.4], 0.3, 0.3], ['v', [46, 52.2], 0.26, 0.6], ['n', 6, 88]],
     guns: [['ah305_45tr', [77.6, 68.6, 30.6, 21.4], 0, [0.4, 3.2, 3.2, 0.4]], ['ah150_50c', [64.6, 60, 55.4, 50.6, 45.8, 41], 0, 0], ['ah66_50', [63, 53, 42, 36], 0.6], ['ah66_50', [84, 12], 0.5]],
   },
   {
     id: 'radetzky', name: 'SMS Radetzky', cls: 'Radetzky class', nation: 'Austria-Hungary', type: 'BB', role: 'Pre-dreadnought', year: 1911, dim: [138.8, 24.6, 8.1], t: [14508, 15845], kts: 20.5, power: '19,800 ihp, 2 shafts, triple expansion', crew: 876, range: '4,000 nm at 10 kts', arm: [230, 48, 250, 0.1],
     blurb: 'The last battleships of the old kind for the Austro-Hungarian fleet, with a very heavy second battery of 24 cm guns. They shelled Montenegrin batteries at Cattaro and the Italian coast in 1914 and 1915, and in 1918 Radetzky and Zrínyi hoisted the American flag for a time.',
-    hull: { z: [0, 6, 60, 5.8, 100, 6.6], rake: -1, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2.1 },
+    hull: { z: [0, 6, 60, 5.8, 100, 6.6], rake: 1, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2.1 },
     parts: [['h', 27.4, 31.4, 0.3, 4], ['l', [29.4], 0, 0.6], ['h', 33.6, 68, 0.4, 2.2, { deck: 1 }], ['m', 36.2, 46.6, 'pole', { at: 21.6, r: 0.8, yards: [30, 5] }], ['f', 47.2, 21.2, 5, 4.4, { cap: 'flat', base: 0.8 }], ['f', 55.2, 21.2, 5, 4.4, { cap: 'flat', base: 0.8 }], ['h', 60.4, 67, 0.4, 2.4, { r: 1 }], ['b', 61, 66.6, 0.42, 'open', 1, { top: 14 }], ['m', 61.6, 46.6, 'pole', { at: 22.6, r: 0.8, yards: [30, 5] }], ['g', 'brrange9', 65, 0, 0.6], ['k', 51.2, 0.3, 8, 8, 0.3], ['o', [48.6, 57.4], 0.36, 10, 0.4], ['l', [39.6], 0.2, 2], ['v', [43.4, 51.2], 0.24, 0.6], ['n', 6, 86]],
     guns: [['ah305_45t', [73.6, 24], 0, 0.5], ['ah240_45t', [61.4, 38.6], 0.66, 0.5], ['ah100_50c', [70, 65.4, 56.6, 52, 47.6, 43, 35, 31.4], 0, -0.6], ['ah66_50', [80, 32, 16], 0.5]],
   },

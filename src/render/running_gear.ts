@@ -40,7 +40,7 @@ export function runningGear(y: Yard) {
   let aft = 0; for (let i = 0; i < g.p.length; i += 3) if (g.p[i + 2] < -0.2 && g.p[i] < aft) aft = g.p[i]; // the sternpost as drawn
   if (n) {
     const D = T * (n === 1 ? (ak ? 0.66 : 1) : n === 2 ? (sub ? 0.36 : c.type === 'BB' ? 0.52 : 0.68) : n === 3 ? (fast || c.type === 'DD' ? 0.5 : 0.46) : c.type === 'CV' || c.type === 'BB' ? 0.5 : 0.58), r = D / 2, b = n === 1 && !ak ? 5 : c.type === 'CV' && late ? 5 : late && !fast ? 5 : c.std > 9000 ? 4 : 3;
-    const at: [number, number][] = n === 1 ? [[ak ? -0.468 : -0.45, 0]] : n === 2 ? [[-0.446, 0.5], [-0.446, -0.5]] : n === 3 ? [[-0.45, 0], [-0.43, 0.58], [-0.43, -0.58]] : [[-0.448, 0.34], [-0.448, -0.34], [-0.405, 0.68], [-0.405, -0.68]];
+    const at: [number, number][] = n === 1 ? [[ak ? -0.468 : -0.45, 0]] : n === 2 ? [[-0.446, 0.5], [-0.446, -0.5]] : n === 3 ? [[-0.45, 0], [-0.43, 0.58], [-0.43, -0.58]] : [[-0.448, 0.34], [-0.448, -0.34], [-0.405, 0.68], [-0.405, -0.68], ...(n > 4 ? [[-0.34, 0.84], [-0.34, -0.84]] as [number, number][] : [])];
     const l = Math.max(1, Math.min(L * 0.03, T * 0.75)), xr = Math.max(-0.474 * L, (y.tailX ?? -L) + l * 0.1), on = xr + 0.474 * L; // under the counter, however far that hangs over
     if (y.twinY) for (const q of at) q[1] = Math.sign(q[1]);
     for (const [u, w] of at) {

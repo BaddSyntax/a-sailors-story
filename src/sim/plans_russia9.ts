@@ -77,8 +77,8 @@ export const PLANS_RUSSIA9: Plan[] = [
     batch: ['novgorod', 'Vice-Admiral Popov', 'The second round ship is six metres wider, with 12 inch guns in place of 11 inch and thicker armor.'],
     blurb: 'Round on purpose: 36.6 m long and 36.6 m wide. She was the larger of two circular ironclads, named after the admiral who thought of them. She stood guard at the mouth of the Dnieper in the war of 1877, and spent the rest of her days as a curiosity in the harbor of Nikolaev.',
     hull: { z: [0, 1.7, 100, 1.7], rake: 0.2, over: 0.2, bow: 'plumb', stern: 'cruiser', ports: 0, plank: true, form: 'tub', disc: true },
-    parts: [['h', 44, 70, 0.27, 2.2, { r: 2 }], ['h', 12, 38, 0.4, 2.2, { r: 2 }], ['h', 79, 94, 0.26, 1.2], ['f', 32, 13, 2.2, 2.2, { y: 0.3 }], ['m', 22, 18, 'pole', { yards: [14, 2.4] }], ['o', [26], 0.6, 7, 1.2], ['v', [40, 74], 0.3, 0.45], ['b', 13, 20, 0.26, 'fly', 1, { top: 8 }]],
-    guns: [['ru305_20', 58, 0.1, 0.05, { face: 0 }], ['uk12pdr', [86], 0.12, 0.05], ['uk12pdr', [66, 48], 0.7, 0.05], ['uk47mm', [31], 0.74, 0.05]],
+    parts: [['h', 38, 62, 0.25, 2.2, { r: 2 }], ['h', 66, 86, 0.6, 1.9, { r: 2 }], ['h', 86, 95, 0.4, 1.5, { r: 2 }], ['h', 5, 33, 0.12, 1.9], ['f', 58, 13, 2.3, 2.3, { y: 0.47 }], ['m', 34.6, 21, 'pole', { yards: [15, 2.4] }], ['o', [22], 0.36, 7, 1.2], ['v', [36, 63.4], 0.42, 0.45], ['b', 21, 28, 0.24, 'fly', 1, { top: 7.4 }]],
+    guns: [['ru305_20', 50, 0.1, 0.05, { face: 0 }], ['uk12pdr', [82], 0.4, 0.05], ['uk12pdr', [48, 36], 0.76, 0.05], ['uk47mm', [12], 0.4, 0.05]],
   },
   {
     id: 'korietz', name: 'Koreyets', cls: 'Koreyets class', nation: 'Russia', type: 'PG', role: 'Gun vessel', year: 1887, dim: [66.3, 10.7, 3.8], t: [1270, 1334], kts: 13.3, power: '1,564 ihp, 2 shafts, compound', crew: 179, range: '2,850 nm at 8 kts',
