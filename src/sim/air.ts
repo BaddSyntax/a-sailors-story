@@ -63,7 +63,7 @@ function spawn(w: World, s: Ship, f: Flight, q?: { x: number; y: number; r: numb
 /** Once a second. */
 export function airTick(w: World) {
   for (const s of w.ships) {
-    if (!s.air.length || s.sunk || s.out) continue;
+    if (!s.air.length || s.sunk || s.out || s.target) continue;
     for (const g of s.air) { const n = g.turn.filter((q) => q <= w.t).length; if (n) { g.ready += n; g.turn = g.turn.filter((q) => q > w.t); } }
     if (s.deck) deckTick(w, s, (type) => !!deckState(w, s, PLANES[type])); else if (!s.floats) { const f = w.flights.find((q) => q.home === s.id && q.left > 0 && !deckState(w, s, PLANES[q.type])); if (f && w.t >= s.nextLaunch) spawn(w, s, f); }
     if (w.tick % 50 === s.id % 5 * 10) standing(w, s); if (!s.ai && s.std.wind) intoWind(w, s);
