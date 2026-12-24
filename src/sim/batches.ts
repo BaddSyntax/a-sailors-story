@@ -40,6 +40,7 @@ export const BATCHES: Record<string, Batch> = {
   buckley: ['buckley', 'As built', 'Three 3-inch guns and three torpedo tubes.'],
   iowa: ['iowa', 'As in the war', 'Eighty 40 mm guns and fifty 20 mm against aircraft, three seaplanes on the stern.'],
   iowa84: ['iowa', '1980s', 'Tomahawk, Harpoon and Phalanx in place of four of the 5-inch mounts.'],
+  treasury: ['treasury', 'Convoy escort, 1944', 'Two old 5-inch guns, 3-inch and 20 mm against aircraft, and a full outfit of depth charges.'],
 };
 /** The flight or batch of a ship, if her class had several. */
 export const batchOf = (c: ShipClass): Batch | undefined => c.batch ?? BATCHES[c.id];
