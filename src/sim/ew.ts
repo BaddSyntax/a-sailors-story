@@ -24,7 +24,7 @@ export function clearRadar(w: World, side: number, x: number, y: number): number
   for (const s of w.ships) if (s.side !== side && jamming(w, s)) { const d = Math.hypot(s.x - x, s.y - y); if (d < 45000) k = Math.min(k, 0.72); } return k;
 }
 /** Jammers come on when told to, or by themselves when missiles are coming. */
-export const jamming = (w: World, s: Ship) => !!s.cls.ecm && !s.sunk && !s.out && s.depth < 1 && modern(s) && (s.jamOn || w.t - s.alarmT < 45);
+export const jamming = (w: World, s: Ship) => !!s.cls.ecm && !s.target && !s.sunk && !s.out && s.depth < 1 && modern(s) && (s.jamOn || w.t - s.alarmT < 45);
 
 /** Can this ship send and receive on the group's data link? Submarines lose it when they go deep. */
 export const linked = (s: Ship) => !s.sunk && !s.out && s.depth < 20;
@@ -38,7 +38,7 @@ export const how = (s: Ship, c: Contact) => (c.own.includes(s.id) ? '' : modern(
 export function ewTick(w: World) {
   const wd = windMs(w.weather.wind) * 0.8; w.clouds = w.clouds.filter((c) => c.until > w.t); for (const c of w.clouds) { c.x += Math.sin(w.weather.dir) * wd; c.y += Math.cos(w.weather.dir) * wd; }
   for (const s of w.ships) {
-    if (s.sunk || s.out) continue;
+    if (s.sunk || s.out || s.target) continue;
     if (s.cls.ecm && modern(s)) { let near = 1e9; for (const m of w.missiles) if (m.side !== s.side && !m.air && !m.dead && w.airTracks[s.side].get(m.uid)?.live) near = Math.min(near, Math.hypot(m.x - s.x, m.y - s.y) / Math.max(m.v, 100)); if (near < 100) s.alarmT = w.t; if (near < 75 && w.t - s.chaffT > 55 && s.chaff > 4) fireChaff(w, s, 1.6); }
     const q = s.cls.tow; if (!q) continue; if (s.ai) s.towOut = s.spd < (q.max + 3) * KTS && w.t - s.alarmT > 300 && (s.cls.maxDepth ? s.spd < q.max * KTS : [...w.contacts[s.side].values()].every((c) => w.ships[c.id].cls.maxDepth || Math.hypot(c.x - s.x, c.y - s.y) > 40000));
     const was = s.tow; s.tow = clamp(s.tow + (s.towOut ? 1 : -1) / 240, 0, 1); if (!s.ai && was < 1 && s.tow === 1) w.msg(s.side, `${s.name}: ${q.name} streamed`, 0); if (!s.ai && was > 0 && s.tow === 0) w.msg(s.side, `${s.name}: ${q.name} recovered`, 0);

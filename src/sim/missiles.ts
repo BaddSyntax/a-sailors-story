@@ -128,7 +128,7 @@ export function moveMissiles(w: World) {
 
 /** Chaff and jamming. A decoyed missile chases the cloud, then may look again. */
 function defend(w: World, s: Ship, m: MslRun) {
-  if (!s.cls.ecm) return; if (w.t - s.chaffT > 12) fireChaff(w, s); const cover = Math.min(1, w.clouds.reduce((a, c) => a + (c.side === s.side && Math.hypot(c.x - s.x, c.y - s.y) < 1500 ? cloudEcho(w, c) + 0.25 : 0), 0)), jam = jamming(w, s) ? 0.3 : 0;
+  if (!s.cls.ecm || s.target) return; if (w.t - s.chaffT > 12) fireChaff(w, s); const cover = Math.min(1, w.clouds.reduce((a, c) => a + (c.side === s.side && Math.hypot(c.x - s.x, c.y - s.y) < 1500 ? cloudEcho(w, c) + 0.25 : 0), 0)), jam = jamming(w, s) ? 0.3 : 0;
   if (w.rng.chance(clamp(s.cls.ecm * (0.75 * cover + jam) * (radarUp(s) ? 1 : 0.85), 0, 0.7))) { const a = w.rng.range(0, 6.28), d = w.rng.range(250, 600) + s.cls.L; m.tx = s.x + Math.sin(a) * d; m.ty = s.y + Math.cos(a) * d; m.fooled = w.t + 60; w.msg(s.side, `${s.name}: missile decoyed`, 1); }
 }
 

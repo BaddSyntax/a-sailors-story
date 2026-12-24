@@ -34,7 +34,7 @@ const title = (name: string, sub: string, text = '') => `<h2>${esc(name)}</h2><d
 const VIEWS: [Look, string][] = [['orbit', 'Orbit'], ['top', 'Top'], ['side', 'Side'], ['below', 'Below']];
 
 export class Ency {
-  room: Showroom; id = ''; private host: { menu: () => void; tick: () => void; show: (e: HTMLElement) => void }; private page: HTMLElement | null = null; private trail: { id: string; at: number }[] = []; private one = -1; private job = 0;
+  room: Showroom; id = ''; private host: { menu: () => void; tick: () => void; show: (e: HTMLElement) => void; drive: (ship: string) => void }; private page: HTMLElement | null = null; private trail: { id: string; at: number }[] = []; private one = -1; private job = 0;
   constructor(room: Showroom, host: Ency['host']) { this.room = room; this.host = host; }
   private $<T extends HTMLElement>(q: string) { return this.page!.querySelector(q) as T; }
 
@@ -44,7 +44,7 @@ export class Ency {
     if (fresh) {
       const t = document.createElement('template'); t.innerHTML = `<div class="page clear"><div class="bar"><h2>Encyclopedia</h2><button id="back">Back</button></div><div class="ency"><div class="list"></div><div class="mid"><div class="tags"></div><div class="views">${VIEWS.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}<button id="vo" aria-label="Zoom out">−</button><button id="vi" aria-label="Zoom in">+</button><small></small></div></div><div class="info"></div></div></div>`;
       this.page = t.content.firstElementChild as HTMLElement; this.$('#back').addEventListener('click', () => { this.host.tick(); this.trail = []; this.id = ''; this.host.menu(); });
-      this.page.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-o],[data-r],[data-v],[data-b],#vi,#vo'); if (!b) return; this.host.tick(); const d = b.dataset; if (d.o) this.open(d.o, true); else if (d.r) this.pick(+d.r); else if (d.v) { this.room.glide(d.v as Look); this.lit(); } else if (d.b) { const q = this.trail.pop(); if (q) this.open(q.id, false, q.at); } else this.room.zoomBy(b.id === 'vi' ? 1.5 : 1 / 1.5); });
+      this.page.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-o],[data-r],[data-v],[data-b],[data-d],#vi,#vo'); if (!b) return; this.host.tick(); const d = b.dataset; if (d.d) this.host.drive(d.d); else if (d.o) this.open(d.o, true); else if (d.r) this.pick(+d.r); else if (d.v) { this.room.glide(d.v as Look); this.lit(); } else if (d.b) { const q = this.trail.pop(); if (q) this.open(q.id, false, q.at); } else this.room.zoomBy(b.id === 'vi' ? 1.5 : 1 / 1.5); });
     }
     // Choosing from the list starts afresh; stepping through weapons or radars keeps the way back to the ship.
     filterBar(this.$('.list'), id, (i) => { this.host.tick(); if (!/^[wg]:/.test(i)) this.trail = []; this.open(i); });
@@ -74,7 +74,7 @@ export class Ency {
     const sens = c.radar.map((r) => { const g = gearNamed(r.name, c.nation); if (g) seen.add(g.id); return row('Radar', `${g ? link('g:' + g.id, r.name) : esc(r.name)}<br>${dim(`${r.range} km on a large ship`)}`); });
     if (c.sonar) sens.push(row('Sonar', `${c.sonar.active ? `Active ${km(c.sonar.active)}, p` : 'P'}assive up to ${(c.sonar.passive / 1000).toFixed(0)} km`)); if (c.tow) { const g = gearNamed(c.tow.name, c.nation); if (g) seen.add(g.id); sens.push(row('Towed', g ? link('g:' + g.id, c.tow.name) : esc(c.tow.name))); }
     const rest = [...set].filter(([g]) => !seen.has(g)).map(([g, n]) => [GEARS[g], n] as const).sort((a, b) => Object.keys(KINDS).indexOf(gearSection(a[0])) - Object.keys(KINDS).indexOf(gearSection(b[0]))).map(([g, n]) => row(n > 1 ? `${n} ×` : '1 ×', `${link('g:' + g.id, g.name)}<br>${dim(esc(g.job))}`));
-    return title(classLine(c), `${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}. Shown: ${c.name}, ${c.year}`, c.blurb)
+    return title(classLine(c), `${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}. Shown: ${c.name}, ${c.year}`, c.blurb) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
       + table([row('Length', c.L.toFixed(1) + ' m'), row('Beam', c.B.toFixed(1) + ' m'), row('Draft', c.T.toFixed(1) + ' m'), row('Displacement', `${c.std.toLocaleString()} t standard, ${c.full.toLocaleString()} t ${c.type === 'SS' ? 'submerged' : 'full load'}`), row('Speed', c.speed + ' kts' + (c.subSpeed ? `, ${c.subSpeed} kts submerged` : '')), row('Machinery', c.power), row('Range', c.range), row('Crew', c.crew.toLocaleString()), ...(c.belt ? [row('Armor', `Belt ${c.belt} mm, deck ${c.deck} mm, turrets ${c.turret} mm`)] : []), ...(c.maxDepth ? [row('Diving depth', c.maxDepth + ' m')] : [])])
       + part('Weapons', arms) + part('Aircraft', (c.air ?? []).map(([a, n]) => row(`${n} ×`, `${link('p:' + a, PLANES[a].name)}<br>${dim(PLANES[a].job)}`))) + part('Sensors', sens) + part('Radars, directors and electronics fitted', rest);
   }
