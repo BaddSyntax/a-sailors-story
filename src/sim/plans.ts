@@ -27,6 +27,7 @@ import { PLANS_RUSSIA6 } from './plans_russia6.ts';
 import { PLANS_JAPAN7 } from './plans_japan7.ts';
 import { PLANS_RUSSIA7 } from './plans_russia7.ts';
 import { PLANS_USA } from './plans_usa.ts';
+import { PLANS_USA_CV } from './plans_usa_cv.ts';
 import { PLANS_USA_CW } from './plans_usa_cw.ts';
 import { PLANS_USA_IRON } from './plans_usa_iron.ts';
 import { PLANS_USA_OLD } from './plans_usa_old.ts';
@@ -35,4 +36,4 @@ import { PLANS_USA_WW1 } from './plans_usa_ww1.ts';
 import { PLANS_USA_WW2 } from './plans_usa_ww2.ts';
 
 /** Every ship built from a plan. One file for each nation. */
-export const FLEET_PLAN = fleetOf([...PLANS_USA, ...PLANS_USA_WW2, ...PLANS_USA_WW1, ...PLANS_USA_CW, ...PLANS_USA_OLD, ...PLANS_USA_STEEL, ...PLANS_USA_IRON, ...PLANS_BRITAIN, ...PLANS_FRANCE, ...PLANS_FRANCE2, ...PLANS_FRANCE3, ...PLANS_ITALY, ...PLANS_ITALY2, ...PLANS_ITALY3, ...PLANS_JAPAN, ...PLANS_JAPAN2, ...PLANS_JAPAN3, ...PLANS_JAPAN4, ...PLANS_ASIA, ...PLANS_JAPAN5, ...PLANS_RUSSIA4, ...PLANS_RUSSIA5, ...PLANS_JAPAN6, ...PLANS_RUSSIA6, ...PLANS_JAPAN7, ...PLANS_RUSSIA7, ...PLANS_RUSSIA, ...PLANS_RUSSIA2, ...PLANS_RUSSIA3, ...PLANS_EUROPE, ...PLANS_EUROPE2, ...PLANS_GERMANY, ...PLANS_GERMANY2, ...PLANS_LATIN]);
+export const FLEET_PLAN = fleetOf([...PLANS_USA, ...PLANS_USA_WW2, ...PLANS_USA_WW1, ...PLANS_USA_CV, ...PLANS_USA_CW, ...PLANS_USA_OLD, ...PLANS_USA_STEEL, ...PLANS_USA_IRON, ...PLANS_BRITAIN, ...PLANS_FRANCE, ...PLANS_FRANCE2, ...PLANS_FRANCE3, ...PLANS_ITALY, ...PLANS_ITALY2, ...PLANS_ITALY3, ...PLANS_JAPAN, ...PLANS_JAPAN2, ...PLANS_JAPAN3, ...PLANS_JAPAN4, ...PLANS_ASIA, ...PLANS_JAPAN5, ...PLANS_RUSSIA4, ...PLANS_RUSSIA5, ...PLANS_JAPAN6, ...PLANS_RUSSIA6, ...PLANS_JAPAN7, ...PLANS_RUSSIA7, ...PLANS_RUSSIA, ...PLANS_RUSSIA2, ...PLANS_RUSSIA3, ...PLANS_EUROPE, ...PLANS_EUROPE2, ...PLANS_GERMANY, ...PLANS_GERMANY2, ...PLANS_LATIN]);

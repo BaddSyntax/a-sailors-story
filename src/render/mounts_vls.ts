@@ -24,18 +24,20 @@ function mk41(p: Paint, id: string, mods: P2[], share: string[] = [], crane?: P2
 /** A weapon whose cells stand in another's modules: only its hatches are drawn. */
 const guest = (p: Paint, id: string): MountModel => { const g = new Geo(); mouths(g, CELLS[id], 0.1, 0.1, 0.011); return { base: g, barrel: null, ...none, cells: CELLS[id], lid: lidSq(p, HL, HW), hinge: HL / 2, lidZ: 0.012 }; };
 /** Flush bank of cells on one plate. `ex` lists exhaust strips [x, y, length, width]. */
-function bank(p: Paint, id: string, l: number, w: number, o: { ex?: [number, number, number, number][]; round?: boolean; split?: number; /** cells let straight into the hull */ bare?: boolean } = {}): MountModel {
+export function bank(p: Paint, id: string, l: number, w: number, o: { ex?: [number, number, number, number][]; round?: boolean; split?: number; /** cells let straight into the hull */ bare?: boolean } = {}): MountModel {
   const g = new Geo(), L = CELLS[id], xs = L.map((c) => c[0]), ys = L.map((c) => c[1]), dx = Math.max(...xs) + l / 2 + 0.12, dy = Math.max(...ys) + w / 2 + 0.12, S = p.steel; if (!o.bare) { g.box(0, 0, -0.5, dx * 2, dy * 2, 0.51, S, shade(p.roof, 0.95), K.DECK); rim(g, 0, 0, dx * 2 + 0.1, dy * 2 + 0.1, 0.06, 0.08, S); } for (const [x, y, a, b] of o.ex ?? []) uptake(g, p, x, y, a, b); for (let i = 1; i < (o.split ?? 1); i++) g.box((i / o.split! - 0.5) * dx * 2, 0, 0, 0.05, dy * 2, 0.03, S, shade(S, 1.05));
   if (o.round) for (const [x, y] of L) g.cyl(x, y, 0, 0.015, l * 0.44, l * 0.44, DK, DK, K.DARK, 1, 16); else mouths(g, L, l * 0.86, w * 0.86); return { base: g, barrel: null, ...none, cells: L, lid: o.round ? lidRd(l / 2, 0.09, shade(p.roof, 1.14)) : lidSq(p, l, w), hinge: l / 2, lidZ: 0.014 };
 }
 const cap = (r: number, c: V3): Geo => { const g = new Geo(); g.cyl(-r, 0, 0, 0.05, r, r, shade(c, 0.8), c, K.STEEL, 0.8, 10); return g; };
 /** Round canisters standing up through the deck, each with its frangible cap. */
-function standing(p: Paint, id: string, r: number, h: number, deck = true): MountModel {
+export function standing(p: Paint, id: string, r: number, h: number, deck = true): MountModel {
   const g = new Geo(), L = CELLS[id], xs = L.map((c) => c[0]), ys = L.map((c) => c[1]), dx = Math.max(...xs) + r + 0.12, dy = Math.max(...ys) + r + 0.12, S = p.steel; if (deck) g.box(0, 0, -0.4, dx * 2, dy * 2, 0.46, S, shade(p.roof, 1.0), K.DECK); for (const [x, y] of L) { g.cyl(x, y, 0.05, h, r, r, S, DK, K.STEEL, 1, 10); g.cyl(x, y, h - 0.12, h - 0.02, r * 1.1, r * 1.1, shade(S, 0.9), null, K.STEEL, 1, 10); }
   return { base: g, barrel: null, ...none, cells: L, lid: cap(r * 0.98, WHITE), hinge: r * 0.98, lidZ: h };
 }
 /** Mk 57: four cells in line fore and aft in an armoured box along the deck edge, with a gas uptake each side. */
 const mk57 = (p: Paint, id: string): MountModel => { const g = new Geo(), S = p.steel, l = 4.33, w = 2.21; g.box(0, 0, -0.5, l, w, 0.51, S, shade(p.roof, 0.97), K.DECK); rim(g, 0, 0, l, w, 0.05, 0.05, S); two((s) => uptake(g, p, 0, s * 0.82, l - 0.5, 0.36)); mouths(g, CELLS[id], 0.74, 0.84); return { base: g, barrel: null, ...none, cells: CELLS[id], lid: lidSq(p, 0.94, 1.02), hinge: 0.47, lidZ: 0.012 }; };
+/** Revolving magazines under round deck plates, one launch hatch to each. */
+export const revolvers = (p: Paint, id: string): MountModel => { const g = new Geo(), S = p.steel; for (const [x, y] of CELLS[id]) { g.cyl(x, y, 0, 0.16, 1.7, 1.7, S, shade(p.roof, 0.85), K.STEEL, 1, 22); g.cyl(x, y, 0.16, 0.18, 0.72, 0.72, DK, DK, K.DARK, 1, 14); for (let i = 0; i < 8; i++) { const a = i * 0.785; g.box(x + Math.cos(a) * 1.35, y + Math.sin(a) * 1.35, 0.16, 0.24, 0.24, 0.09, S, S); } } return { base: g, barrel: null, ...none, cells: CELLS[id], lid: lidRd(0.8, 0.12, shade(p.roof, 1.1)), hinge: 0.8, lidZ: 0.18 }; };
 const crane = (mod: P2): P2 => [mod[0] - MK41.row, mod[1] - MK41.col * 0.5];
 const m2 = modules(2, 2), m4 = modules(4, 2);
 export const VLS: Record<string, (p: Paint) => MountModel> = {

@@ -15,7 +15,7 @@ export interface Lay { paint: string; /** hull side */ side: V3; deck?: V3; kind
 export function lay(c: ShipClass, o: Lay): { y: Yard; g: Geo; p: Paint; d: (x: number) => number } {
   const p = PAINT[o.paint], wood = c.type === 'BB' || c.type === 'CA', y = new Yard(c, p, o.deck ?? (wood ? TEAK : shade(p.roof, 0.9)), o.kind ?? (wood && !o.deck ? K.TEAK : K.DECK)), L = c.L;
   y.hull(o.side, o.boot ?? BOOT, o.red ?? RED, o.margin ?? (wood ? 0.6 : 0.3), o.rake?.[0] ?? L * 0.02, o.rake?.[1] ?? L * 0.01, o.flare ?? 1); y.rails(-L * 0.485, L * 0.485, L > 150 ? 2.6 : 2.1);
-  mountsBase(y, (w) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal > 150 && k.barrels > 1 && !w.endsWith('c') ? -k.size * 0.62 : k.kind === 'gun' && k.cal < 60 && k.barrels > 1 ? k.size * 0.95 : k.kind === 'gun' && k.cal > 90 && !w.endsWith('c') ? -k.size * 0.42 : 0; });
+  mountsBase(y, (w) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal > 150 && k.barrels > 1 && !w.endsWith('c') ? -k.size * 0.62 : k.kind === 'gun' && k.cal < 60 && k.barrels > 1 ? (c.year > 1955 ? -k.size * 0.6 : k.size * 0.95) : k.kind === 'gun' && k.cal > 90 && !w.endsWith('c') ? -k.size * 0.42 : 0; });
   return { y, g: y.g, p, d: (x) => y.z(x) };
 }
 /** Bridge block: decks stacked on `z`, each narrower than the last, with a windowed top. */
