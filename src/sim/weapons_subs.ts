@@ -37,4 +37,21 @@ rows.push('sm39|SM39 Exocet in a torpedo tube capsule|France|1985||||||0|A power
 WEAPONS.ssn3s = { ...WEAPONS.ssn3, id: 'ssn3s', name: 'P-6 (SS-N-3A), raised containers', launcher: 'tube', train: 0, tubes: 4, rounds: 4, size: 0.4, reload: 0, gap: 8 } as unknown as Weapon; WEAPONS.ssn9s = { ...WEAPONS.ssn9, id: 'ssn9s', name: 'P-70 and P-120 in bow containers', launcher: 'tube', train: 0, tubes: 5, rounds: 10, size: 0.4 } as unknown as Weapon;
 rows.push('ssn3s|P-6 (SS-N-3A Shaddock) in raised containers|USSR|1963||||||0|The boat had to surface, tilt the containers and stay up while an officer watched the missile\'s own radar picture and chose the target.|Echo II and Juliett classes');
 rows.push('ssn9s|Ametist and Malakhit cruise missiles in bow containers|USSR|1969||||||0|Fired from under water, so the target had only a minute or two of warning.|Papa class');
+/** Deck guns made for submarines: open to the sea, without the shields the same guns had in surface ships. Calibre m, barrel m, trunnion height, base radius. */
+export const SUB_GUNS: Record<string, [number, number, number, number]> = {};
+const deck = (id: string, from: string, name: string, m: [number, number, number, number], nation: string, year: number, el: string, crew: number, what: string, users: string) => {
+  WEAPONS[id] = { ...WEAPONS[from], id, name, armor: 0, size: Math.min(1.8, (WEAPONS[from] as { size: number }).size), rounds: 160 } as Weapon; SUB_GUNS[id] = m; const g = WEAPONS[id] as { rof: number };
+  rows.push(`${id}|${name}|${nation}|${year}||${el}||${g.rof}|${crew}|${what}|${users}`);
+};
+deck('de88s', 'de88_45', '8.8 cm U-boat deck gun', [0.088, 3.4, 1.3, 0.75], 'Germany', 1914, '-4|30', 4, 'Stood open on the casing, its muzzle closed by a plug while the boat was under water.', 'U 19, UB III and Type VII classes');
+deck('de105s', 'de105_45', '10.5 cm SK L/45, U-boat mounting', [0.105, 4.1, 1.35, 0.85], 'Germany', 1916, '-5|20', 5, 'Replaced the 8.8 cm in later boats of the first war, when merchant ships began to shoot back.', 'U 87, U 93 and UC II classes');
+deck('de15s', 'de15_45', '15 cm SK L/45, U-boat mounting', [0.149, 5.9, 1.45, 1.1], 'Germany', 1917, '-5|27', 6, 'Cruiser gun on a submarine, aimed with the help of a small rangefinder.', 'U 139 and U 151 classes');
+deck('de37k', 'de37s', '3.7 cm SK C/30 on a U-boat mounting', [0.037, 2.5, 1.35, 0.5], 'Germany', 1939, '-10|85', 4, 'Accurate but loaded by hand one round at a time, which was far too slow against aircraft.', 'Type IX boats');
+deck('jp12s', 'jp12_45', '12 cm/45 submarine mounting', [0.12, 4.9, 1.35, 0.95], 'Japan', 1924, '-5|33', 5, 'The gun of the older destroyers on an open mounting that sea water could not harm.', 'KD3 to KD7 types');
+deck('it100s', 'it100_47s', '100 mm/47 submarine mounting', [0.1, 4.4, 1.35, 0.8], 'Italy', 1931, '-5|32', 5, 'Used a great deal in the Atlantic, where Italian captains liked to finish a ship by gunfire.', 'Most Italian ocean-going submarines');
+deck('it120s', 'it120_45t', '120 mm/45 submarine mounting', [0.12, 5.1, 1.4, 0.95], 'Italy', 1931, '-5|32', 6, 'The largest gun Italian submarines carried in the second war.', 'Balilla and Calvi classes');
+deck('fr100s', 'fr100_45', '100 mm/45 Modèle 1925', [0.1, 4.3, 1.35, 0.8], 'France', 1928, '-5|30', 5, 'Deck gun of the big French ocean boats.', 'Redoutable class');
+deck('uk4s', 'uk4_40', '4"/40 QF submarine mounting', [0.102, 3.9, 1.3, 0.8], 'Britain', 1918, '-10|20', 5, 'British captains used it on small craft not worth a torpedo and to shell coastal railways.', 'L, O, P, T and S classes');
+deck('ru100s', 'ru100_56', '100 mm/51 B-24', [0.1, 4.8, 1.4, 0.85], 'USSR', 1931, '-5|45', 5, 'Deck gun made for submarines from the start, later also mounted in escorts.', 'Dekabrist, Leninets, S and K classes');
+Object.assign(WEAPONS.it120s, { barrels: 1, icon: 'single' });
 export const SUB_ARMS = rows.join('\n');

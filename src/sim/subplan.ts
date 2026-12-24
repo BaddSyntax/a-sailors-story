@@ -20,7 +20,7 @@ export interface SubPlan {
   /** length, beam, draft */ dim: [number, number, number]; /** surfaced and submerged displacement */ t: [number, number]; /** speed surfaced and submerged */ kts: [number, number]; power: string; crew: number; range: string; /** diving depth, m */ depth?: number;
   /** submerged endurance, nautical miles; 0 for a nuclear boat */ batt?: number; noise?: number; /** reach of the listening gear, m */ hear?: number;
   form: SubForm; /** top of the boat, pairs of position and height. For the round forms one number: the freeboard. */ deck: number[] | number;
-  /** length of the rounded nose, percent */ nose?: number; /** where the stern begins to narrow */ run?: number; /** casing: from, to, half width, height */ cas?: [number, number, number, number];
+  /** length of the rounded nose, percent */ nose?: number; /** round hulls: where the stern begins to narrow. Boats: how fine the ends are, 1 being usual */ run?: number; /** casing: from, to, half width, height */ cas?: [number, number, number, number];
   /** humps and casings over missiles and turtlebacks: from, to, half width, height above the hull, lengths of the slopes aft and forward, percent */ hump?: [number, number, number, number, number?, number?][];
   /** missile hatches: from, to, rows, half spacing, radius */ hat?: [number, number, number, number, number][];
   tower: Tower; /** open bridge on top, or a closed sail */ open?: 0 | 1; /** periscope standards on the tower */ shear?: Tower; /** gun platforms and steps; the seventh number is the height of the underside when it overhangs, the eighth picks bare 0, rail 1 or bulwark 2 */ lv?: [number, number, number, number, number?, number?, number?, (0 | 1 | 2)?][];
@@ -49,7 +49,7 @@ export function subLines(p: SubPlan): SubLines {
   let l = cache.get(p.id); if (l) return l; const [, B, T] = p.dim;
   if (isBoat(p)) {
     const d = fair(p.deck), k = fair(KEEL[p.form]), w = fair(W[p.form]), c = p.cas ?? (p.form === 'old' ? [6, 97, B * 0.19, 0.6] : p.form === 'fleet' ? [4, 97, B * 0.24, 0.7] : undefined) as SubLines['casing'];
-    l = { deck: d, keel: (u) => k(u) * T, hb: (u) => (w(u) * B) / 2, casing: c, cas: (u) => (!c || u <= c[0] || u >= c[1] ? 0 : c[3] * Math.sin(Math.min(1, ((u - c[0]) / (c[1] - c[0])) * 6, ((c[1] - u) / (c[1] - c[0])) * 9) * 1.5708)), axis: T * 0.45, tail: T * 0.42, vr: B / 2 };
+    l = { deck: d, keel: (u) => k(u) * T, hb: (u) => (w(u) ** (p.run ?? 1) * B) / 2, casing: c, cas: (u) => (!c || u <= c[0] || u >= c[1] ? 0 : c[3] * Math.sin(Math.min(1, ((u - c[0]) / (c[1] - c[0])) * 6, ((c[1] - u) / (c[1] - c[0])) * 9) * 1.5708)), axis: T * 0.45, tail: T * 0.42, vr: B / 2 };
   } else {
     const free = p.deck as number, vr = p.form === 'double' ? (free + T) / 2 : B / 2, axis = vr - free, N = p.nose ?? (p.form === 'drop' ? 34 : 13), R = p.run ?? (p.form === 'drop' ? 55 : 36), a = 0.07, r = (u: number) => (u > 100 - N ? Math.sqrt(Math.max(0, 1 - ((u - 100 + N) / N) ** 2.15)) : u < R ? a + (1 - a) * Math.sin((Math.max(0, u) / R) * Math.PI / 2) ** (p.form === 'drop' ? 0.92 : 0.85) : 1);
     l = { deck: (u) => r(u) * vr - axis, keel: (u) => r(u) * vr + axis, hb: (u) => (r(u) * B) / 2, cas: () => 0, axis, tail: axis, vr };

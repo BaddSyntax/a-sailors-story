@@ -1,3 +1,4 @@
+import './weapons_subs.ts';
 import { WEAPONS } from './weapons.ts';
 
 /** Ship-local axes: +x to the bow, +y to port, z up from the waterline, metres, origin amidships.

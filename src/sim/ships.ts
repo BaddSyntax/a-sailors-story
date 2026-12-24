@@ -77,7 +77,7 @@ export const SHIPS: Record<string, ShipClass> = {
     radar: [], sonar: { active: 0, passive: 16000 }, maxDepth: 230, battery: 80 * 1852, searchlights: 0, smoke: false,
     mounts: [
       { w: 'g7e4', x: 30, y: 0, z: -2.5, face: 0, arc: 40, b: 'bow' }, { w: 'g7e1', x: -30, y: 0, z: -2, face: 180, arc: 40, b: 'stern' },
-      { w: 'de88_45', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
+      { w: 'de88s', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
   ...FLEET2, ...FLEET_IJN, ...fleet3(iowaLines), ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE, ...FLEET_AMPH, ...FLEET_PLAN, ...FLEET_SUBS,

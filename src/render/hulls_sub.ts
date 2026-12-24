@@ -90,7 +90,7 @@ export const sub = (o: Sub) => (c: ShipClass) => {
   if (o.tubes) for (const [yy, z] of o.tubes) for (const [r, k, d] of [[(o.tubeR ?? 0.36) * 1.12, shade(z > split ? col : low, 1.35), 0.02], [o.tubeR ?? 0.36, shade(z > split ? col : low, 0.55), 0.035]] as [number, V3, number][]) {
     const q = (Y: number, Z: number): V3 => { let a = a1 - N.len, b = a1 - 0.02; for (let i = 0; i < 22; i++) { const m = (a + b) / 2, e = at(m); if (Z < e.t && Z > e.b && Math.abs(Y) < H.hw(m, Z)) a = m; else b = m; } return [a + d, Y, Z]; }, c0 = q(yy, z); for (let i = 0; i < 16; i++) { const e = (i / 16) * 6.28319, f = ((i + 1) / 16) * 6.28319; g.tri(c0, q(yy + Math.cos(e) * r, z + Math.sin(e) * r), q(yy + Math.cos(f) * r, z + Math.sin(f) * r), k, K.CANVAS); }
   }
-  for (const [x0, x1, w, h] of o.casing ?? []) skin(g, (u, v) => { const x = x0 + (x1 - x0) * u, e = Math.min(1, u * 6, (1 - u) * 9), k = Math.sin(e * 1.5708), a = v * Math.PI, yy = w * (0.25 + 0.75 * k) * Math.cos(a); return [x, yy, H.top(x, yy) - 0.08 + (h * k + 0.08) * Math.sin(a) ** 0.55]; }, 48, 14, shade(col, 1.03));
+  for (const [x0, x1, w, h] of o.casing ?? []) skin(g, (u, v) => { const x = x0 + (x1 - x0) * u, e = Math.min(1, u * 6, (1 - u) * 9), k = Math.sin(e * 1.5708), a = v * Math.PI, yy = Math.min(w, at(x).w * 0.8) * (0.25 + 0.75 * k) * Math.cos(a); return [x, yy, H.top(x, yy) - 0.08 + (h * k + 0.08) * Math.sin(a) ** 0.55]; }, 48, 14, shade(col, 1.03));
   const s = sailSkin(g, o.sail, shade(col, 1.04), (x, yy) => H.top(x, yy)), z1 = s.z1, xf = s.l(z1), xb = s.t(z1);
   for (let i = 0; i < 28; i++) { const q = s.P(i / 28, 0.62); H.rim.push([q[0], q[1]]); H.rimZ = q[2]; }
   // Outline of the sail at a height, to seat doors, windows and the bridge well on it.

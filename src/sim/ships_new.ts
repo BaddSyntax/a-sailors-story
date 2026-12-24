@@ -60,7 +60,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     blurb: 'The most successful submarine there has ever been: 224 ships, nearly all stopped on the surface and sunk with the deck gun after the crew had taken to the boats.',
     L: 64.7, B: 6.32, T: 3.6, std: 685, full: 878, speed: 16.4, subSpeed: 9.7, power: '1,850 hp diesel / 1,200 hp electric', crew: 35, range: '8,790 nm at 8 kts', ...none,
     hull: form({ bow: 0.42, run: 0.44, stern: 0.08, swl: 0.04, z: [1.1, 1.9, 2.9], full: 2 }), citadel: [0, 0], superstr: [-6, 3.2, 1.2, 4.4], eye: 6, top: 9, turn: 300, accel: 0.06, radar: [], sonar: { active: 0, passive: 2500 }, maxDepth: 50, battery: 80 * 1852, searchlights: 0, smoke: false,
-    mounts: [bow('g6b', 28), stern('g6s', -28), on('de105_45', 7, 0, 0.1, 0, 150, 'gun')],
+    mounts: [bow('g6b', 28), stern('g6s', -28), on('de105s', 7, 0, 0.1, 0, 150, 'gun')],
   }, L1),
   e11: build({
     id: 'e11', name: 'HMS E11', cls: 'E class', nation: 'Britain', era: W1, type: 'SS', year: 1915,
