@@ -55,7 +55,7 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'kamishima', name: 'Kamishima', cls: 'Kamishima class', nation: 'Japan', type: 'PG', role: 'Light minelayer', year: 1945, dim: [74.5, 7.85, 2.5], t: [766, 787], kts: 16.5, power: '1,900 bhp diesel, 2 shafts', crew: 110, range: '5,000 nm at 14 kts',
     blurb: 'The last Japanese minelayers, drawn in straight lines so that any small yard could build them. Two were ready in the final month of the war and never laid a mine in anger.',
     hull: { z: [0, 1.9, 67, 1.9, 69.4, 3.7, 88, 4.1, 100, 4.8], rake: 0.8, bow: 'raked', stern: 'transom', ports: 1 },
-    parts: [['h', 20, 23, 0.4, 2], ['h', 31, 35, 0.4, 2], ['h', 42, 48, 0.5, 1.4], ['h', 48.4, 52.4, 0.5, 1.6], ['b', 69.8, 76.4, 0.66, 'ijn', 1, { top: 8 }], ['g', 'jprange3', 71, 0, 0.6], ['f', 50.4, 8.2, 2.5, 1.9], ['m', 36.4, 13.4, 'tripod', { legs: 1, yards: [11.2, 1.8] }], ['m', 68, 19, 'tripod', { legs: 2, yards: [13.8, 2] }], ['g', 't22', 74, 0, 0.3], ['g', 't13', 36.4, 0, 9, 180], ['o', [58.6], 0.8, 8, 1.4], ['v', [40], 0.36, 0.3]],
+    parts: [['h', 20, 23, 0.4, 2], ['h', 31, 35, 0.4, 2], ['h', 42, 48, 0.5, 1.4], ['h', 48.4, 52.4, 0.5, 1.6], ['b', 69.8, 76.4, 0.66, 'ijn', 1, { top: 8 }], ['g', 'jprange3', 70.5, 0, 0.6], ['f', 50.4, 8.2, 2.5, 1.9], ['m', 36.4, 13.4, 'tripod', { legs: 1, yards: [11.2, 1.8] }], ['m', 68, 19, 'tripod', { legs: 2, yards: [13.8, 2] }], ['g', 't22', 74, 0, 0.3], ['g', 't13', 36.4, 0, 9, 180], ['o', [58.6], 0.8, 8, 1.4], ['v', [40], 0.36, 0.3]],
     guns: [['jp40t', [85, 11.6], 0, 0.05], ['jp25tr', [21.4, 32.6, 45], 0], ['jp25tr', 79.8, 0.4, 0.05], ['jp25s', 27, 0.6], ['jpthrow', [17, 14.6], 0.6], ['jpmine', [3, 8], 0.6]], labels: { mine: 'Mine rails' },
   },
   {
@@ -83,7 +83,7 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'souya', name: 'Souya', cls: 'Souya', nation: 'Japan', type: 'PG', role: 'Minelayer', year: 1971, dim: [99, 15, 4.2], t: [2150, 3250], kts: 18, power: '6,400 bhp diesel, 2 shafts', crew: 185, range: '7,500 nm at 14 kts',
     blurb: 'A minelayer and headquarters ship for minesweepers, with six mine tracks and a platform aft for a sweeping helicopter. The tracks run out through doors in the stern beneath the flight deck.',
     num: '951', hull: { z: [0, 4.2, 63.6, 4.2, 66, 6.2, 100, 7], rake: 3.6, bow: 'raked', stern: 'transom', ports: 2 },
-    parts: [['p', 13, 4.6], ['h', 27.6, 46, 0.6, 3.4], ['h', 48, 62, 0.5, 2.4], ['h', 62, 76.6, 0.7, 2.8], ['b', 65.6, 75.6, 0.6, 'late', 1, { top: 11.6 }], ['g', 'mk63', 70.6, 0, 1.4], ['f', 40, 11.8, 5, 3, { cap: 'slant' }], ['m', 43.4, 18, 'pole'], ['m', 60, 23, 'lattice', { at: 18, r: 1.6, yards: [17, 2.6] }], ['g', 'ops14', 61.6, 0, 16.6], ['g', 'ops16', 60, 0, 20.4], ['k', 34, 0.3, 4, 6], ['o', [52], 0.8, 8, 0.6], ['v', [37, 56], 0.4, 0.4]],
+    parts: [['p', 13, 4.6], ['h', 27.6, 46, 0.6, 3.4], ['h', 48, 62, 0.5, 2.4], ['h', 62, 76.6, 0.7, 2.8], ['b', 65.6, 75.6, 0.6, 'late', 1, { top: 11.6 }], ['g', 'mk63', 70.6, 0, 1.4], ['f', 40, 11.8, 5, 3, { cap: 'slant' }], ['m', 43.4, 18, 'pole'], ['m', 60, 23, 'lattice', { at: 18, r: 1.6, yards: [17, 2.6] }], ['g', 'ops14', 63.1, 0, 16.6], ['g', 'ops16', 60, 0, 20.4], ['k', 34, 0.3, 4, 6], ['o', [52], 0.8, 8, 0.6], ['v', [37, 56], 0.4, 0.4]],
     guns: [['us3_50t', 84.6, 0, 0.05], ['us20', 29.4, 0.44, 0.05], ['mk32', 56.6, 0.8], ['jpmine', [3, 7, 11], 0.7]], labels: { mine: 'Mine rails' },
   },
 ];
