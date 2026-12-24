@@ -19,10 +19,10 @@ export interface Lines {
   /** how far the topsides lean in amidships, share of the half beam */ tumble?: number; /** how much finer the waterline is than the deck forward, below 1 */ flare?: number; /** planked deck, or not */ plank?: boolean; /** portholes in rows along the side */ ports?: number;
 }
 export interface HouseOpt { /** bridges: height of the roof above water, read from the drawing; the levels share it out */ top?: number; /** sideways position, both sides */ y?: number; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; /** width at the fore end, if different */ w1?: number; /** rounded front, and back */ r?: 1 | 2; /** corner cut, m */ ch?: number; /** walls lean in, m */ lean?: number; /** foot of the walls, metres above water, if not the deck below */ z?: number; /** windows round the top */ glass?: 1; /** planked or bare roof, solid bulwark, open rail or none */ deck?: 1; rail?: 0 | 1 | 2 }
-export type BridgeStyle = 'open' | 'step' | 'slab' | 'us' | 'usdd' | 'ijn' | 'pagoda' | 'tower' | 'turm' | 'it' | 'fr' | 'late' | 'mod';
+export type BridgeStyle = /** old flying bridge: chart house and wings on stanchions */ 'fly' | 'open' | 'step' | 'slab' | 'us' | 'usdd' | 'ijn' | 'pagoda' | 'tower' | 'turm' | 'it' | 'fr' | 'late' | 'mod';
 export interface FunnelOpt { rake?: number; cap?: 'flat' | 'band' | 'cowl' | 'slant' | 'clinker' | 'hood'; /** pair abreast */ y?: number; /** height of the casing at the foot, m */ base?: number; /** positions of further uptakes trunked into it */ to?: number[]; /** painted bands: colour */ band?: number }
 export type MastStyle = 'pole' | 'tripod' | 'cage' | 'lattice' | 'fight' | 'tower' | 'mack' | 'rig';
-export interface MastOpt { /** crosstrees, pairs of height and half length */ yards?: number[]; /** height of the platform or top */ at?: number; /** legs of a tripod spread aft (positive) or forward, m */ legs?: number; /** size of the top, m */ r?: number; rake?: number; y?: number; gaff?: number; /** lattice: top as a share of the foot, 0.38 if absent */ k?: number }
+export interface MastOpt { /** crosstrees, pairs of height and half length */ yards?: number[]; /** height of the platform or top */ at?: number; /** legs of a tripod spread aft (positive) or forward, m */ legs?: number; /** size of the top, m; 0 leaves it off, and the legs just end there */ r?: number; rake?: number; y?: number; gaff?: number; /** lattice: top as a share of the foot, 0.38 if absent */ k?: number }
 export type Part =
   | ['h', number, number, number, number, HouseOpt?] // house: from, to, width, height
   | ['b', number, number, number, BridgeStyle, number, HouseOpt?] // bridge: from, to, width, style, levels
@@ -116,11 +116,12 @@ export function bridgeTiers(st: BridgeStyle, x0: number, x1: number, w: number, 
     const top = i === n - 1, k = n > 1 ? i / (n - 1) : 0;
     switch (st) {
       case 'open': add(0.05 * i, 1 - 0.08 * i, 1 - 0.1 * i, 0.72 - 0.06 * i, top ? 2.3 : 2.4, n > 1 && i === n - 2); break;
+      case 'fly': add(0, 1, 1, 0.9, 4.8); break;
       case 'slab': add(0.1 * k, 1, 1 - 0.1 * k, 0.94 - 0.06 * k, 2.5, n > 2 ? i === n - 2 : top); break;
       case 'us': add(0.05 * i, 1 - 0.07 * i, 1 - 0.13 * i, 0.8 - 0.1 * i, 2.5, n > 2 ? i === n - 2 : top); break;
       case 'usdd': add(0.04 * i, 1 - 0.05 * i, i ? 0.86 : 1, i ? 0.8 : 0.92, 2.5, top); break;
-      case 'ijn': add(0.03 * i, 1 - 0.05 * i, 1 - 0.07 * i, 0.72 - 0.05 * i, 2.35, i > 0); break;
-      case 'pagoda': add(0.02 + 0.045 * i + (i % 2 ? 0.06 : 0), 1 - 0.07 * i - (i % 2 ? 0.05 : 0), (1 - 0.09 * i) * (i % 2 ? 0.8 : 1), (0.86 - 0.08 * i) * (i % 2 ? 0.8 : 1), i % 2 ? 1.9 : 2.5, i % 2 === 1); break;
+      case 'ijn': add(0.03 * i, 1 - 0.05 * i, 1 - 0.07 * i, 0.72 - 0.05 * i, 2.35, i > 0 || n === 1); break;
+      case 'pagoda': { const j = i * Math.min(1, 5 / Math.max(1, n - 1)); add(0.02 + 0.045 * j + (i % 2 ? 0.06 : 0), 1 - 0.07 * j - (i % 2 ? 0.05 : 0), (1 - 0.09 * j) * (i % 2 ? 0.66 : 1), (0.86 - 0.08 * j) * (i % 2 ? 0.66 : 1), i % 2 ? 1.9 : 2.5, i % 2 === 1); break; }
       case 'tower': add(0.1 * k, 1 - 0.12 * k, 1 - 0.3 * k, 0.8 - 0.3 * k, 2.6, i === n - 2); break;
       case 'turm': case 'it': case 'fr': add(i ? 0.12 : 0, i ? 0.92 - 0.05 * k : 1, i ? 0.72 - 0.16 * k : 1, i ? 0.6 - 0.14 * k : 0.84, 2.6, i === 1 || i === n - 2 || n === 1); break;
       case 'late': add(0.05 * i, 1 - 0.04 * i, 1 - 0.08 * i, 0.94 - 0.08 * i, 2.5, i === n - 2 || (n < 3 && top)); break;
