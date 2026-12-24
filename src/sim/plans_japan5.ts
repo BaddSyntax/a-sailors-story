@@ -121,4 +121,11 @@ export const PLANS_JAPAN5: Plan[] = [
     parts: [['h', 15, 25, 0.5, 0.5], ['h', 27, 29.4, 0.3, 2], ['h', 40, 50, 0.4, 1], ['h', 53.6, 64, 0.44, 1.6], ['b', 71, 75.2, 0.44, 'fly', 1, { top: 7.8 }], ['f', 58.6, 12.2, 3.6, 2.8], ['m', 32, 26, 'fight', { at: 16, r: 1.2 }], ['m', 70, 26, 'fight', { at: 16.6, r: 1.2, yards: [15, 5, 20.2, 2.8] }], ['o', [34.6, 45, 59.6], 0.74, 8, 1.4], ['v', [51.6, 67], 0.28, 0.45]],
     guns: [['cn210_35t', 80.4, 0, 0.1], ['cn210_35', 21.4, 0, 0.1], ['uk6_40', 51.4, 0.92, 0.05], ['us57_45', [90, 36, 44, 66], 0.76, 0.05], ['uk47mm', [73, 10], 0.6, 0.05], ['uk18t', [64, 38], 0.6]],
   },
+  {
+    id: 'pingyuan', name: 'Pingyuan', cls: 'Pingyuan', nation: 'China', type: 'CA', role: 'Coast defence ironclad', year: 1890, paint: 'victorian', dim: [61, 12.2, 4.4], t: [2150, 2400], kts: 10.5, power: '2,400 ihp, 2 shafts, triple expansion', crew: 202, range: '3,000 nm at 8 kts', arm: [203, 51, 127],
+    blurb: 'The first armoured ship built in China, at the Foochow yard. One shell from her big Krupp gun hit the Japanese flagship Matsushima at the Yalu, and Japan later used her until she struck a mine off Port Arthur.',
+    hull: { z: [0, 4.4, 70, 4.4, 70.4, 2.4, 100, 2.4], rake: 1.4, over: 1.6, form: 'cr', bow: 'ram', stern: 'round', ports: 1, plank: true },
+    parts: [['h', 45.6, 58, 0.7, 1.6], ['b', 62, 70, 0.56, 'fly', 1, { top: 8 }], ['f', 50.6, 13.6, 2.4, 2.2], ['m', 60.4, 28.8, 'pole', { at: 18, r: 0.9, yards: [16.9, 5.6, 21.8, 2.8] }], ['o', [9, 23], 0.6, 7.5, 1.4], ['v', [31, 36, 42], 0.24, 0.4]],
+    guns: [['jp260_35', 76.4, 0, 0.6], ['cn150_35', 41, 0.86, 0.05], ['uk47mm', [66, 14, 55], 0.7, 0.05], ['uk18t', [60, 20], 0.5]],
+  },
 ];
