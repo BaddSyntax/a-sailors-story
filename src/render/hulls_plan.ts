@@ -17,7 +17,7 @@ import { WEAPONS } from '../sim/weapons.ts';
 const SIDE: Record<string, number> = { USA: 0x66727e, Britain: 0x737f84, Germany: 0x878e91, Japan: 0x62696c, USSR: 0x7d8b93, Russia: 0x747d81, France: 0x7d888d, Italy: 0x8b9295 };
 const STEEL_DECK: Record<string, number> = { USA: 0x4b5762, Japan: 0x5a4338, Italy: 0x7b7f80, France: 0x5e666a, USSR: 0x5f4a43, Germany: 0x5d6366 };
 /** Colours of peacetime navies before the greys: white, buff and black. */
-const OLD: Record<string, { steel: number; side: number }> = { victorian: { steel: 0xbf9f62, side: 0x17181b }, white: { steel: 0xb39a6a, side: 0xc9c8c0 }, ochre: { steel: 0xa08c62, side: 0x33363a } };
+const OLD: Record<string, { steel: number; side: number }> = { victorian: { steel: 0xbf9f62, side: 0x17181b }, white: { steel: 0xb39a6a, side: 0xc9c8c0 }, ochre: { steel: 0xa08c62, side: 0x33363a }, black: { steel: 0x4a4b4a, side: 0x17181b } };
 for (const [k, o] of Object.entries(OLD)) if (!PAINT[k]) PAINT[k] = { steel: hex(o.steel), roof: shade(hex(o.steel), 0.72), dark: hex(0x1b1a18) };
 const NAT_PAINT: Record<string, { steel: number; roof: number; dark: number }> = { France: { steel: 0x909a9e, roof: 0x737d81, dark: 0x1b1e20 }, Italy: { steel: 0x9ca3a5, roof: 0x7f8688, dark: 0x1b1d1f }, RussiaOld: { steel: 0x868f92, roof: 0x6b7376, dark: 0x1a1c1e } };
 for (const [k, o] of Object.entries(NAT_PAINT)) if (!PAINT[k]) PAINT[k] = { steel: hex(o.steel), roof: hex(o.roof), dark: hex(o.dark) };
@@ -158,7 +158,7 @@ function mast(y: PlanYard, x: number, z0: number, top: number, st: MastStyle, o:
 /** Sizes of a mount as drawn, for what it stands on. */
 function stand(y: PlanYard) {
   const { g, p, layout: l } = y, c = y.c; for (const m of c.mounts) {
-    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
+    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c|us9dc|us8rmlc|us11dc)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
     if (w.kind !== 'gun' && w.size < 1.1 && !w.train) continue; const bigGun = w.kind === 'gun' && w.cal > 100 && w.size > 2.9, aa = w.kind === 'gun' && w.cal < 65, r = bigGun ? w.size * (w.cal > 200 ? 0.6 : 0.52) : aa ? Math.max(0.62, w.size * (w.size > 1.3 ? 0.92 : 0.8)) : w.kind === 'torp' ? 1.35 : w.size * 0.5, [lo, hi] = l.foot(m.x, m.y, r, m.z + 0.2), over = Math.abs(m.y) + r * 0.7 > y.hb(m.x);
     if (over) { // Sponson built out from the side, tapering down to the plating.
       const s = Math.sign(m.y), hb = y.hb(m.x), base = Math.min(lo, y.z(m.x)), a = 8; void a; g.cyl(m.x, m.y, m.z - 0.25, m.z, r, r, p.steel, p.roof, K.DECK, 1, 18); const dz = Math.min(2.2, base - 1.2), foot: P2[] = [[m.x - r * 0.9, s * (hb - 0.6)], [m.x + r * 0.9, s * (hb - 0.6)], [m.x + r * 0.45, s * (hb - 0.05)], [m.x - r * 0.45, s * (hb - 0.05)]], tp: P2[] = [[m.x - r * 0.97, s * (hb - 0.6)], [m.x + r * 0.97, s * (hb - 0.6)], [m.x + r * 0.62, s * (Math.abs(m.y) + r * 0.72)], [m.x - r * 0.62, s * (Math.abs(m.y) + r * 0.72)]]; g.prism(foot, m.z - 0.25 - dz, m.z - 0.2, p.steel, p.steel, K.STEEL, tp); }

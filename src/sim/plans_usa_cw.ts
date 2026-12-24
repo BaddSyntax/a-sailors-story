@@ -102,7 +102,7 @@ export const PLANS_USA_CW: Plan[] = [
   },
   {
     id: 'gearingfram', name: 'USS Charles H. Roan', cls: 'Gearing class, FRAM I', nation: 'USA', type: 'DD', year: 1963, dim: [119, 12.5, 4.4], t: [2406, 3493], kts: 32, power: '60,000 shp, 2 shafts', crew: 310, range: '4,000 nm at 20 kts',
-    blurb: 'Wartime destroyers rebuilt with ASROC, a drone helicopter deck and a taller bridge to give them another eight years. Most lasted far longer, and dozens of navies flew their flags over them into the 1990s.',
+    blurb: 'Wartime destroyers rebuilt with ASROC, a drone helicopter deck and a taller bridge to give them another eight years. Most lasted far longer, and a dozen navies flew their flags over them into the 1990s.',
     hull: { z: [0, 3.4, 45, 3.5, 75, 4.4, 100, 6.2], stern: 'transom', rake: 2, sd: 0.7, sw: 0.46, ports: 1 },
     parts: [['h', 18, 48, 0.6, 2.6], ['h', 19.6, 38, 0.7, 1.4], ['h', 31.4, 38, 0.6, 2.2], ['m', 33.8, 20, 'tower', { at: 16, r: 1.4, yards: [18, 2] }], ['g', 'urn20', 33.8, 0, 20], ['f', 42.6, 14.6, 3, 2.4, { cap: 'hood' }], ['h', 48, 58, 0.62, 2.4], ['h', 58, 81, 0.6, 2.4], ['h', 59, 73, 0.56, 2.4], ['b', 63.4, 72.4, 0.5, 'late', 1, { top: 11.8 }], ['g', 'mk37_25', 66, 0, 0.4], ['f', 57.4, 16, 3, 2.4, { cap: 'hood' }], ['m', 61.4, 32, 'tripod', { at: 20.4, r: 1.1, legs: 2.2, yards: [25.6, 2.6] }], ['g', 'sps10', 61, 0, 32], ['g', 'sps40', 63.3, 0, 23.4], ['o', [47], 0.72, 7, 0.4], ['p', 24.4, 4.4]],
     guns: [['us5_38t', [83.6, 15], 0, 0.1], ['asroc', 53, 0, 0.1], ['mk32', 77, 0.44, 0.1]],
