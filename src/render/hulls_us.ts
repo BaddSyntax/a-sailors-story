@@ -4,7 +4,7 @@ import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { heliDeck, line } from './hulls_mod.ts';
 import { DK, GLASS, WHITE, ladder, pipe, platform, sym, trim, openRail } from './fittings.ts';
-import { BLK, BOOT, RED, USN, block, bracket, bubble, bulwark, cans, deckNet, gig, fitOn, glass, hullNo, louvre, onWall, rollDoor, slope, sonar, stackGT, stand, tail, truss, two, usn, whip, wings, yard } from './kit_us.ts';
+import { BLK, BOOT, RED, USN, block, bracket, bulwark, cans, deckNet, gig, fitOn, glass, hullNo, louvre, onWall, rollDoor, slope, sonar, stackGT, stand, tail, truss, two, usn, whip, wings, yard } from './kit_us.ts';
 import { Yard, mountsBase } from './yard.ts';
 import type { Entry } from './kit.ts';
 
@@ -56,7 +56,7 @@ export function bunkerhill(c: ShipClass): Yard {
   // Mainmast: upright pair forward carried down to the deck, raking pair aft, the long-range search radar on its own bracket.
   block(y, [[1.8, 5], [-14.4, 5]], Z, 13.3); truss(y, [-7.4, -2.4, 2.6], 13.3, [-6.2, -2.4, 1.5], 27.4, 6, 0.22); two((s) => { pipe(g, [-6.2, s * 1.5, 27.4], [-2.6, s * 0.4, 33.7], 0.17, S); pipe(g, [-2.4, s * 1.5, 27.4], [-2.4, s * 0.4, 33.7], 0.17, S); for (const k of [0.35, 0.7]) { const z = 27.4 + 6.3 * k, w = 1.5 - 1.1 * k; pipe(g, [-6.2 + 3.6 * k, s * w, z], [-2.4, s * w, z], 0.08, S, 4); pipe(g, [-6.2 + 3.6 * (k - 0.35), s * (1.5 - 1.1 * (k - 0.35)), z - 2.2], [-2.4, s * w, z], 0.08, S, 4); } });
   platform(y, -7, 0, 27.3, 9.6, 4.2); two((s) => { pipe(g, [-10.6, s * 1.5, 27.3], [-6.9, s * 1.9, 21.6], 0.16, S); pipe(g, [-8.6, s * 1.5, 27.3], [-6.6, s * 1.7, 24.6], 0.1, S); }); y.fit('sps49', -10.3, 0, 27.5, Math.PI);
-  g.tube([-2.4, 0, 27], [-2.4, 0, 44.6], 0.3, 0.13, S, 8); platform(y, -1.2, 0, 33.6, 4, 3.4); platform(y, -0.8, 0, 36.8, 3.4, 2.4); pipe(g, [0.6, 0, 36.8], [-2.4, 0, 34.8], 0.09, S); bubble(y, 0, 0, 37, 0.95);
+  g.tube([-2.4, 0, 27], [-2.4, 0, 44.6], 0.3, 0.13, S, 8); platform(y, -1.2, 0, 33.6, 4, 3.4); platform(y, -0.8, 0, 36.8, 3.4, 2.4); pipe(g, [0.6, 0, 36.8], [-2.4, 0, 34.8], 0.09, S); y.fit('srq4', 0, 0, 37);
   yard(y, -2.4, 34.6, 6.2, 4); yard(y, -2.4, 39.6, 3.2, 2); y.fit('urn25', -2.4, 0, 44.6);
   // Boat decks either side of the mast.
   two((s) => { g.prism([[-14.4, s * 4.9], [-6.6, s * 4.9], [-6.6, s * 8], [-14.4, s * 8]], 9.7, 9.9, S, p.roof, K.DECK); for (const x of [-13.8, -10.4, -7]) pipe(g, [x, s * 7.7, 7], [x, s * 7.7, 9.7], 0.14, S); gig(y, -10.4, s, 6.7, 9.9, 7.4); ladder(y, -5.6, s * 5.6, 7.1, 13.2); });
@@ -87,7 +87,7 @@ export function arleighburke(c: ShipClass): Yard {
   g.cyl(22.8, 0, z1, 20.6, 1.1, 0.8, S, p.roof, K.STEEL, 0.8, 14); g.cyl(22.8, 0, 20.4, 20.65, 1.5, 1.5, S, p.roof, K.STEEL, 1, 16); y.fit('spg62', 22.8, 0, 20.65);
   const mx = (z: number) => 20.4 - (z - 17) * 0.316, zm = z1; g.tube([mx(zm), 0, zm], [mx(35.6), 0, 35.6], 0.72, 0.36, S, 12); g.tube([mx(35.6), 0, 35.6], [mx(42), 0, 42], 0.22, 0.12, S, 8); two((s) => g.tube([14.9, s * 2.6, iia ? z1 + am : 15.6], [mx(29.4), s * 0.3, 29.4], 0.36, 0.26, S, 9));
   for (const [z, a, b, w] of [[23.4, 1.4, 3, 3], [29.4, 2, 4.4, 2.6], [33.2, 1.4, 1.6, 3.4], [35.8, 1.2, 1.6, 2]] as const) { const x = mx(z); platform(y, x + (b - a) / 2, 0, z - 0.18, a + b, w); if (b > 2) pipe(g, [x + b - 0.3, 0, z - 0.15], [mx(z - 3), 0, z - 3], 0.1, S); }
-  stand(y, 'sps67', mx(29.4) + 3.3, 0, 29.4); stand(y, iia ? 'sps73' : 'sps64', mx(23.4) + 2.2, 0, 23.4); bubble(y, mx(35.8) + 0.9, 0, 35.8, 0.62); y.fit('urn25', mx(42), 0, 42);
+  stand(y, 'sps67', mx(29.4) + 3.3, 0, 29.4); stand(y, iia ? 'sps73' : 'sps64', mx(23.4) + 2.2, 0, 23.4); y.fit('srq4', mx(35.8) + 0.9, 0, 35.8); y.fit('urn25', mx(42), 0, 42);
   for (const [z, w, n] of [[26.6, 5, 3], [31.6, 6.6, 4], [34.4, 3.6, 2]]) { const x = mx(z); two((s) => { g.tube([x, 0, z], [x - 0.9, s * w, z + 0.4], 0.15, 0.09, S, 6); pipe(g, [mx(z - 1.8), 0, z - 1.8], [x - 0.55, s * w * 0.6, z + 0.2], 0.07, S, 5); for (let i = 0; i < n; i++) { const k = 1 - i * 0.24; g.cyl(x - 0.9 * k, s * w * k, z + 0.4 * k - (i % 2 ? 1 : 0), z + 0.4 * k + (i % 2 ? 0 : 1.2), 0.12, 0.12, i % 2 ? S : WHITE, S, K.STEEL, 1, 8); } }); }
   // Two stacks, sloped all round, with their black pipes cut off just above the casing.
   const stack = (x0: number, x1: number, z: number, w: number) => { const q = (a: number, b: number, h: number): P2[] => sym([[b, h], [a, h]]), T = 17.7; g.prism(q(x0, x1, w), z, T - 0.5, S, S, K.STEEL, q(x0 + 1.3, x1 - 0.9, w - 1.3)); g.prism(q(x0 + 1.3, x1 - 0.9, w - 1.3), T - 0.5, T, hex(0x1b1d1f), hex(0x101113), K.DARK); const m = (x0 + x1) / 2 + 0.2; for (const k of [-2.3, 0, 2.1]) two((s) => { const r = k > 1 ? 0.72 : 1; g.cyl(m + k, s * 1.2, T - 0.05, 19.6, r, r, hex(0x1b1d1f), null, K.DARK, 1, 16); g.cyl(m + k, s * 1.2, 19.3, 19.35, r * 0.98, r * 0.98, DK, hex(0x060607), K.DARK, 1, 16); }); two((s) => { for (const k of [-2.4, 0, 2.2]) louvre(y, m + k, s * (w - 0.42), z + 2.3, 1.7, 1.6); }); };
