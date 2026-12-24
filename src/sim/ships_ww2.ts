@@ -70,7 +70,7 @@ export const FLEET2: Record<string, ShipClass> = {
     radar: [{ name: 'SJ surface search', range: 14, h: 10, fc: true }], sonar: { active: 2200, passive: 16000 }, maxDepth: 150, battery: 95 * 1852, searchlights: 0, smoke: false,
     mounts: [
       one('mk14b', 43, 0, -2.5, 0, 45, 'bow'), one('mk14s', -43, 0, -2.2, 180, 45, 'stern'),
-      one('us3_50', -2.6, 0, 2.55, 180, 145, 'gun'), one('us20', 14.2, 0, 5.1, 0, 120, 'aa20'), one('us20', 4.6, 0, 5.1, 180, 130, 'aa20'),
+      one('us3_50', -2.6, 0, 2.55, 180, 145, 'gun'), one('us20', 14.2, 0, 4.66, 0, 120, 'aa20'), one('us20', 4.7, 0, 4.66, 180, 130, 'aa20'),
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedoes', gun: '3" deck gun', aa20: '20 mm Oerlikon' }),
 

@@ -6,7 +6,7 @@ export type Role = 'strike' | 'asw' | 'cap' | 'scout' | 'tanker';
 export interface Store { w: string; n: number }
 export interface Load { id: string; label: string; role: Role; stores: Store[] }
 export interface PlaneType {
-  id: string; name: string; nation: 'USA' | 'Britain' | 'Germany' | 'Japan' | 'USSR' | 'Italy' | 'France' | 'China' | 'Sweden'; /** first service year */ year?: number; kind: 'prop' | 'jet' | 'helo'; job: string; crew: number;
+  id: string; name: string; nation: 'USA' | 'Britain' | 'Germany' | 'Japan' | 'USSR' | 'Italy' | 'France' | 'China' | 'Sweden' | 'Netherlands'; /** first service year */ year?: number; kind: 'prop' | 'jet' | 'helo'; job: string; crew: number;
   cruise: number; max: number; climb: number; ceil: number; endurance: number; /** rad/s */ turn: number; /** toughness, 1 = single-engined fighter */ hp: number; rcs: number;
   len: number; span: number; radar?: number; sonar?: number; /** sonobuoys carried */ buoys?: number; /** lowers a sonar into the water from the hover */ dips?: boolean; /** chance per second of a gun kill in a dogfight */ guns: number; /** strafing weight */ strafe: number; jam?: number; /** catapult floatplane, recovered alongside */ float?: boolean; /** full internal fuel, kg */ gas?: number; /** shore-based and never seen on a ship */ heavy?: boolean; loads: Load[]; blurb: string;
 }

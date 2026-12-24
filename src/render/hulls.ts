@@ -7,6 +7,7 @@ import { hullAt } from '../sim/ships.ts';
 import { SUBS_FLEET } from './hulls_sub.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
+import type { SailLine } from './boatwaves.ts';
 import type { Spin } from './yard.ts';
 import { FLEET } from './hulls_ww2.ts';
 import { HULLS_IJN } from './hulls_ijn.ts';
@@ -14,9 +15,11 @@ import { FLEET_MOD } from './hulls_mod.ts';
 import { HULLS_CV } from './hulls_cv.ts';
 import { HULLS_NEW } from './hulls_new.ts';
 import { HULLS_LATE } from './hulls_late.ts';
+import { HULLS_AMPH } from './hulls_amph.ts';
 import { HULLS_CW } from './hulls_cw.ts';
 import { HULLS_WW2B } from './hulls_ww2b.ts';
 import { HULLS_WW1 } from './hulls_ww1.ts';
+import { planEntry } from './hulls_plan.ts';
 
 function iowa(c: ShipClass) {
   const p = PAINT.USA, y = new Yard(c, p, hex(0x8a7c66), K.TEAK), g = y.g;
@@ -95,10 +98,12 @@ function typeVII(c: ShipClass) {
   // Rows of free-flooding slots along the casing, the class trademark.
   both((s) => { for (let x = -29; x < 31; x += 0.62) { if (x > -7 && x < 7.5) continue; const hb = y.hb(x), z = y.z(x); g.box(x, s * (hb * 1.13 + 0.05), z - 0.62, 0.34, 0.12, 0.2, p.dark, p.dark, K.DARK); if (x > 13) g.box(x + 0.3, s * (hb * 1.08 + 0.07), z - 0.3, 0.3, 0.1, 0.14, p.dark, p.dark, K.DARK); } });
   // Conning tower: faired front, waist, and the round railed gun platform behind.
-  const half = (pts: P2[]): P2[] => [...pts, ...[...pts].reverse().map(([a, b]): P2 => [a, -b])], tw = half([[4.85, 0.02], [4.75, 0.5], [4.35, 0.88], [3.6, 1.06], [2.2, 1.12], [0.6, 1.08], [-0.55, 0.98], [-0.6, 0.02]]), dz = 1.5, slat = hex(0x45423b), rim = shade(p.steel, 1.2);
+  const half = (pts: P2[]): P2[] => [...pts, ...[...pts].reverse().map(([a, b]): P2 => [a, -b])], key: P2[] = [[4.85, 0], [4.72, 0.46], [4.32, 0.84], [3.5, 1.06], [2.2, 1.13], [0.8, 1.08], [-0.15, 0.9], [-0.52, 0.5], [-0.6, 0]],
+    fair = key.slice(0, -1).flatMap((_, i): P2[] => { const q = (j: number): P2 => (j < 0 ? [key[1][0], -key[1][1]] : j >= key.length ? [key[key.length - 2][0], -key[key.length - 2][1]] : key[j]), [a, b, e, f] = [q(i - 1), q(i), q(i + 1), q(i + 2)]; return [0, 1, 2, 3].map((n): P2 => { const t = n / 4, m = (k: 0 | 1) => 0.5 * (2 * b[k] + (e[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * e[k] - f[k]) * t * t + (3 * b[k] - a[k] - 3 * e[k] + f[k]) * t * t * t); return [m(0), Math.max(0.02, m(1))]; }); }), tw = half([...fair, [-0.6, 0.02]]), dz = 1.5, slat = hex(0x45423b), rim = shade(p.steel, 1.2);
   g.prism(half([[6.2, 0.02], [5.7, 0.36], [4.6, 0.62], [4.5, 0.02]]), dz, 2.35, p.steel, shade(p.steel, 1.1), K.STEEL); g.cyl(5.35, 0, 2.3, 2.75, 0.3, 0.3, p.steel, rim);
-  g.prism(tw, dz, 3.7, p.steel, slat, K.SLAT); y.coam(tw, 3.7, 1.3);
-  for (let i = 0; i < 6; i++) { const f = tw[i], h = tw[i + 1]; both((s) => { g.quad([f[0], s * f[1], 5], [f[0] + 0.16, s * (f[1] + 0.14), 5.12], [h[0] + 0.1, s * (h[1] + 0.16), 5.12], [h[0], s * h[1], 5], rim, K.STEEL); g.quad([f[0], s * f[1], 3.95], [f[0] + 0.12, s * (f[1] + 0.1), 3.88], [h[0] + 0.06, s * (h[1] + 0.12), 3.88], [h[0], s * h[1], 3.95], rim, K.STEEL); }); }
+  g.prism(tw, dz, 3.7, p.steel, slat, K.SLAT); // The bridge wall is open aft, on to the gun platform.
+  const wall = fair.filter(([a]) => a > -0.42); for (let i = 0; i < wall.length - 1; i++) { const a = wall[i], b = wall[i + 1], n = (q: P2): P2 => [2 + (q[0] - 2) * 0.97, q[1] * 0.92], u = n(a), v = n(b); both((s) => { const Q = (A: P2, B: P2, col: V3, e: number) => { const q: V3[] = [[A[0], s * A[1], 3.7], [B[0], s * B[1], 3.7], [B[0], s * B[1], 5], [A[0], s * A[1], 5]]; if (s * e > 0) g.quad(q[0], q[1], q[2], q[3], col, K.STEEL); else g.quad(q[1], q[0], q[3], q[2], col, K.STEEL); }; Q(a, b, p.steel, 1); Q(u, v, shade(p.steel, 0.85), -1); const T: V3[] = [[a[0], s * a[1], 5], [b[0], s * b[1], 5], [v[0], s * v[1], 5], [u[0], s * u[1], 5]]; if (s > 0) g.quad(T[0], T[1], T[2], T[3], rim, K.STEEL); else g.quad(T[3], T[2], T[1], T[0], rim, K.STEEL); }); }
+  for (let i = 0; i < fair.length - 1; i++) { const f = tw[i], h = tw[i + 1]; both((s) => { if (h[0] > -0.42) g.quad([f[0], s * f[1], 5], [f[0] + 0.16, s * (f[1] + 0.14), 5.12], [h[0] + 0.1, s * (h[1] + 0.16), 5.12], [h[0], s * h[1], 5], rim, K.STEEL); g.quad([f[0], s * f[1], 3.95], [f[0] + 0.12, s * (f[1] + 0.1), 3.88], [h[0] + 0.06, s * (h[1] + 0.12), 3.88], [h[0], s * h[1], 3.95], rim, K.STEEL); }); }
   g.cyl(-2.6, 0, 3.5, 3.66, 1.72, 1.6, p.steel, slat, K.SLAT, 1, 28); g.box(-0.7, 0, 3.5, 1.5, 1.9, 0.16, p.steel, slat, K.SLAT); g.cyl(-2.6, 0, dz, 3.5, 0.42, 0.42, p.steel, null); both((s) => { g.tube([-3.6, s * 0.7, dz], [-3.2, s * 0.6, 3.5], 0.06, 0.06, p.steel, 5); g.tube([-1.6, s * 0.7, dz], [-1.9, s * 0.8, 3.5], 0.06, 0.06, p.steel, 5); });
   for (const zz of [4.15, 4.65]) { const n = 22; for (let i = 0; i < n; i++) { const q = (j: number): V3 => { const a = 1.05 + (4.18 * j) / n; return [-2.6 + Math.cos(a) * 1.68, Math.sin(a) * 1.56, zz]; }; g.tube(q(i), q(i + 1), 0.03, 0.03, rim, 4, K.STEEL, false); if (i % 3 === 0) { const a = q(i); g.tube([a[0], a[1], 3.6], [a[0], a[1], 4.65], 0.03, 0.03, rim, 4); } } }
   // Bridge fittings: both periscopes, aiming sight, hatch, compass, direction finder.
@@ -114,12 +119,12 @@ function typeVII(c: ShipClass) {
   both((s) => { g.prism([[25.2, s * 0.5], [27.6, s * 0.4], [27.2, s * 2.1], [26.6, s * 2.4], [25.5, s * 2.4]], -1.75, -1.6, low, low); g.prism([[-29.9, s * 0.4], [-27.2, s * 0.6], [-27.5, s * 2.4], [-29.5, s * 2.4]], -2.5, -2.35, low, low); g.tube([-26, s * 1.5, -3], [-28.6, s * 1.5, -3], 0.18, 0.12, low, 7); g.box(-30.4, s * 0.7, -3.8, 1.3, 0.1, 2.2, low); });
   // Net-cutter stem and jumping wires with their insulators.
   g.tube([31.6, 0, 2.2], [33.2, 0, 3.1], 0.05, 0.05, p.dark, 5); g.tube([32.8, 0, 2.3], [33.2, 0, 3.1], 0.05, 0.05, p.dark, 5); g.tube([4.6, 0, 5.3], [33.1, 0, 3.05], 0.022, 0.022, p.dark, 4); both((s) => { g.tube([-4.1, s * 0.8, 4.65], [-25.4, 0, 2.7], 0.022, 0.022, p.dark, 4); g.tube([-25.9, s * 0.3, 1.1], [-25.4, 0, 2.7], 0.05, 0.04, p.steel, 5); }); g.tube([-25.4, 0, 2.7], [-32.8, 0, 0.9], 0.022, 0.022, p.dark, 4); for (const t of [0.06, 0.09, 0.12]) g.tube([4.6 + 28.5 * t, 0, 5.3 - 2.25 * t], [4.75 + 28.5 * t, 0, 5.29 - 2.25 * t], 0.07, 0.07, hex(0xc9c5b8), 6);
-  y.flag('Germany', -4.4, 5.6, 0.6); return y;
+  y.flag('Germany', -4.4, 5.6, 0.6); y.sail = { lead: [[1.5, 5.4], [2.4, 4.85], [5, 4.85]], trail: [[1.5, -0.6], [5, -0.6]], w: 1.08, scope: 1.55, tips: [[1.55, 6.1]] }; return y;
 }
 
-export interface HullModel { spins: Spin[]; geo: Geo; paint: string; funnels: V3[] }
+export interface HullModel { /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   iowa: { f: iowa, paint: 'USA', funnels: [[-5.4, 0, 28.5], [-30.7, 0, 26.5]] }, bismarck: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
-  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
+  fletcher: { f: fletcher, paint: 'USA', funnels: [[8.1, 0, 15], [-6.3, 0, 14.4]] }, typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET, ...HULLS_IJN, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, tirpitz: { f: bismarck, paint: 'Germany', funnels: [[-2.5, 0, 26]] },
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id]; const y = b.f(c); runningGear(y); aerials(y); return { spins: y.spins, geo: y.g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id)!; const y = b.f(c); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };

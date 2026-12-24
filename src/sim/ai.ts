@@ -4,6 +4,7 @@ import type { DepthCharge } from './weapons.ts';
 import { obey } from './command.ts';
 import { knows } from './ew.ts';
 import { mineCourse } from './undersea.ts';
+import { beachhead } from './landing.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -12,6 +13,7 @@ export function captain(w: World, s: Ship) {
   s.targetId = t ? t.id : -1;
   s.lightOn = s.cls.searchlights > 0 && w.light < 0.4 && !!t && w.ships[t.id].depth < 1 && !s.radarOk && Math.hypot(t.x - s.x, t.y - s.y) < 8000;
   const y = s.cls.type;
+  if (s.landing && !comb(w, s) && beachhead(w, s, steer)) { avoid(w, s); return; }
   if (s.cls.sweep || s.lay) { if (mineCraft(w, s, t)) { avoid(w, s); return; } }
   if (s.order) { const p = comb(w, s); if (p) { evade(s, p); avoid(w, s); return; } if (obey(w, s, t, steer)) { avoid(w, s); return; } }
   if (!s.order && y !== 'SS' && y !== 'CV' && y !== 'AK' && y !== 'PT' && y !== 'PG' && !comb(w, s) && screen(w, s, t)) { avoid(w, s); return; }

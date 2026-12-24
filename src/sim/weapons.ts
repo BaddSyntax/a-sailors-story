@@ -4,6 +4,7 @@ import { WEAPONS_WW1 } from './weapons_ww1.ts';
 import { MODERN } from './weapons_mod.ts';
 import { WEAPONS_AIR } from './weapons_air.ts';
 import { WEAPONS_NEW } from './weapons_new.ts';
+import { WEAPONS_MORE } from './weapons_more.ts';
 
 export interface Gun {
   kind: 'gun'; id: string; name: string; cal: number; /** calibres */ len: number;
@@ -86,5 +87,5 @@ export const WEAPONS: Record<string, Weapon> = {
   mk13: { kind: 'torp', id: 'mk13', name: 'Mk 13 aerial torpedo', speed: 33, range: 3700, warhead: 272, tubes: 1, reload: 0, rounds: 1, wake: true, icon: 'torp', size: 0.4, train: 0, engage: 1500, armor: 0 },
   fido: { kind: 'torp', id: 'fido', name: 'Mk 24 homing torpedo', speed: 12, range: 3700, warhead: 42, tubes: 1, reload: 0, rounds: 1, wake: false, icon: 'torp', size: 0.4, train: 0, engage: 1500, armor: 0, homing: 'passive', acq: 1200, asw: true },
   dbomb: { kind: 'dc', id: 'dbomb', name: '147 kg depth bomb', charge: 113, sink: 3.5, tubes: 4, reload: 0, rounds: 4, throw: 0, icon: 'dc', size: 1, train: 0, engage: 200, armor: 0 },
-  ...MODERN, ...WEAPONS_WW1, ...WEAPONS_WW2B, ...WEAPONS_CW, ...WEAPONS_NEW, ...WEAPONS_AIR,
+  ...MODERN, ...WEAPONS_WW1, ...WEAPONS_WW2B, ...WEAPONS_CW, ...WEAPONS_NEW, ...WEAPONS_MORE, ...WEAPONS_AIR,
 };
