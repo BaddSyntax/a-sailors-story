@@ -12,7 +12,7 @@ const SET: Row = {
   z39: [['sgeraet', 0.32]], typeXXI: [['ghg', 0.36]], bremen: [['dsqs23']], sachsen: [['dsqs23']], dezeven: [['dsqs23']], type212: [['dbqs40']],
   belfast: [['t128', 0.32]], cossack: [['t128', 0.3]], bluebell: [['t128', 0.28]], abdiel: [['t128', 0.3]], hunt2: [['t128', 0.3]], upholder: [['t128', 0.34]], lochfada: [['t144', 0.28]], riverff: [['t144', 0.28]], algerine: [['t144', 0.28]],
   exeter: [['t184', 0.3]], antrim: [['t184', 0.32]], leander: [['t184', 0.3], ['t170', 0.2]], broadsword: [['t2016', 0.3]], invincible: [['t2016', 0.33]], illustrious14: [['t2016', 0.33]], daring: [['mfs7000']], trafalgar: [['t2020']], astute: [['t2076']],
-  fubuki: [['t93sonar', 0.3]], yukikaze: [['t93sonar', 0.3]], akizuki: [['t93sonar', 0.3]], yubari: [['t93sonar', 0.3]], i19: [['t93sonar', 0.36]],
+  fubuki: [['t93sonar', 0.3]], yukikaze: [['t93sonar', 0.3]], akizuki: [['t93sonar', 0.3]], yubari: [['t93sonar', 0.3]], i19: [['t93sonar']],
   kirov: [['horsejaw']], udaloy: [['horsejaw']], sovremennyy: [['bullhorn', 0.33]], slava: [['bullhorn', 0.34]], kara: [['bullnose']], krivak: [['bullnose']], kronstadt: [['bullnose']], kashin: [['wolfpaw', 0.3]], grisha: [['argun', 0.26]], kiev: [['moosejaw']], neustrashimy: [['zvezda']], gorshkov: [['zarya']],
   foxtrot: [['hercules']], charlie: [['kerch']], alfa: [['alfaokean']], victor3: [['sharkgill']], akula: [['sharkgill']], oscar2: [['sharkgill']], kilo: [['rubikon']], severodvinsk: [['irtysh']], nanchang: [['sjd']],
   // Ships built from plans, where the books name the set.
@@ -22,7 +22,7 @@ const SET: Row = {
   ...keel('t93sonar', 0.3, 'mutsuki hatsuharu shigure asashio yugumo shimakaze matsu otori shimushu mikura kaibokan2 ch28 w19 kitakami nagara'),
   ...keel('t128', 0.3, 'stlaurent plover dragonfly bendigo sheffield penelope hobart'), ...keel('t170', 0.28, 'puma salisbury mermaid73'), ...keel('t184', 0.3, 'godavari'), ...keel('sgeraet', 0.32, 'z23'), ...keel('argun', 0.26, 'kotor kaszub'), ...bow('moosejaw', 'moskva'),
   ...keel('sqs23', 0.31, 'lutjens doria64 vveneto impavido baleares73'), ...keel('sqs56', 0.3, 'descubierta minerva yavuz hydra92'), ...keel('sqs4', 0.3, 'isuzu'), ...bow('sqs26', 'kongo atago07 maya20'), ...bow('oqs4', 'takanami'), ...bow('dsqs23', 'brandenburg sejong'), ...bow('sjd', 'lanzhou kunming'), ...keel('bullhorn', 0.33, 'guangzhou maanshan xuzhou'),
-  ...keel('qc', 0.34, 'tarpon sargo balao tench'), ...bow('sharkgill', 'su_typhoon su_delta4 su_sierra su_komsomolets'), ...bow('kerch', 'su_yankee su_delta1 su_delta2 su_delta3 su_victor1 su_victor2 su_papa'), ...keel('tamir', 0.34, 'su_whiskey su_quebec su_zulu'), ...bow('bqq5', 'sturgeon'), ...bow('t2020', 'ssn_swiftsure'),
+  ...keel('qc', 0.34, 'tarpon sargo balao tench'), ...bow('sharkgill', 'su_typhoon su_delta4 su_sierra su_komsomolets'), ...bow('kerch', 'su_yankee su_delta1 su_delta2 su_delta3 su_victor1 su_victor2 su_papa'), ...keel('tamir', 0.34, 'su_whiskey su_quebec su_zulu'), ...bow('bqq5', 'sturgeon'), ...bow('t2020', 'ssn_swiftsure hms_splendid'),
   ...bow('bullnose', 'kynda kanin'), ...keel('argun', 0.26, 'koni parchim2'), ...keel('hercules', 0.28, 'petya mirka poti'), ...keel('tamir', 0.28, 'sverdlov skoryy t43 t58'),
 };
 const TOWED: Record<string, [string, number][]> = { kirov: [['horsetail', -0.44]], udaloy: [['horsetail', -0.46]], kiev: [['marestail', -0.46]] };
@@ -34,7 +34,7 @@ function bowArray(y: Yard, id: string) {
   let last: [number, number, number] | undefined; for (let k = Math.ceil(h); k > h * 0.3; k--) { const r = ring.get(k); if (r) last = r; else if (last) ring.set(k, last); }
   const mid = (x: number) => { const r = ring.get(Math.round(x)); return r ? (r[1] + r[2]) / 2 : 0; };
   let x = h * 0.92; for (; x > h * 0.55; x -= 0.5) { const z = mid(x) - z0 / 2; let ok = true; for (let i = 0; i < m.length && ok; i += 3) { const r = ring.get(Math.floor(x + m[i] + 1)); ok = !!r && Math.hypot(m[i + 1] / r[0], (z + m[i + 2] - (r[1] + r[2]) / 2) / ((r[2] - r[1]) / 2)) < 0.97; } if (ok) break; }
-  y.fit(id, x, 0, mid(x) - z0 / 2);
+  y.fit(id, x, 0, mid(x) - z0 / 2); const r = ring.get(Math.round(x)); if (r) y.g.tube([x, 0, mid(x)], [x, 0, r[1] + 0.02], 0.3, 0.3, y.p.steel, 8); // its seat on the keel
 }
 export function hullSonar(y: Yard) {
   const have = y.fitted.some((f) => GEARS[f.id]?.kind === 'sonar' && !/tail|sqr/.test(f.id)); if (have) return;

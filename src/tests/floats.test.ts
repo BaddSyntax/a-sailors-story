@@ -32,3 +32,19 @@ test('escort helicopters come out of the hangar, fly, land and go back in', () =
     assert.equal(up, 1, id); assert.equal(down, 1, id); assert.ok(d.planes.every((p) => p.st === 'hangar'), id + ' ' + d.planes.map((p) => p.st).join());
   }
 });
+test('submarines bring a floatplane out of the hangar, fly it only on the surface, and stow it again', () => {
+  const boats = Object.values(SHIPS).filter((c) => c.type === 'SS' && c.air?.length); assert.ok(boats.length); const steps = (w: World, n: number, each?: () => void) => { for (let i = 0; i < n; i++) { w.over = -1; w.step(); each?.(); w.events.length = 0; } };
+  for (const c of boats) {
+    const id = c.id, w = alone(id, 6), s = w.ships[0], f = s.floats!, type = s.air[0].type, had = s.air[0].ready; assert.ok(f && f.gear.shed, id); assert.equal(f.planes.length, 0, id);
+    s.orderDepth = 20; steps(w, 600); assert.equal(launch(w, s, type, 'none', 1, { x: 6000, y: 6000 }), null, id); steps(w, 1500); assert.equal(w.planes.length + f.planes.length, 0, id + ' flew under water');
+    s.orderDepth = 0; let up = 0, down = 0, wet = 0, open = 0; steps(w, 13000, () => { for (const e of w.events) if (e.k === 'takeoff') up++; else if (e.k === 'landed') down++; open = Math.max(open, f.door); if (f.planes.some((p) => p.st === 'water' && p.z < 0)) wet++; for (const p of f.planes) assert.ok([p.x, p.y, p.z, p.r].every(Number.isFinite), id); if (w.flights[0]?.left === 0 && w.flights[0].phase !== 'home') recall(w, w.flights[0]); });
+    assert.equal(up, 1, id); assert.equal(down, 1, id); assert.ok(wet > 10 && open > 0.99, id); assert.equal(f.planes.length, 0, id + ' ' + f.planes.map((p) => p.st).join()); assert.equal(f.below[type], had, id); assert.ok(f.door < 0.01, id + ' hangar left open');
+    // Caught on deck when the boat dives.
+    const v = alone(id, 4), b = v.ships[0]; launch(v, b, type, 'none', 1, { x: 6000, y: 6000 }); steps(v, 200); assert.equal(b.floats!.planes.length, 1, id); b.orderDepth = 20; steps(v, 400); assert.equal(b.floats!.planes.length, 0, id); assert.equal(v.planes.length, 0, id); assert.equal(b.air[0].ready + b.air[0].turn.length, had - 1, id);
+  }
+});
+test('a boat under the computer comes up to fly her aircraft off and to take it back, and dives in between', () => {
+  const w = new World({ title: '', seed: 5, hour: 9, moon: 0.5, weather: makeWeather('clear', 3, Math.PI), depth: 4000, ships: [{ cls: 'hms_m2', side: 0, x: 0, y: 0, hdg: 0, ai: true, speed: 6 }] }), s = w.ships[0]; let up = 0, down = 0, deep = 0;
+  for (let i = 0; i < 60000 && !(down && s.depth > 5); i++) { w.over = -1; w.step(); for (const e of w.events) if (e.k === 'takeoff') up++; else if (e.k === 'landed') down++; w.events.length = 0; if (w.planes.length) deep = Math.max(deep, s.depth); }
+  assert.equal(up, 1); assert.equal(down, 1); assert.ok(deep > 8, 'stayed up'); assert.ok(s.depth > 5, 'did not dive again'); assert.ok(s.floats!.door < 0.01, 'hangar left open'); assert.equal(s.floats!.planes.length, 0);
+});

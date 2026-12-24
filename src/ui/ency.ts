@@ -42,28 +42,34 @@ export class Ency {
   open(id: string, via = false, scroll = 0) {
     if (via && this.id) this.trail.push({ id: this.id, at: this.$('.info')?.scrollTop ?? 0 }); const fresh = !this.page?.isConnected; this.id = id; this.one = -1; this.job++;
     if (fresh) {
-      const t = document.createElement('template'); t.innerHTML = `<div class="page clear"><div class="bar"><h2>Encyclopedia</h2><button id="back">Back</button></div><div class="ency"><div class="list"></div><div class="mid"><div class="tags"></div><div class="views">${VIEWS.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}<button id="vo" aria-label="Zoom out">−</button><button id="vi" aria-label="Zoom in">+</button><small></small></div></div><div class="info"></div></div></div>`;
+      const t = document.createElement('template'); t.innerHTML = `<div class="page clear"><div class="bar"><h2>Encyclopedia</h2><button id="back">Back</button></div><div class="ency"><div class="list"></div><div class="mid"><div class="tags"></div><div class="views"><div class="tst"></div>${VIEWS.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}<button data-t="open" id="tt">Test</button><button id="vo" aria-label="Zoom out">−</button><button id="vi" aria-label="Zoom in">+</button><small></small></div></div><div class="info"></div></div></div>`;
       this.page = t.content.firstElementChild as HTMLElement; this.$('#back').addEventListener('click', () => { this.host.tick(); this.trail = []; this.id = ''; this.host.menu(); });
-      this.page.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-o],[data-r],[data-v],[data-b],[data-d],#vi,#vo'); if (!b) return; this.host.tick(); const d = b.dataset; if (d.d) this.host.drive(d.d); else if (d.o) this.open(d.o, true); else if (d.r) this.pick(+d.r); else if (d.v) { this.room.glide(d.v as Look); this.lit(); } else if (d.b) { const q = this.trail.pop(); if (q) this.open(q.id, false, q.at); } else this.room.zoomBy(b.id === 'vi' ? 1.5 : 1 / 1.5); });
+      this.page.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-o],[data-r],[data-v],[data-b],[data-d],[data-t],#vi,#vo'); if (!b) return; this.host.tick(); const d = b.dataset; if (d.t) { if (d.t === 'open') { this.testing = !this.testing; this.tests(); } else this.room.order(d.t); } else if (d.d) this.host.drive(d.d); else if (d.o) this.open(d.o, true); else if (d.r) this.pick(+d.r); else if (d.v) { this.room.glide(d.v as Look); this.lit(); } else if (d.b) { const q = this.trail.pop(); if (q) this.open(q.id, false, q.at); } else this.room.zoomBy(b.id === 'vi' ? 1.5 : 1 / 1.5); });
     }
     // Choosing from the list starts afresh; stepping through weapons or radars keeps the way back to the ship.
     filterBar(this.$('.list'), id, (i) => { this.host.tick(); if (!/^[wg]:/.test(i)) this.trail = []; this.open(i); });
     const k = id.slice(0, 2), q = id.slice(2), info = this.$('.info'), back = this.trail.at(-1), room = this.room; let body: string;
     if (k === 'p:') { room.showPlane(q); body = this.plane(q); } else if (k === 'w:') { room.showWeapon(q); body = this.weapon(q); } else if (k === 'g:') { const g = GEARS[q]; room.showSet(q, paintOf(g.nation, g.year)); body = this.gear(g); } else { room.show(id); body = this.ship(SHIPS[id]); }
-    room.view('orbit'); if (k === 'w:' || k === 'g:') { room.az = -0.75; room.el = 0.34; } this.lit(); info.innerHTML = (back ? `<button class="bk" data-b="1">‹ Back to ${esc(ENTRIES.find((e) => e.id === back.id)?.name ?? '')}</button>` : '') + body; info.scrollTop = scroll;
+    room.view('orbit'); if (k === 'w:' || k === 'g:') { room.az = -0.75; room.el = 0.34; } this.lit(); info.innerHTML = (back ? `<button class="bk" data-b="1">‹ Back to ${esc(ENTRIES.find((e) => e.id === back.id)?.name ?? '')}</button>` : '') + body; info.scrollTop = scroll; this.tests();
     if (fresh) this.host.show(this.page!); this.hint(); this.tags(); if (k === 'g:') this.carriers(q);
+  }
+  private testing = innerWidth > 1100 && innerHeight > 640;
+  /** Buttons to fire the weapons, work the aircraft and craft, and damage the ship. */
+  private tests() {
+    const o = this.room.orders, el = this.$('.tst'); this.$('#tt').hidden = !o.length; this.$('#tt').classList.toggle('on', this.testing); el.hidden = !this.testing || !o.length; const rows: [string, string][] = [['fire', 'Fire'], ['air', 'Aircraft'], ['land', 'Craft'], ['sea', 'Sea'], ['hurt', 'Damage']];
+    el.innerHTML = rows.map(([k, n]) => { const b = o.filter(([q]) => q.startsWith(k) || (k === 'hurt' && q === 'mend')); return b.length ? `<div><b>${n}</b>${b.map(([q, l]) => `<button data-t="${q}"${q === 'mend' ? ' id="mend"' : ''}>${esc(b.length === 1 ? 'Fire the weapon' : l)}</button>`).join('')}</div>` : ''; }).join('') + '<i id="tst"></i>';
   }
   private lit() { this.page!.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === this.room.mode)); }
   private hint() { const g = this.room.grid; this.$('.views small').textContent = (g ? `Squares are ${g < 1 ? '10 cm' : g + ' m'}. ` : '') + 'Drag to turn. Right-drag or two fingers to move. Wheel, pinch, or + and − to zoom.'; }
 
   /** Look at one round alone, or at -1 go back to the mount. */
-  private pick(i: number) { this.one = i; const room = this.room; room.showWeapon(this.id.slice(2), i); room.view('orbit'); room.az = i < 0 ? -0.75 : -1.2; room.el = 0.34; this.lit(); this.page!.querySelectorAll<HTMLElement>('.info [data-r]').forEach((b) => b.classList.toggle('on', +b.dataset.r! === i)); this.hint(); this.tags(); }
+  private pick(i: number) { this.one = i; const room = this.room; room.showWeapon(this.id.slice(2), i); room.view('orbit'); room.az = i < 0 ? -0.75 : -1.2; room.el = 0.34; this.lit(); this.page!.querySelectorAll<HTMLElement>('.info [data-r]').forEach((b) => b.classList.toggle('on', +b.dataset.r! === i)); this.hint(); this.tags(); this.tests(); }
   private tags() { const el = this.$('.tags'), room = this.room; el.innerHTML = this.one >= 0 ? `<button class="rt" data-r="-1">‹ Show all</button>` : room.spots.map((s) => `<button class="tg" data-r="${s.i}">${esc(s.name)}</button>`).join(''); }
 
   /** Draw one picture, with the model in the clear space between the panels. */
   frame(dt: number) {
     const w = innerWidth, h = innerHeight, m = this.page?.isConnected ? this.$('.mid').getBoundingClientRect() : null; if (!m) { this.room.render(dt, 0, 0, 0); return; }
-    const v = this.$('.views').getBoundingClientRect(); this.room.render(dt, m.left, w - m.right, h - Math.max(m.top + 80, v.top), m.top); if (!this.$(`[data-v="${this.room.mode}"]`).classList.contains('on')) this.lit();
+    const v = this.$('.views').getBoundingClientRect(), st = this.page!.querySelector('#tst'); if (st) { const q = this.room.range?.state ?? ''; if (st.textContent !== q) st.textContent = q; } this.room.render(dt, m.left, w - m.right, h - Math.max(m.top + 80, v.top), m.top); if (!this.$(`[data-v="${this.room.mode}"]`).classList.contains('on')) this.lit();
     const tags = this.page!.querySelectorAll<HTMLElement>('.tg'), used: number[][] = []; this.room.spots.forEach((s, i) => { const t = tags[i]; if (!t) return; let [x, y] = this.room.project(s.at); const tw = t.offsetWidth, th = t.offsetHeight; x = Math.max(tw / 2 + 4, Math.min(m.width - tw / 2 - 4, x - m.left)); y = Math.max(4, Math.min(v.top - m.top - th - 4, y - m.top + 14)); for (const u of used) if (Math.abs(u[0] - x) < (u[2] + tw) / 2 + 4 && Math.abs(u[1] - y) < th + 3) y = u[1] + (y < u[1] ? -1 : 1) * (th + 4); used.push([x, y, tw]); t.style.transform = `translate(${(x - tw / 2).toFixed(1)}px,${y.toFixed(1)}px)`; });
   }
 

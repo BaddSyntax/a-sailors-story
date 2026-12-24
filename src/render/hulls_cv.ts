@@ -28,4 +28,4 @@ const dashes = (y: Yard, x0: number, x1: number, yy: number, z: number, w = 0.3,
 const wires = (y: Yard, xs: number[], w: number, z: number) => { for (const x of xs) { y.g.box(x, 0, z + 0.03, 0.09, w * 2, 0.04, DK, DK); two((s) => y.g.box(x, s * (w + 0.4), z, 0.7, 0.5, 0.18, y.p.steel, y.p.dark)); } };
 
 const e = (f: Entry['f'], paint: string, funnels: V3[]): Entry => ({ f, paint, funnels });
-export const HULLS_CV: Record<string, Entry> = { kiev: e(kiev, 'ussr', [[1, -6.9, 37]]) };
+export const HULLS_CV: Record<string, Entry> = { kiev: e(kiev, 'ussr', [[-5.5, -10.2, 37]]) };

@@ -36,11 +36,12 @@ import { fireChaff, how, jamming, knows } from './sim/ew.ts';
 import { PLANES } from './sim/planedefs.ts';
 import { LIMIT } from './sim/damage.ts';
 import { className } from './sim/classnames.ts';
+import { HELM, HelmPanel } from './ui/helm.ts';
 import { byName, listName } from './sim/listing.ts';
 import type { ShipClass } from './sim/shipdef.ts';
 import { Tutor, lessonList } from './ui/tutor.ts';
 import type { Lesson } from './sim/lessons.ts';
-import { airLeft, cavitating, cavSpeed, hasSnort, noiseWord, nuclear, PERISCOPE, snorting } from './sim/subs.ts';
+import { airLeft, cavitating, cavSpeed, hasSnort, noiseWord, nuclear, PERISCOPE, snorting, trail } from './sim/subs.ts';
 
 declare const __BUILT__: string, __VERSION__: string, __BUILD__: number;
 
@@ -52,7 +53,7 @@ try { Object.assign(opts, JSON.parse(localStorage.getItem('sailor.opts') ?? '{}'
 const quality = (): Quality => ({ ...QUALITY[opts.preset] ?? QUALITY.high, brightness: opts.brightness, weatherFx: opts.weatherFx, wakes: opts.wakes && QUALITY[opts.preset]?.wakes !== false });
 document.documentElement.style.setProperty('--s', String(opts.scale));
 
-const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r);
+const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r, view.sea.tex);
 snd.vol = opts.volume;
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
 let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null, stp: StoresPanel | null = null, flt: FleetPanel | null = null;
@@ -139,7 +140,7 @@ function gameUi() {
   <div class="tr panel">${scopesOf(s.cls).length ? '<canvas id="scope" width="340" height="340"></canvas>' : ''}<div class="tabs">${s.cls.radar.length ? '<button id="rad">Radar</button>' : ''}${s.cls.sonar ? '<button id="son">Sonar</button>' : ''}<button id="mapb">Map</button><button id="quit">${driven() ? 'Leave' : 'Menu'}</button></div><div class="tgt" id="tgt"><div class="nav"><button id="tp" aria-label="Previous target">‹</button><button id="ti" title="More about this target"></button><button id="tn" aria-label="Next target">›</button></div><div id="tst"></div></div></div>
   <div class="tv" id="tv" hidden><div class="hd"><span id="tvn"></span><button id="tvo" aria-label="Zoom out">−</button><button id="tvi" aria-label="Zoom in">+</button><button id="tvx" aria-label="Close the target view">×</button></div><div class="hole"></div><div class="ft" id="tvf"></div></div>
   <div class="log" id="log"></div>
-  <div class="bl panel"><div class="col"><span id="thl">Engine</span><input id="th" class="v" type="range" min="-0.3" max="1" step="0.05" aria-label="Engine throttle"></div>${sub ? '<div class="col"><span id="dl">Depth</span><input id="dep" class="v" type="range" min="-200" max="0" step="1" aria-label="Ordered depth"></div>' : ''}<div class="col helm"><span id="rl">Rudder</span><input id="ru" type="range" min="-1" max="1" step="0.1" value="0" aria-label="Rudder"><div><button id="mid" title="Hold this heading">Steady</button><button id="ctr" title="Centre the view on your ship">Centre</button></div></div></div>
+  ${HELM(sub)}
   <div class="bats" id="bats"></div><div class="hint panel" id="hint" hidden></div>
   <div class="br">${s.cls.belt > 60 ? '<button id="ammo">AP</button>' : ''}<button id="tvb">Target view</button><button id="auto">All auto</button>${s.air.length ? '<button id="airb">Air ops</button>' : ''}<button id="dcb">Damage</button><button id="stb">Stores</button><button id="flb">Fleet</button><button id="snb">Sensors</button>${s.cls.year > 1950 && s.cls.radar.length && !sub ? '<button id="emc">Radar: on</button>' : ''}${s.cls.ecm && s.cls.year > 1950 ? '<button id="chf">Chaff</button><button id="jam">Jammer: auto</button>' : ''}${sub ? '<button id="pd" title="Go to periscope depth">Periscope</button>' : ''}${hasSnort(s.cls) ? '<button id="srt" title="Run the diesels at periscope depth">Snorkel</button>' : ''}${s.cls.tow ? '<button id="tow">Array: in</button>' : ''}${s.cls.mounts.some((m) => { const q = WEAPONS[m.w]; return (q.kind === 'msl' || q.kind === 'torp') && q.nuke; }) ? '<button id="nuk">Nuclear: locked</button>' : ''}${starGun(s) >= 0 ? '<button id="star">Star shell</button>' : ''}${s.cls.sweep ? '<button id="swp">Sweep: in</button>' : ''}${s.cls.mounts.some((m) => isMine(m.w)) ? '<button id="lay">Lay mines</button>' : ''}${s.cls.searchlights ? '<button id="lite">Searchlight</button>' : ''}${s.cls.smoke ? '<button id="smk">Smoke</button>' : ''}<button id="fire" class="fire">FIRE</button></div>`;
   show(...([...tmp.children] as HTMLElement[])); bindTime();
@@ -163,8 +164,7 @@ function gameUi() {
     const w = WEAPONS[s.cls.mounts[b.mounts[0]].w], e = h(`<div class="bat"><button class="top" title="Select ${b.label}">${ICONS[w.icon]}<span class="nm">${b.label}</span><span class="side">${b.side === 'P' ? 'PORT' : b.side === 'S' ? 'STARBOARD' : '&nbsp;'}</span><span class="st"></span><span class="ac"></span></button><button class="mode"></button></div>`);
     click(e, '.top', () => { sel = sel === i ? -1 : i; }); click(e, '.mode', () => { const q = s.bats[i]; q.auto = !q.auto; q.salvo = 0; }); $('#bats').append(e);
   });
-  const th = $('#th') as HTMLInputElement; th.value = String(s.throttle); th.addEventListener('input', () => (s.throttle = +th.value));
-  const ru = $('#ru') as HTMLInputElement; ru.addEventListener('input', () => { s.waypoint = null; s.orderHdg = null; s.helm = +ru.value; });
+  helm = new HelmPanel(ui, world, s);
   const dp = $('#dep') as HTMLInputElement | null; if (dp) { dp.min = String(-(s.cls.maxDepth ?? 200)); dp.value = String(-s.orderDepth); dp.addEventListener('input', () => (s.orderDepth = -dp.value)); }
   click(ui, '#mid', steady); click(ui, '#ctr', () => { follow = true; chase = -1; }); click(ui, '#fire', fire); click(ui, '#quit', leave);
   click(ui, '#auto', () => { const all = s.bats.every((b) => b.auto); s.bats.forEach((b) => { b.auto = !all; b.salvo = 0; }); });
@@ -207,6 +207,7 @@ function aimWindow() {
   const r = $('.hole', e).getBoundingClientRect(), L = o ? o.cls.L * 1.5 : 90, t = o ?? p!; view.inset = { x: t.x, y: t.y, mpp: Math.max(L / r.width, (o ? o.cls.L * 1.1 : 60) / r.height) * tvz, px: r.left, py: r.top, w: r.width, h: r.height, id: o ? o.id : -1 };
 }
 function setTarget(id: number) { if (!me) return; me.airPick = -1; me.targetId = id; me.bats.forEach((b) => { if (!b.auto) { b.targetId = id; b.aim = null; } }); }
+let helm: HelmPanel | null = null;
 function steady() { if (!me) return; me.helm = null; me.waypoint = null; me.orderHdg = me.hdg; const r = $('#ru') as HTMLInputElement | null; if (r) r.value = '0'; }
 function watchUi() {
   const tmp = document.createElement('div'); tmp.innerHTML = `${timeBar()}<div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs"><button id="rad">Radar</button><button id="son">Sonar</button><button id="snb">Sensors</button></div></div><div class="log" id="log" style="top:12px"></div><div class="watch panel"><button id="pv" aria-label="Previous ship">‹</button><span id="who"></span><button id="nx" aria-label="Next ship">›</button><button id="nb">New battle</button><button id="quit">Menu</button></div>`;
@@ -230,7 +231,7 @@ function tap(px: number, py: number) {
   if (best >= 0) { if (sel >= 0) { const b = s.bats[sel]; b.targetId = best; b.aim = null; s.targetId = best; if (!b.auto) { if (WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w].kind === 'msl') b.salvo++; else world.fire(s, sel); } } else { setTarget(best); if (foe!.el.hidden) only(foe!); } snd.click(); }
   else if (sel < 0 && Math.hypot(view.sx(s.x) - px, view.sy(s.y) - py) < Math.max(26, (s.cls.L * 0.45) / view.mpp) && onOwn(s, px, py)) { toggleRings(); snd.click(); }
   else if (sel >= 0) { const b = s.bats[sel]; if (!b.auto) { b.aim = p; b.targetId = -1; } }
-  else { s.waypoint = p; s.helm = null; s.orderHdg = null; const r = $('#ru') as HTMLInputElement | null; if (r) r.value = '0'; if (s.throttle < 0.1) { s.throttle = 0.5; ($('#th') as HTMLInputElement).value = '0.5'; } }
+  else { s.waypoint = p; s.helm = null; s.orderHdg = null; const r = $('#ru') as HTMLInputElement | null; if (r) r.value = '0'; if (s.throttle < 0.1) s.throttle = 0.5; }
 }
 
 /** On the hull itself, or on her mark when she is drawn small. */
@@ -240,9 +241,9 @@ const onOwn = (s: Ship, px: number, py: number) => { if (s.cls.L / view.mpp < 60
 const gl = $('#gl') as HTMLCanvasElement, ptr = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, slide = false, midX = 0, midY = 0; const start = { t: 0, x: 0, y: 0, vx: 0, vy: 0, follow: true, chase: -1 };
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 const zoomAt = (f: number, px: number, py: number) => { const a = view.worldAt(px, py); targetMpp = view.mpp = clamp(view.mpp * f, 0.035, 160); if (!follow) { const b = view.worldAt(px, py); view.x += a.x - b.x; view.y += a.y - b.y; } };
-gl.addEventListener('pointerdown', (e) => { snd.start(); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
+gl.addEventListener('pointerdown', (e) => { snd.start(); if (mode === 'ency') room.aimAt(e.clientX, e.clientY); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
 gl.addEventListener('pointermove', (e) => {
-  const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  if (mode === 'ency') room.aimAt(e.clientX, e.clientY); const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (mode === 'ency') { const X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2; room.pan(X - midX, Y - midY); room.zoomBy(d / (pinch || d), X, Y); midX = X; midY = Y; } else zoomAt((pinch || d) / d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch = d; }
   else if (moved > 8) { if (mode === 'ency') { if (slide) room.pan(dx, dy); else room.swipe(dx, dy); } else if (mode !== 'menu') { follow = false; chase = -1; view.x -= dx * view.mpp; view.y += dy * view.mpp; } }
 });
@@ -261,7 +262,7 @@ addEventListener('keydown', (e) => {
   if (mode !== 'play' && mode !== 'watch') return; const k = e.key.toLowerCase(), s = me;
   if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; } else if (k === 'm' && amap && mode === 'play') amap.toggle();
   if (!s) return; const th = $('#th') as HTMLInputElement, ru = $('#ru') as HTMLInputElement;
-  if (k === 'w' || k === 's') { s.throttle = clamp(s.throttle + (k === 'w' ? 0.1 : -0.1), -0.3, 1); th.value = String(s.throttle); } else if (k === 'a' || k === 'd') { s.waypoint = null; s.orderHdg = null; s.helm = clamp((s.helm ?? 0) + (k === 'd' ? 0.25 : -0.25), -1, 1); ru.value = String(s.helm); } else if (k === 'x') steady(); else if (k === 'f') fire(); else if (k >= '1' && k <= '9' && +k <= s.bats.length) sel = sel === +k - 1 ? -1 : +k - 1; else if (k === 'escape') sel = -1; else if (k === 'arrowright' || k === ']') cycle(1); else if (k === 'arrowleft' || k === '[') cycle(-1); else if (k === 't') tv = !tv; else if (k === 'i') only(foe!); else if (k === 'r') toggleRings();
+  if (k === 'w' || k === 's') { helm!.notch(k === 'w' ? 1 : -1); } else if (k === 'a' || k === 'd') { s.waypoint = null; s.orderHdg = null; s.helm = clamp((s.helm ?? 0) + (k === 'd' ? 0.25 : -0.25), -1, 1); ru.value = String(s.helm); } else if (k === 'x') steady(); else if (k === 'f') fire(); else if (k >= '1' && k <= '9' && +k <= s.bats.length) sel = sel === +k - 1 ? -1 : +k - 1; else if (k === 'escape') sel = -1; else if (k === 'arrowright' || k === ']') cycle(1); else if (k === 'arrowleft' || k === '[') cycle(-1); else if (k === 't') tv = !tv; else if (k === 'i') only(foe!); else if (k === 'r') toggleRings();
 });
 addEventListener('resize', () => { view.resize(); hud.resize(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') paused = true; });
 
@@ -279,7 +280,7 @@ function drain(simDt: number) {
     if (!audible) continue;
     if (e.k === 'muzzle') snd.gun(e.gun.cal, near(e.x, e.y), fast); else if (e.k === 'splash') { if (e.cal > 60) snd.splash(e.cal, near(e.x, e.y)); } else if (e.k === 'hit') { if (e.cal > 60) snd.boom(e.cal / 200, near(e.x, e.y), fast); } else if (e.k === 'explode') snd.boom(e.size, near(e.x, e.y), fast); else if (e.k === 'under') snd.under(near(e.x, e.y), e.depth); else if (e.k === 'mlaunch') snd.missile(e.len, near(e.x, e.y), fast); else if (e.k === 'flak') snd.flak(near(e.x, e.y) + e.z, e.size); else if (e.k === 'airkill') snd.boom(1, near(e.x, e.y) + e.z, fast); else if (e.k === 'takeoff') { if (e.jet) snd.jet(near(e.x, e.y)); } else if (e.k === 'nuke') snd.nuke(near(e.x, e.y), fast);
   }
-  world.events.length = 0; if (simDt > 0) for (const p of world.torps) if (p.aliveT > 0 && (mode !== 'play' || p.w.wake || world.ships[p.from].side === me?.side) && Math.random() < simDt * 5) view.torpedoTrack(p.x, p.y, p.w.wake);
+  world.events.length = 0; if (simDt > 0) for (const p of world.torps) if (p.aliveT > 0 && (mode !== 'play' || p.w.wake || world.ships[p.from].side === me?.side) && Math.random() < simDt * 5) view.torpedoTrack(p.x, p.y, trail(p.w));
 }
 let uiT = 0, scoped = -1;
 function refresh(dt: number) {
@@ -293,8 +294,7 @@ function refresh(dt: number) {
   set('#hd', fmt(s.hdg) + '°'); set('#sp', (s.spd / KTS).toFixed(0) + ' kts'); set('#dpt', s.depth.toFixed(0) + ' m'); set('#en', Math.round(s.energy * 100) + '%'); if ($('#subl')) { const n = cavitating(s); set('#subl', s.depth <= 3 ? 'Surfaced' : `Noise: ${noiseWord(s)}${n ? '' : `. Cavitates above ${Math.floor(cavSpeed(s))} kts`}${nuclear(s.cls) ? '' : `. Air ${airLeft(s).toFixed(0)} h`}`); $('#subl').classList.toggle('bad', n || snorting(s) || s.breath < 0.1); $('#pd').classList.toggle('on', s.orderDepth === PERISCOPE); if ($('#srt')) { set('#srt', !s.snort ? 'Snorkel' : snorting(s) ? 'Snorkelling' : 'Snorkel: ready'); $('#srt').classList.toggle('on', s.snort); } } const hp = clamp(s.hp / s.maxHp, 0, 1); $('#hp').style.width = hp * 100 + '%'; $('#hpb').style.width = clamp(1 - s.flood.reduce((a, b) => a + b, 0) / 10 / LIMIT(s), 0, 1) * 100 + '%'; $('#hp').style.background = hp > 0.6 ? 'var(--green)' : hp > 0.3 ? 'var(--gold)' : 'var(--red)';
   if (s.landing) { lando?.tick(); set('#lnt', landText(world, s)); } const fl = s.flood.reduce((a, b) => a + b, 0) * 10, li = Math.abs(s.list * 57.3), st = [s.out ? 'Abandon ship' : '', li > 3 ? `Listing ${li.toFixed(0)}° ${s.list > 0 ? 'port' : 'starboard'}` : '', s.fire > 0.1 ? (s.fire > 3 ? 'Major fire' : 'Fire') : '', fl > 1 ? `Flooding ${fl.toFixed(0)}%` : '', s.steering < 0.7 ? 'Steering damaged' : '', s.engine < 0.7 ? 'Engines damaged' : '', s.cls.radar.length && !s.radarOk ? 'Radar out' : ''].filter(Boolean); set('#stat', st.join(', '));
   set('#ord', world.boss >= 0 && s.order ? `Orders: ${orderText(world, s.side, s.order)}` : ''); $('#flb').classList.toggle('on', !!flt && !flt.el.hidden);
-  { const th = $('#th') as HTMLInputElement; if (document.activeElement !== th && Math.abs(+th.value - s.throttle) > 0.03) th.value = String(s.throttle); }
-  set('#thl', s.throttle <= -0.05 ? 'Astern' : s.throttle < 0.05 ? 'Stop' : Math.round(s.throttle * 100) + '%'); set('#dl', Math.round(s.orderDepth) + ' m'); const rd = s.helm ?? (s.orderHdg !== null ? null : 0); set('#rl', rd === null ? (s.waypoint ? 'To waypoint' : `Hold ${fmt(s.orderHdg!)}°`) : rd === 0 ? 'Midships' : `${rd < 0 ? 'Port' : 'Stbd'} ${Math.abs(Math.round(rd * 35))}°`);
+  helm!.tick(); set('#dl', Math.round(s.orderDepth) + ' m'); 
   [...$('#bats').children].forEach((e, i) => { const b = s.bats[i], d = s.cls.batteries[i], ms = d.mounts.map((m) => s.mounts[m]), alive = ms.filter((m) => m.hp > 0), w = WEAPONS[s.cls.mounts[d.mounts[0]].w], rdy = w.kind === 'dc' ? alive.filter((m) => m.load <= 0 && m.ammo > 0).length : alive.filter((m) => m.onTarget && m.load <= 0 && m.ammo > 0).length, am = alive.reduce((a, m) => a + m.ammo, 0), ld = Math.min(999, ...alive.map((m) => m.load)); e.classList.toggle('sel', sel === i); e.classList.toggle('dead', !alive.length || !am); const q = $('.st', e); q.className = 'st' + (rdy ? ' rdy' : ''); q.textContent = !alive.length ? 'Destroyed' : !am ? 'Empty' : `${rdy ? (w.kind === 'msl' ? 'Ready' : rdy + '/' + d.mounts.length + ' ready') : ld > 1 && ld < 998 ? 'Load ' + Math.ceil(ld) + 's' : alive.some((m) => m.air >= 0) ? 'At aircraft' : (w.kind === 'msl' && w.role === 'sam' ? b.airId < 0 : b.targetId < 0 && !b.aim) ? 'No target' : 'No bearing'} · ${am > 9999 ? Math.round(am / 1000) + 'k' : am}`; const m = $('.mode', e); m.textContent = b.auto ? 'Auto' : 'Manual'; m.classList.toggle('on', b.auto); const sc = score(s, i), ac = $('.ac', e), at = sc.fired ? `${percent(sc)} hits` : ''; if (ac.textContent !== at) { ac.textContent = at; ac.title = `${sc.hit} of ${sc.fired}`; } });
   $('#airb')?.classList.toggle('on', !!panel && !panel.el.hidden); if ($('#nuk')) { set('#nuk', nukes === 0 ? 'Nuclear: locked' : nukes === 1 ? 'Confirm release' : 'NUCLEAR ARMED'); $('#nuk').classList.toggle('on', nukes === 2); }
   $('#ammo') && set('#ammo', `Shell: ${s.bats[0].ammo}`); $('#lite')?.classList.toggle('on', s.lightOn); $('#smk')?.classList.toggle('on', s.smokeOn); if ($('#chf')) { set('#chf', `Chaff: ${s.chaff}`); const j = jamming(world, s); set('#jam', s.jamOn ? 'Jammer: on' : j ? 'Jamming' : 'Jammer: auto'); $('#jam').classList.toggle('on', j); } if ($('#tow')) { set('#tow', s.tow === 0 && !s.towOut ? 'Array: in' : s.tow === 1 && s.towOut ? 'Array: out' : `Array: ${Math.round(s.tow * 100)}%`); $('#tow').classList.toggle('on', s.towOut); } if ($('#emc')) { set('#emc', s.radarOn ? 'Radar: on' : 'Radar: silent'); $('#emc').classList.toggle('on', s.radarOn); } if ($('#swp')) { set('#swp', s.swept === 0 && !s.sweepOut ? 'Sweep: in' : s.swept === 1 && s.sweepOut ? `Sweep: ${s.cleared} cut` : `Sweep: ${Math.round(s.swept * 100)}%`); $('#swp').classList.toggle('on', s.sweepOut); } if ($('#lay')) { set('#lay', `${s.laying ? 'Laying' : 'Lay mines'}: ${s.cls.mounts.reduce((n, m, i) => n + (isMine(m.w) ? s.mounts[i].ammo : 0), 0)}`); $('#lay').classList.toggle('on', s.laying); } $('#auto').classList.toggle('on', s.bats.every((b) => b.auto)); $('#rad')?.classList.toggle('on', scope === 'radar'); $('#son')?.classList.toggle('on', scope === 'sonar');

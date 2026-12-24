@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OVER } from '../render/sea.ts';
+import type { Seaway } from '../sim/seaway.ts';
 
 /** Drawing order: solid things 0, the sea 5, its foam 6, then see-through parts above the water, such as rotor discs, which leave no depth for the sea to stop at. */
 const SEA = 5, FOAM = 6, AFTER = 8, BEFORE = 4;
@@ -12,16 +13,29 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 const FAR = `vec3 farOff(vec3 d,float u){vec3 a=d.z>0.?mix(vec3(.50,.61,.67),vec3(.13,.25,.36),pow(min(1.,d.z*2.2),.6)):mix(vec3(.40,.52,.58),vec3(.03,.12,.17),pow(min(1.,-d.z*5.),.5));
 vec3 b=mix(vec3(.022,.17,.215),d.z>0.?vec3(.09,.36,.39):vec3(.008,.07,.11),smoothstep(0.,d.z>0.?.8:.3,abs(d.z)));return mix(a,b,u);}`;
 
+/** Rollers in the ship's own frame: wave number forward and to port, phase, height. All zero in a calm. */
+const SW = { sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, rough: { value: 0 } };
+const SWELL = `uniform vec4 sw[5];uniform float rough;float swell(vec2 p){float h=0.;if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z);return h;}`;
+/** Fine near the ship, where the rollers are seen, and coarse out to the horizon; radii in ship lengths over 70. */
+function disc() {
+  const r = [0]; for (let q = 0; r[r.length - 1] < 70; ) { q = r[r.length - 1]; r.push(Math.min(70, q < 0.6 ? q + 0.02 : q < 3 ? q * 1.07 : q * 1.4)); } const N = 160, p: number[] = [], ix: number[] = [];
+  r.forEach((d, j) => { for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI; p.push((Math.cos(a) * d) / 70, (Math.sin(a) * d) / 70, 0); if (j) { const k = (i + 1) % N, A = (j - 1) * N, B = j * N; ix.push(A + i, B + i, B + k, A + i, B + k, A + k); } } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
+}
+const DROPS = 420;
+
 /** The sea round a ship on show: rippled and nearly opaque from above, a bright ceiling from below. */
 export class Pool {
   m: THREE.Group; private sea: THREE.Mesh; private sky: THREE.Mesh; private foam: THREE.Mesh | null = null; private foamMat: THREE.ShaderMaterial;
-  private u = { t: { value: 0 }, run: { value: 0 }, L: { value: 100 }, under: { value: 0 }, /** the surface across the eye, as a height on screen from -1 to 1: below it one looks through water */ line: { value: -9 }, clear: { value: 0 }, sun: { value: new THREE.Vector3(0.33, -0.58, 0.75) } };
+  private drops: THREE.Points; private fly = new Float32Array(DROPS * 5); private next = 0;
+  private u = { ...SW, /** force of the wind, how much it ruffles the water, and where it blows to, forward and to port */ force: { value: 0 }, rip: { value: 1 }, wd: { value: new THREE.Vector2(-1, 0) }, hs: { value: 1 }, t: { value: 0 }, run: { value: 0 }, L: { value: 100 }, under: { value: 0 }, /** the surface across the eye, as a height on screen from -1 to 1: below it one looks through water */ line: { value: -9 }, clear: { value: 0 }, sun: { value: new THREE.Vector3(0.33, -0.58, 0.75) } };
   constructor() {
     const mat = new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u,
-      vertexShader: 'varying vec3 w;varying vec2 q;uniform float L;void main(){w=vec3(position.xy*L*70.,0.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);q=gl_Position.yw;}',
-      fragmentShader: `varying vec3 w;varying vec2 q;uniform float t,run,L,clear,line;uniform vec3 sun;${NOISE}${FAR}
+      vertexShader: SWELL + 'varying vec3 w;varying vec2 q;uniform float L;void main(){w=vec3(position.xy*L*70.,0.);w.z=swell(w.xy)*exp(-max(0.,length(w.xy)-L*2.)/L);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);q=gl_Position.yw;}',
+      fragmentShader: `varying vec3 w;varying vec2 q;uniform float t,run,L,clear,line,force,rip,hs;uniform vec2 wd;uniform vec3 sun;${SWELL}${NOISE}${FAR}
       float H(vec2 p,float px){float s=sqrt(L/120.);p/=s;px/=s;float a=.0;a+=(n(p*.10+t*vec2(.05,.08))-.5)*3.*(1.-smoothstep(2.,8.,px));a+=(n(p*.34+t*vec2(.14,.2))-.5)*1.15*(1.-smoothstep(.7,3.,px));a+=(n(p*.95-t*vec2(.3,.16))-.5)*.44*(1.-smoothstep(.25,1.,px));a+=(n(p*2.6+t*vec2(.2,-.5))-.5)*.17*(1.-smoothstep(.1,.4,px));return a*s*.34;}
-      void main(){vec2 p=w.xy+vec2(run,0.);float px=max(length(dFdx(p)),length(dFdy(p)))*.5,e=max(L/900.,px*.7),a=H(p,px);vec3 N=normalize(vec3(a-H(p+vec2(e,0.),px),a-H(p+vec2(0.,e),px),e));
+      void main(){vec2 p=w.xy+vec2(run,0.);float px=max(length(dFdx(p)),length(dFdy(p)))*.5,e=max(L/900.,px*.7),a=H(p,px);vec2 gs=vec2(0.);float rel=0.;if(rough>0.){for(int i=0;i<5;i++){float r=dot(sw[i].xy,w.xy)+sw[i].z;gs+=sw[i].xy*sw[i].w*sin(r)*smoothstep(3.,9.,6.283/max(length(sw[i].xy),1e-4)/px);rel+=sw[i].w*cos(r);}rel=clamp(rel/(hs*.5+.05),-1.4,1.4);}
+        vec3 N=normalize(vec3(rip*(a-H(p+vec2(e,0.),px))/e+gs.x,rip*(a-H(p+vec2(0.,e),px))/e+gs.y,1.));
         vec3 V=normalize(cameraPosition-w);bool below=cameraPosition.z<0.;if(clear<.5&&(q.x/q.y<line)!=below)discard;float d=length(w.xy),fade=exp(-max(0.,d-L)/(L*(below?1.3:9.))),al;vec3 c,back=farOff(-V,below?1.:0.);
         if(below){
           // From underneath: a window of light overhead, and a mirror of the deep outside it.
@@ -30,21 +44,42 @@ export class Pool {
         }else{
           float f=.02+.98*pow(1.-clamp(dot(N,V),0.,1.),5.);vec3 R=reflect(-V,N);R.z=abs(R.z);vec3 S=farOff(R,0.);
           c=mix(vec3(.016,.075,.105)+vec3(.014,.040,.046)*clamp(.5+a*1.1/sqrt(L/120.),0.,1.),S,f);float g=pow(max(dot(R,sun),0.),190.);c+=vec3(1.,.95,.85)*g*.8*smoothstep(.02,.3,px);al=mix(.80,.99,smoothstep(.0,.45,f));
+          if(force>2.5){vec2 b=vec2(dot(p,wd),dot(p,vec2(-wd.y,wd.x)));float cap=smoothstep(2.5,8.5,force),big=rough*smoothstep(3.5,6.,force),m=n(b*vec2(.11,.05)+t*.03)*.55+n(b*vec2(.42,.21)-t*.06)*.3+n(p*1.3)*.15+rel*big*.2,s=smoothstep(.62,.86,n(vec2(b.x*.018+n(b*.05)*.5,b.y*.30))*.6+n(vec2(b.x*.05,b.y*.85))*.4)*smoothstep(4.6,9.,force);
+            c+=vec3(.0,.055,.055)*big*smoothstep(.2,1.2,rel);float lace=.45+.55*smoothstep(.3,.7,n(p*2.1+t*.2));c=mix(c,vec3(.78,.84,.85),clamp(smoothstep(mix(.98,.70,cap),mix(1.04,.84,cap),m)*lace+s*.5*lace,0.,.9)*(1.-smoothstep(1.5,7.,px)*.6));}
         }
         if(clear>.5){float edge=1.-smoothstep(.45,.72,d/L);gl_FragColor=vec4(c,(.16+.1*al)*edge);}else gl_FragColor=vec4(mix(back,c,fade),mix(1.,al,fade));
         #include <colorspace_fragment>
       }` });
-    this.sea = new THREE.Mesh(new THREE.CircleGeometry(1, 48), mat); this.sea.renderOrder = SEA; this.sea.frustumCulled = false;
+    this.sea = new THREE.Mesh(disc(), mat); this.sea.renderOrder = SEA; this.sea.frustumCulled = false;
     this.sky = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: { line: this.u.line, inv: { value: new THREE.Matrix4() } }, vertexShader: 'varying vec4 q;varying float y;uniform mat4 inv;void main(){y=position.y;q=inv*vec4(position.xy,1.,1.);gl_Position=vec4(position.xy,.9999,1.);}',
       fragmentShader: `varying vec4 q;varying float y;uniform float line;${FAR}void main(){float e=y-line;gl_FragColor=vec4(farOff(normalize(q.xyz/q.w),step(e,0.))+vec3(.16,.2,.2)*(1.-smoothstep(0.,.012,abs(e))),1.);
       #include <colorspace_fragment>
       }` })); this.sky.renderOrder = -10; this.sky.frustumCulled = false;
     this.sky.onBeforeRender = (_r, _s, cam) => { const m = (this.sky.material as THREE.ShaderMaterial).uniforms.inv.value as THREE.Matrix4, v = cam.matrixWorld.clone().setPosition(0, 0, 0); m.copy((cam as THREE.PerspectiveCamera).projectionMatrixInverse).premultiply(v); };
-    this.foamMat = new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u, vertexShader: 'attribute float s;varying float o;varying vec2 w;void main(){o=s;w=position.xy;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}',
+    this.foamMat = new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u, vertexShader: SWELL + 'attribute float s;varying float o;varying vec2 w;void main(){o=s;w=position.xy;gl_Position=projectionMatrix*viewMatrix*vec4(w,position.z+swell(w),1.);}',
       fragmentShader: `varying float o;varying vec2 w;uniform float t,run,L,under;${NOISE}void main(){vec2 p=w+vec2(run,0.);float k=1.-o,b=n(p*vec2(.45,1.3)+t*.2)*.6+n(p*vec2(1.7,3.4)-t*.35)*.4;float a=smoothstep(.50,.95,k*.62+b*.62)*.8+smoothstep(.86,1.,k)*.35;gl_FragColor=vec4(mix(vec3(.86,.92,.93),vec3(.42,.72,.72),under),min(.85,a));
       #include <colorspace_fragment>
       }` });
-    this.m = new THREE.Group(); this.m.add(this.sky, this.sea); this.m.visible = false;
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DROPS * 3), 3)); g.setAttribute('a', new THREE.BufferAttribute(new Float32Array(DROPS * 2), 2));
+    this.drops = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } }, vertexShader: 'attribute vec2 a;varying float o;uniform float px;void main(){o=a.x;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_PointSize=min(90.,a.y*px*projectionMatrix[1][1]/gl_Position.w);}',
+      fragmentShader: `varying float o;${NOISE}void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=smoothstep(1.,.1,r+(n(p*2.3+o*9.)-.5)*.9);gl_FragColor=vec4(.90,.94,.95,k*o*.6);if(gl_FragColor.a<.01)discard;}` }));
+    this.drops.frustumCulled = false; this.drops.renderOrder = AFTER; this.drops.visible = false; this.drops.onBeforeRender = (r) => { (this.drops.material as THREE.ShaderMaterial).uniforms.px.value = r.domElement.height / 2; };
+    this.m = new THREE.Group(); this.m.add(this.sky, this.sea, this.drops); this.m.visible = false;
+  }
+  /** Lay the weather on the water. The ship heads north in it. */
+  way(s: Seaway | null) {
+    const u = this.u, f = s?.force ?? 0, on = !!s && s.hs > 0.15; u.force.value = f; u.rough.value = on ? 1 : 0; u.hs.value = s?.hs ?? 1; u.rip.value = s ? Math.min(1, 0.12 + f * 0.3) : 1; if (s) u.wd.value.set(Math.cos(s.dir), -Math.sin(s.dir)); this.drops.visible = on; this.fly.fill(0);
+    if (!on) for (const q of u.sw.value) q.set(0, 0, 0, 0);
+  }
+  get clock() { return this.u.t.value; } get gone() { return this.u.run.value; }
+  /** Put the rollers where they are now. */
+  roll(s: Seaway) { const T = this.clock, R = this.gone; s.trains.forEach((q, i) => { const c = Math.cos(q.dir), n = Math.sin(q.dir); this.u.sw.value[i].set(q.k * c, -q.k * n, (q.k * c * R - q.w * T + q.ph) % (2 * Math.PI), q.a); }); }
+  /** Water thrown up on both sides of the stem, `hit` 0 to 1, and what is already in the air, carried by the wind felt aboard. */
+  spray(dt: number, hit: number, L: number, hb: (x: number) => number, v: number, wx: number, wy: number) {
+    const F = this.fly, P = this.drops.geometry.attributes.position as THREE.BufferAttribute, A = this.drops.geometry.attributes.a as THREE.BufferAttribute, R = Math.random, w = 0.6 + L * 0.006;
+    if (hit > 0.05) for (let i = Math.round(6 + hit * 22); i > 0; i--) { const j = (this.next = (this.next + 1) % DROPS), x = L * (0.485 - R() * 0.09), s = i % 2 ? 1 : -1; P.setXYZ(j, x, s * (hb(x) + 0.3), 0.5 + R() * 2); F.set([-v * (0.1 + 0.3 * R()), s * (1.5 + 7 * hit * R()), 3 + (5 + L * 0.02) * hit * R(), 1, w * (0.7 + 1.3 * R())], j * 5); }
+    for (let j = 0; j < DROPS; j++) { const k = j * 5; if (F[k + 3] <= 0) { A.setXY(j, 0, 0); continue; } F[k + 3] -= dt * 0.55; F[k] += (wx - F[k]) * dt * 0.5; F[k + 1] += (wy - F[k + 1]) * dt * 0.5; F[k + 2] -= 9.8 * dt * 0.7; P.setXYZ(j, P.getX(j) + F[k] * dt, P.getY(j) + F[k + 1] * dt, P.getZ(j) + F[k + 2] * dt); A.setXY(j, Math.max(0, F[k + 3]), F[k + 4] * (1.6 - 0.8 * F[k + 3])); }
+    P.needsUpdate = A.needsUpdate = true;
   }
   /** Lay the sea round a hull, with foam where the plating passes through the surface. */
   fit(L: number, hull: THREE.BufferGeometry) {
@@ -59,7 +94,8 @@ export class Pool {
   }
   set under(v: number) { this.u.under.value = v; } set line(v: number) { this.u.line.value = v; }
   /** Thin clear water and a plain background, for checking the artwork below the waterline. */
-  set clear(v: boolean) { this.u.clear.value = v ? 1 : 0; this.sky.visible = !v; if (this.foam) this.foam.visible = !v; }
+  set clear(v: boolean) { this.u.clear.value = v ? 1 : 0; this.sky.visible = !v; if (this.foam) this.foam.visible = !v && this.edge; }
+  /** The foam line belongs to a ship on her marks: put away once she lists or settles. */ edge = true;
   step(dt: number, speed: number) { this.u.t.value += dt; this.u.run.value = (this.u.run.value + speed * dt) % 100000; }
 }
 
@@ -68,15 +104,15 @@ export const eye = { line: { value: -9 }, on: { value: 0 }, t: { value: 0 } };
 /** Make a ship's own material sink into the sea from above, and take the soft light of the deep from below. */
 export function wet(m: THREE.Material) {
   const old = m.onBeforeCompile; m.onBeforeCompile = (s, r) => {
-    old.call(m, s, r); Object.assign(s.uniforms, { eLine: eye.line, eOn: eye.on, eT: eye.t });
+    old.call(m, s, r); Object.assign(s.uniforms, SW, { eLine: eye.line, eOn: eye.on, eT: eye.t });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSea;varying vec3 vSeaN;').replace('#include <project_vertex>', `#include <project_vertex>
       vec4 seaP=vec4(transformed,1.);vec3 seaN=normal;
       #ifdef USE_INSTANCING
       seaP=instanceMatrix*seaP;seaN=mat3(instanceMatrix)*seaN;
       #endif
       vSea=(modelMatrix*seaP).xyz;vSeaN=vec3(seaN.z,gl_Position.yw);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vSea;varying vec3 vSeaN;uniform float eLine,eOn,eT;\nfloat seaW(vec2 p){float a=0.;for(int i=0;i<3;i++){float f=float(i);p+=vec2(sin(p.y*1.3+eT*(.6+f*.2)+f),cos(p.x*1.1-eT*(.5+f*.17)));a+=1./max(.18,abs(sin(p.x+f)+cos(p.y)));}return a/3.;}')
-      .replace('#include <tonemapping_fragment>', `if(eOn>.5&&vSea.z<0.){float d=-vSea.z;vec3 c=gl_FragColor.rgb;vec3 far=mix(vec3(.015,.085,.115),c*vec3(.5,.8,.85),exp(-d*.55));
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vSea;varying vec3 vSeaN;uniform float eLine,eOn,eT;\n${SWELL}\nfloat seaW(vec2 p){float a=0.;for(int i=0;i<3;i++){float f=float(i);p+=vec2(sin(p.y*1.3+eT*(.6+f*.2)+f),cos(p.x*1.1-eT*(.5+f*.17)));a+=1./max(.18,abs(sin(p.x+f)+cos(p.y)));}return a/3.;}`)
+      .replace('#include <tonemapping_fragment>', `float seaD=eOn>.5&&vSea.z<18.?swell(vSea.xy)-vSea.z:-1.;if(seaD>0.){float d=seaD;vec3 c=gl_FragColor.rgb;vec3 far=mix(vec3(.015,.085,.115),c*vec3(.5,.8,.85),exp(-d*.55));
         float lum=dot(c,vec3(.3,.59,.11));vec3 near=mix(c,vec3(lum),.12)*vec3(.74,1.0,.98)*1.35+vec3(.006,.035,.04);near+=vec3(.018,.036,.033)*(smoothstep(1.1,3.6,seaW(vec2(vSea.x+vSea.y*.35,vSea.y*.8-vSea.z*1.15)*.75))*exp(-d*.12))*clamp(.55+vSeaN.x*.6,.12,1.);
         gl_FragColor.rgb=mix(near,far,smoothstep(-.004,.004,vSeaN.y/vSeaN.z-eLine));}
       #include <tonemapping_fragment>`);

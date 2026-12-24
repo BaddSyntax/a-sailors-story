@@ -19,6 +19,8 @@ const SAM = { role: 'sam' as const, launcher: 'arm' as const }, ACT = { homing: 
 
 // ---- United States, guns
 heavy('us14_45tr', '14"/45 triple', { cal: 355.6, len: 45, mass: 680, v0: 792, maxElev: 30, maxRange: 31360, rof: 1.75, barrels: 3, rounds: 300, size: 7.6, armor: 457 });
+heavy('us5_54t', '5"/54 Mk 41 twin', { cal: 127, len: 54, mass: 31.75, v0: 808, maxElev: 45, maxRange: 23690, rof: 15, barrels: 2, train: 25, casing: true, ap: false, engage: 14500, rounds: 900, icon: 'dual', size: 3, armor: 60 });
+heavy('de508', '50.8 cm twin (H-44 study)', { cal: 508, len: 52, mass: 2200, v0: 820, maxElev: 30, maxRange: 47500, rof: 1.5, barrels: 2, train: 4, casing: true, rounds: 400, size: 10.4, armor: 385 });
 heavy('us14_45t', '14"/45 twin', { cal: 355.6, len: 45, mass: 680, v0: 792, maxElev: 15, maxRange: 21000, rof: 1.75, barrels: 2, rounds: 200, size: 6.8, armor: 406 });
 heavy('us14_50tr', '14"/50 triple', { cal: 355.6, len: 50, mass: 680, v0: 823, maxElev: 30, maxRange: 33650, rof: 1.75, barrels: 3, rounds: 300, size: 7.8, armor: 457 });
 heavy('us16_45t', '16"/45 Mk 5 twin', { cal: 406.4, len: 45, mass: 1016, v0: 768, maxElev: 30, maxRange: 32000, rof: 1.5, barrels: 2, rounds: 200, size: 7.6, armor: 457 });
@@ -136,6 +138,8 @@ heavy('it203_50', '203 mm/50 Ansaldo 1924 twin', { cal: 203, len: 50, mass: 125.
 heavy('it152_55tr', '152 mm/55 triple', { cal: 152.4, len: 55, mass: 50, v0: 910, maxElev: 45, maxRange: 25740, rof: 4.5, barrels: 3, rounds: 630, size: 4.6, armor: 145 });
 heavy('it152_55t', '152 mm/55 twin', { cal: 152.4, len: 55, mass: 50, v0: 910, maxElev: 45, maxRange: 25740, rof: 4.5, barrels: 2, rounds: 420, size: 4.2, armor: 135 });
 heavy('it152_53t', '152 mm/53 twin', { cal: 152.4, len: 53, mass: 47.5, v0: 850, maxElev: 45, maxRange: 24600, rof: 5, barrels: 2, rounds: 400, size: 3.8, armor: 23 });
+small('it135_45', '135 mm/45 single', { cal: 135, len: 45, mass: 32.7, v0: 825, maxElev: 45, maxRange: 19600, rof: 6, barrels: 1, train: 10, rounds: 300, size: 2.6, armor: 8, casing: true });
+small('it65_64', '65 mm/64 Ansaldo 1939 single', { cal: 65, len: 64, mass: 4.08, v0: 950, maxElev: 45, maxRange: 7500, rof: 20, barrels: 1, train: 20, rounds: 500, size: 1.7, armor: 0 });
 heavy('it135_45t', '135 mm/45 twin', { cal: 135, len: 45, mass: 32.7, v0: 825, maxElev: 45, maxRange: 19600, rof: 6, barrels: 2, train: 10, rounds: 600, size: 3.4, armor: 20, casing: true });
 heavy('it135_45tr', '135 mm/45 triple', { cal: 135, len: 45, mass: 32.7, v0: 825, maxElev: 45, maxRange: 19600, rof: 6, barrels: 3, train: 8, rounds: 620, size: 4.2, armor: 120, casing: true });
 small('it120_50t', '120 mm/50 twin', { cal: 120, len: 50, mass: 23.5, v0: 920, maxElev: 33, maxRange: 19600, rof: 7, barrels: 2, train: 8, rounds: 360, size: 2.8 });
@@ -153,6 +157,7 @@ small('it127_64', '127 mm/64 OTO Lightweight', { cal: 127, len: 64, mass: 31.8, 
 auto('it40t', '40 mm/70 Breda twin, Dardo', 3500, { cal: 40, len: 70, mass: 0.96, v0: 1025, maxElev: 42, maxRange: 12500, rof: 300, barrels: 2, train: 90, rounds: 2000, size: 1.8 });
 msl('aspide', 'Aspide, Albatros launcher', { ...SAM, speed: 850, range: 15000, min: 1000, warhead: 33, ceil: 6000, tubes: 8, rounds: 24, reload: 240, gap: 1.2, train: 45, size: 2.3, channels: 1, pk: 0.62, len: 3.7, dia: 0.2 });
 msl('otomat', 'Otomat Mk 2, pair', { role: 'ssm', speed: 300, range: 160000, min: 6000, warhead: 210, alt: 20, term: 3, seek: 16000, tubes: 2, size: 2.4, len: 4.5, dia: 0.46 });
+msl('otomat1', 'Otomat Mk 2, single box', { role: 'ssm', speed: 300, range: 160000, min: 6000, warhead: 210, alt: 20, term: 3, seek: 16000, tubes: 1, size: 1.6, len: 4.5, dia: 0.46 });
 torp('it533tr', '533 mm triple tubes', 3, 43, 7000, 270, 2.1, { engage: 5500 }); torp('it450t', '450 mm twin tubes', 2, 44, 3000, 200, 1.7); torp('it533t', '533 mm twin tubes', 2, 43, 7000, 270, 1.9, { engage: 5500 });
 
 // ---- France
@@ -161,6 +166,7 @@ heavy('fr330_50', '330 mm/50 Mle 1931 quadruple', { cal: 330, len: 50, mass: 560
 heavy('fr340_45', '340 mm/45 Mle 1912 twin', { cal: 340, len: 45, mass: 575, v0: 780, maxElev: 23, maxRange: 26600, rof: 2, barrels: 2, rounds: 200, size: 6.8, armor: 340 });
 heavy('fr305_45', '305 mm/45 Mle 1906 twin', { cal: 305, len: 45, mass: 432, v0: 783, maxElev: 23, maxRange: 26000, rof: 1.5, barrels: 2, rounds: 200, size: 6.2, armor: 290 });
 heavy('fr203_50', '203 mm/50 Mle 1924 twin', { cal: 203, len: 50, mass: 134, v0: 820, maxElev: 45, maxRange: 31000, rof: 4, barrels: 2, rounds: 300, size: 4.6, armor: 30 });
+heavy('fr155_50c', '155 mm/50 Mle 1920 casemate', { cal: 155, len: 50, mass: 56.5, v0: 850, maxElev: 40, maxRange: 26100, rof: 3, barrels: 1, casing: false, rounds: 200, size: 2.8, armor: 70 });
 heavy('fr155_50', '155 mm/50 Mle 1920 twin', { cal: 155, len: 50, mass: 56.5, v0: 850, maxElev: 40, maxRange: 26100, rof: 4, barrels: 2, rounds: 300, size: 4, armor: 30 });
 heavy('fr152_55', '152 mm/55 Mle 1930 triple', { cal: 152.4, len: 55, mass: 54.2, v0: 870, maxElev: 45, maxRange: 26500, rof: 6, barrels: 3, train: 12, rounds: 660, size: 4.8, armor: 100, casing: true });
 heavy('fr130_45q', '130 mm/45 Mle 1932 quadruple', { cal: 130, len: 45, mass: 32.1, v0: 800, maxElev: 45, maxRange: 20800, rof: 10, barrels: 4, train: 12, rounds: 1600, size: 4.4, armor: 135, casing: true });
@@ -184,6 +190,8 @@ auto('fr20', '20 mm Modèle F2', 1700, { cal: 20, len: 100, mass: 0.125, v0: 105
 msl('crotale', 'Crotale Naval', { ...SAM, speed: 780, range: 13000, min: 700, warhead: 14, ceil: 5000, tubes: 8, rounds: 26, reload: 120, gap: 2.5, train: 90, size: 2.2, channels: 1, pk: 0.65, len: 2.9, dia: 0.16 });
 msl('masurca', 'Masurca', { ...SAM, speed: 850, range: 55000, min: 5000, warhead: 120, ceil: 23000, tubes: 2, rounds: 48, reload: 40, gap: 3, train: 30, size: 3.6, channels: 2, pk: 0.55, len: 8.6, dia: 0.41 });
 msl('mm40', 'MM40 Exocet, quad canisters', { role: 'ssm', speed: 315, range: 70000, warhead: 165, alt: 10, term: 3, seek: 14000, tubes: 4, size: 2.4, len: 5.8, dia: 0.35 });
+msl('mm40t', 'MM40 Exocet, twin canisters', { role: 'ssm', speed: 315, range: 70000, warhead: 165, alt: 10, term: 3, seek: 14000, tubes: 2, size: 2.4, len: 5.8, dia: 0.35 });
+msl('exocet1', 'MM38 Exocet, single box', { role: 'ssm', speed: 310, range: 42000, warhead: 165, alt: 10, term: 3, seek: 12000, tubes: 1, size: 1.6, len: 5.2, dia: 0.35 });
 msl('malafon', 'Malafon', { role: 'asw', launcher: 'arm', speed: 230, range: 13000, min: 2000, warhead: 100, alt: 300, term: 100, tubes: 1, rounds: 13, reload: 60, train: 25, size: 3, payload: 'mk46air', len: 6.1, dia: 0.65 });
 msl('sadral', 'Mistral, Sadral launcher', { ...SAM, active: true, speed: 800, range: 6000, min: 500, warhead: 3, ceil: 3000, tubes: 6, rounds: 12, reload: 120, gap: 1.5, train: 90, size: 1.3, pk: 0.62, len: 1.86, dia: 0.09 });
 msl('aster15q', 'Aster 15, Sylver A43 eight-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 1000, range: 30000, min: 1500, warhead: 15, ceil: 13000, tubes: 8, gap: 1, size: 2, pk: 0.8, len: 4.2, dia: 0.18 });
@@ -294,7 +302,7 @@ small('jp127a', '12.7 cm/50 3rd Year twin, Model A', { cal: 127, len: 50, mass: 
 torp('t93q5', '61 cm Type 93 quintuple', 5, 48, 20000, 490, 2.7, { engage: 11000, train: 8 });
 auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 219, maxElev: 45, maxRange: 4800, rof: 3, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
-small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 45, maxRange: 22200, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
+small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 40, maxRange: 21900, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });
 msl('yj12s', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 7, dia: 0.6, rcs: 0.5 });
 // Drums and universal cells of the Type 051C, 052C and 052D, and the Korean missiles.

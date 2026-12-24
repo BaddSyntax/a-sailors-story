@@ -4,6 +4,9 @@ import { CRAFTS, SETS } from '../render/crafts.ts';
 import { plane } from '../render/planes.ts';
 import { AIR_FLEET } from '../sim/planes_all.ts';
 import { BOMBS, PLANES } from '../sim/planedefs.ts';
+import { callSupport } from '../sim/support.ts';
+import { World } from '../sim/world.ts';
+import { makeWeather } from '../sim/weather.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 
 test('every table-built aircraft has data and a model of the right size', () => {
@@ -16,3 +19,8 @@ test('every table-built aircraft has data and a model of the right size', () => 
 });
 test('no two tables use the same id', () => { const n = Object.values(SETS).flatMap((q) => Object.keys(q)); assert.deepEqual(n.filter((x, i) => n.indexOf(x) !== i), []); });
 test('aircraft carry weapons that exist', () => { for (const t of Object.values(PLANES)) { assert.ok(t.loads.length, t.id); for (const l of t.loads) for (const s of l.stores) assert.ok(WEAPONS[s.w] || BOMBS[s.w], `${t.id}: ${s.w}`); } });
+test('the Ohka cannot be ordered, but goes to its target from a Betty', () => {
+  const w = new World({ title: 'x', seed: 3, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, 0), depth: 2000, ships: [{ cls: 'yamato', side: 0, x: 0, y: 0, hdg: 0, ai: false }, { cls: 'fletcher', side: 1, x: 0, y: 15000, hdg: 0, ai: false }] });
+  w.support = [{ side: 0, type: 'g4m2e', ready: 1, turn: [] }, { side: 0, type: 'ohka', ready: 1, turn: [] }]; w.fields = [{ x: -60000, y: -10000 }, { x: 0, y: 90000 }]; for (let i = 0; i < 100; i++) w.step();
+  assert.ok(callSupport(w, w.ships[0], 'ohka', 'ram', 1, { id: 1 })); assert.equal(callSupport(w, w.ships[0], 'g4m2e', 'ohka', 1, { id: 1 }), null); let far = 0; for (let j = 0; j < 40000 && !far; j++) { w.step(); if (w.missiles.length) far = Math.hypot(w.missiles[0].x - w.ships[1].x, w.missiles[0].y - w.ships[1].y); } assert.ok(far > 25000, `let go at ${far} m`);
+});

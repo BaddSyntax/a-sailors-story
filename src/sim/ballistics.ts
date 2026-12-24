@@ -32,8 +32,8 @@ const cache = new Map<string, Shot[]>();
 export function rangeTable(g: Gun): Shot[] {
   let t = cache.get(g.id);
   if (t) return t;
-  let lo = 0.02, hi = 6;
-  for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (fly(g, g.maxElev, mid).range > g.maxRange) lo = mid; else hi = mid; }
+  let lo = 0.02, hi = 6; const best = g.maxElev > 50 ? [42, 45, 48] : [g.maxElev]; // a mount that points higher still throws furthest at about 45 degrees
+  for (let i = 0; i < 16; i++) { const mid = (lo + hi) / 2; if (Math.max(...best.map((e) => fly(g, e, mid).range)) > g.maxRange) lo = mid; else hi = mid; }
   t = [{ range: 0, elev: 0, tof: 0, v: g.v0, fall: 0, apex: 0 }];
   for (let e = 0.25; e <= g.maxElev + 1e-6; e += e < 5 ? 0.25 : 1) {
     const s = fly(g, e, lo);
