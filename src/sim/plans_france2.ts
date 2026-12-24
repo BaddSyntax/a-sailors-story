@@ -1,0 +1,111 @@
+import { turm } from './plans_germany.ts';
+import type { Plan } from './shipplan.ts';
+
+/** France: cruisers and destroyers of the years between the wars. */
+export const PLANS_FRANCE2: Plan[] = [
+  {
+    id: 'primauguet', name: 'Primauguet', cls: 'Duguay-Trouin class', nation: 'France', type: 'CL', year: 1937, dim: [181.6, 17.2, 5.2], t: [7249, 9350], kts: 33, power: '100,000 shp, 4 shafts', crew: 578, range: '4,500 nm at 15 kts', arm: [0, 20, 25],
+    blurb: 'France\'s first cruisers after the Great War, fast and seaworthy but almost without armour. Lamotte-Picquet beat a Thai squadron at Koh Chang in 1941; Primauguet was wrecked off Casablanca fighting the American landing.',
+    hull: { z: [0, 5.4, 62, 5.2, 62, 7.9, 100, 8.4], rake: 5.5, stern: 'round', sd: 0.36, plank: true, ports: 2 },
+    parts: [['h', 24, 32, 0.46, 2.6], ['h', 28, 31, 0.3, 4], ['m', 29.5, 27, 'tripod', { at: 11.8, legs: 1.6, yards: [22, 2.6] }], ['h', 32, 61.8, 0.5, 2.2, { deck: 1 }], ['f', 51.3, 15.6, 4.4, 3.6, { cap: 'cowl', base: 0.8 }], ['f', 59.5, 15.6, 4.4, 3.6, { cap: 'cowl', base: 0.8 }], ['h', 62.4, 74.8, 0.52, 2.4, { r: 1 }], ['b', 62.4, 71, 0.5, 'fr', 2, { top: 14.2 }], ['m', 65, 30, 'tripod', { legs: 2, r: 1, yards: [23, 4] }], ...turm(66.4, 1, 0.12, 14.2, [16.6, 20, 23.4], 1.2, 0.24), ['g', 'frdct5', 66.4, 0, 0.4], ['g', 'frdct5', 69.8, 0, 0.8], ['c', 10.4, 0, 18, 180], ['k', 39.2, 0, 8, 14, 0.4], ['o', [43.6, 47], 0.66, 9, 0.6], ['l', [30], 0.1, 1], ['l', [63.4], 0.36, 2], ['v', [55.6, 48.8, 36], 0.3, 0.5], ['w', 87, 0.9]],
+    guns: [['fr155_50', [78.8, 73.2, 26, 21.6], 0, [0.5, 0.3, 0.3, 0.5]], ['fr75_50', [56, 48.6], 0.7], ['fr55tr', [53, 38], 0.8], ['fr37s', [34, 45], 0.4], ['fr13q', 68, 0.5]],
+  },
+  {
+    id: 'duquesne', name: 'Duquesne', cls: 'Duquesne class', nation: 'France', type: 'CA', role: 'Heavy cruiser', year: 1928, dim: [191, 19, 6.3], t: [10000, 12200], kts: 33.8, power: '120,000 shp, 4 shafts', crew: 605, range: '4,500 nm at 15 kts', arm: [0, 30, 30],
+    blurb: 'The first French treaty cruisers gave up armour altogether for eight-inch guns and speed. Both lay disarmed at Alexandria for three years, then joined the Allies; Duquesne shelled the last German garrisons on the Atlantic coast.',
+    hull: { z: [0, 6, 62, 5.6, 62, 8.6, 100, 9.2], rake: 6, stern: 'round', sd: 0.36, plank: true, ports: 2 },
+    parts: [['h', 24.4, 32, 0.44, 2.7], ['h', 28.8, 31.8, 0.3, 7.4], ['m', 30.4, 42, 'tripod', { at: 15.8, legs: 1.8, yards: [28, 4] }], ['h', 32, 61.8, 0.5, 2.8, { deck: 1 }], ['f', 44.7, 18.6, 5, 4.2, { cap: 'cowl', base: 0.8 }], ['f', 59, 18.2, 5, 4.2, { cap: 'cowl', base: 0.8 }], ['h', 62.4, 73.8, 0.5, 2.4, { r: 1 }], ['b', 62.6, 70.6, 0.5, 'fr', 2, { top: 17 }], ['m', 64.4, 35, 'tripod', { legs: 3.6, r: 1, yards: [31, 3] }], ...turm(65.6, 1, 0.12, 17, [19.4, 22.8, 26], 1.2, 0.24), ['g', 'frdct5', 65.6, 0, 0.4], ['g', 'frdct5', 69, 0, 0.8], ['c', 38, 0, 19, 180], ['k', 50.2, 0, 9, 12, 0.3], ['o', [48, 54], 0.64, 10, 0.6], ['l', [29.8], 0, 1], ['l', [62.8], 0.36, 2], ['v', [56, 47, 41.4], 0.3, 0.55], ['w', 88, 1]],
+    guns: [['fr203_50', [76.6, 71.9, 26.6, 21.4], 0, [0.6, 0.6, 0.4, 0.6]], ['fr75_50', [61, 52, 46, 34], 0.72], ['fr55tr', [57, 42], 0.84], ['fr37s', [64, 36.6], 0.5], ['fr13q', 67, 0.6]],
+  },
+  {
+    id: 'suffren28', name: 'Dupleix', cls: 'Suffren class', nation: 'France', type: 'CA', role: 'Heavy cruiser', year: 1937, dim: [194, 20, 7.2], t: [9938, 12780], kts: 31, power: '90,000 shp, 3 shafts', crew: 605, range: '5,300 nm at 15 kts', arm: [60, 25, 30],
+    blurb: 'Four sisters, each better armoured than the one before. Dupleix hunted raiders in the Atlantic in 1939 and shelled Genoa in June 1940; three of the four were scuttled at Toulon, and only Suffren sailed with the Allies.',
+    hull: { z: [0, 5.4, 63, 5.2, 63, 8.8, 100, 9.7], rake: 6, stern: 'round', sd: 0.36, plank: true, ports: 2 },
+    parts: [['h', 24.6, 34, 0.44, 2.8], ['h', 30.4, 33.8, 0.3, 4], ['m', 32.4, 35, 'tripod', { at: 12, legs: 1.8, r: 1, yards: [20.6, 3.4] }], ['g', 'frdct5', 31.2, 0, 1], ['h', 34, 62.8, 0.48, 2.6, { deck: 1 }], ['f', 44.2, 18.4, 4.8, 4, { cap: 'cowl', base: 0.8 }], ['f', 59.5, 19.2, 4.8, 4, { cap: 'cowl', base: 0.8 }], ['h', 63.4, 74.4, 0.5, 2.4, { r: 1 }], ['b', 63.4, 71, 0.5, 'fr', 2, { top: 17 }], ['m', 64.8, 27, 'tripod', { legs: 3, r: 1, yards: [25, 4] }], ...turm(66, 1, 0.12, 17, [19.4, 22.6, 25.6], 1.2, 0.24), ['g', 'frdct5', 66, 0, 0.4], ['g', 'frdct5', 69.4, 0, 0.8], ['c', 52.4, 0, 20, 0], ['k', 45.6, 0.3, 8, -12, 0.3], ['o', [40, 48], 0.68, 10, 0.6], ['l', [31], 0.26, 0], ['l', [60.6], 0.5, 2], ['v', [56.4, 47.4], 0.4, 0.55], ['w', 88, 1]],
+    guns: [['fr203_50', [77.8, 72.6, 27, 21.8], 0, [0.6, 0.6, 0.4, 0.6]], ['fr90_50t', [56.6, 37], 0.72], ['fr55tr', 50.6, 0.84], ['fr37t', [61.4, 34.8], 0.5], ['fr13q', [67, 42], 0.6]],
+  },
+  {
+    id: 'algerie', name: 'Algérie', cls: 'Algérie', nation: 'France', type: 'CA', role: 'Heavy cruiser', year: 1942, dim: [186.2, 20, 6.2], t: [10000, 13900], kts: 31, power: '84,000 shp, 4 shafts', crew: 748, range: '8,700 nm at 15 kts', arm: [110, 80, 100, 0.2],
+    blurb: 'The last and best French treaty cruiser, with proper armour, one funnel and a tower in place of the old tripod. She fired on the oil tanks at Vado in June 1940 and was blown up by her own crew at Toulon in November 1942.',
+    hull: { z: [0, 6.4, 50, 5.8, 80, 6.2, 100, 7.4], rake: 6, stern: 'transom', sd: 0.5, sw: 0.32, plank: true, ports: 2 },
+    parts: [['h', 24.6, 73, 0.56, 2.5, { deck: 1 }], ['h', 30, 35.4, 0.36, 4.4], ['g', 'frdct5', 32.6, 0, 1], ['h', 40, 43, 0.3, 8.4], ['g', 'frdct5', 41, 0, 0.8], ['m', 42.4, 33, 'pole', { yards: [31, 2.6] }], ['f', 56.4, 19.6, 5.4, 4.4, { cap: 'slant', base: 1 }], ['b', 59.8, 66.6, 0.46, 'fr', 2, { top: 15 }], ['h', 60.6, 65.4, 0.32, 7.4, { r: 1, z: 11.8 }], ['h', 60.4, 65.6, 0.4, 1, { r: 2, z: 19.2, rail: 0 }], ['h', 61.2, 64.8, 0.24, 5.2, { r: 2, z: 20.2 }], ['h', 60.4, 65.6, 0.4, 1, { r: 2, z: 25.4, rail: 0 }], ['h', 61.4, 64.6, 0.24, 2.2, { r: 2 }], ['g', 'frdct5', 63.2, 0, 0.4], ['m', 61.6, 37, 'pole', { yards: [33, 2] }], ['k', 38.8, 0, 7, -11, 0.2], ['k', 43.8, 0, 7, 15, 0.2], ['o', [34, 48, 52.6], 0.78, 10, 0.5], ['l', [44], 0.3, 4], ['v', [50, 46], 0.3, 0.55], ['w', 84, 1]],
+    guns: [['fr203_50', [75.8, 70.4, 27, 21.4], 0, [0.5, 0.4, 0.4, 0.5]], ['fr100_45t', [60, 55, 37], 0.76], ['fr55tr', 45.6, 0.86], ['fr37t', [58, 34.4], 0.6], ['fr13q', [66.6, 29, 31.4], 0.5]],
+  },
+  {
+    id: 'gloire', name: 'Gloire', cls: 'La Galissonnière class', nation: 'France', type: 'CL', year: 1938, dim: [179.5, 17.5, 5.4], t: [7600, 9100], kts: 31, power: '84,000 shp, 2 shafts', crew: 540, range: '7,000 nm at 12 kts', arm: [105, 38, 100],
+    blurb: 'Probably the best light cruisers of their size in the thirties: well armoured, fast and economical. Three were scuttled at Toulon; Gloire, Montcalm and Georges Leygues got away and fired for the Allies off Normandy and Provence.',
+    hull: { z: [0, 4.9, 60, 4.9, 60, 7.8, 100, 8.8], rake: 5.4, stern: 'transom', sd: 0.6, sw: 0.4, plank: true, ports: 2 },
+    parts: [['h', 32.6, 40.4, 0.56, 4.6], ['h', 37, 39.6, 0.22, 3], ['g', 'frdct5', 38.6, 0, 0.6], ['m', 37.6, 31, 'pole', { yards: [23, 2.4] }], ['h', 40.4, 59.8, 0.5, 2.7, { deck: 1 }], ['f', 45.9, 15.6, 5.2, 4, { cap: 'slant', base: 1 }], ['f', 57.4, 16.2, 5.2, 4, { cap: 'slant', base: 1 }], ['h', 60.4, 75, 0.52, 2.2, { r: 1 }], ['b', 60.6, 69.6, 0.52, 'fr', 2, { top: 14.8 }], ...turm(63.8, 1.4, 0.18, 14.8, [17.6, 20.6, 23.4], 1.5, 0.32), ['g', 'frdct5', 63.6, 0, 0.6], ['h', 65.8, 68, 0.2, 1.2], ['m', 61.8, 30, 'pole', { yards: [23, 4.4] }], ['k', 40, 0.4, 7, 12, 0.2], ['k', 53.4, 0.5, 6, -6, 0.4], ['o', [50, 53.8], 0.66, 9, 0.6], ['l', [41.6], 0.3, 3], ['v', [48.6, 54.8], 0.3, 0.5], ['w', 88, 0.9]],
+    guns: [['fr152_55', [78.4, 73.2, 24], 0, [0.5, 0.6, 0.5]], ['fr90_50t', [56, 43], 0.76], ['fr55t', 47.4, 0.86], ['fr13q', [66.4, 35], 0.56]],
+  },
+  {
+    id: 'emileb', name: 'Émile Bertin', cls: 'Émile Bertin', nation: 'France', type: 'CL', role: 'Minelaying cruiser', year: 1935, dim: [177, 16, 6.6], t: [5886, 8480], kts: 34, power: '102,000 shp, 4 shafts', crew: 567, range: '3,600 nm at 15 kts', arm: [0, 25, 25],
+    blurb: 'A lightly built minelayer that reached nearly 40 knots on trials and showed French designers how to mount triple six-inch turrets. She brought Polish gold out of Beirut in 1939 and carried French gold to Halifax in 1940.',
+    hull: { z: [0, 4.8, 62, 4.6, 62, 7.4, 100, 8.6], rake: 5.4, stern: 'round', sd: 0.4, plank: true, ports: 2 },
+    parts: [['h', 23, 40.4, 0.44, 2.2], ['h', 37, 40.2, 0.3, 7.4], ['g', 'frdct5', 38.6, 0, 0.6], ['m', 24.6, 11.4, 'pole'], ['h', 43, 61.6, 0.46, 2.2, { deck: 1 }], ['f', 58.6, 15.6, 6.4, 4, { cap: 'slant', base: 1.6, to: [56.4] }], ['h', 62.4, 75, 0.52, 2.3, { r: 1 }], ['b', 62.6, 70.6, 0.5, 'fr', 2, { top: 14.2 }], ['m', 63.4, 29, 'tripod', { legs: 2, r: 1, yards: [24, 4.6] }], ...turm(64.8, 1.2, 0.14, 14.2, [15.8, 19.4, 21.8], 1.4, 0.28), ['g', 'frdct5', 64.8, 0, 0.4], ['c', 48.6, 0, 19, 0], ['k', 40.8, 0.2, 7, 14, 0.2], ['o', [42, 51.4], 0.7, 8.6, 0.4], ['l', [60.4], 0.5, 2], ['v', [52, 45], 0.3, 0.5], ['w', 88, 0.9]],
+    guns: [['fr152_55', [77.8, 73.4, 18.6], 0, [0.4, 0.4, 0.4]], ['fr90_50t', 28.8], ['fr90_50', 54.6, 0.72], ['fr55tr', 47, 0.84], ['fr37t', [61, 33.4], 0.4], ['fr13q', [68, 36], 0.4]],
+  },
+  {
+    id: 'jeanne31', name: 'Jeanne d\'Arc', cls: 'Jeanne d\'Arc (1931)', nation: 'France', type: 'CL', role: 'Training cruiser', year: 1937, dim: [170, 17.7, 6.4], t: [6496, 8950], kts: 25, power: '32,500 shp, 2 shafts', crew: 661, range: '5,200 nm at 11 kts', arm: [0, 20, 25],
+    blurb: 'Built to take midshipmen round the world, with liner-like galleries along half her length for their mess and classrooms. In wartime she was a real cruiser: she landed French troops in Corsica in 1943 and went on training cadets until 1964.',
+    hull: { z: [0, 6.7, 20, 6.1, 66.4, 5.8, 66.4, 8.4, 100, 8.8], rake: 5, stern: 'round', sd: 0.4, plank: true, ports: 2 },
+    parts: [['h', 22, 66.2, 0.84, 2.3, { deck: 1, glass: 1 }], ['h', 26.4, 66.2, 0.74, 2.1, { deck: 1, glass: 1 }], ['h', 23, 27.8, 0.4, 4.2], ['m', 25, 36, 'tripod', { at: 14.4, legs: 2, r: 1, yards: [26, 4] }], ['g', 'frdct5', 26.8, 0, 1], ['h', 32, 35.6, 0.34, 2.8], ['f', 41.8, 17.6, 3.4, 3.2, { cap: 'cowl', base: 0.6 }], ['f', 58.2, 18.4, 3.4, 3.2, { cap: 'cowl', base: 0.6 }], ['h', 66.6, 77.6, 0.5, 2.4, { r: 1 }], ['b', 63.4, 73.2, 0.5, 'fr', 2, { top: 15.8 }], ['m', 65, 39.4, 'tripod', { legs: 2, r: 1, yards: [30.4, 5.4] }], ...turm(67, 2, 0.2, 15.8, [19, 24.4], 1.9, 0.34), ['h', 66.4, 67.6, 0.14, 1.6], ['g', 'frdct5', 67, 0, 0.4], ['k', 52.6, 0, 7.4, -11, 0.2], ['o', [31, 39, 45, 51, 62], 0.72, 9, 0.6], ['l', [23.8], 0.2, 2], ['v', [49, 55], 0.3, 0.5], ['w', 90, 0.9]],
+    guns: [['fr155_50', [80, 75.6, 23.8, 19], 0, [0.6, 0.6, 0.4, 0.6]], ['fr75_50', [59.4, 36.6], 0.6], ['fr37s', [55, 47.6], 0.6], ['fr13q', [33.8, 69.4], 0.5]],
+  },
+  {
+    id: 'pluton', name: 'Pluton', cls: 'Pluton', nation: 'France', type: 'CL', role: 'Minelaying cruiser', year: 1939, dim: [152.5, 15.6, 5.2], t: [4773, 6500], kts: 30, power: '57,000 shp, 2 shafts', crew: 424, range: '4,500 nm at 14 kts',
+    blurb: 'A fast minelayer for 290 mines, used mostly as a gunnery school. Sent to mine the approaches to Casablanca, she blew up in the harbour in September 1939 while her mines were being made safe.',
+    hull: { z: [0, 4.2, 15, 4.2, 15, 6.8, 60, 6.6, 100, 7.6], rake: 5, stern: 'round', sd: 0.4, plank: true, ports: 2 },
+    parts: [['h', 24.4, 37, 0.5, 2.9], ['h', 28.6, 34.8, 0.42, 3.2, { rail: 1 }], ['m', 34.4, 34, 'tripod', { legs: 2.4, r: 1, yards: [30, 3.4] }], ['g', 'frdct5', 31, 0, 1], ['h', 37, 50, 0.44, 2.2], ['f', 44.4, 16, 3.4, 3.4, { cap: 'cowl', base: 0.8 }], ['f', 61.4, 16, 3.4, 3.4, { cap: 'cowl', base: 1 }], ['h', 64.6, 78.4, 0.5, 2.8, { r: 1 }], ['b', 64.6, 72.8, 0.52, 'fr', 2, { top: 15 }], ['m', 65.6, 25, 'tripod', { legs: 1.6, r: 1, yards: [22.4, 3.4] }], ...turm(67, 1.2, 0.14, 15, [18.6, 22.4], 1.3, 0.26), ['g', 'frdct5', 67, 0, 0.4], ['g', 'frdct5', 71, 0, 0.8], ['k', 38, 0.2, 7, 9, 0.2], ['o', [32, 41, 48], 0.72, 8.6, 0.5], ['l', [36], 0.3, 3], ['v', [57.6, 51.8], 0.3, 0.5], ['w', 88, 0.8]],
+    guns: [['fr138_50', [81.4, 76.6, 26, 21.4], 0, [0.3, 0.3, 0.3, 0.3]], ['fr75_50', [57.4, 53.6], 0.66], ['fr37s', 64, 0.6], ['fr13q', [69, 36], 0.6]],
+  },
+  {
+    id: 'tigre', name: 'Tigre', cls: 'Chacal class', nation: 'France', type: 'DD', role: 'Large destroyer', year: 1945, dim: [126.8, 11.3, 4.1], t: [2126, 3050], kts: 35.5, power: '50,000 shp, 2 shafts', crew: 195, range: '2,900 nm at 16 kts',
+    blurb: 'The first contre-torpilleurs, half as big again as any destroyer of their day. Tigre was taken by the Italians at Toulon, handed back in 1943 and refitted with two funnels in place of three.',
+    hull: { z: [0, 4, 61.4, 3.9, 61.4, 6.4, 100, 7.1], rake: 2.6, stern: 'round', sd: 0.42, sw: 0.24, ports: 2 },
+    parts: [['h', 14.8, 23.2, 0.5, 2.3], ['h', 20.2, 23, 0.4, 2.4], ['h', 31.6, 44, 0.46, 2.4], ['f', 41.8, 12.4, 3.6, 2.7, { cap: 'slant' }], ['h', 44, 60.6, 0.4, 2.2], ['f', 53.2, 12.6, 3.6, 2.7, { cap: 'slant' }], ['h', 70, 78, 0.44, 2.4, { r: 1 }], ['b', 63.4, 71.4, 0.52, 'fr', 2, { top: 13.8 }], ['g', 'brrange9', 66, 0, 0.5], ['m', 62.8, 26, 'pole', { at: 6.4, rake: -0.4, yards: [22.4, 2.4] }], ['o', [47.6, 57.8], 0.62, 7.5, 0.6], ['l', [38.6], 0, 0.6], ['v', [46.4, 50], 0.24, 0.4], ['w', 90, 0.7]],
+    guns: [['fr130_40', [80.2, 75, 37.2, 17, 12.4], 0, [0.1, 0.2, 0.1, 0.2, 0.1]], ['fr55tr', 27.6, 0], ['us40s', 32.8], ['us20', [21.6, 68, 58], 0.4], ['dcrail', 3, 0.4]],
+  },
+  {
+    id: 'guepard', name: 'Guépard', cls: 'Guépard class', nation: 'France', type: 'DD', role: 'Large destroyer', year: 1941, dim: [130.2, 11.8, 4.7], t: [2436, 3200], kts: 35.5, power: '64,000 shp, 2 shafts', crew: 230, range: '3,000 nm at 14 kts',
+    blurb: 'Four slim funnels in two pairs and five guns of cruiser weight. Guépard and Valmy traded shots with British cruisers off Syria in June 1941, and Bison was lost to dive-bombers off Norway.',
+    hull: { z: [0, 4.2, 62.6, 4, 62.6, 6.4, 100, 7.2], rake: 2.6, stern: 'round', sd: 0.42, sw: 0.24, ports: 2 },
+    parts: [['h', 14, 26, 0.5, 2.1], ['h', 18, 22.6, 0.36, 2.7], ['h', 32, 46, 0.46, 2.1], ['f', 37.2, 11.6, 2.4, 2.4, { cap: 'cowl' }], ['f', 43.6, 12, 2.4, 2.4, { cap: 'cowl' }], ['h', 53.6, 62.6, 0.4, 2.2], ['f', 55.8, 12.8, 2.4, 2.4, { cap: 'cowl' }], ['h', 72.8, 80, 0.44, 2.7, { r: 1 }], ['f', 63.2, 13.2, 2.4, 2.4, { cap: 'cowl' }], ['b', 65.4, 73, 0.52, 'fr', 2, { top: 14.2 }], ['g', 'brrange9', 70.6, 0, 0.5], ['g', 'brrange9', 20.4, 0, 0.3], ['m', 66, 26.6, 'tripod', { legs: 1.6, yards: [22, 2.6] }], ['m', 25.6, 12, 'pole'], ['o', [52, 59.6], 0.66, 7.5, 0.6], ['l', [24.4], 0, 1.4], ['l', [67.6], 0, 0.6], ['v', [40.4, 57.8], 0.26, 0.4], ['w', 90, 0.7]],
+    guns: [['fr138_50', [83, 78.6, 34.4, 16, 11.4], 0, [0.1, 0.2, 0.1, 0.1, 0.1]], ['fr55tr', [29.2, 49.6], 0], ['fr37s', [45, 60.8], 0.4], ['fr13q', 69, 0.7], ['dcrail', 3, 0.4]],
+  },
+  {
+    id: 'albatros', name: 'Albatros', cls: 'Aigle class', nation: 'France', type: 'DD', role: 'Large destroyer', year: 1940, dim: [128.5, 11.8, 5], t: [2441, 3410], kts: 36, power: '64,000 shp, 2 shafts', crew: 230, range: '3,650 nm at 18 kts',
+    blurb: 'Better guns that fired twice as fast as those of the Guépards. Albatros fought the American landing at Casablanca until bombs and the cruiser Augusta drove her ashore, yet she was salved and served as a gunnery school until 1959.',
+    hull: { z: [0, 4, 62, 3.9, 62, 6.3, 100, 6.9], rake: 3.4, stern: 'round', sd: 0.42, sw: 0.24, ports: 2 },
+    parts: [['h', 13.4, 25, 0.5, 2.2], ['h', 17.2, 22.4, 0.36, 2.4], ['h', 32, 46, 0.46, 2.1], ['f', 36.7, 11.4, 2.4, 2.4, { cap: 'cowl' }], ['f', 42.9, 11.8, 2.4, 2.4, { cap: 'cowl' }], ['h', 53.4, 62, 0.4, 2], ['f', 55.1, 12.6, 2.4, 2.4, { cap: 'cowl' }], ['h', 72, 79.4, 0.44, 2.8, { r: 1 }], ['f', 62.6, 13, 2.4, 2.4, { cap: 'cowl' }], ['b', 64.6, 72.4, 0.52, 'fr', 2, { top: 14 }], ['g', 'frdct5', 70, 0, 0.3], ['g', 'brrange9', 18.4, 0, 0.3], ['m', 65.4, 26.6, 'tripod', { legs: 1.6, yards: [21, 2.6] }], ['m', 23, 19.6, 'pole', { yards: [16, 1.6] }], ['o', [51.4, 59], 0.66, 7.5, 0.6], ['l', [21.6], 0, 1.4], ['l', [66.8], 0, 0.6], ['v', [40, 57.4], 0.26, 0.4], ['w', 90, 0.7]],
+    guns: [['fr138_50', [81.6, 77.6, 34.4, 15.2, 11.2], 0, [0.1, 0.2, 0.1, 0.1, 0.1]], ['fr55tr', [29.4, 49.4], 0], ['fr37t', 45, 0.3], ['fr13q', 68, 0.7], ['dcrail', 3, 0.4]],
+  },
+  {
+    id: 'vauquelin', name: 'Maillé Brézé', cls: 'Vauquelin class', nation: 'France', type: 'DD', role: 'Large destroyer', year: 1939, dim: [129.3, 11.8, 5], t: [2441, 3140], kts: 36, power: '64,000 shp, 2 shafts', crew: 230, range: '3,650 nm at 18 kts',
+    blurb: 'Aigles with a rounded stern and rails for fifty mines. Maillé Brézé was wrecked at Greenock in April 1940 by one of her own torpedoes, and Chevalier Paul fell to a British torpedo aircraft off Syria.',
+    hull: { z: [0, 3.9, 63, 3.9, 63, 6.3, 100, 6.8], rake: 3.4, stern: 'cruiser', sd: 0.42, sw: 0.24, ports: 2 },
+    parts: [['h', 14, 26.4, 0.5, 2.1], ['h', 18, 22, 0.36, 2.2], ['h', 32, 46, 0.46, 2.1], ['f', 36.6, 11.4, 2.5, 2.4, { cap: 'cowl' }], ['f', 42.8, 11.8, 2.5, 2.4, { cap: 'cowl' }], ['h', 53, 63, 0.4, 2], ['f', 54.8, 12.6, 2.5, 2.4, { cap: 'cowl' }], ['h', 72.6, 79.6, 0.44, 2.8, { r: 1 }], ['f', 61.4, 12.8, 2.5, 2.4, { cap: 'cowl' }], ['b', 65, 73, 0.52, 'fr', 2, { top: 13.6 }], ['g', 'frdct5', 70.2, 0, 0.3], ['g', 'brrange9', 20, 0, 0.3], ['m', 65.4, 26, 'tripod', { legs: 1.2, yards: [21.4, 2.8] }], ['m', 22.8, 22.6, 'tripod', { legs: -1.4, yards: [17, 2.6] }], ['o', [21, 57.6], 0.7, 7.5, 0.6], ['l', [44.4], 0, 2], ['l', [67.2], 0, 0.6], ['v', [39.8, 57.6], 0.26, 0.4], ['w', 90, 0.7]],
+    guns: [['fr138_50', [82, 77.8, 34.2, 15.6, 11.8], 0, [0.1, 0.2, 0.1, 0.1, 0.1]], ['fr55t', 50, 0.6], ['fr55tr', 29.4, 0], ['fr37t', 24.4, 0], ['fr37t', 45.2, 0.3], ['fr13q', 68.4, 0.7], ['dcrail', 3, 0.4]],
+  },
+  {
+    id: 'mogador', name: 'Mogador', cls: 'Mogador class', nation: 'France', type: 'DD', role: 'Large destroyer', year: 1939, dim: [137.5, 12.7, 4.6], t: [2884, 4018], kts: 39, power: '92,000 shp, 2 shafts', crew: 264, range: '4,000 nm at 18 kts',
+    blurb: 'The largest destroyers of their time, scouts for the Dunkerques with eight guns in four twin turrets. A shell from the British battleships set off the depth charges on Mogador\'s stern at Mers-el-Kebir and blew it off.',
+    hull: { z: [0, 3.7, 67, 3.9, 67, 6.4, 100, 7.4], rake: 5, stern: 'round', sd: 0.42, sw: 0.26, ports: 2 },
+    parts: [['h', 16, 27.6, 0.5, 2.5], ['h', 34.4, 44.6, 0.46, 2.4], ['h', 34.8, 36.6, 0.26, 4.2], ['f', 41, 12.4, 4.6, 3, { cap: 'cowl' }], ['h', 42.6, 44.4, 0.3, 3.4], ['h', 56, 67, 0.42, 2.4], ['f', 63.6, 13.6, 5.2, 3, { cap: 'hood' }], ['h', 74, 82.6, 0.46, 2.6, { r: 1 }], ['b', 68.6, 75.6, 0.52, 'fr', 2, { top: 13.6 }], ['h', 70.6, 73, 0.24, 2.2, { r: 2 }], ['g', 'frdct5', 71.8, 0, 0.4], ['m', 70.4, 24, 'pole', { yards: [21.6, 2.6] }], ['m', 27.4, 11.4, 'pole'], ['o', [47.6, 57.4], 0.66, 7.5, 0.6], ['l', [43.4], 0, 0.6], ['v', [39, 60.4], 0.26, 0.4], ['w', 91, 0.8]],
+    guns: [['fr138_50t', [86, 80.8, 18.2, 13.4], 0, [0.2, 0.3, 0.2, 0.2]], ['fr55tr', 53.4, 0.54], ['fr55t', 30.6, 0.58], ['fr37t', [24.4, 38], 0.3], ['fr13q', [77.6, 66], 0.5], ['dcrail', 3, 0.4]],
+  },
+  {
+    id: 'bourrasque', name: 'Tempête', cls: 'Bourrasque class', nation: 'France', type: 'DD', year: 1938, dim: [105.8, 9.6, 4.3], t: [1319, 1900], kts: 33, power: '33,000 shp, 2 shafts', crew: 142, range: '2,300 nm at 14 kts',
+    blurb: 'Twelve torpilleurs with three upright funnels, stoutly armed but top-heavy and slow to fire. Bourrasque and Sirocco went down crowded with soldiers from Dunkirk; Mistral and Ouragan served from British ports.',
+    hull: { z: [0, 3, 60.6, 3, 60.6, 5, 100, 5.7], rake: 3, stern: 'round', sd: 0.42, sw: 0.24, ports: 2 },
+    parts: [['h', 16, 26, 0.5, 2.2], ['t', 36, 0, 1.6, 2.2], ['h', 44, 61, 0.42, 2.2], ['f', 46.8, 11.8, 2.2, 2, { cap: 'cowl' }], ['f', 52.8, 12.4, 2.3, 2, { cap: 'cowl' }], ['f', 61, 13.2, 2.2, 2, { cap: 'cowl' }], ['h', 64, 77.6, 0.46, 2.8, { r: 1 }], ['b', 64.6, 71.8, 0.54, 'fr', 1, { top: 12.4 }], ['g', 'brrange9', 69.4, 0, 0.3], ['m', 64, 26, 'tripod', { legs: 1.4, yards: [21.4, 2.8] }], ['m', 25.6, 20.6, 'pole', { yards: [17.2, 1.8] }], ['o', [48.8, 57.4], 0.66, 7, 0.6], ['l', [24.4], 0, 1.2], ['v', [50, 57], 0.24, 0.35], ['w', 90, 0.6]],
+    guns: [['fr130_40', [82.4, 76.2, 20.2, 14.6], 0, [0.1, 0.2, 0.1, 0.1]], ['fr75_50', 36, 0], ['fr55tr', [30.4, 40.6], 0], ['fr13q', 67, 0.7], ['dcrail', 3, 0.4]],
+  },
+  {
+    id: 'hardi', name: 'Mameluk', cls: 'Le Hardi class', nation: 'France', type: 'DD', year: 1942, dim: [117.2, 11.1, 4.2], t: [1772, 2577], kts: 37, power: '58,000 shp, 2 shafts', crew: 187, range: '3,100 nm at 10 kts',
+    blurb: 'Fast fleet destroyers with three twin turrets, meant to screen Dunkerque and Strasbourg. They were barely ready when France fell, and every one that was in commission ended on the bottom at Toulon.',
+    hull: { z: [0, 3.2, 65.4, 3.1, 65.4, 5.1, 100, 5.8], rake: 3, stern: 'round', sd: 0.44, sw: 0.26, ports: 2 },
+    parts: [['h', 17.4, 30, 0.5, 2.2], ['h', 38.4, 47.4, 0.46, 2.2], ['h', 38.4, 40, 0.3, 2.2], ['f', 43.8, 10.8, 3.5, 2.7, { cap: 'cowl' }], ['h', 54, 65, 0.42, 2], ['f', 58.4, 10.8, 3.5, 2.7, { cap: 'cowl' }], ['h', 66, 77.4, 0.5, 2.4, { r: 1 }], ['b', 67, 74.4, 0.54, 'fr', 1, { top: 10.4 }], ['h', 68.4, 71, 0.24, 2.4, { r: 2 }], ['g', 'frdct5', 69.8, 0, 0.3], ['m', 68.4, 21, 'pole', { yards: [17.8, 2.2] }], ['m', 29.4, 13, 'pole'], ['o', [60, 63.6], 0.68, 6.5, 0.6], ['l', [39.2], 0, 0.6], ['v', [48.4, 55], 0.24, 0.35], ['w', 90, 0.6]],
+    guns: [['fr130_45t', [80, 19.6, 13.8], 0, [0.2, 0.1, 0.1]], ['fr55tr', 34, 0], ['fr55t', 51, 0.6], ['fr37t', 27.6], ['fr13q', [45.8, 72], 0.5], ['dcrail', 3, 0.4]],
+  },
+];

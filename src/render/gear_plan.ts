@@ -16,6 +16,10 @@ export const PLAN_GEAR: Record<string, GearMaker> = {
   frdct5: M((b, t) => { seat(b, 0.6, 1); t.cyl(0, 0.2, 1.15); t.house(plan8(1.35, 1.2), 0.15, 1.95, 0.14); t.arms(1.1, 5, 0.23, -0.1, 0.55); t.cyl(1.93, 2.3, 0.45); t.cyl(2.3, 2.4, 0.3); eyes(t, 1.26, 1.25, [0.32, -0.32]); return 0.7; }),
   // Soviet post: tall drum with two rangefinders one above the other.
   kdp: M((b, t) => { seat(b, 0.6, 1.2); t.cyl(0, 0.2, 1.4); t.cyl(0.2, 2.5, 1.6, { k: 0.94 }); t.arms(0.9, 6, 0.24, 0.1, 0.58); t.arms(1.95, 4.6, 0.2, -0.35, 0.5); t.cyl(2.5, 2.85, 0.65); t.cyl(2.85, 3, 0.4); eyes(t, 1.55, 1.5, [0.4, -0.4]); return 0.7; }),
+  // British control tower and high-angle tub as they were before radar.
+  ukdct: M((b, t) => { seat(b, 0.6, 1.25); t.cyl(0, 0.15, 1.35); t.house([[1.6, 0.9], [1.1, 1.3], [-1.6, 1.3]], 0.12, 1.9, 0.08); t.arms(1.15, 5, 0.24, -0.25, 0.55); t.house(plan8(0.75, 0.75), 1.88, 2.45, 0.08); t.cyl(2.44, 2.55, 0.3); eyes(t, 1.57, 1.35, [0.45, -0.45], 0.42); eyes(t, 0.72, 2.2, [0.2, -0.2], 0.22); return 0.7; }),
+  ukddt: M((b, t) => { b.cyl(0, 0.5, 0.95); t.cyl(0, 0.12, 1.05); t.house([[1.15, 0.65], [0.8, 1.1], [-1.1, 1.1]], 0.1, 1.75, 0.08); t.house(plan8(0.6, 0.55), 1.73, 2.1, 0.06); eyes(t, 1.12, 1.3, [0.32, -0.32]); return 0.5; }),
+  ukhac: M((b, t) => { b.cyl(0, 0.75, 0.9); t.cyl(0, 0.12, 1.05); t.house(plan8(1.1, 1.15), 0.1, 1.4, 0.02); t.arms(1.05, 3.8, 0.16, 0, 0.42); t.cyl(1.4, 1.75, 0.3); eyes(t, 1.07, 1, [0.3, -0.3]); return 0.75; }),
   // Square Dutch house with rounded face and a sight drum on the roof.
   nldct: M((b, t) => { seat(b, 0.6, 1); t.cyl(0, 0.2, 1.2); t.house([[1.3, 0.7], [1.05, 1.15], [-1.35, 1.15]], 0.15, 2.05, 0.08); t.arms(1.2, 5, 0.25, -0.1, 0.6); t.cyl(2.03, 2.65, 0.6); t.cyl(2.65, 2.8, 0.42); eyes(t, 1.27, 1.45, [0.35, -0.35]); return 0.7; }),
 };
