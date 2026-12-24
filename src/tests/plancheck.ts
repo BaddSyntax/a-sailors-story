@@ -2,6 +2,7 @@
 import { PLANS, isCase, layoutOf, shp } from '../sim/shipplan.ts';
 import type { Plan } from '../sim/shipplan.ts';
 import { SHIPS } from '../sim/ships.ts';
+import { hullAt } from '../sim/shipdef.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { buildHull } from '../render/hulls.ts';
 import { mountModel } from '../render/mounts.ts';
@@ -25,6 +26,7 @@ export function check(id: string, draw = true): { faults: Fault[]; tris: number;
   ms.forEach((m, i) => {
     const k = WEAPONS[m.w], tag = `${m.w} at ${(m.x / L * 100 + 50).toFixed(1)}%${m.y ? (m.y > 0 ? ' port' : ' starboard') : ''}`; if (![m.x, m.y, m.z, m.face, m.arc].every(Number.isFinite)) return bad(`${tag}: not a number`);
     if (m.z > 0 && !isCase(m.w)) {
+      const out = Math.abs(m.y) - hullAt(c, m.x).hb - 0.6; if (out > 0) bad(`${tag}: ${(out + 0.6).toFixed(1)} m past the ship's side`);
       const r = Math.min(k.size * 0.5, reachOf(m.w) * 0.6), [lo, hi] = l.foot(m.x, m.y, r, 999); if (hi > m.z + 0.55) bad(`${tag}: ${(hi - m.z).toFixed(1)} m deep in a house`); if (m.z - Math.max(lo, l.deck(m.x).z) > 8.5) bad(`${tag}: stands ${(m.z - lo).toFixed(1)} m up on nothing`); const over = Math.abs(m.y) - l.deck(m.x).hb; if (over > 1.2 + k.size * 0.25) bad(`${tag}: ${over.toFixed(1)} m outboard`);
       for (const s of l.solids) if (s.thin && s.z0 < m.z + 1.5 && s.z1 > m.z + 0.4 && Math.abs(m.x - (s.x0 + s.x1) / 2) < (s.x1 - s.x0) / 2 + r && Math.abs(m.y - s.y) < s.h0 + r * 0.8) bad(`${tag}: inside a funnel or mast`);
     }

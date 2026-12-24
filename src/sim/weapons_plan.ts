@@ -26,7 +26,7 @@ gun('ru75_50', '75 mm/50 Canet single', { cal: 75, len: 50, mass: 4.9, v0: 823, 
 gun('ru75_50c', '75 mm/50 Canet in a gunport', { cal: 75, len: 50, mass: 4.9, v0: 823, maxElev: 15, maxRange: 7000, rof: 12, barrels: 1, rounds: 300, size: 1.5 });
 gun('se152_50', '152 mm/50 Bofors 1912 single', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 1, rounds: 150, size: 2.6, armor: 125 });
 gun('se152_50t', '152 mm/50 Bofors 1912 twin', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 2, rounds: 300, size: 3.8, armor: 125 });
-gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 150, len: 50, mass: 46.7, v0: 900, maxElev: 60, maxRange: 21200, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
+gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7, v0: 900, maxElev: 45, maxRange: 25500, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);
 like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
