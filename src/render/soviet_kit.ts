@@ -1,7 +1,8 @@
 /** Fittings common to Soviet and Chinese ships: raked blocks cut from a side profile, marks and openings that lie on the hull plating, rails for missile trolleys. */
 import * as THREE from 'three';
-import { K, hex, shade } from './geo.ts';
-import type { Geo, P2, V3 } from './geo.ts';
+import { Geo, K, hex, shade } from './geo.ts';
+import type { P2, V3 } from './geo.ts';
+import { gearModel } from './gearkit.ts';
 import { GLASS, openRail, pipe, platform } from './fittings.ts';
 import { rect, tower4 } from './hulls_escort.ts';
 import { DK, WHITE, two } from './kit.ts';
@@ -64,3 +65,5 @@ export function pocket(y: Yard, x0: number, x1: number, z0: number, z1: number, 
 /** Deck house standing on another, given by half outline from bow to stern. */
 export const plan = (h: P2[], yy = 0): P2[] => [...h.map(([a, b]): P2 => [a, b + yy]), ...[...h].reverse().map(([a, b]): P2 => [a, yy - b])];
 export const rail = (y: Yard, x0: number, x1: number, a: number, b: number, z: number) => openRail(y, rect(x0, x1, a, b), z);
+/** Fit a fixed array against a leaning wall: `lean` is how far the wall tips back, rad. */
+export function tilted(y: Yard, id: string, x: number, yy: number, z: number, face: number, lean: number) { const o = new Geo(), c = Math.cos(lean), s = Math.sin(lean); o.add(gearModel(id, y.paint).base); for (const a of [o.p, o.n]) for (let i = 0; i < a.length; i += 3) { const u = a[i], w = a[i + 2]; a[i] = u * c - w * s; a[i + 2] = u * s + w * c; } y.fitted.push({ id, x, y: yy, z }); y.g.add(o, x, yy, z, face); }

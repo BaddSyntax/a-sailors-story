@@ -56,7 +56,7 @@ export function kiev(c: ShipClass) {
   pocket(y, -107.4, -93, 3.4, 9.6, -1, FL, 12); pocket(y, -91.4, -77, 3.4, 9.6, -1, FL, 12); for (const x of [21, -34]) { patch(y, x - 5, x + 5, 4, 5.9, -1, FL, shade(SIDE, 0.6)); patch(y, x - 5, x + 5, 4, 5.9, 1, FL, shade(SIDE, 0.6)); } patch(y, 66.5, 76, 1.9, 2.8, -1, FL, shade(SIDE, 0.55)); patch(y, 66.5, 76, 1.9, 2.8, 1, FL, shade(SIDE, 0.55));
   hullNo(y, '075', 97, 6, 2.8, FL, true);
   // Bass Tilts standing with their guns on the three outboard platforms.
-  y.fit('basstilt', -123, 19.2, qz + 0.6, 2.2); y.fit('basstilt', -122.4, -13, qz + 0.6, -2.2); y.fit('basstilt', 54, 21, Z - 0.8, 0.8); g.cyl(-123, 19.2, qz, qz + 0.6, 0.8, 0.8, S, p.roof); g.cyl(-122.4, -13, qz, qz + 0.6, 0.8, 0.8, S, p.roof);
+  y.fit('basstilt', -123, 19.2, qz + 0.6, 2.2); y.fit('basstilt', -122.4, -13, qz + 0.6, -2.2); g.cyl(54, 21, Z - 1.4, Z - 0.8, 0.8, 0.8, S, p.roof); y.fit('basstilt', 54, 21, Z - 0.8, 0.8); g.cyl(-123, 19.2, qz, qz + 0.6, 0.8, 0.8, S, p.roof); g.cyl(-122.4, -13, qz, qz + 0.6, 0.8, 0.8, S, p.roof);
   return y;
 }
 
@@ -95,7 +95,7 @@ function island(y: Yard, Z: number) {
   const f1 = slab(-18.8, -2.6, 4.2, 4.5, 1); house(y, f1, a, B - 0.2, { ports: false, roof: ROOF }); around(f1, 1.25, (x, yy, q) => { if (Math.cos(q) < 0.3 && x < -8) g.box(x + Math.cos(q) * 0.03, yy + Math.sin(q) * 0.03, a + 2.1, 0.09, 0.95, 0.85, GLASS, GLASS, K.GLASS, q); });
   house(y, slab(-13, -2.6, 3.3, 3.6, 0.8), B - 0.2, Z + 12.7, { lean: 0.2, roof: ROOF }); y.fit('headlight', -9.4, 0, Z + 12.7, Math.PI); g.cyl(-16.4, 0, B - 0.2, B + 0.7, 0.9, 0.8, S, p.roof); y.fit('owlscreech', -16.4, 0, B + 0.7, Math.PI);
   // Pop Groups on brackets, one each beam, each looking over its own launcher.
-  shelf(y, -4.4, -4.2, -6.2, B, 3.4); y.fit('popgroup', -4.4, -4.9, B, -2.2); shelf(y, 34.4, 4.2, 6.2, B, 3.4); y.fit('popgroup', 34.4, 4.9, B, 0.8); pipe(g, [34.4, 5.8, B - 0.2], [34.4, 4.4, a], 0.2, S); pipe(g, [-4.4, -5.8, B - 0.2], [-4.4, -4.4, a], 0.2, S);
+  shelf(y, -4.4, -4.2, -6.2, B, 3.4); y.fit('popgroup', -4.4, -4.9, B, -2.2); shelf(y, 34, 4.2, 7, B, 3.6); y.fit('popgroup', 34, 5.4, B, 0.8); pipe(g, [34.4, 5.8, B - 0.2], [34.4, 4.4, a], 0.2, S); pipe(g, [-4.4, -5.8, B - 0.2], [-4.4, -4.4, a], 0.2, S);
 
   // The great slab: a broad lower part, the narrower upper part raked at the front, and the uptake casing standing proud of it aft.
   house(y, slab(-3, 34.6, 4.5, 4.3, 0.8), a, Z + 10.6, { rail: 'none', ports: false, roof: ROOF }); profile(g, [[-3.4, Z + 10.4], [35, Z + 10.4], [30.8, Z + 20.2], [-3.4, Z + 20.2]], 3.55, S, ROOF, { top: 3.2 });
@@ -108,15 +108,15 @@ function island(y: Yard, Z: number) {
 
   // Forward: bridge with two rows of windows, director block above it.
   const b1 = plan([[48.6, 2.4], [46.8, 4.3], [42.6, 4.9], [32, 4.9]]), b2 = plan([[47.6, 2.1], [45.9, 3.9], [41.8, 4.5], [32, 4.5]]); house(y, b1, a, a + 2.1, { rail: 'none', ports: false }); house(y, b2, a + 2.1, B + 0.4, { ports: false, roof: ROOF }); glaze(y, b1, a + 0.9, 33, 0.85, 1.15); glaze(y, b2, a + 2.9, 33, 0.95, 1.15); g.prism(plan([[48.3, 2.4], [46.5, 4.3], [42, 5.1], [38, 5.1]]), a + 4, a + 4.14, S, lite);
-  house(y, plan([[43.2, 2], [42, 3.4], [31.6, 3.6]]), B + 0.4, Z + 13, { lean: 0.2, ports: false, roof: ROOF }); y.fit('headlight', 38, 0, Z + 13, 0); g.cyl(45.2, 0, B + 0.4, B + 1.3, 0.9, 0.8, S, p.roof); y.fit('owlscreech', 45.2, 0, B + 1.3, 0); y.fit('basstilt', 41, -3.9, B + 0.4, -0.7); two((s) => { y.light(43.6, s * 3.2, B + 0.4); y.fit('bellseries', 31.4, s * 2.4, Z + 13, s * 0.8); });
+  house(y, plan([[43.2, 2], [42, 3.4], [31.6, 3.6]]), B + 0.4, Z + 13, { lean: 0.2, ports: false, roof: ROOF }); y.fit('headlight', 38, 0, Z + 13, 0); g.cyl(45.2, 0, B + 0.4, B + 1.3, 0.9, 0.8, S, p.roof); y.fit('owlscreech', 45.2, 0, B + 1.3, 0); g.cyl(41, -3.7, B + 0.3, B + 1.4, 0.75, 0.65, S, p.roof); y.fit('basstilt', 41, -3.7, B + 1.4, -0.7); two((s) => { y.light(43.6, s * 3.2, B + 0.4); y.fit('rumtub', 31.4, s * 2.4, Z + 13, s * 0.8); });
 
   // Roof: Top Steer on a pillar, tall lattice with its spreading platform and the Top Knot ball, Top Sail forward.
   g.cyl(13, 0, Z + 20.2, Z + 23.8, 1.1, 0.7, S, S, K.STEEL, 1, 16); platform(y, 13, 0, Z + 23.4, 2.6, 2.6); y.fit('topsteer', 13, 0, Z + 23.8, Math.PI); g.cyl(27.2, 0, Z + 20.2, Z + 25.2, 1.5, 0.8, S, S, K.STEEL, 1, 18); two((s) => pipe(g, [30, s * 2, Z + 20.2], [27.4, s * 0.4, Z + 24], 0.14, S)); y.fit('topsail', 27.2, 0, Z + 25.2, 0);
-  const mx = 18.2, mz = Z + 32; tower4(y, [mx - 3.2, mx + 3.2, 2.4], Z + 20.2, [mx - 1.6, mx + 1.6, 1.4], mz, 6, 0.24); platform(y, mx, 0, mz, 12.4, 6.4); two((s) => { for (const k of [-1, 1]) { pipe(g, [mx + k * 5.6, s * 2.8, mz], [mx + k * 1.9, s * 1.6, mz - 4.4], 0.16, S); g.cyl(mx + k * 5.2, s * 2.2, mz + 0.1, mz + 1.3, 0.35, 0.3, LINE, LINE, K.CANVAS, 1, 10); } y.fit('palmfrond', mx + s * 4.6, 0, mz + 0.9, s > 0 ? 0 : Math.PI); g.cyl(mx + s * 4.6, 0, mz, mz + 0.9, 0.3, 0.25, S, S); y.fit('bellseries', mx, s * 2.6, mz + 0.2, (s * Math.PI) / 2);
+  const mx = 18.2, mz = Z + 32; tower4(y, [mx - 3.2, mx + 3.2, 2.4], Z + 20.2, [mx - 1.6, mx + 1.6, 1.4], mz, 6, 0.24); platform(y, mx - 0.95, 0, mz, 10.5, 6.4); two((s) => { for (const k of [-1, 1]) { pipe(g, [mx + (k > 0 ? 3.9 : -5.6), s * 2.8, mz], [mx + k * 1.9, s * 1.6, mz - 4.4], 0.16, S); g.cyl(mx + (k > 0 ? 3.8 : -5.2), s * 2.4, mz + 0.1, mz + 1.3, 0.35, 0.3, LINE, LINE, K.CANVAS, 1, 10); } y.fit('palmfrond', mx + (s > 0 ? 3.2 : -4.6), 0, mz + 0.9, s > 0 ? 0 : Math.PI); g.cyl(mx + (s > 0 ? 3.2 : -4.6), 0, mz, mz + 0.9, 0.3, 0.25, S, S); y.fit('bellseries', mx, s * 2.6, mz + 0.2, (s * Math.PI) / 2);
     g.tube([mx, s * 1.6, mz - 5], [mx, s * 8, mz - 4.6], 0.17, 0.12, S, 6); for (const q of [4.6, 6.2, 7.8]) g.cyl(mx, s * q, mz - 4.8, mz - 3.2, 0.2, 0.16, LINE); pipe(g, [mx, s * 7, mz - 4.6], [mx, s * 1.7, mz - 1.4], 0.07, S, 4); });
   g.cyl(mx, 0, mz + 0.1, mz + 2.4, 1, 0.8, S, S, K.STEEL, 1, 16); y.fit('topknot', mx, 0, mz + 2.4, 0); g.tube([mx - 2.8, 0, mz], [mx - 2.8, 0, mz + 9.4], 0.13, 0.05, S, 5);
-  g.tube([mx - 1.8, 0, mz - 3], [mx - 7, 0, mz - 0.6], 0.12, 0.08, S, 5); y.flag('USSR', mx - 7, mz - 3.4, 2.6);
+  y.flag('USSR', mx - 2.8, mz + 6, 2.6);
   // Long signal yard across the uptakes, whips, decoy launchers, rafts, ladders and pipes.
   g.tube([4, -9.6, Z + 15], [4, 9.6, Z + 15], 0.16, 0.16, S, 6); two((s) => { pipe(g, [4, s * 9, Z + 15], [4, s * 3.8, Z + 18.6], 0.06, S, 4); pipe(g, [4, s * 6.6, Z + 15], [4, s * 4, Z + 12.6], 0.08, S, 4); for (const q of [5.6, 7.4, 9.2]) g.cyl(4, s * q, Z + 14, Z + 15, 0.18, 0.18, LINE); });
-  two((s) => { for (const [x, z, h] of [[-12, Z + 12.7, 12], [-3.8, Z + 21, 7], [33.6, Z + 13, 13], [29.6, Z + 20.2, 9], [-18, B - 0.2, 10], [46.4, a, 12]]) whip(y, x, s * (x === 46.4 ? 4.2 : x < -10 ? 2.9 : 3), z, h, s * 0.4); y.fit('pk2', -29.2, s * 3.2, a, (s * Math.PI) / 2); cans(y, 20, s * 4.1, a, 0); cans(y, -33, s * 5.35, Z, 4); cans(y, 26, s * 5.35, Z, 5); ladder(y, 40, s * 5.2, Z, Z + 2.7); ladder(y, -20, s * 5.2, Z, Z + 2.7, -1); });
+  two((s) => { for (const [x, z, h] of [[-12, Z + 12.7, 12], [-3.8, Z + 21, 7], [33.6, Z + 13, 13], [-18, B - 0.2, 10], [46.4, a, 12]]) whip(y, x, s * (x === 46.4 ? 4.2 : x < -10 ? 2.9 : 3), z, h, s * 0.4); y.fit('pk2', -29.2, s * 3.2, a, (s * Math.PI) / 2); cans(y, 20, s * 4.1, a, 0); cans(y, -33, s * 5.35, Z, 4); cans(y, 26, s * 5.35, Z, 5); ladder(y, 40, s * 5.2, Z, Z + 2.7); ladder(y, -20, s * 5.2, Z, Z + 2.7, -1); });
 }

@@ -1,0 +1,104 @@
+import { ENTRIES, KINDS, filterBar, gearSection, gearType } from './filters.ts';
+import { ARMS, armType, figures, holes, infoOf, kg, km, paintOf, planesWith, roundsOf, shipsWith } from './arms.ts';
+import type { Look, Showroom } from './showroom.ts';
+import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
+import type { ShipClass } from '../sim/ships.ts';
+import { className } from '../sim/classnames.ts';
+import { GEARS } from '../sim/gear.ts';
+import type { Gear } from '../sim/gear.ts';
+import { PLANES } from '../sim/planedefs.ts';
+import { KTS } from '../sim/math.ts';
+import { buildHull } from '../render/hulls.ts';
+
+/** "Iowa class", but "Kawasaki tanker" as it is. */
+export const classLine = (c: ShipClass) => className(c) + (/ship|tanker|refit|\(/i.test(className(c)) ? '' : ' class');
+
+/** The catalogue item a sensor named on a ship's data sheet stands for, if there is one. */
+export function gearNamed(text: string, nation: string): Gear | undefined {
+  const flat = (s: string) => ` ${s.toLowerCase().replace(/an\//g, '').replace(/[^a-z0-9]+/g, ' ').replace(/(\d)([a-z])\b/g, '$1').trim()} `, t = flat(text), own = nation === 'Russia' ? 'USSR' : nation;
+  const names = (g: Gear) => { const [a, b] = g.name.replace(/^AN\/| CAS$/g, '').split(' ('), o = [flat(a.split(/ with | \/ |\//)[0])]; for (const q of (b ?? '').replace(')', '').split(',')) if (q.trim().length > 2) o.push(flat(q)); for (const q of a.split(/ with | \/ /).slice(1)) if (/[a-z]/i.test(q)) o.push(flat(q)); return o.filter((x) => x.trim().length > 1); };
+  let best: Gear | undefined, n = 0; for (const g of Object.values(GEARS)) for (const q of names(g)) { if (!t.includes(q) || (g.nation !== own && !/\d/.test(q))) continue; if (/^ (type|mk) \d+ $/.test(q) && g.nation !== own) continue; if (q.length > n) { n = q.length; best = g; } } return best;
+}
+
+/** What is fitted to each class, read from the models. They take a while to build, so this is done a hull at a time. */
+const fitted = new Map<string, Map<string, number>>();
+function gearOf(c: ShipClass): Map<string, number> {
+  let m = fitted.get(c.id); if (m) return m; m = new Map(); for (const f of buildHull(c).fitted) m.set(f.id, (m.get(f.id) ?? 0) + 1);
+  for (const n of [...c.radar.map((r) => r.name), ...(c.tow ? [c.tow.name] : [])]) { const g = gearNamed(n, c.nation); if (g && !m.has(g.id)) m.set(g.id, 0); } fitted.set(c.id, m); return m;
+}
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const link = (id: string, name: string) => `<button class="lk" data-o="${id}">${esc(name)}</button>`, dim = (s: string) => `<span class="dm">${s}</span>`;
+const row = (a: string, b: string) => `<tr><th>${a}</th><td>${b}</td></tr>`, table = (r: string[]) => (r.length ? `<table>${r.join('')}</table>` : ''), part = (t: string, r: string[]) => (r.length ? `<h3>${t}</h3>${table(r)}` : '');
+const title = (name: string, sub: string, text = '') => `<h2>${esc(name)}</h2><div class="dm">${esc(sub)}</div>${text ? `<p>${esc(text)}</p>` : ''}`;
+const VIEWS: [Look, string][] = [['orbit', 'Orbit'], ['top', 'Top'], ['side', 'Side'], ['below', 'Below']];
+
+export class Ency {
+  room: Showroom; id = ''; private host: { menu: () => void; tick: () => void; show: (e: HTMLElement) => void }; private page: HTMLElement | null = null; private trail: { id: string; at: number }[] = []; private one = -1; private job = 0;
+  constructor(room: Showroom, host: Ency['host']) { this.room = room; this.host = host; }
+  private $<T extends HTMLElement>(q: string) { return this.page!.querySelector(q) as T; }
+
+  /** Open an entry by id. `via` is set when a link on another page was followed, so that there is a way back. */
+  open(id: string, via = false, scroll = 0) {
+    if (via && this.id) this.trail.push({ id: this.id, at: this.$('.info')?.scrollTop ?? 0 }); const fresh = !this.page?.isConnected; this.id = id; this.one = -1; this.job++;
+    if (fresh) {
+      const t = document.createElement('template'); t.innerHTML = `<div class="page clear"><div class="bar"><h2>Encyclopedia</h2><button id="back">Back</button></div><div class="ency"><div class="list"></div><div class="mid"><div class="tags"></div><div class="views">${VIEWS.map(([k, n]) => `<button data-v="${k}">${n}</button>`).join('')}<button id="vo" aria-label="Zoom out">−</button><button id="vi" aria-label="Zoom in">+</button><small></small></div></div><div class="info"></div></div></div>`;
+      this.page = t.content.firstElementChild as HTMLElement; this.$('#back').addEventListener('click', () => { this.host.tick(); this.trail = []; this.id = ''; this.host.menu(); });
+      this.page.addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest<HTMLElement>('[data-o],[data-r],[data-v],[data-b],#vi,#vo'); if (!b) return; this.host.tick(); const d = b.dataset; if (d.o) this.open(d.o, true); else if (d.r) this.pick(+d.r); else if (d.v) { this.room.glide(d.v as Look); this.lit(); } else if (d.b) { const q = this.trail.pop(); if (q) this.open(q.id, false, q.at); } else this.room.zoomBy(b.id === 'vi' ? 1.5 : 1 / 1.5); });
+    }
+    // Choosing from the list starts afresh; stepping through weapons or radars keeps the way back to the ship.
+    filterBar(this.$('.list'), id, (i) => { this.host.tick(); if (!/^[wg]:/.test(i)) this.trail = []; this.open(i); });
+    const k = id.slice(0, 2), q = id.slice(2), info = this.$('.info'), back = this.trail.at(-1), room = this.room; let body: string;
+    if (k === 'p:') { room.showPlane(q); body = this.plane(q); } else if (k === 'w:') { room.showWeapon(q); body = this.weapon(q); } else if (k === 'g:') { const g = GEARS[q]; room.showSet(q, paintOf(g.nation, g.year)); body = this.gear(g); } else { room.show(id); body = this.ship(SHIPS[id]); }
+    room.view('orbit'); if (k === 'w:' || k === 'g:') { room.az = -0.75; room.el = 0.34; } this.lit(); info.innerHTML = (back ? `<button class="bk" data-b="1">‹ Back to ${esc(ENTRIES.find((e) => e.id === back.id)?.name ?? '')}</button>` : '') + body; info.scrollTop = scroll;
+    if (fresh) this.host.show(this.page!); this.hint(); this.tags(); if (k === 'g:') this.carriers(q);
+  }
+  private lit() { this.page!.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === this.room.mode)); }
+  private hint() { const g = this.room.grid; this.$('.views small').textContent = (g ? `Squares are ${g < 1 ? '10 cm' : g + ' m'}. ` : '') + 'Drag to turn. Right-drag or two fingers to move. Wheel, pinch, or + and − to zoom.'; }
+
+  /** Look at one round alone, or at -1 go back to the mount. */
+  private pick(i: number) { this.one = i; const room = this.room; room.showWeapon(this.id.slice(2), i); room.view('orbit'); room.az = i < 0 ? -0.75 : -1.2; room.el = 0.34; this.lit(); this.page!.querySelectorAll<HTMLElement>('.info [data-r]').forEach((b) => b.classList.toggle('on', +b.dataset.r! === i)); this.hint(); this.tags(); }
+  private tags() { const el = this.$('.tags'), room = this.room; el.innerHTML = this.one >= 0 ? `<button class="rt" data-r="-1">‹ Show all</button>` : room.spots.map((s) => `<button class="tg" data-r="${s.i}">${esc(s.name)}</button>`).join(''); }
+
+  /** Draw one picture, with the model in the clear space between the panels. */
+  frame(dt: number) {
+    const w = innerWidth, h = innerHeight, m = this.page?.isConnected ? this.$('.mid').getBoundingClientRect() : null; if (!m) { this.room.render(dt, 0, 0, 0); return; }
+    const v = this.$('.views').getBoundingClientRect(); this.room.render(dt, m.left, w - m.right, h - Math.max(m.top + 80, v.top), m.top); if (!this.$(`[data-v="${this.room.mode}"]`).classList.contains('on')) this.lit();
+    const tags = this.page!.querySelectorAll<HTMLElement>('.tg'), used: number[][] = []; this.room.spots.forEach((s, i) => { const t = tags[i]; if (!t) return; let [x, y] = this.room.project(s.at); const tw = t.offsetWidth, th = t.offsetHeight; x = Math.max(tw / 2 + 4, Math.min(m.width - tw / 2 - 4, x - m.left)); y = Math.max(4, Math.min(v.top - m.top - th - 4, y - m.top + 14)); for (const u of used) if (Math.abs(u[0] - x) < (u[2] + tw) / 2 + 4 && Math.abs(u[1] - y) < th + 3) y = u[1] + (y < u[1] ? -1 : 1) * (th + 4); used.push([x, y, tw]); t.style.transform = `translate(${(x - tw / 2).toFixed(1)}px,${y.toFixed(1)}px)`; });
+  }
+
+  // ---- Pages
+  private ship(c: ShipClass) {
+    const count = new Map<string, number>(); for (const m of c.mounts) count.set(m.w, (count.get(m.w) ?? 0) + 1); const set = gearOf(c), seen = new Set<string>();
+    const arms = [...count].map(([w, n]) => { const q = ARMS[w]; return row(`${n} ×`, `${link('w:' + w, q.name)}<br>${dim(q.kind === 'gun' ? `${km(q.maxRange)}, ${q.v0} m/s, ${q.mass} kg shell, ${q.rof} rpm` : q.kind === 'torp' ? `${km(q.range)} at ${q.speed} kts, ${q.warhead} kg warhead` : q.kind === 'msl' ? `${km(q.range)}, ${Math.round(q.speed)} m/s, ${q.warhead} kg warhead${q.nuke ? `, or ${q.nuke} kt nuclear` : ''}` : q.kind === 'dc' ? `${q.charge} kg charge${q.fwd ? `, ${km(q.fwd)}` : ''}` : '')}`); });
+    const sens = c.radar.map((r) => { const g = gearNamed(r.name, c.nation); if (g) seen.add(g.id); return row('Radar', `${g ? link('g:' + g.id, r.name) : esc(r.name)}<br>${dim(`${r.range} km on a large ship`)}`); });
+    if (c.sonar) sens.push(row('Sonar', `${c.sonar.active ? `Active ${km(c.sonar.active)}, p` : 'P'}assive up to ${(c.sonar.passive / 1000).toFixed(0)} km`)); if (c.tow) { const g = gearNamed(c.tow.name, c.nation); if (g) seen.add(g.id); sens.push(row('Towed', g ? link('g:' + g.id, c.tow.name) : esc(c.tow.name))); }
+    const rest = [...set].filter(([g]) => !seen.has(g)).map(([g, n]) => [GEARS[g], n] as const).sort((a, b) => Object.keys(KINDS).indexOf(gearSection(a[0])) - Object.keys(KINDS).indexOf(gearSection(b[0]))).map(([g, n]) => row(n > 1 ? `${n} ×` : '1 ×', `${link('g:' + g.id, g.name)}<br>${dim(esc(g.job))}`));
+    return title(classLine(c), `${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}. Shown: ${c.name}, ${c.year}`, c.blurb)
+      + table([row('Length', c.L.toFixed(1) + ' m'), row('Beam', c.B.toFixed(1) + ' m'), row('Draft', c.T.toFixed(1) + ' m'), row('Displacement', `${c.std.toLocaleString()} t standard, ${c.full.toLocaleString()} t ${c.type === 'SS' ? 'submerged' : 'full load'}`), row('Speed', c.speed + ' kts' + (c.subSpeed ? `, ${c.subSpeed} kts submerged` : '')), row('Machinery', c.power), row('Range', c.range), row('Crew', c.crew.toLocaleString()), ...(c.belt ? [row('Armor', `Belt ${c.belt} mm, deck ${c.deck} mm, turrets ${c.turret} mm`)] : []), ...(c.maxDepth ? [row('Diving depth', c.maxDepth + ' m')] : [])])
+      + part('Weapons', arms) + part('Aircraft', (c.air ?? []).map(([a, n]) => row(`${n} ×`, `${link('p:' + a, PLANES[a].name)}<br>${dim(PLANES[a].job)}`))) + part('Sensors', sens) + part('Radars, directors and electronics fitted', rest);
+  }
+  private plane(id: string) {
+    const c = PLANES[id], k = (v: number) => `${Math.round(v / KTS)} kts`;
+    return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
+      + part('Loads', c.loads.map((l) => `<tr><td>${esc(l.label)}${l.stores.length ? '<br>' + l.stores.map((s) => `${dim(s.n + ' ×')} ${link('w:' + s.w, ARMS[s.w].name)}`).join('<br>') : ''}</td></tr>`))
+      + part('Carried by', Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id)).map((s) => row(`${s.air!.find((a) => a[0] === id)![1]} ×`, link(s.id, className(s)))));
+  }
+  private weapon(id: string) {
+    const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id), planes = planesWith(id);
+    return title(q.name, `${armType(q)}, ${i.nation}, ${i.year}${i.designation !== q.name ? '. ' + i.designation : ''}`, i.description ?? '')
+      + (rs.length ? `<h3>What it fires</h3><div class="rds">${rs.map((r, n) => `<button data-r="${n}">${esc(r.name)}<small>${esc(r.kind)}, ${kg(r.mass)}</small></button>`).join('')}</div>` : '') + part('Figures', figures(id).map(([a, b]) => row(a, esc(b))))
+      + (gun.length ? `<h3>Penetration</h3><table class="pen"><tr><th>Range</th><th>Side</th><th>Deck</th><th>Strikes at</th><th>Flight</th></tr>${gun.map((g) => `<tr><td>${g.range / 1000} km</td><td>${Math.round(g.belt)} mm</td><td>${Math.round(g.deck)} mm</td><td>${Math.round(g.v)} m/s</td><td>${Math.round(g.tof)} s</td></tr>`).join('')}</table>` : '')
+      + part('Carried by', ships.map(([s, n]) => row(`${n} ×`, link(s.id, className(s))))) + part('Dropped or fired from', planes.map((p) => row(p.nation, link('p:' + p.id, p.name)))) + (ships.length || planes.length ? '' : '<p class="dm">Nothing in the game carries this yet.</p>');
+  }
+  private gear(g: Gear) {
+    const how = { spin: 'Turns all the time', track: 'Turns to follow a target', fixed: 'Fixed' }[g.move];
+    return title(g.name, `${gearType(g)}, ${g.nation}, ${g.year}`, g.blurb ?? '') + table([row('Job', esc(g.job)), ...(g.range ? [row('Reach', `${g.range} km`)] : []), row('Size', `${g.w} m wide, ${g.h} m high`), row('Mounting', how), row('In service', String(g.year))]) + '<h3>Carried by</h3><div id="carry" class="dm">Looking through the fleet…</div>';
+  }
+  /** Fill in the ships that carry a set, building a hull at a time so that the picture keeps moving. */
+  private carriers(id: string) {
+    const job = this.job, near = GEARS[id].nation, left = Object.values(SHIPS).sort((a, b) => +(b.nation === near) - +(a.nation === near)), got: [ShipClass, number][] = [];
+    const put = (done: boolean) => { const el = this.page?.querySelector('#carry'); if (!el) return; got.sort((a, b) => className(a[0]).localeCompare(className(b[0]))); el.innerHTML = table(got.map(([s, n]) => row(n ? `${n} ×` : '', link(s.id, className(s))))) + (done ? (got.length ? '' : 'No ship in the game carries this yet.') : 'Looking through the fleet…'); };
+    const go = () => { if (job !== this.job || !this.page?.isConnected) return; const t = performance.now(); let hit = false; while (left.length && performance.now() - t < 12) { const c = left.shift()!, n = gearOf(c).get(id); if (n !== undefined) { got.push([c, n]); hit = true; } } if (hit || !left.length) put(!left.length); if (left.length) setTimeout(go, 30); }; setTimeout(go, 200);
+  }
+}
