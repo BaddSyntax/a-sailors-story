@@ -54,7 +54,7 @@ export interface FlightDeck {
   /** angled deck: middle of the landing area where aircraft cross the stern, metres to port there, and its angle in degrees */ angle?: [number, number, number]; /** wires on an angled deck (4), or drawn across a straight one at these positions */ wires?: number; ropes?: number[];
   /** steam catapults: shuttle at the start, metres to port, degrees to port. On a straight deck they are only drawn */ cats?: [number, number, number][];
   /** platforms for guns outboard of the edge: from, to, side (0 both), width, how far below the deck */ gal?: [number, number, 1 | -1 | 0, number, number?][];
-  /** where the take-off run starts on a straight deck */ go?: number; /** most aircraft parked on an angled deck (24) */ park?: number; /** height at which plating begins to spread out to an overhanging edge */ flare?: number;
+  /** where the take-off run starts on a straight deck */ go?: number; /** most aircraft parked on deck (angled 24, straight 20) */ park?: number; /** height at which plating begins to spread out to an overhanging edge */ flare?: number;
   /** colour of the deck, and what it is made of */ col?: number; stuff?: 'wood' | 'steel' | 'teak'; /** number painted on it */ num?: string; marks?: 'usa' | 'usa50' | 'britain' | 'japan' | 'plain';
   /** anything the rules of sim/deck.ts get wrong */ spec?: Partial<DeckSpec>;
 }
@@ -232,6 +232,7 @@ export function shipOf(p: Plan): ShipClass {
   const c = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), ...(p.air ? { air: airOf(p) } : {}), ...(p.fd ? { deckBeam: +Math.max(...p.fd.port.filter((_, i) => i % 2), ...(p.fd.star ?? []).filter((_, i) => i % 2)).toFixed(1) } : {}), nation: p.nation, era, type: p.type, year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts, power: p.power, belt: arm[0], deck: arm[1], turret: arm[2] } as unknown as ShipClass;
   const plain = { ...c }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const l = layoutOf(p.id), r = { ...rules(p, l), hull: l.hull, ...p.fix }, k = cls({ ...plain, ...r, mounts: mountsOf(l) } as never, { ...LABELS, ...p.labels }); done = { ...r, mounts: k.mounts, batteries: k.batteries }; } return done; };
   for (const k of HEAVY) Object.defineProperty(c, k, { enumerable: true, configurable: true, get: () => all()[k], set: (v) => { Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true }); } });
+  if (p.fd) { const w = c.deckBeam ?? 0; Object.defineProperty(c, 'deckBeam', { enumerable: true, configurable: true, get: () => Math.max(w, ...all().mounts!.map((m) => Math.abs(m.y) + 0.3)) }); } // the gun galleries hang outside the deck
   return c;
 }
 export const fleetOf = (ps: Plan[]): Record<string, ShipClass> => Object.fromEntries(ps.map((p) => [p.id, shipOf(p)]));
