@@ -36,7 +36,7 @@ export const PLANS_SOUTH: Plan[] = [
     id: 'aliya', name: 'INS Aliya', cls: "Aliya class, Sa'ar 4.5", nation: 'Israel', type: 'PG', role: 'Missile boat', year: 1981, dim: [61.7, 7.6, 2.5], t: [450, 500], kts: 31, power: '14,000 bhp, 4 shafts, diesel', crew: 53, range: '3,000 nm at 17 kts',
     batch: ['reshef', "Sa'ar 4.5", 'Three and a half metres longer, with a hangar and landing deck for a helicopter in place of the after gun and launchers.'],
     blurb: 'A missile boat with a hangar as large as the rest of her superstructure. Her helicopter looks over the horizon and finds targets for the whole flotilla.',
-    air: [['dauphin', 1]],
+    air: [['panther', 1]],
     hull: { z: [0, 2.4, 55, 2.6, 100, 3.3], rake: 2.8, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sd: 0.8, sw: 0.7 },
     parts: [['p', 12, 5], ['h', 24.4, 45.6, 0.84, 4.6], ['h', 49.6, 70.6, 0.72, 2.6], ['h', 58, 69.6, 0.6, 1.1], ['b', 61.6, 69.4, 0.56, 'late', 1, { top: 7.7 }], ['m', 53, 13.6, 'lattice', { at: 13, r: 1, yards: [11.1, 2], arms: [10.9, 2.2] }], ['g', 'neptune', 55.8, 0, 10.9], ['m', 52.2, 17.6, 'pole', { yards: [15.4, 0.6] }], ['g', 'rtn10', 59.4, 0, 0.1], ['m', 62.6, 15, 'pole', { yards: [] }], ['g', 'corvus', 56.6, 0.5, 0.1]],
     guns: [['phalanx', 86.4, 0, 0.1], ['gabriel', 77.4, 0.42, 0.1, { face: 0 }], ['harpoon', 47.6, 0, 0.1, { rounds: 4 }], ['us20', 39, 0.5, 0.1]],

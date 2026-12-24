@@ -66,7 +66,7 @@ export const PLANS_SOUTH2: Plan[] = [
     id: 'vascodagama', name: 'Vasco da Gama (1903)', cls: 'Vasco da Gama', nation: 'Portugal', type: 'BB', role: 'Coast defence ship', year: 1903, dim: [70.9, 12.2, 5.6], t: [2972, 3030], kts: 15.5, power: '6,000 ihp, 2 shafts, triple expansion', crew: 260, arm: [250, 0, 100],
     blurb: 'An ironclad of 1876 that Orlando cut in half at Leghorn and made ten metres longer. She was flagship of the Portuguese navy, joined in several revolutions at Lisbon and lasted until 1935.',
     hull: { z: [0, 4.7, 60, 4.9, 100, 5.9], rake: -0.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.3, plank: true },
-    parts: [['h', 26, 57, 0.36, 0.8, { deck: 1 }], ['f', 40.2, 13.5, 2.7, 2.6], ['f', 50.3, 13.5, 2.7, 2.6], ['m', 22.6, 24.6, 'fight', { at: 11, r: 1.2, yards: [18.6, 3.6] }], ['m', 66.8, 25, 'fight', { at: 11, r: 1.2, yards: [18.6, 3.6] }], ['b', 68.4, 73, 0.5, 'open', 1, { top: 9.2 }], ['o', [31.4, 52.6], 0.72, 8, 0.8], ['v', [44.6, 55], 0.24, 0.5]],
+    parts: [['h', 26, 57, 0.36, 0.8, { deck: 1 }], ['f', 40.2, 13.5, 2.7, 2.6], ['f', 50.3, 13.5, 2.7, 2.6], ['m', 22.6, 24.6, 'fight', { at: 11, r: 1.2, yards: [18.6, 3.6] }], ['m', 66.8, 25, 'fight', { at: 11, r: 1.2, yards: [18.6, 3.6] }], ['b', 68.4, 73, 0.5, 'open', 1, { top: 9.2 }], ['o', [31.4, 50], 0.72, 8, 0.8], ['v', [44.6, 55], 0.24, 0.5]],
     guns: [['jp203_40', 62.6, 0.8, 0.1, { arc: 150 }], ['uk6_40', 14, 0, 0.1], ['uk47_40p', 86.8, 0, 0.1], ['us57_45', [78, 36], 0.7, 0.1], ['uk47mm', [94, 6], 0.4, 0.1]],
   },
   {
@@ -129,7 +129,7 @@ export const PLANS_SOUTH2: Plan[] = [
     id: 'almlynch', name: 'Almirante Lynch', cls: 'Almirante Lynch class', nation: 'Chile', type: 'PG', role: 'Torpedo gunboat', year: 1890, paint: 'victorian', dim: [72.6, 8.4, 2.5], t: [713, 750], kts: 20.2, power: '4,532 ihp, 2 shafts, triple expansion', crew: 87, range: '2,500 nm at 10 kts',
     blurb: 'On 23 April 1891 Lynch and her sister Condell crept into Caldera Bay and sank the ironclad Blanco Encalada at anchor. No armoured ship had been sunk by a self-propelled torpedo before.',
     hull: { z: [0, 4, 28, 4, 29.4, 2.3, 69.4, 2.3, 71, 4.2, 100, 5], rake: -0.4, bow: 'ram', stern: 'round', ports: 1, sd: 0.38 },
-    parts: [['h', 41, 66, 0.4, 1.3], ['f', 49.6, 10.7, 2, 1.9, { rake: 0.6 }], ['f', 61, 10.7, 2, 1.9, { rake: 0.6 }], ['m', 25.4, 20, 'pole', { rake: 1.2, gaff: 1 }], ['m', 71.4, 20, 'pole', { rake: 1.2 }], ['b', 74, 78.6, 0.54, 'open', 1, { top: 8 }], ['o', [44.4, 56], 0.8, 7, 1], ['v', [54.4], 0.24, 0.4]],
+    parts: [['h', 41, 66, 0.4, 1.3], ['f', 49.6, 10.7, 2, 1.9, { rake: 0.6 }], ['f', 61, 10.7, 2, 1.9, { rake: 0.6 }], ['m', 25.4, 20, 'pole', { rake: 1.2, gaff: 1 }], ['m', 71.4, 20, 'pole', { rake: 1.2 }], ['b', 74, 78.6, 0.54, 'open', 1, { top: 7.1 }], ['o', [44.4, 56], 0.8, 7, 1], ['v', [54.4], 0.24, 0.4]],
     guns: [['uk12pdr', [85, 9.4], 0, 0.1], ['uk12pdr', 81, 0.4, 0.1], ['uk47mm', [24, 66.6], 0.7, 0.1], ['uk18t', 34.6, 0, 0.1]],
   },
   {

@@ -7,13 +7,13 @@ export const PLANS_FRANCE5: Plan[] = [
     blurb: 'A low hull with a towering superstructure that sailors called the Grand Hotel. In 1892 she ran down and sank the mail steamer Maréchal Canrobert off Marseille, and she was sunk as a target in 1913.',
     hull: { z: [0, 2.8, 29.6, 2.8, 29.6, 4.7, 71.6, 4.7, 71.6, 2.8, 100, 3.1], rake: -2.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.28, tumble: 0.08, plank: true },
     parts: [['h', 30, 71, 0.5, 2.5, { deck: 1 }], ['h', 32, 70, 0.4, 3.4], ['f', 62.4, 18.2, 4.6, 6, { cap: 'flat' }], ['m', 30.6, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['m', 72.8, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['b', 47, 51.8, 0.46, 'open', 1, { top: 14.4 }], ['o', [37, 58], 0.7, 9, 1], ['v', [41, 44.6, 55], 0.2, 0.6]],
-    guns: [['fr340_42', [79, 22.6], 0, 0.1], ['es280_35', 49.4, 0.62, 2.6, { face: 0, arc: 150 }], ['fr138_45c', [67.6, 63, 58, 43, 38.6, 34], 0, -1.4], ['us57_45', [66, 55, 34], 0.44, 0.1], ['uk47mm', [94, 90, 8, 13], 0.5, 0.1]],
+    guns: [['fr340_42', [79, 22.6], 0, 0.1], ['es280_35', 49.4, 0.62, 2.6, { face: 0, arc: 150 }], ['fr138_30c', [67.6, 63, 58, 43, 38.6, 34], 0, -1.4], ['us57_45', [66, 55, 34], 0.44, 0.1], ['uk47mm', [94, 90, 8, 13], 0.5, 0.1]],
   },
   {
     id: 'brennus', name: 'Brennus', cls: 'Brennus', nation: 'France', type: 'BB', year: 1896, dim: [112, 20.4, 8.3], t: [11190, 11370], kts: 18, power: '13,900 ihp, 2 shafts, triple expansion', crew: 673, range: '2,800 nm at 10 kts', arm: [450, 60, 450],
     blurb: 'The first French battleship without a ram and the first anywhere with long high-velocity heavy guns. On trials she leaned so far when the turrets trained that the superstructure had to be cut down; in 1900 she sank the destroyer Framée in a collision.',
     hull: { z: [0, 5.1, 100, 5.3], rake: 0.2, bow: 'plumb', stern: 'round', ports: 2, sd: 0.3, tumble: 0.1, plank: true },
-    parts: [['h', 28.6, 67.6, 0.5, 4.2, { deck: 1 }], ['f', 45.3, 17.2, 4.4, 4.2, { cap: 'flat', base: 0.6 }], ['f', 60.8, 17.2, 4.4, 4.2, { cap: 'flat', base: 0.6 }], ['m', 30, 45, 'pole', { at: 27, r: 0.9, yards: [27.4, 4.6] }], ['m', 67, 41, 'fight', { at: 23, r: 1.7, yards: [] }], ['b', 62.8, 66, 0.46, 'open', 1, { top: 15.8 }], ['o', [37, 52.6], 0.6, 9, 4.4], ['v', [40.6, 55.4], 0.2, 0.6]],
+    parts: [['h', 28.6, 69.6, 0.5, 4.2, { deck: 1 }], ['f', 45.3, 17.2, 4.4, 4.2, { cap: 'flat', base: 0.6 }], ['f', 60.8, 17.2, 4.4, 4.2, { cap: 'flat', base: 0.6 }], ['m', 30, 45, 'pole', { at: 27, r: 0.9, yards: [27.4, 4.6] }], ['m', 65, 41, 'fight', { at: 23, r: 1.7, yards: [] }], ['b', 66, 69.4, 0.46, 'open', 1, { top: 15 }], ['o', [37, 52.6], 0.6, 9, 4.4], ['v', [40.6, 55.4], 0.2, 0.6]],
     guns: [['fr340_42t', 74.6, 0, 0.1], ['fr340_42', 23.4, 0, 0.1], ['fr164_45s', [56.6, 46.6], 0.76, 0.1, { arc: 130 }], ['fr164_45c', [62.6, 51.8, 41.4], 0, -1.8], ['us57_45', [59, 36], 0.4, 0.1], ['uk47mm', [90, 84, 14, 8], 0.5, 0.1]],
   },
   {

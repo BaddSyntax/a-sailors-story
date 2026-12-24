@@ -21,6 +21,7 @@ gun('fr340_42t', '340 mm/42 Mle 1887 twin', { cal: 340, len: 42, mass: 490, v0: 
 gun('fr340_42', '340 mm/28 or 42 single turret', { cal: 340, len: 42, mass: 490, v0: 700, maxElev: 14, maxRange: 10500, rof: 0.4, barrels: 1, rounds: 45, size: 5.2, armor: 400 });
 gun('fr194_45c', '194 mm/50 Mle 1902 casemate', { cal: 194, len: 50, mass: 90.3, v0: 860, maxElev: 15, maxRange: 13500, rof: 2, barrels: 1, rounds: 100, size: 3, armor: 190 });
 gun('fr164_45s', '164 mm/45 Mle 1893 single turret', { cal: 164.7, len: 45, mass: 52, v0: 800, maxElev: 15, maxRange: 10800, rof: 3, barrels: 1, rounds: 150, size: 2.8, armor: 110 });
+gun('fr138_30c', '138.6 mm/30 Mle 1881 in a battery port', { cal: 138.6, len: 30, mass: 30, v0: 590, maxElev: 15, maxRange: 7800, rof: 2, barrels: 1, rounds: 100, size: 2.2, armor: 40 });
 gun('fr138_45c', '138.6 mm/45 Mle 1893 casemate', { cal: 138.6, len: 45, mass: 35, v0: 730, maxElev: 15, maxRange: 9500, rof: 4, barrels: 1, rounds: 200, size: 2.5, armor: 80 });
 gun('it431_27', '431 mm/27 Armstrong twin on a barbette', { cal: 431.8, len: 27, mass: 908, v0: 560, maxElev: 15, maxRange: 9500, rof: 0.15, barrels: 2, rounds: 80, size: 6.4, armor: 480 });
 gun('it450mlt', '450 mm/20 muzzle-loading 100-ton gun twin', { cal: 450, len: 20, mass: 908, v0: 470, maxElev: 13, maxRange: 6500, rof: 0.1, barrels: 2, rounds: 80, size: 6, armor: 430 });

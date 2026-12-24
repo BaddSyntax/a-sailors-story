@@ -83,6 +83,7 @@ fr240_50t|France|1911|Six twin turrets of these stood along the sides of each Da
 es280_35|Spain|1893|Gun of the Spanish armored cruisers of 1898, under a light hood on a tall armored ring. Many shells and breeches proved defective in battle.
 fr340_42 fr340_42t|France|1890|Slow, very heavy French gun of the 1880s, one to a turret at first and then two.
 fr194_45c|France|1911|The last French armored cruisers had this gun at every corner, some of them in the side of the hull.
+fr138_30c|France|1885|The light gun of the French ships of the 1880s, a long row of them on each side to wreck the unarmoured parts of an enemy.
 fr164_45s fr138_45c|France|1899|Medium guns of the French battleships around 1900, high up in single turrets and lower down behind ports.
 it431_27|Italy|1885|Four 100-ton guns stood in the open in the middle of the ship on turntables, and one shot could pierce any armor of the day.
 it450mlt|Italy|1880|The heaviest muzzle-loading gun ever put in a ship. It was loaded from below the deck by machinery, about once in ten or fifteen minutes.
