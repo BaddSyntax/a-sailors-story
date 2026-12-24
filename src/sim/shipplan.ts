@@ -42,6 +42,7 @@ export type Part =
   | ['r', number[], number] // rafts
   | ['w', number, number?] // breakwater: position, height
   | ['p', number, number?] // helicopter deck: middle of the circle, radius m
+  | ['x', number, number, number, number] // paddle wheels: position, radius m, distance of the outer side from the middle line m, length of the guard deck m
   | ['n', number, number]; // torpedo net booms, from, to
 export interface MOpt { /** height above water, m */ z?: number; face?: number; arc?: number; b?: string; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; stow?: number; rounds?: number; /** both sides fire as one battery */ one?: 1 }
 /** weapon, position or positions, side (0 on the centre line, otherwise a pair), height of its stand, extras */

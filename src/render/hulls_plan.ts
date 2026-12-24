@@ -219,6 +219,17 @@ function stand(y: PlanYard) {
 }
 /** Seat for an aerial part way up a mast or at its head: a round foot and a stay back to the pole. */
 function bracketTo(y: PlanYard, id: string, x: number, Y: number, z: number, masts: ((z: number) => number)[]) { const m = gearModel(id, y.paint).base.p, S = y.p.steel; let r = 0.3; for (let i = 0; i < m.length; i += 3) if (m[i + 2] < 0.1) r = Math.max(r, Math.hypot(m[i], m[i + 1])); y.g.cyl(x, Y, z - 0.16, z + 0.03, r + 0.12, r + 0.12, S, y.p.roof, K.STEEL, 1, 16); const near = masts.sort((a, b) => Math.abs(a(z) - x) - Math.abs(b(z) - x))[0]; if (near && Math.abs(near(z) - x) > 0.05 && Math.abs(near(z) - x) < 5.4) { if (Math.abs(near(z) - x) > 1.8) for (const u of [0.45, -0.45]) { y.g.tube([x, Y + u, z - 0.1], [near(z - 0.1), u, z - 0.1], 0.1, 0.1, S, 6); y.g.tube([x, Y + u, z - 0.12], [near(z - 2.4), u, z - 2.4], 0.08, 0.08, S, 6); } y.g.tube([x, Y, z - 0.1], [near(z - 0.1), 0, z - 0.1], 0.13, 0.13, S, 8); y.g.tube([x, Y, z - 0.12], [near(z - 1.3), 0, z - 1.3], 0.09, 0.09, S, 7); } }
+/** Paddle boxes: an arched cover with a fan of slots over each wheel, on a guard deck that runs along the side and tapers into it. */
+function paddles(y: PlanYard, x: number, R: number, W: number, len: number) {
+  const { g, p } = y, z0 = 1.15, n = 14, G = p.steel, D = shade(G, 0.28); for (const s of [1, -1]) {
+    const inn = (u: number) => s * (y.hb(u) - 0.5), P = (i: number, r: number, Y: number): V3 => { const a = Math.PI * (i / n); return [x + Math.cos(a) * r, Y, z0 + Math.sin(a) * r * 0.94]; }, q = (a: V3, b: V3, c: V3, d: V3, col: V3) => { if (s > 0) g.quad(a, b, c, d, col, K.STEEL); else g.quad(d, c, b, a, col, K.STEEL); };
+    const plan: P2[] = [[x - len / 2, inn(x - len / 2)], [x - R * 1.15, s * W], [x + R * 1.15, s * W], [x + len / 2, inn(x + len / 2)]]; g.prism(s > 0 ? plan.slice().reverse() : plan, z0 - 0.22, z0, G, p.roof, K.DECK);
+    for (let i = 0; i < n; i++) { q(P(i + 1, R, s * W), P(i, R, s * W), P(i, R, s * (y.hb(x) - 0.6)), P(i + 1, R, s * (y.hb(x) - 0.6)), shade(G, 1.04)); q([x, s * W, z0], P(i, R, s * W), P(i + 1, R, s * W), [x, s * W, z0], G); }
+    for (let i = 1; i < 12; i++) { const a = Math.PI * (i / 12), c = Math.cos(a), v = Math.sin(a) * 0.94, w = 0.12 * R * 0.5; const at = (r: number, k: number): V3 => [x + c * r * R - v * k * w * (r + 0.2), s * (W + 0.03), z0 + v * r * R + c * k * w * (r + 0.2)]; q(at(0.42, 1), at(0.42, -1), at(0.86, -1), at(0.86, 1), D); }
+    g.cyl(x, s * (W + 0.05), z0 + R * 0.06, z0 + R * 0.24, R * 0.18, 0.06, shade(G, 1.15), null, K.STEEL, 1, 12);
+    for (const d of [-1, 1]) for (let k = 0; k < 3; k++) g.tube([x + d * (R * 1.15 + k * 1.2), s * Math.min(W, y.hb(x) + 0.5), z0 - 0.2], [x + d * (R * 1.15 + k * 1.2), s * (y.hb(x) - 0.2), z0 - 1.2], 0.06, 0.06, shade(G, 0.8), 4);
+  }
+}
 /** The bulge of a casemate in the ship's side. */
 function sponson(y: PlanYard, x: number, yy: number, z: number) { const { g } = y, s = Math.sign(yy), pl = y.plan, col = pl.side !== undefined ? hex(pl.side) : OLD[pl.paint ?? ''] ? hex(OLD[pl.paint!].side) : hex(SIDE[pl.nation] ?? 0x7a8488), top = Math.min(z + 2.62, y.z(x) - 0.02), [e] = y.skinY(x, z + 1.2), n = 8, R = 2.15, o: P2[] = [[x - R * 1.35, s * (e - 0.7)]]; for (let i = 0; i <= n; i++) { const a = (i / n) * Math.PI; o.push([x - Math.cos(a) * R, s * (e - 0.35 + Math.sin(a) * 1.05)]); } o.push([x + R * 1.35, s * (e - 0.7)]); g.prism(o, z - 0.15, z + 0.18, col, y.p.roof, K.DECK); g.prism(o, top - 0.2, top, col, y.p.roof, K.DECK); }
 
@@ -246,6 +257,7 @@ export function planHull(c: ShipClass): Yard {
       case 'r': for (const a of q[1]) two((s) => { const x = X(a), Y = s * q[2] * B; y.raft(x, Y, top(x, Y)); busy.push([x, Y, 1.3]); }); break;
       case 'w': y.breakwater(X(q[1]), Math.min(6, y.hb(X(q[1])) * 0.75), q[2] ?? (L > 130 ? 1.2 : 0.7)); break;
       case 'p': { const x = X(q[1]), r = q[2] ?? 7, z = top(x, 0) + 0.03; ringPaint(y, x, z, r); break; }
+      case 'x': paddles(y, X(q[1]), q[2], q[3], q[4]); break;
       case 'n': for (let a = q[1]; a < q[2]; a += Math.max(3, 700 / L)) two((s) => { const x = X(a), z = Math.min(2.2, y.z(x) * 0.35), [e, xx] = y.skinY(x, z), z2 = y.z(x) - 0.4, x2 = x - Math.min(8, L * 0.05), [e2, xx2] = y.skinY(x2, z2); if (c.mounts.some((m) => isCase(m.w) && Math.abs(m.x - x2) < 2.6)) return; g.tube([xx, s * (e + 0.1), z], [xx2, s * (e2 + 0.12), z2], 0.09, 0.07, shade(y.p.steel, 0.8), 4); }); break;
     }
   };

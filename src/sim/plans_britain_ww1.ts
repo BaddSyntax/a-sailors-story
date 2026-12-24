@@ -91,7 +91,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'Built for Brazil to patrol the Amazon, with barely a metre of side above the water. Her sisters Severn and Mersey destroyed the cruiser Konigsberg in the Rufiji delta in 1915.',
     hull: { form: 'tub', z: [0, 1.1, 25.4, 1, 25.4, 3.1, 64.6, 3.1, 64.6, 1, 94, 1.1, 100, 2.2], rake: 0.2, stern: 'round', sd: 0.6, sw: 0.3, ports: 1, plank: false },
     parts: [['h', 27, 34.4, 0.5, 2.1], ['h', 47, 64, 0.6, 2.3, { r: 1 }], ['b', 57.4, 63.4, 0.5, 'open', 2, { top: 8 }], ['f', 48.8, 11.3, 1.8, 1.8], ['m', 54.8, 23.6, 'tripod', { at: 14, r: 1.1, legs: -1.4, yards: [15.6, 2] }], ['g', 'brrange9', 58.4, 0, 0.5], ['m', 33.6, 9.6, 'lattice', { r: 0.7, at: 8, yards: [] }], ['o', [38], 0.5, 10, 0.5], ['o', [42], 0.86, 8, 1.6], ['h', 7.6, 13, 0.26, 1.4], ['v', [45, 54], 0.4, 0.35], ['l', [61], 0.3, 0.4]],
-    guns: [['uk6_45t', 74.4, 0, 1.2], ['uk47_40', [20.4], 0.36, 0.1], ['uk47mm', [29.6, 51], 0.4]],
+    guns: [['uk6_45t', 74.4, 0, 1.2], ['uk47how', [20.4], 0.36, 0.1], ['uk47mm', [29.6, 51], 0.4]],
   },
   {
     id: 'abercrombie', name: 'HMS Abercrombie', cls: 'Abercrombie class', nation: 'Britain', type: 'BB', role: 'Monitor', year: 1915, dim: [102, 27.4, 3.1], t: [6150, 6250], kts: 6.5, power: '2,000 ihp, 2 shafts, triple expansion', crew: 198, range: '1,300 nm at 6 kts', arm: [102, 51, 254, 0.4],
