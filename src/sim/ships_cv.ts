@@ -30,9 +30,9 @@ export const FLEET_CV: Record<string, ShipClass> = {
     id: 'invincible', name: 'HMS Invincible', cls: 'Invincible class', nation: 'Britain', era: 'Cold War', type: 'CV', year: 1983,
     blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier. The ramp at the bow lets a loaded Sea Harrier leap off a deck half the usual length.',
     L: 209.1, B: 27.5, T: 6.6, std: 16860, full: 20600, speed: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 1051, range: '7,000 nm at 19 kts', air: [['sharrier', 8], ['seaking', 11]],
-    belt: 0, deck: 0, turret: 0, tds: 0.15, hull: form({ bow: 0.42, run: 0.26, stern: 0.8, swl: 0.56, z: [11, 11.4, 14], full: 2.5 }), citadel: [-52, 56], superstr: [-100, 80, 14, 17], eye: 28, top: 46, turn: 720, accel: 0.08, deckBeam: 17,
+    belt: 0, deck: 0, turret: 0, tds: 0.15, hull: form({ bow: 0.42, run: 0.26, stern: 0.93, swl: 0.6, z: [12.7, 12.7, 12.8], full: 2.5 }), citadel: [-52, 56], superstr: [-100, 80, 14, 17], eye: 28, top: 46, turn: 720, accel: 0.08, deckBeam: 17,
     radar: [r('Type 992 surface search', 45, 38), r('Type 909 fire control', 36, 28, true)], airR: 270, sonar: { active: 8000, passive: 9000 }, ecm: 0.4, chaff: 32, decoys: 6, defense: 3, noise: 0.7, searchlights: 0, smoke: false,
-    mounts: [at('seadart', 82, -5, 14.8, 0, 140, 'dart'), at('phalanx', 95, 0, 14.6, 0, 140, 'ciws'), at('phalanx', -98, -13, 14.6, 180, 140, 'ciws')],
+    mounts: [at('seadart', 82, -5, 14.8, 0, 140, 'dart'), at('phalanx', 95, 0, 12.9, 0, 140, 'ciws'), at('phalanx', -98, -13, 14.6, 180, 140, 'ciws')],
   }, UK),
   tarawa: build({
     id: 'tarawa', name: 'USS Tarawa', cls: 'Tarawa class', nation: 'USA', era: 'Cold War', type: 'CV', year: 1988,
