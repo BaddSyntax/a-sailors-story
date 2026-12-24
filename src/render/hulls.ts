@@ -64,9 +64,9 @@ function typeVII(c: ShipClass) {
   y.flag('Germany', -4.4, 5.6, 0.6); y.sail = { lead: [[1.5, 5.4], [2.4, 4.85], [5, 4.85]], trail: [[1.5, -0.6], [5, -0.6]], w: 1.08, scope: 1.55, tips: [[1.55, 6.1]] }; return y;
 }
 
-export interface HullModel { /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
+export interface HullModel { /** paint of the guns let into the side */ side?: string; /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_US,
   ...REFIT,
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };
