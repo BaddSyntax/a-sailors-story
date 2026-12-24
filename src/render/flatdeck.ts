@@ -9,7 +9,7 @@ import { liftShape } from './liftshape.ts';
 import { dipAt, outline, rimAt } from '../sim/flightdeck.ts';
 import { overSide } from '../sim/deck.ts';
 import { gapped, rimLess } from './liftbay.ts';
-import { at } from '../sim/shipplan.ts';
+import { at, linesOf, stepsOf } from '../sim/shipplan.ts';
 import type { Layout, Plan } from '../sim/shipplan.ts';
 
 /* Draws the flight deck of a plan: hangar sides, the deck with its lifts and catapults, galleries, walkways, supports and paint. */
@@ -29,7 +29,7 @@ export function flightDeck(y: Yard, p: Plan, l: Layout, side: V3) {
   const wall = (x: number) => (style !== 'hull' && style !== 'frame' && x > ha && x < hb ? half : 0);
   if (style === 'frame') { const n = Math.max(2, Math.round((hb - ha) / 13)), q = (hb - ha) / n, w = (x: number) => Math.min(half, y.hb(x) - 0.4), c1 = shade(st, 0.95); two((s) => { for (let i = 0; i < n; i++) { const a = ha + q * i, b = a + q * 0.62, z = Math.min(y.z(a), y.z(b)) - 0.1; for (const x of [a, b]) { g.tube([x, s * w(x), z], [x, s * w(x), T], 0.24, 0.24, c1, 6); g.tube([x, s * w(x), T - 0.4], [x, 0, T - 0.4], 0.2, 0.2, c1, 5); } g.tube([a, s * w(a), z], [b, s * w(b), T], 0.13, 0.13, c1, 5); g.tube([b, s * w(b), z], [a, s * w(a), T], 0.13, 0.13, c1, 5); g.tube([a, s * w(a), (z + T) / 2], [b, s * w(b), (z + T) / 2], 0.13, 0.13, c1, 5); if (i < n - 1) g.tube([b, s * w(b), z], [a + q, s * w(a + q), T], 0.1, 0.1, c1, 5); } g.box((ha + hb) / 2, s * (half - 0.2), T - 0.5, hb - ha, 0.35, 0.5, c1, c1); }); }
   else if (style !== 'hull') {
-    const n = Math.max(1, Math.round((hb - ha) / 12)); for (let i = 0; i < n; i++) { const a = ha + ((hb - ha) * i) / n, b = ha + ((hb - ha) * (i + 1)) / n, w = (x: number) => Math.min(half, Math.max(3, y.hb(x) - 0.3)), z = Math.min(y.z(a), y.z(b)) - 0.1; g.prism([[a, -w(a)], [b, -w(b)], [b, w(b)], [a, w(a)]], z, T, st, y.p.roof, K.DECK); }
+    /* in lengths that end where the main deck steps, so that none reaches down through the side */ const n = Math.max(1, Math.round((hb - ha) / 12)), ends = [...Array.from({ length: n + 1 }, (_, i) => ha + ((hb - ha) * i) / n), ...stepsOf(linesOf(p).z).map((t) => (t - 0.5) * L).filter((x) => x > ha + 0.2 && x < hb - 0.2)].sort((u, v) => u - v); for (let i = 0; i < ends.length - 1; i++) { const a = ends[i], b = ends[i + 1]; if (b - a < 0.1) continue; const w = (x: number) => Math.min(half, Math.max(3, y.hb(x) - 0.3)), z = Math.min(y.z(a + 0.3), y.z(b - 0.3)) - 0.1; g.prism([[a, -w(a)], [b, -w(b)], [b, w(b)], [a, w(a)]], z, T, st, y.p.roof, K.DECK); }
     const step = style === 'open' ? 9.6 : 7.4; two((s) => { for (let x = ha + step * 0.6; x < hb - step * 0.5; x += step) { const w = Math.min(half, y.hb(x) - 0.3) + 0.02, lo = y.z(x) + 0.35, big = atLift(x, s, 1) ? 1 : 0; if (style === 'open') { const l = big ? step : 5.6, h = Math.min(4.7, T - lo - 1); g.box(x, s * w, lo, l, 0.12, h, shade(st, big ? 0.22 : 0.42), shade(st, 0.5), big ? K.DARK : K.SLAT); for (const k of [-0.5, 0.5]) g.box(x + k * (l + 0.3), s * w, lo - 0.3, 0.3, 0.3, h + 0.5, st, st); g.box(x, s * w, lo + h, l + 0.9, 0.34, 0.3, st, st); } else if (T - 3.4 > y.z(x) + 0.3) g.box(x, s * w, T - 3.4, 2.6, 0.12, 1.3, DK, DK, K.DARK); } });
   }
   // Plating that spreads from the side out to the edge where the deck hangs over; elsewhere brackets and posts carry it.

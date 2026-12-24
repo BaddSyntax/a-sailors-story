@@ -77,6 +77,6 @@ export const PLANS_JAPAN8: Plan[] = [
     blurb: 'Built after two unknown trawlers outran the Japanese navy in the Sea of Japan in March 1999. Three water jets drive her at forty-six knots, with four missiles aft and a Super Rapid gun forward.',
     num: '824', smooth: 1, hull: { z: [0, 2.6, 60, 2.8, 100, 4.2], rake: 3.6, bow: 'raked', stern: 'transom', ports: 0, sw: 0.24, run: 0.38, ent: 0.6, flare: 0.54 },
     parts: [['h', 26, 60, 0.7, 2.3, { lean: 0.4 }], ['b', 46, 59, 0.62, 'mod', 1, { top: 7.4 }], ['h', 29, 38, 0.46, 1.2], ['m', 43.4, 14, 'tower', { r: 1.3, yards: [11.4, 1.8] }], ['g', 'ops18', 43.4, 0, 14.2], ['g', 'mirador', 51.4, 0, 0.3], ['g', 'srboc', 21, 0.6, 0.1]],
-    guns: [['it76sr', 73.4, 0, 0.05], ['ssm1b', 11.4, 0, 0.05]],
+    guns: [['it76sr', 73.4, 0, 0.05], ['ssm1b', [6.6, 13.2], 0, 0.05, { rounds: 2 }]],
   },
 ];
