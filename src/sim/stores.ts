@@ -31,7 +31,7 @@ export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery ? 0 : burnAt(s.cl
 export const reach = (s: Ship) => { const b = burn(s); return b > 0 ? (s.fuel / b) * (Math.abs(s.spd) / KTS) : Infinity; };
 
 /** Full tanks, kg. */
-const TANKS: Record<string, number> = { hellcat: 680, corsair: 640, helldiver: 870, avenger: 910, zero: 380, val: 570, kate: 830, kingfisher: 390, ar196: 430, walrus: 450, f14: 7350, fa18: 4900, a6: 7200, a7: 4200, ea6: 7000, s3: 5900, e2: 5600, sh3: 2400, sh60: 1650, wildcat: 390, dauntless: 700, swordfish: 455, fulmar: 420, sharrier: 2300, av8b: 3520, yak38: 2750, seaking: 2900, lynx: 790, sh2: 1100, ka27: 2200, ka25: 1500 };
+const TANKS: Record<string, number> = { hellcat: 680, corsair: 640, helldiver: 870, avenger: 910, zero: 380, val: 570, kate: 830, kingfisher: 390, ar196: 430, walrus: 450, pete: 460, jake: 1000, f14: 7350, fa18: 4900, a6: 7200, a7: 4200, ea6: 7000, s3: 5900, e2: 5600, sh3: 2400, sh60: 1650, wildcat: 390, dauntless: 700, swordfish: 455, fulmar: 420, sharrier: 2300, av8b: 3520, yak38: 2750, seaking: 2900, lynx: 790, sh2: 1100, ka27: 2200, ka25: 1500 };
 export const tank = (t: PlaneType) => TANKS[t.id] ?? t.len * 60;
 /** Aviation fuel in a carrier's tanks, tonnes. */
 const AVGAS: Record<string, number> = { essex: 627, shokaku: 496, nimitz: 9000, enterprise: 540, illustrious: 152, invincible: 950, kiev: 1500, tarawa: 1200, wasp: 1230, ocean: 420 };

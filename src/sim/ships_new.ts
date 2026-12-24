@@ -87,7 +87,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     L: 216.5, B: 32.3, T: 9.6, std: 33730, full: 41250, speed: 23, power: '45,000 shp, 2 shafts', crew: 1361, range: '7,000 nm at 16 kts', air: [['walrus', 1]], belt: 356, deck: 159, turret: 406, tds: 0.45,
     hull: lines(216.5, 32.3, { d: [[-106, 4.6], [-98, 7.6], [-86, 10.8], [-70, 13.6], [-52, 15.4], [-30, 16.15], [15, 16.15], [35, 15.4], [52, 13.4], [68, 10.6], [82, 7.6], [94, 4.6], [103, 2.2], [107, 0.9]],
       w: [[-108.2, 0], [-98, 4.8], [-84, 9.2], [-66, 13.2], [-48, 15.6], [-25, 16.15], [10, 16], [30, 14.4], [50, 11], [68, 7], [84, 3.4], [97, 1.1], [108.2, 0]], z: [[-108.2, 7], [-60, 6.8], [30, 6.8], [70, 7.6], [108.2, 9.2]] }), citadel: [-52, 76], superstr: [-50, 8, 8, 20], eye: 37, top: 48, turn: 600, accel: 0.034, radar: [search('Type 271 surface search', 22, 32), search('Type 284 fire control', 22, 34, true)], searchlights: 4, smoke: true,
-    mounts: [one('uk16_45', 41, 0, 7.6, 0, 148, 'main'), one('uk16_45', 21.6, 0, 11, 0, 145, 'main'), one('uk16_45', -2.6, 0, 7.6, 0, 125, 'main'),
+    mounts: [one('uk16_45', 41, 0, 7.6, 0, 148, 'main'), one('uk16_45', 21.6, 0, 11, 0, 145, 'main'), one('uk16_45', -2.6, 0, 7.6, 0, 120, 'main'),
       ...pair('uk6_50w', -57.4, 12.2, 7.6, 75, 75, 'sec'), ...pair('uk6_50w', -67, 11, 10.4, 90, 75, 'sec'), ...pair('uk6_50w', -77, 10, 7.6, 105, 75, 'sec'), ...pair('uk4_45s', -41, 9.6, 9.9, 90, 85, 'ha'), ...pair('uk4_45s', -49.4, 9.4, 9.9, 90, 85, 'ha'), ...pair('uk4_45s', -92.6, 5.4, 7.1, 100, 85, 'ha'),
       ...pair('ukpom', -36.6, 7.4, 13.2, 85, 90, 'pom'), one('ukpom', -84.4, 0, 9.8, 180, 140, 'pom.C'), ...pair('us20', -14.4, 7.8, 9.8, 80, 85, 'aa20'), ...pair('us20', -87.6, 5.6, 7.1, 120, 85, 'aa20'), ...both('ukt1b', 80, 5, 0, 90, 8, 'torp', true).map((m) => under(m))],
   }, { ...L2, sec: '6" guns', ha: '4.7" high-angle' }),
@@ -143,11 +143,11 @@ export const FLEET_NEW: Record<string, ShipClass> = {
   konigsberg: build({
     id: 'konigsberg', name: 'Köln', cls: 'Königsberg class', nation: 'Germany', era: W2, type: 'CL', year: 1940,
     blurb: 'Nine guns, the after six in turrets set off the centerline to either side. Light, fast and fragile, and fitted with rails for 120 mines.',
-    L: 174, B: 15.3, T: 6.3, std: 6750, full: 8130, speed: 32, power: '68,200 shp, 3 shafts', crew: 850, range: '5,700 nm at 19 kts', belt: 50, deck: 40, turret: 30, tds: 0.05,
+    L: 174, B: 15.3, T: 6.3, std: 6750, full: 8130, speed: 32, power: '68,200 shp, 3 shafts', crew: 850, range: '5,700 nm at 19 kts', air: [['ar196', 2]], belt: 50, deck: 40, turret: 30, tds: 0.05,
     hull: lines(174, 15.3, { d: [[-84, 3], [-76, 4.6], [-62, 6.1], [-44, 7.2], [-20, 7.65], [20, 7.65], [34, 7.1], [48, 5.8], [62, 4], [74, 2.3], [82, 1], [86, 0.4]],
       w: [[-87, 0], [-76, 3], [-60, 5.4], [-40, 7], [-15, 7.65], [12, 7.4], [30, 6.2], [48, 4.1], [64, 2], [76, 0.8], [87, 0]], z: [[-87, 4.8], [-40, 4.5], [20, 4.5], [20, 6.5], [50, 6.7], [87, 8.4]] }), citadel: [-48, 44], superstr: [-26, 40, 4.4, 10], eye: 27, top: 37, turn: 680, accel: 0.09, radar: [], searchlights: 4, smoke: true,
     mounts: [one('de15_60', 56.4, 0, 7.4, 0, 145, 'main'), one('de15_60', -40.4, 1.4, 7.9, 180, 145, 'main'), one('de15_60', -54.2, -1.4, 5.1, 180, 145, 'main'), ...pair('de88_45', -21.4, 3.2, 9.6, 110, 90, 'flak'), ...pair('g7a3', 15.6, 5.8, 4.63, 90, 65, 'torp'), ...pair('g7a3', -1.6, 5.8, 4.63, 90, 65, 'torp'),
-      ...pair('de37', 24, 4.4, 9, 85, 85, 'aa37'), ...pair('de37', -28, 3.4, 7.3, 110, 90, 'aa37'), ...pair('de20', 49.6, 3.9, 6.9, 60, 90, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...both('mineemc', -83, 1.6, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 60 }))],
+      ...pair('de37', 25.6, 4.2, 9, 85, 85, 'aa37'), ...pair('de37', -28, 3.4, 7.3, 110, 90, 'aa37'), ...pair('de20', 49.6, 3.9, 6.9, 60, 90, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...both('mineemc', -83, 1.6, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 60 }))],
   }, { ...L2, main: '15 cm guns' }),
   typeXXI: build({
     id: 'typeXXI', name: 'U 2511', cls: 'Type XXI', nation: 'Germany', era: W2, type: 'SS', year: 1945,
@@ -167,11 +167,11 @@ export const FLEET_NEW: Record<string, ShipClass> = {
   mogami: build({
     id: 'mogami', name: 'Mogami', cls: 'Mogami class', nation: 'Japan', era: W2, type: 'CA', year: 1942,
     blurb: 'Launched as a light cruiser and quietly re-armed with ten 8-inch guns when the treaties lapsed. Beaten to a wreck at Midway, she came back for more.',
-    L: 200.6, B: 20.2, T: 6.2, std: 12200, full: 15057, speed: 35, power: '152,000 shp, 4 shafts', crew: 850, range: '8,000 nm at 14 kts', belt: 100, deck: 35, turret: 25, tds: 0.15, magRisk: 1.6,
+    L: 200.6, B: 20.2, T: 6.2, std: 12200, full: 15057, speed: 35, power: '152,000 shp, 4 shafts', crew: 850, range: '8,000 nm at 14 kts', air: [['pete', 2], ['jake', 1]], belt: 100, deck: 35, turret: 25, tds: 0.15, magRisk: 1.6,
     hull: lines(200.6, 20.2, { d: [[-97.3, 3.05], [-90.3, 4.24], [-78.2, 7.17], [-60.2, 9.39], [-40.1, 10], [-15, 10.1], [10, 10.1], [25.1, 9.75], [40.1, 8.69], [55.2, 6.97], [70.2, 4.95], [82.2, 3.13], [92.3, 1.51], [97.8, 0.56]],
       w: [[-100.3, 1.21], [-90.3, 3.05], [-76.2, 6.64], [-58.2, 9.39], [-35.1, 10.1], [2, 10], [20.1, 8.89], [38.1, 6.67], [55.2, 4.34], [72.2, 2.22], [87.3, 0.76], [100.3, 0]], z: [[-100.3, 4], [-40, 4.4], [10, 4.8], [60, 5.9], [100.3, 8.6]] }), citadel: [-58, 62], superstr: [-40, 38, 5.6, 13], eye: 29, top: 40, turn: 780, accel: 0.1, radar: [], searchlights: 4, smoke: true,
-    mounts: [one('jp20_50', 66, 0, 6.6, 0, 148, 'main'), one('jp20_50', 54.4, 0, 6.2, 0, 100, 'main'), one('jp20_50', 44, 0, 8.8, 0, 145, 'main'), one('jp20_50', -48.6, 0, 8.4, 180, 145, 'main'), one('jp20_50', -59.4, 0, 4.9, 180, 148, 'main'), ...[7.4, -7].flatMap((x) => pair('jp127hl', x, 7.4, 8.9, 90, 80, 'ha')),
-      ...pair('t93t', -15, 7.2, 4.9, 95, 60, 'torp'), ...pair('t93t', -31, 7, 4.8, 95, 60, 'torp'), ...pair('jp25t', 30.4, 3.6, 10.5, 60, 85, 'aa25').map((m) => ({ ...m, b: 'aa25' })), ...pair('jp25t', 14, 3.8, 10.5, 85, 85, 'aa25').map((m) => ({ ...m, b: 'aa25' })), ...pair('jp25t', -15.6, 2, 11.7, 105, 85, 'aa25').map((m) => ({ ...m, b: 'aa25' }))],
+    mounts: [one('jp20_50', 66, 0, 6.6, 0, 148, 'main'), one('jp20_50', 54.4, 0, 8, 0, 100, 'main'), one('jp20_50', 44, 0, 9.9, 0, 145, 'main'), one('jp20_50', -48.6, 0, 8.4, 180, 145, 'main'), one('jp20_50', -59.4, 0, 4.9, 180, 148, 'main'), ...[7.4, -7].flatMap((x) => pair('jp127hl', x, 7.4, 8.9, 90, 80, 'ha')),
+      ...pair('t93t', -15, 7.2, 4.69, 95, 60, 'torp'), ...pair('t93t', -31, 7, 4.6, 95, 60, 'torp'), ...pair('jp25t', 30.4, 4, 10.5, 60, 85, 'aa25').map((m) => ({ ...m, b: 'aa25' })), ...pair('jp25t', 14, 3.8, 10.5, 85, 85, 'aa25').map((m) => ({ ...m, b: 'aa25' })), ...pair('jp25t', -15.6, 2, 11.7, 105, 85, 'aa25').map((m) => ({ ...m, b: 'aa25' }))],
   }, { ...L2, ha: '12.7 cm high-angle', torp: 'Type 93 torpedoes' }),
   i19: build({
     id: 'i19', name: 'I-19', cls: 'Type B1', nation: 'Japan', era: W2, type: 'SS', year: 1942,

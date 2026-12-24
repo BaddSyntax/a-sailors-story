@@ -51,9 +51,9 @@ function rodney(c: ShipClass) {
   y.house(oct(-53, -35, 5.4, 5.6, 1.4), b, 12.6, { ports: 3 }); y.stack({ x: -45, z0: 12.6, z1: 24, l: 3.4, w: 2.9, cap: 'dome', capH: 1.2, bands: [0.45, 0.85], pipes: 2 }); y.plat(oct(-50, -40, 4.4, 4.4, 1.4), 17, { rail: 'open' }); two((s) => { y.lamp(-41.2, s * 3.2, 17.6, 0.6); y.lamp(-48.8, s * 3.2, 17.6, 0.6); y.seat('t282', -42, s * 5.5, 13.4, 0.8, -s); });
   tripod(y, -67.4, b, 32, 3.6, 3.4, 27, 0.55); y.plat(oct(-70, -65, 1.8, 1.8, 0.7), 27, { rail: 'solid' }); y.pole(-67.4, 0, 32, 42, 0.24, 0.1); y.yard(-67.4, 33.4, 6); y.yard(-67.4, 38, 3.4); y.fit('t279', -67.4, 0, 42); y.ensign(-67.4, 30, 3); y.aerial(-33, 37.6, 4, -67.4, 33.4, 5);
   y.house(oct(-80, -70, 3.6, 4, 1), b, 13, { ports: 2.6 }); y.fit('t284', -76, 0, 13, Math.PI); two((s) => { y.craft(-56, s * 6.4, b + 0.5, 11, 'cover'); y.craft(-55, s * 3, b + 0.5, 12, 'cabin'); y.rafts([12, 30], 10, 6.8); y.cowl(-53.6, s * 9, 1.8, 0.45); y.shroom(-9, s * 9, 1, 0.5); });
-  y.crane(-39.6, 4.4, 9.7, 8, -50, 7.6, 20.5);
+  y.crane(-13.5, 10.8, 6.7, 9, -29.5, 12.6, 19.5);
   // The McTaggart catapult on the roof of the third turret goes round with it.
-  { const q = new Geo(), t = c.mounts[2]; for (const s of [1, -1]) for (const x of [-7, 0, 5]) q.box(x, s * 0.9, 3.4, 0.3, 0.3, 1.2, p.steel); q.box(-1, 0, 4.6, 16.4, 1.7, 0.7, p.steel, shade(p.roof, 1.1), K.GRATE); for (const s of [1, -1]) q.box(-1, s * 0.6, 5.3, 16.4, 0.16, 0.13, p.dark, shade(p.steel, 1.3)); q.box(-6, 0, 5.3, 1.6, 1.3, 0.5, p.dark, p.steel); y.spins.push({ x: t.x, y: t.y, z: t.z, g: q, kind: 'ride', rate: 0, face: 0, rest: 0, on: 2 }); }
+  { const q = new Geo(), t = c.mounts[2]; for (const s of [1, -1]) for (const x of [-6, 0, 5]) q.box(x, s * 0.9, 3.4, 0.3, 0.3, 1.2, p.steel); q.box(0, 0, 4.6, 16.4, 1.7, 0.7, p.steel, shade(p.roof, 1.1), K.GRATE); for (const s of [1, -1]) q.box(0, s * 0.6, 5.3, 16.4, 0.16, 0.13, p.dark, shade(p.steel, 1.3)); y.spins.push({ x: t.x, y: t.y, z: t.z, g: q, kind: 'ride', rate: 0, face: 0, rest: 0, on: 2 }); }
   y.arm(ARMS); y.dress(-102, 74, 50); return y;
 }
 function warspite(c: ShipClass) {
