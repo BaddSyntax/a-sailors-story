@@ -195,13 +195,13 @@ function blocked(l: Layout, x: number, y: number, z: number, w: string, brg: num
 }
 const small = (w: string) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal < 65; };
 /** Battery a weapon belongs to when the plan does not say. */
-function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (k.kind === 'torp') return 'torp'; if (k.kind === 'dc') return k.mine ? 'mine' : k.fwd ? 'mort' : 'dc'; if (k.kind === 'msl') return k.role; if (k.cal >= big * 0.98) return 'main'; if (k.cal < 26) return 'aa20'; if (k.cal < 65) return p.year < 1922 ? 'light' : 'aa40'; return k.cal > 65 && k.cal < 90 && big > 100 ? 'light' : 'sec'; }
-const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', mort: 'Anti-submarine rockets and mortars', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
+function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (k.kind === 'torp') return 'torp'; if (k.kind === 'dc') return k.mine ? 'mine' : k.fwd ? 'mort' : 'dc'; if (k.kind === 'msl') return k.role; if (k.rocket) return 'rock'; if (k.cal >= big * 0.98) return 'main'; if (k.cal < 26) return 'aa20'; if (k.cal < 65) return p.year < 1922 ? 'light' : 'aa40'; return k.cal > 65 && k.cal < 90 && big > 100 ? 'light' : 'sec'; }
+const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', rock: 'Rocket launchers', mort: 'Anti-submarine rockets and mortars', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
 /** Mortars that fire up at a steep angle. */
 const lobs = (w: string) => /^(squid|limbo|menon)/.test(w);
 const boxed0 = (w: string) => { const k = WEAPONS[w]; return k.kind === 'msl' && k.role === 'ssm' && k.launcher === 'box' && !k.train; };
 export function mountsOf(l: Layout): MountDef[] {
-  const p = l.p, B = p.dim[1] / 2, out: MountDef[] = [], big = Math.max(0, ...p.guns.map(([w]) => { const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); return k.kind === 'gun' ? k.cal : 0; }));
+  const p = l.p, B = p.dim[1] / 2, out: MountDef[] = [], big = Math.max(0, ...p.guns.map(([w]) => { const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); return k.kind === 'gun' && !k.rocket ? k.cal : 0; }));
   for (const [gi, [w, xs, y = 0, up = 0, o = {}]] of p.guns.entries()) [xs].flat().forEach((px, i) => {
     const from = `${gi}.${i}`, [dx, dy, dz] = l.nudge.get(from) ?? [0, 0, 0], k = WEAPONS[w], x = at(p, px) + dx, hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
     for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
@@ -219,7 +219,7 @@ export function mountsOf(l: Layout): MountDef[] {
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       const crate = k.kind === 'msl' && !k.train && k.launcher === 'box'; if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
       if (Number.isNaN(face) && k.kind === 'dc' && !k.throw && !k.fwd) face = 180; // Rails run fore and aft and drop over the stern.
-      if (k.kind === 'dc' && k.fwd && Number.isNaN(face) && (lobs(w) || x > 0)) face = 0; if (k.kind === 'dc' && k.train && lobs(w) && Number.isNaN(arc)) arc = 160; // Launchers throw ahead; mortars lob their bombs over everything in the way.
+      if (k.kind === 'dc' && k.fwd && Number.isNaN(face) && (lobs(w) || x > 0)) face = 0; if (k.kind === 'dc' && k.train && lobs(w) && Number.isNaN(arc)) arc = 160; if (w === 'lcrocket') { if (Number.isNaN(face)) face = 0; if (Number.isNaN(arc)) arc = 150; } // Launchers throw ahead; mortars lob their bombs over everything in the way.
       // Fixed boxes of anti-ship missiles fire across the beam: one alone to port, the next on the middle line to starboard, and so on. The missile turns to its target afterwards.
       const box = boxed0(w); if (box && !s && Number.isNaN(face)) face = out.filter((q) => q.y === 0 && boxed0(q.w)).length % 2 ? 90 : -90; if (box && Number.isNaN(arc)) arc = 85;
       if (Number.isNaN(face)) {
@@ -228,7 +228,7 @@ export function mountsOf(l: Layout): MountDef[] {
         else { let a = 90, b = 90; const bl = (t: number) => blocked(l, x, Y, z, w, -s * t, self); while (a > 5 && !bl(a - 5)) a -= 5; while (b < 175 && !bl(b + 5)) b += 5; if (c) { a = Math.max(a, 25); b = Math.min(b, 155); if (x > 0) b = Math.min(b, 135); else a = Math.max(a, 45); } face = -s * Math.round((a + b) / 2); if (Number.isNaN(arc)) arc = Math.max(20, Math.min(c ? 65 : 100, Math.round((b - a) / 2) - 2)); }
       }
       if (Number.isNaN(arc)) arc = hull ? 12 : crate ? 90 : k.train === 0 && k.kind !== 'gun' ? 12 : Math.max(20, clear(face, 150) - 2);
-      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { from, w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
+      const b = o.b ?? batteryOf(p, w, big), m: MountDef = { from, w, x: +x.toFixed(2), y: +Y.toFixed(2), z: +z.toFixed(2), face, arc, b: s && !o.one && !(k.kind === 'gun' && k.cal >= big * 0.98 && k.cal > 170) && k.kind !== 'dc' && b !== 'rock' ? `${b}.${s > 0 ? 'P' : 'S'}` : b };
       if (k.kind === 'torp' && k.train && !s) { m.stow = o.stow ?? (x >= 0 ? 0 : 180); if (o.face === undefined) { m.face = 90; m.arc = 180; } } else if (o.stow !== undefined) m.stow = s ? -s * Math.abs(o.stow) : o.stow; else if (k.kind === 'torp' && k.train && Math.abs(Math.abs(face) - 90) < 45) m.stow = x >= 0 ? 0 : 180; // Tubes at the side lie fore and aft at rest.
       if (boxed && m.stow === undefined) m.stow = wait; if (o.rounds) m.rounds = o.rounds; out.push(m);
     }

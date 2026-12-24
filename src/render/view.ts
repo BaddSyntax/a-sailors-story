@@ -220,7 +220,10 @@ export class View {
   /** Turn simulation events into effects. */
   effect(e: Ev, w: World, wx = 0, wy = 0) {
     const P = this.parts, R = Math.random, mpp = 'x' in e ? this.near(e.x, e.y) : this.mpp;
-    if (e.k === 'muzzle') {
+    if (e.k === 'muzzle' && e.gun.rocket) {
+      // Those fired at the shore and at ships are drawn by the rocket layer; one sent up at aircraft leaves a trail here.
+      if (!e.aa || !this.onScreen(e.x, e.y, 400) || mpp > 12) return; const sn = Math.sin(e.dir), cs = Math.cos(e.dir), n = Math.min(10, e.gun.barrels); for (let i = 0; i < n; i++) { const a = (R() - 0.5) * 0.12, u = sn + cs * a, q = cs - sn * a; for (let k = 0; k < 9; k++) P.add(PK.SMOKE, e.x + u * k * 13, e.y + q * k * 13, 0.6, 2.4 + R() * 2, 2 + k * 0.25, [0.84, 0.84, 0.83], 0.3, { vx: u * 6, vy: q * 6, drag: 1 }); P.add(PK.FLASH, e.x + u * 40, e.y + q * 40, 1.4, 1.8, 0.4, [1, 0.72, 0.36], 0.9, { vx: u * 170, vy: q * 170 }); }
+    } else if (e.k === 'muzzle') {
       if (!this.onScreen(e.x, e.y, 400) || mpp > 12) return; const s = w.ships[e.ship], g = e.gun, mm = mountModel(g.id, this.vis.get(e.ship)?.m.assets.hull.paint ?? 'USA'), sn = Math.sin(e.dir), cs = Math.cos(e.dir), k = g.cal / 100, by = mm.ys[e.barrel % Math.max(1, mm.ys.length)] ?? 0, reach = mm.tx + mm.muzzle * Math.cos(e.elev * DEG), mx = e.x + sn * reach - cs * by, my = e.y + cs * reach + sn * by, sv = [Math.sin(s.hdg) * s.spd, Math.cos(s.hdg) * s.spd];
       P.add(PK.FLASH, mx, my, 5 + k * 9, 7 + k * 12, 0.10 + k * 0.03, [1.0, 0.55, 0.2], 0.6 + Math.min(1, k * 0.4));
       for (let i = 0; i < (g.cal > 100 ? 5 : 1); i++) { const d = (i + 0.6) * k * 1.4; P.add(PK.FIRE, mx + sn * d, my + cs * d, k * 0.9, k * (2.1 - i * 0.22), 0.09 + k * 0.035 + R() * 0.05, [1, 1, 1], 1, { vx: sv[0] + sn * k * 14, vy: sv[1] + cs * k * 14 }); }

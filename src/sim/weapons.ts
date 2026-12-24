@@ -12,6 +12,7 @@ export interface Gun {
   /** rounds per minute per barrel */ rof: number; barrels: number; /** deg/s */ train: number;
   casing: boolean; ap: boolean; /** furthest range the crew will open fire on a surface target */ engage: number;
   rounds: number; icon: string; /** mount radius, m */ size: number; /** mount armor face, mm */ armor: number;
+  /** fires rockets, not shells */ rocket?: boolean;
   /** a laser: burns no ammunition and needs clear air */ beam?: boolean;
 }
 export interface Torpedo {

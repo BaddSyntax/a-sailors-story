@@ -25,3 +25,10 @@ test('every rocket launcher and mortar ripples off a full salvo that climbs, com
 test('a launcher that cannot reach says why, and keeps its rockets', () => {
   const t = setup('rbu6000', 0, 20000)!, { w, s, bi, i } = t, was = s.mounts[i].ammo; ready(w); w.fire(s, bi); const said: string[] = []; for (let k = 0; k < 40; k++) { w.step(); for (const e of w.events) if (e.k === 'msg') said.push(e.text); w.events.length = 0; } assert.equal(s.mounts[i].ammo, was); assert.ok(said.some((q) => /out of range/.test(q)), said.join('|')); assert.equal(said.filter((q) => /out of range/.test(q)).length, 1);
 });
+test('a rocket ship lets off a barrage at a place on the shore side or at a ship', () => {
+  for (const id of ['lsmr501', 'carronade']) {
+    const w = new World({ title: '', seed: 5, hour: 12, moon: 0.5, weather: makeWeather('clear', 2, 1), depth: 3000, ships: [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 0 }, { cls: 'liberty', side: 1, x: 0, y: 5000, hdg: 0, speed: 0, target: true, ai: false }] }), s = w.ships[0], bi = s.cls.batteries.findIndex((b) => b.id === 'rock'), n = s.cls.batteries[bi].mounts.length; assert.ok(n >= 8, id); const q = WEAPONS.lcrocket; assert.ok(q.kind === 'gun'); for (const b of s.bats) b.auto = false;
+    ready(w); s.bats[bi].aim = { x: 0, y: 4500 }; w.fire(s, bi); let shots = 0, first = 0, last = 0, down = 0; for (let k = 0; k < 1400; k++) { w.step(); for (const e of w.events) { if (e.k === 'muzzle' && e.gun === q) { shots++; first ||= w.t; last = w.t; } if (e.k === 'splash' && e.cal === q.cal) down++; } w.events.length = 0; }
+    assert.ok(shots >= n * 6 && shots <= n * 12, `${id}: ${shots} rockets from ${n} launchers`); assert.ok(last - first > 5 && last - first < 14, `${id} ${last - first} s`); assert.ok(down > shots * 0.8, `${id} ${down} of ${shots} seen to land`);
+  }
+});

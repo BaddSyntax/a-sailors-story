@@ -6,6 +6,8 @@ import { clamp, DEG, wrap } from './math.ts';
 const G = 9.81;
 /** Seconds between one round and the next of a salvo. */
 export const ripple = (q: DepthCharge) => q.throw ? 0 : q.id === 'hedgehog' ? 0.1 : q.tubes >= 10 ? 0.4 : q.tubes >= 5 ? 0.5 : q.near && q.scatter && q.scatter < 20 ? 0.3 : 0.9;
+/** Seconds between the rockets of one launcher. */
+export const gapOf = (g: { barrels: number }) => g.barrels > 8 ? 0.16 : 0.45;
 /** Seconds in the air to reach a place `d` metres off. */
 export const flight = (d: number) => d / 260 + 4;
 /** Height above the sea, m: a plain arc from the deck to the water. */

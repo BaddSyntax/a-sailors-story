@@ -284,7 +284,7 @@ dc('menon', 'Menon Mk 113 mortar', { charge: 160, rounds: 40, tubes: 1, reload: 
 // ---- Mounts added from the reference sheets
 heavy('us8_71', '8"/55 Mk 71 single', { cal: 203.2, len: 55, mass: 118, v0: 802, maxElev: 45, maxRange: 28700, rof: 12, barrels: 1, train: 20, rounds: 500, size: 4, armor: 5, casing: true, icon: 'single' });
 auto('us20q', '20 mm Oerlikon quadruple, Thunderbolt', 1500, { cal: 20, len: 70, mass: 0.123, v0: 835, maxElev: 35, maxRange: 4389, rof: 450, barrels: 4, train: 60, rounds: 6000, size: 1.1 });
-small('lcrocket', '5" rocket launcher Mk 105 twin', { cal: 127, len: 15, mass: 22.7, v0: 340, maxElev: 45, maxRange: 9000, rof: 15, barrels: 2, train: 20, rounds: 380, size: 1.4, armor: 0 });
+small('lcrocket', '5" rocket launcher Mk 105 twin', { cal: 127, len: 15, mass: 22.7, v0: 340, maxElev: 45, maxRange: 9000, rof: 24, rocket: true, casing: false, ap: false, barrels: 2, train: 20, rounds: 380, size: 1.4, armor: 0 });
 msl('searam', 'SeaRAM', { ...SAM, active: true, speed: 850, range: 9500, min: 500, warhead: 11, ceil: 4000, tubes: 11, rounds: 11, gap: 1.2, train: 100, size: 1.6, pk: 0.8, len: 2.8, dia: 0.13 });
 msl('sm1mls', 'Standard ARM, Mk 32 single rail', { role: 'ssm', launcher: 'arm', speed: 850, range: 25000, min: 3000, warhead: 62, alt: 2000, tubes: 1, rounds: 2, reload: 300, train: 30, size: 1.8, len: 4.47, dia: 0.34 });
 msl('terrier9', 'Terrier, Mk 9 launcher', { ...SAM, speed: 920, range: 37000, min: 4500, warhead: 99, ceil: 24000, tubes: 2, rounds: 120, reload: 30, train: 30, size: 3.4, channels: 2, pk: 0.5, len: 8, dia: 0.34 });
@@ -298,13 +298,13 @@ small('uk37how', '3.7" howitzer', { cal: 94, len: 13, mass: 9.1, v0: 297, maxEle
 small('uk3ha', '3"/45 QF 20 cwt high-angle', { cal: 76.2, len: 45, mass: 7.3, v0: 762, maxElev: 45, maxRange: 10740, rof: 13, barrels: 1, rounds: 250, size: 1.4, armor: 0 });
 auto('uk40staag', '40 mm Bofors twin, STAAG Mk 2', 4500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 2, train: 35, rounds: 3000, size: 2 });
 auto('uk40bof', '40 mm Bofors single, Boffin', 3500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 1, train: 40, rounds: 1500, size: 1.2 });
-auto('ukup', '7" UP rocket launcher', 1000, { cal: 177.8, len: 10, mass: 16, v0: 150, maxElev: 45, maxRange: 990, rof: 3, barrels: 20, train: 20, rounds: 200, size: 1.6, casing: false });
+auto('ukup', '7" UP rocket launcher', 1000, { cal: 177.8, len: 10, mass: 16, v0: 150, maxElev: 45, maxRange: 990, rof: 3, rocket: true, barrels: 20, train: 20, rounds: 200, size: 1.6, casing: false });
 msl('seacat3', 'Sea Cat, triple launcher', { ...SAM, speed: 300, range: 5500, min: 500, warhead: 14, ceil: 1500, tubes: 3, rounds: 15, reload: 60, gap: 2, train: 60, size: 1.3, channels: 1, pk: 0.22, len: 1.5, dia: 0.19 });
 small('de105u', '10.5 cm SK C/32 on U-boats', { cal: 105, len: 45, mass: 15.1, v0: 785, maxElev: 30, maxRange: 15175, rof: 15, barrels: 1, rounds: 180, size: 1.6, armor: 0 });
 torp('det3', '50 cm G7 triple', 3, 37, 4000, 195, 2);
 small('jp127a', '12.7 cm/50 3rd Year twin, Model A', { cal: 127, len: 50, mass: 23, v0: 915, maxElev: 40, maxRange: 18380, rof: 8, barrels: 2, train: 6, rounds: 360, size: 2.9, armor: 3 });
 torp('t93q5', '61 cm Type 93 quintuple', 5, 48, 20000, 490, 2.7, { engage: 11000, train: 8 });
-auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 219, maxElev: 45, maxRange: 4800, rof: 3, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
+auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 219, maxElev: 45, maxRange: 4800, rof: 3, rocket: true, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
 small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 40, maxRange: 21900, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });

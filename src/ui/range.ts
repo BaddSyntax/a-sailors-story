@@ -6,9 +6,9 @@ import { Particles, PK } from '../render/particles.ts';
 import { roundsOf } from '../render/rounds.ts';
 import { clamp, DEG, wrap } from '../sim/math.ts';
 import { elevLimits, holdElev } from '../sim/elevation.ts';
-import { ripple } from '../sim/salvo.ts';
+import { gapOf, ripple } from '../sim/salvo.ts';
 import { BURN, isRocket } from '../render/salvolayer.ts';
-import { WEAPONS, type DepthCharge, type Missile, type Weapon } from '../sim/weapons.ts';
+import { WEAPONS, type DepthCharge, Gun, type Missile, type Weapon } from '../sim/weapons.ts';
 import { exitOf, hatOf, hatsOf, type Exit } from '../sim/hatches.ts';
 import { World, type Ship } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';
@@ -24,7 +24,7 @@ export interface Rig { c: ShipClass; root: THREE.Object3D; body: THREE.Object3D;
 interface Shot { at: THREE.Vector3; v: THREE.Vector3; t: number; life: number; kind: 'shell' | 'missile' | 'torpedo' | 'bomb' | 'rocket'; cal: number; up: number; dir: THREE.Vector3; mesh?: THREE.Mesh; puff: number; /** out of a submarine, rocket not yet lit */ swim?: Exit; high?: boolean; /** the water under it when last looked at */ low: number }
 const G = 9.81, V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 /** What a weapon is called on the firing buttons. */
-export const sortOf = (w: Weapon) => (w.kind === 'gun' ? (w.cal >= 100 ? 'Guns' : 'Light guns') : w.kind === 'msl' ? 'Missiles' : w.kind === 'torp' ? 'Torpedoes' : w.mine ? 'Mines' : w.fwd ? 'Rockets and mortars' : 'Depth charges');
+export const sortOf = (w: Weapon) => (w.kind === 'gun' ? (w.rocket ? 'Rockets and mortars' : w.cal >= 100 ? 'Guns' : 'Light guns') : w.kind === 'msl' ? 'Missiles' : w.kind === 'torp' ? 'Torpedoes' : w.mine ? 'Mines' : w.fwd ? 'Rockets and mortars' : 'Depth charges');
 
 /** A ship in the encyclopedia put through her paces: weapons that follow the pointer and fire, and damage worked by the same rules as a battle. The ship lies at the origin with her bow along +x. */
 export class TestRange {
@@ -51,8 +51,8 @@ export class TestRange {
     const c = this.m.c; if (!this.aim) { this.aim = V(c.L * 0.1, -c.L * 1.2, 0); this.lift = 0.45; } let n = 0;
     c.mounts.forEach((d, i) => { const w = WEAPONS[d.w]; if ((sort && (sort[0] === '#' ? d.w !== sort.slice(1) : sortOf(w) !== sort)) || this.ps[i].hp <= 0 || (this.s && this.s.mounts[i].hp <= 0)) return; const q = this.want(i); if (!q.bears) return; const hats = hatsOf(c, d); if (hats) { if (this.due.some((o) => o.i === i)) return; const p = this.ps[i], all = d.rounds ?? (w as Missile).rounds; if (!p.ammo) p.ammo = all; p.cell = hatOf(d, hats, all - p.ammo); p.open = 0; n++; this.due.push({ t: this.t + 2.4 + (n % 5) * 0.25, i, k: p.cell }); return; } n++;
       // Barrels of a turret fire a moment apart; light guns fire a burst.
-      const wait = w.train ? clamp(Math.abs(wrap(q.brg - this.ps[i].brg)) / DEG / this.speed(w), 0, 6) + 0.25 : 0.1, tubes = w.kind === 'gun' ? w.barrels : w.kind === 'msl' && w.launcher === 'vls' ? 1 : w.kind === 'dc' && w.fwd ? w.tubes : Math.min(w.tubes, w.kind === 'torp' ? 6 : 4), burst = w.kind === 'gun' && w.rof > 60 ? Math.min(24, Math.round(w.rof / 25)) : 1;
-      for (let r = 0; r < burst; r++) for (let k = 0; k < tubes; k++) this.due.push({ t: this.t + wait + r * 0.09 + k * (w.kind === 'gun' ? 0.05 : w.kind === 'msl' ? 0.7 : w.kind === 'dc' && w.fwd ? ripple(w) : 0.45) + (n % 7) * 0.06, i, k }); });
+      const wait = w.train ? clamp(Math.abs(wrap(q.brg - this.ps[i].brg)) / DEG / this.speed(w), 0, 6) + 0.25 : 0.1, tubes = w.kind === 'gun' ? w.barrels : w.kind === 'msl' && w.launcher === 'vls' ? 1 : w.kind === 'dc' && w.fwd ? w.tubes : Math.min(w.tubes, w.kind === 'torp' ? 6 : 4), burst = w.kind === 'gun' && w.rocket && w.barrels < 3 ? 4 : w.kind === 'gun' && w.rof > 60 ? Math.min(24, Math.round(w.rof / 25)) : 1;
+      for (let r = 0; r < burst; r++) for (let k = 0; k < tubes; k++) this.due.push({ t: this.t + wait + r * (w.kind === 'gun' && w.rocket ? 1.4 : 0.09) + k * (w.kind === 'gun' ? (w.rocket ? gapOf(w) : 0.05) : w.kind === 'msl' ? 0.7 : w.kind === 'dc' && w.fwd ? ripple(w) : 0.45) + (n % 7) * 0.06, i, k }); });
     return n;
   }
   /** the surface at a place, for a sea with waves on it */ sea: (x: number, y: number) => number = () => 0;
@@ -102,7 +102,7 @@ export class TestRange {
   private light(at: THREE.Vector3, len: number) { const P = this.parts, R = Math.random, q = Math.sqrt(len / 5); this.ear?.('missile', len); P.add(PK.FLASH, at.x, at.y, 4 * q, 10 * q, 0.4, [1, 0.72, 0.36], 1, { z: at.z }); for (let j = 0; j < 14; j++) { const a = R() * 6.28; P.add(PK.SMOKE, at.x, at.y, 1.2 * q, (4 + R() * 4) * q, 3 + R() * 3, [0.72, 0.71, 0.69], 0.5, { z: at.z, vx: Math.cos(a) * 6 * R(), vy: Math.sin(a) * 6 * R(), vz: -8 * R(), drag: 1.1 }); } }
   private launch(i: number, k: number) {
     { const c = this.m.c, d = c.mounts[i]; if (c.maxDepth && WEAPONS[d.w].kind === 'msl') { const out = exitOf(c, d); if (out || hatsOf(c, d)) { this.rise(i, k, out); return; } } }
-    const c = this.m.c, d = c.mounts[i], w = WEAPONS[d.w], p = this.ps[i], g: { tx: number; tz: number; ys: number[]; muzzle: number; cells?: [number, number][] } = this.m.groups.find((q) => q.idx.includes(i))?.model ?? /* tubes below the waterline are not drawn */ { tx: 0, tz: 0, ys: [0], muzzle: 0 }, P = this.parts, R = Math.random, e = p.elev * DEG, sn = -Math.sin(p.brg), cs = Math.cos(p.brg), by = g.ys[k % Math.max(1, g.ys.length)] ?? 0, reach = g.tx + g.muzzle * Math.cos(e), at = this.place(d.x + cs * reach - sn * by, d.y + sn * reach + cs * by, d.z + g.tz + g.muzzle * Math.sin(e)), turn = this.m.body.quaternion, dir = V(cs * Math.cos(e), sn * Math.cos(e), Math.sin(e)).applyQuaternion(turn); p.recoil = 1; if (w.kind === 'gun') { if (!w.beam) this.ear?.('gun', w.cal); } else if (w.kind === 'msl') this.ear?.('missile', w.len ?? 5); else this.ear?.('torpedo', 1);
+    const c = this.m.c, d = c.mounts[i], w = WEAPONS[d.w], p = this.ps[i], g: { tx: number; tz: number; ys: number[]; muzzle: number; cells?: [number, number][] } = this.m.groups.find((q) => q.idx.includes(i))?.model ?? /* tubes below the waterline are not drawn */ { tx: 0, tz: 0, ys: [0], muzzle: 0 }, P = this.parts, R = Math.random, e = p.elev * DEG, sn = -Math.sin(p.brg), cs = Math.cos(p.brg), by = g.ys[k % Math.max(1, g.ys.length)] ?? 0, reach = g.tx + g.muzzle * Math.cos(e), at = this.place(d.x + cs * reach - sn * by, d.y + sn * reach + cs * by, d.z + g.tz + g.muzzle * Math.sin(e)), turn = this.m.body.quaternion, dir = V(cs * Math.cos(e), sn * Math.cos(e), Math.sin(e)).applyQuaternion(turn); p.recoil = 1; if (w.kind === 'gun' && w.rocket) { this.lob(i, k, w, at, p.brg, this.model(d.w), true); return; } if (w.kind === 'gun') { if (!w.beam) this.ear?.('gun', w.cal); } else if (w.kind === 'msl') this.ear?.('missile', w.len ?? 5); else this.ear?.('torpedo', 1);
     if (w.kind === 'gun') {
       const q = w.cal / 100; if (w.beam) { P.add(PK.FLASH, at.x, at.y, 1.5, 2, 0.6, [1, 0.35, 0.2], 1, { z: at.z }); return; } P.add(PK.FLASH, at.x, at.y, 1 + q * 5, 2 + q * 7, 0.09 + q * 0.03, [1, 0.55, 0.2], 0.9, { z: at.z }); for (let j = 0; j < (w.cal > 100 ? 5 : 1); j++) P.add(PK.FIRE, at.x + dir.x * j * q * 1.3, at.y + dir.y * j * q * 1.3, q * 0.8, q * (2 - j * 0.2), 0.1 + q * 0.04, [1, 1, 1], 1, { z: at.z + dir.z * j * q * 1.3, vx: dir.x * q * 14, vy: dir.y * q * 14, vz: dir.z * q * 14 });
       if (w.cal > 30) for (let j = 0; j < 1 + q * 2.5; j++) { const sp = (8 + R() * 26) * Math.sqrt(q), sd = (R() - 0.5) * 8 * Math.sqrt(q); P.add(PK.SMOKE, at.x, at.y, q * 0.7, q * (3 + R() * 3), 2 + q * 1.4 + R() * 2, [0.36, 0.31, 0.26], 0.5, { z: at.z, vx: dir.x * sp - sn * sd, vy: dir.y * sp + cs * sd, vz: dir.z * sp + R() * 2, drag: 1.7 }); }
@@ -114,8 +114,8 @@ export class TestRange {
     else { if (w.fwd) { this.lob(i, k, w, at, p.brg, mesh); return; } const far = w.throw > 5 ? 17 : 3, a = 0.9, b = d.face * DEG, h = V(Math.cos(b) * Math.cos(a), -Math.sin(b) * Math.cos(a), Math.sin(a)); this.shots.push({ at, v: h.multiplyScalar(far), t: 0, life: 14, kind: 'bomb', cal: 300, up: 0, dir, mesh, puff: 0, low: -9 }); if (far > 10) P.add(PK.SMOKE, at.x, at.y, 0.8, 4, 2, [0.7, 0.69, 0.67], 0.5, { z: at.z }); }
   }
   /** A rocket or mortar bomb: out of its own tube, up in an arc and down round the place aimed at, or well off the ship if that is close by. */
-  private lob(i: number, k: number, w: DepthCharge, at: THREE.Vector3, brg: number, mesh?: THREE.Mesh) {
-    const P = this.parts, R = Math.random, d = this.m.c.mounts[i], hot = isRocket(w.id), n = w.tubes, side = n > 1 ? (k % 2 ? 1 : -1) * w.size * 0.5 * (1 - Math.floor(k / 2) / Math.ceil(n / 2)) : 0, sn = -Math.sin(brg), cs = Math.cos(brg), from = this.place(d.x + cs * 0.8 - sn * side, d.y + sn * 0.8 + cs * side, d.z + w.size * 0.85); at.copy(from);
+  private lob(i: number, k: number, w: DepthCharge | Gun, at: THREE.Vector3, brg: number, mesh?: THREE.Mesh, rail = false) {
+    const P = this.parts, R = Math.random, d = this.m.c.mounts[i], hot = isRocket(w.id), n = w.kind === 'gun' ? w.barrels : w.tubes, side = n > 1 ? (k % 2 ? 1 : -1) * w.size * 0.5 * (1 - Math.floor(k / 2) / Math.ceil(n / 2)) : 0, sn = -Math.sin(brg), cs = Math.cos(brg), from = this.place(d.x + cs * 0.8 - sn * side, d.y + sn * 0.8 + cs * side, d.z + w.size * 0.85); if (rail) from.copy(at); else at.copy(from);
     const aim = this.aim ?? V(1e3, 0, 0), D = clamp(Math.hypot(aim.x - from.x, aim.y - from.y), 60, 260), s = Math.min(D * 0.09, 14), a = Math.atan2(sn, cs), x = Math.cos(a) * D + (R() - 0.5) * 2 * s, y = Math.sin(a) * D + (R() - 0.5) * 2 * s, T = 2.6 + D / 90; this.shots.push({ at, v: V(x / T, y / T, (G * T) / 2 - from.z / T), t: 0, life: 14, kind: hot ? 'rocket' : 'bomb', cal: 130, up: 0, dir: V(cs, sn, 0), mesh, puff: 0, low: -9 });
     this.ear?.(hot ? 'missile' : 'torpedo', 1.5); P.add(PK.FLASH, at.x, at.y, 1.2, 2.6, 0.14, [1, 0.7, 0.35], 0.9, { z: at.z }); for (let j = 0; j < (hot ? 4 : 2); j++) P.add(PK.SMOKE, at.x, at.y, 0.5, 2 + R() * 2.2, 2 + R() * 2, [0.8, 0.79, 0.77], 0.42, { z: at.z, vx: -cs * (4 + R() * 9) + (R() - 0.5) * 3, vy: -sn * (4 + R() * 9) + (R() - 0.5) * 3, vz: -1 - R() * 2, drag: 1.5 });
   }

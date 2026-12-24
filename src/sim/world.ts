@@ -7,7 +7,7 @@ import { SHIPS, hullAt } from './ships.ts';
 import type { ShipClass } from './ships.ts';
 import { WEAPONS } from './weapons.ts';
 import type { DepthCharge, Gun, Torpedo } from './weapons.ts';
-import { flight, fly, lay, throwSalvo } from './salvo.ts';
+import { flight, fly, lay, throwSalvo, gapOf } from './salvo.ts';
 import { solve } from './ballistics.ts';
 import type { Shot } from './ballistics.ts';
 import { ambient, windMs } from './weather.ts';
@@ -65,7 +65,7 @@ export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx
 export interface Smoke { x: number; y: number; r: number; age: number; life: number; op: number }
 export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number; /** ships holding it on their own sensors */ own: number[]; /** when each ship last saw it herself or had it on her gun radar */ eyes: Record<number, number>; /** at least one of those can pass it on */ linked: boolean }
 export type Ev =
-  | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
+  | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number; aa?: boolean }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
   | { k: 'explode'; x: number; y: number; size: number; ship: number; /** on deck: no water thrown up */ dry?: boolean } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number } | { k: 'rocket'; x: number; y: number; dir: number; ship: number; /** not the first of its salvo */ small: boolean } | { k: 'plop'; x: number; y: number; r: number } | { k: 'buoy'; x: number; y: number }
   | { k: 'mlaunch'; x: number; y: number; dir: number; len: number; ship: number; vls: boolean; sub: boolean } | { k: 'breach'; x: number; y: number; len: number } | { k: 'flak'; x: number; y: number; z: number; size: number } | { k: 'chaff'; x: number; y: number; ship: number }
@@ -323,6 +323,7 @@ export class World {
         }
       }
       if (fired) { b.lastFire = this.t; if (!b.auto && w.kind === 'gun' && w.cal < 60) { b.salvo -= DT / 4; } }
+      if (b.salvo > 0 && !b.auto && w.kind === 'gun' && w.rocket) { /* a barrage of some seconds, not one shot */ if (this.t - b.lastFire < 60 / w.rof + 1 && b.lastFire > 0) b.salvo -= DT / 9; if (b.salvo < 0) b.salvo = 0; continue; }
       // Heavy guns fire as a salvo: the order lapses once every bearing mount has had its chance.
       if (b.salvo > 0 && this.t - b.lastFire > 1.5 && b.lastFire > 0 && this.t - b.lastFire < 1.7 && !b.auto) b.salvo = 0;
     }
@@ -354,14 +355,14 @@ export class World {
       const dr = lay + b.errR + R.gauss() * (25 + range * (light ? 0.02 : 0.0075)) * sea, dd = b.errD + R.gauss() * (3 + range * (light ? 0.006 : 0.0026)) * sea;
       const x1 = ax + nx * dr + ny * dd, y1 = ay + ny * dr - nx * dd, sh = solve(g, Math.hypot(x1 - pos.x, y1 - pos.y));
       if (!sh) continue;
-      const t0 = this.t + (light ? 0 : k * 0.06);
+      const t0 = this.t + (light ? 0 : k * (g.rocket ? gapOf(g) : 0.06));
       this.shells.push({ gun: g, from: s.id, ap: b.ammo === 'AP' && g.ap, x0: pos.x, y0: pos.y, x1, y1, t0, t1: t0 + sh.tof, shot: sh, bat: bi, seen: false, tgt: a.id }); if (a.id >= 0 || !this.ground) fired(s, g.id, a.id); // fire for the troops is not scored
       this.events.push({ k: 'muzzle', x: pos.x, y: pos.y, z: md.z, dir: m.brg + s.hdg, gun: g, ship: s.id, mount: mi, barrel: light ? Math.floor(R.next() * g.barrels) : k, elev: m.elev });
       s.shots++;
     }
     m.ammo -= n; m.recoil = 1;
     // Until computers and shell-tracking radar, controlled fire waited to see the last salvo land.
-    m.load = light ? Math.max(0.1, 60 / (g.rof * g.barrels)) : Math.max(60 / g.rof, s.cls.year < 1950 && g.cal > 60 ? (here?.tof ?? 0) + 13 : 0) * R.range(0.97, 1.08);
+    m.load = light ? Math.max(0.1, 60 / (g.rof * g.barrels)) : Math.max(60 / g.rof, s.cls.year < 1950 && g.cal > 60 && !g.rocket ? (here?.tof ?? 0) + 13 : 0) * R.range(0.97, 1.08);
     s.lastFired = Math.max(s.lastFired, light ? s.lastFired : this.t);
     if (light) s.lastFired = Math.max(s.lastFired, this.t - 8);
   }
