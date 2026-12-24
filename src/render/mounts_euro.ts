@@ -1,6 +1,6 @@
 import { MEDIUM, open } from './mounts_medium.ts';
 import { TURRETS } from './mounts_turret.ts';
-import { round, table } from './mounts_plan.ts';
+import { port, round, table } from './mounts_plan.ts';
 import type { MountModel, Paint } from './mounts.ts';
 
 /* Mounts for the weapons in sim/weapons_euro.ts. */
@@ -19,5 +19,15 @@ const EURO: Record<string, (p: Paint) => MountModel> = {
   se120_50: (p) => open(p, { cal: 0.12, l: 4.9, tz: 1.45, r: 1.05, rec: 'top', sh: { x: 1.15, w: 1.35, h: 2.35, d: 1.7, roof: 1.1, lean: 0.35 } }), se120_50t: (p) => open(p, { cal: 0.12, l: 4.9, n: 2, gap: 0.8, tz: 1.5, r: 1.35, rec: 'top', sh: { x: 1.35, w: 1.7, h: 2.5, d: 2.5, roof: 1.9, lean: 0.35 } }),
   de24_40t: (p) => round(p, { f: 3.7, b: 4.6, w: 3.5, h: 2.5, cal: 0.24, l: 6.4, gap: 1.9, q: 2.6 }),
   se254_45t: (p) => round(p, { f: 3.6, b: 4.6, w: 3.4, h: 2.3, cal: 0.254, l: 8, gap: 1.9, q: 3 }), se105_50t: (p) => open(p, { cal: 0.105, l: 4.2, n: 2, gap: 0.6, tz: 1.5, r: 1.2, rec: 'top', sh: { x: 1.25, w: 1.5, h: 2.5, d: 2, roof: 1.3, lean: 0.35 } }), uk4_62: (p) => open(p, { cal: 0.102, l: 5.6, tz: 1.5, r: 1.35, rec: 'top', sh: { x: 1.5, w: 1.6, h: 2.4, d: 3.4, roof: 2.8, lean: 0.4 } }), se105_50: (p) => open(p, { cal: 0.105, l: 4.2, tz: 1.45, r: 1, rec: 'top', sh: { x: 1.05, w: 1.2, h: 2.2, d: 1.6, roof: 1, lean: 0.35 } }),
+  // Germany, Austria, the Netherlands and the north, 1860 to 1945
+  de240pc: (p) => port(p, 0.24, 3.2, 0.4), de36pc: (p) => port(p, 0.175, 1.2, 0.28), de50_40: (p) => open(p, { cal: 0.05, l: 1.7, tz: 1.15, r: 0.5, rec: 'under' }),
+  de26pc: (p) => port(p, 0.26, 2, 0.46), de24pc: (p) => port(p, 0.24, 1.9, 0.42), de21pc: (p) => port(p, 0.21, 1.7, 0.34), de17pc: (p) => port(p, 0.173, 2, 0.28), de15pc: (p) => port(p, 0.15, 1.6, 0.24), ah48pc: (p) => port(p, 0.19, 1.2, 0.3), ah30pc: (p) => port(p, 0.164, 1.2, 0.26), ah15pc: (p) => port(p, 0.15, 1.5, 0.24), ah150_26c: (p) => port(p, 0.15, 2.2, 0.22),
+  de26_22t: (p) => round(p, { f: 3.9, b: 3.9, w: 3.9, h: 2.4, cal: 0.26, l: 1.9, gap: 2.1, q: 2 }), de21_19t: (p) => round(p, { f: 3.2, b: 3.2, w: 3.2, h: 2.1, cal: 0.21, l: 0.9, gap: 1.8, q: 2 }), uk11mlt: (p) => round(p, { f: 4, b: 4, w: 4, h: 2.4, cal: 0.3, l: 0.8, gap: 2.2, q: 2 }), nl28_22t: (p) => round(p, { f: 4, b: 4, w: 4, h: 2.4, cal: 0.283, l: 2, gap: 2.2, q: 2 }), nl28_22: (p) => round(p, { f: 3.8, b: 3.8, w: 3.8, h: 2.4, cal: 0.283, l: 2, gap: 0, n: 1, q: 2 }), se24_19t: (p) => round(p, { f: 3.9, b: 3.9, w: 3.9, h: 2.5, cal: 0.24, l: 0.7, gap: 2.1, q: 2 }),
+  de21_19: (p) => open(p, { cal: 0.209, l: 2.8, tz: 1.45, r: 1.25, rec: 'under' }), de17_25: (p) => open(p, { cal: 0.173, l: 3, tz: 1.35, r: 1.05, rec: 'under' }), de15_22: (p) => open(p, { cal: 0.15, l: 2.4, tz: 1.3, r: 0.95, rec: 'under' }), ah150_26: (p) => open(p, { cal: 0.15, l: 2.9, tz: 1.3, r: 1, rec: 'under' }), de87_24: (p) => open(p, { cal: 0.087, l: 1.6, tz: 1.1, r: 0.6, rec: 'under' }),
+  de105_35: (p) => open(p, { cal: 0.105, l: 3.1, tz: 1.3, r: 0.85, rec: 'under', sh: { x: 0.8, w: 1.05, h: 2, d: 0.9, lean: 0.15 } }), de305_22: (p) => table(p, { r: 3.4, cal: 0.305, l: 4.8 }), ah305_35: (p) => table(p, { r: 3.8, cal: 0.305, l: 8.4 }), dk35_25: (p) => table(p, { r: 3.8, cal: 0.355, l: 6.4 }),
+  de35_45t: (p) => TURRETS.de38_45(p), de17_40s: (p) => round(p, { f: 2.2, b: 2.8, w: 2.1, h: 2.1, cal: 0.173, l: 4.9, gap: 0, n: 1, q: 2.6 }), de24_40s: (p) => round(p, { f: 3, b: 3.7, w: 2.8, h: 2.4, cal: 0.24, l: 6.6, gap: 0, n: 1, q: 2.6 }),
+  ah240_40s: (p) => round(p, { f: 2.9, b: 3.6, w: 2.8, h: 2.4, cal: 0.238, l: 6.6, gap: 0, n: 1, q: 2.4 }), ah190_42s: (p) => round(p, { f: 2.4, b: 3, w: 2.3, h: 2.2, cal: 0.19, l: 5.6, gap: 0, n: 1, q: 2.6 }), ah150_40c: (p) => MEDIUM.de15_45c(p), ah190_42c: (p) => MEDIUM.de15_45c(p),
+  nl21_35: (p) => open(p, { cal: 0.21, l: 5.8, tz: 1.5, r: 1.4, rec: 'under', sh: { x: 1.3, w: 1.8, h: 2.4, d: 1.9, lean: 0.2 } }), dk26_35: (p) => round(p, { f: 2.9, b: 3.3, w: 2.9, h: 2.2, cal: 0.26, l: 6, gap: 0, n: 1, q: 2.1 }), se25_42: (p) => round(p, { f: 3.1, b: 3.5, w: 3, h: 2.4, cal: 0.254, l: 7.4, gap: 0, n: 1, q: 2.2 }),
+  dk150_45: (p) => open(p, { cal: 0.149, l: 5.4, tz: 1.45, r: 1.1, rec: 'under', sh: { x: 1.2, w: 1.5, h: 2.4, d: 1.9, roof: 1.2, lean: 0.25 } }), se152_53tr: (p) => TURRETS.it152_55tr(p), se120_45: (p) => open(p, { cal: 0.12, l: 4.4, tz: 1.35, r: 0.95, rec: 'under', sh: { x: 1, w: 1.25, h: 2.1, d: 1.2, lean: 0.2 } }),
 };
 Object.assign(MEDIUM, EURO);

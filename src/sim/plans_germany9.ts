@@ -1,0 +1,103 @@
+import type { Plan } from './shipplan.ts';
+
+/** Screw frigates, corvettes and cruisers of the Prussian and Imperial navies, 1859 to 1900. */
+export const PLANS_GERMANY9: Plan[] = [
+  {
+    id: 'arcona59', name: 'SMS Arcona (1859)', cls: 'Arcona class, 1859', nation: 'Germany', type: 'CL', role: 'Screw frigate', year: 1859, paint: 'victorian', dim: [72, 13, 5.3], t: [1928, 2391], kts: 12, power: '1,350 ihp, 1 shaft, single expansion', crew: 380, range: '1,350 nm at 11 kts',
+    blurb: 'The first big steam warships built in Prussia, all oak and sail with a screw that could be lifted out of the water. In 1864 Arcona fought the Danish squadron off Rügen, and at sea they showed the flag as far as Japan.',
+    hull: { z: [0, 5.6, 40, 4.6, 70, 4.8, 100, 5.8], rake: 4, bow: 'clipper', stern: 'counter', over: 2.4, sd: 0.4, ports: 0, plank: true, full: 2.2 },
+    parts: [['f', 58, 12, 2.6, 2.4], ['h', 20, 24, 0.24, 1.5], ['m', 17, 41, 'rig', { r: 8.6, gaff: 8 }], ['m', 41.6, 48.6, 'rig', { r: 10.4, gaff: 8 }], ['m', 80, 46.6, 'rig', { r: 10, gaff: 8 }], ['o', [9, 30], 0.96, 8, 1], ['v', [63.6], 0, 0.5]],
+    guns: [['uk68c', [47, 54, 60.6], 0, -0.9, { b: 'main' }], ['de36pc', [9.4, 16, 23, 30, 35.6, 41.4, 67, 73.4, 79, 84], 0, -0.9, { b: 'sec' }]], labels: { main: '68 pdr guns', sec: '36 pdr guns' },
+  },
+  {
+    id: 'ariadne72', name: 'SMS Ariadne (1872)', cls: 'Ariadne class', nation: 'Germany', type: 'CL', role: 'Screw corvette', year: 1872, paint: 'victorian', dim: [68.2, 10.8, 5.7], t: [1719, 2072], kts: 14, power: '2,300 ihp, 1 shaft, compound', crew: 233, range: '1,340 nm at 10 kts',
+    blurb: 'Three wooden corvettes with ram bows that sailed badly and pitched worse. Ariadne spent her life on far stations, and in 1878 her captain signed treaties with chiefs of Samoa and the Marshall Islands.',
+    hull: { z: [0, 4.4, 50, 4.2, 78, 4.7, 100, 4.7], rake: -1.2, bow: 'ram', stern: 'counter', over: 2, sd: 0.36, ports: 1, plank: true, full: 1.9 },
+    parts: [['h', 51, 64, 0.34, 1], ['f', 57, 12.4, 3, 2.4], ['h', 17, 25, 0.3, 1.3], ['m', 15.4, 32, 'rig', { r: 6.4, gaff: 7 }], ['m', 41.4, 44, 'rig', { r: 9.6, gaff: 7 }], ['m', 80, 41, 'rig', { r: 9.6, gaff: 7, sprit: 13 }], ['o', [11, 33], 0.96, 7.6, 0.9], ['v', [61, 66], 0.2, 0.45]],
+    guns: [['de15pc', [28, 48, 70], 0, -0.7, { b: 'main' }], ['kr12_35', [91, 6], 0, 0.05, { b: 'sec' }]], labels: { main: '15 cm guns', sec: '12 cm chase guns' },
+  },
+  {
+    id: 'stosch78', name: 'SMS Stosch', cls: 'Bismarck class, 1878', nation: 'Germany', type: 'CL', role: 'Screw corvette', year: 1878, paint: 'victorian', dim: [82, 13.7, 6.2], t: [2843, 3386], kts: 12.5, power: '2,500 ihp, 1 shaft, single expansion', crew: 404, range: '2,380 nm at 9 kts',
+    blurb: 'Six iron corvettes that carried the Empire into its colonies, and then carried cadets. Gneisenau was thrown on the mole of Malaga by a storm in December 1900 and forty-one men drowned.',
+    hull: { z: [0, 6.5, 19, 6.3, 19, 5.5, 79, 5.6, 79, 7, 100, 7.4], rake: 4.6, bow: 'clipper', stern: 'counter', over: 2.6, sd: 0.4, ports: 1, plank: true, full: 2 },
+    parts: [['f', 53, 14, 3.2, 2.8], ['h', 48.6, 69, 0.3, 0.9], ['h', 23, 27, 0.3, 2.6], ['m', 18, 38, 'rig', { r: 7.6, gaff: 8 }], ['m', 43.4, 47, 'rig', { r: 11.6, gaff: 8 }], ['m', 77.4, 45, 'rig', { r: 11.6, gaff: 8 }], ['o', [14, 33, 64], 0.96, 8.5, 1], ['v', [49, 58], 0.2, 0.5]],
+    guns: [['de15pc', [17.4, 30, 37, 47, 53.6, 60, 66, 73], 0, -1.2], ['de87_24', 84, 0.7, 0.05]], labels: { main: '15 cm battery', sec: '15 cm battery', light: '8.7 cm guns' },
+  },
+  {
+    id: 'carola81', name: 'SMS Olga', cls: 'Carola class', nation: 'Germany', type: 'CL', role: 'Screw corvette', year: 1881, paint: 'victorian', dim: [76.4, 12.5, 5.2], t: [2147, 2424], kts: 13.7, power: '2,200 ihp, 1 shaft, horizontal compound', crew: 269, range: '3,420 nm at 10 kts',
+    blurb: 'Colonial corvettes, half a generation out of date when they were launched. Olga helped to take Cameroon in 1884, and in the Samoan hurricane of March 1889 she was the only German ship to be got off the beach.',
+    hull: { z: [0, 4.9, 50, 4.6, 78, 4.8, 78, 5.4, 100, 6], rake: 4, bow: 'clipper', stern: 'counter', over: 2.6, sd: 0.4, ports: 1, plank: true, full: 2 },
+    parts: [['f', 52.6, 11.6, 1.9, 2.2], ['f', 59.8, 11.6, 1.9, 2.2], ['h', 50, 62.6, 0.24, 0.6], ['h', 18, 28, 0.4, 1], ['b', 64, 67, 0.8, 'fly', 1, { top: 8.8 }], ['m', 16.6, 33, 'pole', { r: 0.5, gaff: 8, yards: [] }], ['m', 38, 43, 'rig', { r: 11, gaff: 8 }], ['m', 73.6, 42, 'rig', { r: 10.6, gaff: 8 }], ['o', [10, 33], 0.96, 8, 1], ['v', [50, 56.4, 63], 0.2, 0.45]],
+    guns: [['de15pc', [10, 30, 46, 64, 88], 0, -0.7], ['de87_24', 70, 0.8, 0.05]], labels: { sec: '15 cm guns', main: '15 cm guns', light: '8.7 cm guns' },
+  },
+  {
+    id: 'schwalbe88', name: 'SMS Schwalbe', cls: 'Schwalbe class', nation: 'Germany', type: 'CL', role: 'Colonial cruiser', year: 1888, paint: 'white', dim: [66.9, 9.4, 4.4], t: [1111, 1359], kts: 14, power: '1,600 ihp, 2 shafts, horizontal compound', crew: 117, range: '3,290 nm at 9 kts',
+    blurb: 'A small cruiser of steel ribs and wooden planks that could live for years far from any dock. Schwalbe went straight to East Africa and spent her first commission hunting slavers and putting down a rising.',
+    hull: { z: [0, 4.6, 17.6, 4.4, 17.6, 3.3, 76.4, 3.3, 76.4, 4.5, 100, 5.4], rake: -1.6, bow: 'ram', stern: 'counter', over: 1.8, sd: 0.36, ports: 1, plank: true, full: 1.8 },
+    parts: [['h', 24, 32, 0.4, 0.8], ['h', 52, 60, 0.4, 0.8], ['f', 57.6, 10.6, 2, 2, { rake: 0.3 }], ['h', 60.6, 69, 0.5, 2.4], ['b', 62, 68, 0.5, 'open', 1, { top: 8 }], ['m', 13, 26, 'pole', { rake: 1.4, r: 0.4, gaff: 6, yards: [] }], ['m', 40.4, 28, 'pole', { rake: 1.4, r: 0.4, gaff: 6, yards: [] }], ['m', 78.6, 27, 'rig', { r: 6.8, gaff: 5, sprit: 6 }], ['o', [37], 0.9, 7, 1.6], ['v', [45, 47.6, 71.4], 0.24, 0.5]],
+    guns: [['de105_35', [73, 51.4, 31, 20.4], 0.94, 0.05]], labels: { main: '10.5 cm guns', sec: '10.5 cm guns' },
+  },
+  {
+    id: 'seeadler92', name: 'SMS Seeadler (1892)', cls: 'Bussard class', nation: 'Germany', type: 'CL', role: 'Colonial cruiser', year: 1892, paint: 'white', dim: [82.6, 10.6, 4.6], t: [1612, 1864], kts: 15.5, power: '2,800 ihp, 2 shafts, triple expansion', crew: 161, range: '2,950 nm at 9 kts',
+    blurb: 'Six cruisers for the colonies, with sails to save coal. Geier hid in Honolulu in 1914 and became the American Schurz; Cormoran gave her guns and crew to a captured Russian liner at Tsingtau.',
+    hull: { z: [0, 4.6, 19, 4.4, 19, 3.6, 73, 3.6, 73, 5, 100, 5.8], rake: -1.8, bow: 'ram', stern: 'round', over: 1.6, sd: 0.36, ports: 1, plank: true, full: 1.8 },
+    parts: [['h', 29, 42, 0.4, 1], ['h', 50, 64, 0.46, 1.8], ['f', 57, 13.8, 2.6, 2.4, { rake: 0.2 }], ['h', 59, 65, 0.6, 2.4], ['b', 59.8, 64, 0.5, 'open', 1, { top: 10.2 }], ['m', 19.6, 36, 'pole', { r: 0.4, gaff: 8, yards: [] }], ['m', 41.6, 38, 'pole', { r: 0.4, gaff: 8, yards: [] }], ['m', 77.6, 38, 'rig', { r: 6.6, gaff: 6, sprit: 7 }], ['o', [35, 53], 0.86, 8, 1.3], ['v', [45.6, 68], 0.24, 0.6]],
+    guns: [['de105_35', [67, 26.4], 0.92, 0.05], ['de105_35', [84, 11], 0.6, 0.05]], labels: { main: '10.5 cm guns', sec: '10.5 cm guns' },
+  },
+  {
+    id: 'irene88', name: 'SMS Irene (1888)', cls: 'Irene class', nation: 'Germany', type: 'CL', role: 'Protected cruiser', year: 1888, paint: 'white', dim: [103.7, 14.2, 7], t: [4271, 4947], kts: 18, power: '8,000 ihp, 2 shafts, horizontal compound', crew: 365, range: '2,490 nm at 9 kts', arm: [0, 75, 50],
+    blurb: 'The first protected cruisers of the German navy. In 1898 Irene lay in Manila Bay among a squadron that annoyed Admiral Dewey so much that he talked of fighting it; the drawing shows her with the guns she had then.',
+    hull: { z: [0, 5.5, 20, 5.3, 20, 4.6, 67.6, 4.6, 67.6, 6, 100, 7.2], rake: -2.4, bow: 'ram', stern: 'round', sd: 0.36, ports: 1, plank: true, full: 1.7 },
+    parts: [['h', 8.6, 15, 0.4, 2], ['h', 40, 66, 0.34, 1], ['f', 51.4, 15.6, 2.8, 2.6, { cap: 'flat' }], ['f', 65.6, 15.6, 2.8, 2.6, { cap: 'flat' }], ['h', 73, 80, 0.4, 2.2, { r: 1 }], ['b', 76.8, 79.8, 0.5, 'open', 1, { top: 11.4 }], ['m', 36.6, 32, 'fight', { at: 20, r: 1.2, yards: [19, 9, 23.6, 5] }], ['m', 75.6, 33, 'fight', { at: 20.6, r: 1.1, yards: [17, 8, 23.6, 5] }], ['o', [27, 45, 58], 0.76, 9, 1.4], ['v', [47, 60, 70], 0.24, 0.6]],
+    guns: [['kr15_35', [71, 21.6], 0.92, 0.1, { b: 'main' }], ['de105_35', [47, 37], 0.86, 0.05, { b: 'sec' }], ['de105_35', [87, 6], 0.48, 0.05, { b: 'sec' }], ['de50_40', [82, 55, 30], 0.86, 0.05]], labels: { main: '15 cm guns', sec: '10.5 cm guns' },
+  },
+  {
+    id: 'kaugusta92', name: 'SMS Kaiserin Augusta', cls: 'Kaiserin Augusta', nation: 'Germany', type: 'CL', role: 'Protected cruiser', year: 1892, paint: 'white', dim: [123.2, 15.6, 6.9], t: [6056, 6318], kts: 21.6, power: '15,650 ihp, 3 shafts, triple expansion', crew: 430, range: '3,240 nm at 10 kts', arm: [0, 70, 50],
+    blurb: 'The first warship of any size with three screws, a shape every later German cruiser and battleship copied. She crossed from New York in 1893 faster than any warship before her, and ended as a gunnery school.',
+    hull: { z: [0, 5.9, 10, 6, 10, 7.4, 92, 7.6, 100, 7.4], rake: -2.6, bow: 'ram', stern: 'round', sd: 0.34, ports: 2, plank: true, full: 1.6 },
+    parts: [['h', 24, 34, 0.4, 1.6], ['h', 46, 76, 0.36, 1.2], ['f', 50, 16.8, 3.4, 3, { cap: 'flat' }], ['f', 61.4, 16.8, 3.4, 3, { cap: 'flat' }], ['f', 71.6, 16.8, 3.4, 3, { cap: 'flat' }], ['h', 76.6, 86, 0.46, 2.2, { r: 1 }], ['b', 80, 85.6, 0.5, 'open', 1, { top: 14.2 }], ['m', 37.4, 44, 'fight', { at: 27, r: 1.4, yards: [33, 4] }], ['m', 78.6, 40, 'fight', { at: 23, r: 1.5, yards: [30, 4] }], ['o', [28.6, 43, 56, 66.4], 0.7, 9, 1.4], ['v', [45, 56, 66.6], 0.26, 0.6]],
+    guns: [['kr15_35', [74, 61, 48, 33], 0.9, 0.05, { b: 'main' }], ['kr15_35', [88, 14], 0.46, 0.05, { b: 'main' }], ['de88_45', [68, 54, 41, 22], 0.9, 0.05]], labels: { main: '15 cm guns', light: '8.8 cm guns' },
+  },
+  {
+    id: 'gefion94', name: 'SMS Gefion', cls: 'Gefion', nation: 'Germany', type: 'CL', role: 'Protected cruiser', year: 1894, paint: 'white', dim: [110.4, 13.2, 6.1], t: [3746, 4275], kts: 19.5, power: '9,827 ihp, 2 shafts, triple expansion', crew: 302, range: '3,500 nm at 12 kts', arm: [0, 40, 0],
+    blurb: 'An experiment on the way to the light cruiser, fast but so badly ventilated that stokers fainted in the tropics. After the war she was rebuilt as a diesel cargo ship named Adolf Sommerfeld.',
+    hull: { z: [0, 4.6, 24, 4.4, 40, 4.4, 40, 5, 78, 5.1, 78, 6.2, 100, 6.4], rake: -1.4, bow: 'ram', stern: 'round', sd: 0.36, ports: 1, plank: true, full: 1.6 },
+    parts: [['h', 13, 19, 0.4, 2.4], ['l', [15.6], 0, 0.6], ['h', 40.6, 70, 0.34, 1], ['f', 42.4, 15.7, 3, 2.7, { cap: 'flat' }], ['f', 55, 15.7, 3, 2.7, { cap: 'flat' }], ['f', 67.2, 15.7, 2.8, 2.7, { cap: 'flat' }], ['h', 69.6, 74, 0.5, 2.6, { r: 1 }], ['b', 69.8, 73.6, 0.6, 'open', 1, { top: 12.6 }], ['m', 20.8, 35, 'pole', { at: 24, r: 1, yards: [22, 6] }], ['m', 77, 35, 'pole', { at: 24, r: 1, yards: [22, 6] }], ['o', [16, 30.6, 48, 61], 0.8, 9, 1.6], ['v', [23, 37.4, 50.6, 59.6], 0.24, 0.6]],
+    guns: [['de105_35', [63, 37, 25], 0.9, 0.05], ['de105_35', [81, 10], 0.6, 0.05], ['de50_40', [88, 55, 5], 0.76, 0.05]], labels: { main: '10.5 cm guns', sec: '10.5 cm guns' },
+  },
+  {
+    id: 'zieten76', name: 'SMS Zieten (1876)', cls: 'Zieten (1876)', nation: 'Germany', type: 'PG', role: 'Torpedo vessel', year: 1876, paint: 'victorian', dim: [79.4, 8.6, 3.6], t: [1001, 1170], kts: 16.4, power: '2,376 ihp, 2 shafts, horizontal compound', crew: 94, range: '1,770 nm at 9 kts',
+    blurb: 'The first ship of any navy built around Whitehead\'s torpedo, with a tube under water at each end. Tirpitz commanded her in 1878, sank a hulk at the second shot, and never forgot it.',
+    hull: { z: [0, 4, 40, 3.3, 78, 3.6, 100, 4.6], rake: 5.4, bow: 'clipper', stern: 'counter', over: 2.6, sd: 0.3, sw: 0.04, ports: 1, plank: true, full: 1.6 },
+    parts: [['h', 23, 28, 0.36, 1.7], ['h', 42, 55, 0.36, 0.8], ['f', 47, 12, 2.4, 2], ['h', 73, 77, 0.36, 1.8], ['b', 59, 62, 0.8, 'fly', 1, { top: 7.6 }], ['m', 24.4, 32.6, 'pole', { r: 0.4, gaff: 8, yards: [20, 8] }], ['m', 71.6, 31.6, 'pole', { r: 0.4, gaff: 8, yards: [20, 8] }], ['o', [35, 55], 0.92, 7, 0.9], ['v', [37, 39.6, 56.6], 0.2, 0.45]],
+    guns: [['uk14t', [92, 10], 0], ['de50_40', [65, 14], 0.6, 0.05], ['de50_40', 85, 0.4, 0.05]], labels: { torp: 'Submerged tubes' },
+  },
+  {
+    id: 'wacht88', name: 'SMS Wacht', cls: 'Wacht class', nation: 'Germany', type: 'CL', role: 'Aviso', year: 1888, paint: 'white', dim: [85.5, 9.6, 3.8], t: [1246, 1499], kts: 19, power: '3,450 ihp, 2 shafts, triple expansion', crew: 141, range: '2,860 nm at 9 kts', arm: [0, 20, 0],
+    blurb: 'Dispatch vessels meant to scout for the battle fleet, small, wet and hard to steer. Wacht steered across the bow of the old battleship Sachsen during manoeuvres in September 1901 and was cut open; the crew got off.',
+    hull: { z: [0, 2.9, 47, 3.1, 50, 4.8, 100, 6.2], rake: -2, bow: 'ram', stern: 'round', sd: 0.36, ports: 1, plank: true, full: 1.6 },
+    parts: [['h', 16, 40, 0.5, 1.6], ['f', 51.4, 16.4, 2.8, 2.6, { cap: 'flat', base: 1.4 }], ['h', 54.6, 60, 0.6, 2.2, { r: 1 }], ['b', 55, 59.6, 0.6, 'open', 1, { top: 11.4 }], ['m', 31.4, 33, 'pole', { r: 0.5, at: 18, yards: [17, 3.4] }], ['k', 57, 0.7, 5, 5, 0.4], ['o', [15, 38], 0.86, 7.5, 1.3], ['v', [42, 45, 63], 0.24, 0.5]],
+    guns: [['de88_45', 73, 0.6, 0.1], ['de88_45', [9, 28], 0, 0.1], ['uk14t', [91, 70, 8], 0.3]], labels: { main: '8.8 cm guns', sec: '8.8 cm guns', light: '8.8 cm guns' },
+  },
+  {
+    id: 'greif87', name: 'SMS Greif (1887)', cls: 'Greif (1887)', nation: 'Germany', type: 'CL', role: 'Aviso', year: 1887, paint: 'victorian', dim: [102.6, 9.8, 4.3], t: [2050, 2266], kts: 18, power: '5,795 ihp, 2 shafts, horizontal compound', crew: 170, range: '2,180 nm at 11 kts',
+    blurb: 'A long thin ship with three funnels that looked like the light cruisers of twenty years later. Nobody quite knew what to do with her, and she spent most of her life tied up.',
+    hull: { z: [0, 4, 50, 4.4, 78, 5.6, 100, 6.8], rake: -2.4, bow: 'ram', stern: 'round', sd: 0.34, ports: 1, plank: true, full: 1.5 },
+    parts: [['h', 14, 22, 0.4, 1.4], ['h', 32, 64, 0.3, 0.9], ['f', 34, 14.6, 2.6, 2.3, { cap: 'flat' }], ['f', 46.6, 15, 2.6, 2.3, { cap: 'flat' }], ['f', 60, 15.4, 2.6, 2.3, { cap: 'flat' }], ['h', 67.4, 74, 0.44, 1.6, { r: 1 }], ['b', 69, 73.4, 0.6, 'open', 1, { top: 11 }], ['m', 15, 27, 'pole', { r: 0.4, yards: [20, 3.4] }], ['m', 68, 36, 'pole', { r: 0.4, yards: [26, 3.4] }], ['o', [20, 40], 0.84, 7.5, 1.4], ['v', [30, 39, 41.6, 51, 53, 55.6, 64], 0.22, 0.55]],
+    guns: [['de105_35', [85, 9], 0, 0.1], ['uk47mm', [77, 64, 50, 37, 25], 0.86, 0.05]], labels: { main: '10.5 cm guns', sec: '10.5 cm guns', light: '37 mm revolvers' },
+  },
+  {
+    id: 'iltis98', name: 'SMS Iltis (1898)', cls: 'Iltis class', nation: 'Germany', type: 'PG', role: 'Colonial gunboat', year: 1898, paint: 'white', batch: ['iltis98', 'Iltis and Jaguar', 'Ram bow, four 8.8 cm guns.'], dim: [65.2, 9.1, 3.6], t: [894, 1048], kts: 14.8, power: '1,350 ihp, 2 shafts, triple expansion', crew: 130, range: '3,080 nm at 9 kts',
+    blurb: 'On 17 June 1900 Iltis steamed up the Peiho among the ships that fought the Taku forts. Her bridge was shot away and her captain lost a leg, and the Kaiser hung his order Pour le Mérite on her bow.',
+    hull: { z: [0, 4.1, 25, 4, 25, 3.4, 64, 3.4, 64, 4.9, 100, 5.2], rake: -1.8, bow: 'ram', stern: 'round', over: 1.4, sd: 0.4, ports: 1, plank: true, full: 1.8 },
+    parts: [['h', 34, 62, 0.4, 2], ['f', 45.6, 13.6, 1.9, 2], ['f', 55, 13.6, 1.9, 2], ['b', 58.4, 64, 0.6, 'open', 1, { top: 11 }], ['m', 26.2, 28.6, 'pole', { r: 0.4, rake: 0.6, gaff: 6, yards: [] }], ['m', 70.2, 28.6, 'pole', { r: 0.4, rake: 0.6, yards: [18, 4.6] }], ['o', [19, 42, 53], 0.88, 7, 1.4], ['v', [31, 50.4], 0.24, 0.45]],
+    guns: [['de88_45', [79, 12], 0, 0.1], ['de88_45', 67.4, 0.8, 0.1]], labels: { main: '8.8 cm guns', light: '8.8 cm guns', sec: '8.8 cm guns' },
+  },
+  {
+    id: 'panther01', name: 'SMS Panther (1902)', cls: 'Iltis class, Panther and Eber', nation: 'Germany', type: 'PG', role: 'Colonial gunboat', year: 1902, paint: 'white', batch: ['iltis98', 'Panther and Eber', 'A little longer, with a straight bow, thicker funnels and two 10.5 cm guns.'], dim: [66.9, 9.7, 3.1], t: [977, 1193], kts: 14, power: '1,300 ihp, 2 shafts, triple expansion', crew: 130, range: '3,400 nm at 9 kts',
+    blurb: 'A gunboat with two guns that nearly started a war. On 1 July 1911 the Kaiser sent Panther to Agadir to press Germany\'s claims in Morocco, Britain took fright, and the crisis lasted until November.',
+    hull: { z: [0, 4.1, 25, 4, 25, 3.4, 64, 3.4, 64, 4.9, 100, 5.4], rake: 0.4, bow: 'plumb', stern: 'round', over: 1.4, sd: 0.4, ports: 1, plank: true, full: 1.9 },
+    parts: [['h', 34, 62, 0.4, 2], ['f', 45.6, 13.6, 2.3, 2.2, { cap: 'flat' }], ['f', 55, 13.6, 2.3, 2.2, { cap: 'flat' }], ['b', 58.4, 64, 0.6, 'open', 1, { top: 11 }], ['m', 26.2, 28.6, 'pole', { r: 0.4, rake: 0.6, gaff: 6, yards: [] }], ['m', 70.2, 28.6, 'pole', { r: 0.4, rake: 0.6, yards: [18, 4.6] }], ['o', [19, 42, 53], 0.88, 7, 1.4], ['v', [31, 50.4], 0.24, 0.45]],
+    guns: [['de105_45', [79, 12], 0, 0.1], ['uk47mm', [67.4, 36], 0.8, 0.1]], labels: { main: '10.5 cm guns', sec: '10.5 cm guns', light: '37 mm guns' },
+  },
+];
