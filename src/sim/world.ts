@@ -216,7 +216,7 @@ export class World {
   fire(s: Ship, bi: number) { s.bats[bi].salvo = Math.max(s.bats[bi].salvo, 1); }
 
   usable(s: Ship, w: { kind: string; id: string }) {
-    if (s.depth > 2) return w.kind === 'torp' && (s.depth < 22 || s.cls.year > 1950);
+    if (s.depth > 2) return (w as { mine?: string }).mine ? s.depth < 45 : w.kind === 'torp' && (s.depth < 22 || s.cls.year > 1950);
     return true;
   }
 

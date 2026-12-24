@@ -29,6 +29,9 @@ export interface SubPlan {
   /** missile containers that tilt up out of the deck, one each side: from, to, percent. The missiles themselves are entered under guns. */ cont?: [number, number][];
   /** windows in the front of the sail */ glass?: 1; /** wireless masts on the casing: position, top */ poles?: [number, number][]; /** no jumping wire */ nowire?: 1; cutter?: 1;
   /** bow planes: position, height */ bp?: [number, number]; /** planes on the sail: position, height, half span */ sp?: [number, number, number]; /** upper rudder: height above the water */ fin?: number; /** X-shaped tail */ cross?: 1; /** torpedo tubes angled out amidships, so none show on the bow */ mid?: 1;
+  /** mines: weapon and how many. They leave through round doors in the stern (height of their middle, half spacing), through upright shafts
+   *  (from, to, how many in a row, half spacing, radius), or over rails inside the casing and out of doors at its after end. */
+  mines?: { w: string; n: number; tubes?: [number, number]; shafts?: [number, number, number, number, number][]; rails?: 1 };
   /** torpedoes: weapon, bow tubes, stern tubes, beam or deck tubes, how many carried */ torp: [string, number, number?, number?, number?][];
   /** guns and missiles: weapon, position, side as half widths in m, rounds */ guns?: [string, number, number?, number?][]; labels?: Record<string, string>; fix?: Partial<Omit<ShipClass, 'mounts' | 'batteries' | 'id'>>;
 }
@@ -78,7 +81,7 @@ export function subTop(p: SubPlan, u: number, tower = true) {
   if (tower) for (const t of [p.tower, ...(p.lv ?? [])]) if (u >= t[0] && u <= t[1]) z = Math.max(z, t[3] - (t === p.tower && isOpen(p) ? 1 : 0)); return z;
 }
 export const isOpen = (p: SubPlan) => (p.open ?? (p.year < 1946 ? 1 : 0)) === 1;
-const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles' };
+const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles', mine: 'Mines' };
 function mountsOf(p: SubPlan): MountDef[] {
   const out: MountDef[] = [], [L, , T] = p.dim, late = p.year > 1945;
   for (const [w, bow, stern = 0, beam = 0, all] of p.torp) {
@@ -86,6 +89,10 @@ function mountsOf(p: SubPlan): MountDef[] {
     if (bow) out.push({ w, x: +(L * 0.44).toFixed(1), y: 0, z: -T * 0.5, face: 0, arc: k.kind === 'msl' ? 180 : arc, b: dual || 'bow', rounds: share(bow), ...(k.kind === 'torp' ? { tubes: bow } : {}) });
     if (stern) out.push({ w: w === 'mk14b' ? 'mk14s' : w === 'g7e4' ? 'g7e1' : w === 'g6b' ? 'g6s' : w, x: -L * 0.42, y: 0, z: -T * 0.45, face: 180, arc, b: dual === 'asw' ? 'aswst' : 'stern', rounds: share(stern), tubes: stern });
     if (beam) out.push({ w, x: -L * 0.1, y: 0, z: -0.6, face: 90, arc: 170, b: 'beam', rounds: share(beam), tubes: beam });
+  }
+  if (p.mines) {
+    const { w, n, tubes, shafts } = p.mines; if (!WEAPONS[w]) throw new Error(`${p.id}: unknown weapon ${w}`); const at = (x: number, y: number, k: number) => out.push({ w, x: +x.toFixed(1), y, z: -1, face: 180, arc: 0, b: 'mine', rounds: k });
+    if (shafts) { const all = shafts.reduce((a, q) => a + q[2] * (q[3] ? 2 : 1), 0); for (const [a, b, k, d] of shafts) for (const s of d ? [1, -1] : [0]) at(X(p, (a + b) / 2), s * d, Math.round((n * k) / all)); } else if (tubes) for (const s of [1, -1]) at(-L * 0.47, s * tubes[1], n / 2); else at(-L * 0.45, 0, n);
   }
   for (const [w, u, y = 0, rounds] of p.guns ?? []) {
     const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const x = X(p, u), aft = u < (p.tower[0] + p.tower[1]) / 2, z = +(subTop(p, u) + (k.kind === 'gun' ? 0.06 : 0)).toFixed(2), msl = k.kind !== 'gun', b = msl ? 'ssm' : k.kind === 'gun' && k.cal < 45 ? 'aa' : 'gun';

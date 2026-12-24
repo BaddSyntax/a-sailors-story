@@ -54,4 +54,13 @@ deck('fr100s', 'fr100_45', '100 mm/45 Modèle 1925', [0.1, 4.3, 1.35, 0.8], 'Fra
 deck('uk4s', 'uk4_40', '4"/40 QF submarine mounting', [0.102, 3.9, 1.3, 0.8], 'Britain', 1918, '-10|20', 5, 'British captains used it on small craft not worth a torpedo and to shell coastal railways.', 'L, O, P, T and S classes');
 deck('ru100s', 'ru100_56', '100 mm/51 B-24', [0.1, 4.8, 1.4, 0.85], 'USSR', 1931, '-5|45', 5, 'Deck gun made for submarines from the start, later also mounted in escorts.', 'Dekabrist, Leninets, S and K classes');
 Object.assign(WEAPONS.it120s, { barrels: 1, icon: 'single' });
+/** Mines for submarines: id, title, charge kg, how many, what sets it off, nation, year, how it is carried, users. */
+export const SUB_MINES: string[] = [];
+const sow = (id: string, name: string, charge: number, rounds: number, set: 'contact' | 'influence', nation: string, year: number, what: string, users: string) => { if (WEAPONS[id]) throw new Error('weapon id taken: ' + id); WEAPONS[id] = { ...WEAPONS[set === 'contact' ? 'mineema' : 'minelmb'], id, name, charge, rounds, mine: set } as Weapon; SUB_MINES.push(id); rows.push(`${id}|${name}|${nation}|${year}||||||0|${what}|${users}`); };
+sow('mineue', 'UE 150 mine, stern tubes', 150, 34, 'contact', 'Germany', 1915, 'Moored horned mine pushed out through a wide tube in the stern. The mines lay in rows inside the pressure hull and moved aft on a chain.', 'UE I and UE II classes');
+sow('mineuc', 'UC 200 mine, inclined shafts', 200, 18, 'contact', 'Germany', 1916, 'Two or three of them rested in each sloping shaft, open to the sea. They fell out underneath, and more than one boat was sunk by her own.', 'UC II and UC III classes');
+sow('minesma', 'SMA mine, upright shafts', 350, 15, 'influence', 'Germany', 1942, 'Moored magnetic mine made to drop from an upright shaft. Trouble with the sinker kept it out of use for more than a year.', 'Type VIID and Type XB');
+sow('minexvi', 'Mk XVI mine, casing rails', 145, 50, 'contact', 'Britain', 1933, 'Carried on two rails under the deck casing and drawn aft by a chain, then over the stern. The boat could lay them on the surface or at periscope depth.', 'HMS Porpoise and Grampus class');
+sow('minejp88', 'Type 88 mine, stern tubes', 180, 42, 'contact', 'Japan', 1928, 'Moored contact mine for submarines. Fields laid off Australia and in the Java Sea sank several ships early in 1942.', 'KRS type');
+sow('minepltm', 'PLT mine, stern tubes', 230, 20, 'contact', 'USSR', 1933, 'Moored contact mine with its anchor in one long case that slid out of a tube in the stern.', 'Leninets class');
 export const SUB_ARMS = rows.join('\n');
