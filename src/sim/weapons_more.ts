@@ -316,7 +316,7 @@ small('de88_45f', '8.8 cm Flak L/45', { cal: 88, len: 45, mass: 10, v0: 750, max
 small('de105_40', '10.5 cm SK L/40', { cal: 105, len: 40, mass: 16, v0: 690, maxElev: 30, maxRange: 12200, rof: 12, barrels: 1, rounds: 150, size: 1.7 });
 small('de52_55', '5.2 cm SK L/55', { cal: 52, len: 55, mass: 1.75, v0: 850, maxElev: 20, maxRange: 7100, rof: 10, barrels: 1, rounds: 300, size: 1.1, armor: 0 });
 small('de5_40', '5 cm SK L/40', { cal: 50, len: 40, mass: 1.75, v0: 656, maxElev: 20, maxRange: 6180, rof: 10, barrels: 1, rounds: 300, size: 1, armor: 0 });
-heavy('jp30_50t', '12"/50 41st Year twin', { cal: 305, len: 50, mass: 400, v0: 850, maxElev: 25, maxRange: 24000, rof: 1.5, barrels: 2, rounds: 160, size: 6.2, armor: 279 });
+heavy('jp30_50t', '12"/50 41st Year twin', { cal: 305, len: 50, mass: 386, v0: 869, maxElev: 15, maxRange: 19300, rof: 2, barrels: 2, rounds: 160, size: 6.2, armor: 279 });
 heavy('jp20_50a', '20 cm/50 3rd Year No. 1 single', { cal: 200, len: 50, mass: 110, v0: 870, maxElev: 25, maxRange: 24000, rof: 4, barrels: 1, rounds: 120, size: 3.6, armor: 25, icon: 'single' });
 heavy('jp20_45t', '8"/45 41st Year twin', { cal: 203, len: 45, mass: 113.4, v0: 760, maxElev: 30, maxRange: 18100, rof: 2, barrels: 2, rounds: 160, size: 4 });
 small('jp15_45s', '15 cm/45 41st Year single', { cal: 152.4, len: 45, mass: 45.4, v0: 825, maxElev: 30, maxRange: 21900, rof: 5, barrels: 1, rounds: 120, size: 2.3, casing: false });
@@ -328,7 +328,7 @@ auto('se25t', '25 mm/64 Bofors 1932 twin', 2000, { cal: 25, len: 64, mass: 0.25,
 torp('se53q5', '53 cm M/30 quintuple', 5, 40, 8000, 250, 2.6);
 auto('us25m2', '25 mm Mk 38 Mod 2, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 180, barrels: 1, train: 60, rounds: 700, size: 1.1 });
 auto('il25', '25 mm Typhoon, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 200, barrels: 1, train: 60, rounds: 600, size: 1.1 });
-auto('oe35d', '35 mm Denel Dual Purpose Gun twin', 4000, { cal: 35, len: 90, mass: 0.75, v0: 1050, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 115, rounds: 1000, size: 1.8, ap: true });
+auto('oe35d', '35 mm Denel Dual Purpose Gun twin', 4000, { cal: 35, len: 90, mass: 0.55, v0: 1175, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 70, rounds: 480, size: 1.8, ap: true });
 auto('seazenith', '25 mm Sea Zenith quadruple', 2000, { cal: 25, len: 92, mass: 0.23, v0: 1335, maxElev: 35, maxRange: 5000, rof: 800, barrels: 4, train: 110, rounds: 1660, size: 1.4, ap: true });
 msl('hhq10s', 'HHQ-10, eight-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 8, gap: 1.5, train: 90, size: 1.4, pk: 0.65, len: 2, dia: 0.13 });
 msl('hhq10e', 'HHQ-10, eighteen-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 18, gap: 1.5, train: 90, size: 1.6, pk: 0.65, len: 2, dia: 0.13 });
@@ -336,4 +336,5 @@ msl('rifm', 'S-300FM Rif-M (SA-N-20)', { role: 'sam', launcher: 'vls', speed: 19
 msl('cdome', 'C-Dome, ten-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 40000, min: 500, warhead: 11, ceil: 10000, tubes: 10, gap: 1.5, size: 1.4, pk: 0.8, len: 3, dia: 0.16 });
 msl('umkhonto', 'Umkhonto-IR, eight cells', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 12000, min: 500, warhead: 23, ceil: 8000, tubes: 8, gap: 2, size: 1.5, pk: 0.68, len: 3.32, dia: 0.18 });
 msl('gabriel5', 'Gabriel 5, quad canisters', { role: 'ssm', speed: 290, range: 200000, warhead: 150, alt: 15, term: 4, seek: 20000, tubes: 4, size: 2.2, len: 5.5, dia: 0.36 });
+msl('hf3', 'Hsiung Feng III, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 130000, warhead: 225, alt: 20, term: 5, seek: 25000, tubes: 2, size: 2.6, len: 6.1, dia: 0.46, rcs: 0.4 });
 msl('hf2', 'Hsiung Feng II, twin box', { role: 'ssm', speed: 290, range: 160000, warhead: 180, alt: 15, term: 5, seek: 15000, tubes: 2, size: 2.2, len: 4.8, dia: 0.34 });

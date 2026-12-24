@@ -15,7 +15,7 @@ export function bodyOf(w: string): Body {
 export const barbette = (w: string) => { const k = WEAPONS[w], b = bodyOf(w), rule = k.size * (k.kind === 'gun' && k.cal > 200 ? 0.6 : 0.52); return b.known ? Math.max(rule * 0.8, Math.min(b.foot + 0.1, b.half + 0.1)) : rule; };
 const DEG = Math.PI / 180, GAP = 0.25, isHull = (m: MountDef) => { const k = WEAPONS[m.w]; return m.z < 0 || (k.kind === 'torp' && k.size < 1); }, cased = (w: string) => /\d[a-z]*c$/.test(w) && WEAPONS[w].kind === 'gun';
 /** Does the mount turn at all? Launchers in fixed racks, rails and throwers do not. */
-export const trains = (w: string) => { const q = WEAPONS[w]; return q.kind === 'gun' || !!q.train; };
+export const trains = (w: string) => { const q = WEAPONS[w]; return q.kind === 'gun' || (!!q.train && (q as { launcher?: string }).launcher !== 'vls'); };
 /** Bearings a mount passes through, at rest first. */
 export function bearings(m: MountDef, step = 10): Turn[] { return angles(m, step).map((d) => [Math.cos(d * DEG), Math.sin(d * DEG)]); }
 type Turn = [number, number];
@@ -31,7 +31,7 @@ export function outline(s: Solid, step = 0.5): [number, number][] {
 }
 /** Moves a point of the wall out of the bites taken from the house. */
 export function bitten(s: Solid, x: number, y: number): [number, number] { for (const [bx, by, r] of s.bites ?? []) { const d = Math.hypot(x - bx, y - by); if (d < r) { if (Math.abs(by - s.y) > 0.5) { const w = Math.sqrt(Math.max(0, r * r - (x - bx) ** 2)); y = by - Math.sign(by - s.y) * w; } else x = bx + Math.sign(x - bx || 1) * r; } } return [x, y]; }
-const overlaps = (m: MountDef, b: Body, z0: number, z1: number) => z1 > m.z + b.lo + 0.3 && z0 < m.z + b.hi - 0.1;
+const overlaps = (m: MountDef, b: Body, z0: number, z1: number) => z1 > m.z + /* what is sunk into the deck does not hit it */ Math.max(b.lo, -0.15) + 0.3 && z0 < m.z + b.hi - 0.1;
 function hits(m: MountDef, b: Body, s: Solid, bs: Turn[]) { if (!overlaps(m, b, s.z0, s.z1) || s.x0 > m.x + b.r || s.x1 < m.x - b.r) return false; return outline(s).some(([x, y]) => swept(b, m, x - m.x, y - m.y, bs)); }
 const turning = (ms: MountDef[]) => ms.filter((m) => !isHull(m) && !cased(m.w));
 /** Cuts houses back from the mounts that turn beside them. Returns true when anything was changed. */
