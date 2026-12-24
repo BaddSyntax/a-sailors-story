@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { WEAPONS } from '../sim/weapons.ts';
+import '../sim/ships.ts'; // brings in the weapons that ship files add
 import type { Missile } from '../sim/weapons.ts';
 import { SHAPES, missileGeo, missileShape, shapeOf, sizeOf } from '../render/missile_shapes.ts';
 import { missileModel } from '../render/planes.ts';
@@ -11,7 +12,7 @@ const box = (p: number[]) => { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]
 
 test('every missile has a drawing of its own', () => {
   const bad = DRAWN.filter((w) => !shapeOf(w.id)).map((w) => w.id); assert.deepEqual(bad, [], 'add these to SHAPES or SAME in render/missile_shapes.ts');
-  for (const w of DRAWN) assert.equal(roundsOf(w.id)[0].model, missileGeo(w.id), w.id); assert.ok(missileModel('mxy7').p.length > 0);
+  for (const w of DRAWN) assert.equal(roundsOf(w.id)[0].model, missileGeo(w.id), w.id); assert.ok(missileModel('mxy7').p.length > 0); assert.ok(ALL.length >= 238, `only ${ALL.length} missiles loaded`);
 });
 test('no two drawings are the same', () => { const seen = new Map<string, string>(); for (const k in SHAPES) { const g = missileShape(k), s = [...g.p, ...g.c].map((v) => v.toFixed(2)).join(); assert.ok(!seen.has(s), `${k} is the same as ${seen.get(s)}`); seen.set(s, k); } });
 test('drawings agree with the weapon data', () => {
