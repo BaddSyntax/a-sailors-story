@@ -1,7 +1,7 @@
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { AMPH } from '../sim/landing.ts';
+import { AMPH, CRAFT } from '../sim/landing.ts';
 import { DECKS, overSide } from '../sim/deck.ts';
 import { gapped } from './liftbay.ts';
 import { PAINT } from './mounts.ts';
@@ -32,7 +32,7 @@ export function gate(y: Yard, rake: number, high = 0) {
 /** Seams of the bow doors. */
 export function doors(y: Yard) { const d = AMPH[y.c.id].dock!, g = y.g, c = shade(y.p.steel, 0.45); two((s) => { const p = (x: number, z: number): V3 => { const a = y.hb(x), b = y.wl(x), zd = y.z(x); return [x, s * (b + (a - b) * Math.min(1, Math.max(0, z / zd)) + 0.07), z]; }; const xa = d.x - 7; g.tube(p(xa, 0.4), p(xa, d.top), 0.08, 0.08, c, 4); g.tube(p(xa, d.top), p(d.x - 1.4, d.top + 0.5), 0.08, 0.08, c, 4); for (const z of [1.3, d.top - 0.7]) g.box(xa + 0.2, p(xa, z)[1], z, 1, 0.3, 0.3, y.p.steel); }); }
 /** Boat davits: two curved arms over each station. The boats themselves come and go with the landing craft. */
-export function falls(y: Yard, deck: (x: number) => number) { const g = y.g, S = y.p.steel; for (const d of AMPH[y.c.id].davits) { const s = Math.sign(d.y), yy = Math.abs(d.y), l = d.craft === 'lcm3' ? 5.4 : 3.7, z0 = deck(d.x), i = yy - 2.3; if (d.craft === 'lcm3') { for (const k of [1, -1]) g.box(d.x + k * 4, d.y, z0, 0.4, 3.6, d.z - z0, S, shade(S, 1.1)); continue; } for (const k of [1, -1]) { g.box(d.x + k * l, s * (i + 0.2), z0, 0.5, 1, d.z - z0 + 1, S, shade(S, 1.1)); g.tube([d.x + k * l, s * i, d.z + 0.8], [d.x + k * l, s * i, d.z + 4.2], 0.24, 0.2, S, 6); g.tube([d.x + k * l, s * i, d.z + 4.2], [d.x + k * l, s * (yy + 0.1), d.z + 4.9], 0.2, 0.17, S, 6); g.tube([d.x + k * l, s * (yy + 0.05), d.z + 4.85], [d.x + k * l, s * (yy + 0.05), d.z + 2.4], 0.05, 0.05, DK, 4); g.box(d.x + k * l, s * (yy - 0.3), d.z - 1, 0.4, 2.6, 0.32, S); } } }
+export function falls(y: Yard, deck: (x: number) => number) { const g = y.g, S = y.p.steel; for (const d of AMPH[y.c.id].davits) { const s = Math.sign(d.y), yy = Math.abs(d.y), l = 3.7, lc = CRAFT[d.craft], z0 = deck(d.x), i = yy - 2.3; if (d.craft.startsWith('lcm')) { /* stowed on chocks */ for (const k of [1, -1]) g.box(d.x + k * lc.len * 0.263, d.y, z0, 0.4, lc.beam * 0.84, d.z - z0, S, shade(S, 1.1)); continue; } for (const k of [1, -1]) { g.box(d.x + k * l, s * (i + 0.2), z0, 0.5, 1, d.z - z0 + 1, S, shade(S, 1.1)); g.tube([d.x + k * l, s * i, d.z + 0.8], [d.x + k * l, s * i, d.z + 4.2], 0.24, 0.2, S, 6); g.tube([d.x + k * l, s * i, d.z + 4.2], [d.x + k * l, s * (yy + 0.1), d.z + 4.9], 0.2, 0.17, S, 6); g.tube([d.x + k * l, s * (yy + 0.05), d.z + 4.85], [d.x + k * l, s * (yy + 0.05), d.z + 2.4], 0.05, 0.05, DK, 4); g.box(d.x + k * l, s * (yy - 0.3), d.z - 1, 0.4, 2.6, 0.32, S); } } }
 const spotMark = (y: Yard, x: number, yy: number, z: number, r = 5.2) => { circle(y.g, x, yy, z, r, 0.32); line(y.g, [x - r * 0.5, yy], [x + r * 0.5, yy], z, 0.3); line(y.g, [x, yy - r * 0.5], [x, yy + r * 0.5], z, 0.3); };
 const raise = (y: Yard, x: number, yy: number, z: number, l: number, w: number, h: number) => { y.g.box(x, yy, z, l, w, h, y.p.steel, shade(y.p.steel, 1.12)); };
 
