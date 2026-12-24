@@ -28,12 +28,13 @@ export function shipMaterial(u: ShipUniforms) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, transparent: true, side: THREE.DoubleSide });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
-    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;uniform float uDry;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;if(uDry>.5&&lp.z>0.)vWZ=max(vWZ,.01);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;${NOISE}`)
+    s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;uniform float uDry;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vO=position;vON=normal;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;if(uDry>.5&&lp.z>0.)vWZ=max(vWZ,.01);`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       for(int i=0;i<4;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
-      int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));vec3 c=diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
+      int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));
+      if(k>10){vec3 an=abs(vON);vec2 q=an.x>max(an.y,an.z)?vO.yz:an.y>an.z?vO.xz:vO.xy;float cs=k==13?.1:k==12?.17:.24;vec2 f=fract(q/cs);float w=max(fwidth(q.x),fwidth(q.y))/cs;if(w>.5?mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5:k==12?f.y>.5&&fract(q.x/.9)>.07:f.x>.3&&f.y>.3)discard;}vec3 c=diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
       float big=fbm(vL.xy*.09+vL.z*.31),fine=fbm(vL.xy*.9+vL.z);
       if(k==1||k==7||k==9){vec2 pq=k==9?vL.yx:vL.xy;float w=k==7?.13:.17;float r=pq.y/w,id=floor(r),L=7.3,s=pq.x/L+h1(id)*7.,sid=floor(s);
         float near=1.-smoothstep(.05,.22,px);
