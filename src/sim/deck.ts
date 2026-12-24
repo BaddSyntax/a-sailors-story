@@ -222,8 +222,8 @@ const start = (d: Deck, p: DeckPlane, plan: Plan) => { p.plan = plan; p.st = 'mo
 // ---- Tow tractors ------------------------------------------------------------------------
 const hooked = (d: Deck, p: DeckPlane) => d.tugs.some((t) => t.job === p.id && t.st === 'on');
 /** Lets go of the tractor that is with this aircraft or on its way to it. */
-/** A tractor stands or drives on the run an aircraft is about to make. */
-const inWay = (d: Deck, p: DeckPlane) => { const t = p.track >= 0 ? d.spec.launch[p.track % 100] : undefined; if (!t || !d.tugs.length) return false; const c = Math.cos(t.r), n = Math.sin(t.r), w = Math.max(...foot(p.type, true).b.map((q) => q[2])) + 2.6; return d.tugs.some((q) => { const u = (q.x - p.x) * c + (q.y - p.y) * n, v = (q.y - p.y) * c - (q.x - p.x) * n; return u > 0 && u < t.run + 4 && Math.abs(v) < w; }); };
+/** A tractor stands on the run an aircraft is about to make, or will drive on to it in the next few seconds. */
+const inWay = (d: Deck, p: DeckPlane, now: number) => { const t = p.track >= 0 ? d.spec.launch[p.track % 100] : undefined; if (!t || !d.tugs.length) return false; const c = Math.cos(t.r), n = Math.sin(t.r), w = Math.max(...foot(p.type, true).b.map((q) => q[2])) + 2.6; return d.tugs.some((q) => (q.st !== 'idle' || q.plan) && (q.plan ? [0, 1, 2, 3, 4] : [0]).some((k) => { const [x, y] = k ? poseAt(q, now + k) : [q.x, q.y], u = (x - p.x) * c + (y - p.y) * n, v = (y - p.y) * c - (x - p.x) * n; return u > -6 && u < t.run + 4 && Math.abs(v) < w; })); };
 const free = (d: Deck, p: DeckPlane) => { for (const t of d.tugs) if (t.job === p.id) { t.job = -1; t.st = 'idle'; t.done = false; } };
 /** Is a tractor hooked on? If not, send for one. After a while the deck crew push the aircraft by hand instead. */
 function called(w: World, d: Deck, p: DeckPlane): boolean {
@@ -442,7 +442,7 @@ export function deckStep(w: World, s: Ship, held: (type: string) => boolean, fly
     if (p.st === 'ready') {
       const f = w.flights.find((q) => q.id === p.flight), up = !rolling(d, p); if (!f || w.t < s.nextLaunch - (p.full ? 0 : d.spec.launch[p.track]?.cat ? 3.5 : 0) || held(p.type) || (p.track >= 0 && !up && d.spec.launch[p.track % 100].waist && (d.hot || d.planes.some((q) => q.st === 'trap')))) { p.full = false; continue; }
       // Jets on a steam catapult wait for the deflector, then stand at full power for a moment.
-      if (p.track >= 0 && p.track < 100 && d.spec.launch[p.track]?.cat && !p.full) { if (PLANES[p.type].kind === 'jet' && d.jbd[p.track] < 1) continue; p.full = true; p.until = w.t + 3.5; continue; } if (w.t < p.until || (!up && inWay(d, p))) continue; const k = up ? [1, -1].map((q) => rise(d, p, w.t, q)).find((q) => !clash(d, p, q)) : run(d, p, w.t); if (!k || (!up && clash(d, p, k))) continue;
+      if (p.track >= 0 && p.track < 100 && d.spec.launch[p.track]?.cat && !p.full) { if (PLANES[p.type].kind === 'jet' && d.jbd[p.track] < 1) continue; p.full = true; p.until = w.t + 3.5; continue; } if (w.t < p.until || (!up && inWay(d, p, w.t))) continue; const k = up ? [1, -1].map((q) => rise(d, p, w.t, q)).find((q) => !clash(d, p, q)) : run(d, p, w.t); if (!k || (!up && clash(d, p, k))) continue;
       s.nextLaunch = w.t + (isHelo(p) ? (d.spec.helo.length > 6 ? 10 : 25) : PLANES[p.type].kind === 'prop' ? 14 : 11); p.plan = k; p.st = 'roll'; if (d.spec.launch[p.track]?.cat) d.shot[p.track] = w.t; continue;
     }
     if (p.st === 'trap') { if (w.t < p.until) continue; p.wire = p.touch = -1; p.running = d.tugs.length > 0 && !isHelo(p); p.folded = true; p.track = -1; if (isHelo(p) && p.spot >= 0) { p.st = p.goal = 'spot'; p.since = w.t; } else { p.spot = -1; hold(w, p, 'spot'); if (!toSpot(w, d, p)) p.since = w.t; } }
