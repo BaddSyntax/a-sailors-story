@@ -19,7 +19,7 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
     L: 254, B: 32.5, T: 7.9, std: 25588, full: 39967, speed: 24, power: '70,000 shp, 2 boilers, 2 shafts', crew: 964, range: '10,000 nm at 20 kts', air: [['av8b', 20], ['sh60', 6]],
     ...none, tds: 0.2, hull: form({ bow: 0.32, run: 0.2, stern: 0.94, swl: 0.84, z: [15.4, 15.4, 16.6], full: 4.4, flare: 0.4 }), citadel: [-66, 66], superstr: [-120, 118, 15, 25], eye: 34, top: 57, turn: 800, accel: 0.05, deckBeam: 18,
     radar: [r('SPS-10 surface search', 48, 50), r('SPG-60 fire control', 40, 38, true)], airR: 380, ecm: 0.4, chaff: 40, decoys: 6, defense: 2, noise: 1.1, smoke: false,
-    mounts: [at('us5_54', 113.5, 13, 17.4, -20, 125, 'g127'), at('us5_54', 113.5, -13, 17.4, 20, 125, 'g127'), at('phalanx', 34, -9.6, 24.2, 10, 140, 'ciws'), at('phalanx', -117, 13, 16.4, -150, 125, 'ciws')],
+    mounts: [at('us5_54', 113.5, 13, 17.4, -20, 125, 'g127'), at('us5_54', 113.5, -13, 17.4, 20, 125, 'g127'), at('phalanx', 34, -9.6, 23.4, 10, 140, 'ciws'), at('phalanx', -117, 13, 16.4, -150, 125, 'ciws')],
   }, US),
   wasp: build({
     id: 'wasp', name: 'USS Wasp', cls: 'Wasp class', role: 'Assault ship', nation: 'USA', era: 'Modern', type: 'CV', year: 1998,
@@ -27,7 +27,7 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
     L: 257.3, B: 32.3, T: 8.1, std: 28233, full: 40532, speed: 22, power: '70,000 shp, 2 boilers, 2 shafts', crew: 1080, range: '9,500 nm at 18 kts', air: [['av8b', 8], ['sh60', 6]],
     ...none, tds: 0.2, hull: form({ bow: 0.34, run: 0.2, stern: 0.95, swl: 0.84, z: [15.6, 15.6, 17], full: 3.6, flare: 0.42 }), citadel: [-66, 66], superstr: [-120, 118, 15, 24], eye: 33, top: 52, turn: 800, accel: 0.05, deckBeam: 18,
     radar: [r('SPS-67 surface search', 48, 44), r('Mk 95 illuminators', 30, 32, true)], airR: 420, ecm: 0.45, chaff: 48, decoys: 6, defense: 4, noise: 1.05, smoke: false,
-    mounts: [at('ssparrow', 25.5, -12.4, 27.6, 0, 140, 'sam'), at('ssparrow', -121.5, 0, 16.2, 180, 100, 'sam'), at('phalanx', 32.4, -12.4, 24.2, 10, 140, 'ciws'), ...pair('phalanx', -121, 12.8, 16.4, 125, 'ciws', 150)],
+    mounts: [at('ssparrow', 25.5, -12.4, 27.6, 0, 140, 'sam'), at('ssparrow', -131.4, 0, 16.2, 180, 100, 'sam'), at('phalanx', 32.4, -12.4, 24.2, 10, 140, 'ciws'), ...pair('phalanx', -121, 12.8, 16.4, 125, 'ciws', 150)],
   }, US),
   whidbey: build({
     id: 'whidbey', name: 'USS Whidbey Island', cls: 'Whidbey Island class', role: 'Dock landing ship', nation: 'USA', era: 'Cold War', type: 'AK', year: 1985,
@@ -67,7 +67,7 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
     L: 99.98, B: 15.24, T: 3, std: 1625, full: 3880, speed: 11.6, power: '1,800 bhp, 2 diesels, 2 shafts', crew: 111, range: '24,000 nm at 9 kts',
     ...none, tds: 0, hull: form({ bow: 0.2, run: 0.09, stern: 0.72, swl: 0.62, z: [6.2, 6, 8.6], full: 3.4, flare: 0.8 }), citadel: [-40, 10], superstr: [-42, -18, 5.4, 9.5], eye: 13, top: 24, turn: 420, accel: 0.05,
     radar: [r('SO surface search', 18, 21)], smoke: true, noise: 1, magRisk: 0.6,
-    mounts: [at('us40t', 43.4, 0, 9.6, 0, 140, 'aa40'), at('us40t', -46.5, 0, 9.2, 180, 140, 'aa40'), ...pair('us20', 37.5, 4.7, 8.8, 90, 'aa20', 60), ...pair('us20', 31.5, 5.6, 8.1, 85, 'aa20', 80), ...pair('us20', -18.6, 5.6, 8.2, 85, 'aa20'), ...pair('us20', -44, 4.6, 8.4, 85, 'aa20', 110)],
+    mounts: [at('us40t', 43.4, 0, 9.6, 0, 140, 'aa40'), at('us40t', -46.5, 0, 9.2, 180, 140, 'aa40'), ...pair('us20', 37.5, 4.7, 8.8, 90, 'aa20', 60), ...pair('us20', 31.5, 5.6, 8.1, 85, 'aa20', 80), ...pair('us20', -17.4, 5.6, 6.05, 85, 'aa20'), ...pair('us20', -44, 4.6, 8.4, 85, 'aa20', 110)],
   }, US),
   haskell: build({
     id: 'haskell', name: 'USS Haskell', cls: 'Haskell class', role: 'Attack transport', nation: 'USA', era: 'WW2', type: 'AK', year: 1944,
@@ -83,7 +83,7 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
     L: 158, B: 24, T: 6.7, std: 11000, full: 13000, speed: 21, power: '36,000 shp, 2 gas turbines, 2 shafts', crew: 239, range: '8,000 nm at 20 kts', air: [['ka27', 2]],
     ...none, tds: 0.05, hull: form({ bow: 0.38, run: 0.1, stern: 0.96, swl: 0.86, z: [11.2, 6.4, 10.4], full: 2.5, step: [0.7, 6.4], flare: 0.6 }), citadel: [-40, 30], superstr: [-49, 14, 11, 20], eye: 25, top: 45, turn: 580, accel: 0.06,
     radar: [r('Don-Kay navigation', 42, 34), r('Owl Screech fire control', 30, 28, true)], airR: 280, ecm: 0.35, chaff: 40, decoys: 4, defense: 3, noise: 1.1, smoke: false,
-    mounts: [at('ru76t', 65, 0, 10.9, 0, 145, 'g76'), at('san4', -47.5, 0, 18.9, 180, 145, 'osa'), ...pair('ak630', -14.5, 9.6, 25.4, 95, 'ciws', 100), ...pair('ak630', -5, 9.6, 25.4, 95, 'ciws', 75)],
+    mounts: [at('ru76t', 65, 0, 8.7, 0, 145, 'g76'), at('san4', -47.5, 0, 18.9, 180, 145, 'osa'), ...pair('ak630', -14.5, 9.6, 25.4, 95, 'ciws', 100), ...pair('ak630', -5, 9.6, 25.4, 95, 'ciws', 75)],
   }, SU),
   ropucha: build({
     id: 'ropucha', name: 'BDK-91', cls: 'Project 775', role: 'Tank landing ship', nation: 'USSR', era: 'Cold War', type: 'AK', year: 1976,
@@ -123,7 +123,7 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
     L: 210, B: 28, T: 7, std: 18500, full: 25000, speed: 25, power: '63,000 bhp, 4 diesels, 2 shafts', crew: 156, range: '6,000 nm at 18 kts', air: [['ka27', 2]],
     ...none, tds: 0.06, hull: form({ bow: 0.34, run: 0.08, stern: 0.97, swl: 0.9, z: [11, 11.2, 15.4], full: 2.6, flare: 0.5 }), citadel: [-50, 60], superstr: [-37, 60, 13, 22], eye: 25, top: 45, turn: 700, accel: 0.06,
     radar: [r('Type 364 search', 44, 36), r('Type 344 fire control', 34, 28, true)], airR: 220, ecm: 0.4, chaff: 48, decoys: 6, defense: 3, noise: 0.9, smoke: false,
-    mounts: [at('ru76_59', 72, 0, 14.4, 0, 145, 'g76'), ...pair('ak630', 47, 9.4, 20.6, 90, 'ciws2', 75), ...pair('ak630', -30, 10.4, 21.4, 90, 'ciws2', 105)],
+    mounts: [at('ru76_59', 72, 0, 14.4, 0, 145, 'g76'), ...pair('ak630', 47, 11.9, 20.6, 90, 'ciws2', 75), ...pair('ak630', -30, 10.4, 21.4, 90, 'ciws2', 105)],
   }, SU),
 };
 type Spot = DeckSpec['park'][number];
@@ -137,13 +137,13 @@ export const AMPH_DECKS: Record<string, DeckSpec> = {
     hangar: { z: 10.6, x0: -100, x1: 0, half: 12, rows: [-7, 7], lane: 0, step: 14.4, r: 0 },
   },
   wasp: {
-    z: 19, lane: 7.5, edge: sym([[-128.4, 15.4], [-126, 17.6], [120, 17.6], [126, 13.6], [128.4, 9.4]]), sto: true, lanes: [4, 10, 1, 13], walls: [{ x: -4, y: -12.4, l: 80, w: 8.4 }], pads: pads([31, -4, -42, -79], 9.6, 'av8b'),
+    z: 19, lane: 7.5, edge: sym([[-128.4, 9.4], [-117, 9.4], [-116, 17.6], [120, 17.6], [126, 13.6], [128.4, 9.4]]), sto: true, lanes: [4, 10, 1, 13], walls: [{ x: -4, y: -12.4, l: 80, w: 8.4 }], pads: pads([31, -4, -42, -79], 9.6, 'av8b'),
     launch: [{ x: -57, y: 9.6, r: 0, run: 168 }], land: { x: -100, y: 9.6, r: 0, run: 60 }, lifts: [{ x: -58.5, y: -23, l: 15.2, w: 10.4 }, { x: -14, y: 23, l: 15.2, w: 10.4 }],
     helo: [{ x: 94, y: -9.4, r: 0, t: 'sh60' }, { x: 113, y: -1.6, r: 0, t: 'sh60' }], park: [...[47, 57.5, 68, 78.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' })), ...[-76, -86.5, -97, -107.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' }))],
     hangar: { z: 10.6, x0: -100, x1: 0, half: 12, rows: [-7, 7], lane: 0, step: 14.4, r: 0 },
   },
   ocean: {
-    z: 16.6, lane: 6, edge: sym([[-101.4, 12.6], [-99, 14.6], [66, 14.6], [84, 12], [97, 7.4], [100, 5]]), lanes: [4, 8, 1, 10], walls: [{ x: 6, y: -11.2, l: 62, w: 6.6 }], launch: [{ x: -60, y: 5, r: 0, run: 120 }], land: { x: -90, y: 5, r: 0, run: 60 }, lifts: [{ x: 50, y: -8.6, l: 16.8, w: 9.8 }, { x: -46, y: -8.6, l: 16.8, w: 9.8 }],
+    z: 16.6, lane: 6, edge: sym([[-101.4, 6.6], [-93, 6.6], [-92, 14.6], [66, 14.6], [84, 12], [97, 7.4], [100, 5]]), lanes: [4, 8, 1, 10], walls: [{ x: 6, y: -11.2, l: 62, w: 6.6 }], launch: [{ x: -60, y: 5, r: 0, run: 120 }], land: { x: -90, y: 5, r: 0, run: 60 }, lifts: [{ x: 50, y: -8.6, l: 16.8, w: 9.8 }, { x: -46, y: -8.6, l: 16.8, w: 9.8 }],
     helo: [...pads([72, 46], 4.4, 'lynx'), ...pads([20, -6, -32, -58, -84], 4.4, 'seaking')], park: [], hangar: { z: 9.4, x0: -78, x1: 60, half: 10.4, rows: [-5.4, 5.4], lane: 0, step: 17, r: 0 },
   },
 };

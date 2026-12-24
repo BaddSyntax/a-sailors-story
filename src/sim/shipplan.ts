@@ -163,6 +163,7 @@ export function mountsOf(l: Layout): MountDef[] {
       const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
+      if (Number.isNaN(face) && k.kind === 'dc' && !k.throw) face = 180; // Rails run fore and aft and drop over the stern.
       if (Number.isNaN(face)) {
         if (hull) face = s ? -s * 90 : x < 0 ? 180 : 0; else if (!s) { const f = clear(0, 150), a = clear(180, 150); face = f === a ? (x >= 0 ? 0 : 180) : f > a ? 0 : 180; // Boxed in fore and aft: such a mount fires on either beam.
           if (Math.max(f, a) < 40 && k.kind === 'gun') { boxed = true; o.stow === undefined && (wait = face); face = 90; arc = 180; } }

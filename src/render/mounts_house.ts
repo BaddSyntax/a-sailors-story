@@ -40,7 +40,7 @@ export function house(p: Paint, o: House): MountModel {
 }
 export const eye = (g: Geo, x: number, y: number, z: number, r: number, S: V3) => { g.cyl(x, y, z - 0.25, z + 0.16, r, r, S, null, K.STEEL, 1, 14); dome(g, x, y, z + 0.16, r * 0.94, r * 0.85, GLASS, 14, 3); };
 const R2 = (gap: number) => rowOf(2, gap), R3 = (gap: number) => rowOf(3, gap);
-const de: Partial<House> = { k: 0.76, s: 0.3, tail: 0.62, nose: 0.62 }, ww1: Partial<House> = { k: 0.97, s: 0.8, tail: 0.5, bc: 3.2, nose: 0.6, fc: 2.0 }, ijn: Partial<House> = { pale: true, k: 0.93, s: 0.6, tail: 0.62, nose: 0.68 };
+const de: Partial<House> = { k: 0.76, s: 0.3, tail: 0.62, nose: 0.62 }, ww1: Partial<House> = { k: 0.97, s: 0.8, tail: 0.5, bc: 3.2, nose: 0.6, fc: 2.0 }, hsf: Partial<House> = { k: 0.98, s: 0.85, tail: 0.76, bc: 1.3, nose: 0.55, fc: 2.4, port: 0.5 }, ijn: Partial<House> = { pale: true, k: 0.93, s: 0.6, tail: 0.62, nose: 0.68 };
 const TRI = R3(2.97), stk = { k: [0.25, 0.5, 0.75] };
 export const HOUSES: Record<string, (p: Paint) => MountModel> = Object.fromEntries(Object.entries({
   // ---- United States
@@ -106,5 +106,16 @@ export const HOUSES: Record<string, (p: Paint) => MountModel> = Object.fromEntri
   jp14_50t: { ...ijn, pr: [[0, 0.9], [0.2, 2.5], [1.4, 2.7], [4.6, 2.65], [5.1, 1.8], [5.3, 0.5]], z0: 0.28, ring: [0.8, 4.7], L: 9.1, tz: 1.85, w: 2.2, cal: 0.14, ys: R2(1), nose: 0.74, bc: 1.2, fc: 0.8, doors: 'side', hoods: [[3.6, 1]], bag: 0.7 },
   jp127: { ...ijn, pr: [[0, 2.4], [1.5, 2.55], [4.2, 2.7], [5, 2.1], [6, 1.6], [6.1, 0.7]], z0: 0.48, ring: [1.4, 5.2], L: 8.8, tz: 1.85, w: 2.05, cal: 0.127, ys: R2(1.1), k: 0.86, soft: true, tail: 0.74, bc: 0.9, nose: 0.74, fc: 0.9, port: 1.2, sides: [[4, 1.8]], doors: 'side', bag: 0.8 },
   jp10_65: { ...ijn, pr: [[0, 1.9], [0.4, 2.75], [2.7, 2.75], [4.3, 1.7], [4.7, 0.6]], z0: 0.26, ring: [0.5, 4.5], L: 8.4, tz: 1.95, w: 1.95, cal: 0.1, ys: R2(0.8), k: 0.82, tail: 0.76, bc: 0.8, nose: 0.68, fc: 1.1, port: 2, hoods: [[1.8, 0.8]], doors: 'side', bag: 0.4 },
+  // ---- Germany, first war: long house with upright sides, flat roof falling to the face, rounded back
+  de38_45: { ...hsf, pr: [[0, 3.05], [0.4, 3.2], [10.2, 3.2], [12.4, 2.3], [13.2, 0.4]], z0: 0.3, ring: [4.1, 12.8], L: 23.6, tz: 1.6, w: 4.3, cal: 0.38, ys: R2(3.35), fc: 2.8, over: [4.4, 1.9, 0.45], hoods: [[10.0, 2.7], [10.0, -2.7]], bag: 0.9 },
+  de305_50: { ...hsf, pr: [[0, 2.65], [0.3, 2.75], [6.9, 2.75], [10.2, 1.95], [11.1, 0.35]], z0: 0.25, ring: [2.6, 10.7], L: 19.8, tz: 1.35, w: 3.9, cal: 0.305, ys: R2(3.05), hoods: [[6.4, 2.2], [6.4, -2.2]], over: [6.2, 0.6, 0.4] },
+  de28_50: { ...hsf, pr: [[0, 2.45], [0.3, 2.55], [7.0, 2.55], [9.8, 1.8], [10.6, 0.35]], z0: 0.25, ring: [2.7, 10.3], L: 18.4, tz: 1.25, w: 3.6, cal: 0.283, ys: R2(2.6), hoods: [[6.6, 2], [6.6, -2]], over: [6.4, 0.6, 0.4] },
+  de28_45t: { ...hsf, pr: [[0, 2.45], [0.3, 2.55], [7.0, 2.55], [9.8, 1.8], [10.6, 0.35]], z0: 0.25, ring: [2.7, 10.3], L: 17.5, tz: 1.25, w: 3.6, cal: 0.283, ys: R2(2.6), hoods: [[6.6, 1.9], [2.2, 0]] },
+  de21_40: { ...hsf, pr: [[0, 2.3], [2.4, 2.35], [6.3, 1.55], [6.6, 0.35]], z0: 0.25, ring: [0.95, 6.35], L: 11.3, tz: 1.0, w: 3.05, cal: 0.21, ys: R2(1.55), tail: 0.42, bc: 2.6, nose: 0.42, fc: 2.1, soft: true, hoods: [[1.2, 1.1], [1.2, -1.1], [3.3, 0]] },
+  // ---- Japan and Sweden, from the reference sheets
+  jp30_50t: { ...ww1, pr: [[0, 3.6], [3.5, 3.5], [8.6, 2.8], [10, 1.4]], z0: 1.1, ring: [1.6, 10.1], L: 20.3, tz: 2.1, w: 4, cal: 0.305, ys: R2(2.25), hoods: [[7.6, 2.6], [7.6, 0], [7.6, -2.6], [1.2, 0]] },
+  jp20_50a: { ...ijn, pr: [[0, 2.65], [4.3, 2.75], [6.6, 2.2], [7.3, 1.1]], z0: 0.35, ring: [1.3, 6.1], L: 13.7, tz: 1.65, w: 1.9, cal: 0.2, ys: [0], tail: 0.8, bc: 1, nose: 0.6, fc: 1.4, doors: 'side', over: [3, 0.7, 0.5], bag: 0.9 },
+  jp20_45t: { ...ww1, pr: [[0, 3.3], [4.4, 3.4], [5.4, 2.7], [5.8, 1.2]], z0: 0.6, ring: [0.5, 5.6], L: 11.9, tz: 2.05, w: 2.5, cal: 0.203, ys: R2(1.6), tail: 0.7, bc: 1.2, fc: 1.1, hoods: [[4, 1.4], [4, -1.4]] },
+  se152_55t: { k: 0.94, s: 0.7, tail: 0.76, nose: 0.7, pr: [[0, 3.2], [4.7, 3.2], [5.9, 2.7], [6.4, 2.0], [6.8, 0.5]], z0: 0.4, ring: [1.7, 6.3], L: 12.3, tz: 2.0, w: 2.6, cal: 0.152, ys: R2(1.5), soft: true, ear: [1.0, 2.5, 0.5, 0.5], sides: [[4.6, 2.2]], fc: 1.3, bc: 1.3, doors: 'back', bag: 0.5 },
 } as Record<string, House>).map(([id, o]) => [id, (p: Paint) => house(p, o)]));
 HOUSES.uk525d = HOUSES.uk525;
