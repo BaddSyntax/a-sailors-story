@@ -25,6 +25,7 @@ export class Yard {
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
   /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
+  /** distance of the two hulls of a catamaran from the middle line, m */ twinY = 0;
   keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }
 
   /** `flare` above 1 hollows the bow sections; `nose` [length, half width] rounds the deck off at the stem. */
