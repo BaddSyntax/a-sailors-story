@@ -70,7 +70,7 @@ export const PLANS_AHUNGARY2: Plan[] = [
     blurb: 'A torpedo cruiser copied and improved from the Panther class bought at Armstrong\'s. She lost her guns in 1906 and became Lacroma, the yacht of the admiral commanding the fleet.',
     hull: { z: [0, 3.9, 35, 3.7, 35, 3.2, 60, 3.2, 60, 3.8, 100, 4.4], rake: -0.6, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.7 },
     parts: [['h', 12, 21.6, 0.5, 2.6], ['h', 40, 68, 0.36, 1], ['f', 50.4, 12.4, 3, 2.6, { cap: 'flat', rake: 0.2 }], ['f', 64.4, 12.4, 3, 2.6, { cap: 'flat', rake: 0.2 }], ['h', 72.6, 78, 0.5, 1.6], ['b', 73, 77.4, 0.6, 'open', 1, { top: 9.8 }], ['m', 30.8, 26, 'pole', { r: 0.4, yards: [] }], ['m', 71.4, 25, 'pole', { r: 0.4, yards: [17, 6] }], ['o', [43.6, 55], 0.86, 8, 1.2], ['v', [46.6, 57, 60], 0.24, 0.5]],
-    guns: [['kr12_35', 79.4, 0.76, 0.05], ['kr12_35', 28, 0.9, 0.05], ['uk47mm', [91, 65, 38, 8], 0.7, 0.05], ['uk14t', [94, 47, 5], 0.4]], labels: { main: '12 cm guns', sec: '12 cm guns', light: '47 mm guns' },
+    guns: [['kr12_35', 79.4, 0.76, 0.05], ['kr12_35', 28, 0.9, 0.05], ['uk47mm', [91, 65, 38, 8], 0.7, 0.05], ['uk14t', [92, 47, 5], 0.24]], labels: { main: '12 cm guns', sec: '12 cm guns', light: '47 mm guns' },
   },
   {
     id: 'kkarl6', name: 'SMS Kaiser Karl VI', cls: 'Kaiser Karl VI', nation: 'Austria-Hungary', type: 'CA', role: 'Armoured cruiser', year: 1900, dim: [119, 17.3, 6.8], t: [6166, 6864], kts: 20.8, power: '12,000 ihp, 2 shafts, triple expansion', crew: 535, range: '3,500 nm at 10 kts', arm: [220, 60, 200],

@@ -21,7 +21,7 @@ export const PLANS_NORDIC3: Plan[] = [
     blurb: 'The largest Danish cruiser. Prince Valdemar took her to Bangkok in 1899 to visit the king of Siam, and in 1917 she lay at St Thomas when the Danish flag came down over the islands sold to America.',
     hull: { z: [0, 4, 100, 4.6], rake: -1.4, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.8 },
     parts: [['h', 27, 31, 0.4, 1.8], ['h', 48, 64, 0.36, 1.2], ['f', 58, 13.6, 3.8, 3.2, { cap: 'flat' }], ['h', 73.6, 80, 0.44, 1.4, { r: 1 }], ['b', 74.4, 79.6, 0.6, 'open', 1, { top: 9.8 }], ['m', 31.6, 27, 'fight', { at: 17.6, r: 1.1, yards: [15, 4] }], ['m', 72.6, 27, 'fight', { at: 17.6, r: 1.1, yards: [15, 4] }], ['o', [41.6, 49], 0.78, 9, 1.4], ['v', [38, 47, 54, 64], 0.26, 0.55]],
-    guns: [['nl21_35', [85, 16.6], 0, 0.1, { b: 'main' }], ['kr15_35', [69.6, 53.6, 34], 0.92, 0.05, { b: 'sec' }], ['uk47mm', [90, 8], 0.5, 0.05], ['uk14t', [93, 44], 0.4]], labels: { main: '21 cm guns', sec: '15 cm guns', light: 'Light guns' },
+    guns: [['nl21_35', [85, 16.6], 0, 0.1, { b: 'main' }], ['kr15_35', [69.6, 53.6, 34], 0.92, 0.05, { b: 'sec' }], ['uk47mm', [90, 8], 0.5, 0.05], ['uk14t', [91, 44], 0.3]], labels: { main: '21 cm guns', sec: '15 cm guns', light: 'Light guns' },
   },
   {
     id: 'nielsjuel38', name: 'Niels Juel (1938)', cls: 'Niels Juel, 1918', nation: 'Denmark', type: 'BB', role: 'Coast defence ship', year: 1938, dim: [90, 16.3, 5], t: [3800, 4100], kts: 16, power: '5,800 ihp, 2 shafts, triple expansion', crew: 369, range: '6,000 nm at 9 kts', arm: [195, 55, 50],

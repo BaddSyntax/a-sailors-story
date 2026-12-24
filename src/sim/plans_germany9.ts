@@ -77,7 +77,7 @@ export const PLANS_GERMANY9: Plan[] = [
     blurb: 'Dispatch vessels meant to scout for the battle fleet, small, wet and hard to steer. Wacht steered across the bow of the old battleship Sachsen during manoeuvres in September 1901 and was cut open; the crew got off.',
     hull: { z: [0, 2.9, 47, 3.1, 50, 4.8, 100, 6.2], rake: -2, bow: 'ram', stern: 'round', sd: 0.36, ports: 1, plank: true, full: 1.6 },
     parts: [['h', 16, 40, 0.5, 1.6], ['f', 51.4, 16.4, 2.8, 2.6, { cap: 'flat', base: 1.4 }], ['h', 54.6, 60, 0.6, 2.2, { r: 1 }], ['b', 55, 59.6, 0.6, 'open', 1, { top: 11.4 }], ['m', 31.4, 33, 'pole', { r: 0.5, at: 18, yards: [17, 3.4] }], ['k', 57, 0.7, 5, 5, 0.4], ['o', [15, 38], 0.86, 7.5, 1.3], ['v', [42, 45, 63], 0.24, 0.5]],
-    guns: [['de88_45', 73, 0.6, 0.1], ['de88_45', [9, 28], 0, 0.1], ['uk14t', [94, 70, 8], 0.4]], labels: { main: '8.8 cm guns', sec: '8.8 cm guns', light: '8.8 cm guns' },
+    guns: [['de88_45', 73, 0.6, 0.1], ['de88_45', [9, 28], 0, 0.1], ['uk14t', [91, 70, 8], 0.3]], labels: { main: '8.8 cm guns', sec: '8.8 cm guns', light: '8.8 cm guns' },
   },
   {
     id: 'greif87', name: 'SMS Greif (1887)', cls: 'Greif (1887)', nation: 'Germany', type: 'CL', role: 'Aviso', year: 1887, paint: 'victorian', dim: [102.6, 9.8, 4.3], t: [2050, 2266], kts: 18, power: '5,795 ihp, 2 shafts, horizontal compound', crew: 170, range: '2,180 nm at 11 kts',

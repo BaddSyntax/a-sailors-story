@@ -68,8 +68,8 @@ export const PLANS_GERMANY10: Plan[] = [
   {
     id: 'hela40', name: 'Hela (1940)', cls: 'Hela (1940)', nation: 'Germany', type: 'PG', role: 'Fleet tender', year: 1940, dim: [99.8, 12.7, 4], t: [2113, 2520], kts: 19.3, power: '4,700 bhp, 2 shafts, diesel', crew: 259, range: '2,000 nm at 15 kts',
     blurb: 'A yacht of a ship built as headquarters for the commander of the fleet. As Angara she did the same for Soviet admirals in the Black Sea until the end of the 1990s, one of the last German warships of the war still afloat.',
-    hull: { z: [0, 3, 40, 3.7, 70, 4.6, 100, 6.8], rake: 4.6, bow: 'clipper', stern: 'cruiser', ports: 2, plank: true, flush: 1 },
-    parts: [['h', 11.6, 47, 0.7, 2, { deck: 1 }], ['h', 18.4, 37.6, 0.62, 2], ['h', 47, 73, 0.8, 2.4, { deck: 1 }], ['f', 52.4, 13, 5, 3.4, { cap: 'slope' }], ['h', 56, 73, 0.66, 2.2], ['b', 67.6, 73.4, 0.66, 'fly', 1, { top: 13 }], ['g', 'derange3', 60, 0, 0.3], ['g', 'derange3', 25, 0, 0.3], ['m', 30.6, 27, 'pole', { r: 0.8, rake: 0.8, at: 11.6, yards: [21, 1.8] }], ['m', 66.4, 32, 'pole', { r: 0.8, rake: 0.8, at: 16.4, yards: [24, 3] }], ['k', 45, 0, 10, 5, 0.6], ['o', [42, 58], 0.76, 8, 0.9], ['v', [48.6], 0.4, 0.5]],
+    hull: { z: [0, 3, 40, 3.7, 70, 4.6, 100, 6.8], rake: 4.6, bow: 'clipper', stern: 'cruiser', ports: 2, plank: true },
+    parts: [['h', 11.6, 47, 0.7, 2, { deck: 1 }], ['h', 18.4, 37.6, 0.62, 2], ['h', 47, 73, 0.8, 2.4, { deck: 1 }], ['f', 52.4, 13, 5, 3.4, { cap: 'slant' }], ['h', 56, 73, 0.66, 2.2], ['b', 67.6, 73.4, 0.66, 'fly', 1, { top: 13 }], ['g', 'derange3', 60, 0, 0.3], ['g', 'derange3', 25, 0, 0.3], ['m', 30.6, 27, 'pole', { r: 0.8, rake: 0.8, at: 11.6, yards: [21, 1.8] }], ['m', 66.4, 32, 'pole', { r: 0.8, rake: 0.8, at: 16.4, yards: [24, 3] }], ['k', 45, 0, 10, 5, 0.6], ['o', [42, 58], 0.76, 8, 0.9], ['v', [48.6], 0.4, 0.5]],
     guns: [['de105_45', [81.4, 15], 0, 0.1], ['de37', 76.4, 0, 0.1], ['de20', [63, 34], 0.56, 0.1]],
   },
   {
