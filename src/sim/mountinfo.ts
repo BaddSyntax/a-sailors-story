@@ -3,6 +3,7 @@ import { ARMS } from './mountinfo_arms.ts';
 import { BOMBS } from './planedefs.ts';
 import { GUNS } from './mountinfo_guns.ts';
 import './weapons_plan_usa.ts';
+import './weapons_unbuilt.ts';
 import { ELEV, PLAN_ARMS } from './mountinfo_plan.ts';
 import { WEAPONS } from './weapons.ts';
 import { SUB_ARMS } from './weapons_subs.ts';

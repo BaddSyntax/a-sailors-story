@@ -186,8 +186,29 @@ dk26_35|Denmark|1886|Krupp gun alone in a round turret at bow and stern.
 dk150_45|Denmark|1922|Bofors gun with a shield, ten of them in the last big ship the Danish navy had.
 se152_53tr|Sweden|1947|Automatic gun that could rise to 70 degrees and fire at aircraft, a rare thing at this size.
 se25_42 se24_19t se120_45|Sweden|1897|Guns of the Swedish coast defense ships and monitors, made at Finspong and Bofors.
+uk16_45m2|Britain|1942|Never sent to sea. A new gun with a heavier shell than Nelson's, ordered for the Lion class of 1938; a few barrels were made before work stopped.
+uk18_45tr|Britain|1925|Never sent to sea. Designed for the N3 battleships of 1921 and dropped with them under the Washington Treaty before a gun was finished.
+uk20_42t|Britain|1918|Never built. Fisher wanted it for his battlecruiser Incomparable in 1915; weight, speed and range here are estimates.
+us16_50t|USA|1924|Never sent to sea. The Mark 2 gun was made in numbers for the ships of the 1916 program and went to the Army for coast defense when they were scrapped. This was the twin turret of the battlecruisers.
+us16_50o|USA|1924|Never sent to sea. Triple turret of the South Dakota class of 1920. The guns survived the ships and ended up guarding the Panama Canal and other coasts.
+us18_50tr|USA|1922|A paper turret from the study of 1917 for Senator Tillman. The Navy later built and fired one 18-inch gun, but not this one; range and weights are estimates.
+jp46_45t|Japan|1927|Never built. The No. 13 class of 1921 was to have it, and the 46 cm gun came back in a new form fifteen years later. Figures here are borrowed from that later gun.
+jp51_45t|Japan|1946|Never sent to sea. Two trial barrels were begun at Kure in 1941 for the battleships that were to follow Yamato. Range is an estimate.
+de406_52t|Germany|1944|Never sent to sea. Made for the H class of 1939; when the ships were broken up on the slip the guns went to coast batteries in Norway and near Calais.
+de42_45t|Germany|1920|Never built. Meant for the L 20e design of 1918, with a shell of a full tonne.
+fr340_45q|France|1916|Never sent to sea. Two pairs of guns side by side in one turret for the Normandie class; the idea came back in Dunkerque and Richelieu.
+fr380_45tr|France|1945|A paper turret: the 38 cm gun of Richelieu, three to a turret, for the Alsace class. No drawing of it is known to have survived the war.
+it381_40t|Italy|1919|Never sent to sea in a battleship. The guns made for Francesco Caracciolo and her sisters fought from monitors, railway cars and the shore instead.
+ru406_50tr|USSR|1943|Never sent to sea. One B-37 gun in a test mounting outside Leningrad fired on the Germans through the siege. The triple turret was never finished.
+ru305_54tr|USSR|1943|Never sent to sea. High-velocity gun for the battlecruiser Kronshtadt; the design was behind schedule when German guns were bought instead.
+ru305_61tr|USSR|1955|Never sent to sea. Radar-laid turret for the Stalingrad class. One gun was fired on the proving ground and carried a shell beyond fifty kilometres.
+ru152_57t|USSR|1942|Never sent to sea in this form. Twin turret for the Soviet battleships and battlecruisers; the same gun later armed the Sverdlov class in triples.
+ru100_56t|USSR|1942|Never sent to sea. Closed and stabilized twin mount for heavy anti-aircraft fire from the battleships of Project 23.
+ru37q|USSR|1943|Never sent to sea. Four water-cooled 37 mm guns in a small armored turret, planned for every large Soviet ship of the war years.
+nl120_45t|Netherlands|1944|Planned for the Dutch battlecruisers of 1939, close to the high-angle twins of the destroyers of the time. Its exact design was never settled.
 `;
 export const ELEV: Record<string, [number, number]> = {
+  uk16_45m2: [-3, 40], uk18_45tr: [-3, 40], us16_50t: [-4, 40], us16_50o: [-4, 40], de406_52t: [-5, 30], fr380_45tr: [-5, 35], ru406_50tr: [-2, 45], ru305_54tr: [-3, 45], ru305_61tr: [-3, 50], ru152_57t: [-5, 45], ru100_56t: [-8, 85],
   us13_35t: [-5, 15], us12_35: [-5, 15], us12_35t: [-3, 15], us12_40t: [-3, 15], us10_40t: [-3, 14], us8_35t: [-4, 13], us8_35: [-5, 20], us7_45c: [-7, 15], us5_50: [-10, 15], us5_50c: [-10, 15], us4_40: [-15, 20], us4_40c: [-15, 20],
   uk12_35t: [-3, 13.5], uk12_40t: [-3, 13.5], uk75_50: [-7.5, 15], ru12_40t: [-5, 15], ru130_55: [-5, 30], ru130_55c: [-5, 30], ru102_60: [-10, 30],
 };

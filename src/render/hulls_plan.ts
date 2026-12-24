@@ -18,6 +18,7 @@ import { AMPH } from '../sim/landing.ts';
 import type { FunnelOpt, Layout, MastOpt, MastStyle, Part, Plan, Solid } from '../sim/shipplan.ts';
 import './mounts_plan.ts';
 import './mounts_plan_usa.ts';
+import './mounts_unbuilt.ts';
 import './mounts_euro.ts';
 import './mounts_france.ts';
 import { roomOf } from './slip.ts';

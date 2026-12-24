@@ -11,6 +11,7 @@ import { WEAPONS } from './weapons.ts';
 import { GEARS } from './gear.ts';
 import { bodyOf, nudge, settle } from './sweep.ts';
 import './weapons_plan.ts';
+import './weapons_unbuilt.ts';
 import './weapons_euro.ts';
 import './weapons_france.ts';
 
