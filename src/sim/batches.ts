@@ -44,6 +44,10 @@ export const BATCHES: Record<string, Batch> = {
   blake69: ['tiger59', 'Helicopter conversion', 'A hangar and flight deck for four helicopters in place of the after turret, and Seacat for the side guns.'],
   mohawk63: ['mohawk63', 'As built', 'Two single 40 mm guns abreast the bridge.'], alacrity: ['amazon74', 'With Exocet', 'Four Exocet in front of the bridge and satellite aerials.'], norfolk90: ['norfolk90', 'As built', 'Thirty-two Sea Wolf in vertical tubes and the Type 996 radar.'],
   hampshire63: ['hampshire63', 'Batch 1', 'Sea Slug Mark 1, and a single-bedstead radar aft.'], antrim: ['hampshire63', 'Batch 2', 'Sea Slug Mark 2 and a double Type 965. Exocet took the place of the second turret in the 1970s.'],
+  leander33: ['leander33', 'Leander group', 'Machinery in one block under a single trunked funnel.'], hobart: ['leander33', 'Perth group', 'Boilers and engines in two separate units, each with its own funnel.'],
+  torquay: ['torquay', 'As built', 'A twin 4.5-inch turret, a STAAG and torpedo tubes for anti-submarine torpedoes.'],
+  repulse94: ['repulse94', 'Royal Sovereign', 'High sides, with the big guns standing open on tall barbettes.'],
+  defender52: ['defender52', 'British ships', 'Lattice foremast round the fore funnel, Squid aft and an open-topped bridge at first.'],
   fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
 };
 /** The flight or batch of a ship, if her class had several. */
