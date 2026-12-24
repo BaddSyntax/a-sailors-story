@@ -24,6 +24,8 @@ float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)
 
 export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; /** scorched places: x, y, radius, how black */ uBurn: { value: THREE.Vector4[] }; uBurns: { value: number }; uSnow: { value: number }; /** 1 while she floats: nothing above her own waterline is ever drawn as under water */ uDry: { value: number }; /** boxes cut out of the ship while a lift is down or a hangar door is up */ uCutA: { value: THREE.Vector3[] }; uCutB: { value: THREE.Vector3[] }; uCuts: { value: number } }
 
+/** Boxes that can be cut out of one ship at a time. */
+export const CUTS = 12;
 /** Standard PBR lighting plus planking, plating, weathering, baked AO and the look of anything under water. */
 export function shipMaterial(u: ShipUniforms) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, transparent: true, side: THREE.DoubleSide });
@@ -31,9 +33,9 @@ export function shipMaterial(u: ShipUniforms) {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;uniform float uDry;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vO=position;vON=normal;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;if(uDry>.5&&lp.z>0.)vWZ=max(vWZ,.01);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[12],uCutB[12];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      for(int i=0;i<4;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
+      for(int i=0;i<12;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
       int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));
       if(k>10){vec3 an=abs(vON);vec2 q=an.x>max(an.y,an.z)?vO.yz:an.y>an.z?vO.xz:vO.xy;float cs=k==13?.1:k==12?.17:.24;vec2 f=fract(q/cs);float w=max(fwidth(q.x),fwidth(q.y))/cs;if(w>.5?mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5:k==12?f.y>.5&&fract(q.x/.9)>.07:f.x>.3&&f.y>.3)discard;}vec3 c=diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
       float big=fbm(vL.xy*.09+vL.z*.31),fine=fbm(vL.xy*.9+vL.z);
@@ -66,7 +68,7 @@ export function shipMaterial(u: ShipUniforms) {
 
 /** Uniforms for a part shown on its own, away from any ship. */
 export function loneUniforms(): ShipUniforms {
-  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; const v = () => [0, 1, 2, 3].map(() => new THREE.Vector3());
+  const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; const v = () => Array.from({ length: CUTS }, () => new THREE.Vector3());
   return { uAO: { value: t }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 0 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: v() }, uCutB: { value: v() }, uCuts: { value: 0 } };
 }
 
@@ -127,7 +129,7 @@ export class ShipModel {
   private carry: number[]; private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
-    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCutB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCuts: { value: 0 } };
+    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: Array.from({ length: CUTS }, () => new THREE.Vector3()) }, uCutB: { value: Array.from({ length: CUTS }, () => new THREE.Vector3()) }, uCuts: { value: 0 } };
     this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body);
     this.carry = c.mounts.map((m, i) => riding(c, i)); this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
     const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
@@ -138,7 +140,7 @@ export class ShipModel {
       this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
     for (const { s, geo } of a.spins) { const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1 }); } this.turn(0, false, [], 0.1);
-    if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u); this.body.add(this.deck.root); }
+    if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u, a.hull.geo); this.body.add(this.deck.root); }
     if (GEAR[c.id]) { this.floats = new FloatLayer(this); this.body.add(this.floats.root); }
     if (AMPH[c.id]) { this.well = new WellLayer(c, this.u); this.body.add(this.well.root); this.well.pose(newLanding(c.id)!); }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
