@@ -1,3 +1,4 @@
+import { PLANES } from './planedefs.ts';
 import { both, build, form, lines, on } from './shape.ts';
 import { pair } from './shipdef.ts';
 import { battery, gun, hullOf } from './ships_ww1.ts';
@@ -176,7 +177,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
   i19: build({
     id: 'i19', name: 'I-19', cls: 'Type B1', nation: 'Japan', era: W2, type: 'SS', year: 1942,
     blurb: 'Fired the most destructive salvo of the war: six torpedoes on 15 September 1942 that sank the carrier Wasp and hit North Carolina and O\'Brien ten kilometres beyond.',
-    L: 108.7, B: 9.3, T: 5.1, std: 2198, full: 3654, speed: 23.5, subSpeed: 8, power: '12,400 hp diesel / 2,000 hp electric', crew: 94, range: '14,000 nm at 16 kts', ...none,
+    L: 108.7, B: 9.3, T: 5.1, std: 2198, full: 3654, speed: 23.5, subSpeed: 8, power: '12,400 hp diesel / 2,000 hp electric', crew: 94, range: '14,000 nm at 16 kts', ...none, ...(PLANES.e14y ? { air: [['e14y', 1]] as [string, number][] } : {}),
     hull: form({ bow: 0.36, run: 0.46, stern: 0.08, swl: 0.05, z: [1.4, 2.4, 3.8], full: 2.2 }), citadel: [0, 0], superstr: [-6, 24, 1.8, 7], eye: 9, top: 12, turn: 480, accel: 0.06, radar: [], sonar: { active: 1500, passive: 12000 }, maxDepth: 100, battery: 96 * 1852, searchlights: 0, smoke: false,
     mounts: [bow('t95', 48), on('jp14_40', -20, 0, 0.6, 180, 150, 'gun'), under({ ...on('jp25t', -6, 0, 0, 180, 130, 'aa25') }, 4.9)],
   }, L2),

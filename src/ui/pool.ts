@@ -59,7 +59,8 @@ export class Pool {
   }
   set under(v: number) { this.u.under.value = v; } set line(v: number) { this.u.line.value = v; }
   /** Thin clear water and a plain background, for checking the artwork below the waterline. */
-  set clear(v: boolean) { this.u.clear.value = v ? 1 : 0; this.sky.visible = !v; if (this.foam) this.foam.visible = !v; }
+  set clear(v: boolean) { this.u.clear.value = v ? 1 : 0; this.sky.visible = !v; if (this.foam) this.foam.visible = !v && this.edge; }
+  /** The foam line belongs to a ship on her marks: put away once she lists or settles. */ edge = true;
   step(dt: number, speed: number) { this.u.t.value += dt; this.u.run.value = (this.u.run.value + speed * dt) % 100000; }
 }
 

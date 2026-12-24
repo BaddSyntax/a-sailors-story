@@ -36,7 +36,7 @@ const prop = (s: Ship) => s.cls.year < 1950;
 /** Why nothing can fly right now, or null. */
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
   if (s.fire > 0 && deckBurns(s)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
-  if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
+  if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return s.depth > 0.5 || s.orderDepth > 0.5 ? 'Submerged' : w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
   const wd = windMs(w.weather.wind), over = s.spd - Math.cos(wrap(w.weather.dir - s.hdg)) * wd; return over < (prop(s) ? 12 : 7) ? 'Needs wind over the deck: speed up or turn into the wind' : null;
 }
 
@@ -122,8 +122,8 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
   if (!armed || !tgt || tgt.sunk || !c || w.t - c.t > 240) { if (tgt && !tgt.sunk && armed && c) { go(p, f.area.x, f.area.y, 1500, t.cruise); return; } p.mode = 'land'; return; }
   const a = contactAt(w, c), vis = c.live, X = vis ? tgt.x : a.x, Y = vis ? tgt.y : a.y, d = Math.hypot(X - p.x, Y - p.y), vx = Math.sin(tgt.hdg) * tgt.spd, vy = Math.cos(tgt.hdg) * tgt.spd; if (p.mode === 'fly') p.mode = 'run';
   if (has(p, isASM)) {
-    go(p, X, Y, has(p, (s) => s === 'agm88') ? 7000 : t.heavy ? (has(p, (s) => s === 'kh22') ? 10000 : has(p, (s) => s === 'fritzx') ? 5900 : 1200) : 300, t.cruise * 1.1); const id = p.stores.find((s) => s.n > 0 && isASM(s.w))!.w, m = WEAPONS[id] as Missile;
-    if (d < m.range * 0.8 && w.t > p.until && Math.abs(wrap(bearing(p.x, p.y, X, Y) - p.hdg)) < 0.6) { const need = Math.ceil(tgt.maxHp / missilePoints(m.warhead) * 0.6 + (tgt.cls.defense ?? 0) * 1.3); if (m.role === 'arm' && !tgt.radarOk || (m.role === 'ssm' && inFlight(w, p.side, tgt.id, false) > need)) { p.mode = 'land'; return; } take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: X + vx * d / m.speed, y: Y + vy * d / m.speed, id: tgt.id }, false, p.v); r.side = p.side; p.until = w.t + 3; if (m.command) guide(w, r, p, tgt); w.msg(p.side, `${t.name.replace(/^\S+ /, '')}: ${m.name} away`, 0); if (!has(p, isASM)) { p.mode = 'land'; } }
+    go(p, X, Y, has(p, (s) => s === 'agm88') ? 7000 : t.heavy ? (has(p, (s) => s === 'mxy7') ? 6000 : has(p, (s) => s === 'kh22') ? 10000 : has(p, (s) => s === 'fritzx') ? 5900 : 1200) : 300, t.cruise * 1.1); const id = p.stores.find((s) => s.n > 0 && isASM(s.w))!.w, m = WEAPONS[id] as Missile;
+    if (d < m.range * 0.8 && (m.id !== 'mxy7' || p.z > 3300 || d < 20000) && w.t > p.until && Math.abs(wrap(bearing(p.x, p.y, X, Y) - p.hdg)) < 0.6) { const need = Math.ceil(tgt.maxHp / missilePoints(m.warhead) * 0.6 + (tgt.cls.defense ?? 0) * 1.3); if (m.role === 'arm' && !tgt.radarOk || (m.role === 'ssm' && inFlight(w, p.side, tgt.id, false) > need)) { p.mode = 'land'; return; } take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: X + vx * d / m.speed, y: Y + vy * d / m.speed, id: tgt.id }, false, p.v); r.side = p.side; p.until = w.t + 3; if (m.command) guide(w, r, p, tgt); w.msg(p.side, `${t.name.replace(/^\S+ /, '')}: ${m.name} away`, 0); if (!has(p, isASM)) { p.mode = 'land'; } }
     return;
   }
   if (has(p, isTorp)) {
@@ -260,6 +260,7 @@ export function movePlanes(w: World) {
 
 /** The AI air officer: patrol, search, strike and hunt submarines. */
 function airBoss(w: World, s: Ship) {
+  if (s.cls.type === 'SS') return; // too long on the surface to be worth it unless a player says so
   const mine = flights(w, s), up = (r: Role) => mine.filter((f) => f.load.role === r), ready = (r: Role, pred = (_: PlaneType, l: Load) => !!l) => { let best: { g: AirGroup; t: PlaneType; l: Load } | null = null; for (const g of s.air) { const t = PLANES[g.type]; if (g.ready < 1 || deckState(w, s, t)) continue; for (const l of t.loads) if (l.role === r && pred(t, l) && canArm(s, t, l).n > 0 && (!best || g.ready > best.g.ready)) best = { g, t, l }; } return best; };
   s.mind.wind = s.cls.type === 'CV' && s.air.some((g) => g.ready > 0 && PLANES[g.type].kind !== 'helo' && deckState(w, s, PLANES[g.type])?.startsWith('Needs')) ? w.t + 300 : s.mind.wind;
   if (mine.some((f) => f.left > 0)) { s.mind.wind = w.t + 60; return; } const foes = [...w.contacts[s.side].values()].filter((c) => !w.ships[c.id].sunk && !w.ships[c.id].out && w.t - c.t < 300), ships = foes.filter((c) => w.ships[c.id].depth < 3 && w.ships[c.id].cls.type !== 'SS'), subs = foes.filter((c) => w.ships[c.id].cls.maxDepth); const threat = foes.length ? bearing(s.x, s.y, foes[0].x, foes[0].y) : s.mind.x || s.mind.y ? bearing(s.x, s.y, s.mind.x, s.mind.y) : s.hdg;

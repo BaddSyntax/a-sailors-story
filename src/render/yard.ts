@@ -2,6 +2,8 @@ import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
+import { headOf } from './directors.ts';
+import type { Head } from './directors.ts';
 import type { Paint } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { SailLine } from './boatwaves.ts';
@@ -9,15 +11,15 @@ import { gearModel } from './gearkit.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
-import { FLAGS } from './flags.ts';
+import type { FlagSpot } from './flagcloth.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** door of a hangar on a submarine, hinged at x, y */ 'door' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot. A crane that `stows` lies in the deck when it has no work */ stows?: boolean; l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number; /** set from the catalogue, and its tipping part */ gear?: string; tip?: Head }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
   /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
-  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
+  g = new Geo(); flags: FlagSpot[] = []; r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
   /** half breadth of the drawn bottom at a height below the water, where the hull was not drawn to the common form */ bilgeY?: (x: number, z: number) => number;
   z(x: number) { return hullAt(this.c, x).z; }
@@ -25,6 +27,7 @@ export class Yard {
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
   /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
+  /** distance of the two hulls of a catamaran from the middle line, m */ twinY = 0;
   keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }
 
   /** `flare` above 1 hollows the bow sections; `nose` [length, half width] rounds the deck off at the stem. */
@@ -163,7 +166,7 @@ export class Yard {
   /** Fit a radar, director or other electronics from the catalogue in sim/gear.ts, standing on (x, y, z). `face` is where it looks at rest, rad from the bow, to port. */
   fit(id: string, x: number, y: number, z: number, face = 0) {
     const m = gearModel(id, this.paint), d = GEARS[id]; this.fitted.push({ id, x, y, z }); this.g.add(m.base, x, y, z, face);
-    if (m.top) { const g = new Geo(); g.add(m.top); this.spins.push({ x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
+    if (m.top) { const g = new Geo(); g.add(m.top); const track = d.move === 'track'; this.spins.push({ gear: id, tip: track ? headOf(id, m) ?? undefined : undefined, x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
   offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; }
@@ -177,20 +180,8 @@ export class Yard {
   winches(x: number, z: number, y: number) { const { g, p } = this; for (const s of [1, -1]) { g.box(x, s * y, z, 1.3, 1.5, 0.5, p.steel, shade(p.roof, 0.9)); g.tube([x, s * y - 0.8, z + 0.8], [x, s * y + 0.8, z + 0.8], 0.36, 0.36, hex(0x4a3a30), 8); } }
   /** Balkenkreuz recognition marking painted on the deck. */
   cross(x: number, size: number, kind: number) { const z = Math.max(this.z(x - size / 2), this.z(x + size / 2)) + 0.05, w = hex(0xc9c7bd), b = hex(0x1c1c1c); const bar = (l: number, t: number, col: V3, dz: number) => { this.g.box(x, 0, z + dz, l, t, 0.02, col, col, kind); this.g.box(x, 0, z + dz, t, l, 0.021, col, col, kind); }; bar(size, size * 0.34, w, 0); bar(size, size * 0.2, b, 0.03); }
-  flag(nation: string, x: number, z: number, s: number) {
-    const g = this.g, q = (a: number, b: number, l: number, h: number, col: V3, d: number) => { const f = (u: number, v: number): V3 => [x - 0.2 - u * s, (v - 0.5) * s * 0.45 + d, z + (v - 0.5) * s * 0.42 + d]; g.quad(f(a + l, b), f(a, b), f(a, b + h), f(a + l, b + h), col, K.CANVAS); g.quad(f(a + l, b + h), f(a, b + h), f(a, b), f(a + l, b), col, K.CANVAS); };
-    g.tube([x, 0, z - s * 1.4], [x, 0, z + s * 0.4], 0.07, 0.05, this.p.steel, 5);
-    const old = FLAGS[nation + (this.c.year < 1918 ? '-old' : this.c.year < 1950 ? '-mid' : '')] ?? FLAGS[nation]; if (old) { old.forEach(([a, b, l, h, c], i) => q(a * 1.6, b, l * 1.6, h, hex(c), i * 0.012)); return; }
-    if (nation === 'China') { q(0, 0, 1.6, 1, hex(0xb8262a), 0); q(0, 0, 1.6, 0.4, hex(0xd6d4cb), 0.02); q(0, 0.1, 1.6, 0.1, hex(0x2f5a9a), 0.03); q(0.16, 0.62, 0.22, 0.22, hex(0xe0b83a), 0.03); }
-    else if (nation === 'Netherlands') { q(0, 0.67, 1.6, 0.33, hex(0xa82a2c), 0); q(0, 0.33, 1.6, 0.34, hex(0xd8d6cc), 0); q(0, 0, 1.6, 0.33, hex(0x264a86), 0); }
-    else if (nation === 'Russia') { q(0, 0, 1.6, 1, hex(0xd8d6cc), 0); for (let i = 0; i < 9; i++) { q(0.02 + i * 0.172, i * 0.108, 0.18, 0.12, hex(0x2b4f95), 0.02); q(0.02 + i * 0.172, 0.88 - i * 0.108, 0.18, 0.12, hex(0x2b4f95), 0.02); } }
-    else if (nation === 'USA') { for (let i = 0; i < 7; i++) q(0, i / 7, 1.6, 1 / 7, i % 2 ? hex(0xd8d4c8) : hex(0x9c2a2e), 0); q(0, 0.46, 0.65, 0.54, hex(0x25345e), 0.02); }
-    else if (nation === 'Britain') { const w = hex(0xd8d4c8), r = hex(0xa32a2c), u = hex(0x26345f); q(0, 0, 1.6, 1, w, 0); q(0, 0.42, 1.6, 0.16, r, 0.02); q(0.72, 0, 0.16, 1, r, 0.02); q(0, 0.58, 0.72, 0.42, u, 0.02); q(0, 0.74, 0.72, 0.1, w, 0.03); q(0.31, 0.58, 0.1, 0.42, w, 0.03); q(0, 0.765, 0.72, 0.05, r, 0.04); q(0.335, 0.58, 0.05, 0.42, r, 0.04); }
-    else if (nation === 'USSR') { q(0, 0, 1.6, 1, hex(0xd6d4cb), 0); q(0, 0, 1.6, 0.2, hex(0x5b86ad), 0.02); q(0.2, 0.42, 0.34, 0.36, hex(0xa8262a), 0.02); q(0.92, 0.4, 0.34, 0.4, hex(0xa8262a), 0.02); }
-    else if (nation === 'Japan') { const r = hex(0xb02a28); q(0, 0, 1.6, 1, hex(0xdcd8cc), 0); q(0.5, 0.3, 0.5, 0.4, r, 0.02); q(0.58, 0.2, 0.34, 0.6, r, 0.02); q(0, 0.45, 1.6, 0.1, r, 0.02); q(0.71, 0, 0.09, 1, r, 0.02); }
-    else if (nation === 'Germany' && this.c.year > 1950) { q(0, 0, 1.6, 1, hex(0xc9a23a), 0); q(0, 0.34, 1.6, 0.33, hex(0xa3262a), 0.02); q(0, 0.67, 1.6, 0.33, hex(0x191919), 0.02); }
-    else { q(0, 0, 1.6, 1, hex(0xd9d6cb), 0); q(0, 0.41, 1.6, 0.18, hex(0x191919), 0.02); q(0.52, 0, 0.18, 1, hex(0x191919), 0.02); q(0.49, 0.33, 0.24, 0.34, hex(0x191919), 0.03); }
-  }
+  /** A staff with its ensign. The cloth is drawn apart, since it moves with the wind. */
+  flag(nation: string, x: number, z: number, s: number) { this.g.tube([x, 0, z - s * 1.4], [x, 0, z + s * 0.4], 0.07, 0.05, this.p.steel, 5); this.flags.push({ nation, x, z, s }); }
 }
 
 export function mountsBase(y: Yard, tubs: (w: string) => number) {
