@@ -3,11 +3,13 @@ import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { DK, Slip, at, disc, oct, oval, sym } from './slip.ts';
 import type { Yard } from './yard.ts';
+import { hullNo } from './kit_us.ts';
+import { heliDeck } from './hulls_mod.ts';
 
 /* United States Navy, 1940-45, set out from drawings: profiles and deck plans measured, then built deck by deck. */
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 const two = (f: (s: number) => void) => { f(1); f(-1); };
-const NAVY = hex(0x5e6c79), BLUE = hex(0x55626f), STAIN = hex(0x5f6a72), BOTTOM = hex(0x6e322b), TEAKB = hex(0x85776080 >> 8);
+const HAZE = hex(0x8b9397), NAVY = hex(0x5e6c79), BLUE = hex(0x55626f), STAIN = hex(0x5f6a72), BOTTOM = hex(0x6e322b), TEAKB = hex(0x85776080 >> 8);
 export const ARMS: Parameters<Slip['arm']>[0] = { us16_50: ['bar', 5.7], us16_45: ['bar', 6.05], us8_55: ['bar', 3.85], us12_50tr: ['bar', 4.7], us6_47: ['bar', 3.3], us5_38t: ['bar', 2.2], us5_38s: ['bar', 1.9], us5_38o: ['ring', 1.8], us5_25: ['ring', 1.5], us3_50: ['ring', 1.2], us40q: ['tub', 3], us40t: ['tub', 2.1], us11q: ['tub', 2.3], us20: ['ring', 0.45], mk15: ['bar', 1.7], mk15q: ['bar', 1.5], mk15t: ['bar', 1.5], hedgehog: ['ring', 1.7] };
 /** Splinter shield round a group of 20 mm guns standing on a deck. */
 export const nest = (y: Slip, pts: P2[], z: number) => { y.rail(pts, z, 1.15); };
@@ -28,8 +30,9 @@ export function tower(y: Slip, d: number, o = { air: 'sk', main: 'mk38', sec: 'm
   y.pole(2.8 + d, 0, 24.8, 38.4, 0.42, 0.34); two((s) => g.tube([4.6 + d, s * 1.4, 30], [2.8 + d, s * 0.2, 36.4], 0.16, 0.14, p.steel, 6)); y.plat(oct(-2.2 + d, 5.4 + d, 1.5, 1.5, 0.8), 38.5, { rail: 'open', prop: [[2.8 + d, 0.2, 36], [2.8 + d, -0.2, 36]] }); y.seat(o.air, 3.6 + d, 0, 38.9, 0.5); y.pole(-1.2 + d, 0, 38.5, 48.8, 0.16, 0.07); y.yard(-1.2 + d, 47, 1.1); y.yard(2.6 + d, 34.4, 5.6, 0.12); two((s) => g.tube([2.6 + d, s * 5, 34.4], [2.7 + d, s * 0.3, 31.6], 0.07, 0.07, p.steel, 4));
 }
 function iowa(c: ShipClass) {
-  const y = new Slip(c, 'USA', { wood: STAIN }), g = y.g, p = y.p; y.deckAt = (x) => (x > 104 ? [shade(p.roof, 0.95), K.DECK] : [STAIN, K.TEAK]);
-  y.shell({ side: NAVY, bottom: BOTTOM, margin: 0.8, flare: 2, full: 8, stem: [[-11, 7.4], [-7, 5.4], [0, 5.6], [3, 5.2], [4.6, 4.2], [6.2, 2.5], [8.6, 0.5], [11, 0]], stern: [[-11, 15], [-3, 7], [0, 2.1], [3.6, 0.4], [6.4, 0]] });
+  /* New Jersey off Vietnam: no light guns, a helicopter deck where the catapults stood, new radars, bare teak. */ const late = c.id === 'newjersey68', wood = late ? hex(0x8a7b62) : STAIN;
+  const y = new Slip(c, late ? 'usn80' : 'USA', { wood }), g = y.g, p = y.p; y.deckAt = (x) => (x > 104 || (late && x < -104) ? [shade(p.roof, 0.95), K.DECK] : [wood, K.TEAK]);
+  y.shell({ side: late ? HAZE : NAVY, bottom: BOTTOM, margin: 0.8, flare: 2, full: 8, stem: [[-11, 7.4], [-7, 5.4], [0, 5.6], [3, 5.2], [4.6, 4.2], [6.2, 2.5], [8.6, 0.5], [11, 0]], stern: [[-11, 15], [-3, 7], [0, 2.1], [3.6, 0.4], [6.4, 0]] });
   y.rails(-133, 131, 2.6);
   // 01 and 02 levels: a pointed tail at turret 3, the full width abreast the funnels.
   const z0 = y.z(0), z2 = 10.9; y.house(sym([[39.5, 5.6], [31, 11.6], [8.6, 11.9], [8.6, 10.4], [-33, 10.8], [-52.5, 1.6], [-53.8, 0.1]]), z0 - 0.3, z2, { ports: 3.2 });
@@ -37,14 +40,14 @@ function iowa(c: ShipClass) {
   y.house(oct(-49.5, 27.5, 3.4, 4.6, 1.4, 2.4), z2, 13, { rail: 'none' }); y.house(oct(-27.6, -11.2, 5.4, 5.4, 1.6), z2, 13.9); y.house(oct(-5.6, 18.4, 7.4, 6.2, 2, 2.6), z2, 13);
   y.house(oct(-22.5, -16.4, 5, 5, 1), 13.9, 15.8, { rail: 'none' }); y.house(oct(-46.2, -35, 3.2, 3.2, 1), 13, 13.9, { rail: 'none', plain: true });
   // After control: the conical tower with its director and the secondary director behind.
-  g.cyl(-43.4, 0, 13, 20.4, 3.4, 3, p.steel, p.roof, K.STEEL, 0.56, 24, 0); y.plat(disc(-43.4, 0, 3, 2.7), 17, { rail: 'solid', wall: 0.9 }); g.cyl(-43.4, 0, 19.8, 20.4, 2.3, 2.3, p.steel, p.roof, K.DECK, 1, 22); y.seat('mk38', -43.4, 0, 20.6, 1.6, Math.PI); y.house(oct(-53.6, -49, 2.3, 2.3, 0.9), z2, 13.2, { rail: 'none' }); y.seat('mk37', -51.3, 0, 14.4, 1.5, Math.PI);
-  tower(y, 0);
+  g.cyl(-43.4, 0, 13, 20.4, 3.4, 3, p.steel, p.roof, K.STEEL, 0.56, 24, 0); y.plat(disc(-43.4, 0, 3, 2.7), 17, { rail: 'solid', wall: 0.9 }); g.cyl(-43.4, 0, 19.8, 20.4, 2.3, 2.3, p.steel, p.roof, K.DECK, 1, 22); y.seat(late ? 'mk38_13' : 'mk38', -43.4, 0, 20.6, 1.6, Math.PI); y.house(oct(-53.6, -49, 2.3, 2.3, 0.9), z2, 13.2, { rail: 'none' }); y.seat(late ? 'mk37_25' : 'mk37', -51.3, 0, 14.4, 1.5, Math.PI);
+  if (late) tower(y, 0, { air: 'sps12', main: 'mk38_13', sec: 'mk37_25' }); else tower(y, 0);
   y.stack({ x: -2.4, z0: 13, z1: 27.6, l: 4.3, w: 2.45, cap: 'cowl', capH: 3.2, bands: [0.42] }); y.stack({ x: -28.7, z0: 13, z1: 26.4, l: 4.3, w: 2.45, cap: 'cowl', capH: 3, bands: [0.42] }); y.plat(oct(-34, -23.6, 3.4, 3.4, 1.6), 23.6, { rail: 'open', grate: true }); two((s) => { y.lamp(-24.6, s * 2.6, 24.2, 0.5); y.plat(at(disc(0, 0, 1.3, 1.3, 12), -31, s * 3.1), 17, { rail: 'solid', wall: 0.9 }); y.light(-31, s * 3.1, 17); });
-  y.pole(-33.6, 0, 22, 36.6, 0.36, 0.14); y.legs(-33.6, 29, 3, 1.6, 23.6, 0.16); y.yard(-33.6, 33.4, 3.6); y.plat(oct(-37, -33, 0.8, 0.8, 0.3), 33.6, { rail: 'open' }); y.fit('sg', -33.6, 0, 36.6); y.aerial(-1.6, 46, 0.9, -33.6, 33.4, 3.2);
-  y.arm(ARMS); two((s) => { for (const [x, yy, z] of [[-39.6, 2.2, 13.9], [-22, 6.9, 13.9], [-9.4, 4.4, 17.2], [14.6, 4.9, 17.9], [78, 4, y.z(78)], [-122.5, 2.6, y.z(-122)]] as const) y.seat('mk51', x, s * yy, z + 0.3, 0.7, x < -100 ? Math.PI : 0); });
+  if (late) { /* lattice mainmast with crossed aerials */ y.pole(-34.4, 0, 13, 47, 0.42, 0.14); two((s) => { g.tube([-34.4, s * 0.2, 36], [-31.4, s * 1.7, 24], 0.2, 0.22, p.steel, 6); }); for (const zz of [27, 30.5, 34]) y.yard(-34.4, zz, 2.2); y.yard(-34.4, 41, 3); y.yard(-34.4, 45, 3); y.fit('ulq6', 5, 4.6, 24.9); y.fit('ulq6', 5, -4.6, 24.9); } else { y.pole(-33.6, 0, 22, 36.6, 0.36, 0.14); y.legs(-33.6, 29, 3, 1.6, 23.6, 0.16); y.yard(-33.6, 33.4, 3.6); y.plat(oct(-37, -33, 0.8, 0.8, 0.3), 33.6, { rail: 'open' }); y.fit('sg', -33.6, 0, 36.6); } y.aerial(-1.6, 46, 0.9, -33.6, 33.4, 3.2);
+  y.arm(ARMS); if (!late) two((s) => { for (const [x, yy, z] of [[-39.6, 2.2, 13.9], [-22, 6.9, 13.9], [-9.4, 4.4, 17.2], [14.6, 4.9, 17.9], [78, 4, y.z(78)], [-122.5, 2.6, y.z(-122)]] as const) y.seat('mk51', x, s * yy, z + 0.3, 0.7, x < -100 ? Math.PI : 0); });
   // Gun nests on the weather deck.
-  two((s) => { nest(y, side([[31, 11.9], [38.4, 9.6], [39, 11.4], [31.4, 14]], s), y.z(34)); nest(y, side([[-51.5, 9.4], [-40.4, 13.2], [-41, 15], [-52.4, 11.2]], s), y.z(-46)); nest(y, side(box(-73, -64.6, 11, 13.4), s), y.z(-70)); y.craft(-10.6, s * 14.9, 6.5, 8.6, 'cover'); y.rafts([20, 23], 12.6, y.z(20)); y.rafts([-24, -29, -36], 12.8, y.z(-30)); g.tube([-88, s * 5, y.z(-88) + 0.7], [-82, s * 5, y.z(-82) + 0.7], 0.5, 0.5, hex(0x8b8f8c), 10); }); nest(y, box(-94, -90, -6.6, 6.6), y.z(-92)); nest(y, box(95.5, 102.5, -3.4, 3.4), y.z(98));
-  two((s) => { y.catapult(-113, s * 9.2, 6.9, 20.7, s * 0.25); y.cowl(41, s * 10.4, 1.4, 0.5); y.shroom(-60, s * 11, 1, 0.6); y.shroom(62, s * 8, 0.9, 0.5); }); y.crane(-132.8, 0, 6.4, 4.4, -121.6, 0, 14.8); g.tube([-132.8, 0, 6.4], [-133.6, 0, 11.4], 0.3, 0.2, p.steel, 6);
+  two((s) => { if (!late) { nest(y, side([[31, 11.9], [38.4, 9.6], [39, 11.4], [31.4, 14]], s), y.z(34)); nest(y, side([[-51.5, 9.4], [-40.4, 13.2], [-41, 15], [-52.4, 11.2]], s), y.z(-46)); nest(y, side(box(-73, -64.6, 11, 13.4), s), y.z(-70)); } y.craft(-10.6, s * 14.9, 6.5, 8.6, 'cover'); y.rafts([20, 23], 12.6, y.z(20)); y.rafts([-24, -29, -36], 12.8, y.z(-30)); g.tube([-88, s * 5, y.z(-88) + 0.7], [-82, s * 5, y.z(-82) + 0.7], 0.5, 0.5, hex(0x8b8f8c), 10); }); if (!late) { nest(y, box(-94, -90, -6.6, 6.6), y.z(-92)); nest(y, box(95.5, 102.5, -3.4, 3.4), y.z(98)); } else { heliDeck(y, -114, y.z(-114) + 0.06, 7); two((s) => hullNo(y, '62', s * 0 + 118, 5.4, 2.6)); }
+  two((s) => { if (!late) y.catapult(-113, s * 9.2, 6.9, 20.7, s * 0.25); y.cowl(41, s * 10.4, 1.4, 0.5); y.shroom(-60, s * 11, 1, 0.6); y.shroom(62, s * 8, 0.9, 0.5); }); y.crane(-132.8, 0, 6.4, 4.4, -121.6, 0, 14.8); g.tube([-132.8, 0, 6.4], [-133.6, 0, 11.4], 0.3, 0.2, p.steel, 6);
   y.breakwater(76, 6, 1.2); y.cables(105, 127.4, 1.7, 1.2, 1); y.anchor(125.5, 7.9, true, 1.25); y.dress(-128, 100, 60, [[-113, 9, 10], [-113, -9, 10]]); y.ensign(-33.6, 30.6, 3); return y;
 }
 /** Stern catapults, crane and the breakwater, chains and rails of a fast battleship. */
@@ -131,10 +134,11 @@ function atlanta(c: ShipClass) {
     m: [[13.4, 10.2, 33, 0, [[28, 3.2], [24, 1.8]]], [-10.8, 13.6, 28.6, 0, [[25, 2.4]]]], a: [['sc2', 13.4, 0, 33], ['sg', -10.8, 0, 28.6]], b: [[4, 6.8, 6, 8], [-3.4, 6.8, 6, 8]], chain: [58, 73], anchor: [73.6, 5.8], ensign: [-10.8, 21.4] }); y.dress(-76, 60, 28); return y;
 }
 function fletcher(c: ShipClass) {
+  /* From the middle of the class on: a lower, square pilot house open all round above. */ const sq = c.id === 'kidd661';
   const y = fit(c, { stem: DCLIP, stern: DST, full: 4, ports: [[24, 50, 3.4], [-52, -30, 1.8]],
-    h: [[sym([[33.4, 1.4], [28, 3.4], [12, 3.7]]), 3, 6.9], [oct(-8.6, 12, 2.6, 2.8, 0.8), 2.8, 5.6], [oct(-34, -8.6, 2.4, 2.6, 0.9), 2.8, 5.6], [oct(-22, -17.1, 1.9, 1.9, 0.6), 5.6, 7.9], [oct(-27.6, -22, 1.9, 1.9, 0.6), 5.6, 7.6], [oct(14.6, 24, 2.9, 2.7, 0.9), 6.9, 9.4], [oval(15, 23.6, 2.7, 2.4, 2.4), 9.4, 11.6, 0.9]],
-    f: [[8.4, 5.6, 14.8, 1.6, 1.15, 0.8], [-5.4, 5.6, 14.4, 1.6, 1.15, 0.8]], d: [['mk37fd', 19.2, 0, 13.4, 1.3, 0], ['mk51', -23, 0, 8.6, 0.4, EN]], m: [[13.8, 6.9, 25, 0, [[20.6, 2.6], [17, 1.6]]]], a: [['sc2', 13.8, 0, 25]], b: [[11.6, 4.9, 5, 6.6]], lamps: [[-3.8, 1.7, 8.4]], chain: [44, 51.6], anchor: [50.6, 4.6], ensign: [13.8, 18] }), p = y.p;
-  two((s) => { y.plat(side(box(15.6, 23.6, 3.3, 5.3), s), 5.9, { rail: 'solid', prop: [[16, s * 5, 3.5], [23, s * 5, 3.6]] }); y.g.box(-46.5, s * 3.1, 3, 6, 0.8, 0.9, p.steel, p.roof); }); y.dress(-52, 46, 20); return y;
+    h: [[sym([[33.4, 1.4], [28, 3.4], [12, 3.7]]), 3, 6.9], [oct(-8.6, 12, 2.6, 2.8, 0.8), 2.8, 5.6], [oct(-34, -8.6, 2.4, 2.6, 0.9), 2.8, 5.6], [oct(-22, -17.1, 1.9, 1.9, 0.6), 5.6, 7.9], [oct(-27.6, -22, 1.9, 1.9, 0.6), 5.6, 7.6], ...(sq ? ([[oct(14.2, 25.2, 3.1, 3.1, 0.5), 6.9, 9.3, 1], [oct(15, 20.6, 1.9, 1.9, 0.5), 9.3, 11]] as [P2[], number, number, number?][]) : ([[oct(14.6, 24, 2.9, 2.7, 0.9), 6.9, 9.4], [oval(15, 23.6, 2.7, 2.4, 2.4), 9.4, 11.6, 0.9]] as [P2[], number, number, number?][]))],
+    f: [[8.4, 5.6, 14.8, 1.6, 1.15, 0.8], [-5.4, 5.6, 14.4, 1.6, 1.15, 0.8]], d: [sq ? ['mk37', 18, 0, 12.8, 1.3, 0] : ['mk37fd', 19.2, 0, 13.4, 1.3, 0], ['mk51', -23, 0, 8.6, 0.4, EN]], m: [[13.8, 6.9, 25, 0, [[20.6, 2.6], [17, 1.6]]]], a: [['sc2', 13.8, 0, 25]], b: [[11.6, 4.9, 5, 6.6]], lamps: [[-3.8, 1.7, 8.4]], chain: [44, 51.6], anchor: [50.6, 4.6], ensign: [13.8, 18] }), p = y.p;
+  if (sq) y.plat(oct(-3.2, 6.4, 5.6, 5.6, 1.4), 6.2, { rail: 'solid', prop: [[-2.4, 5.2, 3], [5.6, 5.2, 3], [-2.4, -5.2, 3], [5.6, -5.2, 3]] }); two((s) => { y.plat(side(sq ? box(18.6, 26.6, 2.6, 5.5) : box(15.6, 23.6, 3.3, 5.3), s), 5.9, { rail: 'solid', prop: [[sq ? 19.4 : 16, s * 5, 3.5], [sq ? 25.8 : 23, s * 5, 3.6]] }); y.g.box(-46.5, s * 3.1, 3, 6, 0.8, 0.9, p.steel, p.roof); }); y.dress(-52, 46, 20); return y;
 }
 function sumner(c: ShipClass) {
   const y = fit(c, { stem: DCLIP, stern: DST, full: 4, ports: [[24, 50, 3.4], [-52, -34, 1.9]],
@@ -148,7 +152,7 @@ function buckley(c: ShipClass) {
 }
 const e = (f: Entry['f'], funnels: V3[], paint = 'USA'): Entry => ({ f, paint, funnels }); void TEAKB;
 export const REFIT_USN: Record<string, Entry> = {
-  iowa: e(iowa, [[-2.6, 0, 28.5], [-28.9, 0, 27.4]]),
+  iowa: e(iowa, [[-2.6, 0, 28.5], [-28.9, 0, 27.4]]), newjersey68: e(iowa, [[-2.6, 0, 28.5], [-28.9, 0, 27.4]], 'usn80'), kidd661: e(fletcher, [[7.6, 0, 14.8], [-6.2, 0, 14.4]]),
   southdakota: e(southdakota, [[-11.6, 0, 28.6]]), washington: e(washington, [[-16.4, 0, 28.6], [-28.6, 0, 27.2]]),
   alaska: e(alaska, [[-16, 0, 29.4]]), baltimore: e(baltimore, [[1, 0, 24], [-17.8, 0, 22.8]]), cleveland: e(cleveland, [[5.4, 0, 22.6], [-7.8, 0, 22.6]]), brooklyn: e(brooklyn, [[3.8, 0, 22.4], [-9.2, 0, 21.6]]), sanfrancisco: e(sanfrancisco, [[12.6, 0, 22.4], [-4.4, 0, 21.4]]), atlanta: e(atlanta, [[8.8, 0, 19.4], [-8, 0, 19.2]]),
   fletcher: e(fletcher, [[7.6, 0, 14.8], [-6.2, 0, 14.4]]), sumner: e(sumner, [[8, 0, 14.8], [-7.8, 0, 14.4]]), buckley: e(buckley, [[2.8, 0, 13]]),

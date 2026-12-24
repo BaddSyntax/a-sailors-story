@@ -13,7 +13,7 @@ import { FLEET_NEW } from './ships_new.ts';
 import { FLEET_LATE } from './ships_late.ts';
 import { FLEET_DESIGN } from './ships_design.ts';
 import { FLEET_PLAN } from './plans.ts';
-import { FLEET_USF } from './ships_us_flights.ts';
+import { FLEET_USF, lateUsn } from './ships_us_flights.ts';
 import { FLEET_SUBS } from './plans_subs.ts';
 import { FLEET_AMPH } from './ships_amph.ts';
 export { hullAt, TYPE_NAME } from './shipdef.ts';
@@ -93,5 +93,6 @@ export const SHIPS: Record<string, ShipClass> = {
     mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 5.75, 90, 60, 'torp'), ...add('de20sub', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20sub', -66, 10, 6, 120, 90, 'aa20')],
   }, { ...L, torp: 'Torpedoes' });
 }
+Object.assign(SHIPS, lateUsn(SHIPS.iowa, SHIPS.fletcher));
 // Tubes that train lie fore and aft until there is something to shoot at. Ships built from plans get this from the layout.
-for (const id of ['iowa', 'fletcher', 'bismarck', 'tirpitz', ...[FLEET2, FLEET_IJN, FLEET3, FLEET_WW2B, FLEET_CW, FLEET_CV, FLEET_WW1, FLEET_NEW, FLEET_LATE, FLEET_AMPH, FLEET_USF].flatMap((f) => Object.keys(f))]) for (const m of SHIPS[id]?.mounts ?? []) { const w = WEAPONS[m.w]; if (w.kind === 'torp' && w.train && m.z > 0 && m.stow === undefined) m.stow = m.x >= 0 ? 0 : 180; }
+for (const id of ['iowa', 'fletcher', 'kidd661', 'bismarck', 'tirpitz', ...[FLEET2, FLEET_IJN, FLEET3, FLEET_WW2B, FLEET_CW, FLEET_CV, FLEET_WW1, FLEET_NEW, FLEET_LATE, FLEET_AMPH, FLEET_USF].flatMap((f) => Object.keys(f))]) for (const m of SHIPS[id]?.mounts ?? []) { const w = WEAPONS[m.w]; if (w.kind === 'torp' && w.train && m.z > 0 && m.stow === undefined) m.stow = m.x >= 0 ? 0 : 180; }

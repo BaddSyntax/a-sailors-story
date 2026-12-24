@@ -59,3 +59,17 @@ export const FLEET_USF: Record<string, ShipClass> = {
     radar: [r('SPS-10 surface search', 42, 29), r('SPG-53 fire control', 34, 17, true)],
   }, ['phalanx', 'harpoon13'], [at(on('bpdms', -59.4, 0, 0, 180, 145, 'sam'), 5.3)]),
 };
+/** The same for the two that are defined in ships.ts itself. */
+export const lateUsn = (iowa: ShipClass, fletcher: ShipClass): Record<string, ShipClass> => ({
+  newjersey68: from(iowa, {
+    id: 'newjersey68', name: 'USS New Jersey', era: 'Cold War', year: 1968, std: 48425, full: 57500, crew: 1626, air: undefined, defense: 1, ecm: 0.2,
+    batch: ['iowa', 'Vietnam, 1968', 'All the 40 mm and 20 mm guns gone, new radars, and a helicopter deck in place of the catapults.'],
+    blurb: 'Brought back for one tour off Vietnam, the only battleship at work in the world. In 120 days on the gun line she fired nearly six thousand 16-inch shells, more than in the whole of the Second World War.',
+    radar: [r('SPS-10 surface search', 42, 40), r('Mk 13 fire control', 40, 35, true)],
+  }, ['us40q', 'us20'], []),
+  kidd661: from(fletcher, {
+    id: 'kidd661', name: 'USS Kidd', year: 1945, std: 2325, full: 2980, crew: 329,
+    batch: ['fletcher', 'Square bridge, 1945', 'A lower square bridge open all round for watching the sky, and two quadruple 40 mm in place of five torpedo tubes.'],
+    blurb: 'Named for the admiral killed in Arizona, she flew a pirate flag. A suicide aircraft hit her forward boiler room off Okinawa in April 1945; she lies at Baton Rouge today, rebuilt to look as she did that summer.',
+  }, ['us40t', 'us20', 'mk15'], [{ ...at(on('mk15', -12.2, 0, 0, 90, 180, 'torp'), 6.2), stow: 180 }, at(on('us40t', -25.4, 0, 0, 180, 160, 'aa40'), 8.3), ...both('us40t', 22.6, 4.1, 0, 60, 80, 'aa40').map((m) => at(m, 6)), ...both('us40q', 1.6, 2.9, 0, 90, 80, 'aa40').map((m) => at(m, 6.3)), ...both('us20t', -5, 5, 0, 90, 85, 'aa20').map((m) => at(m, 3.1)), at(on('us20t', -49, 0, 0, 180, 120, 'aa20'), 3.1)]),
+});
