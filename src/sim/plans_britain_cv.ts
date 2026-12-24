@@ -1,6 +1,8 @@
 import type { Plan } from './shipplan.ts';
 
 /* British and Commonwealth aircraft carriers, measured from the drawings in Conway. */
+/** Lines shared by the Invincible class. */
+const INV = { rake: 10.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.12, run: 0.44, ent: 0.46, full: 5.8, flare: 0.25, form: 'cr' } as const;
 export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'hermes24', name: 'HMS Hermes (1940)', cls: 'Hermes', nation: 'Britain', type: 'CV', year: 1940, dim: [182.9, 21.4, 5.7], t: [10850, 13000], kts: 25, power: '40,000 shp, 2 shafts', crew: 664, range: '6,000 nm at 18 kts', arm: [76, 25, 0, 0.05],
@@ -367,9 +369,9 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   },
   {
     id: 'invincible', name: 'HMS Invincible', cls: 'Invincible class', nation: 'Britain', type: 'CV', year: 1982, dim: [209.1, 27.5, 7.3], t: [16860, 20600], kts: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 1051, range: '7,000 nm at 19 kts', arm: [0, 0, 0, 0.15],
-    blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier, and as good as sold to Australia when she was sent to the Falklands. The ramp at the bow lets a loaded Sea Harrier leap off a deck half the usual length.',
+    blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier, and as good as sold to Australia when she was sent to the Falklands. The ramp at the bow lets a Sea Harrier leap off half the usual deck.',
     air: [['sharrier', 8], ['seaking', 9]],
-    hull: { z: [0, 11, 84.2, 11, 84.2, 14.5, 100, 14.9], rake: 10.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.12, run: 0.44, ent: 0.46, full: 5.8, flare: 0.25, form: 'cr' }, smooth: 1, num: ['R05', { x: 92.4, h: 2 }],
+    hull: { z: [0, 11, 84.2, 11, 84.2, 14.5, 100, 14.9], ...INV }, smooth: 1, num: ['R05', { x: 92.4, h: 2 }],
     fd: {
       z: 14.7, port: [0.4, 13.6, 3, 15.3, 16, 16.8, 88.9, 16.8], star: [0.4, 11, 1, 14.4, 3, 15.4, 16, 16.7, 84.2, 16.7, 84.8, 3.4, 88.9, 3.4], hangar: [14, 78, 10.4, 7.4], sides: 'hull', flare: 5, lifts: [[27, 5, 17.5, 9.7], [66, 0.1, 17.5, 9.7]],
       num: 'N/R05', ramp: [76, 88.8, 2, 3.4, 16.4], stuff: 'steel', marks: 'jump',
@@ -385,7 +387,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     id: 'illustrious14', name: 'HMS Illustrious (2014)', cls: 'Invincible class', nation: 'Britain', type: 'CV', role: 'Helicopter carrier', year: 2014, dim: [209.1, 27.5, 7.5], t: [16860, 22000], kts: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 730, range: '7,000 nm at 19 kts', arm: [0, 0, 0, 0.15],
     blurb: 'The last of three sisters, in her last year. With the Harriers sold she carried helicopters only, and she left the fleet in August 2014, as Queen Elizabeth was being finished.',
     air: [['merlin', 6], ['ah64', 3], ['ch47', 2], ['lynx', 3]],
-    hull: { z: [0, 11, 88.6, 11, 88.6, 14.6, 100, 14.9], rake: 10.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.12, run: 0.44, ent: 0.46, full: 5.8, flare: 0.25, form: 'cr' }, smooth: 1, num: ['R06', { x: 92.4, h: 2 }],
+    hull: { z: [0, 11, 88.6, 11, 88.6, 14.6, 100, 14.9], ...INV }, smooth: 1, num: ['R06', { x: 92.4, h: 2 }],
     fd: {
       z: 14.7, port: [0.4, 13.6, 3, 15.3, 16, 16.8, 88.9, 16.8], star: [0.4, 11, 1, 14.4, 3, 15.4, 16, 16.7, 88.9, 16.7], hangar: [14, 78, 10.4, 7.4], sides: 'hull', flare: 5, lifts: [[27, 5, 17.5, 9.7], [66, 0.6, 17.5, 9.7]],
       num: 'L/R06', ramp: [74.5, 88.8, 2.9, 2.7, 16.4], stuff: 'steel', marks: 'jump',
