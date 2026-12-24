@@ -108,10 +108,19 @@ fr305_40t|France|1902|Twin turret with which French battleships went over to fou
 fr194_40 fr194_40t|France|1896|Main gun of the French armored cruisers and second battery of the last battleships with mixed guns.
 fr164_45 fr164_45c fr164_45t|France|1896|Common French medium gun, behind shields, in the ship's side and in small turrets.
 fr138_45|France|1893|Quick-firing gun in small turrets along the sides of French battleships.
+it164c it164|Italy|1862|Cast-iron rifled gun with hoops, the common broadside piece of the Italian fleet at Lissa in 1866.
+it220|Italy|1870|Armstrong muzzle-loader that Italy fitted in the 1870s in place of a row of lighter guns.
+it229s|Britain|1865|Armstrong muzzle-loader firing a 300-pound shell. Affondatore carried one in each of her two turrets.
+it254_40t it254_40|Britain|1893|Armstrong gun of the light Italian battleships and of the first Garibaldi class cruisers.
+it305_40|Britain|1903|Armstrong gun in a single turret at each end of a fast battleship, trained and loaded by electric power.
 it203_45t|Britain|1906|Twin turrets with this gun stood along the sides of fast Italian battleships.
 fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
 it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
 it120_50c it120_50|Britain|1909|Armstrong gun sold widely, in the sides of battleships and on the decks of scouts and destroyers.
+uk92_31t|Britain|1883|Twin turret on armoured trunks, worked by water pressure, made for the two Brazilian turret ships.
+fr270_34|France|1888|Slow-firing Canet gun on an armoured barbette under a light steel hood.
+cn120_45t|France|1890|Small electric twin turret with Armstrong quick-firing guns, fitted in Capitan Prat, the first ship to have such turrets.
+it102_45t|Italy|1923|Two 4-inch guns in one mounting behind one shield, first carried by the Curtatone class.
 it102_45|Italy|1917|Common gun of Italian destroyers from the First World War, also sent abroad with ships built in Italy.
 it76_50|Italy|1911|Light gun for torpedo defense, later set on mountings that could rise against aircraft.
 uk4_50c|Britain|1913|Vickers gun along the sides of the small Spanish dreadnoughts.
