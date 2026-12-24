@@ -255,7 +255,7 @@ export function iowa84(c: ShipClass): Yard {
 
 /** Zumwalt: sides leaning in all the way up, a faceted deckhouse with its windows and arrays flush in the walls, and the launch cells along the deck edges. */
 export function zumwalt(c: ShipClass): Yard {
-  const { y, g, p, S, lite } = usn(c, { rake: [-9, 0.6], flare: 1, rails: [0, 0], side: hex(0x737d83), deck: hex(0x565f64), keep: () => 0 }), D = y.z(0), R = 13.4, T = 26.8;
+  const { y, g, p, S, lite } = usn(c, { rake: [-8, 0.6], tuck: true, flare: 1, rails: [0, 0], side: hex(0x737d83), deck: hex(0x565f64), keep: () => 0 }), D = y.z(0), R = 13.4, T = 26.8;
   // A strip let into the wall between foot points a, b and roof points ta, tb, from s0 to s1 along it.
   const strip = (a: P2, b: P2, z0: number, ta: P2, tb: P2, z1: number, s0: number, s1: number, lo: number, hi: number, n: number, col: V3, k: number) => { let nx = b[1] - a[1], ny = a[0] - b[0]; const l = Math.hypot(nx, ny), mx = (a[0] + b[0]) / 2 - (ta[0] + tb[0]) / 2, my = (a[1] + b[1]) / 2 - (ta[1] + tb[1]) / 2; nx /= l; ny /= l; if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; } const at = (u: number, z: number): V3 => { const h = (z - z0) / (z1 - z0), px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u, qx = ta[0] + (tb[0] - ta[0]) * u, qy = ta[1] + (tb[1] - ta[1]) * u; return [px + (qx - px) * h + nx * 0.05, py + (qy - py) * h + ny * 0.05, z]; }; const left = (b[0] - a[0]) * ny - (b[1] - a[1]) * nx < 0; for (let i = 0; i < n; i++) { const w = (s1 - s0) / n, u0 = s0 + w * (i + 0.06), u1 = s0 + w * (i + 0.94), A = at(u0, lo), B = at(u1, lo), C = at(u1, hi), E = at(u0, hi); if (left) g.quad(A, B, C, E, col, k); else g.quad(B, A, E, C, col, k); } };
   // Lower house, as wide as the deck allows, with the twin hangar in its after end.
@@ -268,7 +268,7 @@ export function zumwalt(c: ShipClass): Yard {
   const zr = R; two((s) => { g.cyl(-44.8, s * 5.4, zr - 0.05, zr + 0.5, 1.2, 1.1, S, p.roof, K.STEEL, 1, 16); y.light(-30, s * 5.6, zr); });
   // Armoured compartments of the launch modules, flush in the deck at its edges.
   two((s) => { for (const m of c.mounts.filter((k) => k.w.startsWith('mk57') && k.y * s > 0)) g.box(m.x, m.y, y.z(m.x), 4.36, 2.3, 0.02, shade(p.roof, 0.8), shade(p.roof, 0.8), K.DECK); });
-  const f = y.z(-66) + 0.05; heliDeck(y, -66, f, 6.6); two((s) => line(g, [-90, s * 6.6], [-51, s * 7.2], f, 0.16)); deckNet(y, -90, -72, f, (x) => y.hb(x)); hullNo(y, '1000', 60, 4.9, 1.9); y.clutter(56, 82, 6, []); tail(y, -84, ['slq25']); y.flag('USA', -0.2, T + 2.6, 1.6); return y;
+  const f = y.z(-66) + 0.05; heliDeck(y, -66, f, 6.6); two((s) => line(g, [-90, s * 6.6], [-51, s * 7.2], f, 0.16)); deckNet(y, -90, -72, f, (x) => y.hb(x)); hullNo(y, '1000', 60, 4.9, 1.9); y.clutter(56, 72, 6, []); tail(y, -84, ['slq25']); y.flag('USA', -0.2, T + 2.6, 1.6); return y;
 }
 
 /** Avenger: wooden minehunter with a gallery deck along her sides, one tapering stack, a lattice mast and a stern full of sweep gear. */

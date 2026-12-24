@@ -14,8 +14,8 @@ import { DK, GLASS, WHITE, around, house, openRail, pipe, platform, sym, trim } 
 export const USN = hex(0x868f93), USD = hex(0x4c5459), BOOT = hex(0x1b1d1f), RED = hex(0x6a3029), PALE = hex(0xd3d6d2), BLK = hex(0x1b1d1f);
 export const two = (f: (s: number) => void) => { f(1); f(-1); };
 export interface Ship { y: Yard; g: Geo; p: Paint; S: V3; lite: V3 }
-export function usn(c: ShipClass, o: { rake: [number, number]; flare?: number; steps?: number[]; rails?: [number, number]; side?: V3; deck?: V3; roof?: V3; keep?: (w: string) => number }): Ship {
-  const p = { ...PAINT.usn80, roof: o.roof ?? hex(0x565f65) }, y = new Yard(c, p, o.deck ?? USD, K.DECK); y.paint = 'usn80'; y.steps = o.steps ?? [];
+export function usn(c: ShipClass, o: { rake: [number, number]; tuck?: boolean; flare?: number; steps?: number[]; rails?: [number, number]; side?: V3; deck?: V3; roof?: V3; keep?: (w: string) => number }): Ship {
+  const p = { ...PAINT.usn80, roof: o.roof ?? hex(0x565f65) }, y = new Yard(c, p, o.deck ?? USD, K.DECK); y.paint = 'usn80'; y.steps = o.steps ?? []; y.tuck = !!o.tuck;
   y.hull(o.side ?? USN, BOOT, RED, 0.25, o.rake[0], o.rake[1], o.flare ?? 1.4); const [a, b] = o.rails ?? [-c.L * 0.49, c.L * 0.48]; y.rails(a, b, 2.3);
   mountsBase(y, o.keep ?? ((w) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal > 90 && !w.endsWith('c') ? -k.size * 0.42 : 0; })); return { y, g: y.g, p, S: p.steel, lite: shade(p.steel, 1.1) };
 }
