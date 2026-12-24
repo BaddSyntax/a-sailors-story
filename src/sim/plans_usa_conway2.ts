@@ -63,6 +63,7 @@ export const PLANS_USA_CONWAY2: Plan[] = [
   },
   {
     id: 'panay28', name: 'USS Panay', cls: 'Panay class', nation: 'USA', type: 'PG', role: 'River gunboat', year: 1928, paint: 'white', dim: [58.2, 8.6, 1.6], t: [450, 474], kts: 15, power: '2,250 ihp, 2 shafts, triple expansion', crew: 59,
+    batch: ['panay28', 'Panay and Oahu', 'The middle pair of the six gunboats of 1926, 58 metres long and good for 15 knots.'],
     blurb: 'Built at Shanghai to guard American trade on the Yangtze. Japanese aircraft bombed and sank her above Nanking on 12 December 1937, with her flags painted large on the awnings, and a newsreel man aboard filmed it.',
     hull: { z: [0, 2.2, 50, 2.1, 100, 3.6], rake: 0.8, stern: 'round', ports: 1, form: 'tub', sd: 0.6, sw: 0.4, full: 2 },
     parts: [['h', 7, 78, 0.8, 2.4, { rail: 1 }], ['h', 18, 72, 0.66, 2.3, { rail: 1 }], ['b', 58, 72, 0.56, 'open', 1, { top: 9.8 }], ['f', 40, 13.8, 2.1, 1.9, { cap: 'band', base: 0.5 }], ['f', 48.4, 13.8, 2.1, 1.9, { cap: 'band', base: 0.5 }], ['m', 23, 17, 'pole', { yards: [15, 1.4] }], ['m', 59.6, 22, 'pole', { yards: [18, 2.4] }], ['v', [20, 29.6, 35.6], 0.3, 0.45], ['l', [70], 0, 0.4], ['o', [28], 0.8, 6, 0.5]],

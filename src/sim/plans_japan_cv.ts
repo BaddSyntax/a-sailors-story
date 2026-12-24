@@ -130,7 +130,7 @@ export const PLANS_JAPAN_CV: Plan[] = [
     guns: [['jp10_65', [24, 32.4, 72], 1], ['jp25tr', [11.6, 14.4, 17.4], 1], ['jp25tr', [39.8, 43], 1], ['jp25tr', [80, 83], 1]],
   },
   {
-    id: 'chitose', name: 'Chitose', cls: 'Chitose class', nation: 'Japan', type: 'CV', year: 1944, dim: [192.5, 20.8, 7.5], t: [11190, 15300], kts: 29, power: '56,800 hp, 2 shafts, steam and diesel', crew: 800, range: '11,000 nm at 18 kts',
+    id: 'chitose', name: 'Chitose', cls: 'Chitose class', batch: ['chitose', 'Light carrier', 'Rebuilt in 1943 with a hangar and a flight deck.'], nation: 'Japan', type: 'CV', year: 1944, dim: [192.5, 20.8, 7.5], t: [11190, 15300], kts: 29, power: '56,800 hp, 2 shafts, steam and diesel', crew: 800, range: '11,000 nm at 18 kts',
     blurb: 'Began as a seaplane tender with a secret bay of midget submarines and came back from the yard in 1944 as a light carrier. She and her sister Chiyoda were both lost off Cape Engano on 25 October 1944.',
     air: [['a6m5', 21], ['kate', 6], ['b6n', 3]],
     hull: { z: [0, 6.4, 20, 6.6, 60, 6.4, 82, 7.4, 100, 8.2], rake: 3.4, bow: 'raked', stern: 'cruiser', ports: 1, sd: 0.7, sw: 0.2, form: 'cr' },

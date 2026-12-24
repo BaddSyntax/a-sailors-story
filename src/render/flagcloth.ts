@@ -6,7 +6,7 @@ import { clamp, smooth } from '../sim/math.ts';
 /** A flag on its staff: hoist in ship metres and the size of the cloth. */
 export interface FlagSpot { nation: string; x: number; /** off the centreline, to port */ y?: number; z: number; s: number }
 /** The ensign flown in a given year. */
-export const ensign = (nation: string, year: number): R[] => FLAGS[nation + (year < 1918 ? '-old' : year < 1950 ? '-mid' : '')] ?? FLAGS[nation] ?? FLAGS.Germany;
+export const ensign = (nation: string, year: number): R[] => FLAGS[nation + (year < (nation === 'China' ? 1912 : 1918) ? '-old' : year < 1950 ? '-mid' : '')] ?? FLAGS[nation] ?? FLAGS.Germany;
 
 const W = 96, H = 64, cloth = new Map<string, THREE.DataTexture>();
 /** Painted pixels of an ensign, bottom row first. */

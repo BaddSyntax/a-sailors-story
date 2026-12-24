@@ -82,6 +82,10 @@ jpmine|Japan|1933|Moored contact mine with horns, laid over the stern from rails
 ru6_28|Russia|1877|Early Obukhov breech-loader of the clippers and corvettes that cruised in the Pacific.
 ru203_22 ru203_22c|Russia|1870|Among the first rifled breech-loaders at sea. The first came from Krupp, and the Obukhov works near St Petersburg soon copied them.
 ru6_23 ru6_23c|Russia|1870|The smaller mate of the 8-inch gun in the ironclads and clippers of the 1870s.
+ru6_50r|Russia|1910|The end turrets of the big Amur monitors. No other river gunboat of the time carried anything as heavy.
+ru120_50r|Russia|1910|A pair of long guns in a low round turret, two of them to each Amur monitor.
+ru120_45r|Russia|1908|The Canet gun of the cruisers behind thin plates that keep out rifle fire on a river.
+ru305_20|Russia|1875|The heavier gun of the second round ironclad. Two stood side by side in the open ring amidships, each on its own slide, and it took ten minutes to load and lay one.
 ru280_20|Russia|1873|One of a pair of guns on separate slides in an open armored ring. The locks of the turntables were weak, and a story grew that the ship spun when she fired.
 ru229_20e|Russia|1867|Rifled guns put into the American-pattern turrets of the Russian monitors in place of their first smooth-bores.
 de88_76t|Germany|1932|Twin gun on a stabilized mounting, able to follow aircraft while the ship rolled.
