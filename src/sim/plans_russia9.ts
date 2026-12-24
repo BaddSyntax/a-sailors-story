@@ -75,7 +75,7 @@ export const PLANS_RUSSIA9: Plan[] = [
   {
     id: 'popov', name: 'Vice-Admiral Popov', cls: 'Novgorod class', nation: 'Russia', type: 'BB', role: 'Circular coast defence ship', year: 1876, paint: 'victorian', dim: [36.6, 36.6, 4.1], t: [3550, 3550], kts: 8, power: '4,500 ihp, 6 shafts, horizontal compound', crew: 203, arm: [406, 70, 406],
     batch: ['novgorod', 'Vice-Admiral Popov', 'The second round ship is six metres wider, with 12 inch guns in place of 11 inch and thicker armor.'],
-    blurb: 'The larger of the two round ironclads, named after the admiral who thought of them. She stood guard at the mouth of the Dnieper in the war of 1877, and spent the rest of her days as a curiosity in the harbor of Nikolaev.',
+    blurb: 'Round on purpose: 36.6 m long and 36.6 m wide. She was the larger of two circular ironclads, named after the admiral who thought of them. She stood guard at the mouth of the Dnieper in the war of 1877, and spent the rest of her days as a curiosity in the harbor of Nikolaev.',
     hull: { z: [0, 1.7, 100, 1.7], rake: 0.2, over: 0.2, bow: 'plumb', stern: 'cruiser', ports: 0, plank: true, form: 'tub', disc: true },
     parts: [['h', 44, 70, 0.27, 2.2, { r: 2 }], ['h', 12, 38, 0.4, 2.2, { r: 2 }], ['h', 79, 94, 0.26, 1.2], ['f', 32, 13, 2.2, 2.2, { y: 0.3 }], ['m', 22, 18, 'pole', { yards: [14, 2.4] }], ['o', [26], 0.6, 7, 1.2], ['v', [40, 74], 0.3, 0.45], ['b', 13, 20, 0.26, 'fly', 1, { top: 8 }]],
     guns: [['ru305_20', 58, 0.1, 0.05, { face: 0 }], ['uk12pdr', [86], 0.12, 0.05], ['uk12pdr', [66, 48], 0.7, 0.05], ['uk47mm', [31], 0.74, 0.05]],
