@@ -43,6 +43,7 @@ export const AMPH: Record<string, Amph> = {
   raleigh62: { dock: { at: 'stern', x: -76.4, half: 7.6, z: 0.4, top: 8.4, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 932, sink: 2.2 },
   anchorage: { dock: { at: 'stern', x: -82.5, half: 7.6, z: 0.4, top: 7.2, deep: 120 }, stock: [['lvtp7', 12], ['lcu', 3]], davits: [], troops: 376, sink: 2.1 },
   desoto: { dock: { at: 'bow', x: 62, half: 2.8, z: 0.9, top: 5.6, deep: 60, doors: true }, stock: [['lvt4', 14]], davits: dv('lcvp', [-43, -31], 10.3, 9.2), troops: 634, sink: 0.6 },
+  cabosanantonio: { dock: { at: 'bow', x: 62.4, half: 2.8, z: 0.9, top: 5.4, deep: 60, doors: true }, stock: [['lvtp7', 20]], davits: dv('lcvp', [-49, -37], 9.8, 9.4), troops: 700, sink: 0.6 },
   lsm: { dock: { at: 'bow', x: 29, half: 2.2, z: 0.6, top: 3.1, deep: 38, doors: true }, stock: [['lvt4', 3]], davits: [], troops: 54, sink: 0.4 },
   type071: { dock: { at: 'stern', x: -103, half: 8.6, z: 0.3, top: 9.6, deep: 72 }, stock: [['zbd05', 12], ['type726', 4]], davits: [], troops: 700, sink: 2 },
 };
