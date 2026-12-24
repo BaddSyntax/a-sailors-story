@@ -1,7 +1,9 @@
-import { cap, fleet, strike } from './planes_kit.ts';
+import { cap, fleet, scout, strike } from './planes_kit.ts';
 
 /** Soviet aircraft added in the fourth round. */
 export const EAST_THIRD_AIR = fleet({
   i153: { name: 'I-153 Chaika', nation: 'USSR', year: 1939, kind: 'prop', job: 'Fighter', crew: 1, size: [6.17, 10], perf: [160, 240, 15, 10700, 2.5], body: [0.5, 0.8, 4], guns: [0.024, 0.4], gas: 210, blurb: 'Biplane with a gull upper wing and wheels that fold away. Baltic and Black Sea Fleet regiments sent it against minesweepers and landing barges with rockets under the wings.', loads: [strike('rocket', '8 × 82 mm rockets', 'rs82*8'), cap()] },
   mig3: { name: 'MiG-3', nation: 'USSR', year: 1941, kind: 'prop', job: 'Fighter', crew: 1, size: [8.25, 10.2], perf: [190, 345, 13, 12000, 2.1], body: [0.34, 0.9, 4], guns: [0.02, 0.4], gas: 463, blurb: 'Fast high up and heavy low down, where most of the fighting was. The Black Sea Fleet used it over Sevastopol and Odessa in 1941.', loads: [cap(), strike('bomb', 'Two FAB-100 bombs', 'fab100*2')] },
+  kor1: { name: 'KOR-1 (Be-2)', nation: 'USSR', year: 1936, kind: 'prop', job: 'Ship floatplane', crew: 2, size: [8.9, 11], perf: [110, 150, 4.5, 6600, 5], body: [0.28, 0.75, 8], guns: [0.004, 0.15], float: true, gas: 380, blurb: 'First Soviet aircraft meant for the catapults of cruisers. It handled badly on the water, and in 1941 several were put on wheels to attack troops at Odessa.', loads: [scout(), strike('bomb', 'Two FAB-100 bombs', 'fab100*2')] },
+  kor2: { name: 'KOR-2 (Be-4)', nation: 'USSR', year: 1941, kind: 'prop', job: 'Ship flying boat', crew: 2, size: [10.5, 12], perf: [120, 193, 6.8, 8100, 5], body: [0.26, 0.8, 9], guns: [0.004, 0.15], float: true, gas: 460, blurb: 'Small flying boat with one engine on a pylon, made to be fired from the catapults of the Kirov class. It also hunted submarines in the Black Sea.', loads: [scout(), strike('bomb', 'Four FAB-100 bombs', 'fab100*4')] },
 });
