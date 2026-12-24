@@ -10,7 +10,7 @@ export const shade = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 
 /** Collects flat-shaded triangles with a color and a surface kind. x bow, y port, z up. */
 /** A part that turns, built round its own axis and placed on the aircraft. `rate` in rad/s; blades 0 for a radar dish. */
-export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y' | 'z'; rate: number; blades: number; r: number }
+export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y' | 'z'; rate: number; blades: number; r: number; /** the axis leans this far (radians) round the fore-and-aft line, as on a canted tail rotor */ tilt?: number; /** nose-up lean of the axis (radians), for an aircraft sitting on its tail wheel */ pitch?: number }
 export class Geo {
   movers: Mover[] = [];
   p: number[] = []; n: number[] = []; c: number[] = []; k: number[] = [];
