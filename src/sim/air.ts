@@ -1,3 +1,5 @@
+import { circle } from './drones.ts';
+import { fired } from './score.ts';
 import { missilePoints } from './damage.ts';
 import type { Contact, Shell, Ship, World } from './world.ts';
 import { DT } from './world.ts';
@@ -15,7 +17,7 @@ import { fetch, floatStep, waterside } from './floats.ts';
 import { canArm, draw, giveBack } from './stores.ts';
 import { GIVE, goHome, refuel, supportTick } from './support.ts';
 
-export interface Flight { id: number; side: number; home: number; type: string; load: Load; targetId: number; area: { x: number; y: number }; phase: 'form' | 'out' | 'attack' | 'station' | 'home'; size: number; left: number; t0: number; lost: number; /** when a strike began searching for its target */ hunt?: number; /** strike flight these fighters guard */ escort?: number; /** seconds of briefing and arming before the first aircraft moves */ prep?: number; /** airfield this shore-based flight came from */ base?: { x: number; y: number }; /** sent up by a standing order */ std?: 'cap' | 'aew' | 'asw' | 'scout' | 'alert' | 'tank' }
+export interface Flight { id: number; side: number; home: number; type: string; load: Load; targetId: number; area: { x: number; y: number }; phase: 'form' | 'out' | 'attack' | 'station' | 'home'; size: number; left: number; t0: number; lost: number; /** when a strike began searching for its target */ hunt?: number; /** strike flight these fighters guard */ escort?: number; /** seconds of briefing and arming before the first aircraft moves */ prep?: number; /** a harmless practice target that only circles */ drone?: { x: number; y: number; r: number; z: number }; /** airfield this shore-based flight came from */ base?: { x: number; y: number }; /** sent up by a standing order */ std?: 'cap' | 'aew' | 'asw' | 'scout' | 'alert' | 'tank' }
 /** Standing orders: what the ship keeps in the air or on deck without being asked. */
 export interface Standing { /** fighters on station */ cap: number; /** fighters manned on deck, for launch in minutes */ alert: number; aew: boolean; asw: boolean; scout: boolean; tank: boolean; /** patrol station, metres east and north of the ship */ capX: number; capY: number; next: number; /** turn into the wind by itself whenever flying needs it */ wind: boolean; need: number; back: number | null }
 export const PREP = 120;
@@ -63,7 +65,7 @@ function spawn(w: World, s: Ship, f: Flight, q?: { x: number; y: number; r: numb
 /** Once a second. */
 export function airTick(w: World) {
   for (const s of w.ships) {
-    if (!s.air.length || s.sunk || s.out) continue;
+    if (!s.air.length || s.sunk || s.out || s.target) continue;
     for (const g of s.air) { const n = g.turn.filter((q) => q <= w.t).length; if (n) { g.ready += n; g.turn = g.turn.filter((q) => q > w.t); } }
     if (s.deck) deckTick(w, s, (type) => !!deckState(w, s, PLANES[type])); else if (!s.floats) { const f = w.flights.find((q) => q.home === s.id && q.left > 0 && !deckState(w, s, PLANES[q.type])); if (f && w.t >= s.nextLaunch) spawn(w, s, f); }
     if (w.tick % 50 === s.id % 5 * 10) standing(w, s); if (!s.ai && s.std.wind) intoWind(w, s);
@@ -82,7 +84,7 @@ const isMsl = (id: string) => WEAPONS[id]?.kind === 'msl', isAAM = (id: string) 
 const go = (p: Plane, x: number, y: number, z: number, v: number) => { p.gx = x; p.gy = y; p.gz = z; p.gv = v; };
 
 function brain(w: World, f: Flight, ps: Plane[]) {
-  if (!ps.length) return; const t = PLANES[f.type], home = w.ships[f.home], hb = f.base ?? home, lead = ps[0], helo = t.kind === 'helo', c = f.targetId >= 0 ? w.contact(f.side, f.targetId) : undefined;
+  if (!ps.length) return; if (f.drone) { circle(f, ps); return; } const t = PLANES[f.type], home = w.ships[f.home], hb = f.base ?? home, lead = ps[0], helo = t.kind === 'helo', c = f.targetId >= 0 ? w.contact(f.side, f.targetId) : undefined;
   if (c) f.area = contactAt(w, c); if (f.targetId >= 0 && (w.ships[f.targetId].sunk || w.ships[f.targetId].out)) { f.targetId = -1; if (f.load.role === 'strike') f.phase = 'home'; }
   const cruiseZ = helo ? 300 : f.load.role === 'strike' && has(lead, isTorp) ? 1200 : t.kind === 'jet' ? (f.load.role === 'cap' ? 9000 : f.load.role === 'asw' ? 600 : 6000) : f.load.role === 'asw' ? 450 : isAew(t) ? 7500 : f.load.role === 'tanker' ? 6500 : 3600;
   if (f.phase === 'form' && f.escort === undefined && (f.left === 0 || w.t - f.t0 > (w.ships[f.home].deck ? 1100 : 420)) && w.t - f.t0 > 20 && w.planes.some((p) => p.flight === f)) f.phase = 'out';
@@ -123,7 +125,7 @@ function attack(w: World, p: Plane, f: Flight, c?: Contact) {
     // Split either side of the bow and drop on a converging track.
     const w0 = WEAPONS[p.stores.find((s) => isTorp(s.w) && s.n > 0)!.w] as Torpedo, side = p.slot % 2 ? 1 : -1, rel = Math.abs(wrap(bearing(X, Y, p.x, p.y) - tgt.hdg)), lead = d / t.cruise, ox = X + vx * lead + Math.sin(tgt.hdg + side * 1.0) * 3200, oy = Y + vy * lead + Math.cos(tgt.hdg + side * 1.0) * 3200;
     if (p.passes === 0 && d > 3600 && rel > 0.5 + 0.8) { go(p, ox, oy, 150, t.max * 0.9); return; } p.passes = Math.max(p.passes, 1);
-    const v = w0.speed * KTS, run = d / v, ax = X + vx * run, ay = Y + vy * run; go(p, ax, ay, 60, 105); if (d < 1150 && p.z < 120) { take(p, isTorp); const h = bearing(p.x, p.y, ax, ay) + w.rng.gauss() * 0.045; w.torps.push({ w: w0, from: f.home, x: p.x, y: p.y, hdg: h, run: 0, aliveT: -1, depth: 3, tgt: -1, spin: 0 }); w.events.push({ k: 'launch', x: p.x, y: p.y }); away(w, p, tgt); }
+    const v = w0.speed * KTS, run = d / v, ax = X + vx * run, ay = Y + vy * run; go(p, ax, ay, 60, 105); if (d < 1150 && p.z < 120) { take(p, isTorp); const h = bearing(p.x, p.y, ax, ay) + w.rng.gauss() * 0.045; w.torps.push({ w: w0, from: f.home, x: p.x, y: p.y, hdg: h, run: 0, aliveT: -1, depth: 3, tgt: -1, spin: 0 }); fired(w.ships[f.home], w0.id, tgt.id); w.events.push({ k: 'launch', x: p.x, y: p.y }); away(w, p, tgt); }
     return;
   }
   if (p.mode === 'dive') {
@@ -150,7 +152,7 @@ function strafe(w: World, p: Plane, tgt: Ship) { if (Math.hypot(tgt.x - p.x, tgt
 /** Bombs and rockets reuse shell impact code. */
 function drop(w: World, p: Plane, b: Bomb, x: number, y: number, d: number, delay: number, tof = 0) {
   const g: Gun = { kind: 'gun', id: b.id, name: b.name, cal: b.cal, len: 1, mass: b.mass * (b.rocket ? 1 : 1.5), v0: b.v, maxElev: 0, maxRange: 1e5, rof: 1, barrels: 1, train: 0, casing: false, ap: b.ap, engage: 0, rounds: 1, icon: '', size: 0, armor: 0 }, fall = b.rocket ? 20 * DEG : 62 * DEG, t = tof || (b.rocket ? d / 400 : Math.max(2.5, p.z / 190));
-  const s: Shell = { gun: g, from: p.flight.home, ap: b.ap, x0: p.x, y0: p.y, x1: x, y1: y, t0: w.t + delay, t1: w.t + delay + t, shot: { range: d, elev: 0, tof: t, v: b.v, fall, apex: p.z }, bat: -1, seen: false, bomb: true }; w.shells.push(s);
+  const s: Shell = { gun: g, from: p.flight.home, ap: b.ap, x0: p.x, y0: p.y, x1: x, y1: y, t0: w.t + delay, t1: w.t + delay + t, shot: { range: d, elev: 0, tof: t, v: b.v, fall, apex: p.z }, bat: -1, seen: false, bomb: true, tgt: p.flight.targetId }; w.shells.push(s); fired(w.ships[p.flight.home], b.id, p.flight.targetId);
 }
 
 /** Fighters: shoot at anything hostile the side can see, then close for a gun fight. */

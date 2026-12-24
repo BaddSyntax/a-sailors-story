@@ -40,7 +40,7 @@ export function ewTick(w: World) {
   for (const s of w.ships) {
     if (s.sunk || s.out) continue;
     if (s.cls.ecm && modern(s)) { let near = 1e9; for (const m of w.missiles) if (m.side !== s.side && !m.air && !m.dead && w.airTracks[s.side].get(m.uid)?.live) near = Math.min(near, Math.hypot(m.x - s.x, m.y - s.y) / Math.max(m.v, 100)); if (near < 100) s.alarmT = w.t; if (near < 75 && w.t - s.chaffT > 55 && s.chaff > 4) fireChaff(w, s, 1.6); }
-    const q = s.cls.tow; if (!q) continue; if (s.ai) s.towOut = s.spd < (q.max + 3) * KTS && w.t - s.alarmT > 300 && (s.cls.maxDepth ? s.spd < q.max * KTS : [...w.contacts[s.side].values()].every((c) => w.ships[c.id].cls.maxDepth || Math.hypot(c.x - s.x, c.y - s.y) > 40000));
+    const q = s.cls.tow; if (!q || s.target) continue; if (s.ai) s.towOut = s.spd < (q.max + 3) * KTS && w.t - s.alarmT > 300 && (s.cls.maxDepth ? s.spd < q.max * KTS : [...w.contacts[s.side].values()].every((c) => w.ships[c.id].cls.maxDepth || Math.hypot(c.x - s.x, c.y - s.y) > 40000));
     const was = s.tow; s.tow = clamp(s.tow + (s.towOut ? 1 : -1) / 240, 0, 1); if (!s.ai && was < 1 && s.tow === 1) w.msg(s.side, `${s.name}: ${q.name} streamed`, 0); if (!s.ai && was > 0 && s.tow === 0) w.msg(s.side, `${s.name}: ${q.name} recovered`, 0);
   }
 }

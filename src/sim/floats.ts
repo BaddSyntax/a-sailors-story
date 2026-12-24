@@ -10,15 +10,17 @@ import { approach, clamp, wrap } from './math.ts';
 export interface FloatPlane { id: number; type: string; /** z is the bottom of the floats */ x: number; y: number; z: number; r: number; /** cat: on a catapult. water: coming alongside. hoist: on the hook. up: being brought up from the hangar */ st: 'cat' | 'run' | 'shot' | 'water' | 'hoist'; cat: number; flight: number; t: number; v: number; from: [number, number, number, number]; running: boolean; crane: number }
 export interface Floats {
   gear: Gear; cats: { a: number; goal: number }[]; /** angle, reach of the boom and height of the hook */ cranes: { a: number; reach: number; hook: number; who: number }[];
-  planes: FloatPlane[]; /** struck below or on the skids, not on show */ below: Record<string, number>; next: number;
+  planes: FloatPlane[]; /** struck below or on the skids, not on show */ below: Record<string, number>; next: number; /** turrets asked to turn for a catapult on their roof: mount, relative bearing */ train: Record<number, number>;
 }
 const SWING = 0.2, SLEW = 0.22, ease = (f: number) => { f = clamp(f, 0, 1); return f * f * (3 - 2 * f); };
 const turnTo = (a: number, to: number, rate: number) => { const d = wrap(to - a); return wrap(a + clamp(d, -rate * DT, rate * DT)); };
 export function newFloats(id: string, air?: [string, number][]): Floats | null {
   const gear = GEAR[id]; if (!gear?.cats.length || !air?.some(([t]) => PLANES[t].float)) return null;
-  const f: Floats = { gear, cats: gear.cats.map((c) => ({ a: c.rot, goal: c.rot })), cranes: gear.cranes.map((c) => ({ a: c.rot, reach: c.l, hook: c.z + c.up - 2, who: -1 })), planes: [], below: {}, next: 0 };
-  for (const [t, n] of air) if (PLANES[t].float) { f.below[t] = n; for (let i = 0; i < gear.cats.length && f.below[t] > 0; i++) if (!f.planes.some((p) => p.cat === i)) { f.below[t]--; const c = gear.cats[i]; f.planes.push(fresh(f, t, i, c.x, c.y, c.z, c.rot)); } } return f;
+  const f: Floats = { gear, cats: gear.cats.map((c) => ({ a: c.rot, goal: c.rot })), cranes: gear.cranes.map((c) => ({ a: c.rot, reach: c.l, hook: c.z + c.up - 2, who: -1 })), planes: [], below: {}, next: 0, train: {} };
+  for (const [t, n] of air) if (PLANES[t].float) f.below[t] = n; gear.cats.forEach((c, i) => { const t = nextUp(f); if (t) { f.below[t]--; f.planes.push(fresh(f, t, i, c.x, c.y, c.z, c.rot)); } }); return f;
 }
+/** What goes on a bare catapult next: a type that has none up yet, if there is one. */
+const nextUp = (f: Floats) => { const k = Object.keys(f.below).filter((t) => f.below[t] > 0); return k.find((t) => !f.planes.some((p) => p.type === t && p.st === 'cat')) ?? k[0]; };
 const fresh = (f: Floats, type: string, cat: number, x: number, y: number, z: number, r: number): FloatPlane => ({ id: f.next++, type, x, y, z, r, st: 'cat', cat, flight: -1, t: 0, v: 0, from: [x, y, z, r], running: false, crane: -1 });
 /** The side the crane works on, and how far out the aircraft lies while it is hooked on. */
 const craneSide = (f: Floats) => { const c = f.gear.cranes[0]; return !c ? 1 : Math.abs(c.y) > 1 ? Math.sign(c.y) : Math.sin(c.rot) >= 0 ? 1 : -1; };
@@ -39,11 +41,13 @@ export function floatStep(w: World, s: Ship, held: (type: string) => boolean, fl
   // Fire the next one: into the wind side if the catapult stands amidships, else over its own side.
   if (w.tick % 10 === 0 && w.t >= s.nextLaunch && !f.planes.some((p) => p.st === 'run' || p.st === 'shot')) {
     const q = w.flights.find((k) => k.home === s.id && !k.base && k.left > 0 && !held(k.type)), p = q && f.planes.find((k) => k.st === 'cat' && k.type === q.type && Math.abs(wrap(f.cats[k.cat].a - f.cats[k.cat].goal)) < 0.01);
-    if (q && p) { const c = G.cats[p.cat], port = Math.abs(c.y) > 2 ? c.y > 0 : wrap(w.weather.dir - s.hdg) < 0; p.st = 'run'; p.flight = q.id; p.t = w.t; f.cats[p.cat].goal = c.l > 24 ? c.rot : (port ? 1 : -1) * 1.15; }
+    if (q && p) { const c = G.cats[p.cat], port = Math.abs(c.y) > 2 ? c.y > 0 : wrap(w.weather.dir - s.hdg) < 0; p.st = 'run'; p.flight = q.id; p.t = w.t; f.cats[p.cat].goal = c.l > 24 || Math.abs(Math.abs(c.rot) - Math.PI / 2) < 0.1 ? c.rot : (port ? 1 : -1) * (c.to ?? 1.15); }
     // Nothing on the catapults: bring one up from below. If there is no crane, it is simply rolled on.
-    else if (q && (f.below[q.type] ?? 0) > 0) { const i = freeCat(f); if (i >= 0 && !f.planes.some((k) => k.st !== 'cat')) lift(w, f, q.type, i); }
+    else if (q && (f.below[q.type] ?? 0) > 0) { const i = freeCat(f), idle = f.planes.every((k) => k.st === 'cat'); if (i >= 0 && idle) lift(w, f, q.type, i);
+      // Every catapult holds another type: strike one of those below first.
+      else if (idle && G.cranes.length) { const o = f.planes[0], a = f.cats[o.cat]; a.goal = G.cats[o.cat].rot; o.st = 'hoist'; o.cat = -1; o.t = 0; o.crane = 0; o.from = [o.x, o.y, o.z, o.r]; f.cranes[0].who = o.id; } }
   }
-  for (const [i, c] of f.cats.entries()) c.a = turnTo(c.a, c.goal, SWING), void i;
+  f.train = {}; for (const [i, c] of f.cats.entries()) { const on = G.cats[i].on; if (on === undefined) { c.a = turnTo(c.a, c.goal, SWING); continue; } c.a = wrap(-s.mounts[on].brg); if (f.planes.some((p) => p.cat === i && p.st !== 'cat') || Math.abs(wrap(c.goal - G.cats[i].rot)) > 0.01) f.train[on] = wrap(-c.goal); }
   for (const p of f.planes) {
     const c = p.cat >= 0 ? G.cats[p.cat] : null, k = c ? f.cats[p.cat] : null;
     if (p.st === 'cat' && c && k) { p.x = c.x; p.y = c.y; p.z = c.z; p.r = k.a; p.running = false; continue; }
@@ -69,7 +73,7 @@ export function floatStep(w: World, s: Ship, held: (type: string) => boolean, fl
   if (gone >= 0) f.planes = f.planes.filter((p) => p.id !== gone);
   // Crane back to its rest; a bare catapult gets the next aircraft from below when nothing else is going on.
   f.cranes.forEach((c, i) => { if (c.who < 0) reachFor(f, i, G.cranes[i].x + Math.cos(G.cranes[i].rot) * G.cranes[i].l, G.cranes[i].y + Math.sin(G.cranes[i].rot) * G.cranes[i].l, G.cranes[i].z + G.cranes[i].up - 2); });
-  if (w.tick % 50 === 0 && f.planes.every((p) => p.st === 'cat') && !w.planes.some((p) => p.flight.home === s.id && p.mode === 'land')) { const i = freeCat(f), t = Object.keys(f.below).find((k) => f.below[k] > 0); if (i >= 0 && t && Math.abs(wrap(f.cats[i].a - G.cats[i].rot)) < 0.01) lift(w, f, t, i); }
+  if (w.tick % 50 === 0 && f.planes.every((p) => p.st === 'cat') && !w.planes.some((p) => p.flight.home === s.id && p.mode === 'land')) { const i = freeCat(f), t = nextUp(f); if (i >= 0 && t && Math.abs(wrap(f.cats[i].a - G.cats[i].rot)) < 0.01) lift(w, f, t, i); }
 }
 function lift(w: World, f: Floats, type: string, cat: number) {
   f.below[type]--; const c = f.gear.cats[cat], g = f.gear.cranes[0]; if (!g) { f.planes.push(fresh(f, type, cat, c.x, c.y, c.z, c.rot)); return; } const k = f.cranes[0], p = fresh(f, type, cat, g.x + Math.cos(k.a) * k.reach, g.y + Math.sin(k.a) * k.reach, g.z - 3, 0); p.st = 'hoist'; p.crane = 0; p.t = 0; p.from = [p.x, p.y, p.z, 0]; k.who = p.id; k.hook = p.z + 4.2; f.planes.push(p); void w;

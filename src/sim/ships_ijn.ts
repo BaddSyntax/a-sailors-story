@@ -25,7 +25,7 @@ export const FLEET_IJN: Record<string, ShipClass> = {
     id: 'yamato', name: 'Yamato', cls: 'Yamato class', nation: 'Japan', era: 'WW2', type: 'BB', year: 1944,
     blurb: 'The largest battleship ever built, with nine 46 cm guns and armor no other ship could match. Her fire control radar was poor, so she needed daylight to use them.',
     L: 263, B: 38.9, T: 10.86, std: 65027, full: 71659, speed: 27.5, power: '150,000 shp, 4 shafts', crew: 2767, range: '7,200 nm at 16 kts',
-    belt: 410, deck: 200, turret: 650, tds: 0.5, hull: yamHull, citadel: [-72, 66], superstr: [-50, 16, 10, 22], eye: 38, top: 44, turn: 640, accel: 0.04,
+    air: [['pete', 4], ['jake', 2]], belt: 410, deck: 200, turret: 650, tds: 0.5, hull: yamHull, citadel: [-72, 66], superstr: [-50, 16, 10, 22], eye: 38, top: 44, turn: 640, accel: 0.04,
     radar: [{ name: 'Type 22 surface search', range: 28, h: 34, fc: false }], searchlights: 6, smoke: true,
     mounts: [
       one('jp46', 51.5, 0, 8.6, 0, 145, 'main'), one('jp46', 29.6, 0, 12.2, 0, 145, 'main'), one('jp46', -66, 0, 9.3, 180, 145, 'main'),

@@ -93,6 +93,7 @@ export const AXIS: Record<string, GearMaker> = {
   opy2: M((b) => { face(b, 2.2, 2.8, 0.25, GREY); }),
   nolr: M((b) => { b.cyl(0, 0.3, 0.32); for (const [z, r] of [[0.3, 0.55], [0.68, 0.45], [1.06, 0.32]]) { b.cyl(z, z + 0.32, r, { col: DOME, seg: 18 }); b.cyl(z + 0.32, z + 0.4, r * 1.06, { seg: 18 }); } b.ball(1.45, 0.25, { cut: 1, h: 0.2, col: DOME }); }),
   oqs4: M((b) => { b.pod(9.5, 4.2, 3.9, { neck: 0.42, blunt: 0.35, col: GUM }); }),
+  oqs3: M((b) => { b.pod(7.2, 3, 3, { neck: 0.5, blunt: 0.36, col: GUM }); }),
   nora: dome(0.75, 0.95),
   t346: M((b) => { b.box(-0.3, 0, 0, 0.5, 4, 4); const N = 10, q = (i: number, z: number): V3 => { const u = (i / N) * 2 - 1; return [-0.05 + 0.42 * (1 - u * u), u * 1.88, z]; }; b.g.skin([0.12, 3.88].map((z) => Array.from({ length: N + 1 }, (_, i) => q(i, z))), () => shade(b.s, 0.92), K.STEEL, false); for (const z of [0.12, 3.88]) for (let i = 0; i < N; i++) b.g.tri([-0.05, 0, z], q(i, z), q(i + 1, z), b.l, K.STEEL); b.path([[-0.05, -1.95, 0.05], [-0.05, 1.95, 0.05], [-0.05, 1.95, 3.95], [-0.05, -1.95, 3.95]], 0.05, b.l, true); }),
   t346a: M((b) => { oct(b, 4.3, 4.3, 0.2, 0); }),
