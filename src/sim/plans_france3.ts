@@ -121,4 +121,18 @@ export const PLANS_FRANCE3: Plan[] = [
     parts: [['h', 14.4, 40, 0.6, 2], ['h', 40, 70, 0.8, 2.4], ['h', 41, 46, 0.4, 2.6], ['m', 46, 18.6, 'mack', { at: 18, r: 2, yards: [] }], ['g', 'drbv51', 46.6, 0, 18.7], ['h', 53, 69, 0.56, 1.4], ['b', 58, 69.6, 0.6, 'late', 1, { top: 10 }], ['g', 'drbc32', 56, 0, 0.6], ['g', 'dagaie', 49, 0.4, 0.2], ['o', [33], 0.72, 5, 0.3], ['w', 88, 0.5]],
     guns: [['fr100_55', 77.6, 0, 0.1], ['bofors375q', 21.6, 0, 0.1], ['exocet', 43, 0.72, 0.1], ['mk32', 28, 0.76, 0.1], ['fr20', 64, 0.72, 0.1]],
   },
+  {
+    id: 'lafayette', name: 'La Fayette', cls: 'La Fayette class', nation: 'France', type: 'DD', role: 'Stealth frigate', year: 1996, dim: [125, 15.4, 4.1], t: [3230, 3600], kts: 25, power: '21,000 bhp, 2 shafts, diesel', crew: 156, range: '7,000 nm at 15 kts',
+    blurb: 'The ship that made stealth the fashion: flat leaning walls, no clutter on deck and boats hidden behind mesh give her the radar echo of a fishing vessel. The design was sold to Taiwan, Saudi Arabia and Singapore.',
+    hull: { z: [0, 5.6, 26, 5.8, 78, 6, 100, 7.6], rake: 7, stern: 'transom', sd: 0.55, sw: 0.4, tumble: 0.08 },
+    parts: [['p', 12.6, 7], ['h', 26, 70, 0.96, 6.4, { lean: 1, rail: 0 }], ['h', 42, 47, 0.4, 5, { lean: 0.5, rail: 0 }], ['h', 53, 70, 0.72, 2.6, { lean: 0.6, rail: 0 }], ['m', 59.6, 28, 'tower', { at: 24, r: 3, yards: [] }], ['m', 60, 40, 'pole', { yards: [32, 2] }], ['g', 'goaldir', 45.4, 0, 0.3], ['b', 64, 71, 0.76, 'mod', 1, { top: 16.4 }], ['g', 'castor', 63.6, 0, 1], ['h', 70, 78, 0.9, 2.6, { lean: 0.8, rail: 0 }], ['g', 'dagaie', 39.6, 0.5, 0.2], ['g', 'syracuse', 56, 0.4, 0.4]],
+    guns: [['fr100_55', 83, 0, 0.1], ['crotale', 31, 0, 0.1], ['mm40', 50, 0, 0.1], ['fr20', 75, 0.6, 0.1]],
+  },
+  {
+    id: 'floreal', name: 'Floréal', cls: 'Floréal class', nation: 'France', type: 'PG', role: 'Surveillance frigate', year: 1992, dim: [93.5, 14, 4.3], t: [2600, 2950], kts: 20, power: '8,800 bhp, 2 shafts, diesel', crew: 80, range: '9,000 nm at 15 kts',
+    blurb: 'Six patrol frigates built quickly at Saint-Nazaire to merchant ship rules for the oceans around the French islands. They chase poachers in the Antarctic seas and drug runners in the Caribbean, and Morocco bought one of its own.',
+    hull: { z: [0, 3.4, 4.8, 3.6, 6.4, 6.8, 76, 7, 78, 4.8, 82, 5, 100, 6.8], rake: 5, stern: 'transom', sd: 0.6, sw: 0.4 },
+    parts: [['p', 16.4, 6.4], ['h', 28, 45, 0.76, 6.4], ['h', 34, 41.6, 0.5, 2.8], ['f', 39, 18, 4, 5.4, { cap: 'flat' }], ['h', 45, 68.6, 0.8, 5], ['m', 54, 28, 'tower', { at: 27.6, r: 1.7, yards: [20, 3.4, 26, 2.6], arms: [20.2, 2.4] }], ['g', 'drbv51', 56.4, 0, 20.2], ['m', 54, 34.6, 'pole', { yards: [] }], ['b', 60, 68, 0.76, 'late', 1, { top: 14.8 }], ['o', [47.6], 0.86, 7, 1]],
+    guns: [['fr100_55', 78.6, 0, 0.1], ['exocet', 50, 0, 0.1], ['fr20', 35, 0.7, 0.1]],
+  },
 ];

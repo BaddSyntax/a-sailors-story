@@ -93,4 +93,25 @@ export const PLANS_ITALY3: Plan[] = [
     parts: [['p', 10, 6.4], ['h', 21.6, 47.4, 0.74, 5.4, { rail: 1 }], ['f', 40.6, 15.6, 6.6, 4.8, { cap: 'slant', rake: 0.8 }], ['h', 47.4, 68, 0.72, 4.8], ['h', 49, 67, 0.5, 2.8], ['m', 50.8, 23, 'lattice', { at: 22.6, r: 1.7, yards: [] }], ['g', 'ran10', 50.8, 0, 23], ['m', 58.6, 32, 'lattice', { at: 21.6, r: 1.9, yards: [21.8, 3, 25.4, 2] }], ['b', 61, 67.4, 0.56, 'late', 1, { top: 14 }], ['g', 'rtn30', 63, 0, 0.6], ['g', 'rtn20', 46, 0.4, 0.6], ['g', 'sclar', 66, 0.7, 0.2], ['h', 69, 75, 0.4, 2], ['w', 90, 0.5]],
     guns: [['it127_54', 80, 0, 0.1], ['aspide', 72.6, 0, 0.1], ['otomat', [35, 30], 0.5, 0.1], ['it40t', 53.4, 0.82, 0.1], ['mk32', 55.6, 0.88, 0.1]],
   },
+  {
+    id: 'cristofaro', name: 'Pietro de Cristofaro', cls: 'De Cristofaro class', nation: 'Italy', type: 'PG', role: 'Submarine hunter', year: 1966, dim: [80.2, 10, 2.5], t: [850, 1020], kts: 23, power: '8,400 bhp, 2 shafts, diesel', crew: 131, range: '4,000 nm at 16 kts',
+    blurb: 'Four corvettes for hunting submarines in the shallow waters round Italy, with a towed sonar and a single-barrelled Menon mortar. When the threat faded they lost their sonars and ended as fishery patrol ships.',
+    hull: { z: [0, 2.8, 50, 2.7, 58, 5.2, 100, 6.2], rake: 2.8, stern: 'transom', ports: 1, sd: 0.55 },
+    parts: [['h', 29, 38, 0.5, 2.6], ['h', 37, 40.4, 0.4, 5], ['h', 40, 50.4, 0.56, 4.4], ['f', 43.6, 11.4, 3.2, 2.8, { cap: 'flat' }], ['h', 50.4, 67, 0.7, 2.6], ['m', 51.6, 15, 'tower', { at: 14.6, r: 1.1, yards: [15, 2] }], ['g', 'spq2', 51.6, 0, 15], ['m', 49.2, 21, 'pole', { yards: [18, 2] }], ['b', 57.6, 66, 0.52, 'late', 1, { top: 10 }], ['g', 'rtn10', 58.8, 0, 0.6], ['g', 'dubv43', 5, 0, 0.1]],
+    guns: [['it76_62m', [74.4, 23.6], 0, 0.1], ['menon', 33.6, 0, 0.1], ['mk32', 47, 0.8, 0.1]],
+  },
+  {
+    id: 'minerva', name: 'Minerva', cls: 'Minerva class', nation: 'Italy', type: 'PG', role: 'Corvette', year: 1988, dim: [86.6, 10.5, 3.2], t: [1029, 1285], kts: 25, power: '11,000 bhp, 2 shafts, diesel', crew: 113, range: '3,500 nm at 18 kts',
+    blurb: 'Eight trim corvettes meant for training, patrol and coastal escort, with space kept for missiles that were never bought. Four of them have since gone to Bangladesh as patrol ships.',
+    hull: { z: [0, 2.8, 21, 2.9, 27, 5.4, 70, 5.4, 100, 6.4], rake: 3.6, stern: 'transom', sd: 0.6, sw: 0.4 },
+    parts: [['h', 13, 21, 0.6, 2.6], ['h', 26.6, 40.6, 0.6, 2.4], ['g', 'rtn10', 28, 0, 1.6], ['f', 38, 11, 4, 3.6, { cap: 'flat' }], ['h', 42, 48.6, 0.5, 2.6], ['m', 45.4, 12.4, 'tower', { at: 12, r: 1, yards: [] }], ['g', 'spq2', 45.4, 0, 12.4], ['h', 56.4, 69, 0.74, 4.2, { r: 1 }], ['m', 58, 17, 'tower', { at: 16.6, r: 1.2, yards: [16.4, 2.6] }], ['g', 'ran11', 58, 0, 17], ['b', 61, 68.6, 0.62, 'late', 1, { top: 11.6 }], ['g', 'rtn30', 62.6, 0, 0.5]],
+    guns: [['it76_62m', 80, 0, 0.1], ['aspide', 16.8, 0, 0.1], ['mk32', 51, 0.8, 0.1]],
+  },
+  {
+    id: 'cassiopea', name: 'Cassiopea', cls: 'Cassiopea class', nation: 'Italy', type: 'PG', role: 'Patrol ship', year: 1990, dim: [79.8, 11.8, 3.6], t: [1110, 1475], kts: 21, power: '8,800 bhp, 2 shafts, diesel', crew: 60, range: '3,300 nm at 17 kts',
+    blurb: 'Four patrol ships paid for by the ministry of the merchant navy to police fishing and fight pollution at sea. Their gun and its radar came second-hand from the old Bergamini class frigates.',
+    hull: { z: [0, 4.6, 70, 4.8, 100, 7], rake: 4, stern: 'transom', sd: 0.6, sw: 0.4 },
+    parts: [['p', 14, 5.6], ['h', 30, 50, 0.8, 5], ['f', 46, 14, 4.6, 4.4, { cap: 'flat' }], ['h', 50, 64.6, 0.84, 5], ['h', 51.4, 64, 0.6, 2.4], ['m', 52, 18, 'lattice', { at: 17.6, r: 1.5, yards: [18, 2.4] }], ['g', 'spq2', 52, 0, 18], ['m', 49.6, 26.4, 'pole', { yards: [22.4, 3] }], ['b', 56.4, 64, 0.76, 'late', 1, { top: 13.2 }], ['g', 'rtn10', 58.8, 0, 0.6], ['o', [37], 0.9, 6, 1], ['h', 64.6, 72, 0.5, 2.4]],
+    guns: [['it76_62m', 82, 0, 0.1], ['fr20', 36, 0.6, 0.1]],
+  },
 ];
