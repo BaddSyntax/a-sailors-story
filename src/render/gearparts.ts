@@ -42,7 +42,7 @@ export class Kit {
     const at: At = (u, v, off = 0) => { const kv = k(v), dx = d * (u * kv) ** 2 + dv * v * v + off, dz = (v * h) / 2, y1 = (u * kv * w) / 2, x1 = dx * ct - dz * st, z1 = dx * st + dz * ct; return [X + x1 * ca - y1 * sa, Y + x1 * sa + y1 * ca, z + z1]; };
     const V = (j: number) => { const q = (j / M) * 2 - 1; return n ? Math.sin(q * 1.5708) * (n > 2 ? 0.985 : 1) : q; }, U = (i: number) => (i / N) * 2 - 1;
     this.g.skin(Array.from({ length: M + 1 }, (_, j) => Array.from({ length: N + 1 }, (_, i) => at(U(i), V(j)))), () => col, o.kind ?? K.STEEL, false);
-    const lite = shade(this.s, 1.05); if (rm) for (const s of [1, -1]) { if (n !== 2) for (let i = 0; i < N; i++) this.rod(at(U(i), V(s > 0 ? M : 0)), at(U(i + 1), V(s > 0 ? M : 0)), rm, rm, 4, lite, false); for (let j = 0; j < M; j++) this.rod(at(s, V(j)), at(s, V(j + 1)), rm, rm, 4, lite, false); }
+    const lite = shade(this.s, 1.05); if (rm) for (const s of [1, -1]) { if (n !== 2) for (let i = 0; i < N; i++) this.rod(at(U(i), V(s > 0 ? M : 0)), at(U(i + 1), V(s > 0 ? M : 0)), rm, rm, 3, lite, false); for (let j = 0; j < M; j++) this.rod(at(s, V(j)), at(s, V(j + 1)), rm, rm, 3, lite, false); }
     const r = o.rib ?? 0.035; for (let i = 0; i < (o.ribs ?? 0); i++) { const u = ((i + 0.5) / o.ribs!) * 2 - 1; for (let j = 0, e = M > 5 ? 2 : 1; j < M; j += e) this.rod(at(u, V(j), -r), at(u, V(Math.min(M, j + e)), -r), r, r, 3, lite, false); } for (let j = 0; j < (o.bars ?? 0); j++) { const v = ((j + 0.5) / o.bars!) * 2 - 1; for (let i = 0; i < N; i += 2) this.rod(at(U(i), v, -r), at(U(Math.min(N, i + 2)), v, -r), r, r, 3, lite, false); } return at;
   }
   /** Round solid dish with a deep rim, back shell and a feed on struts. */
