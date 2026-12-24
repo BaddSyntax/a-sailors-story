@@ -552,7 +552,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'circe92', name: 'HMS Circe', cls: 'Alarm class', nation: 'Britain', type: 'PG', role: 'Torpedo gunboat', year: 1893, paint: 'victorian', dim: [72, 8.23, 3.66], t: [810, 810], kts: 18.7, power: '3,500 ihp, 2 shafts, triple expansion', crew: 91, range: '2,500 nm at 10 kts',
     blurb: 'Torpedo gunboat of the second group, a little stronger and drier than the first. Her sister Speedy sank off the Humber in September 1914, on a mine.',
     hull: { form: 'cr', bow: 'ram', full: 1.6, ent: 0.56, run: 0.42, rake: 1, z: [0, 2.2, 23, 2, 65, 2, 65, 3.6, 100, 4], stern: 'round', ports: 1, sd: 0.3, plank: false },
-    parts: [['h', 34, 64.6, 0.6, 1.6, { deck: 1 }], ['b', 70.6, 74.4, 0.6, 'fly', 1, { top: 6.8 }], ['f', 40.4, 11, 2.3, 2, { rake: 0.6 }], ['f', 64, 11, 2.3, 2, { rake: 0.6 }], ['m', 69, 21, 'pole', { rake: 0.6, yards: [14, 3.2] }], ['m', 24, 21, 'pole', { rake: 0.6, yards: [14, 2.6] }], ['o', [37, 56], 0.5, 7, 0.5], ['v', [45, 50, 60], 0.2, 0.4]],
+    parts: [['h', 34, 47.6, 0.5, 1.6, { deck: 1 }], ['h', 58.4, 64.6, 0.5, 1.6, { deck: 1 }], ['b', 70.6, 74.4, 0.6, 'fly', 1, { top: 6.8 }], ['f', 40.4, 11, 2.3, 2, { rake: 0.6 }], ['f', 64, 11, 2.3, 2, { rake: 0.6 }], ['m', 69, 21, 'pole', { rake: 0.6, yards: [14, 3.2] }], ['m', 24, 21, 'pole', { rake: 0.6, yards: [14, 2.6] }], ['o', [37, 56], 0.5, 7, 0.5], ['v', [45, 50, 60], 0.15, 0.4]],
     guns: [['uk47_40p', [81, 19], 0, 0.1], ['uk47mm', [44, 61], 0.5, 0.1], ['uk18s', [30, 53], 0.88, 0.1]], labels: { main: '4.7-inch guns' },
   },
   {
@@ -580,7 +580,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'agamemnon79', name: 'HMS Agamemnon (1883)', cls: 'Ajax class', nation: 'Britain', type: 'BB', role: 'Turret ironclad', year: 1883, paint: 'victorian', dim: [91.67, 20.12, 7.16], t: [8510, 8510], kts: 13, power: '6,000 ihp, 2 shafts, compound', crew: 345, arm: [457, 76, 406],
     blurb: 'A cheaper Inflexible, with short bare ends and two turrets set across the middle. She and her sister Ajax steered badly, and were the last British battleships armed with muzzle-loaders.',
     hull: { z: [0, 3, 100, 3.6], rake: 1.4, bow: 'ram', stern: 'round', sd: 0.3, ports: 1, plank: true },
-    parts: [['h', 3, 38, 0.36, 3.5, { deck: 1 }], ['h', 64, 95, 0.36, 3.5, { deck: 1 }], ['h', 38, 64, 0.1, 3.6, { deck: 1 }], ['b', 65.4, 68.6, 0.3, 'fly', 1, { top: 11 }], ['b', 33.4, 36, 0.3, 'fly', 1, { top: 9.6 }], ['f', 51, 20, 5, 3, { base: 0.4 }], ['m', 29.5, 39, 'pole', { at: 25, r: 1.7, yards: [], gaff: 9 }], ['m', 73.4, 38.5, 'pole', { at: 25, r: 1.7, yards: [15, 5], gaff: 9 }], ['o', [12, 22], 0.4, 9, 0.6], ['o', [82], 0.4, 9, 0.6], ['v', [46, 56], 0.08, 0.5]],
-    guns: [['uk125mlt', 57.4, 0.46, 0.3, { side: 1 }], ['uk125mlt', 44.6, 0.46, 0.3, { side: -1 }], ['uk6_26', [6, 90], 0, 0.1], ['us57_45', [16, 27, 78], 0.32, 0.1]], labels: { main: '12.5-inch turrets', sec: '6-inch guns' },
+    parts: [['h', 3, 38, 0.36, 3.5, { deck: 1 }], ['h', 64, 95, 0.36, 3.5, { deck: 1 }], ['h', 38, 64, 0.05, 3.6, { deck: 1 }], ['b', 65.4, 68.6, 0.3, 'fly', 1, { top: 11 }], ['b', 33.4, 36, 0.3, 'fly', 1, { top: 9.6 }], ['f', 51, 20, 5, 3, { base: 0.4 }], ['m', 29.5, 39, 'pole', { at: 25, r: 1.7, yards: [], gaff: 9 }], ['m', 73.4, 38.5, 'pole', { at: 25, r: 1.7, yards: [15, 5], gaff: 9 }], ['o', [12, 22], 0.4, 9, 0.6], ['o', [82], 0.4, 9, 0.6], ['v', [46, 56], 0.08, 0.5]],
+    guns: [['uk125mlt', 57.4, 0.5, 0.3, { side: 1 }], ['uk125mlt', 44.6, 0.5, 0.3, { side: -1 }], ['uk6_26', [6, 90], 0, 0.1], ['us57_45', [16, 27, 78], 0.32, 0.1]], labels: { main: '12.5-inch turrets', sec: '6-inch guns' },
   },
 ];

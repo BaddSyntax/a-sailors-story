@@ -59,11 +59,6 @@ export const DECKS: Record<string, DeckSpec> = {
     fwd: rows(seq(98, 7, -12.4), [5.6, -5.6], ''),
     hangar: { z: 7.4, x0: -72, x1: 66, half: 9.4, rows: [-5.4, 0, 5.4], lane: 0, step: 12.4, r: 0 },
   },
-  invincible: {
-    z: 13.8, lane: 10.6, edge: [[-103, -13], [-98, -15.4], [62, -15.4], [76, -8], [84, 1], [84, 16.7], [-98, 16.7], [-103, 14.2]], sto: true, ramp: [56, 84, 2.4], lanes: [7, 12, 4, 2], walls: [{ x: -4.7, y: -12.2, l: 96.6, w: 5.8 }], pads: [6, -30, -66].map((x): Spot => ({ x, y: 10.6, r: 0, t: 'sharrier' })), launch: [{ x: -44, y: 10.6, r: 0, run: 127 }], land: { x: -84, y: 10.6, r: 0, run: 40 }, lifts: [{ x: 31.75, y: -3.4, l: 16.7, w: 9.7 }, { x: -52.5, y: -3.4, l: 16.7, w: 9.7 }],
-    helo: [{ x: 56.5, y: -6, r: 0, t: 'seaking' }], park: [-67.8, -76.2, -84.6].map((x): Spot => ({ x, y: -8.4, r: 1.15, t: 'sharrier' })),
-    hangar: { z: 7.2, x0: -84, x1: 66, half: 11, rows: [-6.4, 6.4], lane: 0, step: 13, r: 0 },
-  },
   // From the plan in Conway 1947-1995. The lift behind the island is so narrow that only folded helicopters and Yaks fit it.
   kiev: {
     z: 13.8, lane: 9, edge: [[-136, -8.6], [-116, -9.8], [-110.6, -16.4], [-41, -17.6], [56, -15.2], [60.5, -8], [60.5, 5.5], [54, 9.5], [51, 14], [50.6, 18.4], [48, 31], [-100, 23.6], [-110.6, 23.6], [-116, 18], [-136, 14.6]], lanes: [13, 5, 17, 21, 2], walls: [{ x: 5, y: -6.9, l: 98, w: 9.8 }], pads: [32, -16, -64].map((x): Spot => ({ x, y: 10.6 + (x + 112) * 0.0687, r: 0.0687, t: 'yak38' })), launch: [{ x: -84, y: 12.5, r: 0.0687, run: 128 }], land: { x: -112, y: 10.6, r: 0.0687, run: 46 }, lifts: [{ x: 4, y: 4.1, l: 19.2, w: 10.3 }, { x: -53, y: -4.6, l: 18.5, w: 4.7 }],
