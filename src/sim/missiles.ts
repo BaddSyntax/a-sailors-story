@@ -7,6 +7,7 @@ import { hullAt } from './shipdef.ts';
 import { cellOf } from './cells.ts';
 import { radarHorizon, radarUp, smokeBetween } from './sensors.ts';
 import { cloudEcho, fireChaff, jamming, knows, seduced } from './ew.ts';
+import { ignite } from './fires.ts';
 import { missileHit, missilePoints, blast } from './damage.ts';
 import type { Plane } from './air.ts';
 
@@ -146,7 +147,7 @@ export function hurtAir(w: World, o: AirObj, dmg: number, from: number) {
   if (o.dead) return; o.hp -= dmg; if (o.hp > 0) return; o.dead = true; w.events.push({ k: 'airkill', x: o.x, y: o.y, z: o.z, hdg: o.hdg, v: o.v, plane: o.kind === 'plane', type: o.kind === 'plane' ? (o as Plane).type.id : '' });
   const s = w.ships[from]; if (s) s.airKills++;
   // A missile broken up close aboard still showers its target with wreckage and burning fuel.
-  if (o.kind === 'msl' && !(o as MslRun).air) { const m = o as MslRun, t = m.phase === 'term' && m.tgt >= 0 ? w.ships[m.tgt] : null; if (t && !t.sunk && Math.hypot(t.x - o.x, t.y - o.y) < 450 && w.rng.chance(o.v > 500 ? 0.45 : 0.2)) { t.hp -= t.maxHp * 0.02 * clamp((m.w.warhead / t.cls.full) * 12, 0.2, 2); t.fire = Math.min(10, t.fire + 0.5); if (w.rng.chance(0.15)) t.radarOk = false; w.msg(t.side, `${t.name}: hit by missile fragments`, 1); } }
+  if (o.kind === 'msl' && !(o as MslRun).air) { const m = o as MslRun, t = m.phase === 'term' && m.tgt >= 0 ? w.ships[m.tgt] : null; if (t && !t.sunk && Math.hypot(t.x - o.x, t.y - o.y) < 450 && w.rng.chance(o.v > 500 ? 0.45 : 0.2)) { t.hp -= t.maxHp * 0.02 * clamp((m.w.warhead / t.cls.full) * 12, 0.2, 2); { const l = w.local(t, o.x, o.y); ignite(w, t, l.x, l.y, 0.5, 'open'); } if (w.rng.chance(0.15)) t.radarOk = false; w.msg(t.side, `${t.name}: hit by missile fragments`, 1); } }
   if (o.kind === 'plane') { const p = o as Plane; w.msg(1 - o.side, `${p.type.name.replace(/^\S+ /, '')} shot down`, 1); w.msg(o.side, `${p.type.name.replace(/^\S+ /, '')} lost`, 1); } else if ((o as MslRun).w.role === 'ssm') w.msg(1 - o.side, 'Incoming missile destroyed', 1);
 }
 

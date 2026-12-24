@@ -10,6 +10,7 @@ import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { windMs } from './weather.ts';
 import { canLand, deckStep, deckTick, jumps, trap } from './deck.ts';
+import { deckBurns } from './fires.ts';
 import type { DeckPlane } from './deck.ts';
 import { fetch, floatStep, waterside } from './floats.ts';
 import { canArm, draw, giveBack } from './stores.ts';
@@ -31,7 +32,7 @@ const prop = (s: Ship) => s.cls.year < 1950;
 
 /** Why nothing can fly right now, or null. */
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
-  if (s.fire > (s.cls.type === 'CV' ? 2.5 : 1)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
+  if (s.fire > 0 && deckBurns(s)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
   if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
   const wd = windMs(w.weather.wind), over = s.spd - Math.cos(wrap(w.weather.dir - s.hdg)) * wd; return over < (prop(s) ? 12 : 7) ? 'Needs wind over the deck: speed up or turn into the wind' : null;
 }

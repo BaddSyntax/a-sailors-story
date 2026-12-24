@@ -4,6 +4,8 @@ import { WEAPONS } from './weapons.ts';
 import { BOMBS } from './planedefs.ts';
 import { penetration } from './ballistics.ts';
 import { clamp } from './math.ts';
+import { amongAircraft, burnTick, deckArmor, ignite, sync } from './fires.ts';
+import type { Blasts } from './fires.ts';
 
 /* Hull points, shell, bomb and torpedo effect are curves fitted to published wargame research (hits needed
    to disable real ships), so one scale serves everything: a 2,000-ton destroyer is worth about 820 points,
@@ -20,6 +22,7 @@ export function dudRate(nation: string, year: number) { return year > 1950 || ye
 /** Light automatic fire, collisions and burning keep their older tuning, rescaled to hull points. */
 export const OLD = 4.6;
 
+const BLASTS: Blasts = { bomb: (kg) => bombPoints(kg, false).burst, torpedo: torpedoPoints, missile: missilePoints, tear: (s, x, side, vol) => flow(s, x, side, vol, 240, 0.2) };
 const sec = (s: Ship, x: number) => clamp(Math.floor((x / s.cls.L + 0.5) * 10), 0, 9);
 export const LIMIT = (s: Ship) => (s.cls.type === 'SS' ? 0.3 : 0.5);
 const flooded = (s: Ship) => s.flood.reduce((a, b) => a + b, 0) / 10;
@@ -30,8 +33,8 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
   // A fuze needs something to set it off: armor-piercing shells mostly go straight through thin plate.
   const roll = () => R.range(0.75, 1.25), inside = (armor: number, got: number) => (R.chance(armor < 13 ? (p.ap ? 0.2 : 0.9) : got > armor * 2 ? (p.ap ? 0.3 : 0.8) : 1) ? pts.burst : pts.through) * roll();
   const cit = x > c.citadel[0] && x < c.citadel[1], pen = penetration(g, p.shot.v) * (p.ap ? 1 : 0.25);
-  // Half the shells that come down on a flight deck go through it to the hangar and the decks below.
-  if (superstructure && c.type === 'CV' && R.chance(0.5)) { superstructure = false; side = false; }
+  // Half the shells that come down on a flight deck go through it to the hangar and the decks below, unless it is of armor.
+  if (superstructure && c.type === 'CV' && R.chance(0.5 * (1 - deckArmor(c)))) { superstructure = false; side = false; }
   let through = false, dmg = 0, where = '';
 
   const mi = c.mounts.findIndex((m, i) => s.mounts[i].hp > 0 && m.z > 0 && Math.hypot(m.x - x, m.y - y) < Math.max(1.2, turretSize(m.w)) && h < m.z + 3.5);
@@ -59,8 +62,8 @@ export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: n
     } else dmg = pts.stopped * roll();
   }
   if (c.type === 'SS') { dmg *= 2; if (g.cal > 60) hole(s, x, Math.sign(y) || 1, 0.002); }
-  s.hp -= dmg; if (through && g.cal > 100 && s.deck && !s.deck.spec.small && Math.abs(y) < 20) burnAircraft(w, s, x, superstructure ? 0 : 1, 6 + Math.sqrt(g.mass) * 0.45);
-  if (through && g.cal > 30 && R.chance(p.ap ? 0.18 : 0.32)) s.fire = Math.min(8, s.fire + (g.cal / 160) * (c.type === 'CV' ? 1.6 : 1));
+  s.hp -= dmg; const bomb = !!p.bomb && !BOMBS[g.id]?.rocket, /* what bursts on the flight deck, or is stopped by it, burns up there */ top = c.type === 'CV' && !superstructure && !side && (!through || (!p.ap && R.chance(0.45))), below = !superstructure && !top; if ((through || top) && g.cal > 100 && s.deck && !s.deck.spec.small && Math.abs(y) < 20) amongAircraft(w, s, x, y, below ? 1 : 0, bomb ? 6 + Math.sqrt(g.mass) * 0.45 : 4 + Math.sqrt(g.mass) * 0.3, g.mass, BLASTS);
+  if ((through || top) && g.cal > 30 && R.chance(bomb ? (p.ap ? 0.45 : 0.8) : p.ap ? 0.18 : 0.32)) ignite(w, s, x, y, bomb ? 0.6 + g.mass / 330 : Math.pow(g.cal / 160, 1.3) * Math.min(1.1, Math.pow(c.full / 3000, -0.17)), below ? 'inside' : 'open');
   const q = w.toWorld(s, x, y);
   w.events.push({ k: 'hit', x: q.x, y: q.y, z: h, cal: g.cal, ship: s.id, pen: through });
   if (g.cal >= 200) { w.msg(s.side, `${s.name}: ${Math.round(g.cal / 10)} cm hit, ${where}${through ? '' : ', did not penetrate'}`, through ? 2 : 1); w.msg(1 - s.side, `Hit on ${s.name}!`, 1); }
@@ -75,21 +78,16 @@ export function hole(s: Ship, x: number, side: number, rate: number) { flow(s, x
 function flood(s: Ship, i: number, side: number, q: number) {
   const asym = s.cls.B < 14 ? 0.4 : 0.7; s.moment += (side * asym * q) / 10; for (let d = 0; d < 10 && q > 1e-6; d++) for (const k of d ? [i - d, i + d] : [i]) { if (k < 0 || k > 9) continue; const room = Math.min(q, 1 - s.flood[k]); s.flood[k] += room; q -= room; }
 }
-/** Fueled and armed aircraft near a burst are lost, and feed the fire. */
-function burnAircraft(w: World, s: Ship, x: number, low: number, r: number) {
-  let n = 0; for (const p of s.deck!.planes.filter((q) => (q.st === 'spot' || q.st === 'hangar') && Math.round(q.low) === low && Math.abs(q.x - x) < r)) { if (!w.rng.chance(0.45)) continue; const g = s.air.find((a) => a.type === p.type); if (!g) continue; if (p.busy > w.t && g.turn.length) g.turn.splice(g.turn.indexOf(Math.min(...g.turn.map((t) => t))), 1); else if (g.ready > 0) g.ready--; else continue; s.deck!.planes.splice(s.deck!.planes.indexOf(p), 1); n++; }
-  if (n) { s.fire = Math.min(10, s.fire + n * 0.35); w.msg(s.side, `${s.name}: ${n} aircraft destroyed ${low ? 'in the hangar' : 'on deck'}`, 2); }
-}
 /** Upper works gone: the ship cannot fight or steam. She may float for a good while yet, but her crew is leaving. */
 export function wreck(w: World, s: Ship) {
   if (s.sunk || s.out) return; s.hp = 0; if (s.cls.type === 'SS' || s.cls.full < 1000) { sink(w, s); return; }
-  s.out = true; s.outT = w.t; s.engine = 0; s.throttle = 0; s.radarOk = false; s.lightOn = false; s.fire = Math.max(4, s.fire); for (const m of s.mounts) m.hp = Math.min(m.hp, -1); w.msg(s.side, `${s.name}: burning out of control, abandon ship`, 2); w.msg(1 - s.side, `${s.name} is a burning wreck`, 1);
+  s.out = true; s.outT = w.t; s.engine = 0; s.throttle = 0; s.radarOk = false; s.lightOn = false; if (s.depth < 3) { s.fire = Math.max(4, s.fire); sync(w, s); } for (const m of s.mounts) m.hp = Math.min(m.hp, -1); w.msg(s.side, `${s.name}: burning out of control, abandon ship`, 2); w.msg(1 - s.side, `${s.name} is a burning wreck`, 1);
 }
 
 function magazine(w: World, s: Ship, x: number) {
   const q = w.toWorld(s, x, 0);
   w.events.push({ k: 'explode', x: q.x, y: q.y, size: 8, ship: s.id });
-  s.hp -= s.maxHp * w.rng.range(0.6, 1.2); s.fire += 4; flow(s, x, 1, 1.8, 90, 0.4); flow(s, x, -1, 1.6, 90, 0.4);
+  s.hp -= s.maxHp * w.rng.range(0.6, 1.2); ignite(w, s, x, 0, 2.5, 'open', true); ignite(w, s, x - 9, 0, 2, 'inside', true); flow(s, x, 1, 1.8, 90, 0.4); flow(s, x, -1, 1.6, 90, 0.4);
   w.msg(s.side, `${s.name}: MAGAZINE EXPLOSION`, 2); w.msg(1 - s.side, `${s.name} has blown up!`, 1); if (w.rng.chance(0.55)) sink(w, s);
 }
 
@@ -100,7 +98,7 @@ export function torpedoHit(w: World, s: Ship, t: Torpedo, x: number, side: numbe
   flow(s, x, side, (10 * LIMIT(s) * 1.08 * pts) / hullPoints(c.std), 620, 0.22);
   if (x < -c.L * 0.38) { s.steering = Math.max(0.02, s.steering - 0.8); s.engine *= 0.6; w.msg(s.side, `${s.name}: rudder and shafts hit`, 2); }
   else if (w.rng.chance(0.55 * prot + 0.1)) s.engine *= 0.55;
-  if (w.rng.chance(0.4)) s.fire += 1.5;
+  if (w.rng.chance(c.type === 'CV' ? 0.45 : 0.25)) ignite(w, s, x, side * c.B * 0.3, c.type === 'CV' ? 1.2 : 1, 'inside');
   if (t.id !== 'mine') { w.msg(s.side, `${s.name}: TORPEDO HIT ${side > 0 ? 'port' : 'starboard'} side`, 2); w.msg(1 - s.side, `Torpedo hit on ${s.name}!`, 1); }
   if (s.hp <= 0) wreck(w, s);
 }
@@ -125,13 +123,14 @@ export function missileHit(w: World, s: Ship, m: Missile, x: number, y: number, 
   w.events.push({ k: 'explode', x: q.x, y: q.y, size: 1.5 + Math.pow(m.warhead / 220, 0.4) * 1.6, ship: s.id });
   // Warheads are semi-armor-piercing: heavy belts and decks keep most of the effect outside.
   const armor = !m.plunge && cit && c.belt > 80 ? clamp(1 - (c.belt - 80) / (fast ? 420 : 260), 0.18, 1) : 1; const dmg = missilePoints(e) * (m.role === 'arm' ? 0.35 : 1) * armor; s.hp -= dmg;
-  s.fire = Math.min(10, s.fire + (m.role === 'arm' ? 0.4 : 1.6 * Math.pow(m.warhead / 220, 0.5)) * (armor > 0.5 ? 1 : 0.5) * (c.type === 'CV' ? 1.4 : 1));
+  // It carries its own fuel in with it.
+  ignite(w, s, x, y, (m.role === 'arm' ? 0.4 : 1.6 * Math.pow(m.warhead / 220, 0.5)) * (armor > 0.5 ? 1 : 0.5) * (c.type === 'CV' ? 1.2 : 1), m.role === 'arm' || armor < 0.5 ? 'open' : 'inside'); if (m.role !== 'arm' && armor > 0.5 && R.chance(0.6)) ignite(w, s, x, y * 0.5, 0.4, 'open', true);
   if (m.role === 'arm') { if (s.radarOk && R.chance(0.75)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar destroyed`, 2); } }
   else {
     for (const [i, d] of c.mounts.entries()) if (Math.abs(d.x - x) < 5 + Math.sqrt(m.warhead) * 0.35 && R.chance(0.6 * armor) && s.mounts[i].hp > 0) { s.mounts[i].hp -= 1; }
     if (R.chance(0.35)) { s.director = Math.max(0.2, s.director - 0.4); w.msg(s.side, `${s.name}: fire control damaged`, 2); } if (s.radarOk && R.chance(0.3)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar out`, 2); }
     if (cit && R.chance(0.5 * armor)) { s.engine = Math.max(0, s.engine - R.range(0.2, 0.6)); w.msg(s.side, `${s.name}: machinery spaces wrecked`, 2); } if (x < -c.L * 0.38 && R.chance(0.4)) s.steering = Math.max(0.05, s.steering - 0.7);
-    if (R.chance((fast ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck && !s.deck.spec.small) burnAircraft(w, s, x, 1, 8 + Math.sqrt(m.warhead) * 0.5);
+    if (R.chance((fast ? 0.4 : 0.25) * armor)) hole(s, x, Math.sin(rel) > 0 ? 1 : -1, 0.03 * Math.pow(m.warhead / c.full, 0.4)); if (s.deck && !s.deck.spec.small) amongAircraft(w, s, x, y, R.chance(0.7) ? 1 : 0, 8 + Math.sqrt(m.warhead) * 0.5, m.warhead * 1.5, BLASTS);
     if (armor > 0.8 && R.chance(0.03 * (c.magRisk ?? 1))) magazine(w, s, x);
   }
   // Fritz X went right through a battleship and burst under her.
@@ -148,7 +147,7 @@ export function blast(w: World, x: number, y: number, z: number, kt: number, fro
     if (s.sunk) continue; const d = Math.hypot(s.x - x, s.y - y); let f = 0;
     if (s.depth > 5) f = z < 0 ? Math.pow((900 * Math.cbrt(kt / 10)) / Math.max(60, d), 2) : d < 160 * Math.cbrt(kt) ? 1.2 : 0; else { const psi = overpressure(kt, d) * (z < 0 ? 0.45 : 1); f = clamp((psi - 2) / 11, 0, 3); if (z < 0) f += Math.pow((500 * Math.cbrt(kt / 10)) / Math.max(60, d), 2); }
     if (d < 3000 * Math.cbrt(kt) && s.depth < 2 && s.radarOk && w.rng.chance(0.7)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar knocked out by the burst`, 2); }
-    if (f < 0.04) continue; w.credit(from, s, () => { s.hp -= s.maxHp * f; if (s.depth < 2) s.fire = Math.min(10, s.fire + f * 6); s.director = Math.max(0.1, s.director - f); s.engine = Math.max(0, s.engine - f * 0.5); for (const m of s.mounts) if (w.rng.chance(f * 0.8)) m.hp -= 1; if (f > 0.3) { hole(s, s.cls.L * w.rng.range(-0.3, 0.3), w.rng.chance(0.5) ? 1 : -1, 0.03 * f); } w.msg(s.side, `${s.name}: NUCLEAR BLAST DAMAGE`, 2); if (s.hp <= 0) wreck(w, s); });
+    if (f < 0.04) continue; w.credit(from, s, () => { s.hp -= s.maxHp * f; if (s.depth < 2) { s.fire = Math.min(10, s.fire + f * 6); sync(w, s); } s.director = Math.max(0.1, s.director - f); s.engine = Math.max(0, s.engine - f * 0.5); for (const m of s.mounts) if (w.rng.chance(f * 0.8)) m.hp -= 1; if (f > 0.3) { hole(s, s.cls.L * w.rng.range(-0.3, 0.3), w.rng.chance(0.5) ? 1 : -1, 0.03 * f); } w.msg(s.side, `${s.name}: NUCLEAR BLAST DAMAGE`, 2); if (s.hp <= 0) wreck(w, s); });
   }
   for (const o of [...w.planes, ...w.missiles]) if (Math.hypot(o.x - x, o.y - y) < 1700 * Math.cbrt(kt)) o.dead = true;
   for (const side of [0, 1]) w.msg(side, `Nuclear detonation, ${kt} kilotons`, 2);
@@ -189,17 +188,17 @@ export function damageTick(w: World, s: Ship, dt: number) {
   const f = flooded(s); if (f0 > 0) s.moment *= f / f0;
   let trim = 0; for (let i = 0; i < 10; i++) trim += (s.flood[i] * (i - 4.5)) / 45;
   s.trim += (trim - s.trim) * 0.05; s.list += (clamp(s.moment * 2.5, -1.2, 1.2) - s.list) * 0.02; if (Math.abs(s.list) > 0.15 && f < 0.36 && s.dc !== 'fire' && s.cls.type !== 'SS' && !s.out) counterflood(w, s);
-  if (s.fire > 0) {
+  sync(w, s); if (s.fire > 0) {
     s.hp -= s.fire * 0.02 * OLD * Math.pow(s.cls.full / 3000, 0.25) * dt;
-    s.fire = Math.max(0, s.fire + (R.next() * 0.03 - 0.012 - 0.01 * dc.fire) * dt * (s.fire > 5 ? 1.2 : 1));
-    if (s.fire < 0.05 || s.depth > 3) s.fire = 0;
+    burnTick(w, s, dc.fire, dt, BLASTS);
     // Fires creep through the upper works and take equipment with them.
-    if (R.chance(0.0009 * s.fire * dt)) { const k = R.next(); if (k < 0.55) { const i = Math.floor(R.next() * s.mounts.length); if (s.mounts[i]?.hp > 0) { s.mounts[i].hp = -0.3; w.msg(s.side, `${s.name}: ${s.cls.batteries.find((b) => b.mounts.includes(i))?.label ?? 'gun'} mount burned out`, 1); } } else if (k < 0.75) s.director = Math.max(0.2, s.director - 0.2); else if (k < 0.9 && s.radarOk) { s.radarOk = false; w.msg(s.side, `${s.name}: fire has cut power to the radar`, 2); } else s.engine = Math.max(0.2, s.engine - 0.1); }
+    const near = s.fires[0] && R.chance(0.0009 * s.fire * dt) ? s.fires.reduce((a, b) => (R.chance(b.size / (a.size + b.size)) ? b : a)) : null;
+    if (near) { const k = R.next(), r = 8 + near.size * 3; if (k < 0.6) { let i = -1, d = r; s.cls.mounts.forEach((m, j) => { const q = Math.hypot(m.x - near.x, m.y - near.y); if (m.z > 0 && s.mounts[j].hp > 0 && q < d) { d = q; i = j; } }); if (i >= 0) { s.mounts[i].hp = -0.3; w.msg(s.side, `${s.name}: ${s.cls.batteries.find((b) => b.mounts.includes(i))?.label ?? 'gun'} mount burned out`, 1); } } else if (k < 0.75) s.director = Math.max(0.2, s.director - 0.2); else if (k < 0.9 && s.radarOk) { s.radarOk = false; w.msg(s.side, `${s.name}: fire has cut power to the radar`, 2); } else if (near.deck === 'inside') s.engine = Math.max(0.2, s.engine - 0.1); }
   }
   repairs(w, s, dc.repair * dt);
   // A fire left to itself reaches the ammunition in the end, unless the magazines have been flooded.
-  if (s.fire > 5 && !s.magFlooded && s.cls.type !== 'AK' && R.chance(0.00012 * (s.fire - 4) * (s.cls.magRisk ?? 1) * dt)) magazine(w, s, s.cls.L * R.range(-0.25, 0.25));
-  if (s.ai && s.fire > 7 && s.hp < s.maxHp * 0.4) s.magFlooded = true; else if (s.ai && s.fire < 3) s.magFlooded = false;
+  if (s.fire > 5 && !s.magFlooded && s.cls.type !== 'AK' && R.chance(0.00005 * (s.fire - 4) * (s.cls.magRisk ?? 1) * dt)) magazine(w, s, s.fires[Math.floor(R.next() * s.fires.length)]?.x ?? 0);
+  if (s.ai && s.fire > 6.5 && s.hp < s.maxHp * 0.6) s.magFlooded = true; else if (s.ai && s.fire < 3) s.magFlooded = false;
   if (s.steering < 0.6 && R.chance(0.004 * dt)) { s.steering = 0.7; w.msg(s.side, `${s.name}: emergency steering rigged`, 1); }
   if (s.hp <= 0) wreck(w, s); if (s.sunk) return; s.hp = Math.max(0, s.hp);
   if (s.out && w.t - s.outT > 480 && s.outT > 0) { s.outT = -1; flow(s, 0, 1, 3.4, 300, 0.1); flow(s, -s.cls.L * 0.2, -1, 3.2, 300, 0.1); w.msg(s.side, `${s.name}: sea valves opened, crew clear`, 1); }
