@@ -316,7 +316,7 @@ export const PLANS_USA_CV: Plan[] = [
   {
     id: 'ford', smooth: 1, name: 'USS Gerald R. Ford', cls: 'Gerald R. Ford class', nation: 'USA', type: 'CV', role: 'Nuclear carrier', year: 2023, dim: [337, 40.8, 12], t: [82000, 100000], kts: 30, power: '2 nuclear reactors, 4 shafts', crew: 4550, range: 'unlimited', arm: [64, 64, 38, 0.5],
     blurb: 'First of a new class after ten ships of the Nimitz design. Electric catapults took the place of steam, and a smaller island set far back with fixed radar faces leaves more room to arm and refuel aircraft.',
-    air: [['fa18e', 24], ['f35c', 20], ['ea18g', 5], ['e2', 5], ['mq25', 5], ['mh60r', 6], ['mh60s', 5]],
+    air: [['fa18e', 24], ['f35c', 20], ['ea18g', 5], ['e2d', 5], ['mq25', 5], ['x47b', 4], ['mh60r', 6], ['mh60s', 5]],
     hull: { z: [0, 11.6, 14, 11.6, 18, 15.4, 80, 15.4, 90, 16, 100, 17.6], rake: 10, bow: 'raked', stern: 'transom', ports: 0, sd: 0.8, sw: 0.5, form: 'cr' },
     fd: {
       z: 19.6, port: [0.8, 20, 10, 22.4, 13.6, 38, 24, 38.4, 66, 38.4, 69, 21.6, 97, 16.6, 98.8, 14.6], star: [0.8, 24, 8, 26, 14, 38.4, 64, 38.4, 72, 21, 98.8, 15.4], hangar: [18, 80, 16, 9.6], lifts: [[20.8, 29.8, 25.8, 16, 3.8], [46, -30.4, 25.8, 16, 3.8], [60, -30.4, 25.8, 16, 3.8]], flare: 14.8, col: 0x3a3d41, num: '78', spon: [[24, 41.8, -1, 8.6], [50.2, 55.8, -1, 7.4], [25, 56, 1, 9.4]],

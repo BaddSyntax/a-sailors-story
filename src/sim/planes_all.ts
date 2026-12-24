@@ -20,6 +20,7 @@ import { ITALY_MORE_AIR } from './planes_it2.ts';
 import { FRANCE_MORE_AIR } from './planes_fr2.ts';
 import { EAST_MORE_AIR } from './planes_su2.ts';
 import { GREAT_WAR_AIR } from './planes_ww1.ts';
+import { SOUTH_AIR } from './planes_ar.ts';
 
 /** Aircraft whose models are in src/render/craft_*.ts. */
-export const AIR_FLEET: Record<string, PlaneType> = { ...US_WW2_AIR, ...US_JET_AIR, ...US_HELO_AIR, ...US_AF_AIR, ...UK_JET_AIR, ...UK_WW2_AIR, ...FRANCE_WW2_AIR, ...NATO_AIR, ...AXIS_AIR, ...JAPAN_AIR, ...ITALY_AIR, ...SOVIET_AIR, ...CHINA_AIR, ...US_MORE_AIR, ...COMMON_AIR, ...JAPAN_MORE_AIR, ...GERMAN_MORE_AIR, ...ITALY_MORE_AIR, ...FRANCE_MORE_AIR, ...EAST_MORE_AIR, ...GREAT_WAR_AIR };
+export const AIR_FLEET: Record<string, PlaneType> = { ...US_WW2_AIR, ...US_JET_AIR, ...US_HELO_AIR, ...US_AF_AIR, ...UK_JET_AIR, ...UK_WW2_AIR, ...FRANCE_WW2_AIR, ...NATO_AIR, ...AXIS_AIR, ...JAPAN_AIR, ...ITALY_AIR, ...SOVIET_AIR, ...CHINA_AIR, ...US_MORE_AIR, ...COMMON_AIR, ...JAPAN_MORE_AIR, ...GERMAN_MORE_AIR, ...ITALY_MORE_AIR, ...FRANCE_MORE_AIR, ...EAST_MORE_AIR, ...GREAT_WAR_AIR, ...SOUTH_AIR };
