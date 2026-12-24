@@ -4,6 +4,8 @@ import type { Look, Showroom } from './showroom.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { className } from '../sim/classnames.ts';
+import { sortOfShip } from './facets.ts';
+import { batchOf, family } from '../sim/batches.ts';
 import { byName, listName } from '../sim/listing.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { Gear } from '../sim/gear.ts';
@@ -81,8 +83,9 @@ export class Ency {
     const sens = c.radar.map((r) => { const g = gearNamed(r.name, c.nation); if (g) seen.add(g.id); return row('Radar', `${g ? link('g:' + g.id, r.name) : esc(r.name)}<br>${dim(`${r.range} km on a large ship`)}`); });
     if (c.sonar) sens.push(row('Sonar', `${c.sonar.active ? `Active ${km(c.sonar.active)}, p` : 'P'}assive up to ${(c.sonar.passive / 1000).toFixed(0)} km`)); if (c.tow) { const g = gearNamed(c.tow.name, c.nation); if (g) seen.add(g.id); sens.push(row('Towed', g ? link('g:' + g.id, c.tow.name) : esc(c.tow.name))); }
     const rest = [...set].filter(([g]) => !seen.has(g)).map(([g, n]) => [GEARS[g], n] as const).sort((a, b) => Object.keys(KINDS).indexOf(gearSection(a[0])) - Object.keys(KINDS).indexOf(gearSection(b[0]))).map(([g, n]) => row(n > 1 ? `${n} ×` : '1 ×', `${link('g:' + g.id, g.name)}<br>${dim(esc(g.job))}`));
-    return title(listName(c), `${classLine(c)}, ${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}`, c.blurb) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
+    return title(listName(c), `${classLine(c)}${batchOf(c) && !classLine(c).includes(batchOf(c)![1]) ? `, ${batchOf(c)![1]}` : ''}, ${c.role ?? sortOfShip(c)}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}`, c.blurb) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
       + table([row('Length', c.L.toFixed(1) + ' m'), row('Beam', c.B.toFixed(1) + ' m'), row('Draft', c.T.toFixed(1) + ' m'), row('Displacement', `${c.std.toLocaleString()} t standard, ${c.full.toLocaleString()} t ${c.type === 'SS' ? 'submerged' : 'full load'}`), row('Speed', c.speed + ' kts' + (c.subSpeed ? `, ${c.subSpeed} kts submerged` : '')), row('Machinery', c.power), row('Range', c.range), row('Crew', c.crew.toLocaleString()), ...(c.belt ? [row('Armor', `Belt ${c.belt} mm, deck ${c.deck} mm, turrets ${c.turret} mm`)] : []), ...(c.maxDepth ? [row('Diving depth', c.maxDepth + ' m')] : [])])
+      + part('Flights and batches', family(c).map((s) => { const [, n, d] = batchOf(s)!; return `<tr${s === c ? ' class="me"' : ''}><td>${s === c ? `<b>${esc(n)}</b>, shown here` : link(s.id, n)}<br>${dim(`${listName(s)}, ${s.L.toFixed(0)} m, ${s.full.toLocaleString()} t`)}<br>${dim(esc(d))}</td></tr>`; }))
       + part('Weapons', arms) + part('Aircraft', (c.air ?? []).map(([a, n]) => row(`${n} ×`, `${link('p:' + a, PLANES[a].name)}<br>${dim(PLANES[a].job)}`))) + part('Sensors', sens) + part('Radars, directors and electronics fitted', rest);
   }
   private plane(id: string) {
