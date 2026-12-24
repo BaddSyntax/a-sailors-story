@@ -109,4 +109,32 @@ export const PLANS_ASIA_GROUPS2: Plan[] = [
     hull: { z: [0, 2.1, 76.4, 2.1, 77.8, 3.8, 100, 4.4], rake: 1, bow: 'raked', stern: 'round', ports: 1 },
     parts: [['h', 30, 34.4, 0.46, 1.3], ['h', 38, 74, 0.4, 0.6], ['b', 77.8, 83.4, 0.56, 'open', 1, { top: 6.8 }], ['f', 42.2, 6, 1.9, 2, { cap: 'flat' }], ['f', 52.6, 6.2, 2.5, 2.1, { cap: 'flat' }], ['f', 64.8, 6.2, 2.5, 2.1, { cap: 'flat' }], ['m', 76.8, 16.8, 'pole', { rake: 0.8, yards: [14, 1.8] }], ['m', 18.4, 13.2, 'pole', { rake: 1 }], ['l', [79.4], 0, 0.3], ['o', [48.4], 0.78, 6, 0.8], ['v', [39.4, 47, 58, 68.4], 0.3, 0.4]],
     guns: [['jp120_40', 87.6, 0], ['jp8_40', 13.4, 0], ['jp8_40', 59.6, 0.78], ['jp8_40', 36.4, 0], ['it450t', [72.8, 25.6], 0, 0.05]] },
+  ...late(),
 ];
+function late(): Plan[] {
+  return [
+    { id: 'yamato41', name: 'Yamato (1941)', cls: 'Yamato class, as completed', nation: 'Japan', type: 'BB', year: 1941, dim: [263, 38.9, 10.4], t: [62315, 69990], kts: 27, power: '150,000 shp, 4 shafts', crew: 2300, range: '7,200 nm at 16 kts', arm: [410, 226, 650, 0.5],
+      batch: ['yamato41', '1941, as completed', 'Four triple 6.1-inch turrets, two of them on the beam, twelve 5-inch high-angle guns and only 24 light guns.'],
+      blurb: 'As she looked when Yamamoto made her his flagship in February 1942, with the wing turrets that Mogami and her sisters had given up. She lay so long at Truk that cruiser crews called her the Hotel Yamato.',
+      hull: { z: [0, 6.4, 20.8, 6.4, 21, 8.6, 38, 8.8, 72, 6.4, 100, 9.8], rake: 5, bow: 'bulb', stern: 'round', ports: 1, plank: true, sw: 0.2 },
+      parts: [['h', 31.6, 55.4, 0.52, 3.6, { r: 1 }], ['h', 35, 51.6, 0.42, 3.2, { r: 1 }], ['h', 35, 38, 0.24, 4], ['b', 35, 37.8, 0.2, 'tower', 1, { top: 24 }], ['g', 'jprange10', 36.4, 0, 0.5], ['h', 46, 51.6, 0.36, 3, { r: 1 }], ['b', 47, 51.2, 0.3, 'tower', 6, { top: 36 }], ['g', 'jprange15', 49, 0, 0.5], ['f', 41.6, 30, 10, 6.6, { rake: 4.4, cap: 'cowl' }], ['m', 38.8, 42, 'tripod', { legs: -4, rake: 3, yards: [32, 5] }], ['k', 3, 0, 10, 3], ['c', 8, 0.62, 19, 180], ['l', [40, 43.4], 0.36, 0.6], ['v', [45.4], 0.3, 0.5], ['w', 90, 1.1]],
+      guns: [['jp46', [69.8, 60.6, 26.2], 0, [0.4, 3.8, 0.4]], ['jp155', [53.8, 32.8], 0, 2], ['jp155', 43.4, 0.74, 0.4], ['jp127hl', [48.2, 38.6], 0.66, 2.6], ['jp127hl', 43.4, 0.42, 1.6], ['jp25tr', [50.8, 36.2], 0.62, 0.4]] },
+    { id: 'oyodo', name: 'Oyodo', cls: 'Oyodo', nation: 'Japan', type: 'CL', role: 'Light cruiser', year: 1943, dim: [192.1, 16.6, 6], t: [8164, 11433], kts: 35, power: '110,000 shp, 4 shafts', crew: 782, range: '8,700 nm at 18 kts', arm: [60, 50, 30],
+      blurb: 'Built to lead submarines with six fast seaplanes that failed, she became a flagship instead. In September 1944 Admiral Toyoda commanded the whole Combined Fleet from her, at anchor in Tokyo Bay.',
+      hull: { z: [0, 4.4, 60, 4.8, 82, 5.2, 100, 7.6], rake: 5, sd: 0.4, bow: 'spoon' },
+      parts: [['h', 29, 43, 0.66, 6.6], ['h', 43, 58, 0.44, 2.8], ['h', 58, 66, 0.56, 2.8, { r: 1 }], ['b', 58.6, 63.6, 0.52, 'ijn', 4, { top: 19 }], ['g', 'jprange6', 59.7, 0, 0.8], ['g', 't94', 62.7, 0, 1], ['f', 49.6, 18.4, 7, 4.2, { rake: 1.4, to: [53.8] }], ['m', 57.2, 31, 'tripod', { legs: 1.8, yards: [23, 3.4] }], ['g', 't21', 57.2, 0, 25], ['m', 36, 29, 'tripod', { legs: 2, yards: [22, 3] }], ['k', 27.6, 0, 12, -3], ['c', 17, 0, 25, 180], ['l', [45.4], 0, 1.4], ['o', [57], 0.84, 9, 0.5], ['v', [55.6], 0.3, 0.45], ['w', 90, 0.8]],
+      guns: [['jp155', [80.4, 73], 0, [0.5, 1.6]], ['jp10_65', [52.8, 45], 0.72, 0], ['jp25tr', [67.6], 0.4], ['jp25tr', [40.4, 31.4], 0.44]] },
+    { id: 'ryuho', name: 'Ryuho', cls: 'Ryuho', nation: 'Japan', type: 'CV', role: 'Light carrier', year: 1944, dim: [215.6, 19.6, 6.7], t: [13360, 16700], kts: 26.5, power: '52,000 shp, 2 shafts', crew: 989, range: '8,000 nm at 18 kts',
+      blurb: 'The submarine tender Taigei, given a hangar and a flight deck in 1942. One of Doolittle\'s bombers hit her in the dock while the work was going on. She was too slow and frail for the front and mostly trained pilots and carried aircraft.',
+      air: [['zero', 21], ['kate', 9]],
+      hull: { z: [0, 5, 10, 5, 60, 5.4, 74, 5, 100, 7.4], rake: 3, bow: 'raked', stern: 'cruiser', ports: 1, sd: 0.7, sw: 0.2, form: 'cr' },
+      fd: { z: 12.6, port: [1, 8, 5, 10.4, 12, 11.5, 82, 11.5, 92, 9.8, 95.8, 8.4], hangar: [11, 78, 8.6, 5.8], sides: 'shut', lifts: [[70, 0, 13, 12], [28, 0, 12, 10.8]], ropes: [5, 8, 11, 14, 17, 20, 33], park: 14, gal: [[18.8, 26.4, 0, 5, 2.6], [54.6, 62.6, 0, 5, 2.6], [30, 42, 0, 3.2, 1.6], [66, 76, 0, 3.2, 1.6]] },
+      parts: [['f', 47.4, 11.8, 7, 3.6, { y: 1.62, side: -1, down: 7.4, rake: 0.4 }], ['b', 80, 85.4, 0.76, 'ijn', 1, { top: 10.8 }], ['o', [7], 0.7, 9, 0.6]],
+      guns: [['jp127hl', [22.6, 58.6], 1], ['jp25tr', [32, 36, 40, 68, 72], 1]] },
+    { id: 't103', name: 'Transport No. 149', cls: 'T.103 class', nation: 'Japan', type: 'AK', role: 'Tank landing ship', year: 1944, dim: [80.5, 9.1, 2.9], t: [870, 1129], kts: 16, power: '2,500 shp geared turbine, 1 shaft', crew: 90, range: '3,000 nm at 13.5 kts',
+      blurb: 'A small beaching ship that carried nine medium tanks behind a bow ramp. About seventy were built with one engine or another, and most were lost on the runs to Leyte and Iwo Jima.',
+      num: '149', hull: { z: [0, 4.2, 40, 3.9, 47, 2.9, 64, 3, 82, 5.4, 100, 7], rake: 6, bow: 'raked', stern: 'transom', form: 'cr', ports: 1, sd: 0.8 },
+      parts: [['h', 24.6, 46, 0.56, 1.7], ['b', 39.4, 45.4, 0.56, 'ijn', 1, { top: 9.4 }], ['f', 34.6, 9.4, 1.7, 1.5, { cap: 'cowl' }], ['m', 38.2, 16, 'pole', { yards: [12.6, 1.8] }], ['g', 't13', 38.2, 0, 10], ['m', 23.6, 13, 'pole', { yards: [10, 1.2] }], ['h', 50, 80, 0.44, 0.4], ['o', [30.6], 0.84, 7, 0.3], ['v', [27.4], 0.3, 0.35]],
+      guns: [['jp8_40', 89, 0, 0.05], ['jp25tr', [7.4, 15.4], 0, 0.05], ['jp25tr', 80.4, 0, 0.3], ['jp25s', [48.4], 0.6]] },
+  ];
+}

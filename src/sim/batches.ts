@@ -34,6 +34,8 @@ export const BATCHES: Record<string, Batch> = {
   luda: ['luda', 'Luda I', 'Two twin 130 mm mounts and six large missiles of the Styx family, with no helicopter.'], jianghu: ['jianghu', 'Jianghu I', 'The first and largest group, with two single 100 mm guns.'], xuzhou: ['xuzhou', 'First group', 'Seven-barrelled Type 730 guns beside the hangar and hull sonar only.'], kunming: ['kunming', 'Type 052D', 'The first ships, 157 metres long, with a flight deck for the small Z-9.'],
   liaoning: ['liaoning', 'Type 001', 'The unfinished Soviet Varyag, completed at Dalian.'], izumo15: ['izumo15', '2015, as built', 'A helicopter carrier with the port corner of the bow cut away.'],
   cheonan: ['pohang84', 'Anti-submarine flight', 'Later ships: a second 76 mm gun, 40 mm guns, torpedoes and depth charges, and Harpoon on some.'], incheon: ['incheon', 'FFX Batch I', 'Turning radar, a RAM launcher before the bridge and gas turbines for speed.'], daegu: ['incheon', 'FFX Batch II', 'Sixteen vertical cells and quiet electric drive with one large gas turbine.'],
+  dingyuan: ['dingyuan', 'As built', 'Chinese, with a 15 cm gun in a small turret at each end.'],
+  yamato: ['yamato41', '1944', 'The two wing turrets gone for twelve more 5-inch guns, and close to a hundred 25 mm guns behind shields.'],
 };
 /** The flight or batch of a ship, if her class had several. */
 export const batchOf = (c: ShipClass): Batch | undefined => c.batch ?? BATCHES[c.id];

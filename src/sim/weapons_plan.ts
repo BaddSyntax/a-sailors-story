@@ -37,6 +37,7 @@ gun('jp254_45t', '10"/45 41st Year twin', { cal: 254, len: 45, mass: 227, v0: 81
 gun('jp203_40', '8"/40 Elswick single', { cal: 203, len: 40, mass: 113.4, v0: 760, maxElev: 18, maxRange: 13200, rof: 1.2, barrels: 1, rounds: 80, size: 3, armor: 114 });
 gun('jp254_40', '10"/40 Elswick single', { cal: 254, len: 40, mass: 227, v0: 700, maxElev: 18, maxRange: 15000, rof: 0.8, barrels: 1, rounds: 70, size: 4.4, armor: 152 });
 gun('jp260_35', '26 cm/35 Krupp single', { cal: 260, len: 35, mass: 205, v0: 575, maxElev: 16, maxRange: 9500, rof: 0.4, barrels: 1, rounds: 50, size: 3.8, armor: 51 });
+gun('jp24_35', '24 cm/35 Krupp single', { cal: 240, len: 35, mass: 160, v0: 580, maxElev: 16, maxRange: 9000, rof: 0.5, barrels: 1, rounds: 60, size: 3.8, armor: 40 });
 gun('jp320_38', '32 cm/38 Canet single', { cal: 320, len: 38, mass: 450, v0: 650, maxElev: 12, maxRange: 12000, rof: 0.2, barrels: 1, rounds: 60, size: 5, armor: 102 });
 gun('jp120_40', '4.7"/40 QF Elswick single', { cal: 120, len: 40, mass: 20.4, v0: 655, maxElev: 18, maxRange: 9000, rof: 8, barrels: 1, rounds: 200, size: 1.9 });
 gun('jp120_40c', '4.7"/40 QF Elswick, sponson in the side', { cal: 120, len: 40, mass: 20.4, v0: 655, maxElev: 16, maxRange: 8600, rof: 8, barrels: 1, rounds: 200, size: 2.2, armor: 25 });
