@@ -23,7 +23,9 @@ import type { ShipClass } from '../sim/ships.ts';
 
 const ZED = new THREE.Vector3(0, 0, 1), WYE = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), BQ = new THREE.Quaternion(), V = new THREE.Vector3(), FLAT = { a: 0, x: 0, z: 0 };
 const CAP = 96, geos = new Map<string, THREE.BufferGeometry>(); let mat: THREE.MeshStandardMaterial | null = null, hallMat: THREE.MeshStandardMaterial | null = null;
-const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
+const feet = new Map<string, number>();
+/** Height of the model's middle over the deck: what its gear says, else down to the lowest point of the standing model. */
+const lift0 = (t: string) => { let h = stance(t) ?? feet.get(t); if (h === undefined) { h = PLANES[t].kind === 'jet' ? 2.1 : 0; if (!h) { const p = plane(t, 'folded').p; for (let i = 2; i < p.length; i += 3) h = Math.max(h, -p[i]); } feet.set(t, h); } return h; };
 /** An aircraft standing on its wheels, or with the engine running. */
 function standing(skin: string, st: 'parked' | 'folded' | 'run') {
   const k = skin + st, id = skin.split('@')[0]; let q = geos.get(k); if (q) return q; const g = new Geo(), dark = hex(0x1d2124), z = lift0(id), kind = PLANES[id].kind;

@@ -1,11 +1,11 @@
 import type { Ship, World } from './world.ts';
 import { PLANES } from './planedefs.ts';
-import type { Plane } from './air.ts';
+import type { Flight, Plane } from './air.ts';
 import { bearing, clamp, wrap } from './math.ts';
 
 /* Shore-based aircraft that belong to somebody else but can be asked for: patrol planes, bombers, radar planes
    and tankers. They come in from an airfield behind the group, do one job and go home again. */
-export interface Support { side: number; type: string; ready: number; turn: number[] }
+export interface Support { side: number; type: string; ready: number; turn: number[]; /** whose aircraft these are, and the year their markings are from */ flag?: { nation: string; year: number } }
 export type SupportList = [string, number][];
 const USUAL: Record<string, [number, string][]> = { // from this year on: type and number
   USA: [[1936, 'catalina 3 b18 3'], [1942, 'catalina 3 b17 6'], [1943, 'catalina 3 liberator 9 b25 6'], [1945, 'catalina 3 mariner 2 privateer 3 liberator 9 b25 6'], [1954, 'p2 3 p5 2 b47 4'], [1962, 'p3 3 p5 2 b52 3 kc135 2'], [1972, 'p3 3 b52 3 f111 4 kc135 2'], [1979, 'p3 3 b1 2 b52 3 e3 1 kc135 2 f111 4 kc10 1'], [1997, 'p3 3 b1 2 b52 3 b2 1 e3 1 kc135 2 kc10 1'], [2013, 'p8 3 mq4c 1 b1 2 b52 3 b2 1 e3 1 kc135 2'], [2019, 'p8 3 mq4c 1 b1 2 b52 3 b2 1 e3 1 kc46 2']],
@@ -24,6 +24,11 @@ export function defaultSupport(nation: string, year: number): SupportList {
   const l = USUAL[nation === 'Russia' ? 'USSR' : nation]?.filter((q) => q[0] <= year).pop(); if (!l || (nation === 'Germany' && year > 1945 && l[0] < 1945) || (nation === 'Japan' && year > 1945 && l[0] < 1945) || (nation === 'Italy' && year > 1945 && l[0] < 1945) || (nation === 'China' && year < 1985)) return [];
   const w = l[1].split(' '), o: SupportList = []; for (let i = 0; i < w.length; i += 2) if ((PLANES[w[i]].year ?? 0) <= year) o.push([w[i], Number(w[i + 1])]); return o;
 }
+const home = (n: string) => (n === 'Russia' ? 'USSR' : n);
+/** Which navy of a side its shore-based aircraft of a type belong to: the country that built it if it sails here, else one that usually flew it, else the leading ship's. */
+export function flagOf(ships: { nation: string; year: number }[], type: string): Support['flag'] {
+  const t = PLANES[type], s = ships.find((c) => home(c.nation) === home(t.nation)) ?? ships.find((c) => USUAL[home(c.nation)]?.some((q) => q[1].split(' ').includes(type))) ?? ships[0]; return s && { nation: s.nation, year: Math.max(s.year, t.year ?? 0) };
+}
 /** Airfields lie behind the group, away from the enemy. */
 export function airfield(w: World, side: number) {
   const mid = (k: number) => { const q = w.ships.filter((s) => s.side === k); return q.length ? { x: q.reduce((a, s) => a + s.x, 0) / q.length, y: q.reduce((a, s) => a + s.y, 0) / q.length } : { x: 0, y: 0 }; }, a = mid(side), b = mid(1 - side), h = bearing(b.x, b.y, a.x, a.y), d = w.ships[0].cls.year < 1950 ? 120000 : 260000; return { x: a.x + Math.sin(h) * d, y: a.y + Math.cos(h) * d };
@@ -31,7 +36,7 @@ export function airfield(w: World, side: number) {
 /** Ask for a flight. Returns the reason if there is none to be had. */
 export function callSupport(w: World, s: Ship, type: string, loadId: string, n: number, tgt: { id?: number; x?: number; y?: number }): string | null {
   const g = w.support.find((q) => q.side === s.side && q.type === type), t = PLANES[type]; if (!g || g.ready < 1) return 'None available just now'; if (t.slung) return 'Carried by another aircraft'; const load = t.loads.find((l) => l.id === loadId) ?? t.loads[0], c = tgt.id !== undefined && tgt.id >= 0 ? w.contact(s.side, tgt.id) : undefined, x = c?.x ?? tgt.x, y = c?.y ?? tgt.y; if (x === undefined || y === undefined) return 'Choose a target or an area';
-  n = Math.min(n, g.ready); g.ready -= n; const base = w.fields[s.side], h = bearing(base.x, base.y, x, y), f = { id: w.uid++, side: s.side, home: s.id, type, load, targetId: c ? tgt.id! : -1, area: { x, y }, phase: 'out' as const, size: n, left: 0, t0: w.t, lost: 0, base }; w.flights.push(f); const z = t.kind === 'jet' ? 7000 : 2500;
+  n = Math.min(n, g.ready); g.ready -= n; const base = w.fields[s.side], h = bearing(base.x, base.y, x, y), f: Flight = { id: w.uid++, side: s.side, home: s.id, flag: g.flag, type, load, targetId: c ? tgt.id! : -1, area: { x, y }, phase: 'out', size: n, left: 0, t0: w.t, lost: 0, base }; w.flights.push(f); const z = t.kind === 'jet' ? 7000 : 2500;
   for (let i = 0; i < n; i++) { const row = Math.ceil(i / 2) * t.span * 3, side = i % 2 ? 1 : -1; w.planes.push(newPlane(w, f, i, base.x - Math.sin(h) * row + Math.cos(h) * side * row, base.y - Math.cos(h) * row - Math.sin(h) * side * row, z, h)); }
   w.msg(s.side, `${t.name}: ${n > 1 ? `${n} aircraft` : 'one aircraft'} on the way, ${Math.max(1, Math.round(Math.hypot(x - base.x, y - base.y) / t.cruise / 60))} min out`, 1); return null;
 }

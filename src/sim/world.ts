@@ -21,7 +21,7 @@ import { airTick, movePlanes } from './air.ts';
 import type { AirGroup, Buoy, Flight, Plane, Standing } from './air.ts';
 import { newDeck } from './deck.ts';
 import { aviation, burn, plant } from './stores.ts';
-import { airfield, defaultSupport } from './support.ts';
+import { airfield, defaultSupport, flagOf } from './support.ts';
 import type { Support, SupportList } from './support.ts';
 import { admiral } from './command.ts';
 import { ewTick, knows, relayErr, towLimit } from './ew.ts';
@@ -110,7 +110,7 @@ export class World {
       });
     });
     if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) this.ground = newGround(this, this.zones[0]); if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
-    if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [] }); }
+    if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [], flag: flagOf((s.support?.[k] || !me ? mine : [me]).map((q) => q.cls), type) }); }
     if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && k.nuke) b.ammo = 'N'; });
     for (const q of s.drones ?? []) addDrones(this, q);
     for (const f of s.mines ?? []) layField(this, f); this.light = ambient(this.hour, this.moon, this.weather.cloud);
