@@ -1,6 +1,8 @@
 import type { Plan } from './shipplan.ts';
+import { PLANS_BRITAIN_OLD } from './plans_britain_old.ts';
 
 /* British ships missing after the first rounds, one: broadside and turret ships, corvettes and sloops of 1860 to 1890. Measured from side views and broadside photographs. */
+const CENTURION = PLANS_BRITAIN_OLD.find((p) => p.id === 'centurion94')!;
 const HECTOR: Plan = {
   id: 'hector64', name: 'HMS Hector', cls: 'Hector class', nation: 'Britain', type: 'BB', role: 'Broadside ironclad', year: 1868, paint: 'victorian', dim: [85.4, 17.14, 7.6], t: [6710, 6710], kts: 12.65, power: '3,260 ihp, 1 shaft, single expansion', crew: 530, arm: [114, 0, 114],
   blurb: 'A stouter Defence with armour along the whole gun deck. She was overweight and rolled badly, and years later, as a torpedo school, she tried out the first wireless sets in the navy.',
@@ -87,5 +89,81 @@ export const PLANS_BRITAIN2: Plan[] = [
     hull: { z: [0, 3.6, 20, 3.5, 20, 2.9, 71, 2.9, 71, 3.7, 100, 4.7], bow: 'plumb', rake: 0.2, stern: 'counter', over: 2, form: 'cr', full: 1.7, ent: 0.52, run: 0.44, sd: 0.3, ports: 1, plank: true },
     parts: [['m', 16, 21.4, 'pole', { yards: [], gaff: 7 }], ['m', 39, 28, 'rig', { r: 7.2 }], ['m', 79.6, 28, 'rig', { r: 6.4, sprit: 11 }], ['f', 61.4, 9.4, 1.8, 1.6, { rake: 0.5, base: 0.4 }], ['h', 52, 67, 0.36, 0.9, { deck: 1 }], ['b', 65, 67.6, 0.8, 'fly', 1, { top: 6.8 }], ['o', [21, 35.6], 0.93, 6.6, 1.3], ['v', [47.4, 69], 0.2, 0.32]],
     guns: [['uk6_26', [32, 54], 0.82, 0.1, { b: 'main' }], ['uk5_25c', [6, 87], 0, -0.4, { b: 'sec' }]], labels: { main: '6-inch guns', sec: '5-inch guns' },
+  },
+  {
+    id: 'royaloak63', name: 'HMS Royal Oak', cls: 'Royal Oak', nation: 'Britain', type: 'BB', role: 'Broadside ironclad', year: 1867, paint: 'victorian', dim: [83.2, 17.75, 7.3], t: [6366, 6366], kts: 12.5, power: '3,000 ihp, 1 shaft, single expansion', crew: 585, arm: [114, 0, 114],
+    blurb: 'First British wooden hull to be plated with iron, begun as a ship of the line and changed on the slip in answer to the French Gloire. She rolled more than any other ironclad of her day, but sailed at thirteen knots.',
+    hull: { z: [0, 7, 24, 6.6, 76, 6.6, 100, 7.4], bow: 'plumb', rake: 0.2, stern: 'round', form: 'pre', ent: 0.42, sd: 0.32, ports: 0, plank: true },
+    parts: [['m', 17.4, 37, 'pole', { yards: [], gaff: 9 }], ['m', 43.6, 51, 'rig', { r: 12.4 }], ['m', 77.6, 50.6, 'rig', { r: 12.4, sprit: 13 }], ['f', 65.4, 13.6, 3.2, 2.8, { base: 0.8 }], ['h', 47, 58, 0.34, 0.9, { deck: 1 }], ['h', 30, 36, 0.34, 0.8], ['o', [7, 21], 0.94, 9, 1.4], ['v', [37.6, 61.4], 0.24, 0.5]],
+    guns: [['uk8mlc', [36.6, 65.4], 0, -2.4, { b: 'main' }], ['uk7mlc', [12, 17.6, 23.2, 28.8, 44.2, 49.6, 55, 60.2, 71.6], 0, -2.4, { b: 'sec' }], ['uk7ml', 93, 0, 0.1, { b: 'sec' }]], labels: { main: '8-inch guns', sec: '7-inch guns' },
+  },
+  {
+    id: 'zealous66', name: 'HMS Zealous', cls: 'Zealous', nation: 'Britain', type: 'BB', role: 'Central battery ironclad', year: 1866, paint: 'victorian', dim: [76.8, 17.83, 7.75], t: [6096, 6096], kts: 11.7, power: '3,623 ihp, 1 shaft, single expansion', crew: 510, arm: [114, 0, 114],
+    blurb: 'Another ship of the line turned ironclad, and the first armoured flagship in the Pacific. With docks and coal so far apart she made nearly the whole commission under sail.',
+    hull: { z: [0, 6.1, 80, 6.1, 90, 6.4, 100, 7.2], bow: 'plumb', rake: 0.2, stern: 'round', form: 'pre', ent: 0.42, sd: 0.32, ports: 0, plank: true },
+    parts: [['m', 18.8, 41.8, 'rig', { r: 7.8, gaff: 9 }], ['m', 42.4, 50, 'rig', { r: 11.6 }], ['m', 84, 48.4, 'rig', { r: 11.4, sprit: 14 }], ['f', 65.8, 12.6, 2.8, 2.6, { base: 0.7 }], ['h', 48, 57, 0.34, 0.8, { deck: 1 }], ['h', 4, 13, 0.4, 1.4], ['o', [12.6, 25], 0.94, 9, 1.5], ['v', [61, 71], 0.24, 0.5]],
+    guns: [['uk7mlc', [36.6, 42, 47.4, 52.8, 58.2, 63.6, 69, 74.4], 0, -1.9, { b: 'main' }], ['uk7mlc', [91, 8], 0, -1, { b: 'sec' }]], labels: { main: '7-inch battery', sec: '7-inch chase guns' },
+  },
+  {
+    id: 'hercules68', name: 'HMS Hercules (1868)', cls: 'Hercules', nation: 'Britain', type: 'BB', role: 'Central battery ironclad', year: 1868, paint: 'victorian', dim: [100.6, 18, 7.7], t: [8677, 8830], kts: 14.7, power: '7,178 ihp, 1 shaft, trunk engine', crew: 638, arm: [229, 0, 203],
+    blurb: 'A bigger Bellerophon with 10-inch guns, the end ones able to swing round to deep recesses in the side and fire almost ahead. In 1871 she towed Agincourt off the Pearl Rock when four ships had failed.',
+    hull: { z: [0, 7, 80, 7, 100, 7.8], bow: 'ram', rake: 2.2, stern: 'round', form: 'pre', ent: 0.42, sd: 0.3, ports: 1, plank: true },
+    parts: [['m', 16.4, 44, 'rig', { r: 8, gaff: 10 }], ['m', 47.6, 59, 'rig', { r: 13 }], ['m', 82, 57.6, 'rig', { r: 13, sprit: 14 }], ['f', 57.4, 14.6, 2.8, 2.6], ['f', 68.2, 14.6, 2.8, 2.6], ['b', 51.4, 53.6, 0.6, 'fly', 1, { top: 9.6 }], ['h', 61.4, 64.4, 0.36, 0.9], ['h', 24, 30, 0.36, 0.8], ['o', [22, 31.6], 0.94, 9.4, 1.4], ['v', [54.4, 71.4], 0.24, 0.5]],
+    guns: [['uk10mlc', [45.6, 51.4, 57.2, 63], 0, -2.6, { b: 'main' }], ['uk9mlc', [94, 4.6], 0, -1.2, { b: 'sec' }], ['uk7mlc', [90, 10], 0, -0.6, { b: 'sec' }]], labels: { main: '10-inch battery', sec: 'Chase guns' },
+  },
+  {
+    id: 'colossus86', name: 'HMS Colossus (1886)', cls: 'Colossus class', nation: 'Britain', type: 'BB', role: 'Turret battleship', year: 1886, paint: 'victorian', dim: [101.2, 20.73, 7.85], t: [9420, 9420], kts: 16.5, power: '7,488 ihp, 2 shafts, compound', crew: 396, arm: [457, 76, 406],
+    blurb: 'Steel hull, compound armour and heavy guns that loaded at the breech: the first British battleship to have all three. Trouble with those guns held her and Edinburgh up for years, and one burst in Collingwood.',
+    hull: { z: [0, 3.6, 50, 3.6, 100, 3.8], rake: 1.4, bow: 'ram', stern: 'round', sd: 0.36, ports: 1, plank: true },
+    parts: [['h', 2, 40.6, 0.42, 6.2, { deck: 1 }], ['h', 72, 97.4, 0.4, 6, { deck: 1 }], ['h', 40.6, 72, 0.12, 6.1, { deck: 1 }], ['b', 74, 77.4, 0.44, 'fly', 1, { top: 13.4 }], ['h', 8.4, 11.4, 0.2, 3.6], ['f', 57.4, 23, 4.6, 3.2, { base: 0.5 }], ['m', 36.2, 46.6, 'pole', { at: 31, r: 1.8, yards: [28.4, 6], gaff: 9 }], ['m', 72.8, 43, 'pole', { at: 28.6, r: 1.7, yards: [26.2, 6], gaff: 9 }], ['o', [18, 28], 0.36, 10, 0.7], ['o', [91], 0.22, 8, 0.6], ['v', [53, 60.6], 0.1, 0.7], ['l', [10], 0, 0.2]],
+    guns: [['uk12_25t', 64, 0.52, 0.3, { side: 1 }], ['uk12_25t', 51, 0.52, 0.3, { side: -1 }], ['uk6_26', [84, 31], 0.28, 0.1], ['uk6_26', 4.6, 0, 0.1], ['us57_45', [14, 34, 78.6], 0.4, 0.1], ['uk14t', [66], 0.6]], labels: { main: '12-inch turrets', sec: '6-inch guns' },
+  },
+  {
+    ...CENTURION, id: 'renown97', name: 'HMS Renown (1897)', cls: 'Renown', role: 'Second-class battleship', year: 1897, paint: 'white', dim: [124.4, 21.95, 8.15], t: [12350, 12865], kts: 18, power: '12,000 ihp, 2 shafts, triple expansion', crew: 674, arm: [203, 76, 254],
+    blurb: 'Admiral Fisher loved her above all his flagships: fast, handsome and hardly fit to face a first-class battleship. She ended her days as a yacht, carrying the Prince of Wales to India in 1905.',
+    hull: { z: [0, 5.6, 60, 5.6, 100, 6.8], rake: 1.8, stern: 'round', sd: 0.22, ports: 2 },
+    guns: [['uk10_32t', [74.4, 29.2], 0, 0.7], ['uk6_40c', [40, 50, 60]], ['uk6_40c', [36.6, 65.6], 0.82, 2.6], ['uk12pdr', [42.4, 47.4, 52.4, 57.4], 0.78, 0.1], ['uk47mm', [44.6, 55], 0.5, 0.1], ['uk18t', [80, 26], 0.6]],
+  },
+  {
+    id: 'cerberus71', name: 'HMVS Cerberus', cls: 'Cerberus class', nation: 'Britain', type: 'BB', role: 'Breastwork monitor', year: 1871, paint: 'victorian', dim: [68.6, 13.72, 4.67], t: [3344, 3344], kts: 9.75, power: '1,369 ihp, 2 shafts, single expansion', crew: 155, arm: [203, 38, 254],
+    blurb: 'Built for the colony of Victoria: the first British armoured ship with no sails at all, turrets at both ends of a raised breastwork. She guarded Melbourne for fifty years without firing in anger, and lies as a breakwater in Half Moon Bay.',
+    hull: { z: [0, 1.5, 100, 1.9], bow: 'plumb', rake: 0.3, stern: 'round', sd: 0.36, ports: 0 },
+    parts: [['h', 25.6, 74.4, 0.78, 1.6, { deck: 1, r: 2 }], ['h', 41.6, 58.6, 0.34, 2.8], ['h', 39.6, 60.6, 0.44, 0.3, { deck: 1, z: 5.9 }], ['f', 48, 11, 2.7, 2.4], ['m', 55.6, 22.4, 'pole', { yards: [] }], ['h', 57.4, 60, 0.3, 2, { glass: 1 }], ['o', [52], 0.5, 7.4, 0.5], ['v', [44, 60.8], 0.16, 0.4], ['v', [20, 80], 0, 0.35]],
+    guns: [['uk10mlt', [67.4, 33], 0, 0.1]], labels: { main: '10-inch turrets' },
+  },
+  {
+    id: 'immortalite59', name: 'HMS Immortalite', cls: 'Immortalite class', nation: 'Britain', type: 'CL', role: 'Wooden screw frigate', year: 1860, paint: 'victorian', dim: [80.5, 16.09, 6.7], t: [3984, 3984], kts: 12.3, power: '2,366 ihp, 1 shaft, single expansion', crew: 550,
+    blurb: 'Last of the great wooden frigates, with fifty-one guns on two decks and lines hardly changed since Trafalgar. Two years after she joined the fleet, Merrimack showed what an ironclad could do to a ship like this.',
+    hull: { z: [0, 6.8, 20, 6.3, 80, 6.3, 100, 7.6], bow: 'clipper', rake: 4, stern: 'counter', over: 2.6, form: 'pre', ent: 0.44, sd: 0.34, ports: 0, plank: true },
+    parts: [['m', 16, 42, 'rig', { r: 8, gaff: 10 }], ['m', 40, 53.4, 'rig', { r: 12.2 }], ['m', 78, 51, 'rig', { r: 12, sprit: 15 }], ['f', 58, 10.4, 2.2, 2.2], ['h', 45, 53, 0.3, 0.7, { deck: 1 }], ['o', [18, 30], 0.95, 8.6, 1.2], ['o', [49], 0.22, 9, 0.1], ['v', [61.6, 66], 0.22, 0.45]],
+    guns: [['uk68c', [11, 16.4, 21.8, 27.2, 32.6, 38, 43.4, 48.8, 54.2, 59.6, 65, 70.4, 75.8, 81.2, 86.6], 0, -2.5, { b: 'main' }], ['uk64c', [13.6, 19.2, 24.6, 30, 35.4, 46, 51.6, 62.4, 67.8, 73], 0, 0, { b: 'sec' }], ['uk7ml', 92, 0, 0.1, { b: 'sec' }]], labels: { main: '8-inch shell guns', sec: '32 pounders and pivot gun' },
+  },
+  {
+    id: 'iris79', name: 'HMS Iris', cls: 'Iris class', nation: 'Britain', type: 'CL', role: 'Despatch vessel', year: 1879, paint: 'victorian', dim: [101.5, 14.02, 6.7], t: [3730, 3730], kts: 17.9, power: '7,330 ihp, 2 shafts, compound', crew: 275, range: '6,000 nm at 10 kts',
+    blurb: 'First warship of the Royal Navy built of steel, and with new screws the fastest warship in the world. Every later British cruiser, with engines guarded by coal and a hull cut up into small rooms, goes back to her.',
+    hull: { z: [0, 5.8, 20, 5.3, 80, 5.3, 100, 6.8], bow: 'clipper', rake: 6.4, stern: 'counter', over: 3.4, form: 'cr', ent: 0.5, sd: 0.3, ports: 1, plank: true },
+    parts: [['m', 17, 33.4, 'pole', { rake: 2, yards: [], gaff: 9 }], ['m', 41, 42.4, 'pole', { rake: 2.4, yards: [], gaff: 11 }], ['m', 76.6, 39.4, 'pole', { rake: 1.6, yards: [17.8, 6, 24.6, 4], gaff: 8 }], ['f', 48.2, 17, 3.3, 3, { rake: 0.6, base: 0.8 }], ['f', 60.4, 17, 3, 2.8, { rake: 0.6, base: 0.8 }], ['h', 50.8, 58, 0.36, 0.9], ['h', 66, 71, 0.36, 1], ['b', 63, 65, 0.7, 'fly', 1, { top: 8.6 }], ['o', [21, 30], 0.93, 8.6, 1.5], ['o', [69], 0.93, 8, 1.4], ['v', [45, 57.2, 63], 0.2, 0.5]],
+    guns: [['uk64c', [31, 42, 53, 64], 0, -0.6, { b: 'main' }], ['uk64ml', [86, 9], 0, 0.1, { b: 'main' }]], labels: { main: '64 pounders' },
+  },
+  {
+    id: 'astraea95', name: 'HMS Astraea', cls: 'Astraea class', nation: 'Britain', type: 'CL', role: 'Protected cruiser', year: 1895, paint: 'victorian', dim: [103.5, 15.09, 5.8], t: [4360, 4360], kts: 19.5, power: '9,500 ihp, 2 shafts, triple expansion', crew: 318, range: '7,000 nm at 10 kts', arm: [0, 51, 114],
+    blurb: 'An Apollo with a whole deck more side, so that her guns could be fought in a seaway. In August 1914 Astraea shelled the wireless station at Dar es Salaam, one of the first shots of the war in Africa.',
+    hull: { z: [0, 4.9, 50, 5, 76, 5.7, 100, 7.1], rake: 1.8, stern: 'round', ports: 2, sd: 0.26, ent: 0.46 },
+    parts: [['h', 23.6, 73.6, 0.42, 2, { deck: 1 }], ['h', 24, 28, 0.3, 2.4], ['b', 75.4, 81, 0.46, 'fly', 2, { top: 13.4 }], ['f', 48.8, 18, 3, 2.8, { rake: 1.4, base: 0.8 }], ['f', 62.6, 18, 3, 2.8, { rake: 1.4, base: 0.8 }], ['m', 74.3, 35.6, 'pole', { rake: 1.8, at: 22.6, r: 1.1, yards: [20.4, 5.2, 27.4, 3.2] }], ['m', 28.2, 37, 'pole', { rake: 2.4, at: 20.4, r: 1.1, yards: [19.6, 5, 26, 3.2], gaff: 9 }], ['o', [37, 51.6], 0.44, 9, 0.6], ['o', [67], 0.44, 9, 0.6], ['o', [27], 0.84, 8, 1], ['v', [33, 41, 55.8, 58, 69], 0.18, 0.6]],
+    guns: [['uk6_40', [84, 18.6], 0, 0.2], ['uk47_40p', [30.6, 43.6, 57.8, 69.8], 0.84, 0.1], ['us57_45', [36.8, 50.8, 64, 90, 8], 0.8, 0.1], ['uk47mm', 26, 0.2, 0.1], ['uk18t', [78, 26], 0.6]],
+  },
+  {
+    id: 'arrogant98', name: 'HMS Arrogant', cls: 'Arrogant class', nation: 'Britain', type: 'CL', role: 'Fleet ram', year: 1898, paint: 'victorian', dim: [104.2, 17.53, 6.1], t: [5750, 5750], kts: 19, power: '10,000 ihp, 2 shafts, triple expansion', crew: 480, arm: [0, 76, 102],
+    blurb: 'Short, broad and quick to turn, built to ram cripples in a fleet action, an idea already out of date. Her sister Vindictive found better use for such a hull, laid alongside the mole at Zeebrugge in April 1918.',
+    hull: { z: [0, 5, 21, 5, 21, 6.6, 100, 7.7], rake: 2.4, stern: 'round', ports: 2, sd: 0.26, ent: 0.44 },
+    parts: [['h', 36, 69.6, 0.38, 1.9, { deck: 1 }], ['h', 22, 26, 0.36, 2.4, { glass: 1 }], ['b', 71, 77, 0.5, 'fly', 2, { top: 13 }], ['f', 46.8, 18.6, 3, 2.9, { rake: 1.8, base: 0.6 }], ['f', 61.2, 18.4, 2.9, 2.9, { rake: 1.8, base: 0.6 }], ['m', 73.6, 45.4, 'pole', { rake: 3.4, at: 17.2, r: 2.3, yards: [24.4, 5.4, 34.6, 3.4] }], ['m', 28.8, 45.4, 'pole', { rake: 4, at: 15.2, r: 2.2, yards: [25, 5, 34.6, 3.2], gaff: 9 }], ['o', [13], 0.74, 8.4, 1.8], ['o', [38.4], 0.36, 9, 0.5], ['o', [54], 0.36, 9, 0.5], ['v', [42, 53, 56.6, 66.6], 0.18, 0.7], ['l', [24], 0.2, 0.2]],
+    guns: [['uk6_40', [81.4, 16.6], 0, 0.2], ['uk6_40', 68, 0.78, 0.1], ['uk47_40p', [30.6, 42.4, 55.4], 0.82, 0.1], ['uk12pdr', [6, 89, 36.6, 49], 0.74, 0.1], ['uk47mm', [23.4, 76], 0.6, 0.1], ['uk18t', [76, 32], 0.6]],
+  },
+  {
+    id: 'vulcan91', name: 'HMS Vulcan', cls: 'Vulcan', nation: 'Britain', type: 'AK', role: 'Torpedo boat carrier', year: 1891, paint: 'white', dim: [113.7, 17.68, 6.7], t: [6600, 6620], kts: 20, power: '12,000 ihp, 2 shafts, triple expansion', crew: 432, arm: [0, 127, 25],
+    blurb: 'A cruiser that carried six torpedo boats on deck and swung them out with two great goose-necked cranes. She later mothered submarines for a generation and ended as part of the torpedo school at Portsmouth.',
+    hull: { z: [0, 5.6, 60, 6.6, 78, 7.6, 100, 8], rake: 1.6, stern: 'round', ports: 2, sd: 0.3, ent: 0.46, bow: 'ram' },
+    parts: [['h', 14, 67, 0.4, 2.3, { deck: 1 }], ['h', 9.6, 70, 0.84, 0.3, { z: 9, deck: 1 }], ['h', 38.4, 56.8, 0.24, 2.2, { deck: 1 }], ['b', 62, 67, 0.5, 'fly', 1, { top: 14.4 }], ['f', 43.2, 24, 3.1, 3, { rake: 1.4 }], ['f', 53, 24.6, 3.2, 3, { rake: 1.4 }], ['m', 24.4, 41, 'pole', { rake: 2, yards: [25, 5] }], ['m', 73.4, 41.6, 'pole', { rake: 2, yards: [25, 5] }], ['k', 38, 0.66, 9, 5, 0.9], ['o', [18.4, 31, 50.4], 0.7, 13, 0.4], ['o', [60.6], 0.76, 9, 0.5], ['v', [27, 48], 0.14, 0.9], ['v', [58.6], 0.2, 0.7], ['l', [64.6], 0.2, 0.2], ['w', 90, 0.6]],
+    guns: [['uk47_40p', [84, 4.8], 0.44, 0.1], ['uk47_40p', [73.4, 15], 0.82, 0.1], ['uk47mm', [20, 24, 41, 56, 68.4, 91], 0.84, 0.1], ['uk14t', [70, 30], 0.6]],
   },
 ];

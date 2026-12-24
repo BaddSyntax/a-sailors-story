@@ -101,6 +101,8 @@ gun('uk9mlt', '9" 12-ton muzzle-loading rifle twin', { cal: 229, len: 14, mass: 
 gun('uk9mls', '9" 12-ton muzzle-loading rifle in a single turret', { cal: 229, len: 14, mass: 115, v0: 433, maxElev: 13, maxRange: 5000, rof: 0.6, barrels: 1, rounds: 80, size: 3.6, armor: 267 });
 gun('uk105sbs', '10.5" smooth-bore in a single turret', { cal: 267, len: 12, mass: 68, v0: 480, maxElev: 10, maxRange: 3000, rof: 0.6, barrels: 1, rounds: 80, size: 3.6, armor: 254, ap: false });
 gun('uk105sbt', '10.5" smooth-bore twin turret', { cal: 267, len: 12, mass: 68, v0: 480, maxElev: 10, maxRange: 3000, rof: 0.6, barrels: 2, rounds: 160, size: 4, armor: 254, ap: false });
+gun('uk64ml', '64 pdr muzzle-loading rifle on a slide', { cal: 160, len: 16, mass: 29, v0: 381, maxElev: 13, maxRange: 3800, rof: 1.2, barrels: 1, rounds: 80, size: 2.2, ap: false });
+gun('uk5_25', '5"/25 BL Mk II', { cal: 127, len: 25, mass: 22.7, v0: 533, maxElev: 15, maxRange: 6200, rof: 2, barrels: 1, rounds: 100, size: 2 });
 gun('uk8mlt', '8" 9-ton muzzle-loading rifle twin', { cal: 203, len: 15, mass: 79, v0: 431, maxElev: 13, maxRange: 4800, rof: 0.8, barrels: 2, rounds: 140, size: 3.8, armor: 140 });
 gun('uk7mlt', '7" 6.5-ton muzzle-loading rifle twin', { cal: 178, len: 16, mass: 52, v0: 465, maxElev: 13, maxRange: 4700, rof: 1, barrels: 2, rounds: 140, size: 3.6, armor: 140 });
 gun('uk9ml', '9" 12-ton muzzle-loading rifle on a slide', { cal: 229, len: 14, mass: 115, v0: 433, maxElev: 12, maxRange: 4800, rof: 0.7, barrels: 1, rounds: 60, size: 3, armor: 0 });

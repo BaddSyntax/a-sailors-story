@@ -65,6 +65,8 @@ uk105sbs uk105sbt|Britain|1864|Smooth-bore that threw a 150-pound round ball fro
 uk10mlt uk9mlt uk8mlt uk7mlt|Britain|1865|Muzzle-loading rifles in an early turning turret, whose crew ran the guns in after every shot to load them.
 uk9ml uk7ml uk5ml|Britain|1866|Muzzle-loading rifle on a sliding carriage that could be pulled round on rails to fire to either side.
 ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
+uk64ml|Britain|1865|Lighter muzzle-loading rifle on a sliding carriage, for the bow and stern of cruising ships.
+uk5_25|Britain|1881|Small breech-loader for corvettes, sloops and gunboats, worked by hand on an open deck.
 uk64c|Britain|1871|Muzzle-loading rifle for the broadsides of cruising ships on distant stations.
 uk5_25c|Britain|1881|Small breech-loader for the broadsides of corvettes.
 uk18t uk14t|Britain|1877|Tube through the hull below the waterline, out of reach of enemy shells.
