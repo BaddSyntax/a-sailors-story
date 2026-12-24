@@ -1,6 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { PAINT, mountModel } from './mounts.ts';
+import { PAINT } from './mounts.ts';
 import type { Entry } from './kit.ts';
 import { BOOT, DK, GLASS, RED, TEAK, two } from './kit.ts';
 import { platform } from './fittings.ts';
@@ -8,6 +8,7 @@ import { Yard } from './yard.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { PLANS, at, deckZ, isCase, layoutOf, linesOf, stepsOf } from '../sim/shipplan.ts';
 import type { FunnelOpt, MastOpt, MastStyle, Plan, Solid } from '../sim/shipplan.ts';
+import './mounts_plan.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 
 /* Draws a ship from its plan in sim/shipplan.ts: hull, houses, bridge, funnels, masts and fittings. */
@@ -15,7 +16,7 @@ import { WEAPONS } from '../sim/weapons.ts';
 const SIDE: Record<string, number> = { USA: 0x66727e, Britain: 0x737f84, Germany: 0x878e91, Japan: 0x62696c, USSR: 0x7d8b93, Russia: 0x747d81, France: 0x7d888d, Italy: 0x8b9295 };
 const STEEL_DECK: Record<string, number> = { USA: 0x4b5762, Japan: 0x5a4338, Italy: 0x7b7f80, France: 0x5e666a, USSR: 0x5f4a43, Germany: 0x5d6366 };
 /** Colours of peacetime navies before the greys: white, buff and black. */
-const OLD: Record<string, { steel: number; side: number }> = { victorian: { steel: 0xc9a45c, side: 0x17181b }, white: { steel: 0xb9924e, side: 0xc9c8c0 }, ochre: { steel: 0xa9884c, side: 0x33363a } };
+const OLD: Record<string, { steel: number; side: number }> = { victorian: { steel: 0xbf9f62, side: 0x17181b }, white: { steel: 0xb39a6a, side: 0xc9c8c0 }, ochre: { steel: 0xa08c62, side: 0x33363a } };
 for (const [k, o] of Object.entries(OLD)) if (!PAINT[k]) PAINT[k] = { steel: hex(o.steel), roof: shade(hex(o.steel), 0.72), dark: hex(0x1b1a18) };
 const NAT_PAINT: Record<string, { steel: number; roof: number; dark: number }> = { France: { steel: 0x909a9e, roof: 0x737d81, dark: 0x1b1e20 }, Italy: { steel: 0x9ca3a5, roof: 0x7f8688, dark: 0x1b1d1f }, RussiaOld: { steel: 0x868f92, roof: 0x6b7376, dark: 0x1a1c1e } };
 for (const [k, o] of Object.entries(NAT_PAINT)) if (!PAINT[k]) PAINT[k] = { steel: hex(o.steel), roof: hex(o.roof), dark: hex(o.dark) };
@@ -38,11 +39,11 @@ class PlanYard extends Yard {
     const zb = deckZ(o.z, 1), zs = deckZ(o.z, 0), rk = o.rake, ov = o.over; this.rakeB = o.bow === 'ram' ? 0 : rk;
     /** Shift of the stem (towards the stern) and of the stern (towards the bow) at a height, m. */
     const stem = (z: number) => {
-      const h = Math.max(0, z / zb), u = -z / T; if (o.bow === 'ram') return z >= 0 ? rk * (0.55 + 0.45 * h) : u < 0.5 ? rk * 0.55 * Math.pow(1 - u / 0.5, 1.6) : rk * 1.4 * Math.pow((u - 0.5) / 0.5, 1.7);
+      const h = Math.max(0, Math.min(1, z / zb)), u = -z / T; if (o.bow === 'ram') return z >= 0 ? rk * (0.55 + 0.45 * h) : u < 0.5 ? rk * 0.55 * Math.pow(1 - u / 0.5, 1.6) : rk * 1.4 * Math.pow((u - 0.5) / 0.5, 1.7);
       if (o.bow === 'plumb') return z >= 0 ? rk * (1 - h) : rk * (1 + 0.5 * u); if (o.bow === 'clipper') return z >= 0 ? rk * Math.pow(1 - h, 0.55) : rk * (1 + 0.45 * u); if (o.bow === 'spoon') return z >= 0 ? rk * (1 - Math.pow(h, 1.4)) : rk * (1 + 1.4 * u);
       return z >= 0 ? rk * (1 - h) : rk * (1 + (o.bow === 'bulb' ? -0.1 : 0.5) * u);
     };
-    const tail = (z: number) => { const h = Math.max(0, z / zs), u = -z / T; if (o.stern === 'transom') return z >= 0 ? ov * (1 - h) : ov * (1 + 2 * u); if (o.stern === 'counter') return z >= 0 ? ov * Math.pow(1 - h, 0.7) : ov * (1 + 1.4 * u); if (o.stern === 'cruiser') return z >= 0 ? ov * 0.45 * (h > 0.35 ? Math.pow((h - 0.35) / 0.65, 1.5) : 0) + ov * 0.12 : ov * (0.12 + 1.6 * u); return z >= 0 ? ov * 0.4 : ov * (0.4 + 1.6 * u); };
+    const tail = (z: number) => { const h = Math.max(0, Math.min(1, z / zs)), u = -z / T; if (o.stern === 'transom') return z >= 0 ? ov * (1 - h) : ov * (1 + 2 * u); if (o.stern === 'counter') return z >= 0 ? ov * Math.pow(1 - h, 0.7) : ov * (1 + 1.4 * u); if (o.stern === 'cruiser') return z >= 0 ? ov * 0.45 * (h > 0.35 ? Math.pow((h - 0.35) / 0.65, 1.5) : 0) + ov * 0.12 : ov * (0.12 + 1.6 * u); return z >= 0 ? ov * 0.4 : ov * (0.4 + 1.6 * u); };
     const X = (s: { x: number }, z: number) => { const u = Math.max(0, (s.x / L) * 2 - 0.7) / 0.3, v = Math.max(0, (-s.x / L) * 2 - 0.76) / 0.24; return s.x - stem(z) * u * u + tail(z) * v * v; }, X0 = (s: { x: number; z: number }) => X(s, s.z);
     this.stemX = L / 2 - stem(zb);
     const keel = (x: number) => { const u = Math.max(0, Math.min(1, (-x / L - 0.3) / 0.2)); return T * (1 - 0.74 * Math.pow(u, 1.5)); }, bulk = c.type === 'BB' || c.type === 'CV' ? 0.9 : 0.8;
@@ -73,6 +74,8 @@ class PlanYard extends Yard {
     two((s) => { const n = Math.floor((x1 - x0) / (0.62 * k)); for (let i = 0; i < n; i++) { const t = i / n, x = x0 + (x1 - x0) * t; g.box(x, s * (y0 + (y1 - y0) * t), this.z(x) - 0.02, 0.5 * k, (i % 2 ? 0.34 : 0.17) * k, 0.16 * k, rust, shade(rust, 1.5)); } g.cyl(x0, s * y0, this.z(x0) - 0.1, this.z(x0) + 1.1 * k, 0.8 * k, 0.8 * k, p.steel, shade(p.roof, 1.2), K.STEEL, 0.7, 14); g.cyl(x1, s * y1, this.z(x1) - 0.1, this.z(x1) + 0.2, 0.5 * k, 0.4 * k, p.steel, p.dark, K.DARK, 1, 12);
       const ax = x1 + L * 0.004, az = this.z(x1) - (o.bow === 'ram' ? 1.4 : 2.1) * k - 0.4, [ay, xx] = skinY(ax, az), [ay2] = skinY(ax + 1, az), a = s * (Math.PI / 2 - Math.atan(ay - ay2)); g.tube([xx - Math.cos(a) * 0.3, s * ay - Math.sin(a) * 0.3, az + 0.5 * k], [xx + Math.cos(a) * 0.14, s * ay + Math.sin(a) * 0.14, az + 0.45 * k], 0.55 * k, 0.6 * k, p.steel, 10); g.box(xx + Math.cos(a) * 0.2, s * ay + Math.sin(a) * 0.2, az - 0.9 * k, 0.28 * k, 0.32 * k, 1.5 * k, rust, shade(rust, 1.3), K.STEEL, a); g.box(xx + Math.cos(a) * 0.22, s * ay + Math.sin(a) * 0.22, az - 1.1 * k, 0.36 * k, 1.7 * k, 0.45 * k, rust, shade(rust, 1.3), K.STEEL, a); });
     const jx = this.stemX - 0.5 - L * 0.004, jz = this.z(L * 0.494); g.tube([jx, 0, jz - 0.1], [jx, 0, jz + 4.6 * k], 0.07, 0.04, shade(p.steel, 1.1), 5);
+    // Bowsprit and jib-boom of a sailing bow.
+    if (o.bow === 'clipper' && this.plan.year < 1895) { const a = L * 0.45, z0 = this.z(a) + 0.4, b = this.stemX + L * 0.09, z1 = z0 + (b - a) * 0.24, col = hex(0xb08d50); g.tube([a, 0, z0], [this.stemX + 5, 0, z0 + (this.stemX + 5 - a) * 0.24], 0.45, 0.36, col, 10); g.tube([this.stemX, 0, z0 + (this.stemX - a) * 0.24 + 0.5], [b, 0, z1 + 0.5], 0.24, 0.12, col, 8); two((s) => g.tube([this.stemX - 5, s * this.hb(this.stemX - 6), this.z(a)], [this.stemX + 6, 0, z0 + (this.stemX + 6 - a) * 0.24], 0.03, 0.03, hex(0x2a2622), 3, K.STEEL, false)); g.tube([this.stemX - 0.8, 0, this.z(a) - 1.6], [b - 4, 0, z1 - 0.6], 0.03, 0.03, hex(0x2a2622), 3, K.STEEL, false); }
   }
   /** Which way the finished ship's outline runs at x: [half beam, height]. */
   edge(x: number): [number, number] { return [this.hb(x), this.z(x)]; }
@@ -154,7 +157,7 @@ function mast(y: PlanYard, x: number, z0: number, top: number, st: MastStyle, o:
 /** Sizes of a mount as drawn, for what it stands on. */
 function stand(y: PlanYard) {
   const { g, p, layout: l } = y, c = y.c; for (const m of c.mounts) {
-    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { sponson(y, m.x, m.y, m.z); continue; }
+    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
     if (w.kind !== 'gun' && w.size < 1.1 && !w.train) continue; const bigGun = w.kind === 'gun' && w.cal > 100 && w.size > 2.9, aa = w.kind === 'gun' && w.cal < 65, r = bigGun ? w.size * (w.cal > 200 ? 0.6 : 0.52) : aa ? Math.max(0.62, w.size * (w.size > 1.3 ? 0.92 : 0.8)) : w.kind === 'torp' ? 1.35 : w.size * 0.5, [lo, hi] = l.foot(m.x, m.y, r, m.z + 0.2), over = Math.abs(m.y) + r * 0.7 > y.hb(m.x);
     if (over) { // Sponson built out from the side, tapering down to the plating.
       const s = Math.sign(m.y), hb = y.hb(m.x), base = Math.min(lo, y.z(m.x)), a = 8; void a; g.cyl(m.x, m.y, m.z - 0.25, m.z, r, r, p.steel, p.roof, K.DECK, 1, 18); const dz = Math.min(2.2, base - 1.2), foot: P2[] = [[m.x - r * 0.9, s * (hb - 0.6)], [m.x + r * 0.9, s * (hb - 0.6)], [m.x + r * 0.45, s * (hb - 0.05)], [m.x - r * 0.45, s * (hb - 0.05)]], tp: P2[] = [[m.x - r * 0.97, s * (hb - 0.6)], [m.x + r * 0.97, s * (hb - 0.6)], [m.x + r * 0.62, s * (Math.abs(m.y) + r * 0.72)], [m.x - r * 0.62, s * (Math.abs(m.y) + r * 0.72)]]; g.prism(foot, m.z - 0.25 - dz, m.z - 0.2, p.steel, p.steel, K.STEEL, tp); }
@@ -177,7 +180,7 @@ export function planHull(c: ShipClass): Yard {
       case 'b': { const o = q[6] ?? {}, r = ['open', 'usdd', 'ijn', 'fr', 'it'].includes(q[4]) || o.r ? 1 : 0; mine.forEach((s, k) => block(y, s, { r: o.r ?? r, ch: o.ch, lean: o.lean, rail: ['turm', 'it', 'fr', 'pagoda'].includes(q[4]) && k && k < mine.length - 1 ? 0 : k === mine.length - 1 ? 1 : 2, next: mine[k + 1] })); crown(y, mine, q[4]); break; }
       case 'f': { const [, a, t, len, w, o = {}] = q; for (const s of mine) if (!s.round) block(y, s, { rail: 0, ch: 0.6 }); for (const s of mine.filter((k) => k.round && k.z1 === t)) { funnel(y, X(a), s.y, s.z0, t, len, w, o); for (const u of o.to ?? []) trunk(y, X(u), l.top(X(u), 0, s.z0 + 3), X(a) - (o.rake ?? 0) * 0.3 + Math.sign(X(u) - X(a)) * len * 0.12, s.z0 + (t - s.z0) * 0.5, len, w); } break; }
       case 'm': { const [, a, t, st, o = {}] = q; mast(y, X(a), top(X(a), (o.y ?? 0) * B), t, st, o); break; }
-      case 'g': { const [, id, xs, yy = 0, up = 0, face] = q; for (const a of [xs].flat()) for (const s of yy ? [1, -1] : [0]) { const x = X(a), Y = s * yy * B, z = top(x, Y); if (up > 0.05) { const r = up > 2.2 ? 0.62 : 0.9; g.cyl(x, Y, z - 0.1, z + up, r, r, y.p.steel, y.p.roof, K.STEEL, 0.95, 16); } y.fit(id, x, Y, z + up, face !== undefined ? (face * Math.PI) / 180 * (s || 1) : x < -L * 0.06 && !yy ? Math.PI : yy ? (s * Math.PI) / 2 : 0); } break; }
+      case 'g': { const [, id, xs, yy = 0, up = 0, face] = q; for (const a of [xs].flat()) for (const s of yy ? [1, -1] : [0]) { const x = X(a), Y = s * yy * B, z0 = top(x, Y), z = up > 4 ? 0 : z0; if (up > 0.05 && up < 4) { const r = up > 2.2 ? 0.62 : 0.9; g.cyl(x, Y, z - 0.1, z + up, r, r, y.p.steel, y.p.roof, K.STEEL, 0.95, 16); } y.fit(id, x, Y, z + up, face !== undefined ? (face * Math.PI) / 180 * (s || 1) : x < -L * 0.06 && !yy ? Math.PI : yy ? (s * Math.PI) / 2 : 0); } break; }
       case 'o': { const [, xs, yy, len = 8, up = 0.35] = q; for (const a of xs) for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = Math.max(yy * B, 0) * s, z = top(x, Math.min(Math.abs(Y), y.hb(x) - 0.4) * Math.sign(Y || 1)); y.boat(x, Y, z + up, len, len * 0.26); for (const d of [-0.32, 0.32]) { g.box(x + d * len, Y, z - 0.05, 0.3, len * 0.18, up + 0.1, y.p.steel, y.p.roof); if (yy > 0.45) g.tube([x + d * len, Y - s * len * 0.17, z], [x + d * len, Y - s * 0.1, z + up + 2.5], 0.12, 0.09, y.p.steel, 5); } busy.push([x, Y, len * 0.6]); } break; }
       case 'k': { const [, a, yy, h, reach, ty = 0] = q; for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); y.crane(x, Y, z - 0.05, h * 0.42, x + (reach / 100) * L, s * ty * B, z + h); busy.push([x, Y, 1.4]); } break; }
       case 'c': { const [, a, yy, len, deg] = q; for (const s of yy ? [1, -1] : [1]) { const x = X(a), Y = s * yy * B, z = top(x, Y); y.catapult(x, Y, z + 0.9, len, (s * deg * Math.PI) / 180); g.cyl(x, Y, z - 0.1, z + 0.4, 1.7, 1.7, y.p.steel, y.p.roof); busy.push([x, Y, len * 0.5]); } break; }
@@ -197,4 +200,4 @@ export function planHull(c: ShipClass): Yard {
 /** Landing circle and line on a helicopter deck. */
 function ringPaint(y: Yard, x: number, z: number, r: number) { const w = hex(0xc9c9c2), g = y.g, n = 40; for (let i = 0; i < n; i++) { const q = (j: number, k: number): V3 => [x + Math.cos((j / n) * 6.2832) * k, Math.sin((j / n) * 6.2832) * k, z]; g.quad(q(i, r - 0.25), q(i, r), q(i + 1, r), q(i + 1, r - 0.25), w, K.DECK); } g.box(x, 0, z - 0.02, r * 2.2, 0.25, 0.025, w, w, K.DECK); g.box(x, 0, z - 0.02, 0.25, r * 1.4, 0.026, w, w, K.DECK); }
 export const planEntry = (id: string): Entry | undefined => { const p = PLANS[id]; if (!p) return undefined; return { f: planHull, paint: paintOf(p), funnels: p.parts.flatMap((q): V3[] => (q[0] === 'f' ? (q[5]?.y ? [1, -1] : [0]).map((s): V3 => [at(p, q[1]) - (q[5]?.rake ?? 0), s * (q[5]?.y ?? 0) * p.dim[1] / 2, q[2] + 0.4]) : q[0] === 'm' && q[3] === 'mack' ? [[at(p, q[1]), 0, (q[4]?.at ?? q[2]) + 1.5]] : [])) }; };
-void mountModel;
+
