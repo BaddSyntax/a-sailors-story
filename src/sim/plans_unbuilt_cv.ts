@@ -44,7 +44,7 @@ export const PLANS_UNBUILT_CV: Plan[] = [
   },
   {
     id: 'malta', name: 'HMS Malta', cls: 'Malta class, design X1', nation: 'Britain', type: 'CV', role: 'Fleet carrier', year: 1948, dim: [279.3, 35.4, 10.5], t: [46900, 56800], kts: 32.5, power: '200,000 shp, 4 shafts', crew: 3535, range: '7,100 nm at 20 kts', arm: [102, 25, 0, 0.45],
-    blurb: 'Britain\'s answer to Midway, with an open hangar like an American ship and its island in two parts. Four were ordered in 1943, for a Pacific war that ended first. The last were cancelled that December and in January 1946, and not one keel was laid.',
+    blurb: 'Britain\'s answer to Midway, with an open hangar like an American ship and its island in two parts. Four were ordered in 1943, for a Pacific war that ended first. All had been cancelled by January 1946, and not one keel was laid.',
     air: [['seafury', 40], ['firefly', 24], ['barracuda', 17]],
     hull: { z: [0, 7.6, 16, 7.8, 100, 14], rake: 10, bow: 'raked', stern: 'transom', ports: 1, sd: 0.6, sw: 0.36, form: 'cr' },
     fd: {
@@ -58,7 +58,7 @@ export const PLANS_UNBUILT_CV: Plan[] = [
   // No finished drawing: the figures of the second design, the rest a guess.
   {
     id: 'habakkuk', name: 'HMS Habakkuk', cls: 'Project Habakkuk, second design', nation: 'Britain', type: 'CV', role: 'Ice carrier', year: 1945, dim: [610, 91, 50], t: [2000000, 2200000], kts: 7, power: '33,000 shp, 26 shafts, turbo-electric', crew: 3590, range: '7,000 nm at 7 kts', arm: [12000, 1000, 0, 0.95],
-    blurb: 'An airfield of pykrete, frozen sawdust and water, meant to sail in mid-Atlantic beyond the reach of land-based aircraft. A model as big as a house was built on a Canadian lake in 1943 and lasted a summer. Longer-ranged aircraft and more escort carriers made it pointless.',
+    blurb: 'An airfield of pykrete, frozen sawdust and water, meant to sail in mid-Atlantic beyond the reach of land-based aircraft. A model as big as a house was built on a Canadian lake in 1943 and took three summers to melt. Longer-ranged aircraft and more escort carriers made it pointless.',
     air: [['mosquito', 50], ['seafire', 50]],
     hull: { z: [0, 14, 100, 14], rake: 6, bow: 'plumb', stern: 'transom', ports: 0, sd: 0.94, sw: 0.94, full: 3, ent: 0.12, run: 0.06, form: 'tub' },
     fd: { z: 18, port: [2, 34, 97, 34], hangar: [8, 90, 28, 6], sides: 'shut', lifts: [[24, 20, 16, 14], [72, 20, 16, 14]], ropes: [8, 9.4, 10.8], go: 18, park: 12, col: 0xb9c4c9, isle: [-28, [['h', 46, 54, 4, 6], ['b', 50, 53.6, 4, 'slab', 2, { top: 30 }], ['f', 48, 34, 9, 5], ['m', 49.6, 48, 'tripod', { at: 38, legs: 3, r: 1.4, yards: [42, 5] }], ['g', 't281', 49.6, 0, 48]]] },
@@ -81,7 +81,7 @@ export const PLANS_UNBUILT_CV: Plan[] = [
   // The hull of USS Virginia with the combat system of the first Ticonderogas; no drawing of the upper works in our books.
   {
     id: 'cgn42', name: 'CGN-42', num: '42', cls: 'Improved Virginia class, CGN-42', nation: 'USA', type: 'CG', role: 'Nuclear Aegis cruiser', year: 1988, dim: [178.3, 19.2, 7.2], t: [10400, 12100], kts: 30, power: '60,000 shp, 2 reactors, 2 shafts', crew: 540, range: 'Unlimited by fuel',
-    blurb: 'A Virginia with the Aegis system, asked for as the cheap way to a nuclear escort after the strike cruiser was refused. The price still came out above two Ticonderogas, and she was dropped before a contract was let.',
+    blurb: 'A Virginia with the Aegis system, asked for as the cheap way to a nuclear escort after the strike cruiser was refused. The Navy found her too dear beside the Ticonderogas with their gas turbines, and dropped her in 1983 before a keel was laid.',
     hull: { z: [0, 7.2, 30, 7.2, 62, 7.8, 100, 10.6], stern: 'transom', rake: 6.4, sd: 0.8, sw: 0.6, ports: 1 },
     parts: [['p', 9.4, 7], ['h', 26, 63, 0.7, 3], ['h', 27, 38, 0.8, 8, { ch: 2 }], ['h', 27.6, 36, 0.62, 3, { ch: 1.4 }], ['h', 38, 48.6, 0.52, 3.6], ['h', 48.6, 61, 0.82, 8, { ch: 2 }], ['h', 50, 60, 0.62, 3, { ch: 1.4, glass: 1 }], ['g', 'spy1', 61, 0, -5, 0], ['g', 'spy1', 55, 0.82, -5, -90, -1], ['g', 'spy1', 27, 0, -5, 180], ['g', 'spy1', 32.4, 0.8, -5, 90, 1], ['g', 'spg62', [29, 33.6], 0, 0.3], ['g', 'spg62', [55, 51.4], 0, 0.3], ['m', 47, 38, 'tower', { at: 36, r: 2.6, yards: [31, 6] }], ['g', 'sps49', 41, 0, 0.6], ['g', 'spq9', 47, 0, 38], ['g', 'slq32', 54, 0.62, 0.2], ['o', [43], 0.82, 8, 0.4]],
     guns: [['us5_54', [66.4, 22.4], 0, 0.1], ['sm2mk26', [75.4, 15.4], 0, 0.1], ['harpoon', 3, 0.3, 0.1], ['tasm', 43.6, 0.5, 0.1], ['phalanx', 45.6, 0.66, 0.1], ['mk32', 40.4, 0.84]],
