@@ -32,7 +32,7 @@ export const PLANS_LATIN3: Plan[] = [
       ['f', 46.1, 21.7, 3.9, 3.4, { cap: 'flat' }], ['f', 52.9, 22.5, 3.9, 3.4, { cap: 'flat' }], ['h', 48, 51, 0.5, 2.4], ['h', 55.6, 65.7, 0.62, 2.6, { r: 1 }], ['b', 56.4, 64, 0.5, 'us', 2, { top: 18 }], ['g', 'mk34', 61.4, 0, 0.6], ['g', 'mk51', 58.2, 0, 1.4], ['m', 55.9, 32, 'tripod', { at: 27, r: 1.4, legs: 1.8, yards: [28.6, 3.6] }], ['g', 'lw01', 55.9, 0, 32],
       ['k', 1.4, 0, 11, 7, 0], ['o', [39.4], 0.84, 9, 0.5], ['r', [44, 66.6], 0.6], ['p', 10.6, 6], ['v', [37.6, 44], 0.5, 0.4]],
     guns: [['us6_47', [81.3, 75.6, 26.6, 20.5], 0, [0.7, 3.3, 3.3, 0.7]], ['us6_47', 70.7, 0, 0.7, { face: 180, arc: 140 }], ['us5_25', [60.6, 53.9, 48.9, 43.6], 0.82, 0.1], ['us40q', 57.2, 0.62, 0.1], ['us40q', 35.3, 0.62, 0.1], ['us40t', 3, 0.5, 0.1], ['us40t', 94, 0.36, 0.1], ['seacat', 49.4, 0.34, 0.1]],
-    shed: { lift: 6 },
+    shed: { lift: -81.6 },
   },
   HERCULES,
   { ...HERCULES, id: 'trinidad82', name: 'ARA Santísima Trinidad', num: 'D2', year: 1982, blurb: 'The second Type 42 was put together at Río Santiago, where a guerrilla charge damaged her in 1975 and cost years. On the night of 1 April 1982 the commandos who opened the attack on Port Stanley left from her deck.' },
