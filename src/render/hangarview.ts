@@ -94,7 +94,7 @@ export class HangarView {
   step(below?: Record<string, number>) {
     if (!this.on) return; const m = this.m, z = (im: THREE.InstancedMesh | null | undefined, i: number) => { if (im) { im.setMatrixAt(i, NONE); im.instanceMatrix.needsUpdate = true; } };
     if (!m.deck) { const u = m.u; this.boxes.slice(0, CUTS).forEach(([a, b], i) => { u.uCutA.value[i].set(a[0], a[1], a[2]); u.uCutB.value[i].set(b[0], b[1], b[2]); }); u.uCuts.value = this.boxes.length; this.stock(below ?? {}, GEAR[m.c.id].shed ? 0 : 1); }
-    for (const g of m.groups) g.idx.forEach((mi, i) => { const d = m.c.mounts[mi]; if (!this.over(d.x, d.y, d.z)) return; z(g.base, i); const n = g.model.ys.length, k = g.model.cells?.length ?? 0; for (let j = 0; j < n; j++) z(g.barrel, i * n + j); for (let j = 0; j < k; j++) z(g.lids, i * k + j); });
+    for (const g of m.groups) g.idx.forEach((mi, i) => { const d = m.c.mounts[mi]; if (!this.over(d.x, d.y, d.z)) return; z(g.base, i); const n = g.model.ys.length, k = g.model.cells?.length ?? 0; for (let j = 0; j < n; j++) z(g.barrel, i * n + j); for (let j = 0; j < k; j++) z(g.lids, i * k + j); for (const q of g.doors) z(q, i); });
     for (const q of m.spins) if (this.over(q.s.x, q.s.y, q.s.z)) { z(q.im, 0); z(q.tip, 0); }
   }
   dispose() { this.open = false; this.own?.dispose(); this.room.removeFromParent(); }

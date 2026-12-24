@@ -47,7 +47,7 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
     id: 'iowacv', name: 'USS Iowa (angled deck)', cls: 'Iowa class, battlecarrier study', role: 'Battlecarrier', year: 1988, std: 50000, full: 59500, crew: 2200, defense: 3, deckBeam: 32.2, air: [['fa18', 8], ['sh60', 2]],
     batch: ['iowa', 'Angled deck, 1981 idea', 'A slanting flight deck with one catapult and arresting wires, for Hornets, in place of the after turret.'],
     blurb: 'While the Navy argued over what the after turret should give way to, one reader of its journal went further than the Harrier ship: a flight deck slanting out over the port side with a steam catapult and arresting wires, so that Hornets could fly from a battleship. It never got past sketches.',
-  }, (m) => guns(gone(-66.4))(m) && !(m.y > 0 && m.x < 0) || (m.w === 'phalanx' && (m.x > 0 || m.y < 0)), []),
+  }, (m) => guns(gone(-66.4))(m) && !(m.y > 0 && m.x < 0) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -50, -5.6, 10.9, 110, 100, 'ciws.S')]),
   montanaias: from(montana84, {
     id: 'montanaias', name: 'USS Montana (assault ship)', cls: 'Montana class, assault ship', role: 'Interdiction assault ship', year: 1990, std: 63000, full: 73500, crew: 2100, defense: 5, deckBeam: 21.4, air: [['av8b', 12], ['sh60', 2]],
     batch: ['montana', 'Assault ship', 'The Harrier deck and 320 cells proposed for the Iowas, in place of both after turrets.'],

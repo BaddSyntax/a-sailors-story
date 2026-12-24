@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
-import { mountModel } from './mounts.ts';
+import { doorsOpen, mountModel } from './mounts.ts';
 import { coarse, coarseBarrel } from './coarse.ts';
-import type { MountModel } from './mounts.ts';
+import type { Door, MountModel } from './mounts.ts';
 import { Flags } from './flagcloth.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { DEG, wrap } from '../sim/math.ts';
@@ -129,7 +129,8 @@ export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
 export const allClasses = () => Object.values(SHIPS);
 
 interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar; `mid` for light guns once their finest parts are under a pixel */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }; mid?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
-interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: 0 | 1 | 2 }
+const doorGeo = new WeakMap<Door, THREE.BufferGeometry>();
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; /** doors over a gun at rest */ doors: THREE.InstancedMesh[]; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: 0 | 1 | 2 }
 
 /** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
 export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
@@ -151,7 +152,7 @@ export class ShipModel {
       const model = mountModel(w, a.hull.side && isCase(w) ? a.hull.side : a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
       const sz = WEAPONS[w].size;
-      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, model, idx, geo: g, far: 0, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
+      this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, doors: (model.doors ?? []).map((d) => { let b = doorGeo.get(d); if (!b) doorGeo.set(d, (b = d.g.build())); return mk(b, idx.length); }), model, idx, geo: g, far: 0, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
     }
     for (const { s, geo, tip } of a.spins) { const top = tip ? new THREE.InstancedMesh(tip, this.mat, 1) : undefined; if (top) { top.castShadow = top.receiveShadow = true; top.frustumCulled = false; this.body.add(top); } const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1, tip: top, e: 0, idle: 99, tr: s.kind === 'track' && (!s.gear || usesOf(s.gear).length) ? { s } : undefined }); }
     this.spins.forEach((q, i) => { if (q.s.kind !== 'track') return; const j = this.spins.findIndex((o) => o !== q && o.s.kind === 'track' && o.s.z < q.s.z - 0.2 && o.s.z > q.s.z - 9 && Math.hypot(o.s.x - q.s.x, o.s.y - q.s.y) < 0.35 && usesOf(o.s.gear ?? '').length); if (j >= 0 && j !== i) { q.lead = j; q.tr = undefined; } }); this.turn(0, false, [], 0.1);
@@ -180,7 +181,7 @@ export class ShipModel {
   pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number; ammo?: number }[], mpp: number, /** metres to a pixel, which picks the full or the simple form of the mounts */ fine = mpp) {
     for (const q of this.spins) if (q.s.kind === 'ride') { this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, -(ms[q.s.on!].brg - this.c.mounts[q.s.on!].face * DEG)); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; }
     for (const g of this.groups) {
-      const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
+      const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; for (const q of g.doors) q.visible = show; if (!show) continue;
       const far = fine > (g.far === 2 ? 0.09 : 0.1) ? 2 : g.size < 4 && fine > (g.far ? 0.025 : 0.028) ? 1 : 0; if (far !== g.far) { g.far = far; const f = far === 1 ? (g.geo.mid ??= { base: coarse(g.model.base, 0.045).build(), barrel: g.model.barrel ? coarse(g.model.barrel, 0.045).build() : null }) : far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? coarseBarrel(g.model.barrel).build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
@@ -188,6 +189,9 @@ export class ShipModel {
         const el = holdElev(d.w, s.elev), j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(el * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -el * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
+      if (g.doors.length) {
+        const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], k = doorsOpen(s.elev, s.recoil), o = this.o; o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); D.forEach((r, j) => { this.q.position.set(r.x - (r.turn ? 0 : k * 1.2), r.y, r.z - (r.turn ? 0 : k * 0.5)); this.q.rotation.set(r.turn * k, 0, 0); this.q.updateMatrix(); g.doors[j].setMatrixAt(i, this.m.multiplyMatrices(o.matrix, this.q.matrix)); }); }); for (const q of g.doors) q.instanceMatrix.needsUpdate = true;
+      }
       if (g.lids && g.lids.visible) {
         const { cells, hinge, lidZ } = g.model, n = cells!.length;
         g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], a = -(fix ? (d.stow ?? d.face) * DEG : s.brg), ca = Math.cos(a), sa = Math.sin(a); for (let k = 0; k < n; k++) { const open = (s.cell ?? -1) % n === k && s.cell! >= 0 ? Math.min(1, s.recoil * 3) : 0; const X = cells![k][0] + hinge!, Y = cells![k][1]; this.q.position.set(d.x + X * ca - Y * sa, d.y + X * sa + Y * ca, d.z + (lidZ ?? 0.03)); this.q.rotation.set(0, open * 1.75, a); this.q.updateMatrix(); g.lids!.setMatrixAt(i * n + k, this.q.matrix); } });
@@ -196,5 +200,5 @@ export class ShipModel {
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
+  dispose() { this.mat.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); for (const q of g.doors) q.dispose(); } }
 }
