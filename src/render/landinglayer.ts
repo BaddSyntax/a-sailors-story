@@ -155,7 +155,7 @@ const beachMat = () => new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSid
       float s=0.;for(int i=0;i<3;i++){float k=fract(time*.028+float(i)*.333+n(w/140.)*.25),x=mix(-62.,4.,k);s+=smoothstep(5.5,0.,abs(d-x))*k*smoothstep(.22,.6,n(vec2(w/9.)+float(i)*9.+time*.12)+k*.2);}
       c=mix(c,vec3(.9,.94,.95),clamp(s,0.,1.));a=max(a*step(.001,a),clamp(s,0.,1.)*.9);}
     else{vec3 sand=mix(vec3(.50,.43,.31),vec3(.62,.55,.41),b)*(.88+.24*f);c=mix(vec3(.30,.26,.20),sand,smoothstep(3.,16.,d));float sc=smoothstep(.42,.6,n(w/33.)+smoothstep(50.,190.,d)-.55);
-      vec3 gr=mix(vec3(.17,.21,.11),vec3(.29,.31,.17),n(w/88.+3.))*(.75+.5*f);gr=mix(gr,vec3(.10,.15,.08),smoothstep(.58,.70,n(w/21.+40.))*smoothstep(150.,260.,d));c=mix(c,gr,sc);float t=abs(d-240.-n(w/210.)*60.);c=mix(c,vec3(.45,.39,.28),smoothstep(5.,3.,t));float sw=smoothstep(.0,3.,d-1.-2.*sin(time*.25+w.x*.02));c=mix(vec3(.75,.8,.8),c,sw);}
+      vec3 gr=mix(vec3(.17,.21,.11),vec3(.29,.31,.17),mix(n(w/88.+3.),n(w/310.+3.),smoothstep(3.,12.,mpp)))*(.75+.5*f);gr=mix(gr,vec3(.10,.15,.08),mix(smoothstep(.58,.70,n(w/21.+40.)),smoothstep(.45,.75,n(w/160.+40.))*.6,smoothstep(2.,9.,mpp))*smoothstep(150.,260.,d));c=mix(c,gr,sc);float t=abs(d-240.-n(w/210.)*60.);c=mix(c,vec3(.45,.39,.28),smoothstep(5.,3.,t));float sw=smoothstep(.0,3.,d-1.-2.*sin(time*.25+w.x*.02));c=mix(vec3(.75,.8,.8),c,sw);}
     gl_FragColor=vec4(c*light*1.05,a);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
