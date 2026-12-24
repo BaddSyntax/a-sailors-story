@@ -311,11 +311,11 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     guns: [['uk6_26', [25.4, 67], 0.84, 0.1, { b: 'main' }], ['uk5_25c', [31, 37.4, 44.4, 50.6, 57, 73.4], 0, -0.4, { b: 'sec' }], ['uk47mm', [10, 90], 0.36, 0.1]], labels: { main: '6-inch guns', sec: '5-inch battery' },
   },
   {
-    id: 'gannet78', name: 'HMS Gannet', cls: 'Doterel class', nation: 'Britain', type: 'PG', role: 'Composite screw sloop', year: 1879, paint: 'victorian', dim: [54, 11, 4.8], t: [1130, 1130], kts: 11.5, power: '1,107 ihp, 1 shaft, compound', crew: 140,
+    id: 'gannet78', name: 'HMS Gannet', cls: 'Doterel class', nation: 'Britain', type: 'PG', role: 'Composite screw sloop', year: 1879, paint: 'victorian', dim: [54, 11, 4.2], t: [1130, 1130], kts: 11.5, power: '1,107 ihp, 1 shaft, compound', crew: 140,
     blurb: 'Teak planks on an iron frame, three masts and a hoisting screw: the everyday gunboat of the Victorian empire. Gannet fought at Suakin in 1888 and is preserved in dock at Chatham.',
-    hull: { z: [0, 4.4, 13.6, 4.2, 13.6, 3.4, 89, 3.6, 89, 4.7, 100, 5], bow: 'plumb', rake: 0.4, stern: 'counter', over: 2, form: 'cr', full: 1.4, ent: 0.46, run: 0.4, sd: 0.3, ports: 0, plank: true },
+    hull: { z: [0, 4.4, 13.6, 4.2, 13.6, 3.4, 89, 3.6, 89, 4.7, 100, 5], bow: 'plumb', rake: 0.4, stern: 'counter', over: 2, form: 'cr', full: 1.6, ent: 0.56, run: 0.46, sd: 0.3, ports: 0, plank: true },
     parts: [['m', 15.4, 28, 'rig', { r: 3.4, gaff: 7 }], ['m', 38.4, 31.4, 'rig', { r: 7.6 }], ['m', 78.8, 31, 'rig', { r: 7.4, sprit: 12 }], ['h', 56.6, 65, 0.3, 1], ['b', 58, 60, 0.7, 'open', 1, { top: 6.4 }], ['f', 62.4, 11.8, 2.1, 1.8, { rake: 1.2 }], ['o', [23.4], 0.92, 7.5, 1], ['o', [54], 0.92, 8, 1.6], ['v', [48.4, 70], 0.24, 0.35]],
-    guns: [['uk7mlc', [37.6, 81], 0, 0, { b: 'main' }], ['uk64c', [30.6, 48.6, 66.4], 0, 0, { b: 'sec' }], ['uk64c', 88, 0, 0, { b: 'sec' }]], labels: { main: '7-inch pivot guns', sec: '64 pounders' },
+    guns: [['uk7mlc', [37.6, 81], 0, 0, { b: 'main' }], ['uk64c', [30.6, 48.6, 66.4], 0, 0, { b: 'sec' }], ['uk64c', 86, 0, 0, { b: 'sec' }]], labels: { main: '7-inch pivot guns', sec: '64 pounders' },
   },
   {
     id: 'glatton72', name: 'HMS Glatton', cls: 'Glatton', nation: 'Britain', type: 'BB', role: 'Breastwork monitor', year: 1872, paint: 'victorian', dim: [76, 16.5, 5.8], t: [4912, 4912], kts: 12.1, power: '2,870 ihp, 2 shafts, single expansion', crew: 185, arm: [305, 76, 356],
@@ -353,7 +353,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     guns: [['uk12pdr', [79, 11.4], 0, 0.1], ['uk12pdr', 56, 0.7, 0.1], ['uk18s', [20.4, 51], 0, 0.1]],
   },
   {
-    id: 'viper00', name: 'HMS Viper', cls: 'Viper', nation: 'Britain', type: 'DD', role: 'Turbine destroyer', year: 1900, dim: [64.1, 6.4, 2.1], t: [344, 393], kts: 33, power: '4 shafts, steam turbines', crew: 63, side: 0x1c1d20,
+    id: 'viper00', name: 'HMS Viper', cls: 'Viper', nation: 'Britain', type: 'DD', role: 'Turbine destroyer', year: 1900, dim: [64.1, 6.4, 2.1], t: [344, 393], kts: 33, power: '10,000 shp, 4 shafts, steam turbines', crew: 63, side: 0x1c1d20,
     blurb: 'First warship in the world driven by turbines, eight small screws on four shafts, and the fastest afloat. She ran onto rocks off Alderney in fog in August 1901 after a year of service.',
     hull: { z: [0, 1.7, 74, 1.8, 74, 2.4, 86, 2.8, 100, 2.4], bow: 'plumb', rake: 0.2, stern: 'round', ports: 1, sd: 0.4 },
     parts: [['h', 39, 74, 0.36, 0.5], ['h', 79, 86.6, 0.54, 1.4, { deck: 1, r: 1 }], ['h', 10.8, 16, 0.34, 0.8], ['f', 42.4, 5.4, 2.4, 1.6, { base: 0.2 }], ['f', 56.8, 5.4, 2.4, 1.6, { base: 0.2 }], ['f', 71.2, 5.6, 2.2, 1.6, { base: 0.2 }], ['m', 75.8, 12.2, 'pole', { rake: 0.7, yards: [10.2, 1.3] }], ['o', [41.8], 0.5, 6.4, 1.6], ['o', [70], 0.6, 6, 0.3], ['v', [49, 64], 0, 0.5]],

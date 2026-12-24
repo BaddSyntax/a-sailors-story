@@ -137,7 +137,7 @@ export const PLANS_BRITAIN_COLD: Plan[] = [
   {
     id: 'norfolk90', name: 'HMS Norfolk', cls: 'Duke class, Type 23', nation: 'Britain', type: 'DD', role: 'Frigate', year: 1990, dim: [133, 16.1, 4.6], t: [3500, 4200], kts: 28, power: '37,540 shp, 2 shafts, gas turbine and diesel-electric', crew: 169, range: '7,800 nm at 15 kts',
     blurb: 'Built to tow a listening array slowly and silently on electric motors. War in the South Atlantic added the gun, vertical Sea Wolf and sides sloped to scatter radar.',
-    num: 'F230', hull: { z: [0, 4.7, 58, 4.8, 75, 6.4, 100, 7.8], rake: 6.4, stern: 'transom', ports: 0, plank: false },
+    num: 'F230', hull: { z: [0, 4.7, 58, 4.8, 75, 6.4, 100, 7.8], rake: 6.4, stern: 'transom', form: 'cr', full: 1.5, ent: 0.56, run: 0.46, ports: 0, plank: false },
     parts: [['h', 18.2, 36, 0.86, 5.6, { deck: 1 }], ['h', 32.4, 36, 0.44, 1.8], ['g', 't911', 33.2, 0, 0.3], ['m', 35.2, 24.4, 'pole', { yards: [16, 2] }], ['g', 'uaf1', 35.2, 0, 16.6], ['h', 37, 52, 0.7, 2.6, { deck: 1, rail: 2 }], ['h', 37, 40, 0.56, 2], ['f', 43.6, 15.4, 7, 7, { cap: 'flat' }], ['h', 48, 52, 0.56, 3.4], ['h', 55.8, 73, 0.9, 5, { deck: 1 }], ['m', 57.2, 25.4, 'tower', { r: 2, at: 23, yards: [20.4, 4] }], ['g', 't996', 57.2, 0, 24.6], ['h', 59.6, 73, 0.72, 2.5, { deck: 1 }], ['g', 't911', 64, 0, 1], ['b', 67, 73.4, 0.76, 'mod', 1, { top: 13.4 }], ['g', 't1007', 66.2, 0.3, 0.4], ['g', 'scot', 50, 0.34, 0.2], ['g', 'seagnat', 54, 0.7, 0.2], ['p', 9.4, 7], ['o', [31.4], 0.93, 6.5, 0.4], ['w', 94, 0.6]],
     guns: [['uk45_55', 85.6, 0, 0.2], ['seawolfvl', 79, 0, 0.1], ['harpoon', 74.8, 0.3, 0.2, { face: 40 }], ['uk30b', 46.4, 0.84, 0.1], ['stingray', 38.4, 0.9, 0.1]],
   },
