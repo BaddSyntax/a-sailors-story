@@ -11,3 +11,4 @@ export const SHEDS: Record<string, Shed> = {
   slava: shed(6.58, -86, -72.1, [0], 8.5, 6.6, 3.8), kara: shed(6.1, -78, -65.6, [0], 7.5, 6, 3.8), kronstadt: shed(4.35, -71.6, -58, [0], 7, 6, 3.8), sovremennyy: shed(6.63, -36, -29.5, [0], 7, 7, 4.4), udaloy: shed(6.57, -71.3, -61.5, [3.5, -3.5], 8.5, 5, 4.6), neustrashimy: shed(4.9, -47.4, -33.7, [0], 7, 6.4, 3.8), gorshkov: shed(5.88, -58, -44, [0], 7, 6.6, 5.3),
   nanchang: shed(6.55, -72, -57.7, [4, -4], 9, 5.8, 5.6), kirov: { z: 7.2, pad: -111.5, lift: -94, ys: [0], hb: 12 }, ...AMPH_SHEDS,
 };
+for (const [id, of] of [['elliot', 'spruance'], ['kidd', 'spruance'], ['ticonderoga', 'bunkerhill'], ['lucas', 'preble'], ['ohperry', 'perry'], ['roark', 'knox']]) SHEDS[id] = SHEDS[of];
