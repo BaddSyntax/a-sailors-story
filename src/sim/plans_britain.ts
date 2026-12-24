@@ -1,6 +1,7 @@
 import type { Plan } from './shipplan.ts';
 import { PLANS_BRITAIN_WW2 } from './plans_britain_ww2.ts';
 import { PLANS_BRITAIN_WW1 } from './plans_britain_ww1.ts';
+import { PLANS_BRITAIN_COLD } from './plans_britain_cold.ts';
 
 export const PLANS_BRITAIN: Plan[] = [
   {
@@ -59,5 +60,5 @@ export const PLANS_BRITAIN: Plan[] = [
     parts: [['h', 21, 33.4, 0.5, 2.7], ['h', 46, 55.6, 0.36, 1.2], ['h', 57.4, 83, 0.52, 2.8], ['h', 58, 69, 0.56, 2.3], ['b', 60, 67, 0.54, 'slab', 1, { top: 12.4 }], ['g', 't271', 59.4, 0, 1.4], ['f', 51.6, 10.8, 3.2, 2.7], ['m', 57.4, 26, 'tripod', { legs: 2.4, yards: [20, 2] }], ['g', 'ffo', 57.4, 0, 26], ['m', 35.4, 11.6, 'pole'], ['o', [44.6], 0.72, 7.5, 0.8], ['v', [42.6, 46.4, 48.8], 0.3, 0.4], ['r', [28, 56], 0.7]],
     guns: [['uk4_40', [76, 25.4], 0, [0.1, 0.1]], ['hedgehog', 88], ['uk20t', [38, 65.4], 0.5, [1.8, 0.1]], ['dcrail', 4, 0.36], ['kgun', [13, 16, 10, 7], 0.8]],
   },
-  ...PLANS_BRITAIN_WW2, ...PLANS_BRITAIN_WW1,
+  ...PLANS_BRITAIN_WW2, ...PLANS_BRITAIN_WW1, ...PLANS_BRITAIN_COLD,
 ];
