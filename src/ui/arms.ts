@@ -54,7 +54,7 @@ export const paintOf = (nation: string, year: number) => (PAINTS[nation] ?? PAIN
 const box = (g: Geo) => { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (let i = 0; i < g.p.length; i++) { a[i % 3] = Math.min(a[i % 3], g.p[i]); b[i % 3] = Math.max(b[i % 3], g.p[i]); } return { a, b }; };
 export const extent = box;
 /** Weapons that leave from another one's launcher and have only a stub of their own. */
-const HOST: Record<string, string> = { harpoon13: 'sm1mr' };
+const HOST: Record<string, string> = { harpoon13: 'sm1mr', asroc26: 'sm2mk26' };
 /** The mount as it is shown by itself, or null for a weapon only aircraft carry. */
 export function standOf(id: string): MountModel | null {
   const q = ARMS[id], i = infoOf(id); if (q.kind === 'bomb') return null; const paint = paintOf(i.nation, i.year), m = mountModel(HOST[id] ?? id, paint), p = PAINT[paint];

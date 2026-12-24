@@ -25,7 +25,7 @@ export const HOLDS: Record<string, Hold[]> = {
 /** Helicopters side by side in the hangar under a flight deck: three where there are many. */
 export const abreast = (c: ShipClass) => (c.air!.reduce((a, [, k]) => a + k, 0) > 4 ? 3 : 1);
 /** Where the roof lies well above the doors: its height. */
-const ROOF: Record<string, number> = { bunkerhill: 16, perry: 9.7 };
+const ROOF: Record<string, number> = { bunkerhill: 16, ticonderoga: 16, perry: 9.7, ohperry: 9.7 };
 /** The bays of a ship that has them; none for a carrier, whose whole hangar deck is laid open, or a ship without a hangar. */
 export function holdsOf(c: ShipClass): Hold[] {
   const sp = c.air?.length ? specOf(c.id) : undefined; if (sp && !sp.small) return [];

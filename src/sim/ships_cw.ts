@@ -27,7 +27,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
   perry: build({
     id: 'perry', name: 'USS Samuel B. Roberts', cls: 'Oliver Hazard Perry class', role: 'Frigate', nation: 'USA', era: E, type: 'DD', year: 1988,
     blurb: 'A cheap escort that turned out to be very hard to kill. She broke her keel on an Iranian mine in 1988 and her crew cabled her back together.',
-    L: 135.6, B: 13.7, T: 4.5, std: 3010, full: 4100, speed: 29, power: '41,000 shp, 2 gas turbines, 1 shaft', crew: 214, range: '4,500 nm at 20 kts', air: [['sh60', 2]], ...none,
+    L: 138.1, B: 13.7, T: 4.5, std: 3010, full: 4100, speed: 29, power: '41,000 shp, 2 gas turbines, 1 shaft', crew: 214, range: '4,500 nm at 20 kts', air: [['sh60', 2]], ...none,
     hull: form({ bow: 0.48, run: 0.24, stern: 0.7, swl: 0.58, z: [4.1, 4.5, 7.8] }), citadel: [-30, 26], superstr: [-40, 28, 6.4, 12], eye: 20, top: 34, turn: 620, accel: 0.14,
     radar: [r('SPS-55 surface search', 42, 28), r('Mk 92 fire control', 36, 20, true)], airR: 250, sonar: { active: 8000, passive: 12000 }, tow: { name: 'SQR-19 towed array', gain: 4.2, max: 16 }, ecm: 0.38, chaff: 24, decoys: 6, defense: 2, noise: 0.5, searchlights: 0, smoke: false,
     mounts: [{ ...on('sm1mr', 37.6, 0, 0, 0, 150, 'sm1'), z: 6.65 }, { ...on('harpoon13', 37.6, 0, 0, 0, 180, 'ssm'), z: 6.65 }, { ...on('us76_62', -14.6, 0, 0, 180, 150, 'gun'), z: 10.05 }, { ...on('phalanx', -39.6, 0, 0, 180, 150, 'ciws'), z: 10.25 }, ...both('mk32', -8, 6.1, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],

@@ -1,0 +1,37 @@
+import type { Plan } from './shipplan.ts';
+
+/* American surface ships as built or as refitted, beside a sister already in the game. */
+export const PLANS_USA_FLIGHTS: Plan[] = [
+  {
+    id: 'goldsborough', name: 'USS Goldsborough', num: '20', cls: 'Charles F. Adams class', nation: 'USA', type: 'DD', role: 'Missile destroyer', year: 1986, dim: [133.2, 14.3, 4.6], t: [3370, 4825], kts: 31.5, power: '70,000 shp, 2 shafts', crew: 360, range: '4,500 nm at 20 kts',
+    batch: ['cfadams', 'Late ships, 1980s', 'A single-arm launcher in place of the twin, Harpoon among the missiles, digital fire control and a dome radar on the foremast.'],
+    blurb: 'The last ten Adams class got the quicker Mk 13 launcher with one arm. Goldsborough was one of three brought up to date in the 1980s, and Australia bought her in 1993 to break up for spares.',
+    hull: { z: [0, 3.4, 18, 3.1, 48, 4, 70, 5.6, 85, 7.4, 100, 9.8], stern: 'transom', rake: 5, sd: 0.7, sw: 0.5, ports: 1 },
+    parts: [['h', 11.6, 58, 0.62, 2.6], ['h', 11.8, 16.6, 0.46, 0.7], ['h', 55, 74, 0.68, 3.2, { r: 1 }], ['h', 32.4, 45, 0.52, 3.2], ['g', 'spg51', 33.6, 0, 1], ['h', 34.8, 44, 0.4, 2], ['h', 36, 38.8, 0.24, 2.6], ['g', 'spg51', 37.3, 0, 0.2], ['f', 42.2, 19.4, 4, 3.2, { cap: 'hood', rake: 0.6 }], ['m', 45.4, 18, 'lattice', { at: 17.4, r: 1.6, k: 0.9, yards: [] }], ['g', 'sps52c', 45.4, 0, 18], ['h', 56.8, 73, 0.56, 3], ['b', 60, 73, 0.5, 'late', 1, { top: 15 }], ['h', 63.2, 66.4, 0.2, 1.4], ['g', 'spg60', 69.8, 0, 0.4], ['f', 58, 21.6, 4, 3.2, { cap: 'hood', rake: 0.4 }], ['m', 61.4, 30, 'tripod', { at: 25.4, r: 1.2, legs: 2.8, yards: [28.6, 3.4] }], ['m', 57.6, 40.4, 'pole', { yards: [34, 2.4] }], ['g', 'spq9', 63.6, 0, 18.8], ['g', 'sps40', 61.4, 0, 30], ['g', 'sps10', 63.4, 0, 26], ['g', 'slq32v1', 64.6, 0.5, 0.2], ['g', 'srboc', 58.6, 0.62, 0.2], ['g', 'wsc3', 46.8, 0.3, 0.3], ['o', [47.6], 0.74, 7, 0.4], ['h', 74, 77.4, 0.4, 2.2]],
+    guns: [['us5_54rf', [81.6, 24.6], 0, [0.1, 0.1]], ['sm1mr', 14.6, 0, 0.1], ['harpoon13', 14.6, 0, 0.1], ['asroc', 51.2, 0, 0.1], ['mk32', 76, 0.66]],
+  },
+  {
+    id: 'dahlgren', name: 'USS Dahlgren', num: '43', cls: 'Coontz (Farragut) class', nation: 'USA', type: 'DD', role: 'Missile destroyer', year: 1988, dim: [156.3, 15.9, 5.3], t: [4700, 6150], kts: 31, power: '85,000 shp, 2 shafts', crew: 402, range: '4,500 nm at 20 kts',
+    batch: ['coontz', 'New Threat Upgrade', 'Long-range Standard missiles that steer most of the way by themselves, the big 3-D radar forward, the long-range air radar aft and Harpoon in place of the 3-inch guns.'],
+    blurb: 'The old Terrier destroyers got new radars, computers and missiles in the early 1980s. Dahlgren tried out the upgrade meant to let ships without Aegis hold off a mass attack; she was paid off in 1992.',
+    hull: { z: [0, 4.4, 16, 3.8, 45, 4.4, 65, 5.8, 80, 7.6, 100, 10], stern: 'transom', rake: 5, sd: 0.7, sw: 0.5, ports: 1 },
+    parts: [['h', 16.2, 56, 0.62, 3], ['h', 55, 70, 0.72, 3, { r: 1 }], ['h', 23.6, 38, 0.48, 2.8], ['g', 'spg55', 25.6, 0, 0.2], ['h', 27.2, 34.6, 0.44, 3.2], ['g', 'spg55', 29, 0, 2.6], ['h', 37.4, 47, 0.42, 1.8], ['f', 39.6, 22, 4, 3.4, { cap: 'hood', rake: 0.6 }], ['m', 43.6, 23, 'lattice', { at: 23, r: 3, k: 0.85, yards: [] }], ['m', 46, 31, 'pole', { at: 20, yards: [28.6, 2.2] }], ['g', 'urn20', 46, 0, 31], ['g', 'sps49', 42.4, 0, 23.4], ['h', 52, 69, 0.56, 3], ['h', 54, 67.8, 0.52, 1.8], ['b', 56.8, 67.8, 0.5, 'late', 1, { top: 16.6 }], ['h', 57.8, 60.4, 0.22, 1.4], ['g', 'spg53', 62.6, 0, 1], ['f', 52.8, 25, 4, 3.4, { cap: 'hood', rake: 0.6 }], ['m', 56, 29.4, 'lattice', { at: 29, r: 2.4, k: 0.8, yards: [24, 3.6] }], ['m', 53.8, 42, 'pole', { yards: [37, 3] }], ['g', 'sps48', 56.9, 0, 29.4], ['h', 72.6, 77, 0.4, 2], ['g', 'slq32v1', 66.6, 0.5, 0.2], ['g', 'srboc', 49.6, 0.4, 0.2], ['g', 'wsc3', 36, 0.3, 0.2], ['o', [47.4, 41], 0.74, 8, 0.4]],
+    guns: [['us5_54rf', 81.6, 0, 0.1], ['sm2er', 13.4, 0, 0.1], ['asroc', 74.6, 0, 0.1], ['harpoon', 34.6, 0.72, 0.1], ['mk32', 50.4, 0.74]],
+  },
+  {
+    id: 'yarnell', name: 'USS Harry E. Yarnell', num: '17', cls: 'Leahy class', nation: 'USA', type: 'CG', year: 1984, dim: [162.5, 16.6, 6], t: [6070, 8200], kts: 32, power: '85,000 shp, 2 shafts', crew: 423, range: '8,000 nm at 20 kts',
+    batch: ['leahy', '1980s', 'Standard ER in both launchers, Harpoon in place of the 3-inch guns, two Phalanx and the long-range air radar on the after mack.'],
+    blurb: 'Twenty years after they were built the Leahys still had no gun to speak of. What they did get was better radar, Phalanx and Harpoon, and they stayed with the carriers to the end of the Cold War.',
+    hull: { z: [0, 3.8, 16, 3.4, 16, 6.3, 45, 6.2, 65, 7, 80, 8.2, 100, 9.8], stern: 'transom', rake: 6, sd: 0.72, sw: 0.5, ports: 1 },
+    parts: [['h', 24.4, 46, 0.52, 2.6], ['h', 25, 28.6, 0.4, 1], ['g', 'spg55', 26.6, 0, 0.2], ['h', 28.6, 31.2, 0.36, 3.4], ['g', 'spg55', 29.8, 0, 0.3], ['h', 31.2, 40.6, 0.5, 1.8], ['h', 37.4, 41.6, 0.4, 4], ['m', 39.6, 21.4, 'mack', { at: 21.4, r: 3, yards: [] }], ['g', 'sps49', 39.4, 0, 22.4], ['m', 42, 33.6, 'pole', { at: 18, yards: [28, 2] }], ['g', 'urn20', 42, 0, 33.6], ['h', 46.6, 65.4, 0.72, 6], ['h', 47.4, 53.4, 0.5, 2.8], ['b', 53, 65.2, 0.6, 'late', 1, { top: 15.4 }], ['h', 53.6, 58.6, 0.3, 3.6], ['g', 'spg55', 57.7, 0, 0.2], ['g', 'spg55', 60.9, 0, 0.6], ['m', 52, 27, 'mack', { at: 26, r: 3.6, yards: [] }], ['m', 50.4, 35, 'pole', { at: 24, yards: [29, 2.4, 33.6, 2] }], ['g', 'sps48', 53.1, 0, 27.4], ['g', 'sps10', 50.4, 0, 35], ['h', 70, 77.6, 0.34, 1.6], ['w', 71, 1.4], ['g', 'slq32v3', 59.4, 0.56, 0.2], ['g', 'srboc', 46, 0.6, 0.1], ['o', [40], 0.78, 9, 0.4]],
+    guns: [['sm2er', [79.8, 14.2], 0, [0.8, 0.1]], ['asroc', 68, 0, 0.1], ['harpoon', 30, 0.72, 0.1], ['phalanx', 34.6, 0.62, 0.1], ['mk32', 44.6, 0.76]],
+  },
+  {
+    id: 'barry33', name: 'USS Barry', num: '933', cls: 'Forrest Sherman class', nation: 'USA', type: 'DD', year: 1970, dim: [127.6, 13.7, 4.6], t: [3000, 4916], kts: 32.5, power: '70,000 shp, 2 shafts', crew: 304, range: '4,500 nm at 20 kts',
+    batch: ['sherman', 'Anti-submarine refit', 'One gun and the 3-inch mounts landed for ASROC, a deeper bow sonar and a second sonar towed from the stern.'],
+    blurb: 'Eight Shermans traded their middle gun and all their light guns for ASROC and a sonar on a cable. Barry tried the big bow sonar first, and later lay at the Washington Navy Yard as a museum.',
+    hull: { z: [0, 3.6, 18, 3, 50, 3.6, 70, 5, 85, 6.4, 100, 8.2], stern: 'transom', rake: 4, sd: 0.7, sw: 0.5, ports: 1 },
+    parts: [['h', 19.2, 55, 0.86, 2.4], ['h', 53, 75, 0.8, 2.4, { r: 1 }], ['h', 34.8, 42, 0.52, 3.8], ['g', 'mk56', 36, 0, 0.1], ['h', 41.6, 47, 0.36, 1.4], ['f', 43.6, 14.4, 3.6, 2.8, { cap: 'hood', rake: 0.6 }], ['m', 47.2, 23.4, 'lattice', { at: 23, r: 1.3, k: 0.6, yards: [22, 2] }], ['g', 'ulq6', 46.6, 0.3, 0.3], ['h', 48.4, 55.4, 0.5, 2.2], ['h', 55, 69.4, 0.6, 3.4], ['b', 57.8, 67, 0.5, 'late', 1, { top: 13.6 }], ['h', 69.4, 72.4, 0.36, 2.6], ['g', 'spg53', 64, 0, 0.6], ['f', 56.4, 17, 3.6, 2.8, { cap: 'hood', rake: 0.6 }], ['m', 60, 24, 'lattice', { at: 23.6, r: 2.1, k: 0.75, yards: [20, 3] }], ['m', 57.6, 35, 'pole', { at: 24, yards: [28.4, 2] }], ['g', 'sps10', 58.6, 0, 30], ['g', 'sps40', 61.6, 0, 24], ['g', 'sqs35', 4.4, 0, 0.1], ['o', [45], 0.74, 7, 0.3]],
+    guns: [['us5_54rf', [80.2, 14.4], 0, 0.1], ['asroc', 28, 0, 0.1], ['mk32', 51, 0.74]],
+  },
+];

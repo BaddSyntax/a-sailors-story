@@ -50,6 +50,8 @@ export const AMPH: Record<string, Amph> = {
   andromeda44: { stock: [], davits: [...dv('lcvp', [-15.4, -3.6], 9, 12.8), ...dv('lcm3', [-44.8, -28.9, 12, 30], 6.2, 8.6)], troops: 120, sink: 0 },
   terrebonne: { dock: { at: 'bow', x: 54, half: 2.6, z: 0.8, top: 4.8, deep: 58, doors: true }, stock: [['lvt4', 12]], davits: dv('lcvp', [-44.5, -33.3], 8.2, 8.4), troops: 395, sink: 0.6 },
   talbot: { dock: { at: 'bow', x: 54.4, half: 2.5, z: 0.8, top: 4.8, deep: 58, doors: true }, stock: [['lvt4', 12]], davits: dv('lcvp', [-44.8, -33.6], 8.1, 8.2), troops: 197, sink: 0.6 },
+  artemis44: { stock: [], davits: [...dv('lcvp', [-13, 2], 8.4, 10.4), ...dv('lcm3', [-34, 24], 5.6, 8.2)], troops: 264, sink: 0 },
+  mckean: { stock: [], davits: [...dv('lcvp', [-12.9, -1.4], 4.2, 5.6)], troops: 144, sink: 0 },
   ruchamkin: { stock: [], davits: [...dv('lcvp', [-4.2], 5.5, 5.9), ...dv('lcvp', [-4.2], 5.5, 9)], troops: 162, sink: 0 },
   cabosanantonio: { dock: { at: 'bow', x: 62.4, half: 2.8, z: 0.9, top: 5.4, deep: 60, doors: true }, stock: [['lvtp7', 20]], davits: dv('lcvp', [-49, -37], 9.8, 9.4), troops: 700, sink: 0.6 },
   lsm: { dock: { at: 'bow', x: 29, half: 2.2, z: 0.6, top: 3.1, deep: 38, doors: true }, stock: [['lvt4', 3]], davits: [], troops: 54, sink: 0.4 },
