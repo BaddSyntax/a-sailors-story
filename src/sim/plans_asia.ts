@@ -68,15 +68,15 @@ export const PLANS_ASIA: Plan[] = [
   {
     id: 'siping', name: 'Siping', cls: 'Jianghu IV class, Type 053H1Q', nation: 'China', type: 'DD', role: 'Helicopter frigate', year: 1986, dim: [103.2, 10.2, 3.05], t: [1550, 1820], kts: 26, power: '14,000 shp diesel, 2 shafts', crew: 185, range: '3,000 nm at 18 kts',
     blurb: 'The first Chinese frigate with a hangar, built to learn how to fly a French-designed helicopter from a small deck. The French gun forward was part of the same shopping trip.',
-    num: '544', hull: { z: [0, 3.6, 50, 3.4, 72, 4, 100, 6.4], rake: 4, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.65 },
-    parts: [['h', 1.6, 17, 0.88, 2.2, { z: 3.6 }], ['p', 9, 4.8], ['h', 17, 30.6, 0.8, 7.8], ['h', 30.6, 43.6, 0.6, 2.2], ['h', 53, 68.6, 0.62, 2.4], ['h', 68.6, 73.4, 0.44, 2], ['b', 57, 67.4, 0.58, 'late', 1, { top: 11.8 }], ['g', 'dts', 60, 0, 0.6], ['f', 38.6, 13, 5, 4, { cap: 'flat' }], ['m', 54.4, 27, 'lattice', { at: 20.4, r: 1.6, yards: [19, 2.6] }], ['g', 't354', 54.4, 0, 20.8], ['g', 't352', 56.2, 0, 17.6], ['o', [40.4], 0.9, 7, 1.6], ['v', [44.4], 0.4, 0.4]],
+    num: '544', smooth: 1, hull: { z: [0, 3.6, 50, 3.4, 72, 4, 100, 6.4], rake: 4, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.65 },
+    parts: [['h', 1.6, 17, 0.88, 2.2, { z: 3.6 }], ['p', 9, 4.8], ['h', 17, 30.6, 0.8, 7.8], ['h', 30.6, 43.6, 0.6, 2.2], ['h', 53, 68.6, 0.62, 2.4], ['h', 68.6, 73.4, 0.44, 2], ['b', 57, 67.4, 0.58, 'late', 1, { top: 11.8 }], ['g', 'dts', 60, 0, 0.6], ['f', 38.6, 13, 5, 4, { cap: 'box' }], ['m', 54.4, 27, 'lattice', { at: 20.4, r: 1.6, yards: [19, 2.6] }], ['g', 't354', 54.4, 0, 20.8], ['g', 't352', 56.2, 0, 17.6], ['o', [40.4], 0.9, 7, 1.6], ['v', [44.4], 0.4, 0.4]],
     guns: [['fr100_55', 80, 0, 0.05], ['hy2t', 48, 0, 0.05], ['cn37t', 70.8, 0, 0.05], ['cn37t', 33.4, 0.4, 0.05], ['mk32', 64.4, 0.78, 0.05], ['rbu1200', 86.4, 0.36]],
   },
   {
     id: 'jiangwei', name: 'Anqing', cls: 'Jiangwei I class, Type 053H2G', nation: 'China', type: 'DD', role: 'Missile frigate', year: 1992, dim: [112, 12.4, 3.2], t: [2000, 2250], kts: 28, power: '21,460 shp diesel, 2 shafts', crew: 180, range: '2,500 nm at 18 kts',
     blurb: 'A real step toward a modern frigate, with a helicopter aft and a box of six anti-aircraft missiles forward. The missiles were clumsy, and the next ships had a copy of the French Crotale.',
-    num: '539', hull: { z: [0, 4.2, 34, 4.4, 36.6, 6.8, 64, 6.8, 66.6, 4.6, 80, 4.9, 100, 6], rake: 4, bow: 'raked', stern: 'transom', ports: 0, bilge: 0.45 },
-    parts: [['p', 8, 5], ['h', 16, 33.4, 0.82, 4.6], ['h', 40.2, 46, 0.5, 1.4], ['h', 50, 64.4, 0.7, 2], ['h', 51, 62.6, 0.56, 2.4], ['b', 57, 62.8, 0.6, 'mod', 1, { top: 13 }], ['g', 't343', 58, 0, 0.7], ['g', 't347', 26.8, 0, 0.7], ['f', 42.8, 12.6, 5.6, 4.6, { cap: 'flat' }], ['m', 53, 25.6, 'tower', { at: 16, r: 1.6, yards: [17, 2.4] }], ['g', 't360', 53, 0, 20.4], ['g', 't352', 54.6, 0, 16.4], ['g', 't342', 66.6, 0, 0.3], ['g', 't726', 48.4, 0.6, 0.2], ['o', [30], 0.9, 7, 0.6], ['v', [35], 0.3, 0.3]],
+    num: '539', smooth: 1, hull: { z: [0, 4.2, 34, 4.4, 36.6, 6.8, 64, 6.8, 66.6, 4.6, 80, 4.9, 100, 6], rake: 4, bow: 'raked', stern: 'transom', ports: 0, bilge: 0.45 },
+    parts: [['p', 8, 5], ['h', 16, 33.4, 0.82, 4.6], ['h', 40.2, 46, 0.5, 1.4], ['h', 50, 64.4, 0.7, 2], ['h', 51, 62.6, 0.56, 2.4], ['b', 57, 62.8, 0.6, 'mod', 1, { top: 13 }], ['g', 't343', 58, 0, 0.7], ['g', 't347', 26.8, 0, 0.7], ['f', 42.8, 12.6, 5.6, 4.6, { cap: 'box' }], ['m', 53, 25.6, 'tower', { at: 16, r: 1.6, yards: [17, 2.4] }], ['g', 't360', 53, 0, 20.4], ['g', 't352', 54.6, 0, 16.4], ['g', 't342', 66.6, 0, 0.3], ['g', 't726', 48.4, 0.6, 0.2], ['o', [30], 0.9, 7, 0.6], ['v', [35], 0.3, 0.3]],
     guns: [['cn100t', 81.4, 0, 0.05], ['hhq61', 72.4, 0, 0.6], ['yj83', [38, 48], 0, 0.05], ['cn37a', 66, 0.68, 0.05], ['cn37a', 23.4, 0.5], ['rbu1200', 87.6, 0.4]],
   },
   {
@@ -89,8 +89,8 @@ export const PLANS_ASIA: Plan[] = [
   {
     id: 'harbin', name: 'Harbin', cls: 'Luhu class, Type 052', nation: 'China', type: 'DD', role: 'Missile destroyer', year: 1994, dim: [142, 15.1, 4.5], t: [4200, 5700], kts: 30, power: '53,600 shp gas turbine and diesel, 2 shafts', crew: 300, range: '5,000 nm at 16 kts',
     blurb: 'American gas turbines, French missiles and radar, and a Chinese hull to join them, begun in better times and finished after the embargo of 1989. Harbin crossed the Pacific in 1997 on the first Chinese naval visit to the American mainland.',
-    num: '112', hull: { z: [0, 5, 50, 5.2, 75, 6, 100, 7.6], rake: 7, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.75 },
-    parts: [['p', 7, 6.4], ['h', 14.4, 28.6, 0.86, 5.2], ['h', 34.6, 49.4, 0.56, 2.6], ['h', 35.6, 38.4, 0.4, 5], ['h', 50, 64, 0.72, 7.8], ['h', 64, 68.6, 0.62, 5], ['h', 68.4, 75.6, 0.5, 2.4], ['h', 56, 60, 0.4, 2.4], ['b', 59, 64, 0.68, 'late', 1, { top: 15 }], ['g', 't344', 58, 0, 0.6], ['g', 't345', 74.4, 0, 0.4], ['g', 't347g', 20.6, 0, 0.4], ['f', 46.4, 15.4, 7, 5.4, { cap: 'slant' }], ['m', 55, 28, 'lattice', { at: 25, r: 2, yards: [23.4, 3] }], ['g', 't363', 55, 0, 25.4], ['g', 't362', 56.6, 0, 21], ['m', 37, 25.4, 'tower', { at: 20, r: 1.2 }], ['m', 27, 14, 'pole'], ['g', 't518', 27, 0, 14], ['g', 't726', 32, 0.6, 0.1], ['o', [54], 0.92, 8, 1.4], ['v', [30.6], 0.4, 0.5]],
+    num: '112', smooth: 1, hull: { z: [0, 5, 50, 5.2, 75, 6, 100, 7.6], rake: 7, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.75 },
+    parts: [['p', 7, 6.4], ['h', 14.4, 28.6, 0.86, 5.2], ['h', 34.6, 49.4, 0.56, 2.6], ['h', 35.6, 38.4, 0.4, 5], ['h', 50, 64, 0.72, 7.8], ['h', 64, 68.6, 0.62, 5], ['h', 68.4, 75.6, 0.5, 2.4], ['h', 56, 60, 0.4, 2.4], ['b', 59, 64, 0.68, 'late', 1, { top: 15 }], ['g', 't344', 58, 0, 0.6], ['g', 't345', 74.4, 0, 0.4], ['g', 't347g', 20.6, 0, 0.4], ['f', 46.4, 15.4, 7, 5.4, { cap: 'box' }], ['m', 55, 28, 'lattice', { at: 25, r: 2, yards: [23.4, 3] }], ['g', 't363', 55, 0, 25.4], ['g', 't362', 56.6, 0, 21], ['m', 37, 25.4, 'tower', { at: 20, r: 1.2 }], ['m', 27, 14, 'pole'], ['g', 't518', 27, 0, 14], ['g', 't726', 32, 0.6, 0.1], ['o', [54], 0.92, 8, 1.4], ['v', [30.6], 0.4, 0.5]],
     guns: [['cn100t', 80.6, 0, 0.05], ['hhq7', 71.4, 0, 0.05], ['yj83', [33, 41.6], 0, 0.05], ['cn37a', 66.6, 0.46], ['cn37a', 17.6, 0.5], ['fqf2500', 87.4, 0.34], ['mk32', 30.4, 0.8]],
   },
   {
@@ -103,22 +103,22 @@ export const PLANS_ASIA: Plan[] = [
   {
     id: 'khukri', name: 'INS Khukri', cls: 'Khukri class, Project 25', nation: 'India', type: 'DD', role: 'Missile corvette', year: 1989, dim: [91, 10.5, 2.5], t: [1200, 1350], kts: 25, power: '14,400 shp diesel, 2 shafts', crew: 79, range: '4,000 nm at 16 kts',
     blurb: 'A corvette of India\'s own design, named after a frigate lost with her captain in 1971. A helicopter deck and four Styx missiles were squeezed into the length of a wartime sloop.',
-    num: 'P49', hull: { z: [0, 3.6, 13.6, 3.6, 15, 5.8, 59, 5.8, 64, 3.8, 80, 4.4, 100, 6.2], rake: 4.6, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.65 },
+    num: 'P49', smooth: 1, hull: { z: [0, 3.6, 13.6, 3.6, 15, 5.8, 59, 5.8, 64, 3.8, 80, 4.4, 100, 6.2], rake: 4.6, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.65 },
     parts: [['p', 23, 5], ['h', 35, 44.4, 0.76, 2.6], ['h', 36.4, 42, 0.46, 2], ['h', 46.4, 60, 0.72, 2.6], ['h', 47, 60.4, 0.6, 2.2], ['b', 56, 63, 0.66, 'late', 1, { top: 10.8 }], ['g', 'plankshave', 52.6, 0, 0.7], ['g', 'basstilt', 57.6, 0, 0.7], ['f', 39.4, 11, 4, 3.6, { cap: 'flat' }], ['m', 48.6, 23, 'lattice', { at: 18, r: 1.6, yards: [17.4, 2.8] }], ['g', 'crossdome', 48.6, 0, 18.2], ['g', 'pk16', 11, 0.5, 0.1], ['o', [44.6], 0.86, 5.5, 0.3], ['v', [45.4], 0.3, 0.3]],
     guns: [['ru76_59', 84, 0, 0.05], ['ssn2c', 72.2, 0.48, 0.05], ['ru30t', 38, 0.62, 0.1], ['ru127t', 61.4, 0.5]],
   },
   {
     id: 'fatahillah', name: 'KRI Malahayati', cls: 'Fatahillah class', nation: 'Indonesia', type: 'DD', role: 'Missile frigate', year: 1980, dim: [83.9, 11.1, 2.8], t: [1200, 1450], kts: 30, power: '28,000 shp gas turbine and diesel, 2 shafts', crew: 89, range: '4,250 nm at 16 kts',
     blurb: 'Small Dutch-built frigates with a big Swedish gun and French missiles, planned round the narrow waters between the islands. They were the first new warships Indonesia had ordered since the Soviet years.',
-    num: '362', hull: { z: [0, 3.2, 8, 3.3, 10.6, 5.8, 53, 5.8, 74, 6, 74.2, 4.4, 100, 5.4], rake: 3.6, bow: 'raked', stern: 'transom', ports: 0, bilge: 0.6 },
+    num: '362', smooth: 1, hull: { z: [0, 3.2, 8, 3.3, 10.6, 5.8, 53, 5.8, 74, 6, 74.2, 4.4, 100, 5.4], rake: 3.6, bow: 'raked', stern: 'transom', ports: 0, bilge: 0.6 },
     parts: [['h', 21, 27, 0.5, 4], ['h', 27, 36, 0.6, 3], ['h', 36, 47, 0.56, 3], ['h', 47.4, 69, 0.64, 4.6], ['b', 62, 69, 0.62, 'late', 1, { top: 11.6 }], ['g', 'da05', 24, 0, 1.2], ['f', 41.4, 11.8, 7.4, 4.2, { cap: 'flat' }], ['m', 56.4, 16.4, 'tower', { at: 14.8, r: 1.6 }], ['g', 'wm25', 56.4, 0, 16.2], ['m', 52.6, 25.6, 'pole', { yards: [18, 2, 22, 1.4] }], ['g', 'srboc', 18.6, 0.5, 0.1], ['o', [44.6], 0.88, 6.5, 0.4], ['v', [34], 0.4, 0.4]],
     guns: [['se120_46', 80.6, 0, 0.05], ['se40_70', 10.8, 0, 0.05], ['bofors375', 71.4, 0, 0.5], ['exocet', 31, 0.6, 0.05], ['us20', 65.6, 0.76], ['mk32', 14.4, 0.76, 0.1]],
   },
   {
     id: 'ulsan', name: 'ROKS Ulsan', cls: 'Ulsan class', nation: 'South Korea', type: 'DD', role: 'Missile frigate', year: 1981, dim: [105, 12, 3.5], t: [1496, 2180], kts: 34, power: '54,400 shp gas turbine and diesel, 2 shafts', crew: 145, range: '4,000 nm at 15 kts',
     blurb: 'The first big warship designed and built in South Korea, packed with guns to deal with swarms of fast boats. Nine were built, and the last has only lately gone.',
-    num: '951', hull: { z: [0, 3.9, 53, 4, 54.6, 7, 76, 7.4, 79, 5.4, 100, 7.4], rake: 3.6, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.4 },
-    parts: [['h', 17.8, 52.6, 0.6, 2.8], ['h', 38.6, 46, 0.56, 2.2], ['h', 46, 51, 0.46, 3.4], ['h', 60.6, 73, 0.62, 3], ['h', 81, 84.6, 0.4, 2.4], ['b', 64, 73, 0.6, 'late', 1, { top: 14 }], ['f', 42.6, 14.2, 5.8, 4.4, { cap: 'flat' }], ['m', 53.4, 18, 'pole', { r: 0.35 }], ['g', 'da05', 53.4, 0, 17], ['m', 64.8, 24, 'tower', { at: 22, r: 1.4, yards: [21, 3] }], ['g', 'wm25', 64.8, 0, 23.8], ['g', 'zw06', 66.4, 0, 20], ['m', 62.6, 29, 'pole'], ['g', 'srboc', 36, 0.6, 0.1], ['o', [50.4], 0.88, 7, 1], ['v', [55.8], 0.4, 0.4]],
+    num: '951', smooth: 1, hull: { z: [0, 3.9, 53, 4, 54.6, 7, 76, 7.4, 79, 5.4, 100, 7.4], rake: 3.6, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.4 },
+    parts: [['h', 17.8, 52.6, 0.6, 2.8], ['h', 38.6, 46, 0.56, 2.2], ['h', 46, 51, 0.46, 3.4], ['h', 60.6, 73, 0.62, 3], ['h', 81, 84.6, 0.4, 2.4], ['b', 64, 73, 0.6, 'late', 1, { top: 14 }], ['f', 42.6, 14.2, 5.8, 4.4, { cap: 'box' }], ['m', 53.4, 18, 'pole', { r: 0.35 }], ['g', 'da05', 53.4, 0, 17], ['m', 64.8, 24, 'tower', { at: 22, r: 1.4, yards: [21, 3] }], ['g', 'wm25', 64.8, 0, 23.8], ['g', 'zw06', 66.4, 0, 20], ['m', 62.6, 29, 'pole'], ['g', 'srboc', 36, 0.6, 0.1], ['o', [50.4], 0.88, 7, 1], ['v', [55.8], 0.4, 0.4]],
     guns: [['us76_62', [82, 12], 0, 0.05], ['it40t', 76, 0, 0.05], ['it40t', 58, 0, 0.05], ['it40t', [28.2, 20.8], 0, 0.05], ['harpoon', 34.6, 0, 0.1], ['mk32', 30.6, 0.84], ['jprail', 2.6, 0]],
   },
   {
@@ -138,8 +138,8 @@ export const PLANS_ASIA: Plan[] = [
   {
     id: 'naresuan', name: 'HTMS Naresuan', cls: 'Naresuan class', nation: 'Thailand', type: 'DD', role: 'Missile frigate', year: 1994, dim: [120, 13, 3.4], t: [2500, 2980], kts: 32, power: '44,000 shp gas turbine and diesel, 2 shafts', crew: 150, range: '4,000 nm at 18 kts',
     blurb: 'A Chinese hull with American guns, missiles and engines, bought at a friendly price and fitted out in Thailand. She is one of the few ships anywhere to mix the two nations so thoroughly.',
-    num: '421', hull: { z: [0, 5.4, 60, 5.3, 78, 5.7, 100, 7.6], rake: 6.4, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.65 },
-    parts: [['p', 9, 5.6], ['h', 20, 33, 0.84, 5.6], ['h', 30, 32.6, 0.4, 2.6], ['h', 33, 50, 0.56, 2.4], ['h', 48.4, 53.4, 0.5, 7], ['h', 53.4, 60, 0.4, 2.4], ['h', 60, 73, 0.74, 7], ['b', 67.6, 73, 0.72, 'late', 1, { top: 14 }], ['g', 'stir', 31.4, 0, 0.3], ['g', 'stir', 66, 0, 1.4], ['g', 't347g', 24.4, 0, 0.4], ['f', 42.4, 14.8, 7, 5, { cap: 'flat' }], ['m', 52, 17.4, 'pole', { r: 0.4 }], ['g', 'lw08', 52, 0, 17], ['m', 63.4, 28, 'lattice', { at: 21.6, r: 1.8, yards: [21, 3] }], ['g', 't360', 63.4, 0, 22], ['g', 'srboc', 46.6, 0.6, 0.1], ['o', [44.6], 0.9, 8, 2.4], ['v', [36], 0.4, 0.4]],
+    num: '421', smooth: 1, hull: { z: [0, 5.4, 60, 5.3, 78, 5.7, 100, 7.6], rake: 6.4, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.65 },
+    parts: [['p', 9, 5.6], ['h', 20, 33, 0.84, 5.6], ['h', 30, 32.6, 0.4, 2.6], ['h', 33, 50, 0.56, 2.4], ['h', 48.4, 53.4, 0.5, 7], ['h', 53.4, 60, 0.4, 2.4], ['h', 60, 73, 0.74, 7], ['b', 67.6, 73, 0.72, 'late', 1, { top: 14 }], ['g', 'stir', 31.4, 0, 0.3], ['g', 'stir', 66, 0, 1.4], ['g', 't347g', 24.4, 0, 0.4], ['f', 42.4, 14.8, 7, 5, { cap: 'box' }], ['m', 52, 17.4, 'pole', { r: 0.4 }], ['g', 'lw08', 52, 0, 17], ['m', 63.4, 28, 'lattice', { at: 21.6, r: 1.8, yards: [21, 3] }], ['g', 't360', 63.4, 0, 22], ['g', 'srboc', 46.6, 0.6, 0.1], ['o', [44.6], 0.9, 8, 2.4], ['v', [36], 0.4, 0.4]],
     guns: [['us5_54', 82, 0, 0.05], ['mk48vls', 77.4, 0, 0.05], ['harpoon', 56, 0, 0.1], ['cn37a', 57.4, 0.74, 0.05], ['cn37a', 21.8, 0.6], ['mk32', 35.4, 0.84]],
   },
 ];

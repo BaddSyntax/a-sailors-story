@@ -82,7 +82,7 @@ export const PLANS_JAPAN7: Plan[] = [
   {
     id: 'souya', name: 'Souya', cls: 'Souya', nation: 'Japan', type: 'PG', role: 'Minelayer', year: 1971, dim: [99, 15, 4.2], t: [2150, 3250], kts: 18, power: '6,400 bhp diesel, 2 shafts', crew: 185, range: '7,500 nm at 14 kts',
     blurb: 'A minelayer and headquarters ship for minesweepers, with six mine tracks and a platform aft for a sweeping helicopter. The tracks run out through doors in the stern beneath the flight deck.',
-    num: '951', hull: { z: [0, 4.2, 63.6, 4.2, 66, 6.2, 100, 7], rake: 3.6, bow: 'raked', stern: 'transom', ports: 2, bilge: 0.5 },
+    num: '951', smooth: 1, hull: { z: [0, 4.2, 63.6, 4.2, 66, 6.2, 100, 7], rake: 3.6, bow: 'raked', stern: 'transom', ports: 2, bilge: 0.5 },
     parts: [['p', 13, 4.6], ['h', 27.6, 46, 0.6, 3.4], ['h', 48, 62, 0.5, 2.4], ['h', 62, 76.6, 0.7, 2.8], ['b', 65.6, 75.6, 0.6, 'late', 1, { top: 11.6 }], ['g', 'mk63', 70.6, 0, 1.4], ['f', 40, 11.8, 5, 3, { cap: 'slant' }], ['m', 43.4, 18, 'pole'], ['m', 60, 23, 'lattice', { at: 18, r: 1.6, yards: [17, 2.6] }], ['g', 'ops14', 61.6, 0, 16.6], ['g', 'ops16', 60, 0, 20.4], ['k', 34, 0.3, 4, 6], ['o', [52], 0.8, 8, 0.6], ['v', [37, 56], 0.4, 0.4]],
     guns: [['us3_50t', 84.6, 0, 0.05], ['us20', 29.4, 0.44, 0.05], ['mk32', 56.6, 0.8], ['jpmine', [3, 7, 11], 0.7]], labels: { mine: 'Mine rails' },
   },

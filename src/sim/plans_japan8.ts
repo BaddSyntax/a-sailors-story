@@ -19,14 +19,14 @@ export const PLANS_JAPAN8: Plan[] = [
   {
     id: 'ishikari', name: 'Ishikari', cls: 'Ishikari', nation: 'Japan', type: 'DD', role: 'Missile escort', year: 1981, dim: [84.5, 10.6, 3.5], t: [1200, 1450], kts: 25, power: '28,400 shp gas turbine and diesel, 2 shafts', crew: 90, range: '4,500 nm at 15 kts',
     blurb: 'The first Japanese warship designed from the start to carry Harpoon, packed onto the smallest hull that would take it. She proved too small, and there was never a second.',
-    num: '226', hull: { z: [0, 3, 19.4, 3, 22.6, 5.4, 72, 5.4, 74.4, 3.3, 82, 3.8, 100, 5.2], rake: 3, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.25 },
+    num: '226', smooth: 1, hull: { z: [0, 3, 19.4, 3, 22.6, 5.4, 72, 5.4, 74.4, 3.3, 82, 3.8, 100, 5.2], rake: 3, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.25 },
     parts: [['h', 22.8, 30.6, 0.6, 3], ['h', 30.6, 39.4, 0.66, 3], ['h', 46.6, 69, 0.66, 2.6], ['h', 47.2, 54, 0.44, 1.2], ['b', 55, 68.6, 0.66, 'late', 1, { top: 10.4 }], ['h', 57.4, 61.6, 0.34, 2.4], ['h', 71.4, 74, 0.3, 0.4], ['g', 'fcs2', 59.4, 0, 0.2], ['f', 35, 10.8, 5.6, 4.6, { cap: 'mack' }], ['m', 51, 29, 'lattice', { at: 20.4, r: 1.7, yards: [19.4, 2.4, 25, 1.4] }], ['g', 'ops28', 51.8, 0, 20.6], ['g', 'nolr', 53, 0, 17], ['g', 'srboc', 44.6, 0.3, 0.1], ['o', [47.4], 0.88, 6, 0.6], ['v', [24.6], 0.3, 0.35]],
     guns: [['us76_62', 80.2, 0, 0.05], ['bofors375q', 72.6, 0, 0.05], ['harpoon', 5, 0.3, 0.05, { side: 1, face: 90 }], ['harpoon', 8.2, 0.3, 0.05, { side: -1, face: 90 }], ['mk32', 42.6, 0.76, 0.05]],
   },
   {
     id: 'yubari83', name: 'Yubari (1983)', cls: 'Yubari class (1982)', nation: 'Japan', type: 'DD', role: 'Missile escort', year: 1983, dim: [91, 10.8, 3.6], t: [1470, 1690], kts: 25, power: '28,400 shp gas turbine and diesel, 2 shafts', crew: 95, range: '4,500 nm at 15 kts',
     blurb: 'Ishikari again with six metres more hull, room aft for a close-in gun that was never fitted. Yubari and Yubetsu guarded the northern straits until 2010.',
-    num: '227', hull: { z: [0, 3.2, 17.4, 3.2, 20.4, 5.5, 73.4, 5.5, 75.6, 3.7, 82, 4.2, 100, 5.6], rake: 3.2, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.3 },
+    num: '227', smooth: 1, hull: { z: [0, 3.2, 17.4, 3.2, 20.4, 5.5, 73.4, 5.5, 75.6, 3.7, 82, 4.2, 100, 5.6], rake: 3.2, bow: 'raked', stern: 'transom', ports: 1, bilge: 0.3 },
     parts: [['h', 24.4, 30.4, 0.6, 3.2], ['h', 33, 40.4, 0.66, 2.6], ['h', 45, 70.4, 0.66, 2.3], ['h', 49, 54, 0.44, 1.8], ['b', 57.4, 70, 0.66, 'late', 1, { top: 10.4 }], ['h', 59.6, 63.6, 0.34, 2], ['h', 72.8, 75.2, 0.3, 0.6], ['g', 'fcs2', 61.4, 0, 0.2], ['f', 36.8, 10.8, 6, 4.6, { cap: 'mack' }], ['m', 51.8, 28, 'lattice', { at: 18.6, r: 1.7, yards: [17.6, 2.4, 23, 1.4] }], ['g', 'ops28', 52.4, 0, 18.8], ['g', 'nolr', 53.8, 0, 15.6], ['g', 'srboc', 42.6, 0.3, 0.1], ['o', [46.8], 0.88, 6, 0.6], ['v', [31.6], 0.3, 0.35]],
     guns: [['us76_62', 82, 0, 0.05], ['bofors375q', 74, 0, 0.05], ['harpoon', 4.6, 0.3, 0.05, { side: 1, face: 90 }], ['harpoon', 7.6, 0.3, 0.05, { side: -1, face: 90 }], ['mk32', 44, 0.76, 0.05]],
   },
