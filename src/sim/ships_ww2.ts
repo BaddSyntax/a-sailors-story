@@ -1,3 +1,4 @@
+import { lines } from './shape.ts';
 import { cls, pair } from './shipdef.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 
@@ -95,13 +96,12 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'hood', name: 'HMS Hood', cls: 'Hood class', nation: 'Britain', era: 'WW2', type: 'BB', year: 1941,
     blurb: 'For twenty years the largest warship afloat. Eight 15-inch guns, long and graceful, and never given the deck armor she needed.',
     L: 262.1, B: 31.7, T: 9.8, std: 42670, full: 48360, speed: 29.5, power: '144,000 shp, 4 shafts', crew: 1418, range: '5,330 nm at 20 kts',
-    belt: 305, deck: 76, turret: 381, tds: 0.4, magRisk: 5, hull: hoodHull, citadel: [-88, 84], superstr: [-48, 48, 9, 18], eye: 38, top: 48, turn: 1200, accel: 0.04,
+    belt: 305, deck: 76, turret: 381, tds: 0.4, magRisk: 5, hull: lines(262.1, 31.7, { d: [[-127, 5.4], [-116, 8.2], [-100, 11], [-80, 13.4], [-60, 14.9], [-36, 15.6], [0, 15.85], [25, 15.7], [48, 14.6], [68, 12.6], [85, 9.8], [100, 7], [113, 4.4], [123, 2.4], [129, 1]],
+      w: [[-131, 0], [-118, 5], [-100, 9.4], [-78, 13], [-55, 15.2], [-30, 15.85], [10, 15.7], [35, 14.4], [58, 11.4], [78, 7.6], [98, 3.9], [115, 1.4], [131, 0]], z: [[-131, 5.3], [-90, 4.8], [-36, 4.7], [-36, 7.1], [20, 7], [60, 7.3], [95, 8.4], [131, 9.9]] }), citadel: [-88, 84], superstr: [-48, 48, 9, 18], eye: 38, top: 48, turn: 1200, accel: 0.04,
     radar: [{ name: 'Type 284 gunnery', range: 18, h: 36, fc: true }], searchlights: 6, smoke: true,
-    mounts: [
-      one('uk15_42', 72, 0, 8.9, 0, 150, 'main'), one('uk15_42', 57.5, 0, 12.2, 0, 145, 'main'), one('uk15_42', -69.5, 0, 9.2, 180, 145, 'main'), one('uk15_42', -87, 0, 6, 180, 150, 'main'),
-      ...pair('uk4', 13, 11.4, 9.9, 80, 80, 'sec'), ...pair('uk4', -4.5, 11.4, 9.9, 90, 80, 'sec'), ...pair('uk4', -20.5, 11, 9.9, 100, 80, 'sec'), one('uk4', -48.5, 0, 10.4, 180, 140, 'sec.S'),
-      ...pair('ukpom', 21, 9.6, 12.2, 85, 85, 'pom'), one('ukpom', -41, 0, 12.6, 180, 140, 'pom.P'),
-    ],
+    mounts: [one('uk15_42', 75.4, 0, 8.6, 0, 150, 'main'), one('uk15_42', 61.6, 0, 11.7, 0, 145, 'main'), one('uk15_42', -65, 0, 8.6, 180, 145, 'main'), one('uk15_42', -80.4, 0, 5.6, 180, 150, 'main'),
+      ...pair('uk4', 16.4, 12, 9.9, 80, 80, 'sec'), ...pair('uk4', -6.5, 12.2, 9.9, 90, 80, 'sec'), ...pair('uk4', -23.4, 11.8, 9.9, 100, 80, 'sec'), one('uk4', -51.4, 0, 9.9, 180, 140, 'sec.S'),
+      ...pair('ukpom', 24.6, 9.6, 12, 85, 85, 'pom'), one('ukpom', -43.6, 0, 12.6, 180, 140, 'pom.P')],
   }, { main: '15" main battery', sec: '4" secondary', pom: 'Pom-poms' }),
 
   princewales: cls({
@@ -109,13 +109,12 @@ export const FLEET2: Record<string, ShipClass> = {
     blurb: 'New, very well armored and barely worked up. Ten 14-inch guns, two of the turrets quadruple.',
     L: 227.07, B: 31.39, T: 9.93, std: 36727, full: 42076, speed: 28, power: '110,000 shp, 4 shafts', crew: 1422, range: '6,000 nm at 14 kts',
     air: [['walrus', 2]],
-    belt: 374, deck: 149, turret: 324, tds: 0.45, hull: powHull, citadel: [-66, 60], superstr: [-50, 30, 10, 18], eye: 34, top: 46, turn: 850, accel: 0.045,
+    belt: 374, deck: 149, turret: 324, tds: 0.45, hull: lines(227.07, 31.39, { d: [[-110, 4.8], [-100, 8], [-86, 11], [-68, 13.7], [-48, 15.3], [-25, 15.69], [15, 15.69], [32, 14.9], [50, 12.9], [66, 10.2], [80, 7.3], [93, 4.7], [104, 2.6], [111, 1]],
+      w: [[-113.5, 0], [-102, 4.6], [-88, 8.8], [-70, 12.6], [-50, 15.1], [-25, 15.69], [8, 15.6], [28, 13.9], [48, 10.4], [66, 6.6], [84, 3.1], [98, 1.1], [113.5, 0]], z: [[-113.5, 6.6], [-60, 6.5], [40, 6.5], [75, 6.8], [113.5, 8.2]] }), citadel: [-66, 60], superstr: [-50, 30, 10, 18], eye: 34, top: 46, turn: 850, accel: 0.045,
     radar: [{ name: 'Type 284 gunnery', range: 20, h: 33, fc: true }], searchlights: 6, smoke: true,
-    mounts: [
-      one('uk14_45q', 50.5, 0, 8.2, 0, 143, 'main'), one('uk14_45t', 35.5, 0, 11.3, 0, 140, 'main'), one('uk14_45q', -58.5, 0, 8.2, 180, 143, 'main'),
-      ...pair('uk525', 18.5, 11.8, 7.7, 70, 80, 'sec'), ...pair('uk525', 9.5, 10.2, 10.2, 75, 80, 'sec'), ...pair('uk525', -28.5, 10.2, 10.2, 105, 80, 'sec'), ...pair('uk525', -37.5, 11.8, 7.7, 110, 80, 'sec'),
-      ...pair('ukpom', 0, 9.6, 12.4, 90, 80, 'pom'), ...pair('ukpom', -20, 8.6, 13, 95, 80, 'pom'),
-    ],
+    mounts: [one('uk14_45q', 49.6, 0, 7.4, 0, 143, 'main'), one('uk14_45t', 35.4, 0, 10.7, 0, 140, 'main'), one('uk14_45q', -58.8, 0, 7.4, 180, 143, 'main'),
+      ...pair('uk525', 25, 12.2, 6.9, 65, 80, 'sec'), ...pair('uk525', 16, 10.4, 9.5, 75, 80, 'sec'), ...pair('uk525', -26, 10.4, 9.5, 105, 80, 'sec'), ...pair('uk525', -35.4, 12.2, 6.9, 115, 80, 'sec'),
+      ...pair('ukpom', 4, 10, 13.2, 85, 80, 'pom'), ...pair('ukpom', -19.4, 7, 12.4, 95, 80, 'pom')],
   }, { main: '14" main battery', sec: '5.25" secondary', pom: 'Pom-poms' }),
 
   fubuki: cls({
