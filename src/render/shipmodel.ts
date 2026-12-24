@@ -117,15 +117,18 @@ interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | 
 /** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
 export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
 
+/** Index of the turret a light mount or its tub stands on, or -1. */
+export const riding = (c: ShipClass, i: number) => { const m = c.mounts[i], s = WEAPONS[m.w].size; return m.z < 0 || s > 3 ? -1 : c.mounts.findIndex((q) => WEAPONS[q.w].kind === 'gun' && WEAPONS[q.w].size > 4 && q.z > 0 && m.z > q.z + 2 && m.z < q.z + 6 && Math.hypot(q.x - m.x, q.y - m.y) < WEAPONS[q.w].size * 0.9); };
+
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
   root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number }[] = []; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null;
-  private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
+  private carry: number[]; private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
     this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCutB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCuts: { value: 0 } };
     this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body);
-    this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
+    this.carry = c.mounts.map((m, i) => riding(c, i)); this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
     const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
     for (const [w, idx] of by) {
       const model = mountModel(w, a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
@@ -144,19 +147,20 @@ export class ShipModel {
     let n = 0; for (const q of this.spins) {
       q.im.visible = mpp < (q.s.kind === 'prop' ? 0.4 : 1.8); if (!q.im.visible) continue;
       if (q.s.kind === 'prop') { q.a = (q.a + q.s.rate * shaft * dt) % 6.2832; this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(q.a, 0, 0); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; continue; }
-      if (q.s.kind === 'search') { if (up) q.a = (q.a - q.s.rate * dt) % 6.2832; }
+      if (q.s.kind === 'ride') continue; if (q.s.kind === 'search') { if (up) q.a = (q.a - q.s.rate * dt) % 6.2832; }
       else if (q.s.kind === 'cat' || q.s.kind === 'crane') { /* worked by the floatplane crews */ } else { n++; let d = (aims.length ? -aims[(n - 1) % aims.length] : q.s.rest) - q.s.face - q.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; q.a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d)); }
       this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, q.a); this.o.scale.x = q.k; this.o.updateMatrix(); this.o.scale.x = 1; q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true;
     }
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
   pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number) {
+    for (const q of this.spins) if (q.s.kind === 'ride') { this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, -(ms[q.s.on!].brg - this.c.mounts[q.s.on!].face * DEG)); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; }
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
-        o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        const j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.lids && g.lids.visible) {

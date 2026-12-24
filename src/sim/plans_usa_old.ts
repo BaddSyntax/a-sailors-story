@@ -1,0 +1,111 @@
+import type { Plan } from './shipplan.ts';
+import './weapons_plan_usa.ts';
+
+/* The American steel navy, from the first protected cruisers to the armoured cruisers of 1908. */
+export const PLANS_USA_OLD: Plan[] = [
+  {
+    id: 'texas95', name: 'USS Texas', cls: 'Texas', nation: 'USA', type: 'BB', role: 'Second class battleship', year: 1895, paint: 'white', dim: [94.1, 19.5, 6.9], t: [6135, 6665], kts: 17, power: '8,600 ihp, 2 shafts, triple expansion', crew: 392, arm: [305, 51, 305],
+    blurb: 'The first American battleship, with one 12-inch gun out on each side of the ship. An unlucky ship at first, she redeemed herself against Cervera\'s squadron off Santiago.',
+    hull: { z: [0, 5.3, 50, 5.6, 100, 7], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.26 },
+    parts: [['h', 27, 33.6, 0.5, 3], ['h', 45.6, 60, 0.36, 3], ['h', 71, 80, 0.46, 3], ['h', 33.6, 45.6, 0.18, 3], ['h', 60, 71, 0.18, 3], ['h', 33, 72, 0.24, 0.4], ['b', 60.6, 65, 0.2, 'open', 2, { top: 13.7 }], ['f', 56, 16.3, 4.4, 3.4, { base: 1 }], ['m', 30, 29, 'fight', { at: 21, r: 1.8, yards: [20.5, 4.6] }], ['m', 74, 29, 'fight', { at: 21, r: 1.8, yards: [20.5, 4.6] }], ['o', [51], 0.62, 9, 3], ['o', [68], 0.2, 8, 0.8], ['o', [16], 0.62, 8, 1.4], ['v', [49, 60], 0.24, 0.5], ['k', 47, 0.2, 9, 5, 0.6]],
+    guns: [['us12_35', 40, 0.6, 0.6, { side: -1, face: 0, arc: 150 }], ['us12_35', 65, 0.6, 0.6, { side: 1, face: 0, arc: 150 }], ['us6_30', [89, 9], 0, 0.1], ['us6_40c', [36, 71], 0, -0.9], ['us57_45', [28, 32, 73, 78], 0.4, 0.1], ['us57_45', [52, 57], 0.74, 0.1], ['uk18t', [80], 0.6]],
+  },
+  {
+    id: 'indiana', name: 'USS Indiana', cls: 'Indiana class', nation: 'USA', type: 'BB', role: 'Coast battleship', year: 1895, paint: 'white', dim: [107, 21.1, 7.3], t: [10288, 11688], kts: 15, power: '9,000 ihp, 2 shafts, triple expansion', crew: 473, arm: [457, 76, 381],
+    blurb: 'Low, slow and enormously armed: four 13-inch and eight 8-inch guns on ten thousand tons. Her sister Oregon steamed right round South America to be at Santiago in 1898.',
+    hull: { z: [0, 3.8, 50, 3.9, 100, 4.4], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 32, 65, 0.98, 2.4, { deck: 1 }], ['h', 42.6, 61, 0.34, 2.9], ['h', 60.6, 65, 0.26, 2.9], ['b', 61.6, 65, 0.3, 'open', 1, { top: 13.1 }], ['f', 45, 17, 3, 3, { base: 0.6 }], ['f', 57.4, 17, 3, 3, { base: 0.6 }], ['m', 63.2, 36, 'fight', { at: 23.2, r: 1.8, yards: [32.7, 4] }], ['k', 48.5, 0.5, 10, 6, 0.4], ['o', [43.6, 53.2], 0.18, 9, 3], ['o', [50.4], 0.4, 9, 0.4], ['v', [49, 53.4], 0.12, 0.6], ['l', [61], 0.26, 0.4]],
+    guns: [['us13_35t', [26, 70.4], 0, 0.3], ['us8_35t', [39.6, 57.4], 0.66, 0.5], ['us6_40c', [44.4, 52.4], 0.95, 2], ['us57_45', [46, 49, 52], 0.5, 0.1], ['us57_45', [8, 90], 0.3, 0.1], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'iowa97', name: 'USS Iowa', cls: 'Iowa', nation: 'USA', type: 'BB', role: 'Battleship', year: 1897, paint: 'white', dim: [110.5, 22, 7.3], t: [11410, 12647], kts: 16, power: '11,000 ihp, 2 shafts, triple expansion', crew: 486, arm: [356, 76, 432],
+    blurb: 'A forecastle deck gave her the seaworthiness the Indianas lacked, and her thin funnels were the tallest in the fleet. She fired the first shot at the Spanish cruisers coming out of Santiago.',
+    hull: { z: [0, 3.3, 28, 3.3, 28, 5.2, 100, 6.3], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.26 },
+    parts: [['h', 28.6, 66.4, 0.5, 2.4, { deck: 1 }], ['h', 42, 62, 0.34, 2.2], ['h', 30, 34, 0.24, 2.6], ['b', 30.4, 33.6, 0.3, 'open', 1, { top: 13 }], ['b', 62.4, 66.6, 0.34, 'open', 2, { top: 13.8 }], ['f', 45.4, 25.4, 2.5, 2.5, { base: 0.8 }], ['f', 58.5, 25.4, 2.5, 2.5, { base: 0.8 }], ['m', 65, 33, 'fight', { at: 20.8, r: 1.8, yards: [24.5, 5, 29.5, 3] }], ['k', 48, 0.36, 9, 5, 0.6], ['o', [40, 51], 0.4, 9, 2.4], ['v', [49, 54], 0.2, 0.6]],
+    guns: [['us12_35t', [22.6, 72.4], 0, 0.3], ['us8_35t', [41, 55], 0.7, 1.4], ['us4_40', [48], 0.7, 0.1], ['us4_40', [85], 0.4, 0.1], ['us4_40', [10], 0.4, 0.1], ['us57_45', [44, 47, 52, 60], 0.42, 0.1], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'kearsarge', name: 'USS Kearsarge', cls: 'Kearsarge class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1900, paint: 'white', dim: [114.4, 22, 7.2], t: [11540, 12850], kts: 16, power: '10,000 ihp, 2 shafts, triple expansion', crew: 553, arm: [419, 127, 432],
+    blurb: 'Her 8-inch turrets sit fixed on the roofs of the 13-inch, so both had to turn together. She ended her days as a crane ship and helped fit out battleships for the Second World War.',
+    hull: { z: [0, 4.2, 50, 5, 100, 6], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 29, 71, 0.86, 3.1, { deck: 1 }], ['h', 44, 66, 0.34, 1.4], ['b', 65, 70.6, 0.34, 'open', 2, { top: 14.7 }], ['b', 29.6, 33, 0.26, 'open', 1, { top: 12.4 }], ['f', 47.8, 21.5, 3.3, 3.3, { base: 0.8 }], ['f', 61.6, 21.5, 3.3, 3.3, { base: 0.8 }], ['m', 31.2, 34.7, 'fight', { at: 21, r: 1.8, yards: [29.8, 4] }], ['m', 67.4, 34.7, 'fight', { at: 21, r: 1.8, yards: [29.8, 4] }], ['k', 38, 0.44, 10, 6, 0.6], ['k', 56, 0.44, 10, -4, 0.6], ['o', [43, 52], 0.56, 10, 1], ['v', [51, 56], 0.2, 0.6], ['l', [40], 0.3, 0.8]],
+    guns: [['us13_35t', [22.2, 77.8], 0, 0.3], ['us8_35t', 22.8, 0, 0, { z: 8 }], ['us8_35t', 77.2, 0, 0, { z: 8.7 }], ['us5_40c', [34.2, 39.3, 44.4, 49.4, 54.4, 59.4, 64.4], 0.85, 2.3], ['us57_45', [35, 40, 47.6, 56.4, 61.4], 0.7, 0.1], ['us57_45', [8, 92], 0.3, 0.1], ['uk18t', [84], 0.6]],
+  },
+  {
+    id: 'illinois', name: 'USS Illinois', cls: 'Illinois class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1901, paint: 'white', dim: [114.4, 22, 7.2], t: [11565, 12250], kts: 16, power: '10,000 ihp, 2 shafts, triple expansion', crew: 536, arm: [419, 102, 356],
+    blurb: 'The American battleship with two funnels side by side. Illinois, Wisconsin and Alabama dropped the 8-inch gun and went round the world, or half of it, with the Great White Fleet.',
+    hull: { z: [0, 3.5, 34, 3.6, 34, 5.7, 100, 6.3], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 34.4, 67.6, 0.52, 2.3, { deck: 1 }], ['b', 34.4, 37.6, 0.3, 'open', 1, { top: 11.5 }], ['b', 61, 67.6, 0.36, 'open', 2, { top: 14.5 }], ['h', 48, 60, 0.46, 1], ['f', 54.7, 22, 3.8, 2.8, { y: 0.34, base: 0.8 }], ['m', 36.2, 38.5, 'fight', { at: 22, r: 1.8, yards: [33.7, 4] }], ['m', 65.6, 38.5, 'fight', { at: 22, r: 1.8, yards: [33.7, 4] }], ['k', 50.4, 0.5, 10, 5, 0.7], ['o', [43, 47], 0.4, 10, 0.8], ['v', [49, 60], 0.16, 0.6]],
+    guns: [['us13_35t', [25, 73.6], 0, 0.3], ['us6_40c', [38.6, 49, 58.4, 69]], ['us6_40', [45, 53.4], 0.74, 0.1], ['us6_40c', [86.4]], ['us57_45', [39.6, 42, 58, 60.4], 0.46, 0.1], ['us57_45', [10], 0.4, 0.1], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'missouri03', name: 'USS Missouri', cls: 'Maine class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1903, paint: 'white', dim: [120.1, 22, 7.2], t: [12362, 13700], kts: 18, power: '16,000 ihp, 2 shafts, triple expansion', crew: 561, arm: [279, 102, 305],
+    blurb: 'Three funnels and eighteen knots, spurred on by the speed of a battleship building in Philadelphia for Russia. A powder fire in her after turret killed thirty-six men in 1904.',
+    hull: { z: [0, 3.7, 32.6, 3.8, 32.6, 5.6, 100, 6.7], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 33, 69, 0.52, 2.9, { deck: 1 }], ['b', 33, 37, 0.3, 'open', 1, { top: 12 }], ['b', 62, 69, 0.36, 'open', 2, { top: 14 }], ['f', 43, 23.2, 2.9, 2.9, { base: 1.2 }], ['f', 51.2, 23.2, 2.9, 2.9, { base: 1.2 }], ['f', 59.4, 23.2, 2.9, 2.9, { base: 1.2 }], ['m', 34.6, 38, 'fight', { at: 22, r: 1.8, yards: [30, 4] }], ['m', 66.4, 38, 'fight', { at: 22, r: 1.8, yards: [30, 4] }], ['k', 39, 0.42, 10, 5, 0.6], ['k', 61, 0.42, 10, -5, 0.6], ['o', [47, 55.4], 0.4, 10, 0.6], ['v', [47, 55.4], 0.12, 0.6]],
+    guns: [['us12_40t', [24.3, 74.6], 0, 0.3], ['us6_50c', [38, 45.5, 57, 65, 72.6]], ['us6_50', [43, 51], 0.76, 0.1], ['us6_50c', [87]], ['us3_50', [40, 47, 55, 60], 0.46, 0.1], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'virginiabb', name: 'USS Virginia', cls: 'Virginia class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1906, paint: 'white', dim: [134.5, 23.3, 7.2], t: [14948, 16094], kts: 19, power: '19,000 ihp, 2 shafts, triple expansion', crew: 812, arm: [279, 76, 305],
+    blurb: 'The second and last try at stacking 8-inch turrets on the 12-inch, with two more of them on the beam. Two of the class were sunk by Army bombers in the tests of 1923.',
+    hull: { z: [0, 6.2, 50, 6.2, 100, 7.6], bow: 'ram', rake: 2.6, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 30.4, 68.4, 0.46, 2.6, { deck: 1 }], ['b', 30.6, 34.4, 0.3, 'open', 1, { top: 13 }], ['b', 62.8, 68.4, 0.34, 'open', 2, { top: 15 }], ['f', 44, 23.2, 3.1, 3.1, { base: 1 }], ['f', 51.7, 23.2, 3.1, 3.1, { base: 1 }], ['f', 59.4, 23.2, 3.1, 3.1, { base: 1 }], ['m', 32.4, 41.5, 'fight', { at: 23, r: 1.8, yards: [32, 4] }], ['m', 66.4, 41.5, 'fight', { at: 23, r: 1.8, yards: [32, 4] }], ['k', 45.4, 0.56, 10, 5, 0.4], ['o', [39.6, 48, 55], 0.34, 10, 0.8], ['v', [47.8, 55.6], 0.12, 0.6]],
+    guns: [['us12_40t', [25, 73.6], 0, 0.4], ['us8_45t', [25.7, 73], 0, 0, { z: 9.8 }], ['us8_45t', [59.5], 0.7, 0.4], ['us6_50c', [34.5, 39.6, 46, 52, 64, 70]], ['us3_50', [38, 42, 46, 50], 0.84, 0.1], ['us3_50c', [10, 88]], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'connecticut', name: 'USS Connecticut', cls: 'Connecticut class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1906, paint: 'white', dim: [139.1, 23.4, 7.5], t: [16000, 17666], kts: 18, power: '16,500 ihp, 2 shafts, triple expansion', crew: 827, arm: [279, 76, 305],
+    blurb: 'Flagship of the Great White Fleet that Theodore Roosevelt sent round the world. The best American battleships before the dreadnought made them all old in a day.',
+    hull: { z: [0, 6.5, 50, 6.3, 100, 7.6], bow: 'ram', rake: 2.6, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 31, 69, 0.46, 2.6, { deck: 1 }], ['b', 31, 35, 0.3, 'open', 1, { top: 13.5 }], ['b', 62.8, 69, 0.34, 'open', 2, { top: 15 }], ['f', 44.5, 24, 3.1, 3.1, { base: 1 }], ['f', 52, 24, 3.1, 3.1, { base: 1 }], ['f', 59.5, 24, 3.1, 3.1, { base: 1 }], ['m', 33, 42, 'fight', { at: 24, r: 1.8, yards: [32.7, 4] }], ['m', 66.4, 42, 'fight', { at: 24, r: 1.8, yards: [32.7, 4] }], ['k', 48, 0.56, 10, 5, 0.4], ['o', [40, 48.4, 55.6], 0.34, 10, 0.8], ['v', [48.4, 55.6], 0.12, 0.6]],
+    guns: [['us12_45t', [24.4, 74.7], 0, 0.4], ['us8_45t', [40.5, 59.5], 0.7, 0.4], ['us7_45c', [31.5, 43.5, 49.8, 56, 66]], ['us7_45c', [73]], ['us3_50', [46, 50, 54], 0.84, 0.1], ['us3_50c', [14, 20, 82, 88]], ['uk18t', [80, 28], 0.6]],
+  },
+  {
+    id: 'idaho10', name: 'USS Idaho', cls: 'Mississippi class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1910, dim: [116.4, 23.5, 7.5], t: [13000, 14465], kts: 17, power: '10,000 ihp, 2 shafts, triple expansion', crew: 744, arm: [229, 76, 305],
+    blurb: 'A cut-price Connecticut, twenty metres shorter and a knot slower, that nobody much liked. Greece bought both sisters in 1914, and as Lemnos and Kilkis they were bombed at Salamis in 1941.',
+    hull: { z: [0, 3.4, 32.6, 3.4, 32.6, 5.2, 100, 5.4], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.28 },
+    parts: [['h', 33, 69.4, 0.48, 2.4, { deck: 1 }], ['b', 63.6, 69.6, 0.34, 'open', 2, { top: 14.6 }], ['f', 50.6, 21, 3, 3, { base: 1 }], ['f', 58.5, 21, 3, 3, { base: 1 }], ['m', 35, 40, 'cage', { at: 31, r: 2.2, yards: [34, 3] }], ['m', 67.8, 36.4, 'fight', { at: 20, r: 1.8, yards: [28, 4] }], ['k', 47, 0.56, 10, 5, 0.4], ['o', [44, 54.4], 0.32, 9, 0.6], ['v', [54.4], 0.12, 0.6], ['l', [39], 0.2, 1.4]],
+    guns: [['us12_45t', [25.4, 75.6], 0, 0.3], ['us8_45t', [42, 61.6], 0.68, 0.4], ['us7_45c', [36, 47, 56, 73]], ['us3_50', [48, 52, 56], 0.8, 0.1], ['us3_50', [8, 13], 0.5, 0.1], ['us3_50', 86, 0.4, 0.1], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'maryland05', name: 'USS Maryland', cls: 'Pennsylvania class', nation: 'USA', type: 'CA', role: 'Armoured cruiser', year: 1905, paint: 'white', dim: [153.6, 21.2, 7.3], t: [13680, 15138], kts: 22, power: '23,000 ihp, 2 shafts, triple expansion', crew: 829, arm: [152, 38, 165],
+    blurb: 'One of six big four-funnelled cruisers named for states. Pennsylvania of this class took the first aeroplane ever to land on a ship, on a wooden deck over her stern in 1911.',
+    hull: { z: [0, 6.5, 50, 6.1, 100, 7], bow: 'ram', rake: 3, stern: 'counter', ports: 1, sd: 0.26 },
+    parts: [['h', 25.6, 69, 0.46, 2.3, { deck: 1 }], ['b', 26, 29.6, 0.28, 'open', 1, { top: 12 }], ['b', 64.6, 69, 0.34, 'open', 2, { top: 14.2 }], ['f', 41, 23.8, 3.4, 3.2, { base: 1 }], ['f', 48, 23.8, 3.4, 3.2, { base: 1 }], ['f', 55.2, 23.8, 3.4, 3.2, { base: 1 }], ['f', 62.2, 23.8, 3.4, 3.2, { base: 1 }], ['m', 28, 43, 'fight', { at: 21.3, r: 1.8, yards: [36.5, 3.6] }], ['m', 68, 43, 'fight', { at: 21.3, r: 1.8, yards: [36.5, 3.6] }], ['k', 34, 0.42, 10, 4, 0.6], ['k', 51.6, 0.4, 10, 4, 0.6], ['o', [37, 44.6, 58.8], 0.36, 10, 0.6], ['v', [44.6, 51.6, 58.8], 0.12, 0.6]],
+    guns: [['us8_45t', [21.4, 73.8], 0, 0.4], ['us6_50c', [31, 38.5, 46, 53, 60]], ['us6_50', [31.4, 60.6], 0.72, 0.1], ['us3_50', [42, 47, 52, 56], 0.76, 0.1], ['us3_50c', [10, 16, 82, 88]], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'tennessee06', name: 'USS Tennessee', cls: 'Tennessee class', nation: 'USA', type: 'CA', role: 'Armoured cruiser', year: 1906, paint: 'white', dim: [153.8, 22.2, 7.6], t: [14500, 15715], kts: 22, power: '23,000 ihp, 2 shafts, triple expansion', crew: 856, arm: [127, 76, 229],
+    blurb: 'The last American armoured cruisers, with four 10-inch guns in place of the 8-inch. Renamed Memphis, Tennessee was thrown on to the rocks at Santo Domingo by great waves in 1916.',
+    hull: { z: [0, 6.3, 50, 6, 100, 7.9], bow: 'ram', rake: 3, stern: 'counter', ports: 1, sd: 0.26 },
+    parts: [['h', 26.4, 69.6, 0.46, 2.4, { deck: 1 }], ['b', 27, 31, 0.28, 'open', 1, { top: 12 }], ['b', 64.8, 69.6, 0.34, 'open', 2, { top: 14.7 }], ['f', 41, 24, 3.4, 3.2, { base: 1 }], ['f', 48.2, 24, 3.4, 3.2, { base: 1 }], ['f', 55.6, 24, 3.4, 3.2, { base: 1 }], ['f', 62.6, 24, 3.4, 3.2, { base: 1 }], ['m', 29.4, 43, 'fight', { at: 20.3, r: 1.8, yards: [34.2, 3.6] }], ['m', 68.4, 43, 'fight', { at: 20.3, r: 1.8, yards: [34.2, 3.6] }], ['k', 44.6, 0.42, 10, 4, 0.6], ['k', 52, 0.4, 10, 4, 0.6], ['o', [37, 48.2, 56], 0.4, 9, 0.6], ['v', [44.6, 52, 59.2], 0.12, 0.6]],
+    guns: [['us10_40t', [21.6, 74.8], 0, 0.4], ['us6_50c', [31.4, 38.3, 45.6, 52.8, 60, 66.3]], ['us6_50', [34, 63.6], 0.72, 0.1], ['us3_50', [42, 47, 52, 57], 0.78, 0.1], ['us3_50c', [10, 16, 82, 88]], ['uk18t', [82, 26], 0.6]],
+  },
+  {
+    id: 'stlouis', name: 'USS St Louis', cls: 'St Louis class', nation: 'USA', type: 'CA', role: 'Protected cruiser', year: 1906, paint: 'white', dim: [129.9, 20.1, 6.9], t: [9700, 10839], kts: 22, power: '21,000 ihp, 2 shafts, triple expansion', crew: 673, arm: [102, 51, 102],
+    blurb: 'Nearly as big as an armoured cruiser but with nothing heavier than a 6-inch gun. Milwaukee of this class ran ashore in 1917 trying to pull a stranded submarine off a Californian beach.',
+    hull: { z: [0, 6.5, 50, 6.3, 100, 7.6], bow: 'ram', rake: 2.8, stern: 'counter', ports: 1, sd: 0.26 },
+    parts: [['h', 23.4, 77, 0.46, 2.2, { deck: 1 }], ['b', 25.6, 29.6, 0.28, 'open', 1, { top: 12 }], ['b', 70.4, 76.6, 0.34, 'open', 2, { top: 15 }], ['f', 41.4, 26, 3.1, 3, { base: 1 }], ['f', 49.7, 26, 3.1, 3, { base: 1 }], ['f', 58, 26, 3.1, 3, { base: 1 }], ['f', 66, 26, 3.1, 3, { base: 1 }], ['m', 28.2, 42, 'fight', { at: 23, r: 1.7, yards: [34.6, 3.4] }], ['m', 72.4, 42, 'fight', { at: 23, r: 1.7, yards: [34.6, 3.4] }], ['k', 37.4, 0.42, 10, 5, 0.6], ['k', 53.8, 0.4, 10, 5, 0.6], ['o', [34, 45.6, 54, 62], 0.38, 8.5, 0.6], ['v', [45.6, 53.8, 62], 0.12, 0.6]],
+    guns: [['us6_50', [19.4, 81], 0, 0.1], ['us6_50c', [36.6, 45, 54.4, 63.4]], ['us6_50', [37, 62.6], 0.74, 0.1], ['us3_50', [42, 47, 52, 57], 0.78, 0.1], ['us3_50c', [10, 16, 26, 74, 86]]],
+  },
+  {
+    id: 'brooklyn96', name: 'USS Brooklyn', cls: 'Brooklyn', nation: 'USA', type: 'CA', role: 'Armoured cruiser', year: 1896, paint: 'white', dim: [122.7, 19.7, 7.3], t: [9215, 10068], kts: 20, power: '16,000 ihp, 2 shafts, triple expansion', crew: 561, arm: [76, 76, 140],
+    blurb: 'Very tall thin funnels, a high bow and sides that lean in like a French ship\'s. Commodore Schley\'s flagship at Santiago, and the one the Spanish shells found most often.',
+    hull: { z: [0, 5.7, 64.8, 6, 64.8, 8.5, 100, 8.9], bow: 'ram', rake: 3, stern: 'counter', ports: 1, sd: 0.26, tumble: 0.16 },
+    parts: [['h', 30.6, 64.6, 0.42, 2.3, { deck: 1 }], ['b', 31, 34.4, 0.26, 'open', 1, { top: 12.6 }], ['b', 68.4, 73.6, 0.36, 'open', 2, { top: 16 }], ['f', 44.5, 26.6, 3, 3, { base: 1 }], ['f', 54, 26.6, 3, 3, { base: 1 }], ['f', 63.4, 26.6, 3, 3, { base: 1 }], ['m', 32.6, 33, 'fight', { at: 22, r: 1.7, yards: [30.7, 3.4] }], ['m', 72, 33, 'fight', { at: 22, r: 1.7, yards: [30.7, 3.4] }], ['k', 57, 0.3, 10, -4, 0.6], ['o', [39, 58.8], 0.36, 9, 0.8], ['o', [49.4], 0.2, 9, 1.4], ['v', [48, 60], 0.14, 0.6]],
+    guns: [['us8_35t', [20, 79], 0, 0.3], ['us8_35t', [49], 0.66, 0.5], ['us5_40c', [10, 26, 40, 59, 71]], ['us5_40c', [87]], ['us57_45', [36, 42, 55, 61], 0.6, 0.1], ['uk18t', [82, 30], 0.6]],
+  },
+  {
+    id: 'newyork', name: 'USS New York', cls: 'New York', nation: 'USA', type: 'CA', role: 'Armoured cruiser', year: 1893, paint: 'white', dim: [117, 19.8, 7.3], t: [8200, 9021], kts: 20, power: '16,000 ihp, 2 shafts, triple expansion', crew: 566, arm: [102, 76, 140],
+    blurb: 'The first big American cruiser, and Sampson\'s flagship at Santiago, though he was away down the coast when the Spanish came out. As Rochester she served on for forty years and was scuttled at Subic Bay in 1941.',
+    hull: { z: [0, 6.1, 50, 6.2, 100, 7], bow: 'ram', rake: 2.8, stern: 'counter', ports: 1, sd: 0.26 },
+    parts: [['h', 29.6, 69.6, 0.44, 2.3, { deck: 1 }], ['b', 30, 33, 0.26, 'open', 1, { top: 12 }], ['b', 66, 69.6, 0.34, 'open', 2, { top: 13.2 }], ['f', 47, 19, 3.2, 3, { base: 0.8 }], ['f', 55.2, 19, 3.2, 3, { base: 0.8 }], ['f', 63, 19, 3.2, 3, { base: 0.8 }], ['m', 31.4, 32, 'fight', { at: 20.3, r: 1.7, yards: [25.4, 3.6] }], ['m', 67.8, 32, 'fight', { at: 20.3, r: 1.7, yards: [25.4, 3.6] }], ['o', [38.6, 51], 0.36, 9, 0.8], ['o', [15], 0.62, 8, 1.2], ['v', [43, 51, 59], 0.16, 0.6]],
+    guns: [['us8_35t', [24.4, 75], 0, 0.3], ['us8_35', [54.5], 0.8, 0.1], ['us4_40c', [22, 36.2, 47, 62, 79, 90]], ['us57_45', [36, 42, 48, 61], 0.6, 0.1], ['uk18t', [82], 0.6]],
+  },
+  {
+    id: 'olympia', name: 'USS Olympia', cls: 'Olympia', nation: 'USA', type: 'CL', role: 'Protected cruiser', year: 1895, paint: 'white', dim: [104.9, 16.2, 6.6], t: [5865, 6558], kts: 20, power: '13,500 ihp, 2 shafts, triple expansion', crew: 411, arm: [0, 76, 89],
+    blurb: 'George Dewey\'s flagship at Manila Bay, where he told her captain, "You may fire when you are ready, Gridley." She brought home the Unknown Soldier in 1921 and is afloat at Philadelphia.',
+    hull: { z: [0, 5.1, 50, 5.2, 100, 6.4], bow: 'ram', rake: 2.8, stern: 'counter', ports: 1, sd: 0.26 },
+    parts: [['h', 25, 73.6, 0.8, 2.2, { deck: 1 }], ['h', 40, 68, 0.36, 1.6], ['b', 25.6, 29, 0.32, 'open', 1, { top: 12 }], ['b', 67, 72, 0.4, 'open', 2, { top: 12.4 }], ['f', 47.5, 18.2, 3.6, 3, { rake: 0.4, base: 0.6 }], ['f', 63.8, 18.2, 3.6, 3, { rake: 0.4, base: 0.6 }], ['m', 30.4, 38.5, 'fight', { at: 14.6, r: 1.6, rake: 1, yards: [25, 3.6] }], ['m', 70.4, 39, 'fight', { at: 21.7, r: 1.6, rake: 1, yards: [26.5, 3.6] }], ['o', [43, 55, 60], 0.66, 7, 1], ['o', [34], 0.6, 7, 1], ['v', [42, 52, 58], 0.24, 0.5], ['l', [66], 0.3, 1.2]],
+    guns: [['us8_35t', [20, 79], 0, 0.3], ['us5_40c', [32, 40, 48.4, 58, 67], 0.79, 1.6], ['us57_45', [37, 44, 52], 0.5, 0.1], ['us57_45', [8, 12, 88], 0.5, 0.1], ['uk18t', [82, 30], 0.6]],
+  },
+];

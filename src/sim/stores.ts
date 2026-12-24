@@ -11,7 +11,7 @@ import { KTS } from './math.ts';
 export type Engine = 'steam' | 'reciprocating' | 'gas turbine' | 'diesel' | 'petrol' | 'nuclear';
 export interface Plant { kind: Engine; /** shaft horsepower */ shp: number; /** lighting, pumps, ventilation, t/h */ hotel: number; /** bunkers, tonnes; 0 for reactors */ bunkers: number; reach: string }
 const num = (t: string) => +t.replace(/,/g, '');
-const kindOf = (c: ShipClass): Engine => { const p = c.power.toLowerCase(); return /reactor/.test(p) ? 'nuclear' : /gas turbine/.test(p) ? 'gas turbine' : /diesel/.test(p) ? 'diesel' : /petrol/.test(p) ? 'petrol' : /triple expansion/.test(p) ? 'reciprocating' : 'steam'; };
+const kindOf = (c: ShipClass): Engine => { const p = c.power.toLowerCase(); return /reactor/.test(p) ? 'nuclear' : /gas turbine/.test(p) ? 'gas turbine' : /diesel/.test(p) ? 'diesel' : /petrol/.test(p) ? 'petrol' : /expansion|compound|reciprocating|back-acting|trunk|lever engine|beam engine|horizontal engine/.test(p) ? 'reciprocating' : 'steam'; };
 /** kg of fuel per horsepower-hour at a share `l` of full power. */
 export function sfc(k: Engine, l: number, year: number) {
   l = Math.max(0.01, Math.min(1, l)); switch (k) {
