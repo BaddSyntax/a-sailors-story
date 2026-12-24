@@ -9,6 +9,8 @@ import type { ShipClass } from '../sim/ships.ts';
 import { PLANS, at, deckZ, isCase, layoutOf, linesOf, stepsOf } from '../sim/shipplan.ts';
 import { hullNumber } from './hullnum.ts';
 import { flightDeck } from './flatdeck.ts';
+import { doors, falls, gate } from './hulls_amph.ts';
+import { AMPH } from '../sim/landing.ts';
 import type { FunnelOpt, MastOpt, MastStyle, Plan, Solid } from '../sim/shipplan.ts';
 import { gearModel } from './gearkit.ts';
 import './mounts_plan.ts';
@@ -211,11 +213,15 @@ export function planHull(c: ShipClass): Yard {
       case 'r': for (const a of q[1]) two((s) => { const x = X(a), Y = s * q[2] * B; y.raft(x, Y, top(x, Y)); busy.push([x, Y, 1.3]); }); break;
       case 'w': y.breakwater(X(q[1]), Math.min(6, y.hb(X(q[1])) * 0.75), q[2] ?? (L > 130 ? 1.2 : 0.7)); break;
       case 'p': { const x = X(q[1]), r = q[2] ?? 7, z = top(x, 0) + 0.03; ringPaint(y, x, z, r); break; }
+      // An opening in the ship's side with boats at their davits inside, on a ledge that stands out a little.
+      case 'd': { const [, a, b, z0, z1, xs = []] = q, x0 = X(a), x1 = X(b), n = Math.max(2, Math.round((x1 - x0) / 6)), len = xs.length ? Math.min(11, ((x1 - x0) / xs.length) * 0.86) : 0; two((s) => { const P = (x: number, z: number, o: number): V3 => { const [e, xx] = y.skinY(x, z); return [xx, s * (e + o), z]; }; for (let i = 0; i < n; i++) { const u = x0 + ((x1 - x0) * i) / n, v = x0 + ((x1 - x0) * (i + 1)) / n, f = [P(u, z0, 0.06), P(v, z0, 0.06), P(v, z1, 0.06), P(u, z1, 0.06)]; if (s > 0) g.quad(f[1], f[0], f[3], f[2], DK, K.DARK); else g.quad(f[0], f[1], f[2], f[3], DK, K.DARK); for (const z of [z0 - 0.3, z1]) { const h = (y.skinY(u, z)[0] + y.skinY(v, z)[0]) / 2; g.prism([[u, s * (h - 0.4)], [v, s * (h - 0.4)], [v, s * (h + 1.5)], [u, s * (h + 1.5)]], z, z + 0.3, y.p.steel, y.p.roof, K.DECK); } } for (const u of xs) { const x = X(u), e = y.skinY(x, (z0 + z1) / 2)[0]; y.boat(x, s * (e + 0.2), z0 + 0.5, len, len * 0.27); for (const d of [-0.36, 0.36]) g.tube([x + d * len, s * (e + 0.1), z1], [x + d * len, s * (e + 0.2), z0 + 1.4], 0.12, 0.12, y.p.steel, 5); } }); break; }
       case 'n': for (let a = q[1]; a < q[2]; a += Math.max(3, 700 / L)) two((s) => { const x = X(a), z = Math.min(2.2, y.z(x) * 0.35), [e, xx] = y.skinY(x, z), z2 = y.z(x) - 0.4, x2 = x - Math.min(8, L * 0.05), [e2, xx2] = y.skinY(x2, z2); if (c.mounts.some((m) => isCase(m.w) && Math.abs(m.x - x2) < 2.6)) return; g.tube([xx, s * (e + 0.1), z], [xx2, s * (e2 + 0.12), z2], 0.09, 0.07, shade(y.p.steel, 0.8), 4); }); break;
     }
   };
   l.items.forEach(({ q, U, oy }, k) => { if (!oy) { part(q, k, U, 0); return; } const low = Object.create(l) as typeof l; low.top = (x, yy, below) => l.top(x, yy + oy, below); y.layout = low; y.isl = 2.6; y.offset(oy, () => part(q, k, U, oy)); y.layout = l; y.isl = undefined; });
   if (p.fd) { flightDeck(y, p, l, y.sideCol); const m = l.items.filter((q) => q.oy && q.q[0] === 'm').map((q) => q.q as [string, number, number])[0], [fx, fz] = p.flag ?? (m ? [m[1] - 0.4, m[2] * 0.72 + p.fd.z * 0.28] : [1.5, p.fd.z + 3]); if (!p.flag && m) y.offset(p.fd.isle![0], () => y.flag(c.nation, X(fx), fz, 2.6)); else y.flag(c.nation, X(fx), fz, 2.4); return y; }
+  // Closed gate or bow doors of a landing ship, and her davits.
+  const land = AMPH[c.id]; if (land) { if (land.dock?.at === 'stern') gate(y, land.dock.x + L / 2); else if (land.dock) doors(y); falls(y, (x) => y.z(x)); }
   // Deck fittings on whatever deck is left clear.
   const keep: [number, number, number][] = [[L * 0.43, 0, L * 0.04], ...busy]; for (const m of c.mounts) if (m.z > 0) keep.push([m.x, m.y, WEAPONS[m.w].size * 1.2 + 0.8]); for (const s of l.solids) { const w = Math.max(s.h0, s.h1), n = Math.ceil((s.x1 - s.x0) / 2); for (let i = 0; i <= n; i++) for (let v = -w; v <= w + 0.1; v += Math.max(1.2, w)) keep.push([s.x0 + ((s.x1 - s.x0) * i) / n, s.y + v, 1.9]); }
   y.clutter(-L * 0.47, L * 0.4, Math.round(L / 3), keep); const f = p.flag ?? [2, y.z(-L * 0.48) + 5.2]; y.flag(c.nation, X(f[0]), f[1], L > 130 ? 3 : L > 70 ? 2 : 1.4); return y;
