@@ -14,7 +14,7 @@ export const PLANS_MED_EAST: Plan[] = [
   },
   {
     id: 'assad', name: 'Assad al Tadjer', cls: 'Assad class (Wadi M\'ragh)', nation: 'Libya', type: 'PG', role: 'Missile corvette', year: 1979, dim: [61.7, 9.3, 2.5], t: [545, 670], kts: 33, power: '18,000 bhp diesel, 4 shafts', crew: 58, range: '4,150 nm at 18 kts',
-    blurb: 'Fincantieri gave this hull four Otomat missiles, and Ecuador and Iraq ordered the same type. American carrier aircraft hit two Libyan missile boats in March 1986, and only one of the four kept the sea for long after that.',
+    blurb: 'Fincantieri gave this hull four Otomat missiles, and Ecuador and Iraq ordered the same type. In March 1986 American carrier aircraft attacked the Libyan boats in the Gulf of Sidra and sank one of this class.',
     smooth: 1, num: '412', hull: { z: [0, 2.8, 60, 2.8, 100, 4.3], rake: 3.2, bow: 'raked', stern: 'transom', ports: 0 },
     parts: [['h', 40, 65.4, 0.66, 2.8, { ch: 0.8 }], ['h', 44, 58, 0.5, 2, { ch: 0.5 }], ['b', 57.6, 64.6, 0.58, 'late', 1, { top: 8.6 }], ['m', 52.6, 13.6, 'lattice', { at: 13.2, r: 0.9, yards: [12, 1.6] }], ['g', 'ran11', 52.6, 0, 13.8], ['m', 51, 19, 'pole', { yards: [] }], ['g', 'rtn10', 61, 0, 0.5], ['g', 'n3rm20', 56, 0, 0.4], ['v', [47], 0.24, 0.35], ['w', 92, 0.6]],
     guns: [['us76_62', 76.6, 0, 0.05], ['oe35t', 13, 0, 0.1], ['otomat1', 22.4, 0.5, 0.05, { face: 28 }], ['otomat1', 33.4, 0.5, 0.05, { face: 28 }], ['mk32', 48, 0.8, 0.05], ['minekb', 5, 0.7]], labels: { mine: 'Mine rails' },
