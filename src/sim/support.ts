@@ -16,6 +16,7 @@ const USUAL: Record<string, [number, string][]> = { // from this year on: type a
   Italy: [[1935, 'z501 2 sm81 4'], [1939, 'z506 2 z501 2 sm79 6'], [1942, 'z506 2 sm79 6 sm84 4 re2002 4'], [1969, 'f104s 4 atlantic1 2'], [1989, 'atlantic1 2 amx 4']],
   France: [[1935, 'loire130 2'], [1939, 'loire130 2 late298 4 leo451 4'], [1955, 'p2 3'], [1965, 'atlantic1 2 mirage4 2'], [1980, 'atlantic1 2 miragef1 4'], [1993, 'atlantic 2 mirage2000 4']],
   China: [[1985, 'h6 6'], [2004, 'h6 4 jh7 6'], [2015, 'y8q 2 kj500 1 h6m 4 jh7 6']],
+  Argentina: [[1966, 'a4b 4 p2 2'], [1978, 'a4b 4 dagger 4 mirage3ar 2 canberra62 2'], [1983, 'mirage3ar 4 dagger 4 a4c 4']],
   Netherlands: [[1938, 'fokkertviii 3'], [1946, 'catalina 2'], [1969, 'atlantic1 2'], [1982, 'p3 2']], Sweden: [[1955, 'lansen 6'], [1971, 'viggen 6'], [2000, 'gripen 4']],
 };
 /** What a navy could usually count on in a given period. */
