@@ -26,7 +26,9 @@ export const sh = (id: string, L: number, B: number, flat?: number) => subHull(L
 const US = { ciws: 'Phalanx', ssm: 'Harpoon', tlam: 'Tomahawk', tt: 'Mk 46 torpedoes', sam: 'Sea Sparrow', asroc: 'ASROC' };
 const SU = { ciws: 'AK-630', rbu: 'RBU-6000', rbu1: 'RBU-1000', gun: '100 mm guns' };
 
-export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
+/** Read off the drawing the 1984 refit is built from. */
+const iowaHull = [[0, 0.002, 0, 6.5], [0.0007, 0.081, 0.041, 6.5], [0.0026, 0.158, 0.079, 6.5], [0.0058, 0.227, 0.114, 6.49], [0.006, 0.23, 0.115, 6.49], [0.01, 0.285, 0.142, 6.49], [0.0151, 0.328, 0.164, 6.48], [0.02, 0.352, 0.176, 6.48], [0.0207, 0.355, 0.177, 6.48], [0.0267, 0.364, 0.182, 6.47], [0.0333, 0.403, 0.222, 6.46], [0.045, 0.473, 0.293, 6.45], [0.0667, 0.582, 0.42, 6.42], [0.1, 0.709, 0.571, 6.37], [0.1333, 0.802, 0.689, 6.32], [0.1667, 0.868, 0.788, 6.28], [0.2, 0.918, 0.866, 6.24], [0.2333, 0.953, 0.922, 6.21], [0.2667, 0.978, 0.962, 6.2], [0.3, 0.99, 0.984, 6.2], [0.3333, 0.999, 0.997, 6.2], [0.3667, 1, 1, 6.2], [0.4, 1, 1, 6.2], [0.4333, 1, 1, 6.2], [0.4667, 1, 1, 6.2], [0.5, 0.991, 1, 6.2], [0.5333, 0.973, 0.975, 6.2], [0.5667, 0.944, 0.922, 6.2], [0.6, 0.899, 0.856, 6.22], [0.6333, 0.837, 0.768, 6.3], [0.6667, 0.766, 0.676, 6.42], [0.7, 0.688, 0.579, 6.59], [0.7333, 0.607, 0.484, 6.91], [0.7667, 0.528, 0.39, 7.32], [0.8, 0.451, 0.306, 7.75], [0.8333, 0.377, 0.231, 8.19], [0.8667, 0.309, 0.164, 8.67], [0.9, 0.257, 0.105, 9.19], [0.9333, 0.21, 0.055, 9.76], [0.955, 0.184, 0.028, 10.16], [0.9667, 0.173, 0.018, 10.38], [0.98, 0.162, 0.01, 10.63], [0.9844, 0.158, 0.008, 10.71], [0.9879, 0.154, 0.006, 10.78], [0.9912, 0.142, 0.004, 10.84], [0.994, 0.124, 0.003, 10.89], [0.9941, 0.123, 0.003, 10.89], [0.9966, 0.098, 0.001, 10.94], [0.9985, 0.068, 0, 10.97], [0.9992, 0.05, 0, 10.99], [0.9994, 0.044, 0, 10.99], [0.9996, 0.038, 0, 10.99], [0.9996, 0.035, 0, 10.99], [0.9997, 0.031, 0, 11], [0.9998, 0.023, 0, 11], [0.9999, 0.016, 0, 11], [1, 0.008, 0, 11], [1, 0.002, 0, 11]];
+export const FLEET3: Record<string, ShipClass> = {
   iowa84: cls({
     id: 'iowa84', name: 'USS Iowa (1984)', cls: 'Iowa class, modernized', nation: 'USA', era: 'Cold War', type: 'BB', year: 1984,
     blurb: 'Forty years old and back in service, with 32 Tomahawks and 16 Harpoons added to the 16-inch guns. Nothing else afloat can shrug off a missile the way she can.',
@@ -34,9 +36,9 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 42, fc: false }, { name: 'Mk 13 fire control', range: 41, h: 35, fc: true }], airR: 330, ecm: 0.42, chaff: 40, decoys: 4, defense: 1.5, searchlights: 2, smoke: false,
     mounts: [
       one('us16_50', 61.2, 0, 7.2, 0, 150, 'main'), one('us16_50', 40.2, 0, 10.2, 0, 150, 'main'), one('us16_50', -66.4, 0, 6.8, 180, 150, 'main'),
-      ...pair('us5_38t', 10.6, 10.2, 11.2, 90, 80, 'sec'), ...pair('us5_38t', 1.6, 12.2, 8.7, 90, 80, 'sec'), ...pair('us5_38t', -9, 10.2, 11.2, 90, 80, 'sec'),
+      ...pair('us5_38t', 9.7, 10.6, 11.2, 90, 80, 'sec'), ...pair('us5_38t', 1.2, 12.2, 8.7, 90, 80, 'sec'), ...pair('us5_38t', -9, 10.2, 11.2, 90, 80, 'sec'),
       ...two('tasm', -14.6, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -19.1, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -41, 5.2, 10.84, 90, 180, 'tlam'), ...two('tasm', -47.2, 5.2, 10.84, 90, 180, 'tlam'),
-      ...two('harpoon', -29, 7.6, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 7.6, 13.2, 90, 180, 'ssm'),
+      ...two('harpoon', -29, 8.1, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 8.1, 13.2, 90, 180, 'ssm'),
       ...pair('phalanx', 12.2, 7, 18.22, 60, 120, 'ciws'), ...pair('phalanx', -24.8, 9, 15.42, 110, 110, 'ciws'),
     ],
   }, { ...US, main: '16" main battery', sec: '5" secondary' }),
@@ -146,4 +148,4 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'Dubrava (Band Stand)', range: 60, h: 12.5, fc: true }, { name: 'Don 2', range: 35, h: 15, fc: false }], airR: 60, ecm: 0.3, chaff: 16, defense: 1, searchlights: 1, smoke: false,
     mounts: [...two('ssn9', 5.6, 4.5, 3.1, 0, 180, 'malakhit'), one('san4', 17, 0, 4.1, 0, 145, 'osa'), one('ru57t', -24.6, 0, 3, 180, 150, 'gun')],
   }, { malakhit: 'Malakhit (SS-N-9)', osa: 'Osa-M (SA-N-4)', gun: '57 mm guns' }),
-});
+};

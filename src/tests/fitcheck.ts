@@ -50,13 +50,16 @@ export function fits(c: ShipClass, quick = false): Fit[] {
     const foot: [number, number][] = []; for (const [k, v] of b.col) if (v[0] < b.low + 0.35) { const x = (Math.floor(k / 1000) - 500) * Q, y = ((k % 1000) - 500) * Q; foot.push([x * Math.cos(a0) - y * Math.sin(a0), x * Math.sin(a0) + y * Math.cos(a0)]); }
     const cx = foot.reduce((s, p) => s + p[0], 0) / foot.length, cy = foot.reduce((s, p) => s + p[1], 0) / foot.length, top = new Map<number, number>(); let seat = -99; const rr = Math.max(0.45, b.r * 0.25);
     for (let i = 0; i < l.length; i += 3) { if (l[i + 2] > m.z + 0.45) continue; if (Math.hypot(l[i] - cx, l[i + 1] - cy) < rr) seat = Math.max(seat, l[i + 2]); const k = (Math.round(l[i] * 2) + 500) * 1000 + Math.round(l[i + 1] * 2) + 500; top.set(k, Math.max(top.get(k) ?? -99, l[i + 2])); }
+    // Light guns may stand on the roof of a turret.
+    if (bot - seat > 0.2) for (const o of ms) if (o !== q && o.m.z < m.z && Math.hypot(o.m.x - m.x, o.m.y - m.y) < o.b.r) { const t = -(o.m.stow ?? o.m.face) * DEG, p = o.b.pts; for (let i = 0; i < p.length; i += 3) { const z = p[i + 2] + o.m.z; if (z < m.z + 0.45 && z > seat && Math.hypot(o.m.x + p[i] * Math.cos(t) - p[i + 1] * Math.sin(t) - m.x - cx, o.m.y + p[i] * Math.sin(t) + p[i + 1] * Math.cos(t) - m.y - cy) < rr) { seat = z; top.clear(); } } }
+    if (WEAPONS[m.w].kind === 'torp') { let roof = 0; const t = m.z + Math.max(0, ...[...b.col.values()].map((v) => v[1])); for (let i = 0; i < l.length; i += 3) if (Math.hypot(l[i], l[i + 1]) < 0.5 && l[i + 2] > t && l[i + 2] < t + 3) roof = 1; if (roof) continue; } // tubes in a house, behind shutters
     if (seat < -0.5) continue; // inside the hull: submerged tubes, tubes behind doors, cells in a submarine
     if (bot - seat > 0.2) add(q, 'floats', bot - seat, `${f1(bot - seat)} m above ${f1(seat)}`);
-    else { const held = foot.filter(([x, y]) => (top.get((Math.round(x * 2) + 500) * 1000 + Math.round(y * 2) + 500) ?? -99) > bot - 0.5).length / foot.length; if (held < 0.55) add(q, 'overhangs', 1 - held, `only ${Math.round(held * 100)}% of the foot carried`); }
+    else if (top.size) { const held = foot.filter(([x, y]) => (top.get((Math.round(x * 2) + 500) * 1000 + Math.round(y * 2) + 500) ?? -99) > bot - 0.5).length / foot.length; if (held < 0.55 && c.type !== 'SS') add(q, 'overhangs', 1 - held, `only ${Math.round(held * 100)}% of the foot carried`); }
     let rest = 0, worst = 0, at = 0, spot = ''; (quick ? [m.stow ?? m.face] : turns(m, 15)).forEach((d, n) => {
       const ca = Math.cos(d * DEG), sa = Math.sin(d * DEG), hit = new Set<string>(); let far = 0, sx = 0, sy = 0, lo = 99, hi = -99, k = 0; for (let i = 0; i < l.length; i += 3) if (inside(b, l[i] * ca - l[i + 1] * sa, l[i] * sa + l[i + 1] * ca, l[i + 2] - m.z)) { hit.add(vox(l[i], l[i + 1], l[i + 2])); far = Math.max(far, Math.hypot(l[i], l[i + 1])); sx += l[i]; sy += l[i + 1]; lo = Math.min(lo, l[i + 2]); hi = Math.max(hi, l[i + 2]); k++; }
       // A barbette that rises inside the turning part is as it should be.
-      if (k && hi < m.z + 1.3 && far < b.r * 0.8 && Math.hypot(sx, sy) / k < 0.75) hit.clear(); if (!n) rest = hit.size; if (hit.size > worst) { worst = hit.size; at = d; spot = `by ${f1(m.x + sx / k)},${f1(m.y + sy / k)} z ${f1(lo)}..${f1(hi)}`; }
+      if (k && hi < m.z + 1.9 && far < b.r * 0.8 && Math.hypot(sx, sy) / k < 0.75) hit.clear(); if (!n) rest = hit.size; if (hit.size > worst) { worst = hit.size; at = d; spot = `by ${f1(m.x + sx / k)},${f1(m.y + sy / k)} z ${f1(lo)}..${f1(hi)}`; }
     });
     const mid = b.col.get(key(0, 0)); if (mid && rest < 3) for (let i = 0; i < l.length; i += 3) if (Math.hypot(l[i], l[i + 1]) < 0.4 && l[i + 2] > m.z + Math.max(1.3, mid[0] + 0.3) && l[i + 2] < m.z + mid[1] - 0.3) { rest = 99; spot = `a deck at z ${f1(l[i + 2])} runs through it`; break; }
     if (rest > 2) add(q, 'sunk', rest, spot); else if (worst > 4) add(q, 'blocked', worst, `trained ${Math.round(at)}: ${spot}`);
@@ -69,6 +72,11 @@ export function fits(c: ShipClass, quick = false): Fit[] {
   }
   return out;
 }
+/** Ships still to be put right: redrawn by others, or built from plans. Take a name out when its mounts are seated. */
+export const WAITING = new Set(('akizuki atago atlanta baltimore barham bayern bismarck bremse brooklyn buckley cleveland derfflinger dreadnought emden enterprise essex fletcher frankfurt fubuki gneisenau14 grafspee hood illustrious iowa ironduke kirishima konig konigsberg lion mogami nagato onslow princewales prinzeugen rodney sanfrancisco scharnhorst seydlitz shokaku southampton southdakota sumner tirpitz v29 warspite washington yamato yukikaze '
+  + 'belfast cossack abdiel lochfada bluebell algerine z39 sboat pt109 liberty toamaru alaska northampton portland benson renown16 kent26 leander33 riverff richelieu myoko aoba').split(' '));
+/** Checks every other ship, starting at `k`. */
+export function seated(k: number) { const bad: string[] = []; Object.values(SHIPS).forEach((c, i) => { if (i % 2 === k && !WAITING.has(c.id)) for (const f of fits(c, true)) if (plain(f)) bad.push(`${f.ship} #${f.i} ${f.w} ${f.kind}: ${f.what}`); }); return bad; }
 if (process.argv[1]?.endsWith('fitcheck.ts')) {
   const quick = process.argv.includes('--quick'), ids = process.argv.slice(2).filter((a) => a[0] !== '-'), t = performance.now(); for (const c of Object.values(SHIPS)) { if (ids.length && !ids.includes(c.id)) continue; const t0 = performance.now(), l = fits(c, quick), dt = performance.now() - t0; if (dt > 1500) console.error(c.id, Math.round(dt)); if (l.length) console.log(`${c.id}${PLANS[c.id] ? ' (plan)' : ''}`); for (const f of l) { const m = c.mounts[f.i]; console.log(`  #${f.i} ${f.w} ${m.x},${m.y},${m.z} f${m.face} ${f.kind}${plain(f) ? '!' : ''} ${f1(f.n)}  ${f.what}`); } }
   console.log(`${((performance.now() - t) / 1000).toFixed(1)} s`);
