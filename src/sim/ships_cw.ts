@@ -14,7 +14,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 172.8, B: 16.8, T: 7, std: 8910, full: 9957, speed: 32.5, power: '80,000 shp, 4 gas turbines, 2 shafts', crew: 387, range: '6,000 nm at 20 kts', air: [['sh60', 2]], ...none, turret: 5,
     hull: form({ bow: 0.46, run: 0.2, stern: 0.76, swl: 0.64, z: [4.4, 7, 10.4], step: [0.14, 4.4] }), citadel: [-40, 40], superstr: [-31, 34, 7.8, 19], eye: 28, top: 46, turn: 780, accel: 0.16,
     radar: [r('SPS-55 surface search', 45, 38), r('SPQ-9A fire control', 37, 32, true)], airR: 370, sonar: { active: 18000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.48, chaff: 48, decoys: 6, defense: 6, noise: 0.4, searchlights: 0, smoke: false,
-    mounts: [on('us5_54', 53.6, 0, 0.2, 0, 150, 'gun'), on('us5_54', -71.8, 0, 0.2, 180, 150, 'gun'), on('sm2vls', 41.4, 0, 0.35, 0, 180, 'sm2'), on('tasm16', 41.4, 0, 0.36, 0, 180, 'tlam'), on('sm2vls', -56.7, 0, 0.35, 0, 180, 'sm2'), on('vlasroc', -56.7, 0, 0.36, 0, 180, 'asroc'), on('harpoon', -81.4, -0.6, 0.05, -90, 180, 'ssm'), on('harpoon', -84.2, 0.6, 0.05, 90, 180, 'ssm'), ...both('phalanx', 3.5, 5.4, 9, 90, 125, 'ciws', true), ...both('mk32', -43.5, 6, -2.5, 90, 45, 'tt', true)],
+    mounts: [on('us5_54', 53.6, 0, 0.2, 0, 150, 'gun'), on('us5_54', -71.8, 0, 0.2, 180, 150, 'gun'), on('sm2vls', 41.4, 0, 0.1, 0, 180, 'sm2'), on('tasm16', 41.4, 0, 0.11, 0, 180, 'tlam'), on('sm2vls', -56.7, 0, 0.1, 0, 180, 'sm2'), on('vlasroc', -56.7, 0, 0.11, 0, 180, 'asroc'), on('harpoon', -81.4, -0.6, 0.05, -90, 180, 'ssm'), on('harpoon', -84.2, 0.6, 0.05, 90, 180, 'ssm'), ...both('phalanx', 3.5, 5.4, 9, 90, 125, 'ciws', true), ...both('mk32', -43.5, 6, -2.5, 90, 45, 'tt', true)],
   }, US),
   arleighburke: build({
     id: 'arleighburke', name: 'USS Arleigh Burke', cls: 'Arleigh Burke class', nation: 'USA', era: E, type: 'DD', year: 1991,
@@ -22,7 +22,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 153.9, B: 20.1, T: 6.3, std: 6630, full: 8315, speed: 31, power: '100,000 shp, 4 gas turbines, 2 shafts', crew: 337, range: '4,400 nm at 20 kts', ...none, turret: 5,
     hull: form({ bow: 0.48, run: 0.24, stern: 0.72, swl: 0.62, z: [4, 6.1, 9.4], step: [0.178, 4], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-42, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17,
     radar: [r('SPS-67 surface search', 45, 36), r('SPY-1D', 40, 18, true)], airR: 370, sonar: { active: 20000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.5, chaff: 36, decoys: 6, defense: 5, noise: 0.32, searchlights: 0, smoke: false,
-    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), on('sm2b', 40.2, 0, 0.35, 0, 180, 'sm2'), on('vlasroc8', 40.2, 0, 0.36, 0, 180, 'asroc'), on('sm2vls', -40.6, 0, 0.35, 0, 180, 'sm2'), on('tasm16', -40.6, 0, 0.36, 0, 180, 'tlam'), on('harpoon', -31.4, 0.6, 0.05, 90, 180, 'ssm'), on('harpoon', -34, -0.6, 0.05, -90, 180, 'ssm'), { ...on('phalanx', 31.2, 0, 0, 0, 140, 'ciws'), z: 12.85 }, { ...on('phalanx', -27.2, 0, 0, 180, 140, 'ciws'), z: 11.3 }, ...both('mk32', -47.4, 6.8, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
+    mounts: [on('us5_54', 48.6, 0, 0.2, 0, 150, 'gun'), on('sm2b', 40.2, 0, 0.1, 0, 180, 'sm2'), on('vlasroc8', 40.2, 0, 0.11, 0, 180, 'asroc'), on('sm2vls', -40.6, 0, 0.1, 0, 180, 'sm2'), on('tasm16', -40.6, 0, 0.11, 0, 180, 'tlam'), on('harpoon', -31.4, 0.6, 0.05, 90, 180, 'ssm'), on('harpoon', -34, -0.6, 0.05, -90, 180, 'ssm'), { ...on('phalanx', 31.2, 0, 0, 0, 140, 'ciws'), z: 12.85 }, { ...on('phalanx', -27.2, 0, 0, 180, 140, 'ciws'), z: 11.3 }, ...both('mk32', -47.4, 6.8, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, US),
   perry: build({
     id: 'perry', name: 'USS Samuel B. Roberts', cls: 'Oliver Hazard Perry class', role: 'Frigate', nation: 'USA', era: E, type: 'DD', year: 1988,
@@ -46,7 +46,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 125, B: 14.3, T: 4.2, std: 3850, full: 4350, speed: 30, power: '50,000 shp, 2 gas turbines, 2 shafts', crew: 299, range: '4,000 nm at 18 kts', air: [['lynx', 1]], ...none,
     hull: form({ bow: 0.46, run: 0.24, stern: 0.68, swl: 0.56, z: [5.3, 5.3, 7] }), citadel: [-28, 26], superstr: [-44, 25, 6, 12], eye: 21, top: 37, turn: 620, accel: 0.15,
     radar: [r('Type 1006 navigation', 40, 27), r('Type 909 fire control', 36, 18, true)], airR: 270, sonar: { active: 8000, passive: 9000 }, ecm: 0.4, chaff: 32, decoys: 4, defense: 2, noise: 0.6, searchlights: 1, smoke: false,
-    mounts: [on('uk45_55', 42.2, 0, 0.1, 0, 150, 'gun'), on('seadart', 31, 0, 0.2, 0, 145, 'dart'), ...both('phalanx', -2.6, 5, 2.6, 90, 120, 'ciws', true), ...both('stingray', -22, 5.6, 0.2, 90, 60, 'tt', true)],
+    mounts: [on('uk45_55', 42.2, 0, 0.1, 0, 150, 'gun'), on('seadart', 31, 0, 0.2, 0, 145, 'dart'), ...both('phalanx', -2.6, 5, 2.6, 90, 120, 'ciws', true), ...both('stingray', -22, 6.3, 0.2, 90, 60, 'tt', true)],
   }, UK),
   broadsword: build({
     id: 'broadsword', name: 'HMS Broadsword', cls: 'Type 22 frigate', role: 'Frigate', nation: 'Britain', era: E, type: 'DD', year: 1982,
@@ -70,7 +70,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 186.4, B: 20.8, T: 7.6, std: 10000, full: 12500, speed: 32, power: '110,000 shp, 4 gas turbines, 2 shafts', crew: 480, range: '7,500 nm at 15 kts', air: [['ka25', 1]], ...none, turret: 10,
     hull: [[0, 0.72, 0.5, 4.2], [0.02, 0.81, 0.62, 4.2], [0.06, 0.9, 0.76, 4.1], [0.115, 0.97, 0.88, 4.1], [0.145, 1, 0.92, 4.1], [0.165, 1, 0.94, 6.8], [0.3, 1, 1, 6.8], [0.5, 1, 0.99, 6.9], [0.6, 1, 0.92, 7.1], [0.68, 1, 0.8, 7.5], [0.75, 0.99, 0.66, 8.1], [0.8, 0.94, 0.53, 8.6], [0.85, 0.81, 0.39, 9.3], [0.9, 0.63, 0.24, 10.1], [0.94, 0.44, 0.12, 10.8], [0.97, 0.27, 0.05, 11.3], [0.985, 0.17, 0.02, 11.6], [1, 0.02, 0, 11.8]], citadel: [-46, 44], superstr: [-58, 44, 6, 15], eye: 30, top: 48, turn: 900, accel: 0.12,
     radar: [r('Volga surface search', 45, 34), r('Argument targeting', 70, 28, true)], airR: 300, sonar: { active: 9000, passive: 13000 }, tow: { name: 'Platina towed sonar', gain: 1.6, max: 14 }, ecm: 0.42, chaff: 32, decoys: 6, defense: 6, noise: 1, searchlights: 2, smoke: false,
-    mounts: [on('ru130_70', 63.2, 0, 0.6, 0, 145, 'gun'), ...[48.9, 36.9, 24.9, 12.9].flatMap((x) => both('bazalt', x, 7.9, 2.1, 0, 180, 'bazalt', true)), on('san6s', -42, 0, 0.7, 0, 180, 'fort'), ...both('san4', -71.2, 5.6, 2.9, 130, 120, 'osa', true), on('ak630', 52.4, 0, 5.5, 0, 140, 'ciws.P'), on('ak630', 46.4, 0, 5.8, 0, 140, 'ciws.S'), ...both('ak630', -9.4, 8.6, 3.2, 90, 100, 'ciws'), ...both('ak630', -2.6, 8.6, 3.2, 90, 100, 'ciws'), ...both('rbu6000', 40, 2.6, 5.9, 10, 150, 'rbu', true), ...both('ru533t5', -69.6, 7.6, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
+    mounts: [on('ru130_70', 63.2, 0, 0.6, 0, 145, 'gun'), ...[49.5, 37.1, 24.7, 12.3].flatMap((x) => both('bazalt', x, 7.9, 2.1, 0, 180, 'bazalt', true)), on('san6s', -42, 0, 0.7, 0, 180, 'fort'), ...both('san4', -71.2, 5.6, 2.9, 130, 120, 'osa', true), on('ak630', 52.4, 0, 5.5, 0, 140, 'ciws.P'), on('ak630', 46.4, 0, 5.8, 0, 140, 'ciws.S'), ...both('ak630', -9.4, 8.6, 3.2, 90, 100, 'ciws'), ...both('ak630', -2.6, 8.6, 3.2, 90, 100, 'ciws'), ...both('rbu6000', 40, 2.6, 5.9, 10, 150, 'rbu', true), ...both('ru533t5', -69.6, 7.6, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, SU),
   kara: build({
     id: 'kara', name: 'Nikolayev', cls: 'Project 1134B Berkut-B (Kara)', nation: 'USSR', era: E, type: 'CG', year: 1976,
@@ -86,7 +86,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 123.5, B: 14.2, T: 4.6, std: 2810, full: 3200, speed: 32, power: '46,000 shp, 4 gas turbines, 2 shafts', crew: 197, range: '5,000 nm at 14 kts', ...none,
     hull: [[0, 0.8, 0.55, 2.4], [0.02, 0.84, 0.62, 2.4], [0.08, 0.9, 0.75, 2.3], [0.16, 0.95, 0.87, 2.3], [0.235, 0.98, 0.94, 2.3], [0.252, 0.985, 0.95, 4.2], [0.36, 1, 1, 4.2], [0.52, 1, 0.98, 4.2], [0.62, 0.98, 0.88, 4.3], [0.7, 0.92, 0.72, 4.6], [0.77, 0.82, 0.54, 4.95], [0.83, 0.7, 0.38, 5.35], [0.89, 0.54, 0.22, 5.8], [0.94, 0.35, 0.09, 6.2], [0.975, 0.19, 0.025, 6.55], [0.992, 0.09, 0.005, 6.7], [1, 0.03, 0, 6.8]], citadel: [-30, 26], superstr: [-34, 28, 5.6, 11], eye: 19, top: 33, turn: 600, accel: 0.14,
     radar: [r('Volga surface search', 42, 25), r('Turel fire control', 34, 14, true)], airR: 190, sonar: { active: 8000, passive: 10000 }, tow: { name: 'Vega variable-depth sonar', gain: 1.6, max: 14 }, ecm: 0.32, chaff: 16, decoys: 4, defense: 2, noise: 0.8, searchlights: 1, smoke: false,
-    mounts: [on('ssn14l', 38.6, 0, 0.5, 0, 180, 'metel'), on('san4', 28.1, 0, 1.75, 0, 145, 'osa'), on('san4', -27.2, 0, 1.7, 180, 145, 'osa'), ...both('rbu6000', 22.7, 2.6, 1.85, 0, 150, 'rbu', true), on('ru76t', -33.8, 0, 1.9, 180, 145, 'g76'), on('ru76t', -40.6, 0, 0.2, 180, 150, 'g76'), ...both('ru533t4', -4.2, 5.4, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
+    mounts: [on('ssn14l', 38.6, 0, 0.2, 0, 180, 'metel'), on('san4', 28.1, 0, 1.75, 0, 145, 'osa'), on('san4', -27.2, 0, 1.7, 180, 145, 'osa'), ...both('rbu6000', 22.7, 2.6, 1.85, 0, 150, 'rbu', true), on('ru76t', -33.8, 0, 1.9, 180, 145, 'g76'), on('ru76t', -40.6, 0, 0.2, 180, 150, 'g76'), ...both('ru533t4', -4.2, 5.4, 0.2, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, SU),
   osa: build({
     id: 'osa', name: 'R-113', cls: 'Project 205U (Osa II)', nation: 'USSR', era: E, type: 'PG', year: 1974,
@@ -94,7 +94,7 @@ export const FLEET_CW: Record<string, ShipClass> = {
     L: 38.6, B: 7.6, T: 1.7, std: 186, full: 226, speed: 40, power: '15,000 bhp, 3 diesels', crew: 28, range: '800 nm at 30 kts', ...none,
     hull: [[0, 1, 0.86, 1.8], [0.3, 1, 0.9, 1.85], [0.6, 1, 0.82, 2], [0.66, 0.995, 0.75, 2.1], [0.72, 0.96, 0.65, 2.25], [0.78, 0.9, 0.52, 2.45], [0.85, 0.77, 0.34, 2.7], [0.9, 0.62, 0.21, 2.9], [0.94, 0.44, 0.1, 3.05], [0.97, 0.27, 0.04, 3.15], [1, 0.02, 0, 3.25]], citadel: [-12, 4], superstr: [-12, 9, 2, 4.5], eye: 7, top: 12, turn: 420, accel: 0.3,
     radar: [r('Rangout (Square Tie)', 40, 9, true)], ecm: 0.12, defense: 0, searchlights: 1, smoke: true,
-    mounts: [...both('ssn2c', -1.5, 2.5, 0.2, 2, 180, 'termit', true), ...both('ssn2c', -12.9, 2.55, 0.3, 2, 180, 'termit', true), on('ru30t', 10.4, 0, 0.15, 0, 140, 'aa'), on('ru30t', -16.4, 0, 0.9, 180, 140, 'aa')],
+    mounts: [...both('ssn2c', -1.5, 2.5, 0.2, 2, 180, 'termit', true), ...both('ssn2c', -12.9, 2.55, 0.05, 2, 180, 'termit', true), on('ru30t', 10.4, 0, 0.15, 0, 140, 'aa'), on('ru30t', -16.4, 0, 0.9, 180, 140, 'aa')],
   }, SU),
   tarantul: build({
     id: 'tarantul', name: 'R-47', cls: 'Project 1241.1 Molniya (Tarantul III)', nation: 'USSR', era: E, type: 'PG', year: 1987,
