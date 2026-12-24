@@ -1,3 +1,4 @@
+import type { RigPart } from './riglayer.ts';
 import { settle } from './directors.ts';
 import { clearHoles } from './fittings.ts';
 import { aerials, runningGear } from './running_gear.ts';
@@ -68,7 +69,7 @@ function typeVII(c: ShipClass) {
   y.flag('Germany', -4.4, 5.6, 0.6); y.sail = { lead: [[1.5, 5.4], [2.4, 4.85], [5, 4.85]], trail: [[1.5, -0.6], [5, -0.6]], w: 1.08, scope: 1.55, tips: [[1.55, 6.1]] }; return y;
 }
 
-export interface HullModel { /** paint of the guns let into the side */ side?: string; /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; flags: FlagSpot[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
+export interface HullModel { /** masts that carry sail, foremost first */ rigs: RigPart[]; /** paint of the guns let into the side */ side?: string; /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; flags: FlagSpot[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
   typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_US,
   ...REFIT,
@@ -81,4 +82,8 @@ function gaffs(y: Yard) {
     if (!held) for (const q of best) if (q) y.g.tube([f.x, fy, q[2]], [q[0] + Math.sign(q[0] - f.x) * 0.1, q[1], q[2]], 0.05, 0.05, y.p.steel, 4);
   }
 }
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); clearHoles(y.g); gaffs(y); settle(y.spins, y.g.p); return { fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };
+/** Runs `f` with the masts standing in the hull, for work that looks for something to hold on to. */
+function stepped(y: Yard, f: () => void) {
+  if (!y.rigs.length) return f(); y.rigs.sort((a, b) => b.x - a.x); const m0 = y.rigs[0]; if (!m0.sprit && y.boom) { m0.sprit = y.boom; for (const k of [0.45, 0.75, 1]) { const z = m0.z0 + (m0.top - m0.z0) * k; m0.g.tube(y.boom, [m0.lean(z) + 0.7, 0, z], 0.03, 0.03, [0.024, 0.02, 0.016], 3, 0, false); } } const g = y.g, n = g.k.length; for (const r of y.rigs) for (const k of ['p', 'n', 'c', 'k'] as const) for (const v of r.g[k]) g[k].push(v); const m = g.k.length - n; f(); g.p.splice(n * 3, m * 3); g.n.splice(n * 3, m * 3); g.c.splice(n * 3, m * 3); g.k.splice(n, m);
+}
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); stepped(y, () => aerials(y)); clearHoles(y.g); stepped(y, () => { gaffs(y); settle(y.spins, y.g.p); }); return { rigs: y.rigs, fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };

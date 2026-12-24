@@ -27,7 +27,7 @@ export function plant(c: ShipClass): Plant {
   const bunkers = kind === 'nuclear' || !m ? 0 : (burnAt(c, q, +m[2]) * num(m[1])) / +m[2]; p = { ...q, bunkers, reach: c.range }; plants.set(c.id, p); return p;
 }
 /** Tonnes an hour right now. */
-export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery && !snorting(s) ? 0 : burnAt(s.cls, plant(s.cls), s.spd / KTS) * (s.cls.battery && s.energy < 0.98 ? 1.6 : 1));
+export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery && !snorting(s) ? 0 : burnAt(s.cls, plant(s.cls), (s.rig && s.rig.drive > 0 ? Math.sqrt(Math.max(0, s.spd * s.spd - s.rig.drive ** 2)) : s.spd) / KTS) * (s.cls.battery && s.energy < 0.98 ? 1.6 : 1));
 /** Distance left at this speed, nautical miles. */
 export const reach = (s: Ship) => { const b = burn(s); return b > 0 ? (s.fuel / b) * (Math.abs(s.spd) / KTS) : Infinity; };
 

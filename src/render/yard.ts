@@ -12,6 +12,7 @@ import { GEARS } from '../sim/gear.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Rng } from '../sim/math.ts';
 import type { FlagSpot } from './flagcloth.ts';
+import type { RigPart } from './riglayer.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
 export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** door of a hangar on a submarine, hinged at x, y */ 'door' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot. A crane that `stows` lies in the deck when it has no work */ stows?: boolean; l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number; /** set from the catalogue, and its tipping part */ gear?: string; tip?: Head }
@@ -19,6 +20,7 @@ export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
   /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
+  /** masts with yards and sails, kept apart from the hull */ rigs: RigPart[] = []; /** end of the jib-boom */ boom?: V3;
   g = new Geo(); flags: FlagSpot[] = []; r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
   z(x: number) { return hullAt(this.c, x).z; }

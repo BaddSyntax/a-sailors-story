@@ -1,3 +1,5 @@
+import { drag, newRigging, rigHit, rigTick, sailing, trimSails, type Rigging } from './rigging.ts';
+import { felt } from './seaway.ts';
 import { fired, struck } from './score.ts';
 import type { Strike, Tally } from './score.ts';
 import { addDrones } from './drones.ts';
@@ -50,6 +52,7 @@ export interface BatteryState {
 }
 export interface Hole { x: number; side: number; /** sections per second */ rate: number; /** sections still to fill */ left: number }
 export interface Ship {
+  /** masts and sails, for the ships that had them */ rig: Rigging | null;
   id: number; cls: ShipClass; name: string; side: number; ai: boolean; /** practice target: no captain, guns, decoys or aircraft */ target: boolean; /** laying and ranging errors, times */ crew: number; /** at battle stations from this time on, s */ wake: number; x: number; y: number; hdg: number; spd: number; rudder: number;
   throttle: number; orderHdg: number | null; waypoint: { x: number; y: number } | null; helm: number | null; depth: number; orderDepth: number; energy: number; /** air left in a boat, 0 to 1 */ breath: number; /** snorkel ordered up */ snort: boolean; /** tonnes in the bunkers */ fuel: number; avn: Aviation | null; fuelSaid: number;
   hp: number; maxHp: number; flood: number[]; holes: Hole[]; list: number; /** water to port (+) or starboard (-), as a share of the hull */ moment: number; trim: number; /** all the fires together, 0 to 10 */ fire: number; fires: Fire[]; scorch: Scorch[]; /** last word about the fires */ fireSaid: number; /** aircraft burned since last told */ burnt: number; lostSaid: number; /** ordnance going over the side, and how much of it has gone */ dump: boolean; jet: number; /** upper works destroyed: afloat but finished */ out: boolean; outT: number; /** side she rolled over to, or 0 */ capsized: number; cfT: number;
@@ -106,7 +109,7 @@ export class World {
     s.ships.forEach((d, i) => {
       const c = d.radar === false ? { ...SHIPS[d.cls], radar: [] } : SHIPS[d.cls], maxHp = hullPoints(c.std), wing = d.air === undefined ? c.air : c.air?.map(([t, n]) => [t, Math.round(n * d.air!)] as [string, number]).filter((q) => q[1] > 0);
       this.ships.push({
-        id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, target: !!d.target, crew: d.crew ?? 1, wake: (d.asleep ?? 0) * 60, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
+        rig: newRigging(c), id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, target: !!d.target, crew: d.crew ?? 1, wake: (d.asleep ?? 0) * 60, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1, breath: 1, snort: false, fuel: plant(c).bunkers * (d.fuel ?? 0.85), avn: aviation(c), fuelSaid: 1,
         hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, moment: 0, trim: 0, fire: 0, fires: [], scorch: [], fireSaid: -999, burnt: 0, lostSaid: -999, dump: false, jet: 0, out: false, outT: 0, capsized: 0, cfT: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
@@ -141,7 +144,7 @@ export class World {
     if (this.tick % 10 === 0) {
       this.light = Math.min(this.dim, ambient(this.hour, this.moon, this.weather.cloud));
       updateContacts(this);
-      for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; this.fuelTick(s); if (this.t < s.wake) { this.rouse(s); continue; } if (s.target) { autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); continue; } if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); if (s.ai) autoStar(this, s); }
+      for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; if (s.rig) rigTick(this, s); this.fuelTick(s); if (this.t < s.wake) { this.rouse(s); continue; } if (s.target) { autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); continue; } if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); if (s.ai) autoStar(this, s); }
       airTick(this); ewTick(this); mineTick(this); this.stars = this.stars.filter((q) => q.until > this.t); if (this.tick % 100 === 0) admiral(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
       if (this.strip) { stripTick(this); stripOver(this); }
       if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk && !s.out) && this.landGoal?.side !== 1 - side && this.ground?.side !== 1 - side) this.over = 1 - side; // a landing is not won until the troops are ashore
@@ -177,7 +180,8 @@ export class World {
     if (s.helm !== null) want = s.helm; else if (s.orderHdg !== null) { const d = wrap(s.orderHdg - s.hdg); want = clamp(d * 4 - (s.rudder * s.spd) / (c.turn / 2) * 6, -1, 1); }
     want = clamp(want, -s.steering, s.steering);
     s.rudder = approach(s.rudder, want, DT * 0.12 * (c.full < 200 ? 5 : c.full < 5000 ? 1.6 : 1));
-    const target = vmax * clamp(s.throttle, -0.35, 1) * (1 - 0.3 * Math.abs(s.rudder));
+    let target = vmax * clamp(s.throttle, -0.35, 1) * (1 - 0.3 * Math.abs(s.rudder));
+    if (s.rig) { trimSails(c, s.rig, DT, ...felt(windMs(this.weather.wind), this.weather.dir, s.hdg, s.spd)); /* a captain keeping station takes the wind's help in coal, not in speed */ const v = sailing(s.rig, target); target = s.ai ? Math.min(target, v) : v; s.hdg = wrap(s.hdg + drag(s.rig) * s.spd * 0.0006 * DT); }
     s.spd += clamp((target - s.spd) * 0.03, -c.accel * 1.6, c.accel) * DT;
     s.hdg = wrap(s.hdg + (s.spd / (c.turn / 2)) * s.rudder * DT);
     s.x += Math.sin(s.hdg) * s.spd * DT; s.y += Math.cos(s.hdg) * s.spd * DT;
@@ -457,13 +461,14 @@ export class World {
       const back = Math.min(22 / tan, 900);
       if (Math.hypot(s.x - p.x1, s.y - p.y1) > back + s.cls.L) continue;
       const step = Math.max(1.2, back / 150);
-      for (let q = Math.min(back, d); q >= -2; q -= step) {
+      let holed = !s.rig; for (let q = Math.min(back, d); q >= -2; q -= step) {
         const wx = p.x1 - nx * q, wy = p.y1 - ny * q, h = Math.max(0, q * tan), l = this.local(s, wx, wy);
         if (Math.abs(l.x) > s.cls.L / 2) continue;
+        if (!holed && h > 5 && Math.abs(l.y) < s.cls.B * 0.6) { holed = true; rigHit(this, s, l.x, h, p.gun.cal); }
         const e = hullAt(s.cls, l.x), ss = s.cls.superstr, inSup = l.x > ss[0] && l.x < ss[1] && Math.abs(l.y) < ss[2];
         if (Math.abs(l.y) <= e.hb && h <= Math.max(e.z, inSup ? ss[3] * 0.75 : 0)) {
           const rel = wrap(Math.atan2(nx, ny) - s.hdg);
-          this.credit(p.from, s, () => shellHit(this, s, p, l.x, l.y, h, h > e.z, h < e.z - step * tan * 1.05 && Math.abs(l.y) > e.hb * 0.7, rel), p.gun.id);
+          this.credit(p.from, s, () => shellHit(this, s, p, l.x, l.y, h, h > e.z, h < e.z - step * tan * 1.05 && Math.abs(l.y) > e.hb * 0.7, rel), p.gun.id); if (s.rig && h > e.z - 1 && p.gun.cal > 75) rigHit(this, s, l.x, h, p.gun.cal, true);
           return;
         }
       }

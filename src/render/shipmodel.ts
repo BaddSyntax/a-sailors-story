@@ -1,3 +1,7 @@
+import { RigLayer } from './riglayer.ts';
+import type { Rigging } from '../sim/rigging.ts';
+import { vent } from '../sim/fires.ts';
+import type { Ship } from '../sim/world.ts';
 import * as THREE from 'three';
 import { HatchLayer } from './hatchlayer.ts';
 import { buildHull } from './hulls.ts';
@@ -29,6 +33,8 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i)
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)*.08;}`;
 
 export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; /** scorched places: x, y, radius, how black */ uBurn: { value: THREE.Vector4[] }; uBurns: { value: number }; uSnow: { value: number }; /** water run in over the bow: x of its front, height of the deck at the stem, how much, and its clock */ uWash: { value: THREE.Vector4 }; /** x of its after end nearer the bow, rise of the deck for each metre aft, x of the stem, and how deep it is */ uWashB: { value: THREE.Vector4 }; /** 1 while she floats: nothing above her own waterline is ever drawn as under water */ uDry: { value: number }; /** boxes cut out of the ship while a lift is down or a hangar door is up */ uCutA: { value: THREE.Vector3[] }; uCutB: { value: THREE.Vector3[] }; uCuts: { value: number } }
+/** Blackens the plating and planking where fires burn or have burned. Those below decks show at the opening they vent through. */
+export function scorched(u: ShipUniforms, s: Ship) { const l = s.scorch, n = Math.min(l.length, 16); u.uBurns.value = n; for (let i = 0; i < n; i++) { const b = l[i], [x, y] = b.open ? [b.x, b.y] : vent(s, b.x, b.y); u.uBurn.value[i].set(x, y, b.open ? b.r * 1.15 : b.r * 0.85, b.open ? 1 : 0.8); } }
 
 /** Boxes that can be cut out of one ship at a time. */
 export const CUTS = 12;
@@ -141,6 +147,7 @@ export const riding = (c: ShipClass, i: number) => { const m = c.mounts[i], s = 
 
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
+  /** masts and sails */ rig: RigLayer | null = null;
   root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number; /** part that tips up, its angle, and how long it has had nothing to look at */ tip?: THREE.InstancedMesh; e: number; idle: number; tr?: Tracker; /** set it stands on and turns with */ lead?: number }[] = []; /** turn every director this way instead: bearing from the bow, clockwise, and elevation, rad */ point: { brg: number; elev: number } | null = null; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null; hatches: HatchLayer | null = null; flags: Flags;
   private carry: number[]; private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
@@ -157,6 +164,7 @@ export class ShipModel {
     }
     for (const { s, geo, tip } of a.spins) { const top = tip ? new THREE.InstancedMesh(tip, this.mat, 1) : undefined; if (top) { top.castShadow = top.receiveShadow = true; top.frustumCulled = false; this.body.add(top); } const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1, tip: top, e: 0, idle: 99, tr: s.kind === 'track' && (!s.gear || usesOf(s.gear).length) ? { s } : undefined }); }
     this.spins.forEach((q, i) => { if (q.s.kind !== 'track') return; const j = this.spins.findIndex((o) => o !== q && o.s.kind === 'track' && o.s.z < q.s.z - 0.2 && o.s.z > q.s.z - 9 && Math.hypot(o.s.x - q.s.x, o.s.y - q.s.y) < 0.35 && usesOf(o.s.gear ?? '').length); if (j >= 0 && j !== i) { q.lead = j; q.tr = undefined; } }); this.turn(0, false, [], 0.1);
+    if (a.hull.rigs.length) { this.rig = new RigLayer(a.hull.rigs, this.mat); this.body.add(this.rig.root); }
     if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u, a.hull.geo); this.body.add(this.deck.root); }
     if (GEAR[c.id]) { this.floats = new FloatLayer(this); this.body.add(this.floats.root); }
     if (AMPH[c.id]) { this.well = new WellLayer(c, this.u); this.body.add(this.well.root); this.well.pose(newLanding(c.id)!); }
@@ -204,5 +212,7 @@ const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi]
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); this.hatches?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); for (const q of g.doors) q.dispose(); } }
+  /** Sets masts and sails as they are, and takes down the flags that went with a mast. */
+  sail(r: Rigging, dt: number, wind: number) { if (!this.rig) return; this.rig.pose(r, dt, wind); for (const f of this.flags.root.children) f.visible = !this.rig.lost(r, f.position.x, f.position.z); }
+  dispose() { this.mat.dispose(); this.rig?.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); this.hatches?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); for (const q of g.doors) q.dispose(); } }
 }
