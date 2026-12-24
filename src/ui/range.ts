@@ -5,7 +5,7 @@ import type { ShipClass } from '../sim/shipdef.ts';
 import { Particles, PK } from '../render/particles.ts';
 import { roundsOf } from '../render/rounds.ts';
 import { clamp, DEG, wrap } from '../sim/math.ts';
-import { elevLimits } from '../sim/elevation.ts';
+import { elevLimits, holdElev } from '../sim/elevation.ts';
 import { WEAPONS, type Weapon } from '../sim/weapons.ts';
 import { World, type Ship } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';
@@ -52,7 +52,7 @@ export class TestRange {
   private laid(brg: number, e: number): [number, number] { const v = V(Math.cos(brg) * Math.cos(e), -Math.sin(brg) * Math.cos(e), Math.sin(e)).applyQuaternion(this.m.body.quaternion.clone().invert()); return [Math.atan2(-v.y, v.x), Math.asin(clamp(v.z, -1, 1))]; }
   private speed(w: Weapon) { return Math.max(w.train * 3, 14); }
   private want(i: number) {
-    const d = this.m.c.mounts[i], w = WEAPONS[d.w], rest = (d.stow ?? d.face) * DEG; if (!this.aim) return { brg: rest, elev: 0, bears: false }; const dx = this.aim.x - d.x, dy = this.aim.y - d.y, lim = d.arc * DEG, sea = w.kind === 'gun' ? w.maxElev : w.kind === 'msl' && w.launcher === 'arm' ? 45 : 0, [lo, hi] = w.kind === 'gun' ? elevLimits(w.id) : [0, sea];
+    const d = this.m.c.mounts[i], w = WEAPONS[d.w], rest = (d.stow ?? d.face) * DEG; if (!this.aim) return { brg: rest, elev: w.kind === 'gun' ? holdElev(w.id, 0) : 0, bears: false }; const dx = this.aim.x - d.x, dy = this.aim.y - d.y, lim = d.arc * DEG, sea = w.kind === 'gun' ? w.maxElev : w.kind === 'msl' && w.launcher === 'arm' ? 45 : 0, [lo, hi] = w.kind === 'gun' ? elevLimits(w.id) : [0, sea];
     const [rel, up] = this.laid(Math.atan2(-dy, dx), this.lift >= 0 ? this.lift * sea * DEG : Math.atan2(this.aim.z - d.z, Math.hypot(dx, dy))), off = wrap(rel - d.face * DEG);
     // Tubes and boxes that cannot turn have their own line; what they fire turns onto the target itself.
     const free = !w.train; return { brg: free ? rest : wrap(d.face * DEG + clamp(off, -lim, lim)), elev: clamp(up / DEG, lo, hi), bears: free || Math.abs(off) <= lim + 0.02 };
