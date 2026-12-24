@@ -16,7 +16,7 @@ export class DeckShow {
   w: World; m: ShipModel; root = new THREE.Group(); private pool = new Map<number, { g: THREE.Group; mv: Movers }>(); private geo = new Map<string, THREE.BufferGeometry>(); private mat = planeMaterial(); private acc = 0; private turn = 0; private up = -1; private near = new Set<number>(); /** since when nothing has moved */ private still = 0; /** the show goes on by itself until someone gives an order */ auto = true;
   static fits(id: string) { return !!SHIPS[id].air?.length && (!!specOf(id) || id in GEAR); }
   constructor(m: ShipModel) {
-    this.m = m; const c = m.c; this.w = new World({ title: '', seed: 7, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: c.id in AMPH ? 2.4 : specOf(c.id) ? c.speed * 0.9 : c.speed * 0.4 }] }); const d = this.w.ships[0].deck; if (d && !d.spec.small) d.rota = d.tugs.length ? 40 : 55;
+    this.m = m; if (m.deck) m.deck.stocked = true; const c = m.c; this.w = new World({ title: '', seed: 7, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: c.id in AMPH ? 2.4 : specOf(c.id) ? c.speed * 0.9 : c.speed * 0.4 }] }); const d = this.w.ships[0].deck; if (d && !d.spec.small) d.rota = d.tugs.length ? 40 : 55;
   }
   get speed() { return this.w.ships[0].spd; }
   private send(type: string, n: number) { const w = this.w, s = w.ships[0], p = PLANES[type], l = p.loads.find((q) => q.role === 'cap') ?? p.loads[0]; if (!launch(w, s, type, l.id, n, { x: s.x + 5000, y: s.y + 4000 })) w.flights[w.flights.length - 1].prep = 3; }
