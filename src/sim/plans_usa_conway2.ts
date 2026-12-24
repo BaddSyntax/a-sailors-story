@@ -68,4 +68,26 @@ export const PLANS_USA_CONWAY2: Plan[] = [
     parts: [['h', 7, 78, 0.8, 2.4, { rail: 1 }], ['h', 18, 72, 0.66, 2.3, { rail: 1 }], ['b', 58, 72, 0.56, 'open', 1, { top: 9.8 }], ['f', 40, 13.8, 2.1, 1.9, { cap: 'band', base: 0.5 }], ['f', 48.4, 13.8, 2.1, 1.9, { cap: 'band', base: 0.5 }], ['m', 23, 17, 'pole', { yards: [15, 1.4] }], ['m', 59.6, 22, 'pole', { yards: [18, 2.4] }], ['v', [20, 29.6, 35.6], 0.3, 0.45], ['l', [70], 0, 0.4], ['o', [28], 0.8, 6, 0.5]],
     guns: [['us3_50', 86, 0, 0.2], ['us3_50', 16.6, 0, 0.2], ['us50s', [64, 52, 32], 0.6, 0.1]],
   },
+  {
+    id: 'flusser09', name: 'USS Flusser', num: '20', cls: 'Smith class', nation: 'USA', type: 'DD', year: 1909, dim: [89.5, 7.9, 2.4], t: [700, 900], kts: 30, power: '10,000 shp, 3 shafts, direct-drive turbines', crew: 87, range: '2,800 nm at 10 kts',
+    blurb: 'First of the flivvers, the first American destroyers with turbines and the last that burned coal. They made the crossing in 1917 and spent that winter in the Bay of Biscay looking for submarines.',
+    hull: { z: [0, 1.9, 72.4, 2.2, 72.4, 4.2, 100, 5.1], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.5 },
+    parts: [['h', 22, 27, 0.5, 2.4], ['b', 74, 78.6, 0.5, 'open', 2, { top: 8.6 }], ['f', 43.4, 8, 1.8, 1.5, { base: 0.8 }], ['f', 48.6, 8, 1.8, 1.5, { base: 0.8 }], ['f', 60, 8, 1.8, 1.5, { base: 0.8 }], ['f', 65.2, 8, 1.8, 1.5, { base: 0.8 }], ['m', 72.8, 20, 'pole', { rake: 0.4, yards: [17, 1.7] }], ['m', 17, 19.6, 'pole', { rake: 0.3, yards: [13.2, 1.6] }], ['l', [75.4], 0, 0.8], ['o', [54.6], 0.74, 6.2, 0.6], ['v', [39.6, 52, 56.6], 0.24, 0.32]],
+    guns: [['us3_50', [86.6, 20, 6.8], 0, 0.05], ['us3_50', 69.6, 0.6, 0.05], ['us18td', [32, 12.4], 0, 0.05], ['us18td', 54, 0, 0.05]],
+  },
+  {
+    id: 'burrows11', name: 'USS Burrows', num: '29', cls: 'Paulding class', nation: 'USA', type: 'DD', year: 1911, dim: [89.6, 8, 2.4], t: [742, 887], kts: 29.5, power: '12,000 shp, 3 shafts', crew: 86, range: '3,000 nm at 16 kts',
+    batch: ['paulding', 'Four funnels', 'Each boiler keeps its own funnel, where half the class ran the middle two into one broad one.'],
+    blurb: 'One of the flivvers with four separate funnels. She escorted the first American troops to France in June 1917, and in the twenties the Coast Guard had her to chase rum runners.',
+    hull: { z: [0, 1.9, 72.4, 2.2, 72.4, 4.2, 100, 5.1], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.5 },
+    parts: [['h', 22, 27.6, 0.5, 2.8], ['b', 73.6, 79, 0.5, 'open', 2, { top: 8.8 }], ['f', 46.2, 9, 1.7, 1.5, { base: 0.8, rake: 0.2 }], ['f', 51.8, 9, 1.7, 1.5, { base: 0.8, rake: 0.2 }], ['f', 57.4, 9, 1.7, 1.5, { base: 0.8, rake: 0.2 }], ['f', 63, 9, 1.7, 1.5, { base: 0.8, rake: 0.2 }], ['m', 72.6, 27, 'pole', { rake: 0.4, yards: [18, 1.9] }], ['m', 21.2, 26, 'pole', { rake: 0.8, yards: [16.2, 1.6] }], ['l', [24], 0, 1], ['l', [74.6], 0, 0.8], ['o', [54.6], 0.74, 6.2, 0.6], ['v', [37.6, 42.4, 68.6], 0.24, 0.32]],
+    guns: [['us3_50', [86.6, 18, 7.4], 0, 0.05], ['us3_50', 69.8, 0.6, 0.05], ['us18tt', [33, 12.6, 40.4], 0, 0.05]],
+  },
+  {
+    id: 'aylwin13', name: 'USS Aylwin', num: '47', cls: 'Cassin class', nation: 'USA', type: 'DD', year: 1914, dim: [93.1, 9.2, 3], t: [1010, 1235], kts: 29, power: '16,000 shp, 2 shafts, turbines and a cruising engine', crew: 98, range: '2,500 nm at 15 kts',
+    blurb: 'The first of the thousand tonners, half as big again as the flivvers, with 4-inch guns and four pairs of torpedo tubes. Aylwin hunted submarines off the English coast with listening gear in 1918.',
+    hull: { z: [0, 2.9, 72, 2.9, 72, 4.9, 100, 5.5], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.6 },
+    parts: [['h', 13, 20.4, 0.5, 2], ['b', 74, 79.6, 0.5, 'open', 2, { top: 9 }], ['f', 45.2, 9.2, 1.8, 1.6, { base: 0.8 }], ['f', 52.4, 9.2, 1.8, 1.6, { base: 0.8 }], ['f', 59, 9.2, 1.8, 1.6, { base: 0.8 }], ['f', 65.8, 9.2, 1.8, 1.6, { base: 0.8 }], ['m', 72, 28, 'pole', { rake: 0.5, yards: [19, 1.7] }], ['m', 16.4, 27, 'pole', { rake: 0.4, yards: [18, 1.6] }], ['l', [75.4], 0, 0.8], ['o', [55.8], 0.74, 6.6, 0.6], ['v', [40, 49, 62.4], 0.3, 0.32]],
+    guns: [['us4_50', [85.4, 8.8], 0, 0.05], ['us4_50', 69, 0.6, 0.05], ['us18tt', [36, 25], 0.66, 0.05]],
+  },
 ];
