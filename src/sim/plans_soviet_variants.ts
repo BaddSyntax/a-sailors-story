@@ -104,7 +104,7 @@ export const PLANS_SOVIET_VARIANTS: Plan[] = [
     id: 'osa1', name: 'R-24', cls: 'Osa class, Project 205 (Osa I)', batch: ['osa1', 'Osa I', 'Four P-15 missiles in large ribbed boxes, launched from rails over the side decks.'], nation: 'USSR', type: 'PG', role: 'Missile boat', year: 1962, dim: [38.6, 7.6, 1.8], t: [168, 209], kts: 38.5, power: '12,000 bhp diesel, 3 shafts', crew: 26, range: '800 nm at 30 kts',
     blurb: 'The Komar had shown that a torpedo boat could carry missiles, and the Osa was the boat drawn round four of them. More than four hundred were built with the later batch, and twenty navies sailed them.',
     hull: { z: [0, 1.7, 40, 1.9, 60, 2.1, 80, 2.4, 100, 2.6], rake: 1.8, bow: 'raked', stern: 'transom', ports: 0, sd: 0.84 },
-    parts: [['h', 14.6, 50, 0.2, 2.1], ['h', 55, 69.4, 0.4, 2.4, { ch: 0.5 }], ['b', 56.6, 67.6, 0.36, 'late', 1, { top: 5.4 }], ['h', 17, 22.4, 0.16, 0.9], ['g', 'drumtilt', 19.8, 0, 0.3], ['m', 54, 9.8, 'lattice', { at: 9.6, r: 0.4, yards: [8, 1.4] }], ['g', 'squaretie', 54, 0, 10], ['v', [36], 0.12, 0.25]],
+    parts: [['h', 14.6, 50, 0.18, 2.1], ['h', 55, 69.4, 0.4, 2.4, { ch: 0.5 }], ['b', 56.6, 67.6, 0.36, 'late', 1, { top: 5.4 }], ['h', 17, 22.4, 0.16, 0.9], ['g', 'drumtilt', 19.8, 0, 0.3], ['m', 54, 9.8, 'lattice', { at: 9.6, r: 0.4, yards: [8, 1.4] }], ['g', 'squaretie', 54, 0, 10], ['v', [36], 0.12, 0.25]],
     guns: [['ru30t', [6.6, 76], 0, 0.1], ['ssn2', 20.4, 0.7, 0.05, { face: 2 }], ['ssn2', 47, 0.7, 0.05, { face: 2 }]],
   },
 ];
