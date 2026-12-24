@@ -114,11 +114,11 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
   udaloy: cls({
     id: 'udaloy', name: 'Udaloy', cls: 'Project 1155 Fregat', nation: 'USSR', era: 'Cold War', type: 'DD', year: 1985,
     blurb: 'The Soviet answer to Spruance: big sonar, two Helix helicopters, and Rastrub rockets that drop a torpedo on a submarine fifty kilometres away.',
-    L: 163.5, B: 19.3, T: 6.2, std: 6930, full: 7900, speed: 32, power: '120,000 shp, 4 gas turbines, 2 shafts', crew: 249, range: '10,500 nm at 14 kts', air: [['ka27', 2]], belt: 0, deck: 0, turret: 5, tds: 0, hull: udaHull, citadel: [-40, 40], superstr: [-62, 32, 8, 14], eye: 25, top: 38, turn: 800, accel: 0.15,
+    L: 163.5, B: 19.3, T: 6.2, std: 6930, full: 7900, speed: 32, power: '120,000 shp, 4 gas turbines, 2 shafts', crew: 249, range: '10,500 nm at 14 kts', air: [['ka27', 2]], belt: 0, deck: 0, turret: 5, tds: 0, hull: [[0, 0.86, 0.6, 3.2], [0.015, 0.95, 0.68, 3.2], [0.04, 1, 0.77, 3.2], [0.15, 1, 0.92, 3.1], [0.25, 1, 0.98, 3.1], [0.335, 1, 1, 3.1], [0.347, 1, 1, 5.9], [0.5, 1, 0.99, 6], [0.6, 1, 0.92, 6.5], [0.68, 1, 0.8, 7.1], [0.75, 0.98, 0.66, 7.6], [0.8, 0.92, 0.54, 8], [0.85, 0.82, 0.41, 8.35], [0.9, 0.67, 0.26, 8.6], [0.94, 0.49, 0.14, 8.8], [0.97, 0.29, 0.055, 8.9], [0.985, 0.17, 0.02, 9], [1, 0.02, 0, 9]], citadel: [-40, 40], superstr: [-62, 32, 8, 14], eye: 25, top: 38, turn: 800, accel: 0.15,
     radar: [{ name: 'MR-212 surface search', range: 45, h: 28, fc: false }, { name: 'MR-145 fire control', range: 36, h: 18, fc: true }], airR: 230, sonar: { active: 16000, passive: 22000 }, tow: { name: 'MG-345 towed sonar', gain: 1.7, max: 15 }, ecm: 0.38, chaff: 30, decoys: 6, defense: 4, noise: 0.6, searchlights: 1, smoke: false,
     mounts: [
-      one('ru100_59', 46, 0, 8.4, 0, 145, 'gun'), one('ru100_59', 35.4, 0, 10.4, 0, 142, 'gun'), ...two('ssn14', 22.5, 7.6, 9.6, 8, 180, 'metel'), one('san9', 60, 0, 9.2, 0, 180, 'kinzhal'), one('san9', -36.5, 0, 9.3, 0, 180, 'kinzhal'),
-      ...pair('ak630', -6.5, 7.2, 9.2, 100, 110, 'ciws'), ...pair('ak630', -10.5, 7.2, 9.2, 100, 110, 'ciws'), ...two('rbu6000', -42, 5.6, 12.2, 150, 170, 'rbu'), ...two('ru533t4', -28.5, 7.2, 6.3, 90, 75, 'tt'),
+      one('ru100_59', 46, 0, 8.3, 0, 145, 'gun'), one('ru100_59', 36, 0, 10.5, 0, 142, 'gun'), ...two('ssn14', 22.8, 7.2, 7.4, 0, 180, 'metel'), one('san9', 58.6, 0, 9.5, 0, 180, 'kinzhal'), one('san9', -36.6, 0, 8.2, 0, 180, 'kinzhal'),
+      ...pair('ak630', -25.6, 7.8, 8.35, 100, 110, 'ciws'), ...pair('ak630', -11.6, 7.8, 8.35, 100, 110, 'ciws'), ...two('rbu6000', -42.4, 5, 9.9, 150, 170, 'rbu'), ...two('ru533t4', -35, 7.2, 3.3, 90, 75, 'tt').map((m) => ({ ...m, stow: 0 })),
     ],
   }, { ...SU, metel: 'Rastrub (SS-N-14)', kinzhal: 'Kinzhal (SA-N-9)', tt: '53 cm torpedoes' }),
 

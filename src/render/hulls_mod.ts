@@ -2,8 +2,7 @@ import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import { glaze, slab } from './hulls_escort.ts';
-import { udaloy } from './hulls_soviet.ts';
-import { sovremennyy } from './hulls_rus.ts';
+import { sovremennyy, udaloy } from './hulls_rus.ts';
 import { dome } from './mounts_mod.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
@@ -99,5 +98,5 @@ type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 export const FLEET_MOD: Record<string, Entry> = {
   nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
   sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-11.8, 0, 17.4]] },
-  udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.8, 2.7, 17.6], [-0.8, -2.7, 17.6], [-21.3, 2.7, 16.6], [-21.3, -2.7, 16.6]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
+  udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.4, 3.2, 17.6], [-0.4, -3.2, 17.6], [-20.6, 3.2, 16], [-20.6, -3.2, 16]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
 };
