@@ -34,14 +34,6 @@ export const FLEET_CV: Record<string, ShipClass> = {
     radar: [r('Type 992 surface search', 45, 38), r('Type 909 fire control', 36, 28, true)], airR: 270, sonar: { active: 8000, passive: 9000 }, ecm: 0.4, chaff: 32, decoys: 6, defense: 3, noise: 0.7, searchlights: 0, smoke: false,
     mounts: [at('seadart', 82, -5, 14.8, 0, 140, 'dart'), at('phalanx', 95, 0, 12.9, 0, 140, 'ciws'), at('phalanx', -98, -13, 14.6, 180, 140, 'ciws')],
   }, UK),
-  tarawa: build({
-    id: 'tarawa', name: 'USS Tarawa', cls: 'Tarawa class', nation: 'USA', era: 'Cold War', type: 'CV', year: 1988,
-    blurb: 'Built to put a battalion of Marines ashore by helicopter and landing craft. Here she is loaded as a sea control ship: twenty Harriers and six Seahawks, all of them lifting straight off her deck.',
-    L: 254, B: 32.5, T: 7.9, std: 25588, full: 39967, speed: 24, power: '70,000 shp, 2 boilers, 2 shafts', crew: 964, range: '10,000 nm at 20 kts', air: [['av8b', 20], ['sh60', 6]],
-    belt: 0, deck: 0, turret: 0, tds: 0.2, hull: form({ bow: 0.36, run: 0.2, stern: 0.94, swl: 0.8, z: [12, 12.4, 14.4], full: 2.7 }), citadel: [-66, 66], superstr: [-120, 118, 15, 22], eye: 32, top: 53, turn: 800, accel: 0.05, deckBeam: 18,
-    radar: [r('SPS-10 surface search', 48, 46), r('SPG-60 fire control', 40, 38, true)], airR: 380, ecm: 0.4, chaff: 40, decoys: 6, defense: 3, noise: 1.1, searchlights: 0, smoke: false,
-    mounts: [at('us5_54', 119, 11.6, 14.6, -8, 130, 'g127'), at('us5_54', 119, -11.6, 14.6, 8, 130, 'g127'), at('us5_54', -122, -13.6, 14.2, 160, 120, 'g127'), at('ssparrow', 44, -9.4, 19.6, 20, 130, 'sam'), at('ssparrow', -122.4, 13, 14.2, -160, 130, 'sam'), at('phalanx', 33, -9.8, 28.6, 20, 140, 'ciws'), at('phalanx', -40, -13, 25.4, 170, 140, 'ciws')],
-  }, USN),
   kiev: build({
     id: 'kiev', name: 'Kiev', cls: 'Project 1143 Krechyet', nation: 'USSR', era: 'Cold War', type: 'CV', year: 1977,
     blurb: 'Half missile cruiser, half aircraft carrier. Officially a "heavy aircraft-carrying cruiser", so that she could pass the Turkish Straits.',
