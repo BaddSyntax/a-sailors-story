@@ -4,7 +4,7 @@ import { World, DT } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { launch, recall } from '../sim/air.ts';
-import { aboard, BOLT, DECKS, SHARE, TUG } from '../sim/deck.ts';
+import { aboard, BOLT, DECKS, newDeck, SHARE, TUG } from '../sim/deck.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { DeckShow } from '../ui/deckshow.ts';
 import { PLANES } from '../sim/planedefs.ts';
@@ -29,6 +29,11 @@ for (const id of Object.keys(DECKS)) test(`${id}: aircraft never touch on deck, 
 });
 test('parked aircraft have room on every deck', () => {
   for (const [id, s] of Object.entries(DECKS)) for (const l of [s.park, s.helo]) for (let a = 0; a < l.length; a++) for (let b = a + 1; b < l.length; b++) assert.ok(!meets(foot(l[a].t, false), l[a].x, l[a].y, l[a].r, foot(l[b].t, false), l[b].x, l[b].y, l[b].r, 0.3), `${id} ${a} ${b}`);
+});
+test('no tractor starts inside an aircraft, the island or another tractor', () => {
+  const T = box(TUG.l / 2, TUG.w / 2), bad: string[] = []; for (const id of Object.keys(DECKS)) { if (!SHIPS[id]?.air) continue; const d = newDeck(id, SHIPS[id].air)!; d.tugs.forEach((t, k) => {
+    for (const p of d.planes) if (p.low < 0.5 && meets(T, t.x, t.y, t.r, foot(p.type, !p.folded), p.x, p.y, p.r, 0.3)) bad.push(`${id}: tractor ${k} in ${p.type} at ${p.x},${p.y}`); for (const q of d.spec.walls ?? []) if (meets(T, t.x, t.y, t.r, box(q.l / 2, q.w / 2), q.x, q.y, 0)) bad.push(`${id}: tractor ${k} in the island`); for (const o of d.tugs.slice(k + 1)) if (meets(T, t.x, t.y, t.r, T, o.x, o.y, o.r)) bad.push(`${id}: two tractors`);
+  }); } assert.deepEqual(bad, []);
 });
 /** The encyclopedia's own flying display, without a picture. */
 const show = (id: string) => new DeckShow({ c: SHIPS[id], deck: null, floats: null } as unknown as ConstructorParameters<typeof DeckShow>[0]);
