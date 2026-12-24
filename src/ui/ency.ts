@@ -4,6 +4,7 @@ import type { Look, Showroom } from './showroom.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { className } from '../sim/classnames.ts';
+import { byName, listName } from '../sim/listing.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { Gear } from '../sim/gear.ts';
 import { PLANES } from '../sim/planedefs.ts';
@@ -80,7 +81,7 @@ export class Ency {
     const sens = c.radar.map((r) => { const g = gearNamed(r.name, c.nation); if (g) seen.add(g.id); return row('Radar', `${g ? link('g:' + g.id, r.name) : esc(r.name)}<br>${dim(`${r.range} km on a large ship`)}`); });
     if (c.sonar) sens.push(row('Sonar', `${c.sonar.active ? `Active ${km(c.sonar.active)}, p` : 'P'}assive up to ${(c.sonar.passive / 1000).toFixed(0)} km`)); if (c.tow) { const g = gearNamed(c.tow.name, c.nation); if (g) seen.add(g.id); sens.push(row('Towed', g ? link('g:' + g.id, c.tow.name) : esc(c.tow.name))); }
     const rest = [...set].filter(([g]) => !seen.has(g)).map(([g, n]) => [GEARS[g], n] as const).sort((a, b) => Object.keys(KINDS).indexOf(gearSection(a[0])) - Object.keys(KINDS).indexOf(gearSection(b[0]))).map(([g, n]) => row(n > 1 ? `${n} ×` : '1 ×', `${link('g:' + g.id, g.name)}<br>${dim(esc(g.job))}`));
-    return title(classLine(c), `${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}. Shown: ${c.name}, ${c.year}`, c.blurb) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
+    return title(listName(c), `${classLine(c)}, ${c.role ?? TYPE_NAME[c.type]}, ${c.nation}${/^(Project|Type)/.test(c.cls) && !c.cls.startsWith(className(c)) ? ', ' + c.cls.replace(/ \(.*/, '') : ''}`, c.blurb) + `<button class="td" data-d="${c.id}">Test drive<small>A dozen targets that lie still and never shoot back</small></button>`
       + table([row('Length', c.L.toFixed(1) + ' m'), row('Beam', c.B.toFixed(1) + ' m'), row('Draft', c.T.toFixed(1) + ' m'), row('Displacement', `${c.std.toLocaleString()} t standard, ${c.full.toLocaleString()} t ${c.type === 'SS' ? 'submerged' : 'full load'}`), row('Speed', c.speed + ' kts' + (c.subSpeed ? `, ${c.subSpeed} kts submerged` : '')), row('Machinery', c.power), row('Range', c.range), row('Crew', c.crew.toLocaleString()), ...(c.belt ? [row('Armor', `Belt ${c.belt} mm, deck ${c.deck} mm, turrets ${c.turret} mm`)] : []), ...(c.maxDepth ? [row('Diving depth', c.maxDepth + ' m')] : [])])
       + part('Weapons', arms) + part('Aircraft', (c.air ?? []).map(([a, n]) => row(`${n} ×`, `${link('p:' + a, PLANES[a].name)}<br>${dim(PLANES[a].job)}`))) + part('Sensors', sens) + part('Radars, directors and electronics fitted', rest);
   }
@@ -88,14 +89,14 @@ export class Ency {
     const c = PLANES[id], k = (v: number) => `${Math.round(v / KTS)} kts`;
     return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
       + part('Loads', c.loads.map((l) => `<tr><td>${esc(l.label)}${l.stores.length ? '<br>' + l.stores.map((s) => `${dim(s.n + ' ×')} ${link('w:' + s.w, ARMS[s.w].name)}`).join('<br>') : ''}</td></tr>`))
-      + part('Carried by', Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id)).map((s) => row(`${s.air!.find((a) => a[0] === id)![1]} ×`, link(s.id, className(s)))));
+      + part('Carried by', Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id)).sort(byName).map((s) => row(`${s.air!.find((a) => a[0] === id)![1]} ×`, link(s.id, listName(s)))));
   }
   private weapon(id: string) {
     const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id), planes = planesWith(id);
     return title(q.name, `${armType(q)}, ${i.nation}, ${i.year}${i.designation !== q.name ? '. ' + i.designation : ''}`, i.description ?? '')
       + (rs.length ? `<h3>What it fires</h3><div class="rds">${rs.map((r, n) => `<button data-r="${n}">${esc(r.name)}<small>${esc(r.kind)}, ${kg(r.mass)}</small></button>`).join('')}</div>` : '') + part('Figures', figures(id).map(([a, b]) => row(a, esc(b))))
       + (gun.length ? `<h3>Penetration</h3><table class="pen"><tr><th>Range</th><th>Side</th><th>Deck</th><th>Strikes at</th><th>Flight</th></tr>${gun.map((g) => `<tr><td>${g.range / 1000} km</td><td>${Math.round(g.belt)} mm</td><td>${Math.round(g.deck)} mm</td><td>${Math.round(g.v)} m/s</td><td>${Math.round(g.tof)} s</td></tr>`).join('')}</table>` : '')
-      + part('Carried by', ships.map(([s, n]) => row(`${n} ×`, link(s.id, className(s))))) + part('Dropped or fired from', planes.map((p) => row(p.nation, link('p:' + p.id, p.name)))) + (ships.length || planes.length ? '' : '<p class="dm">Nothing in the game carries this yet.</p>');
+      + part('Carried by', [...ships].sort((a, b) => byName(a[0], b[0])).map(([s, n]) => row(`${n} ×`, link(s.id, listName(s))))) + part('Dropped or fired from', planes.map((p) => row(p.nation, link('p:' + p.id, p.name)))) + (ships.length || planes.length ? '' : '<p class="dm">Nothing in the game carries this yet.</p>');
   }
   private gear(g: Gear) {
     const how = { spin: 'Turns all the time', track: 'Turns to follow a target', fixed: 'Fixed' }[g.move];
@@ -104,7 +105,7 @@ export class Ency {
   /** Fill in the ships that carry a set, building a hull at a time so that the picture keeps moving. */
   private carriers(id: string) {
     const job = this.job, near = GEARS[id].nation, left = Object.values(SHIPS).sort((a, b) => +(b.nation === near) - +(a.nation === near)), got: [ShipClass, number][] = [];
-    const put = (done: boolean) => { const el = this.page?.querySelector('#carry'); if (!el) return; got.sort((a, b) => className(a[0]).localeCompare(className(b[0]))); el.innerHTML = table(got.map(([s, n]) => row(n ? `${n} ×` : '', link(s.id, className(s))))) + (done ? (got.length ? '' : 'No ship in the game carries this yet.') : 'Looking through the fleet…'); };
+    const put = (done: boolean) => { const el = this.page?.querySelector('#carry'); if (!el) return; got.sort((a, b) => byName(a[0], b[0])); el.innerHTML = table(got.map(([s, n]) => row(n ? `${n} ×` : '', link(s.id, listName(s))))) + (done ? (got.length ? '' : 'No ship in the game carries this yet.') : 'Looking through the fleet…'); };
     const go = () => { if (job !== this.job || !this.page?.isConnected) return; const t = performance.now(); let hit = false; while (left.length && performance.now() - t < 12) { const c = left.shift()!, n = gearOf(c).get(id); if (n !== undefined) { got.push([c, n]); hit = true; } } if (hit || !left.length) put(!left.length); if (left.length) setTimeout(go, 30); }; setTimeout(go, 200);
   }
 }

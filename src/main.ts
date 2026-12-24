@@ -78,7 +78,7 @@ const menuBattle = (): Setup => {
 // ---- Menus -------------------------------------------------------------------------------
 function menu() {
   mode = 'menu'; me = null; sel = -1; paused = false; speed = 0; load(menuBattle()); world.over = 0; view.mpp = targetMpp = clamp((world.ships[0].cls.L * 1.75) / innerWidth, 0.09, 0.8);
-  const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="t">Tutorials</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav><small class="ver">Version ${__VERSION__}, build ${__BUILD__} (${__BUILT__})</small><small class="who">${world.ships[0].name}<br>${classLine(world.ships[0].cls)}</small></div>`);
+  const m = h(`<div class="menu"><h1>A Sailor's Story</h1><p>One ship, true scale, real guns.</p><nav><button id="b">Battle</button><button id="t">Tutorials</button><button id="w">Watch</button><button id="ed">Mission editor</button><button id="e">Encyclopedia</button><button id="o">Options</button></nav><small class="ver">Version ${__VERSION__}, build ${__BUILD__} (${__BUILT__})</small><small class="who">${world.ships[0].cls.year} ${world.ships[0].name.replace(/ \([^)]*\)$/, '')}<br>${classLine(world.ships[0].cls)}</small></div>`);
   click(m, '#b', battles); click(m, '#t', lessons); click(m, '#w', watch); click(m, '#ed', () => editor()); click(m, '#e', () => { mode = 'ency'; ency.open('iowa'); }); click(m, '#o', options); show(m);
 }
 let tut: Tutor | null = null;

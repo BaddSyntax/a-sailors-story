@@ -4,7 +4,7 @@ import { SHIPS } from '../sim/ships.ts';
 import { byName, hullNo, listName } from '../sim/listing.ts';
 
 const all = Object.values(SHIPS);
-test('ships are listed by name and year', () => { assert.equal(listName(SHIPS.iowa), 'USS Iowa (BB-61), 1944'); assert.match(listName(SHIPS.warspite), /^HMS Warspite, \d{4}$/); for (const c of all) assert.match(listName(c), /, \d{4}$/); });
+test('ships are shown with the year first, and no two alike', () => { assert.equal(listName(SHIPS.iowa), '1944 USS Iowa (BB-61)'); assert.match(listName(SHIPS.warspite), /^\d{4} HMS Warspite$/); const seen = new Map<string, string>(); for (const c of all) { const n = listName(c); assert.match(n, /^\d{4} \S/); assert.ok(!seen.has(n), `${n}: ${seen.get(n)} and ${c.id}`); seen.set(n, c.id); } });
 test('American ships run by hull number, the rest by name', () => {
   const cv = all.filter((c) => /^CV/.test(hullNo(c) ?? '') && !/^CVE/.test(hullNo(c)!)).sort(byName).map((c) => +hullNo(c)!.split('-')[1]); assert.deepEqual(cv, [...cv].sort((a, b) => a - b)); assert.ok(cv.length > 15);
   const uk = all.filter((c) => c.nation === 'Britain').sort(byName).map((c) => c.name.replace(/^HMS /, '')); assert.ok(uk.indexOf('Ark Royal') < uk.indexOf('Hood') && uk.indexOf('Hood') < uk.indexOf('Warspite'));
