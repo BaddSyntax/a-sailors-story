@@ -29,6 +29,11 @@ test('helicopters set troops down, come back, and every man is counted', () => {
   const w = isle([own('wasp')]), s = w.ships[0], z = w.zones[0], all = s.landing!.hold; const g = w.ground!; for (const q of g.sites) if (q.kind === 'aa' || q.goal === 0) q.men = 0; const p = fromShore(z, 0, -260);
   assert.match(flyTroops(w, s, 'sh60', 4, 0, 3000)!, /dry land/); assert.equal(flyTroops(w, s, 'sh60', 4, p.x, p.y), null); assert.equal(s.landing!.hold, all - 20); run(w, 2400, () => { if (w.tick % 100 === 0) assert.equal(men(w), all); return w.landed[0] >= 20 && !w.planes.length; }); assert.equal(w.landed[0], 20); assert.ok(strength(g) > 0); assert.equal(w.planes.length, 0);
 });
+test('America has no landing craft, and lands her troops by Osprey and Super Stallion', () => {
+  const w = isle([own('america')]), s = w.ships[0], z = w.zones[0], all = s.landing!.hold, part = 8 * LIFT.mv22 + 2 * LIFT.ch53e; for (const q of w.ground!.sites) if (q.kind === 'aa' || q.goal === 0) q.men = 0; const p = fromShore(z, 0, -260);
+  assert.ok(landTroops(w, s, 0, 5000)); assert.equal(flyTroops(w, s, 'mv22', 8, p.x, p.y), null); assert.equal(flyTroops(w, s, 'ch53e', 2, p.x, p.y), null); assert.equal(s.landing!.hold, all - part);
+  run(w, 3600, () => { if (w.tick % 100 === 0) assert.equal(men(w), all); return w.landed[0] >= part && !w.planes.length; }); assert.equal(w.landed[0], part); assert.equal(w.planes.length, 0);
+});
 test('tractors stay aboard in a heavy sea, air-cushion craft go', () => {
   const w = isle([own('wasp')], 5), s = w.ships[0], m = meansOf(w, 0); assert.match(m.find((q) => q.type === 'lvtp7')!.no!, /rough/); assert.equal(m.find((q) => q.type === 'lcac')!.no, null); assert.match(landTroops(w, s, 0, 7600, 'lvtp7')!, /rough/); assert.equal(sendTroops(w, m.find((q) => q.type === 'lcac')!, 1, 0, 7600), null); run(w, 900); assert.ok(w.craft.length > 0); assert.ok(w.craft.every((c) => c.def.id === 'lcac'));
 });
