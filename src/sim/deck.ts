@@ -89,7 +89,7 @@ const isHelo = (p: { type: string }) => PLANES[p.type].kind === 'helo';
 /** Distance behind an aircraft on the catapult to the hinge of its blast deflector, and the size of the deflector. */
 export const JBD = { d: 12.2, l: 3.7, w: 10.8 };
 /** Jets that take off and land straight up and down, on ships marked out for it. */
-const JUMP = new Set(['yak38', 'sharrier', 'av8b']);
+const JUMP = new Set(['yak38', 'sharrier', 'av8b', 'f35b', 'harriergr', 'harriergr3']);
 /** Escorts with a landing spot get by with the same rules as a carrier: one spot, and a hangar or a lift. */
 const small = new Map<string, DeckSpec>();
 export function specOf(id: string): DeckSpec | undefined {
