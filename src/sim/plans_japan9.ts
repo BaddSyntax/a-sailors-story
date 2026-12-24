@@ -82,6 +82,13 @@ export const PLANS_JAPAN9: Plan[] = [
     guns: [['uk12pdr', 73.6, 0, 0.1], ['us57_45', [66], 0.76, 0.05], ['us57_45', [42.4], 0.76, 0.05], ['us57_45', 6, 0, 0.05], ['it450t', [28, 17.6], 0, 0.05]],
   },
   {
+    id: 'harusame03', name: 'Harusame (1903)', cls: 'Harusame class (1902)', nation: 'Japan', type: 'DD', role: 'Destroyer', year: 1903, dim: [71.4, 6.6, 1.8], t: [375, 435], kts: 29, power: '6,000 ihp, 2 shafts, triple expansion', crew: 55, range: '1,200 nm at 15 kts',
+    blurb: 'The first destroyers built in Japan, taking what the yards at Yokosuka and Kure liked best from their British boats. Seven were made, and Hayatori was lost on mines off Port Arthur within three months of joining the war.',
+    hull: { z: [0, 2, 60, 2.2, 78, 3, 90, 3.2, 100, 3], rake: 0.3, form: 'dd', bow: 'plumb', stern: 'round', ports: 1 },
+    parts: [['h', 70, 78, 0.56, 1.7, { r: 1 }], ['b', 71.4, 76.6, 0.62, 'fly', 1, { top: 6.8 }], ['f', 44.6, 7, 1.6, 1.4], ['f', 54, 7, 1.6, 1.4], ['f', 59, 7, 1.6, 1.4], ['f', 66, 7.2, 1.6, 1.4], ['m', 69, 17, 'pole', { yards: [12.4, 1.6] }], ['o', [49.4, 62.4], 0.72, 6, 0.5], ['v', [40, 56.4, 63], 0.3, 0.4]],
+    guns: [['uk12pdr', 78, 0, 0.1], ['uk12pdr', 6, 0, 0.05], ['us57_45', [68, 47.6], 0.76, 0.05], ['it450t', [31, 17], 0, 0.05]],
+  },
+  {
     id: 'kongo77', name: 'Kongo (1878)', cls: 'Kongo class (1877)', nation: 'Japan', type: 'CA', role: 'Armored corvette', year: 1878, paint: 'victorian', dim: [73, 12.4, 5.3], t: [2200, 2250], kts: 14, power: '2,500 ihp, 1 shaft, horizontal compound', crew: 308, range: '3,100 nm at 10 kts', arm: [114, 0, 0],
     blurb: 'Built on the Humber to the plans of Edward Reed. Her sister Hiei was caught among the Chinese battleships at the Yalu and came through on fire. In 1890 the two had taken home to Turkey the last survivors of the lost frigate Ertugrul.',
     flush: 1, hull: { z: [0, 5.4, 40, 4.8, 76, 5, 100, 6.4], rake: 3.8, bow: 'clipper', stern: 'counter', over: 3, form: 'cr', ports: 0, plank: true },
@@ -99,7 +106,7 @@ export const PLANS_JAPAN9: Plan[] = [
     id: 'miura', name: 'Miura', num: '4151', cls: 'Miura class', nation: 'Japan', type: 'AK', role: 'Tank landing ship', year: 1975, dim: [98, 14, 3], t: [2000, 3200], kts: 14, power: '4,400 bhp, 2 shafts, diesel', crew: 118, range: '4,300 nm at 12 kts',
     blurb: 'The first landing ships that postwar Japan drew for itself to any size. Each put 180 soldiers, ten tanks and two landing craft on a beach, and in practice they mostly carried relief stores and engineers to the islands.',
     hull: { z: [0, 5, 18, 4.8, 64, 4.8, 80, 6.6, 100, 8.2], rake: 6, bow: 'raked', stern: 'transom', form: 'mod', ports: 1, sd: 0.86, full: 2.6 },
-    parts: [['h', 16, 48, 0.66, 2.5], ['h', 22, 46, 0.6, 2.4], ['b', 38, 47.4, 0.7, 'late', 1, { top: 14.6 }], ['f', 27, 15, 6, 3, { rake: 0.6 }], ['m', 37, 27, 'lattice', { yards: [21, 3] }], ['g', 'ops16', 37, 0, 22], ['o', [30], 0.88, 11, 2.4], ['k', 60, 0.8, 6, 6], ['h', 52, 74, 0.5, 0.4], ['v', [20], 0.3, 0.4]],
+    parts: [['h', 16, 48, 0.66, 2.5], ['h', 22, 46, 0.6, 2.4], ['b', 38, 47.4, 0.7, 'late', 1, { top: 14.6 }], ['f', 27, 15, 6, 3, { rake: 0.6 }], ['m', 37, 27, 'lattice', { yards: [21, 3] }], ['g', 'ops16', 37, 0, 22], ['k', 60, 0.8, 6, 6], ['h', 52, 74, 0.5, 0.4], ['v', [20], 0.3, 0.4]],
     guns: [['us3_50t', 91, 0, 0.1], ['us40t', 8.6, 0, 0.1]],
   },
 ];
