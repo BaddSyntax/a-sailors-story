@@ -33,5 +33,6 @@ gun('uk6_45t', '6"/45 BL Mk VII twin', { cal: 152.4, len: 45, mass: 45.4, v0: 77
 gun('uk55_50', '5.5"/50 BL Mk I', { cal: 139.7, len: 50, mass: 37.2, v0: 850, maxElev: 25, maxRange: 16250, rof: 10, barrels: 1, rounds: 150, size: 2.6 });
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);
 like('uk18s', 'det1', { name: '18" single deck tube', speed: 30, range: 1500, warhead: 90, engage: 1100, rounds: 2 } as Partial<Weapon>);
+like('uk21s', 'det1', { name: '21" single deck tube', speed: 45, range: 4115, warhead: 181, rounds: 2 } as Partial<Weapon>);
 like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
