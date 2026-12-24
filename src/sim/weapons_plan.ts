@@ -110,7 +110,6 @@ like('uk14t', 'uk18b', { name: '14" submerged tube', range: 550, speed: 24, warh
 like('uk18s', 'det1', { name: '18" single deck tube', speed: 30, range: 1500, warhead: 90, engage: 1100, rounds: 2 } as Partial<Weapon>);
 like('uk21s', 'det1', { name: '21" single deck tube', speed: 45, range: 4115, warhead: 181, rounds: 2 } as Partial<Weapon>);
 like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partial<Weapon>);
-like('t93q5', 't93q', { name: '61 cm Type 93 quintuple', tubes: 5, rounds: 5, size: 2.7 } as Partial<Weapon>);
 like('jp12_45t', 'jp12_45h', { name: '12 cm/45 10th Year high-angle twin', barrels: 2, rounds: 400, size: 2.6, icon: 'dual' } as Partial<Weapon>);
 like('ru450tr', 'it450t', { name: '450 mm triple tubes', tubes: 3, rounds: 3, size: 1.9 } as Partial<Weapon>);
 like('ru450t', 'it450t', { name: '450 mm twin tubes' } as Partial<Weapon>);

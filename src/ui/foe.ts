@@ -11,7 +11,7 @@ export const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 export const km = (m: number) => (m >= 100000 ? `${Math.round(m / 1000)} km` : `${(m / 1000).toFixed(1)} km`);
 export const floodOf = (s: Ship) => clamp(s.flood.reduce((a, b) => a + b, 0) / 10 / LIMIT(s), 0, 1);
 /** Seen well enough to be known: with the eye, or on the practice range. */
-export const known = (w: World, me: Ship, o: Ship) => o.target || w.contact(me.side, o.id)?.src === 'visual';
+export const known = (w: World, me: Ship, o: Ship) => (o.target && !w.veiled) || w.contact(me.side, o.id)?.src === 'visual';
 
 /** What can be seen to be wrong with a ship, worst first. */
 export function state(s: Ship): string[] {

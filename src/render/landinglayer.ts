@@ -6,6 +6,7 @@ import { loneUniforms, shipMaterial } from './shipmodel.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { PK } from './particles.ts';
 import type { View } from './view.ts';
+import { IslandLayer, isleGround } from './islandlayer.ts';
 import { AMPH, CRAFT, LAND, fromShore, shoreAt } from '../sim/landing.ts';
 import type { Craft, Landing, Zone } from '../sim/landing.ts';
 import { hullAt } from '../sim/ships.ts';
@@ -27,7 +28,7 @@ function truck(g: Geo, x: number, y: number, z: number, k = 1) { for (const q of
 /** Open boat with a ramp for a bow. */
 function barge(L: number, B: number, o: { col: V3; side: number; draft: number; aft: number; house: [number, number, number, number, number]; well?: V3; twin?: boolean }): Model {
   const g = new Geo(), h = L / 2, b = B / 2, c = o.col, f = h - 0.5, wall = Math.min(0.55, B * 0.1), sheer = o.side * 0.22, fl = 0.12;
-  g.prism(mirror([[-h, b * 0.92], [-h + 0.4, b], [f - L * 0.12, b], [f, b * 0.88]]), -o.draft, fl, shade(c, 0.7), o.well ?? shade(DECK, 1.1), K.DECK, mirror([[-h, b * 0.95], [-h + 0.4, b], [f - L * 0.08, b], [f, b * 0.94]]));
+  g.prism(mirror([[-h, b * 0.92], [-h + 0.4, b], [f - L * 0.12, b], [f, b * 0.88]]), -o.draft, fl, shade(c, 0.7), o.well ?? shade(DECK, 2.1), K.DECK, mirror([[-h, b * 0.95], [-h + 0.4, b], [f - L * 0.08, b], [f, b * 0.94]]));
   for (const s of [1, -1]) { g.prism([[-h + o.aft, s * b], [f, s * b * 0.97], [f, s * (b * 0.97 - wall)], [-h + o.aft, s * (b - wall)]], fl, o.side, c, shade(c, 1.12)); g.prism([[f - L * 0.2, s * b], [f, s * b * 0.97], [f, s * (b * 0.97 - wall)], [f - L * 0.2, s * (b - wall)]], o.side, o.side + sheer, c, shade(c, 1.12)); g.tube([-h, s * (b + 0.04), o.side * 0.75], [f, s * b * 0.98, o.side * 0.8 + sheer], 0.09, 0.09, shade(c, 0.55), 5); for (let x = -h + o.aft + 1.4; x < f - 1; x += 2.4) g.box(x, s * (b + 0.04), 0.1, 0.12, 0.1, o.side * 0.7, shade(c, 0.85)); }
   g.prism(mirror([[-h, b * 0.95], [-h + 0.4, b], [-h + o.aft, b]]), fl, o.side, c, shade(DECK, 1.15), K.DECK); const [hx, hy, hl, hw, hh] = o.house; g.box(hx, hy, o.side, hl, hw, hh, c, shade(c, 1.12)); if (hh > 1.3) { for (const s of [1, -1]) g.box(hx, hy + (s * hw) / 2, o.side + hh * 0.55, hl * 0.7, 0.04, hh * 0.25, DARK, DARK, K.GLASS); g.box(hx + hl / 2, hy, o.side + hh * 0.55, 0.04, hw * 0.75, hh * 0.25, DARK, DARK, K.GLASS); g.tube([hx, hy, o.side + hh], [hx, hy, o.side + hh + 2.2], 0.05, 0.03, DARK, 5); } else { g.box(hx, hy, o.side, hl * 0.5, 0.45, 1.5, KHAKI, GREEN, K.CANVAS); }
   for (const s of o.twin ? [1, -1] : [0]) { g.tube([-h + 0.5, s * b * 0.5, -o.draft + 0.35], [-h - 0.2, s * b * 0.5, -o.draft + 0.3], 0.38, 0.38, DARK, 10); g.box(-h - 0.35, s * b * 0.5, -o.draft - 0.05, 0.3, 0.08, 0.9, DARK); }
@@ -163,13 +164,13 @@ const beachMat = () => new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSid
 
 /** Landing craft and shores in the battle view. */
 export class LandingLayer {
-  private v: View; private set = new CraftSet(); private shores = new Map<Zone, THREE.Mesh>(); private mat = beachMat(); /** whose eyes: craft of the other side show only when seen */ side = -1;
-  constructor(v: View) { this.v = v; v.scene.add(this.set.root); this.set.u.uWaterFx.value = 1; }
-  clear() { for (const m of this.shores.values()) { this.v.scene.remove(m); m.geometry.dispose(); } this.shores.clear(); this.set.begin(0); this.set.end(); }
+  private v: View; private set = new CraftSet(); private shores = new Map<Zone, THREE.Mesh>(); private mat = beachMat(); /** whose eyes: craft of the other side show only when seen */ side = -1; isle: IslandLayer;
+  constructor(v: View) { this.v = v; this.isle = new IslandLayer(v); v.scene.add(this.isle.root); v.scene.add(this.set.root); this.set.u.uWaterFx.value = 1; }
+  clear() { this.isle.clear(); for (const m of this.shores.values()) { this.v.scene.remove(m); m.geometry.dispose(); } this.shores.clear(); this.set.begin(0); this.set.end(); }
   update(w: World, dt: number) {
     const v = this.v; this.mat.uniforms.time.value = w.t % 5000; this.mat.uniforms.light.value.copy(v.lightC); this.mat.uniforms.mpp.value = v.mpp;
-    for (const z of w.zones) { let m = this.shores.get(z); if (!m) { m = new THREE.Mesh(beach(z), this.mat); m.frustumCulled = false; m.renderOrder = -9; v.scene.add(m); this.shores.set(z, m); } m.position.set(z.x - v.x, z.y - v.y, 0); }
-    const s = this.set; s.light.value.copy(v.lightC); s.u.uWater.value.copy(v.water); s.begin(dt); for (const c of w.craft) if (v.mpp < 3 && (this.side < 0 || c.seen[this.side] || w.over >= 0) && v.onScreen(c.x, c.y, 120)) {
+    for (const z of w.zones) { let m = this.shores.get(z); if (!m) { m = new THREE.Mesh(z.isle ? isleGround(z) : beach(z), this.mat); m.frustumCulled = false; m.renderOrder = -9; v.scene.add(m); this.shores.set(z, m); } m.position.set(z.x - v.x, z.y - v.y, 0); }
+    this.isle.update(w, dt); const s = this.set; s.light.value.copy(v.lightC); s.u.uWater.value.copy(v.water); s.begin(dt); for (const c of w.craft) if (v.mpp < 3 && (this.side < 0 || c.seen[this.side] || w.over >= 0) && v.onScreen(c.x, c.y, 120)) {
       s.put(c.uid, c.def.id, craftPose(w, c, c.x + Math.sin(c.hdg) * c.v * v.lag - v.x, c.y + Math.cos(c.hdg) * c.v * v.lag - v.y, Math.PI / 2 - c.hdg), dt);
       if (c.hp < c.def.hp * 0.55 && dt > 0 && Math.random() < dt * 3) v.parts.add(PK.SMOKE, c.x, c.y, 1, 8, 8, [0.09, 0.085, 0.08], 0.6, { drag: 1 });
     } s.end();

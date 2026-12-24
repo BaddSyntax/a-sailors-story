@@ -6,8 +6,8 @@ export const PLANS_ASIA11: Plan[] = [
     id: 'almanama', name: 'Al Manama', cls: 'Al Manama class, FPB 62', nation: 'Bahrain', type: 'PG', role: 'Missile corvette', year: 1987, dim: [62.9, 9.3, 2.9], t: [536, 632], kts: 34.5, power: '18,740 shp diesel, 4 shafts', crew: 43, range: '4,000 nm at 16 kts',
     blurb: 'The biggest fighting ship Bahrain had when she arrived, and small for a vessel with a helicopter. The machine lands on a raised platform and is lowered into a shed beneath it.',
     num: '50', hull: { z: [0, 2.9, 80, 3.4, 100, 4.1], rake: 3.4, bow: 'raked', stern: 'transom', ports: 0, sw: 0.18, run: 0.4, ent: 0.62, flare: 0.51, full: 1.95, bilge: 0.25 },
-    parts: [['h', 14, 42.4, 0.84, 4.4, { deck: 1, rail: 0 }], ['p', 26, 4], ['h', 50, 76, 0.72, 2.5], ['h', 55, 63, 0.4, 2], ['b', 66.4, 76, 0.66, 'late', 1, { top: 8.6 }], ['m', 57.6, 12.4, 'tower', { r: 1.1, yards: [11.6, 2.2] }], ['m', 54, 17, 'pole', { yards: [15.8, 0.9] }], ['g', 'giraffe150', 57.6, 0, 12.6], ['g', 'nlv200', 69.6, 0, 0.3], ['g', 'dagaie', 52.4, 0.4, 0.1]],
-    guns: [['us76_62', 83, 0, 0.05], ['it40t', 6, 0, 0.05], ['mm40t', 45.2, 0.3, 0.05, { side: 1 }], ['mm40t', 48.2, 0.3, 0.05, { side: -1 }], ['fr20', 63.6, 0.5, 0.05]],
+    parts: [['h', 14, 41.4, 0.84, 4.4, { deck: 1, rail: 0 }], ['p', 26, 4], ['h', 53, 76, 0.72, 2.5], ['h', 55, 63, 0.4, 2], ['b', 66.4, 76, 0.66, 'late', 1, { top: 8.6 }], ['m', 57.6, 12.4, 'tower', { r: 1.1, yards: [11.6, 2.2] }], ['m', 54, 17, 'pole', { yards: [15.8, 0.9] }], ['g', 'giraffe150', 57.6, 0, 12.6], ['g', 'nlv200', 69.6, 0, 0.3], ['g', 'dagaie', 11, 0.6, 0.1]],
+    guns: [['us76_62', 83, 0, 0.05], ['it40t', 6, 0, 0.05], ['mm40t', 44, 0.3, 0.05, { side: 1 }], ['mm40t', 49.6, 0.3, 0.05, { side: -1 }], ['fr20', 63.6, 0.5, 0.05]],
   },
   {
     id: 'alfateh', name: 'Ahmed el Fateh', cls: 'Ahmed el Fateh class, TNC 45', nation: 'Bahrain', type: 'PG', role: 'Missile boat', year: 1984, dim: [44.9, 7, 2.3], t: [228, 259], kts: 40, power: '12,820 shp diesel, 4 shafts', crew: 36, range: '1,500 nm at 15 kts',

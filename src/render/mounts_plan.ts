@@ -2,7 +2,7 @@ import { Geo, K, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
 import type { MountModel, Paint } from './mounts.ts';
 import { DK, bar, gunTube, hood, mir, oval, rowOf, stack, two } from './mountkit.ts';
-import { ASW } from './mounts_asw.ts';
+import { ASW, bank } from './mounts_asw.ts';
 import { MEDIUM, open } from './mounts_medium.ts';
 import { TURRETS } from './mounts_turret.ts';
 
@@ -42,7 +42,7 @@ const PLAN_MOUNTS: Record<string, (p: Paint) => MountModel> = {
   ru102_60t: (p) => round(p, { f: 2.2, b: 2.2, w: 2.2, h: 1.5, cal: 0.102, l: 5.2, gap: 0.9, q: 2 }), uk7ml: (p) => open(p, { cal: 0.2, l: 2.4, tz: 1.15, r: 0.9, rec: 'under' }), uk5ml: (p) => open(p, { cal: 0.16, l: 2, tz: 1, r: 0.75, rec: 'under' }),
   uk11ml: (p) => table(p, { r: 3.4, cal: 0.3, l: 3.2 }), uk10mlt: (p) => round(p, { f: 3.8, b: 3.8, w: 3.8, h: 2.5, cal: 0.27, l: 0.8, gap: 2.1, q: 2 }), uk9mlt: (p) => round(p, { f: 3.4, b: 3.4, w: 3.4, h: 2.3, cal: 0.24, l: 0.7, gap: 1.9, q: 2 }),
   uk64c: (p) => port(p, 0.16, 2.0, 0.3), uk5_25c: (p) => port(p, 0.127, 2.6, 0.18),
-  uk6_50: (p) => MEDIUM.uk6_45(p), uk6_45t: (p) => round(p, { f: 2.4, b: 2.8, w: 2.2, h: 2.2, cal: 0.152, l: 4.6, gap: 1.1, q: 2.6 }), uk55_50: (p) => open(p, { cal: 0.14, l: 5.6, tz: 1.4, r: 1.05, rec: 'under', sh: { x: 1, w: 1.4, h: 2.35, d: 1.5, roof: 0.5, low: 0.3, lean: 0.35 } }), uk18s: (p) => ASW.det1(p), uk21s: (p) => ASW.det1(p),
+  uk6_50: (p) => MEDIUM.uk6_45(p), uk6_45t: (p) => round(p, { f: 2.4, b: 2.8, w: 2.2, h: 2.2, cal: 0.152, l: 4.6, gap: 1.1, q: 2.6 }), uk55_50: (p) => open(p, { cal: 0.14, l: 5.6, tz: 1.4, r: 1.05, rec: 'under', sh: { x: 1, w: 1.4, h: 2.35, d: 1.5, roof: 0.5, low: 0.3, lean: 0.35 } }), uk18s: (p) => bank(p, { n: 1, l: 5.8, r: 0.25, ring: 0.7 }), uk21s: (p) => ASW.det1(p),
   uk4_44t: (p) => open(p, { cal: 0.102, l: 4.0, n: 3, gap: 0.78, tz: 1.35, r: 1.5, rec: 'top', plat: 1.9, sh: { x: 1.1, w: 1.9, h: 2.2, d: 1.1, low: 0.3, lean: 0.35 } }),
   uk6_40: (p) => open(p, { cal: 0.152, l: 4.6, tz: 1.35, r: 1, rec: 'under', sh: { x: 1, w: 1.3, h: 2.2, d: 1.2, lean: 0.15 } }), us6_30: (p) => open(p, { cal: 0.152, l: 3.6, tz: 1.3, r: 1, rec: 'under', sh: { x: 0.9, w: 1.1, h: 2, d: 0.7, lean: 0.1 } }), ru6_45: (p) => open(p, { cal: 0.152, l: 5, tz: 1.35, r: 1, rec: 'under' }), ru75_50: (p) => open(p, { cal: 0.075, l: 3, tz: 1.3, r: 0.65, rec: 'under' }), uk47mm: (p) => open(p, { cal: 0.047, l: 1.6, tz: 1.35, r: 0.4, rec: 'under', tray: false }), us57_45: (p) => open(p, { cal: 0.057, l: 2.1, tz: 1.35, r: 0.45, rec: 'under', tray: false }),
   ru305_30t: (p) => round(p, { f: 4.0, b: 4.4, w: 3.8, h: 2.3, cal: 0.305, l: 4.4, gap: 2.2, q: 2 }), ru305_20t: (p) => round(p, { f: 4.4, b: 4.4, w: 4.4, h: 2.7, cal: 0.305, l: 1.4, gap: 2.2, q: 2 }), ru254_45t: (p) => round(p, { f: 3.6, b: 4.4, w: 3.3, h: 2.5, cal: 0.254, l: 6.6, gap: 2, q: 2.2 }),

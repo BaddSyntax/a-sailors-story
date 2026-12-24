@@ -30,7 +30,6 @@ gun('nl280_42', '28 cm/42.5 Krupp single turret', { cal: 283, len: 42, mass: 270
 gun('se120_50', '12 cm/50 Bofors single', { cal: 120, len: 50, mass: 24, v0: 850, maxElev: 40, maxRange: 19000, rof: 10, barrels: 1, rounds: 200, size: 2.2, armor: 5 });
 gun('se120_50t', '12 cm/50 Bofors twin', { cal: 120, len: 50, mass: 24, v0: 900, maxElev: 35, maxRange: 19500, rof: 10, barrels: 2, rounds: 400, size: 2.8, armor: 5 });
 WEAPONS.de21_45t = { ...WEAPONS.de21_40, id: 'de21_45t', name: '21 cm SK L/45 twin', len: 45, v0: 900, maxRange: 19100, engage: 14500 } as Weapon;
-gun('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 62.8, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.7, armor: 160 });
 gun('de24_40t', '24 cm SK L/40 twin', { cal: 238, len: 40, mass: 140, v0: 835, maxElev: 30, maxRange: 16900, rof: 1.5, barrels: 2, rounds: 150, size: 4.8, armor: 250 });
 gun('se254_45t', '254 mm/45 Bofors twin', { cal: 254, len: 45, mass: 225, v0: 850, maxElev: 50, maxRange: 30300, rof: 2.5, barrels: 2, rounds: 160, size: 5, armor: 100 });
 gun('se105_50t', '105 mm/50 Bofors twin', { cal: 105, len: 50, mass: 16, v0: 800, maxElev: 45, maxRange: 18200, rof: 15, barrels: 2, rounds: 500, size: 2.5, armor: 5 });

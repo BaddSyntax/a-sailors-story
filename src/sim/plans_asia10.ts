@@ -126,7 +126,7 @@ export const PLANS_ASIA10: Plan[] = [
     blurb: 'A wooden sloop from the young dockyard at Yokosuka, with German guns and a bark rig. She lay off Korea in the troubles of the 1880s and was sold before the war with Russia.',
     hull: { z: [0, 4, 24, 4, 24.4, 3.4, 78, 3.6, 78.4, 4.5, 100, 5.2], rake: 6, over: 1.6, bow: 'clipper', stern: 'counter', ports: 1, plank: true, sw: 0.01, run: 0.5, ent: 0.58, flare: 0.69, full: 1.8, bilge: 0.25 },
     parts: [['h', 24.6, 30, 0.4, 1.5], ['h', 52, 60, 0.4, 0.7], ['f', 56, 10.9, 1.7, 1.7], ['m', 17, 26.2, 'rig', { r: 4, gaff: 6 }], ['m', 43.6, 33.1, 'rig', { r: 6.4 }], ['m', 77, 32.2, 'rig', { r: 6.4 }], ['o', [12.2], 0.86, 6.5, 1], ['o', [58.8], 0.8, 7, 1], ['v', [51, 62], 0.24, 0.35]],
-    guns: [['ru6_35', 86, 0, 0.1], ['jp120_40', [66.5, 49, 37, 25.5], 0.92, 0.05], ['uk12pdr', [83, 9], 0.6, 0.05]],
+    guns: [['ru6_35', 86, 0, 0.1], ['jp120_40', [49, 37], 0.9, 0.05], ['jp120_40', [66.5, 25.5], 0.8, 0.05], ['uk12pdr', [83, 9], 0.6, 0.05]],
   },
   {
     id: 'azuma69', name: 'Kotetsu', cls: 'Kotetsu, later Azuma', nation: 'Japan', type: 'BB', role: 'Ironclad ram', year: 1869, paint: 'victorian', dim: [59.1, 9.6, 4.6], t: [1358, 1390], kts: 9, power: '1,200 ihp, 2 shafts, simple expansion', crew: 135, arm: [114, 0, 114],

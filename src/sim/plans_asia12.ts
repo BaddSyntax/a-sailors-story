@@ -7,7 +7,7 @@ export const PLANS_ASIA12: Plan[] = [
     blurb: 'The first missile boat in the world, a wooden torpedo boat with two hangars bolted to her deck. In October 1967 Egyptian boats of this type sank the destroyer Eilat, the first ship ever lost to missiles from another vessel.',
     num: '21', hull: { z: [0, 1.7, 50, 1.9, 100, 2.5], rake: 1, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.11, run: 0.5, ent: 0.64, flare: 0.61, full: 1.75, bilge: 0.2 },
     parts: [['h', 38, 60, 0.44, 1.9, { ch: 0.6 }], ['b', 44, 55, 0.42, 'open', 1, { top: 5.2 }], ['m', 40, 9.4, 'lattice', { at: 8.8, r: 0.7, legs: 0.7 }], ['g', 'squaretie', 40, 0, 9.2]],
-    guns: [['ru25t', 74, 0, 0.05], ['ssn2', 25, 0.7, 0.05, { face: 2 }]],
+    guns: [['ru25t', 74, 0, 0.05], ['ssn2', 23, 0.72, 0.05, { z: 1.85, face: 2, arc: 2 }]],
   },
   {
     id: 'kron122', name: 'BO-270', cls: 'Kronshtadt class, Project 122bis', nation: 'USSR', type: 'PG', role: 'Submarine chaser', year: 1947, dim: [52, 6.5, 2.2], t: [300, 330], kts: 18, power: '3,300 bhp diesel, 3 shafts', crew: 40, range: '3,500 nm at 14 kts',
@@ -34,8 +34,8 @@ export const PLANS_ASIA12: Plan[] = [
     id: 'sarancha', name: 'MRK-5', cls: 'Sarancha, Project 1240 Uragan', nation: 'USSR', type: 'PG', role: 'Missile hydrofoil', year: 1977, dim: [53.6, 11.3, 2.05], t: [280, 432], kts: 58, power: '30,000 shp gas turbine, 4 shafts', crew: 35, range: '700 nm at 50 kts',
     blurb: 'With four gas turbines and folding foils she touched 58 knots, armed like a corvette twice her size. The navy bought just one, for the price and the upkeep frightened everybody.',
     num: '838', hull: { z: [0, 3.2, 60, 4, 100, 5.4], rake: 5, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.11, run: 0.5, ent: 0.64, flare: 0.61, full: 1.75, bilge: 0.2 },
-    parts: [['h', 15, 58, 0.56, 3.8, { r: 1 }], ['b', 47, 57.6, 0.5, 'late', 1, { top: 9.4 }], ['g', 'bandstand', 51.6, 0, 0.2], ['m', 39.6, 13, 'lattice', { at: 12.4, r: 1.2, legs: 1.1 }], ['m', 35, 18.6, 'pole', { yards: [16.4, 1] }], ['g', 'popgroup', 40, 0, 12.6], ['g', 'basstilt', 33, 0, 0.2], ['g', 'pk16', 8, 0.5, 0.05]],
-    guns: [['san4', 66, 0, 0.05], ['ssn9', 45, 0.78, 0.05, { face: 2, rounds: 2 }], ['ak630', 22.6, 0, 0.05]],
+    parts: [['h', 15, 58, 0.4, 3.8, { r: 1 }], ['b', 47, 57.6, 0.38, 'late', 1, { top: 9.4 }], ['g', 'bandstand', 51.6, 0, 0.2], ['m', 39.6, 13, 'lattice', { at: 12.4, r: 1.2, legs: 1.1 }], ['m', 35, 18.6, 'pole', { yards: [16.4, 1] }], ['g', 'popgroup', 40, 0, 12.6], ['g', 'basstilt', 33, 0, 0.2], ['g', 'pk16', 8, 0.5, 0.05]],
+    guns: [['san4', 66, 0, 0.05], ['ssn9', 43, 0.78, 0.05, { face: 2, rounds: 2 }], ['ak630', 22.6, 0, 0.05]],
   },
   {
     id: 'matka', name: 'R-260', cls: 'Matka class, Project 206MR', nation: 'USSR', type: 'PG', role: 'Missile hydrofoil', year: 1978, dim: [38.6, 7.6, 2.1], t: [233, 258], kts: 42, power: '15,000 bhp diesel, 3 shafts', crew: 25, range: '600 nm at 36 kts',
@@ -48,15 +48,15 @@ export const PLANS_ASIA12: Plan[] = [
     id: 'turya', name: 'T-72', cls: 'Turya class, Project 206M', nation: 'USSR', type: 'PG', role: 'Torpedo hydrofoil', year: 1972, dim: [38.6, 7.6, 2.1], t: [220, 250], kts: 41, power: '15,000 bhp diesel, 3 shafts', crew: 25, range: '600 nm at 37 kts',
     blurb: 'The last class of Soviet torpedo boat, with her heavy guns pointing astern at whoever was chasing. A sonar on a cable over the stern let her hunt submarines as well.',
     num: '372', hull: { z: [0, 2, 60, 2.6, 100, 3.1], rake: 1.6, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.18, run: 0.46, ent: 0.6, bilge: 0.25 },
-    parts: [['h', 34, 41, 0.34, 1.6], ['h', 41, 78, 0.4, 2.1, { r: 1 }], ['b', 60, 72, 0.4, 'late', 1, { top: 6.8 }], ['m', 56, 11.4, 'lattice', { at: 10.8, r: 0.8, legs: 0.8 }], ['m', 53, 15, 'pole', { yards: [12.6, 0.7] }], ['g', 'potdrum', 56, 0, 11], ['g', 'muffcob', 41, 0, 1.4]],
-    guns: [['ru57_80', 18, 0, 0.05], ['ru25t', 86, 0, 0.05], ['uk21s', [48, 63], 0.72, 0.05]],
+    parts: [['h', 34, 41, 0.34, 1.6], ['h', 41, 78, 0.34, 2.1, { r: 1 }], ['b', 60, 72, 0.4, 'late', 1, { top: 6.8 }], ['m', 56, 11.4, 'lattice', { at: 10.8, r: 0.8, legs: 0.8 }], ['m', 53, 15, 'pole', { yards: [12.6, 0.7] }], ['g', 'potdrum', 56, 0, 11], ['g', 'muffcob', 41, 0, 1.4]],
+    guns: [['ru57_80', 18, 0, 0.05], ['ru25t', 86, 0, 0.05], ['uk21s', [42, 64], 0.8, 0.05, { face: 3, arc: 3 }]],
   },
   {
     id: 'shershen', name: 'TK-31', cls: 'Shershen class, Project 206', nation: 'USSR', type: 'PG', role: 'Torpedo boat', year: 1962, dim: [34.6, 6.7, 1.5], t: [148, 170], kts: 45, power: '12,000 bhp diesel, 3 shafts', crew: 21, range: '850 nm at 30 kts',
     blurb: 'Osa engines and Osa guns with four torpedo tubes in place of the missiles. The boats went to East Germany, Yugoslavia, Egypt and a dozen other navies.',
     num: '831', hull: { z: [0, 1.6, 60, 2.2, 100, 2.9], rake: 1.6, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, bilge: 0.4 },
     parts: [['h', 22, 64, 0.4, 1.7, { r: 1 }], ['b', 48, 59, 0.42, 'open', 1, { top: 5 }], ['m', 47, 9, 'lattice', { at: 8.4, r: 0.6, legs: 0.6 }], ['m', 45, 11.4, 'pole', { yards: [10, 0.6] }], ['g', 'potdrum', 47, 0, 8.6], ['g', 'drumtilt', 34.6, 0, 1.6]],
-    guns: [['ru30t', [74, 16], 0, 0.05], ['uk21s', [34, 53], 0.72, 0.05], ['rurail', 4, 0.6, 0.05]],
+    guns: [['ru30t', [74, 16], 0, 0.05], ['uk21s', [32, 56.6], 0.8, 0.05, { face: 3, arc: 3 }], ['rurail', 4, 0.6, 0.05]],
   },
   {
     id: 'vanya', name: 'BT-77', cls: 'Vanya class, Project 257D', nation: 'USSR', type: 'PG', role: 'Coastal minesweeper', year: 1961, dim: [40.2, 7.9, 1.8], t: [200, 260], kts: 16, power: '2,200 bhp diesel, 2 shafts', crew: 30, range: '1,400 nm at 14 kts',
