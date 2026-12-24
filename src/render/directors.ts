@@ -62,13 +62,13 @@ const fits = (id: string, a: Aim) => !a.w || (a.use !== 'sam' && a.use !== 'ssm'
 /** Turning and tipping speed, rad/s: heavy rangefinder houses are slow, illuminators quick. */
 export const speedOf = (id: string) => { const g = GEARS[id]; if (!g) return 0.7; const m = usesOf(id)[0] === 'main'; return g.w > 7 ? 0.14 : m ? 0.25 : g.w > 3.5 ? 0.5 : g.year < 1950 ? 0.6 : 1.1; };
 
-/** Directions the ship's own structure hides from a set, in steps of 10 degrees clockwise from the bow. A slim mast does not count. */
+/** Directions the ship's own structure hides from a set, in steps of 10 degrees clockwise from the bow. A slim mast or a platform overhead does not count. */
 export function blindOf(s: { x: number; y: number; z: number }, hull: number[], tall = 1.6): boolean[] {
   const N = 36, bad = new Array<boolean>(N).fill(false), z = s.z + tall;
   for (let i = 0; i < hull.length; i += 9) {
     if (Math.max(hull[i + 2], hull[i + 5], hull[i + 8]) < z + 0.4) continue; let lo = 9, hi = -9, near = 1e9, top = -1e9, a0 = 0;
     for (let j = 0; j < 9; j += 3) { const dx = hull[i + j] - s.x, dy = hull[i + j + 1] - s.y, d = Math.hypot(dx, dy); let a = Math.atan2(-dy, dx); if (!j) a0 = a; a = a0 + wrap(a - a0); lo = j ? Math.min(lo, a) : a; hi = j ? Math.max(hi, a) : a; near = Math.min(near, d); top = Math.max(top, hull[i + j + 2]); }
-    if (near < 1.8 || near > 70 || (top - z) / near < 0.12 || hi - lo > 2.4) continue; for (let q = Math.floor(lo / (6.28319 / N)); q <= Math.floor(hi / (6.28319 / N)); q++) bad[((q % N) + N) % N] = true;
+    if (near < 1.8 || near > 70 || (top - z) / near < 0.12 || (Math.min(hull[i + 2], hull[i + 5], hull[i + 8]) - z) / near > 0.5 || hi - lo > 2.4) continue; for (let q = Math.floor(lo / (6.28319 / N)); q <= Math.floor(hi / (6.28319 / N)); q++) bad[((q % N) + N) % N] = true;
   }
   const at = (i: number) => bad[((i % N) + N) % N]; return bad.map((b, i) => b && !((!at(i - 1) && !at(i + 1)) || (!at(i - 1) && !at(i + 2)) || (!at(i - 2) && !at(i + 1))));
 }
@@ -76,6 +76,15 @@ const hidden = (blind: boolean[] | undefined, brg: number) => !!blind && blind[M
 
 /** Nearest bearing to `brg` that the set can see. */
 export function clearOf(blind: boolean[] | undefined, brg: number) { if (!hidden(blind, brg)) return brg; for (let d = 0.05; d < Math.PI; d += 0.05) for (const s of [1, -1]) if (!hidden(blind, brg + s * d)) return brg + s * d; return brg; }
+
+/** At rest no director stares into a funnel or a tower: one of a pair turns to the open side, one on the middle line looks the other way. */
+export function settle(spins: Spin[], hull: number[]) {
+  for (const s of spins) {
+    if (s.kind !== 'track' || !s.gear || !usesOf(s.gear).length) continue; const blind = blindOf(s, hull), at = (brg: number) => [-0.1745, 0, 0.1745].filter((d) => hidden(blind, brg + d + 0.01)).length, own = -s.rest; if (at(own) < 2) continue;
+    if (spins.some((o) => o !== s && o.gear === s.gear && Math.abs(o.x - s.x) < 0.5 && Math.abs(o.z - s.z) < 0.5 && Math.abs(o.y - s.y) > 2)) { for (let d = 0.1; d < Math.PI; d += 0.1) { const b = [own + d, own - d].find((q) => !at(q)); if (b !== undefined) { s.rest = -wrap(b); break; } } }
+    else if (!at(own + Math.PI) && [-0.35, 0.35].some((d) => hidden(blind, own + d + 0.01))) s.rest = wrap(s.rest + Math.PI);
+  }
+}
 
 export interface Tracker { s: Spin; blind?: boolean[]; /** target it is on, to stay with it */ on?: string }
 /** Share the targets out among the directors: each takes the most pressing job it can do and can see, and they spread over the targets before doubling up. */
