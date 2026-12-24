@@ -1,4 +1,5 @@
 import { cls, pair } from './shipdef.ts';
+import { lines } from './shape.ts';
 import type { ShipClass } from './shipdef.ts';
 import { FLEET2 } from './ships_ww2.ts';
 import { FLEET_IJN } from './ships_ijn.ts';
@@ -14,9 +15,10 @@ import { FLEET_AMPH } from './ships_amph.ts';
 export { hullAt, TYPE_NAME } from './shipdef.ts';
 export type { BatteryDef, MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
 
-const iowaHull = [[0, 0.30, 0.02, 6.4], [0.012, 0.42, 0.06, 6.4], [0.05, 0.58, 0.32, 6.4], [0.12, 0.76, 0.62, 6.4], [0.22, 0.93, 0.88, 6.4], [0.34, 1, 0.99, 6.5], [0.5, 1, 1, 6.8], [0.6, 0.99, 0.97, 7.2], [0.63, 0.98, 0.94, 7.4], [0.678, 0.94, 0.85, 7.7], [0.723, 0.85, 0.72, 8.05], [0.763, 0.745, 0.59, 8.4], [0.808, 0.625, 0.45, 8.9], [0.848, 0.51, 0.33, 9.4], [0.891, 0.375, 0.21, 9.95], [0.933, 0.27, 0.12, 10.5], [0.9756, 0.19, 0.04, 11], [0.99, 0.15, 0.01, 11.2], [1, 0.03, 0, 11.3]];
-const bisHull = [[0, 0.05, 0.0, 6.3], [0.015, 0.26, 0.05, 6.3], [0.05, 0.47, 0.32, 6.2], [0.1, 0.63, 0.54, 6.1], [0.18, 0.82, 0.77, 6.0], [0.28, 0.96, 0.95, 5.9], [0.38, 1, 1, 5.9], [0.55, 1, 1, 5.9], [0.66, 0.96, 0.92, 6.1], [0.75, 0.84, 0.74, 6.5], [0.83, 0.65, 0.5, 7.1], [0.9, 0.44, 0.27, 7.8], [0.95, 0.27, 0.12, 8.5], [0.985, 0.1, 0.02, 9.2], [1, 0.015, 0, 9.5]];
-const fleHull = [[0, 0.52, 0.42, 3.0], [0.012, 0.62, 0.52, 3.0], [0.06, 0.74, 0.68, 3.0], [0.15, 0.87, 0.84, 3.0], [0.28, 0.98, 0.96, 3.1], [0.42, 1, 1, 3.3], [0.55, 0.99, 0.95, 3.7], [0.66, 0.9, 0.78, 4.2], [0.76, 0.73, 0.55, 4.8], [0.85, 0.52, 0.32, 5.4], [0.92, 0.32, 0.15, 5.9], [0.97, 0.15, 0.05, 6.4], [1, 0.015, 0, 6.8]];
+const iowaLines = lines(270.43, 32.96, { d: [[-128, 6], [-120, 8.8], [-110, 11.3], [-100, 13.1], [-80, 15.2], [-60, 16.2], [-40, 16.48], [-10, 16.48], [10, 16], [25, 15], [40, 13.3], [55, 11.2], [70, 9], [85, 6.9], [100, 5], [112, 3.9], [122, 3.1], [131, 2.6]],
+  w: [[-128, 3], [-115, 7.6], [-100, 11.2], [-80, 14.4], [-60, 16], [-40, 16.48], [0, 16.48], [20, 15], [40, 12], [60, 8.5], [80, 5.2], [100, 2.6], [115, 1.1], [125, 0.35], [135, 0]], z: [[-135, 6.5], [-60, 6.2], [20, 6.2], [50, 6.5], [80, 7.7], [110, 9.3], [135.2, 11]] });
+const bisHull = lines(251, 36, { d: [[-121, 6.4], [-110, 10], [-95, 13.6], [-75, 16.4], [-50, 17.8], [-20, 18], [15, 18], [40, 17.3], [62, 15], [82, 11.5], [100, 7.6], [112, 4.7], [121, 2.2]],
+  w: [[-125.5, 0], [-114, 4.8], [-100, 8.8], [-80, 13.8], [-55, 17.2], [-30, 18], [10, 18], [35, 16.6], [55, 13.8], [75, 9.7], [95, 5.2], [110, 2.1], [125.5, 0]], z: [[-125.5, 6.8], [-90, 5.9], [-40, 5.6], [40, 5.6], [70, 6], [100, 7.3], [125.5, 8.8]] });
 const viiHull = [[0, 0.02, 0.01, 0.75], [0.053, 0.2, 0.3, 0.95], [0.114, 0.31, 0.53, 1.15], [0.18, 0.37, 0.7, 1.28], [0.24, 0.4, 0.84, 1.38], [0.35, 0.43, 0.95, 1.5], [0.5, 0.43, 1, 1.6], [0.64, 0.42, 0.9, 1.65], [0.74, 0.38, 0.67, 1.72], [0.82, 0.32, 0.53, 1.85], [0.89, 0.24, 0.38, 2], [0.95, 0.14, 0.2, 2.18], [1, 0.02, 0.01, 2.4]];
 
 export const SHIPS: Record<string, ShipClass> = {
@@ -25,15 +27,15 @@ export const SHIPS: Record<string, ShipClass> = {
     blurb: 'Fast battleship built to run with the carriers. Nine 16-inch guns, radar fire control and 33 knots.',
     L: 270.43, B: 32.96, T: 11.02, std: 48110, full: 57540, speed: 32.5, power: '212,000 shp, 4 shafts', crew: 1921, range: '15,000 nm at 15 kts',
     air: [['kingfisher', 3]],
-    belt: 307, deck: 152, turret: 495, tds: 0.55, hull: iowaHull, citadel: [-78, 68], superstr: [-56, 29, 9.5, 21], eye: 40, top: 50, turn: 745, accel: 0.05,
+    belt: 307, deck: 152, turret: 495, tds: 0.55, hull: iowaLines, citadel: [-78, 68], superstr: [-56, 29, 9.5, 21], eye: 40, top: 50, turn: 745, accel: 0.05,
     radar: [{ name: 'SG surface search', range: 41, h: 38, fc: false }, { name: 'Mk 8 fire control', range: 37, h: 35, fc: true }], searchlights: 4, smoke: true,
     mounts: [
-      { w: 'us16_50', x: 59.5, y: 0, z: 7.9, face: 0, arc: 150, b: 'main' }, { w: 'us16_50', x: 39, y: 0, z: 11.0, face: 0, arc: 150, b: 'main' }, { w: 'us16_50', x: -64, y: 0, z: 7.0, face: 180, arc: 150, b: 'main' },
-      ...pair('us5_38t', 10, 12.2, 9.4, 90, 80, 'sec'), ...pair('us5_38t', 0.5, 10.2, 12.2, 90, 80, 'sec'), ...pair('us5_38t', -9.5, 12.2, 9.4, 90, 80, 'sec'), ...pair('us5_38t', -20, 10.2, 12.2, 90, 80, 'sec'), ...pair('us5_38t', -31, 12.2, 9.4, 90, 80, 'sec'),
-      ...pair('us40q', 74, 6.2, 8.9, 70, 100, 'aa40'), ...pair('us40q', 24, 7.2, 14, 80, 85, 'aa40'), ...pair('us40q', 13, 7.2, 17, 80, 85, 'aa40'), ...pair('us40q', -15, 6.6, 16, 90, 80, 'aa40'), ...pair('us40q', -24.5, 7, 16, 90, 80, 'aa40'), ...pair('us40q', -38, 7.6, 13, 95, 80, 'aa40'), ...pair('us40q', -49, 7.6, 12, 100, 85, 'aa40'), ...pair('us40q', -85, 9.5, 7.4, 110, 95, 'aa40'), ...pair('us40q', -126, 5.2, 7.4, 135, 100, 'aa40'),
-      { w: 'us40q', x: 39.5, y: 0, z: 15.6, face: 0, arc: 150, b: 'aa40.P' },
-      ...[100, 97, 93].flatMap((x) => pair('us20', x, 3 + (100 - x) * 0.2, 9.9, 60, 90, 'aa20')),
-      ...[48, 45, 42, 33, 30, 27, 5, -4, -14.5, -26, -41, -44, -72, -76, -80, -92, -96, -100, -104, -108].flatMap((x) => pair('us20', x, x > 40 ? 13.4 : x > 26 ? 14.9 : x > -50 ? 15.6 : x > -81 ? 14.7 : x > -101 ? 12.6 : 11.2, 7.6, 90, 85, 'aa20')),
+      { w: 'us16_50', x: 61.2, y: 0, z: 7.2, face: 0, arc: 150, b: 'main' }, { w: 'us16_50', x: 40.2, y: 0, z: 10.2, face: 0, arc: 150, b: 'main' }, { w: 'us16_50', x: -66.4, y: 0, z: 6.8, face: 180, arc: 150, b: 'main' },
+      ...[1.6, -23.6].flatMap((x) => pair('us5_38t', x, 12.5, 8.5, 90, 80, 'sec')), ...[10.6, -9, -33].flatMap((x) => pair('us5_38t', x, 8.4, 11.2, 90, 80, 'sec')),
+      ...pair('us40q', 87, 4.4, 9, 60, 100, 'aa40'), ...pair('us40q', 23.4, 9.6, 11.9, 75, 85, 'aa40'), ...pair('us40q', 10.8, 5.2, 18, 80, 85, 'aa40'), ...pair('us40q', -14.8, 5.6, 14.8, 90, 80, 'aa40'), ...pair('us40q', -19.6, 5, 16.6, 90, 80, 'aa40'), ...pair('us40q', -25.4, 5.6, 14.6, 90, 80, 'aa40'), ...pair('us40q', -42.6, 5.2, 12.4, 105, 85, 'aa40'), ...pair('us40q', -47.2, 12, 7.2, 110, 90, 'aa40'), ...pair('us40q', -129.6, 4.2, 7.2, 135, 100, 'aa40'), { w: 'us40q', x: -60, y: 0, z: 11, face: 0, arc: 150, b: 'aa40.S' },
+      ...[33, 36.6].map((x) => ({ w: 'us20', x, y: 0, z: 14.4, face: 0, arc: 150, b: 'aa20.P' })), ...pair('us20', 97.4, 2.3, 8.7, 40, 95, 'aa20'), ...pair('us20', 101, 2, 8.9, 40, 95, 'aa20'),
+      ...[32.6, 35, 37.4].flatMap((x) => pair('us20', x, 12.6 - (x - 32.6) * 0.45, 6.4, 65, 90, 'aa20')), ...[10.4, 13.8].flatMap((x) => pair('us20', x, 14, 8.8, 90, 85, 'aa20')), ...[-17, -13.8].flatMap((x) => pair('us20', x, 12.7, 8.8, 90, 85, 'aa20')),
+      ...[-71.4, -68.8, -66.2].flatMap((x) => pair('us20', x, 12.2, 6.3, 100, 85, 'aa20')), ...[1.8, 5.2].flatMap((y) => pair('us20', -92, y, 6.4, 180, 100, 'aa20')),
     ],
   }, { main: '16" main battery', sec: '5" secondary', aa40: '40 mm Bofors', aa20: '20 mm Oerlikon' }),
 
@@ -45,11 +47,11 @@ export const SHIPS: Record<string, ShipClass> = {
     belt: 320, deck: 95, turret: 360, tds: 0.62, hull: bisHull, citadel: [-85, 85], superstr: [-50, 38, 10, 20], eye: 36, top: 48, turn: 870, accel: 0.045,
     radar: [{ name: 'FuMO 23 Seetakt', range: 18, h: 30, fc: false }], sonar: { active: 0, passive: 9000 }, searchlights: 7, smoke: true,
     mounts: [
-      { w: 'de38_52', x: 69, y: 0, z: 7.0, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: 50, y: 0, z: 10.2, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: -57, y: 0, z: 10.0, face: 180, arc: 145, b: 'main' }, { w: 'de38_52', x: -75, y: 0, z: 6.6, face: 180, arc: 145, b: 'main' },
-      ...pair('de15_55', 26.5, 12.8, 6.7, 60, 80, 'sec'), ...pair('de15_55', 6.5, 14.2, 6.7, 90, 75, 'sec'), ...pair('de15_55', -24, 13.6, 6.7, 115, 80, 'sec'),
-      ...pair('de105_65', 17, 13.4, 9.2, 80, 80, 'flak'), ...pair('de105_65', -4.5, 14.6, 9.2, 90, 80, 'flak'), ...pair('de105_65', -33.5, 13, 9.2, 100, 80, 'flak'), ...pair('de105_65', -42.5, 11.2, 9.2, 110, 80, 'flak'),
-      ...pair('de37', 33, 6.4, 13, 70, 95, 'aa37'), ...pair('de37', 20.5, 7, 16, 80, 85, 'aa37'), ...pair('de37', -12, 9.6, 12, 90, 80, 'aa37'), ...pair('de37', -47, 5, 13, 120, 90, 'aa37'),
-      ...pair('de20', 24, 3.4, 19, 60, 90, 'aa20'), ...pair('de20', 8, 9, 14.5, 90, 85, 'aa20'), ...pair('de20', -17, 8.2, 12.5, 90, 85, 'aa20'), ...pair('de20', -36, 6.2, 13, 100, 85, 'aa20'), ...pair('de20', -43, 5.4, 13, 110, 85, 'aa20'), ...pair('de20', 37, 9, 7.4, 60, 85, 'aa20'),
+      { w: 'de38_52', x: 70.6, y: 0, z: 7.4, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: 52.4, y: 0, z: 9.9, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: -58.6, y: 0, z: 10, face: 180, arc: 145, b: 'main' }, { w: 'de38_52', x: -76.6, y: 0, z: 7, face: 180, arc: 145, b: 'main' },
+      ...pair('de15_55', 26, 13.2, 6.1, 60, 80, 'sec'), ...pair('de15_55', 7.2, 15, 6.1, 90, 75, 'sec'), ...pair('de15_55', -24, 14.6, 6.1, 115, 80, 'sec'),
+      ...pair('de105_65', 18.6, 13, 7.9, 80, 80, 'flak'), ...pair('de105_65', -0.6, 13.4, 7.9, 90, 80, 'flak'), ...pair('de105_65', -32, 12, 7.9, 100, 80, 'flak'), ...pair('de105_65', -42.6, 11.6, 7.9, 110, 80, 'flak'),
+      ...pair('de37', 36.4, 3.8, 12.8, 60, 95, 'aa37'), ...pair('de37', 20.6, 6.2, 14.5, 85, 85, 'aa37'), ...pair('de37', -29.6, 5, 12.1, 95, 80, 'aa37'), ...pair('de37', -42.2, 2.4, 12.9, 125, 90, 'aa37'),
+      ...pair('de20', 27.4, 6.8, 12.8, 60, 90, 'aa20'), ...pair('de20', 11.6, 6, 14.5, 90, 85, 'aa20'), ...pair('de20', -21, 5.8, 12.1, 90, 85, 'aa20'), ...pair('de20', -34, 5.2, 10.3, 100, 85, 'aa20'), ...pair('de20', -44.6, 3.6, 10.3, 120, 85, 'aa20'), ...pair('de20', 39.4, 2.6, 12.8, 60, 85, 'aa20'),
     ],
   }, { main: '38 cm main battery', sec: '15 cm secondary', flak: '10.5 cm flak', aa37: '3.7 cm flak', aa20: '2 cm flak' }),
 
@@ -57,16 +59,13 @@ export const SHIPS: Record<string, ShipClass> = {
     id: 'fletcher', name: 'USS Fletcher', cls: 'Fletcher class', nation: 'USA', era: 'WW2', type: 'DD', year: 1943,
     blurb: 'The definitive American destroyer: five 5-inch guns, ten torpedoes, depth charges, radar and 38 knots.',
     L: 114.73, B: 12.07, T: 4.19, std: 2325, full: 2924, speed: 38, power: '60,000 shp, 2 shafts', crew: 273, range: '6,500 nm at 15 kts',
-    belt: 19, deck: 13, turret: 6, tds: 0, hull: fleHull, citadel: [-22, 20], superstr: [-34, 30, 4, 8], eye: 22, top: 28, turn: 870, accel: 0.14,
+    belt: 19, deck: 13, turret: 6, tds: 0, hull: lines(114.73, 12.07, { d: [[-55.6, 2.69], [-51.6, 3.74], [-44.7, 4.89], [-34.4, 5.61], [-22.9, 5.97], [-8.6, 6.04], [5.7, 6.04], [14.3, 5.82], [22.9, 5.19], [31.6, 4.16], [40.2, 2.96], [47, 1.87], [52.8, 0.91], [55.9, 0.33]],
+      w: [[-57.4, 0.72], [-51.6, 2.69], [-43.6, 4.42], [-33.3, 5.61], [-20.1, 6.04], [1.1, 5.97], [11.5, 5.31], [21.8, 3.98], [31.6, 2.6], [41.3, 1.33], [49.9, 0.45], [57.4, 0]], z: [[-57.36, 3], [-10, 3], [20, 3.7], [57.36, 6.5]] }), citadel: [-22, 20], superstr: [-34, 30, 4, 8], eye: 22, top: 28, turn: 870, accel: 0.14,
     radar: [{ name: 'SG surface search', range: 36, h: 24, fc: false }, { name: 'Mk 4 fire control', range: 29, h: 16, fc: true }], sonar: { active: 2700, passive: 4000 }, searchlights: 2, smoke: true,
-    mounts: [
-      { w: 'us5_38s', x: 37.6, y: 0, z: 5.1, face: 0, arc: 148, b: 'main' }, { w: 'us5_38s', x: 30, y: 0, z: 7.4, face: 0, arc: 148, b: 'main' }, { w: 'us5_38s', x: -20.8, y: 0, z: 5.9, face: 180, arc: 145, b: 'main' }, { w: 'us5_38s', x: -31.2, y: 0, z: 5.9, face: 180, arc: 145, b: 'main' }, { w: 'us5_38s', x: -39.3, y: 0, z: 3.2, face: 180, arc: 150, b: 'main' },
-      { w: 'mk15', x: 2.4, y: 0, z: 6.0, face: 90, arc: 180, b: 'torp', stow: 0 }, { w: 'mk15', x: -11.3, y: 0, z: 6.0, face: 90, arc: 180, b: 'torp', stow: 180 },
-      { w: 'us40t', x: -26, y: 0, z: 8.7, face: 180, arc: 160, b: 'aa40' }, { w: 'us40t', x: 26, y: 0, z: 8.6, face: 0, arc: 130, b: 'aa40' },
-      ...pair('us20', 21.5, 4.4, 5.6, 80, 85, 'aa20'), ...pair('us20', 18.5, 4.6, 5.6, 80, 85, 'aa20'), ...pair('us20', -4, 5.1, 3.6, 90, 85, 'aa20'), { w: 'us20', x: -50, y: 0, z: 3.2, face: 180, arc: 120, b: 'aa20.S' },
-      { w: 'dcrail', x: -55, y: 2.4, z: 3.1, face: 180, arc: 10, b: 'dc' }, { w: 'dcrail', x: -55, y: -2.4, z: 3.1, face: 180, arc: 10, b: 'dc' },
-      ...[-43.5, -46, -48.5].flatMap((x) => pair('kgun', x, 4.3, 3.1, 90, 10, 'dc').map((m) => ({ ...m, b: 'dc' }))),
-    ],
+    mounts: [{ w: 'us5_38s', x: 38.2, y: 0, z: 5.3, face: 0, arc: 148, b: 'main' }, { w: 'us5_38s', x: 30.4, y: 0, z: 7.2, face: 0, arc: 148, b: 'main' }, { w: 'us5_38s', x: -19.6, y: 0, z: 8.1, face: 180, arc: 145, b: 'main' }, { w: 'us5_38s', x: -30.8, y: 0, z: 5.8, face: 180, arc: 145, b: 'main' }, { w: 'us5_38s', x: -39, y: 0, z: 3.3, face: 180, arc: 150, b: 'main' },
+      { w: 'mk15', x: 1.6, y: 0, z: 6.2, face: 90, arc: 180, b: 'torp', stow: 0 }, { w: 'mk15', x: -12.2, y: 0, z: 6.2, face: 90, arc: 180, b: 'torp', stow: 180 }, { w: 'us40t', x: -25.4, y: 0, z: 8.3, face: 180, arc: 160, b: 'aa40' }, { w: 'us40t', x: 25.6, y: 0, z: 8.6, face: 0, arc: 130, b: 'aa40' },
+      ...pair('us20', 21.5, 4.6, 5.9, 80, 85, 'aa20'), ...pair('us20', 18, 4.6, 5.9, 80, 85, 'aa20'), ...pair('us20', -5, 5, 3.1, 90, 85, 'aa20'), { w: 'us20', x: -49, y: 0, z: 3.1, face: 180, arc: 120, b: 'aa20.S' }, { w: 'dcrail', x: -54.6, y: 2.3, z: 3.1, face: 180, arc: 10, b: 'dc' }, { w: 'dcrail', x: -54.6, y: -2.3, z: 3.1, face: 180, arc: 10, b: 'dc' },
+      ...[-34, -36.6, -43.6].flatMap((x) => pair('kgun', x, 4.2, 3.1, 90, 10, 'dc').map((m) => ({ ...m, b: 'dc' }))),],
   }, { main: '5" main battery', torp: '21" torpedoes', aa40: '40 mm Bofors', aa20: '20 mm Oerlikon', dc: 'Depth charges' }),
 
   typeVII: cls({
@@ -80,13 +79,13 @@ export const SHIPS: Record<string, ShipClass> = {
       { w: 'de88_45', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
-  ...FLEET2, ...FLEET_IJN, ...fleet3(iowaHull), ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE, ...FLEET_AMPH, ...FLEET_PLAN,
+  ...FLEET2, ...FLEET_IJN, ...fleet3(iowaLines), ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE, ...FLEET_AMPH, ...FLEET_PLAN,
 };
 // Bismarck's sister, by 1944 with quadruple torpedo tubes, better radar and many more light guns.
 {
   const { batteries, ...b } = SHIPS.bismarck, L = Object.fromEntries(batteries.map((q) => [q.id.split('.')[0], q.label])), add = pair;
   SHIPS.tirpitz = cls({
     ...b, id: 'tirpitz', name: 'Tirpitz', year: 1944, std: 42900, full: 52600, crew: 2608, blurb: 'Bismarck\'s sister hid in Norwegian fjords and never fired at an enemy ship, yet tied down the Home Fleet for two years. It took midget submarines, carrier strikes and five-ton bombs to finish her.', range: '8,870 nm at 19 kts',
-    mounts: [...b.mounts, ...add('g7a4', -14, 13.6, 6.7, 90, 60, 'torp'), ...add('de20', 62, 6, 7.4, 60, 90, 'aa20'), ...add('de20', -66, 8, 7, 120, 90, 'aa20')],
+    mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 6.2, 90, 60, 'torp'), ...add('de20', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20', -66, 10, 6, 120, 90, 'aa20')],
   }, { ...L, torp: 'Torpedoes' });
 }

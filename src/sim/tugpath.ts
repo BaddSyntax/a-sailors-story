@@ -18,22 +18,21 @@ export class Grid {
     }
     return c;
   }
-  /** Cheapest way from a to b, or null. */
-  path(a: P2, b: P2, c: Float32Array): P2[] | null {
-    const { nx, ny } = this, A = this.cell(...a), B = this.cell(...b); if (A < 0 || B < 0) return null;
-    if (c[A] === Infinity || c[B] === Infinity) return null;
-    const g = new Float32Array(nx * ny).fill(Infinity), from = new Int32Array(nx * ny).fill(-1), done = new Uint8Array(nx * ny), heap: number[] = [], key: number[] = [], bi = B % nx, bj = Math.floor(B / nx);
-    const h = (k: number) => { const dx = Math.abs((k % nx) - bi), dy = Math.abs(Math.floor(k / nx) - bj); return Math.max(dx, dy) + 0.414 * Math.min(dx, dy); };
+  /** Cheapest way from any of these points to any of those, or null. Gives way after every `n` cells. */
+  *path(from: P2[], to: P2[], c: Float32Array, n: number): Generator<void, P2[] | null> {
+    const { nx, ny } = this, As = from.map((p) => this.cell(...p)), Bs = to.map((p) => this.cell(...p)), ok = (k: number) => k >= 0 && c[k] !== Infinity, goals = Bs.filter(ok); if (!goals.length || !As.some(ok)) return null;
+    const g = new Float32Array(nx * ny).fill(Infinity), prev = new Int32Array(nx * ny).fill(-1), done = new Uint8Array(nx * ny), heap: number[] = [], key: number[] = [], gs = goals.map((k) => [k % nx, Math.floor(k / nx)]);
+    const h = (i: number, j: number) => { let m = Infinity; for (const [a, b] of gs) { const dx = Math.abs(i - a), dy = Math.abs(j - b); m = Math.min(m, Math.max(dx, dy) + 0.414 * Math.min(dx, dy)); } return m; };
     const push = (k: number, f: number) => { let i = heap.length; heap.push(k); key.push(f); while (i) { const p = (i - 1) >> 1; if (key[p] <= f) break; heap[i] = heap[p]; key[i] = key[p]; i = p; } heap[i] = k; key[i] = f; };
     const pop = () => { const top = heap[0], k = heap.pop()!, f = key.pop()!, n = heap.length; if (n) { let i = 0; for (;;) { let q = i * 2 + 1; if (q >= n) break; if (q + 1 < n && key[q + 1] < key[q]) q++; if (key[q] >= f) break; heap[i] = heap[q]; key[i] = key[q]; i = q; } heap[i] = k; key[i] = f; } return top; };
-    g[A] = 0; push(A, h(A));
+    As.forEach((k, e) => { if (ok(k) && e * 2 < g[k]) { g[k] = e * 2; push(k, e * 2 + h(k % nx, Math.floor(k / nx))); } }); let end = -1, count = 0;
     while (heap.length) {
-      const k = pop(); if (done[k]) continue; done[k] = 1; if (k === B) break; const i = k % nx, j = Math.floor(k / nx);
-      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= nx || J >= ny) continue; const n = J * nx + I; if (done[n] || c[n] === Infinity) continue; const q = g[k] + (di && dj ? 1.414 : 1) * (c[n] + c[k]) / 2; if (q < g[n]) { g[n] = q; from[n] = k; push(n, q + h(n)); } }
+      const k = pop(); if (done[k]) continue; done[k] = 1; if (goals.includes(k)) { end = k; break; } if (++count % n === 0) yield; const i = k % nx, j = Math.floor(k / nx);
+      for (let dj = -1; dj <= 1; dj++) for (let di = -1; di <= 1; di++) { if (!di && !dj) continue; const I = i + di, J = j + dj; if (I < 0 || J < 0 || I >= nx || J >= ny) continue; const m = J * nx + I; if (done[m] || c[m] === Infinity) continue; const q = g[k] + (di && dj ? 1.414 : 1) * (c[m] + c[k]) / 2; if (q < g[m]) { g[m] = q; prev[m] = k; push(m, q + h(I, J)); } }
     }
-    if (!done[B]) return null; const l: P2[] = []; for (let k = B; k >= 0; k = from[k]) l.unshift([this.x0 + (k % nx) * S, this.y0 + Math.floor(k / nx) * S]); l[0] = a; l[l.length - 1] = b;
+    if (end < 0) return null; const l: P2[] = []; for (let k = end; k >= 0; k = prev[k]) l.push([this.x0 + (k % nx) * S, this.y0 + Math.floor(k / nx) * S]); l.reverse(); const first = As.indexOf(this.cell(...l[0])), last = Bs.indexOf(end); if (l.length < 2) l.push(l[0]); l[0] = from[first]; l[l.length - 1] = to[last]; yield;
     // Pull the string tight wherever the straight line is open.
-    const line = (p: P2, q: P2) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.ceil(d / 0.6); for (let i = 0; i <= n; i++) { const k = this.cell(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n); if (k < 0 || c[k] !== 1) return false; } return true; };
+    const line = (p: P2, q: P2) => { const d = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(d / 0.6)); for (let i = 0; i <= n; i++) { const k = this.cell(p[0] + ((q[0] - p[0]) * i) / n, p[1] + ((q[1] - p[1]) * i) / n); if (k < 0 || c[k] !== 1) return false; } return true; };
     const o: P2[] = [l[0]]; let i = 0; while (i < l.length - 1) { let j = l.length - 1; while (j > i + 1 && !line(l[i], l[j])) j--; o.push(l[j]); i = j; } return o;
   }
 }

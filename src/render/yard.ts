@@ -12,16 +12,17 @@ import { Rng } from '../sim/math.ts';
 import { FLAGS } from './flags.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane'; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
-  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
+  /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
+  g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
-  /** how far the stem slopes back, m */ rakeB = 4;
+  /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
   keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }
 
@@ -32,8 +33,9 @@ export class Yard {
       const u = i / N, t = u < 0.12 ? u * u / 0.12 * 0.5 + u * 0.5 : u > 0.88 ? 1 - ((1 - u) * (1 - u) / 0.12 * 0.5 + (1 - u) * 0.5) : u, x = (t - 0.5) * c.L * 0.99999;
       const a = hullAt(c, x), b = hullAt(c, x, true); st.push({ x, d: Math.max(0.03, a.hb), w: Math.max(0.0, b.hb), z: a.z });
     }
+    this.flareB = flare; if (this.steps.length) { for (const q of this.steps) for (const x of [q - 0.26, q + 0.26]) { const h = hullAt(c, x); st.push({ x, d: h.hb, w: hullAt(c, x, true).hb, z: h.z }); } st.sort((a, b) => a.x - b.x); N = st.length - 1; }
     // Smooth the piecewise-linear stations so the outline reads as a fair curve.
-    for (let k = 0; k < 5; k++) for (const f of ['d', 'w', 'z'] as const) { const o = st.map((s) => s[f]); for (let i = 1; i < N; i++) st[i][f] = (o[i - 1] + 2 * o[i] + o[i + 1]) / 4; }
+    for (let k = 0; k < 5; k++) for (const f of ['d', 'w', 'z'] as const) { const o = st.map((s) => s[f]); for (let i = 1; i < N; i++) if (!this.steps.length || f !== 'z' || Math.abs(o[i + 1] - o[i - 1]) < 0.7) st[i][f] = (o[i - 1] + 2 * o[i] + o[i + 1]) / 4; }
     const T = c.T;
     if (nose) {
       const [nl, nw] = nose, x0 = c.L / 2 - nl, end = st[N], k0 = st.findIndex((s) => s.x > x0), base = st[k0 - 1], keep = st.slice(0, k0); st.length = 0; st.push(...keep);
@@ -46,16 +48,16 @@ export class Yard {
       for (const s of [1, -1]) {
         const q = (A: V3, B: V3, C: V3, D: V3, col: V3, k: number) => (s > 0 ? g.quad(A, B, C, D, col, k) : g.quad(D, C, B, A, col, k));
         // Stem and stern slope in below the deck edge; the forefoot is cut away further down.
-        const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, ds = nose ? (z < 0 ? 1 : 1 - Math.pow(z / o.z, 2.4)) : z < 0 ? 1 + 0.5 * (-z / T) : e, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * ds * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
+        const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, ds = nose ? (z < 0 ? 1 : 1 - Math.pow(z / o.z, this.stem)) : z < 0 ? 1 + 0.5 * (-z / T) : e, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * (this.tuck ? ds - 1.5 : ds) * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
         const fl = 1 + (flare - 1) * Math.min(1, Math.max(0, (a.x / c.L - 0.08) / 0.2)), up = (o: typeof a, h: number): V3 => { const z = 0.5 + (o.z - 0.5) * h; return [X(o, z), s * (o.w + (o.d - o.w) * Math.pow(0.06 + 0.94 * h, fl)), z]; };
         const ring = (o: typeof a): V3[] => { const p = (y: number, z: number): V3 => [X(o, z), y, z]; const D = Math.max(0.6, this.keel(o.x)); return [p(0, -D), p(s * full(o) * 0.82, -D * 0.96), p(s * (full(o) * 0.5 + o.w * 0.5), -D * 0.45), p(s * o.w, -0.4), up(o, 0), up(o, 0.25), up(o, 0.5), up(o, 0.75), up(o, 1)]; };
         rings[s > 0 ? 0 : 1].push(ring(a)); if (i === N - 1) rings[s > 0 ? 0 : 1].push(ring(b));
         // Deck: planked centre with a painted steel waterway along the edge.
         const ma = Math.max(0, a.d - margin), mb = Math.max(0, b.d - margin);
         const [dc, dk] = this.deckAt?.((a.x + b.x) / 2) ?? [this.deck, this.deckKind];
-        q([a.x, 0, a.z], [b.x, 0, b.z], [b.x, s * mb, b.z], [a.x, s * ma, a.z], dc, dk);
-        q([a.x, s * ma, a.z], [b.x, s * mb, b.z], [b.x, s * b.d, b.z], [a.x, s * a.d, a.z], shade(this.p.roof, 0.85), K.DECK);
-        g.tube([a.x, s * (a.d - 0.06), a.z + 0.05], [b.x, s * (b.d - 0.06), b.z + 0.05], 0.07, 0.07, shade(side, 1.25), 4, K.STEEL, false);
+        const ax = this.tuck ? X(a, a.z) : a.x, bx = this.tuck ? X(b, b.z) : b.x; q([ax, 0, a.z], [bx, 0, b.z], [bx, s * mb, b.z], [ax, s * ma, a.z], dc, dk);
+        q([ax, s * ma, a.z], [bx, s * mb, b.z], [bx, s * b.d, b.z], [ax, s * a.d, a.z], shade(this.p.roof, 0.85), K.DECK);
+        g.tube([ax, s * (a.d - 0.06), a.z + 0.05], [bx, s * (b.d - 0.06), b.z + 0.05], 0.07, 0.07, shade(side, 1.25), 4, K.STEEL, false);
       }
     }
     for (const r of rings) g.skin(r, (_, k) => (k < 3 ? bottom : k === 3 ? boot : side), this.hullKind, false);
@@ -162,7 +164,7 @@ export class Yard {
     if (m.top) { const g = new Geo(); g.add(m.top); this.spins.push({ x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
-  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; }
+  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; }
   catapult(x: number, y: number, z: number, l: number, rot: number) { const { p } = this, g = new Geo(); this.g.cyl(x, y, z - 0.6, z, 1.6, 1.6, p.steel, p.roof); g.box(0, 0, 0, l, 1.7, 1, p.steel, shade(p.roof, 1.1), K.GRATE); for (const d of [0.55, -0.55]) g.box(0, d, 1, l, 0.16, 0.13, p.dark, shade(p.steel, 1.3), K.STEEL); this.spins.push({ x, y, z, g, kind: 'cat', rate: 0, face: 0, rest: rot, l }); }
   crane(x: number, y: number, z: number, h: number, tx: number, ty: number, tz: number) { const { g, p } = this; g.cyl(x, y, z, z + h, 0.7, 0.7, p.steel, p.roof); const l = Math.hypot(tx - x, ty - y), up = tz - z - h * 0.8, b = new Geo(); b.tube([0, 0, 0], [l, 0, up], 0.32, 0.14, shade(p.steel, 1.12), 6); b.tube([0, 0, h * 0.2], [l, 0, up], 0.05, 0.05, p.dark, 4); this.spins.push({ x, y, z: z + h * 0.8, g: b, kind: 'crane', rate: 0, face: 0, rest: Math.atan2(ty - y, tx - x), l, up }); }
   /** Cargo hatch with coaming and tarpaulin. */

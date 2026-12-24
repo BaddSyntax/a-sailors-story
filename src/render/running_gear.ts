@@ -1,6 +1,7 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
+import { GEARS } from '../sim/gear.ts';
 import { SUBS } from '../sim/ships_mod.ts';
 import type { Yard } from './yard.ts';
 import { mesh } from './fittings.ts';
@@ -52,14 +53,14 @@ export function runningGear(y: Yard) {
   if (!sub && !fast && !ak) for (let i = 0; i < 12; i++) two((s) => { const q = (j: number, o: number): V3 => { const x = (-0.17 + (0.34 * j) / 12) * L, a = y.wl(x) * 0.86; return [x, s * (a + o * 0.75), -T * 0.8 - o * 0.7]; }, w = (j: number) => Math.min(1, j * 0.7, (12 - j) * 0.7) * Math.min(1.1, T * 0.16); g.quad(q(i, 0), q(i + 1, 0), q(i + 1, w(i + 1)), q(i, w(i)), shade(STEEL, 0.8), K.CANVAS); });
   if (late && !fast && c.type !== 'CV' && c.L > 90 && c.L < 200) two((s) => { const x = L * 0.02, a = y.wl(x) * 0.88; g.prism([[x + 1.1, s * a * 0.8], [x - 1.1, s * a * 0.8], [x - 0.9, s * (a + 1.7)], [x + 0.5, s * (a + 1.7)]], -T * 0.92, -T * 0.86, STEEL, STEEL, K.CANVAS); });
   // Sonar: a bulb under the forefoot for the big sets, a small dome on the keel for the rest.
-  if (late && !sub && !fast && c.type !== 'CV' && c.sonar?.active) { const big = c.sonar.active >= 12000, rx = big ? L * 0.036 : 2, rz = big ? T * 0.24 : 0.7, x = big ? L * 0.5 - y.rakeB * 1.25 - rx * 0.5 : L * 0.33, z = big ? -T * 1.02 : -T - 0.2, M = 12; for (let i = 0; i < M; i++) for (let j = 0; j < 16; j++) { const q = (a: number, b: number): V3 => { const u = (a / M) * Math.PI, v = (b / 16) * 6.2832; return [x + Math.cos(u) * rx, Math.sin(u) * Math.cos(v) * rz * 0.9, z + Math.sin(u) * Math.sin(v) * rz]; }; g.quad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), hex(0x3b3e40), K.CANVAS); } }
+  if (late && !sub && !fast && c.type !== 'CV' && c.sonar?.active && !y.fitted.some((f) => GEARS[f.id]?.kind === 'sonar')) { const big = c.sonar.active >= 12000, rx = big ? L * 0.036 : 2, rz = big ? T * 0.24 : 0.7, x = big ? L * 0.5 - (y.rakeB < 0 ? rx * 0.8 : y.rakeB * 1.25) - rx * 0.5 : L * 0.33, z = big ? -T * 1.02 : -T - 0.2, M = 12; for (let i = 0; i < M; i++) for (let j = 0; j < 16; j++) { const q = (a: number, b: number): V3 => { const u = (a / M) * Math.PI, v = (b / 16) * 6.2832; return [x + Math.cos(u) * rx, Math.sin(u) * Math.cos(v) * rz * 0.9, z + Math.sin(u) * Math.sin(v) * rz]; }; g.quad(q(i, j), q(i + 1, j), q(i + 1, j + 1), q(i, j + 1), hex(0x3b3e40), K.CANVAS); } }
 }
 
 /** Where a turning aerial goes when the tallest thing on board is no guide. */
 const AT: Record<string, [number, number, number]> = {};
 /** Give radar ships a turning aerial at the masthead if the builder left them without. */
 export function aerials(y: Yard) {
-  const c = y.c; if (c.year < 1939 || y.spins.some((s) => s.kind === 'search') || (!c.airR && !c.radar.some((r) => !r.fc))) return; const p = y.g.p, sub = c.type === 'SS'; let X = 0, Y = 0, Z = -1;
+  const c = y.c; if (y.exact || c.year < 1939 || y.spins.some((s) => s.kind === 'search') || (!c.airR && !c.radar.some((r) => !r.fc))) return; const p = y.g.p, sub = c.type === 'SS'; let X = 0, Y = 0, Z = -1;
   for (let i = 0; i < p.length; i += 3) if (p[i + 2] > Z && (Math.abs(p[i + 1]) < 1.2 || c.type === 'CV')) { X = p[i]; Y = p[i + 1]; Z = p[i + 2]; } const o = AT[c.id]; if (o) [X, Y, Z] = o;
   const col = shade(y.p.steel, 0.7), big = c.std > 9000;
   if (c.year >= 1950) { const w = sub ? 1 : big ? 3 : 2.4, s = shade(y.p.steel, 1.2); y.turn('search', X, Y, Z, 1, () => { y.g.cyl(X, Y, Z - 0.3, Z + 0.35, 0.24, 0.2, y.p.steel, y.p.roof); y.g.box(X, Y, Z + 0.35, 0.28, w, 0.3, s, shade(s, 1.1), K.CANVAS); }); return; }

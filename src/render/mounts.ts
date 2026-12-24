@@ -3,6 +3,10 @@ import type { P2, V3 } from './geo.ts';
 import { modernMount } from './mounts_mod.ts';
 import { plain } from './mounts_extra.ts';
 import { LIGHT } from './mounts_light.ts';
+import { HOUSES } from './mounts_house.ts';
+import { MODERN } from './mounts_modern.ts';
+import { RAILS } from './mounts_rails.ts';
+import { FIT, fit } from './mounts_fit.ts';
 import { TURRETS } from './mounts_turret.ts';
 import { MEDIUM } from './mounts_medium.ts';
 import { VLS } from './mounts_vls.ts';
@@ -44,5 +48,5 @@ export function barrel(len: number, r0: number, r1: number, col: V3, bag = 0, br
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
   const key = id + nation; let m = cache.get(key); if (m) return m; const p = PAINT[nation] ?? PAINT.USA;
-  m = (LIGHT[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; cache.set(key, m); return m;
+  m = (MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); cache.set(key, m); return m;
 }
