@@ -50,7 +50,7 @@ export const PLANS_GERMANY2: Plan[] = [
     blurb: 'Prinz Adalbert with four funnels and a knot more. Yorck ran into a German minefield in the fog of the Jade in November 1914; Roon scouted in the Baltic and was disarmed in 1916.',
     hull: { z: [0, 5.1, 24.4, 5.2, 24.4, 7, 66, 7, 100, 7.6], rake: -0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.6 },
     parts: [['h', 26, 39, 0.6, 1.2, { deck: 1 }], ['h', 39, 72, 0.5, 1.6, { deck: 1 }], ['h', 29.4, 32.8, 0.2, 5], ['m', 31, 48, 'fight', { at: 13.4, r: 1, yards: [35, 5] }], ['f', 41.6, 21.7, 2.8, 2.8, { cap: 'flat', base: 0.8 }], ['f', 48, 21.7, 2.8, 2.8, { cap: 'flat', base: 0.8 }], ['f', 54.4, 21.7, 2.8, 2.8, { cap: 'flat', base: 0.8 }], ['f', 60.7, 21.7, 2.8, 2.8, { cap: 'flat', base: 0.8 }], ['h', 63.6, 71.6, 0.4, 2, { r: 1 }], ['b', 63.6, 71.4, 0.4, 'open', 1, { top: 13 }], ['m', 67.4, 48, 'fight', { at: 16.4, r: 1, yards: [35, 5] }], ['k', 51.6, 0.4, 5, 9, 0.4], ['o', [36, 44.6, 57], 0.58, 9, 1], ['l', [36.4], 0, 1.2], ['v', [45, 57.4], 0.3, 0.5], ['n', 26, 74]],
-    guns: [['de21_45t', [75, 20.8], 0, [0.3, 0.3]], ['de15_45c', [58.4, 50, 41], 0, -0.2], ['de15_45', [54.8, 45], 0.86], ['de88tb', [64.6, 33.6, 28], 0.6], ['de88_45', [86, 6], 0.4], ['det1b', 60, 0.6]],
+    guns: [['de21_45t', [75, 20.8], 0, [0.3, 0.3]], ['de15_45c', [58.4, 50, 41], 0, -0.2], ['de15_45', [54, 45], 0.86], ['de88tb', [64.6, 33.6, 28], 0.6], ['de88_45', [86, 6], 0.4], ['det1b', 60, 0.6]],
   },
   {
     id: 'goeben', name: 'SMS Goeben', cls: 'Moltke class', nation: 'Germany', type: 'BB', role: 'Battlecruiser', year: 1914, dim: [186.5, 29.5, 9], t: [22616, 25300], kts: 25.5, power: '52,000 shp, 4 shafts', crew: 1053, range: '4,120 nm at 14 kts', arm: [270, 50, 230, 0.5],

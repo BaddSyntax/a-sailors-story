@@ -56,7 +56,7 @@ export class Ency {
   private testing = innerWidth > 1100 && innerHeight > 640;
   /** Buttons to fire the weapons, work the aircraft and craft, and damage the ship. */
   private tests() {
-    const o = this.room.orders, el = this.$('.tst'); this.$('#tt').hidden = !o.length; this.$('#tt').classList.toggle('on', this.testing); el.hidden = !this.testing || !o.length; const rows: [string, string][] = [['fire', 'Fire'], ['air', 'Aircraft'], ['land', 'Craft'], ['hurt', 'Damage']];
+    const o = this.room.orders, el = this.$('.tst'); this.$('#tt').hidden = !o.length; this.$('#tt').classList.toggle('on', this.testing); el.hidden = !this.testing || !o.length; const rows: [string, string][] = [['fire', 'Fire'], ['air', 'Aircraft'], ['land', 'Craft'], ['sea', 'Sea'], ['hurt', 'Damage']];
     el.innerHTML = rows.map(([k, n]) => { const b = o.filter(([q]) => q.startsWith(k) || (k === 'hurt' && q === 'mend')); return b.length ? `<div><b>${n}</b>${b.map(([q, l]) => `<button data-t="${q}"${q === 'mend' ? ' id="mend"' : ''}>${esc(b.length === 1 ? 'Fire the weapon' : l)}</button>`).join('')}</div>` : ''; }).join('') + '<i id="tst"></i>';
   }
   private lit() { this.page!.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === this.room.mode)); }

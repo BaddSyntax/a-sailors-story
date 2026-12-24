@@ -5,6 +5,7 @@ import type { ShipClass } from '../sim/shipdef.ts';
 import { Particles, PK } from '../render/particles.ts';
 import { roundsOf } from '../render/rounds.ts';
 import { clamp, DEG, wrap } from '../sim/math.ts';
+import { elevLimits, holdElev } from '../sim/elevation.ts';
 import { WEAPONS, type Weapon } from '../sim/weapons.ts';
 import { World, type Ship } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';
@@ -48,9 +49,9 @@ export class TestRange {
   }
   private speed(w: Weapon) { return Math.max(w.train * 3, 14); }
   private want(i: number) {
-    const d = this.m.c.mounts[i], w = WEAPONS[d.w], rest = (d.stow ?? d.face) * DEG; if (!this.aim) return { brg: rest, elev: 0, bears: false }; const dx = this.aim.x - d.x, dy = this.aim.y - d.y, rel = Math.atan2(-dy, dx), off = wrap(rel - d.face * DEG), lim = d.arc * DEG, max = w.kind === 'gun' ? w.maxElev : w.kind === 'msl' && w.launcher === 'arm' ? 45 : 0;
+    const d = this.m.c.mounts[i], w = WEAPONS[d.w], rest = (d.stow ?? d.face) * DEG; if (!this.aim) return { brg: rest, elev: w.kind === 'gun' ? holdElev(w.id, 0) : 0, bears: false }; const dx = this.aim.x - d.x, dy = this.aim.y - d.y, rel = Math.atan2(-dy, dx), off = wrap(rel - d.face * DEG), lim = d.arc * DEG, sea = w.kind === 'gun' ? w.maxElev : w.kind === 'msl' && w.launcher === 'arm' ? 45 : 0, [lo, hi] = w.kind === 'gun' ? elevLimits(w.id) : [0, sea];
     // Tubes and boxes that cannot turn have their own line; what they fire turns onto the target itself.
-    const free = !w.train; return { brg: free ? rest : wrap(d.face * DEG + clamp(off, -lim, lim)), elev: clamp(this.lift >= 0 ? this.lift * max : Math.atan2(this.aim.z - d.z, Math.hypot(dx, dy)) / DEG, 0, max), bears: free || Math.abs(off) <= lim + 0.02 };
+    const free = !w.train; return { brg: free ? rest : wrap(d.face * DEG + clamp(off, -lim, lim)), elev: clamp(this.lift >= 0 ? this.lift * sea : Math.atan2(this.aim.z - d.z, Math.hypot(dx, dy)) / DEG, lo, hi), bears: free || Math.abs(off) <= lim + 0.02 };
   }
   /** Damage by the rules of the game, speeded up so that an hour passes in a minute. */
   start(k: Trial) {

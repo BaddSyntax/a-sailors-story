@@ -57,8 +57,8 @@ export class Sea {
         float fr=.022+.04*(1.-air)+.55*pow(1.-n.z,1.5);col+=sky*fr;
         vec2 need=-sun.xy/(1.+max(.08,sun.z));float rough=.0028+.012*w+mpp*.0004;float gl=exp(-dot(sl-need,sl-need)/rough);col+=sunC*sh*gl*(.30+.5*smoothstep(1.5,.1,mpp))*smoothstep(0.,.15,sun.z);
         float crest=(b.b*.55+b2.b*.3+c.b*.35+a.b*.12)*gust+rel*big*.17,cap=smoothstep(2.5,9.5,wind);
-        float th=mix(1.06,.84,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p*Q/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f)*mix(1.,.30+.95*smoothstep(.36,.66,S(off[0].zw*3.+p.yx/9.).a*.55+z.a*.45),big);
-        float bend=p.y+(c.b-.5)*15.+(b.b-.5)*4.+(b2.b-.5)*4.,lane=S(vec2(p.x/900.,bend/150.)+off[4].xy).a*.55+S(vec2(p.x/420.,bend/70.)+off[3].xy).a*.45,str=smoothstep(.50,.78,lane+(d.a-.5)*.25)*smoothstep(4.6,9.,wind)*smoothstep(.34,.70,a.a*.4+z.a*.35+b.a*.25)*smoothstep(9.,4.,mpp);
+        float th=mix(1.06,.84,cap),br=a.a*.45+z.a*.35+S(off[0].xy*7.+p*Q/5.43).a*.2,f=smoothstep(th,th+.16,crest);f=smoothstep(.62-.24*f,.74-.16*f,br+.05)*smoothstep(0.,.25,f)*(.55+.45*f)*(wind>3.5?mix(1.,.30+.95*smoothstep(.36,.66,S(off[0].zw*3.+p.yx/9.).a*.55+z.a*.45),big):1.);
+        float str=0.,bend=p.y+(c.b-.5)*15.+(b.b-.5)*4.+(b2.b-.5)*4.;if(wind>4.6){float lane=S(vec2(p.x/900.,bend/150.)+off[4].xy).a*.55+S(vec2(p.x/420.,bend/70.)+off[3].xy).a*.45;str=smoothstep(.50,.78,lane+(d.a-.5)*.25)*smoothstep(4.6,9.,wind)*smoothstep(.34,.70,a.a*.4+z.a*.35+b.a*.25)*smoothstep(9.,4.,mpp);}
         // Spindrift: tops torn off and driven down the wind.
         float spin=0.;if(wind>6.5){spin=smoothstep(.48,.92,S(vec2(p.x/420.-blown*2.,bend/120.)).a*.55+S(vec2(p.x/180.-blown*5.,bend/52.)).a*.45+rel*.16)*smoothstep(6.5,10.,wind)*smoothstep(6.,2.,mpp);}
         float far=smoothstep(3.,18.,mpp);f=mix(f,cap*.10*(.6+.8*mix(d.a,.5,smoothstep(10.,40.,mpp))),far);

@@ -41,7 +41,7 @@ import { byName, listName } from './sim/listing.ts';
 import type { ShipClass } from './sim/shipdef.ts';
 import { Tutor, lessonList } from './ui/tutor.ts';
 import type { Lesson } from './sim/lessons.ts';
-import { airLeft, cavitating, cavSpeed, hasSnort, noiseWord, nuclear, PERISCOPE, snorting } from './sim/subs.ts';
+import { airLeft, cavitating, cavSpeed, hasSnort, noiseWord, nuclear, PERISCOPE, snorting, trail } from './sim/subs.ts';
 
 declare const __BUILT__: string, __VERSION__: string, __BUILD__: number;
 
@@ -280,7 +280,7 @@ function drain(simDt: number) {
     if (!audible) continue;
     if (e.k === 'muzzle') snd.gun(e.gun.cal, near(e.x, e.y), fast); else if (e.k === 'splash') { if (e.cal > 60) snd.splash(e.cal, near(e.x, e.y)); } else if (e.k === 'hit') { if (e.cal > 60) snd.boom(e.cal / 200, near(e.x, e.y), fast); } else if (e.k === 'explode') snd.boom(e.size, near(e.x, e.y), fast); else if (e.k === 'under') snd.under(near(e.x, e.y), e.depth); else if (e.k === 'mlaunch') snd.missile(e.len, near(e.x, e.y), fast); else if (e.k === 'flak') snd.flak(near(e.x, e.y) + e.z, e.size); else if (e.k === 'airkill') snd.boom(1, near(e.x, e.y) + e.z, fast); else if (e.k === 'takeoff') { if (e.jet) snd.jet(near(e.x, e.y)); } else if (e.k === 'nuke') snd.nuke(near(e.x, e.y), fast);
   }
-  world.events.length = 0; if (simDt > 0) for (const p of world.torps) if (p.aliveT > 0 && (mode !== 'play' || p.w.wake || world.ships[p.from].side === me?.side) && Math.random() < simDt * 5) view.torpedoTrack(p.x, p.y, p.w.wake);
+  world.events.length = 0; if (simDt > 0) for (const p of world.torps) if (p.aliveT > 0 && (mode !== 'play' || p.w.wake || world.ships[p.from].side === me?.side) && Math.random() < simDt * 5) view.torpedoTrack(p.x, p.y, trail(p.w));
 }
 let uiT = 0, scoped = -1;
 function refresh(dt: number) {
