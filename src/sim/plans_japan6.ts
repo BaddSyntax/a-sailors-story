@@ -77,7 +77,7 @@ export const PLANS_JAPAN6: Plan[] = [
     blurb: 'Thirty-two boats ordered in a hurry after the war with Russia began, some of them from yards that had never built a warship. Many helped to take Tsingtao in 1914 and later swept mines.',
     hull: { z: [0, 1.8, 72, 2.4, 78, 3, 100, 3.4], rake: 0.5, bow: 'raked', stern: 'round', ports: 1 },
     parts: [['h', 37.6, 40.4, 0.4, 2.2], ['h', 74, 86, 0.6, 1.6, { r: 1 }], ['b', 74, 78.6, 0.7, 'fly', 1, { top: 6.4 }], ['f', 44.8, 6.5, 1.5, 1.4], ['f', 54.4, 6.5, 1.5, 1.4], ['f', 59.4, 6.5, 1.5, 1.4], ['f', 69.2, 6.5, 1.5, 1.4], ['m', 13, 12, 'pole'], ['m', 73, 20, 'pole', { yards: [14, 1.4] }], ['l', [39], 0, 0.3], ['o', [48], 0.66, 5.5, 0.6], ['v', [51, 65], 0.3, 0.35]],
-    guns: [['jp8_40', 83, 0, 0.05], ['jp8_40', 9, 0], ['jp8_40', [64, 34], 0.7], ['it450t', [31, 20.4], 0, 0.05]],
+    guns: [['jp8_40', 83, 0, 0.05], ['jp8_40', 9, 0], ['jp8_40', [64, 36.8], 0.7], ['it450t', [30.6, 20.4], 0, 0.05]],
   },
   {
     id: 'momo', name: 'Momo', cls: 'Momo class', nation: 'Japan', type: 'DD', year: 1916, dim: [85.8, 7.7, 2.4], t: [835, 1080], kts: 31.5, power: '16,000 shp, 2 shafts', crew: 110, range: '2,400 nm at 15 kts',

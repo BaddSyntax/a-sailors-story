@@ -76,8 +76,8 @@ export const PLANS_RUSSIA3: Plan[] = [
     id: 'mirka', name: 'Gangutets', cls: 'Mirka class, Project 35', nation: 'USSR', type: 'DD', role: 'Frigate', year: 1965, dim: [82.4, 9.2, 2.9], t: [950, 1150], kts: 32, power: '42,000 shp gas turbine and diesel, 2 shafts', crew: 98, range: '4,800 nm at 10 kts',
     blurb: 'A half-sister of the Petya whose turbines blew compressed air over the propellers in tunnels, a clever scheme that nobody repeated. Eighteen served in the Baltic and the Black Sea.',
     hull: { z: [0, 3.9, 16, 3.8, 18, 2.8, 40, 2.8, 60, 3.4, 78, 4.4, 100, 6.2], rake: 3, bow: 'raked', stern: 'transom', ports: 1, sd: 0.75 },
-    parts: [['h', 39.6, 45, 0.4, 2], ['h', 45, 52, 0.46, 1.4], ['h', 53.6, 69.4, 0.56, 3.8], ['b', 56.6, 63.6, 0.5, 'late', 1, { top: 9.6 }], ['g', 'hawkscreech', 57.8, 0, 0.7], ['m', 42.2, 17.6, 'lattice', { at: 13.8, r: 1.3, yards: [13.6, 2] }], ['g', 'slimnet', 42.2, 0, 14], ['g', 'don2', 43.6, 0, 11], ['v', [8.6, 11.4], 0.4, 0.7], ['o', [49.6], 0.72, 5.5, 0.4], ['l', [66], 0.5, 0.8]],
-    guns: [['ru76t', [77, 28], 0, [0.1, 0.1]], ['ru533q', 35, 0, 0.05], ['rbu6000', 67.2, 0.4], ['rbu6000', 13.4, 0.6], ['rurail', 3, 0.5]],
+    parts: [['h', 39.6, 45, 0.4, 2], ['h', 45, 52, 0.46, 1.4], ['h', 53.6, 69.4, 0.56, 3.8], ['b', 56.6, 63.6, 0.5, 'late', 1, { top: 9.6 }], ['g', 'hawkscreech', 57.8, 0, 0.7], ['m', 42.2, 17.6, 'lattice', { at: 13.8, r: 1.3, yards: [13.6, 2] }], ['g', 'slimnet', 42.2, 0, 14], ['g', 'don2', 43.6, 0, 11], ['v', [8.6, 11.4], 0.4, 0.7], ['o', [49.6], 0.72, 5.5, 0.4], ['l', [64.6], 0.5, 0.8]],
+    guns: [['ru76t', [77, 26.6], 0, [0.1, 0.1]], ['ru533q', 35, 0, 0.05], ['rbu6000', 67.2, 0.4], ['rbu6000', 13.4, 0.6], ['rurail', 3, 0.5]],
   },
   {
     id: 'koni', name: 'Delfin', cls: 'Koni class, Project 1159', nation: 'USSR', type: 'DD', role: 'Frigate', year: 1978, dim: [95, 12.8, 3], t: [1440, 1660], kts: 27, power: '30,000 shp gas turbine and diesel, 3 shafts', crew: 110, range: '1,800 nm at 14 kts',
@@ -90,7 +90,7 @@ export const PLANS_RUSSIA3: Plan[] = [
     id: 'poti', name: 'MPK-15', cls: 'Poti class, Project 204', nation: 'USSR', type: 'PG', role: 'Anti-submarine corvette', year: 1962, dim: [59.4, 7.9, 2], t: [500, 580], kts: 38, power: '48,000 shp gas turbine and diesel, 2 shafts', crew: 80, range: '4,500 nm at 10 kts',
     blurb: 'Two propellers in thrust tunnels fed with air from gas turbines gave this little boat 38 knots after a contact. Sixty-six were built to keep the approaches to Soviet bases clear.',
     hull: { z: [0, 3.2, 20, 3.2, 21.6, 2.4, 50, 2.8, 75, 4.4, 100, 5.2], rake: 2, bow: 'raked', stern: 'transom', ports: 0, sd: 0.85 },
-    parts: [['h', 5, 19.6, 0.6, 1], ['h', 28, 38, 0.4, 1], ['h', 43.4, 47.6, 0.4, 2.6], ['h', 53.4, 62.4, 0.56, 3], ['h', 64, 71.4, 0.44, 1.8], ['b', 53.8, 62.2, 0.5, 'late', 1, { top: 8.2 }], ['g', 'muffcob', 44.6, 0, 0.4], ['m', 58, 16, 'lattice', { at: 13.2, r: 1, yards: [12, 1.6] }], ['g', 'strutcurve', 58, 0, 13.4], ['g', 'spintrough', 59.4, 0, 10.8], ['v', [10.4, 17], 0.4, 0.6], ['l', [61], 0.4, 1]],
+    parts: [['h', 5, 19.6, 0.6, 1], ['h', 28, 38, 0.4, 0.7], ['h', 43.4, 47.6, 0.4, 2.6], ['h', 53.4, 62.4, 0.56, 3], ['h', 64, 71.4, 0.44, 1.8], ['b', 53.8, 62.2, 0.5, 'late', 1, { top: 8.2 }], ['g', 'muffcob', 45.4, 0, 0.4], ['m', 58, 16, 'lattice', { at: 13.2, r: 1, yards: [12, 1.6] }], ['g', 'strutcurve', 58, 0, 13.4], ['g', 'spintrough', 59.4, 0, 10.8], ['v', [10.4, 17], 0.4, 0.6], ['l', [61], 0.4, 1]],
     guns: [['ru57t', 40.4, 0, 0.1], ['rbu6000', 68.8, 0, 0.6], ['rbu6000', 81.6, 0, 0.6], ['ru400t', [30, 50.4], 0.8]],
   },
   {

@@ -44,7 +44,7 @@ export function settle(l: Layout, mounts: MountDef[]): boolean {
       if (s.round && Math.abs(m.y - s.y) < 0.5) continue; const wide = Math.max(s.h0, s.h1), inside = Math.abs(m.y - s.y) < wide * 0.9 && (fore ? m.x > s.x1 - len * 0.35 : m.x < s.x0 + len * 0.35);
       const recess = () => { // A hollow in the side wall.
         const side = Math.sign(m.y - s.y); let r = 0; for (const [c, n] of bs) for (const a of [-1, 1]) for (const u of [-b.back, b.fore]) { const v = a * Math.min(b.half, Math.sqrt(Math.max(0, b.r * b.r - u * u))), y = -u * n + v * c; if (-side * y > 0.2) r = Math.max(r, Math.hypot(u, v)); } r = Math.min(b.r, Math.max(r, b.half)) + GAP;
-        const deep = r - (Math.abs(m.y - s.y) - wide); if (deep > wide - 0.7 || on.some(([x, y, q]) => Math.hypot(x - m.x, y - m.y) < r + q)) return false; const bites = [...(s.bites ?? []), [m.x, m.y, r] as [number, number, number]]; if (hits(m, b, { ...s, bites }, bs)) return false; s.bites = bites; return true;
+        const deep = r - (Math.abs(m.y - s.y) - wide); if (deep > wide - 0.3 || on.some(([x, y, q]) => Math.hypot(x - m.x, y - m.y) < r + q)) return false; const bites = [...(s.bites ?? []), [m.x, m.y, r] as [number, number, number]]; if (hits(m, b, { ...s, bites }, bs)) return false; s.bites = bites; return true;
       };
       const shorten = () => { // The end wall moves back.
         const most = Math.min(5, len * 0.45), keep = fore ? Math.max(s.x1 - most, ...on.map(([x, , r]) => Math.min(s.x1, x + r))) : Math.min(s.x0 + most, ...on.map(([x, , r]) => Math.max(s.x0, x - r))), t = { ...s }, w = (s.h1 - s.h0) / len;
@@ -54,6 +54,10 @@ export function settle(l: Layout, mounts: MountDef[]): boolean {
     }
   }
   return did;
+}
+/** Tells whether a turret or a set of tubes passes through a point at this height: no rails there. */
+export function sweeper(mounts: MountDef[]): (x: number, y: number, z: number) => boolean {
+  const ms = turning(mounts).map((m) => ({ m, b: bodyOf(m.w), bs: bearings(m) })).filter((q) => q.b.r > 2.2 && trains(q.m.w)); return (x, y, z) => ms.some(({ m, b, bs }) => Math.hypot(x - m.x, y - m.y) < b.r + 0.2 && z + 1.05 > m.z + b.lo - 0.05 && z < m.z + b.hi && swept(b, m, x - m.x, y - m.y, bs, 0.2));
 }
 type Clash = [number, string, MountDef?];
 const lite = (w: string) => WEAPONS[w].kind === 'dc', DIP = 0.15;
@@ -69,6 +73,8 @@ export function trouble(l: Layout, m: MountDef, ms: MountDef[]): Clash[] {
     if (o.z - foot > 0.9 && overlaps(m, b, foot, o.z) && d < b.r + R) { const P: [number, number][] = []; for (let i = 0; i < 24; i++) P.push([o.x - m.x + Math.cos(i * 0.2618) * R, o.y - m.y + Math.sin(i * 0.2618) * R]); const g = deep(P); if (g > DIP) out.push([g, `the barbette of ${tag(o)}, ${d.toFixed(1)} m off`, o]); }
     if (d > b.r + e.r || m.z + b.lo + 0.2 > o.z + e.hi || o.z + e.lo + 0.2 > m.z + b.hi) continue; const t = o.stow ?? o.face, c = Math.cos(t * DEG), n = Math.sin(t * DEG), P: [number, number][] = [];
     for (let i = 0; i <= 8; i++) for (const [u, v] of [[-e.back + ((e.back + e.fore) * i) / 8, e.half], [-e.back + ((e.back + e.fore) * i) / 8, -e.half], [-e.back, (e.half * (i - 4)) / 4], [e.fore, (e.half * (i - 4)) / 4], [0, 0]]) if (Math.hypot(u, v) <= e.r + 0.05) P.push([o.x - m.x + u * c + v * n, o.y - m.y - u * n + v * c]);
+    // Tubes one behind the other are laid on the same target, so they turn alike.
+    if (m.w === o.w && WEAPONS[m.w].kind === 'torp' && Math.abs(m.y - o.y) < 0.6 && d > b.half * 2 && !bs.some(([c, n]) => Math.abs(d * c) < b.back + b.fore - 0.3 && Math.abs(d * n) < b.half * 2)) continue;
     const g = deep(P); if (g > (lite(o.w) || lite(m.w) ? 0.8 : DIP * 2)) out.push([g, `${tag(o)}, ${d.toFixed(1)} m off`, o]);
   }
   return out;
@@ -79,12 +85,14 @@ const light = (m: MountDef) => { const k = WEAPONS[m.w]; return k.kind === 'dc' 
 export function nudge(l: Layout, mounts: MountDef[]): boolean {
   const ms = turning(mounts), L = l.p.dim[0]; let did = false; const cost = (m: MountDef, all: MountDef[], lt: boolean) => { let v = trouble(l, m, all).reduce((a, q) => a + q[0], 0); if (lt) for (const o of all) if (o !== m && Math.hypot(o.x - m.x, o.y - m.y) < bodyOf(o.w).r + bodyOf(m.w).r + 1) v += trouble(l, o, [o, m]).reduce((a, q) => a + (q[2] ? q[0] : 0), 0); return v; };
   for (const m of [...ms.filter((q) => !light(q)), ...ms.filter(light)]) {
-    if (m.y < 0 || !m.from) continue; const lt = light(m), now = cost(m, ms, lt); if (now < 0.1) continue; const k = WEAPONS[m.w], kb = bodyOf(m.w), side = m.y > 0.3, most = lt ? 2.4 : Math.min(1, L * 0.008), hb = l.deck(m.x).hb - (k.kind === 'torp' ? 1 : kb.half * 0.6) - m.y, out = side ? Math.max(0, Math.min(k.kind === 'gun' && k.cal > 170 ? 0.6 : lt ? 2.4 : 1.4, hb)) : 0, back = side && lt ? 1.6 : 0;
+    if (m.y < 0 || !m.from) continue; const lt = light(m), now = cost(m, ms, lt); if (now < 0.1) continue; const k = WEAPONS[m.w], kb = bodyOf(m.w), side = m.y > 0.3, most = lt ? 2.4 : Math.min(1, L * 0.01), hb = l.deck(m.x).hb - (k.kind === 'torp' ? 0.6 : kb.half * 0.6) - m.y, out = side ? Math.max(0, Math.min(k.kind === 'gun' && k.cal > 170 ? 0.6 : lt ? 2.4 : 1.6, hb)) : 0, back = side && lt ? 1.6 : 0;
     const level = (x: number, y: number) => l.foot(x, y, Math.min(k.size * 0.5, kb.r * 0.6), 999), [lo0, hi0] = level(m.x, m.y), twin = side ? ms.find((o) => o.from === m.from && o.y < 0) : undefined, rest = ms.filter((o) => o !== twin && o !== m), up = k.kind === 'gun' && k.cal > 100 && ms.some((o) => o !== m && m.z - o.z > 1 && Math.hypot(o.x - m.x, o.y - m.y) < 20) ? Math.max(0, 7 - Math.round((l.nudge.get(m.from)?.[2] ?? 0) / 0.2)) : 0; let best = now - 0.1, to: [number, number, number] | null = null;
     for (let dz = 0; dz <= up; dz++) for (let dy = -back; dy <= out + 0.01; dy += 0.2) for (let i = 0; i <= Math.round(most / 0.2); i++) for (const s of i ? [1, -1] : [1]) {
       const dx = s * i * 0.2, far = Math.hypot(dx, dy, dz * 0.4) * 0.1; if (far >= best || Math.max(m.y ? 0.6 : 0, m.y + dy) !== m.y + dy) continue; let z = m.z; if (dx || dy) { const [lo, hi] = level(m.x + dx, m.y + dy); if (hi - lo > Math.max(0.35, hi0 - lo0 + 0.1)) continue; if (lt) z += l.top(m.x + dx, m.y + dy) - l.top(m.x, m.y); else if (Math.abs(hi - hi0) > 0.3) continue; }
       const q = { ...m, x: m.x + dx, y: m.y + dy, z: z + dz * 0.2 }, v = cost(q, [...rest, q, ...(twin ? [{ ...twin, x: q.x, y: -q.y, z: q.z }] : [])], lt) + far; if (v < best) { best = v; to = [dx, dy, dz * 0.2]; }
     }
+    // Further out a hollow in the house may do for tubes, which the next settling tries.
+    if (!to && side && k.kind === 'torp' && out > 0.2 && trouble(l, m, ms).some((q) => !q[2])) to = [0, out, 0];
     if (to) { const o = l.nudge.get(m.from) ?? [0, 0, 0]; if (Math.abs(o[0] + to[0]) > most + 0.01) continue; l.nudge.set(m.from, [o[0] + to[0], o[1] + to[1], o[2] + to[2]]); did = true; for (const q of twin ? [m, twin] : [m]) { q.x += to[0]; q.y += Math.sign(q.y) * to[1]; q.z += to[2]; } }
   }
   return did;

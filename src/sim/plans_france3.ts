@@ -104,15 +104,15 @@ export const PLANS_FRANCE3: Plan[] = [
     id: 'lecorse', name: 'Le Corse', cls: 'Le Corse class, E 50', nation: 'France', type: 'DD', role: 'Fast escort', year: 1955, num: 'F761', dim: [99.7, 10.3, 4.3], t: [1250, 1702], kts: 28, power: '20,000 shp, 2 shafts', crew: 174, range: '4,000 nm at 15 kts',
     blurb: 'Four small fast escorts, the first of a family of eighteen, built largely with American money to guard Atlantic convoys. Their torpedo tubes for homing torpedoes stood on the forecastle, ahead of the bridge.',
     hull: { z: [0, 3.8, 53, 3.6, 53, 4, 70, 4.6, 100, 6.9], rake: 2.6, stern: 'transom', ports: 1, sd: 0.5 },
-    parts: [['h', 17, 37, 0.56, 2.4], ['h', 24, 30, 0.36, 2.2], ['g', 'drbc31', 27.8, 0, 0.3], ['m', 43.2, 17, 'pole', { yards: [13.6, 2.6] }], ['h', 45.6, 49, 0.4, 2.4], ['h', 50.6, 63.6, 0.62, 4.4], ['f', 52, 14.6, 3.2, 2.8, { cap: 'cowl' }], ['m', 56.4, 26, 'lattice', { at: 17.6, r: 1.5, yards: [22, 3] }], ['g', 'drbv20', 56.4, 0, 18], ['h', 63.6, 80, 0.56, 3.6], ['b', 58, 63.6, 0.52, 'late', 1, { top: 12.4 }], ['g', 'drbc31', 66, 0, 0.6], ['o', [41], 0.72, 6, 0.4], ['w', 88, 0.6]],
-    guns: [['fr57_60t', [71.4, 20.6, 13], 0, [0.1, 0.1, 0.1]], ['bofors375q', 82.8, 0, 0.1], ['fr55tr', 47.4, 0.66], ['fr20', 60, 0.7]],
+    parts: [['h', 17, 37, 0.56, 2.4], ['h', 24, 30, 0.36, 2.2], ['g', 'drbc31', 27.8, 0, 0.3], ['m', 43.2, 17, 'pole', { yards: [13.6, 2.6] }], ['h', 45.6, 49, 0.4, 0.3], ['h', 50.6, 63.6, 0.62, 4.4], ['f', 52, 14.6, 3.2, 2.8, { cap: 'cowl' }], ['m', 56.4, 26, 'lattice', { at: 17.6, r: 1.5, yards: [22, 3] }], ['g', 'drbv20', 56.4, 0, 18], ['h', 63.6, 80, 0.56, 3.6], ['b', 58, 63.6, 0.52, 'late', 1, { top: 12.4 }], ['g', 'drbc31', 66, 0, 0.6], ['o', [33], 0.82, 6, 0.4], ['w', 88, 0.6]],
+    guns: [['fr57_60t', [71.4, 20.6, 13], 0, [0.1, 0.1, 0.1]], ['bofors375q', 82.8, 0, 0.1], ['fr55tr', 45.6, 0.84], ['fr20', 60, 0.7]],
   },
   {
     id: 'criviere', name: 'Commandant Rivière', cls: 'Commandant Rivière class', nation: 'France', type: 'DD', role: 'Colonial frigate', year: 1963, num: 'F733', dim: [103, 11.5, 4.3], t: [1750, 2230], kts: 25, power: '16,000 bhp, 2 shafts, diesel', crew: 166, range: '7,500 nm at 16 kts',
     blurb: 'Nine diesel frigates meant to show the flag in the tropics in peace and escort convoys in war, with air conditioning and room for eighty soldiers. The heavy mortar in B position could hit submarines or shore targets.',
     hull: { z: [0, 4, 53, 3.6, 70, 4.6, 100, 7.4], rake: 3, stern: 'transom', ports: 1, sd: 0.5 },
-    parts: [['h', 19.4, 38.6, 0.56, 2.4], ['h', 30.6, 34, 0.3, 2.4], ['g', 'drbc31', 32.4, 0, 0.4], ['h', 38.6, 48, 0.44, 3], ['f', 42.4, 15, 5.6, 3.6, { cap: 'slant' }], ['h', 53.8, 70, 0.7, 4.4], ['m', 55, 23, 'lattice', { at: 22.6, r: 1.9, yards: [20, 3] }], ['g', 'drbv22', 55, 0, 23], ['b', 58, 69.4, 0.56, 'late', 1, { top: 12.4 }], ['g', 'drbc31', 61, 0, 0.4], ['h', 70, 73.8, 0.46, 2.4], ['o', [36, 50], 0.8, 7, 0.4], ['w', 90, 0.6]],
-    guns: [['fr100_55', [83, 25.6, 14.4], 0, 0.1], ['limbo', 75.6, 0, 0.2], ['fr55tr', 46, 0.72], ['se40_70', 65, 0.76, 0.1]],
+    parts: [['h', 19.4, 38.6, 0.56, 2.4], ['h', 30.6, 34, 0.3, 2.4], ['g', 'drbc31', 32.4, 0, 0.4], ['h', 38.6, 45.4, 0.44, 3], ['f', 42.4, 15, 5.6, 3.6, { cap: 'slant' }], ['h', 53.8, 70, 0.7, 4.4], ['m', 55, 23, 'lattice', { at: 22.6, r: 1.9, yards: [20, 3] }], ['g', 'drbv22', 55, 0, 23], ['b', 58, 69.4, 0.56, 'late', 1, { top: 12.4 }], ['g', 'drbc31', 61, 0, 0.4], ['h', 70, 73.8, 0.46, 2.4], ['o', [35, 42.4], 0.84, 7, 0.4], ['w', 90, 0.6]],
+    guns: [['fr100_55', [83, 25.6, 14.4], 0, 0.1], ['limbo', 75.6, 0, 0.2], ['fr55tr', 49, 0.8], ['se40_70', 65, 0.76, 0.1]],
   },
   {
     id: 'estienne', name: 'D\'Estienne d\'Orves', cls: 'D\'Estienne d\'Orves class, A 69', nation: 'France', type: 'PG', role: 'Corvette', year: 1980, num: 'F781', dim: [80, 10.3, 3], t: [1100, 1250], kts: 23.5, power: '11,000 bhp, 2 shafts, diesel', crew: 105, range: '4,500 nm at 15 kts',
@@ -133,7 +133,7 @@ export const PLANS_FRANCE3: Plan[] = [
     blurb: 'Six patrol frigates built quickly at Saint-Nazaire to merchant ship rules for the oceans around the French islands. They chase poachers in the Antarctic seas and drug runners in the Caribbean, and Morocco bought one of its own.',
     hull: { z: [0, 3.4, 4.8, 3.6, 6.4, 6.8, 76, 7, 78, 4.8, 82, 5, 100, 6.8], rake: 5, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['p', 16.4, 6.4], ['h', 28, 45, 0.76, 6.4], ['h', 34, 41.6, 0.5, 2.8], ['f', 39, 18, 4, 5.4, { cap: 'flat' }], ['h', 45, 68.6, 0.8, 5], ['m', 54, 28, 'tower', { at: 27.6, r: 1.7, yards: [20, 3.4, 26, 2.6], arms: [20.2, 2.4] }], ['g', 'drbv51', 56.4, 0, 20.2], ['m', 54, 34.6, 'pole', { yards: [] }], ['b', 60, 68, 0.76, 'late', 1, { top: 14.8 }], ['o', [47.6], 0.86, 7, 1]],
-    guns: [['fr100_55', 78.6, 0, 0.1], ['exocet', 50, 0, 0.1], ['fr20', 35, 0.7, 0.1]],
+    guns: [['fr100_55', 78.6, 0, 0.1], ['exocet', 48.7, 0, 0.1], ['fr20', 35, 0.7, 0.1]],
   },
   {
     id: 'forbin', name: 'Forbin', cls: 'Duperré class, T 53', nation: 'France', type: 'DD', year: 1959, num: 'D635', dim: [128.6, 12.7, 5.4], t: [2750, 3740], kts: 34, power: '63,000 shp, 2 shafts', crew: 346, range: '5,000 nm at 18 kts',
@@ -146,7 +146,7 @@ export const PLANS_FRANCE3: Plan[] = [
     id: 'lealsacien', name: 'L\'Alsacien', cls: 'Le Normand class, E 52 B', nation: 'France', type: 'DD', role: 'Fast escort', year: 1960, num: 'F776', dim: [99.8, 10.3, 4.3], t: [1250, 1702], kts: 28, power: '20,000 shp, 2 shafts', crew: 175, range: '4,500 nm at 15 kts',
     blurb: 'The last three of fourteen repeat Le Corse escorts, with the torpedo tubes moved to the upper deck and a big four-barrelled mortar aft that could also shell the shore. The tall domed funnel tells them from their sisters.',
     hull: { z: [0, 4.1, 54, 3.8, 75, 4.4, 100, 6.4], rake: 2.6, stern: 'transom', ports: 1, sd: 0.5 },
-    parts: [['h', 16.4, 53, 0.5, 2.4], ['h', 29.6, 34.4, 0.38, 3.2], ['g', 'drbc31', 32, 0, 0.2], ['m', 40.8, 17.4, 'pole', { yards: [13.6, 2.4, 17, 2] }], ['f', 50.6, 14, 4.6, 3.2, { cap: 'hood' }], ['h', 54.4, 70, 0.62, 5.6], ['h', 70, 83, 0.56, 2.2], ['m', 55.6, 18.4, 'lattice', { at: 18, r: 1.5, yards: [18.2, 3.4], arms: [18.4, 2.4] }], ['g', 'drbv22', 58, 0, 18.4], ['m', 54, 25, 'pole', { yards: [22.6, 3] }], ['b', 61, 69.6, 0.52, 'late', 1, { top: 12 }], ['g', 'drbc31', 63.4, 0, 0.4], ['o', [26], 0.74, 8, 0.4], ['w', 90, 0.6]],
-    guns: [['fr57_60t', [77.6, 13.4], 0, [0.1, 0.1]], ['limbo', 25, 0, 0.1], ['fr55tr', [37, 43.4], 0.7], ['fr20', 45, 0.34, 0.1], ['dcrail', 1.6, 0.4]],
+    parts: [['h', 16.4, 32.2, 0.5, 2.4], ['h', 32.2, 48.4, 0.4, 0.3], ['h', 48.4, 53, 0.5, 2.4], ['h', 27.6, 32, 0.38, 3.2], ['g', 'drbc31', 29.8, 0, 0.2], ['m', 40.8, 17.4, 'pole', { yards: [13.6, 2.4, 17, 2] }], ['f', 50.6, 14, 4.6, 3.2, { cap: 'hood' }], ['h', 54.4, 70, 0.62, 5.6], ['h', 70, 83, 0.56, 2.2], ['m', 55.6, 18.4, 'lattice', { at: 18, r: 1.5, yards: [18.2, 3.4], arms: [18.4, 2.4] }], ['g', 'drbv22', 58, 0, 18.4], ['m', 54, 25, 'pole', { yards: [22.6, 3] }], ['b', 61, 69.6, 0.52, 'late', 1, { top: 12 }], ['g', 'drbc31', 63.4, 0, 0.4], ['o', [26], 0.74, 8, 0.4], ['w', 90, 0.6]],
+    guns: [['fr57_60t', [77.6, 13.4], 0, [0.1, 0.1]], ['limbo', 25, 0, 0.1], ['fr55tr', [35.3, 45.2], 0.84], ['fr20', 20.5, 0.34, 0.1], ['dcrail', 1.6, 0.4]],
   },
 ];

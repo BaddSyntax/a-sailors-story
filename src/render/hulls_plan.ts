@@ -15,7 +15,7 @@ import './mounts_plan.ts';
 import './mounts_plan_usa.ts';
 import './mounts_euro.ts';
 import { WEAPONS } from '../sim/weapons.ts';
-import { bitten } from '../sim/sweep.ts';
+import { bitten, sweeper } from '../sim/sweep.ts';
 
 /* Draws a ship from its plan in sim/shipplan.ts: hull, houses, bridge, funnels, masts and fittings. */
 /** Hull and deck colours by nation, for steel decks and painted sides. */
@@ -31,9 +31,10 @@ export const paintOf = (p: Plan) => { if (p.paint) return p.paint; const n = p.n
 /** Everything about the drawn hull at one station. */
 class PlanYard extends Yard {
   plan: Plan; bulwark = 0; /** half width of an island, while that is drawn */ isl?: number; sideCol: V3 = [0.4, 0.4, 0.4];
+  /** Does a turret or a set of tubes pass here? */ swept!: (x: number, y: number, z: number) => boolean;
   constructor(c: ShipClass, p: Plan) {
     const o = linesOf(p), pal = PAINT[paintOf(p)], late = p.year > 1950, deck = o.plank && !late ? TEAK : STEEL_DECK[p.nation] && !late ? hex(STEEL_DECK[p.nation]) : shade(pal.roof, 0.86);
-    super(c, pal, deck, o.plank && !late ? K.TEAK : K.DECK); this.plan = p; this.draw(o);
+    super(c, pal, deck, o.plank && !late ? K.TEAK : K.DECK); this.plan = p; this.swept = sweeper(c.mounts); this.draw(o);
   }
   private draw(o: ReturnType<typeof linesOf>) {
     const { c, g, plan: p } = this, L = c.L, T = c.T, side = p.side !== undefined ? hex(p.side) : OLD[p.paint ?? ''] ? hex(OLD[p.paint!].side) : p.year > 1955 ? shade(this.p.steel, 0.92) : hex(SIDE[p.nation] ?? 0x7a8488), old = p.year < 1906; this.sideCol = side;
@@ -63,7 +64,7 @@ class PlanYard extends Yard {
     for (let i = 0; i < segs.length - 1; i++) { const a = segs[i][segs[i].length - 1], b = segs[i + 1][0], lo = Math.min(a.z, b.z), hi = Math.max(a.z, b.z), x = X(a, lo), d = a.d; for (let j = -4; j < 4; j++) { const u = (j / 4) * d, v = ((j + 1) / 4) * d, P = (y: number, z: number): V3 => [x, y, z]; if (a.z < b.z) g.quad(P(v, lo - 0.1), P(u, lo - 0.1), P(u, hi), P(v, hi), this.p.steel, K.STEEL); else g.quad(P(u, lo - 0.1), P(v, lo - 0.1), P(v, hi), P(u, hi), this.p.steel, K.STEEL); } two((s) => { g.box(x + (a.z < b.z ? -0.05 : 0.05), s * d * 0.45, lo, 0.12, 0.9, Math.min(1.85, hi - lo - 0.2), shade(this.p.steel, 0.7)); }); }
     // Deck, waterway and rails, following the drawn edge.
     const wd = 0.0025 * L + 0.2, lite = shade(this.p.steel, 1.16); for (const q of segs) for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1], ax = X0(a), bx = X0(b), ma = Math.max(0, a.d - wd), mb = Math.max(0, b.d - wd); two((s) => { const f = (A: V3, B: V3, C: V3, D: V3, col: V3, k: number) => (s > 0 ? g.quad(A, B, C, D, col, k) : g.quad(D, C, B, A, col, k)); f([ax, 0, a.z], [bx, 0, b.z], [bx, s * mb, b.z], [ax, s * ma, a.z], this.deck, this.deckKind); f([ax, s * ma, a.z], [bx, s * mb, b.z], [bx, s * b.d, b.z], [ax, s * a.d, a.z], shade(this.p.roof, 0.85), K.DECK); g.tube([ax, s * (a.d - 0.05), a.z + 0.03], [bx, s * (b.d - 0.05), b.z + 0.03], 0.07, 0.07, shade(side, 1.2), 4, K.STEEL, false); }); }
-    const step = L > 150 ? 2.6 : L > 90 ? 2.1 : 1.8; for (const q of segs) { let last: [V3, number] | null = null; for (let x = q[0].x + 0.3; x <= q[q.length - 1].x - 0.05; x += step) { let i = 1; while (i < q.length - 1 && q[i].x < x) i++; const a = q[i - 1], b = q[i], f = (x - a.x) / (b.x - a.x || 1), d = a.d + (b.d - a.d) * f, z = a.z + (b.z - a.z) * f, xx = X0(a) + (X0(b) - X0(a)) * f, now: V3 = [xx, Math.max(0, d - 0.15), z]; if (!p.fd || z < p.fd.z - 4) two((s) => { g.tube([xx, s * now[1], z], [xx, s * now[1], z + 1.05], 0.04, 0.04, lite, 4, K.STEEL, false); if (last) for (const h of [0.55, 1.05]) g.tube([last[0][0], s * last[0][1], last[0][2] + h], [xx, s * now[1], z + h], 0.03, 0.03, lite, 3, K.STEEL, false); }); last = [now, 0]; } }
+    const step = L > 150 ? 2.6 : L > 90 ? 2.1 : 1.8; for (const q of segs) { let last: [V3, number] | null = null; for (let x = q[0].x + 0.3; x <= q[q.length - 1].x - 0.05; x += step) { let i = 1; while (i < q.length - 1 && q[i].x < x) i++; const a = q[i - 1], b = q[i], f = (x - a.x) / (b.x - a.x || 1), d = a.d + (b.d - a.d) * f, z = a.z + (b.z - a.z) * f, xx = X0(a) + (X0(b) - X0(a)) * f, now: V3 = [xx, Math.max(0, d - 0.15), z]; if (!p.fd || z < p.fd.z - 4) two((s) => { if (this.swept(xx, s * now[1], z) || (last && this.swept((xx + last[0][0]) / 2, s * now[1], z))) return; g.tube([xx, s * now[1], z], [xx, s * now[1], z + 1.05], 0.04, 0.04, lite, 4, K.STEEL, false); if (last) for (const h of [0.55, 1.05]) g.tube([last[0][0], s * last[0][1], last[0][2] + h], [xx, s * now[1], z + h], 0.03, 0.03, lite, 3, K.STEEL, false); }); last = [now, 0]; } }
     // Flat of a transom.
     if (o.stern === 'transom') { const r = ring(st[0], 1), l = ring(st[0], -1); for (let k = 0; k < r.length - 1; k++) g.quad(l[k], l[k + 1], r[k + 1], r[k], k < 3 ? bottom : k === 3 ? boot : side, K.HULL); }
     // Scuttles along the side, in rows a deck apart.
@@ -106,11 +107,14 @@ function block(y: PlanYard, s: Solid, o: { r?: number; ch?: number; lean?: numbe
 /** Bridge windows: a band of panes on the front and round the sides. */
 function glaze(y: Yard, pts: P2[], z: number, h: number, cx: number, late: boolean) { const n = pts.length, x1 = Math.max(...pts.map((q) => q[0])), step = late ? 1.05 : 0.95; for (let i = 0; i < n; i++) { const u = pts[i], v = pts[(i + 1) % n], w = Math.hypot(v[0] - u[0], v[1] - u[1]); if (w < 0.35) continue; const dx = (v[0] - u[0]) / w, dy = (v[1] - u[1]) / w, nx = dy, ny = -dx, side = Math.abs(ny) > 0.9, from = side ? Math.max(cx, x1 - 5.5) : -1e9; if (nx < -0.5) continue; const m = Math.max(1, Math.round(w / step)); for (let j = 0; j < m; j++) { const t = ((j + 0.5) / m) * w, X = u[0] + dx * t, Y = u[1] + dy * t; if (X < from) continue; y.g.box(X + nx * 0.02, Y + ny * 0.02, z, 0.07, (w / m) * 0.76, h, GLASS, GLASS, K.GLASS, Math.atan2(ny, nx)); } } }
 /** Solid screen or open rail round a deck, left out where the next house stands flush. */
-function edge(y: Yard, pts: P2[], z: number, solid: number, next?: Solid) {
+function edge(y: PlanYard, pts: P2[], z: number, solid: number, next?: Solid) {
   const { g, p } = y, lite = shade(p.steel, 1.14), n = pts.length, cx = pts.reduce((a, q) => a + q[0], 0) / n, cy = pts.reduce((a, q) => a + q[1], 0) / n, inn = pts.map(([x, yy]): P2 => { const d = Math.hypot(x - cx, yy - cy) || 1; return [x - ((x - cx) / d) * 0.12, yy - ((yy - cy) / d) * 0.12]; });
-  for (let i = 0; i < n; i++) { const a = inn[i], b = inn[(i + 1) % n], w = Math.hypot(b[0] - a[0], b[1] - a[1]); if (w < 0.05) continue; const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (next && mx > next.x0 - 0.1 && mx < next.x1 + 0.1 && Math.abs(my - next.y) < Math.max(next.h0, next.h1) + 0.1) continue;
+  for (let i = 0; i < n; i++) { const A = inn[i], C = inn[(i + 1) % n], W = Math.hypot(C[0] - A[0], C[1] - A[1]), at = (t: number): P2 => [A[0] + (C[0] - A[0]) * t, A[1] + (C[1] - A[1]) * t], N = Math.max(1, Math.round(W)), free: [number, number][] = []; if (W < 0.05) continue;
+    // Left out where a turret or tubes swing over the edge.
+    for (let j = 0; j < N; j++) { const u = [j / N, (j + 0.5) / N, (j + 1) / N]; if (u.some((t) => { const [x, yy] = at(t); return y.swept(x, yy, z); })) continue; const e = free[free.length - 1]; if (e && Math.abs(e[1] - u[0]) < 1e-6) e[1] = u[2]; else free.push([u[0], u[2]]); }
+    for (const [t0, t1] of free) { const a = at(t0), b = at(t1), w = W * (t1 - t0), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; if (next && mx > next.x0 - 0.1 && mx < next.x1 + 0.1 && Math.abs(my - next.y) < Math.max(next.h0, next.h1) + 0.1) continue;
     if (solid) { g.quad([a[0], a[1], z - 0.05], [b[0], b[1], z - 0.05], [b[0], b[1], z + 1.05], [a[0], a[1], z + 1.05], p.steel, K.STEEL); g.quad([b[0], b[1], z], [a[0], a[1], z], [a[0], a[1], z + 1.05], [b[0], b[1], z + 1.05], shade(p.steel, 0.85), K.STEEL); g.tube([a[0], a[1], z + 1.05], [b[0], b[1], z + 1.05], 0.05, 0.05, lite, 4, K.STEEL, false); }
-    else { for (const h of [0.55, 1.05]) g.tube([a[0], a[1], z + h], [b[0], b[1], z + h], 0.03, 0.03, lite, 3, K.STEEL, false); const m = Math.max(1, Math.round(w / 2.2)); for (let j = 0; j < m; j++) { const X = a[0] + ((b[0] - a[0]) * j) / m, Y = a[1] + ((b[1] - a[1]) * j) / m; g.tube([X, Y, z - 0.05], [X, Y, z + 1.05], 0.04, 0.04, lite, 4, K.STEEL, false); } } }
+    else { for (const h of [0.55, 1.05]) g.tube([a[0], a[1], z + h], [b[0], b[1], z + h], 0.03, 0.03, lite, 3, K.STEEL, false); const m = Math.max(1, Math.round(w / 2.2)); for (let j = 0; j < m; j++) { const X = a[0] + ((b[0] - a[0]) * j) / m, Y = a[1] + ((b[1] - a[1]) * j) / m; g.tube([X, Y, z - 0.05], [X, Y, z + 1.05], 0.04, 0.04, lite, 4, K.STEEL, false); } } } }
 }
 /** Character of a national bridge, added on top of its tiers. */
 function crown(y: PlanYard, ts: Solid[], style: string) {
