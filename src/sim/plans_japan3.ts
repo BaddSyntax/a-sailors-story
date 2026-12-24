@@ -49,14 +49,14 @@ export const PLANS_JAPAN3: Plan[] = [
     blurb: 'A small cruiser in all but armour, able to lay 600 mines and scout for them with her own floatplane. She served in the Solomons and New Guinea until the submarine Darter torpedoed her in June 1944.',
     hull: { z: [0, 4.5, 30, 4.1, 75, 4, 88, 4.3, 100, 5.2], rake: 2, bow: 'raked', stern: 'round', sd: 0.5, ports: 2, form: 'cr' },
     parts: [['h', 18.6, 27.6, 0.5, 2.5], ['h', 13.6, 18.6, 0.4, 0.8], ['h', 43, 76, 0.56, 2.5], ['h', 63.4, 73.2, 0.56, 2.2], ['b', 65.4, 71.6, 0.54, 'ijn', 1, { top: 12 }], ['h', 65.4, 67.6, 0.24, 2.2], ['g', 't94', 66.4, 0, 0.7], ['h', 76, 81.4, 0.4, 2], ['f', 48.2, 13.2, 4, 3.2], ['m', 61.6, 24.8, 'tripod', { legs: 1.6, yards: [18, 2.8] }], ['m', 23.6, 27.6, 'tripod', { legs: 2.2, yards: [21, 3] }], ['k', 25.4, 0, 12, 12.4], ['t', 32, 0, 1.6, 2.6], ['c', 33.6, 0, 19, 0], ['o', [59.6], 0.76, 10, 0.5], ['o', [54.6, 45.4], 0.7, 8, 0.5], ['l', [45, 52.4], 0, 2], ['v', [50.6, 56], 0.36, 0.45]],
-    guns: [['jp127hl', [78.8, 16.4], 0, 0.1], ['jp25t', [69, 49.6], 0.5], ['jpmine', [3.4, 7], 0.5]], labels: { mine: 'Mine rails' },
+    guns: [['jp127hl', [78.8, 16.4], 0, 0.1], ['jp25t', [69, 49.6], 0.5], ['jpmine', [3.72, 7], 0.5]], labels: { mine: 'Mine rails' },
   },
   {
     id: 'yaeyama', name: 'Yaeyama', cls: 'Yaeyama', nation: 'Japan', type: 'PG', role: 'Minelayer', year: 1941, dim: [93.5, 10.7, 2.8], t: [1135, 1384], kts: 20, power: '4,800 ihp, 2 shafts, triple expansion', crew: 150,
     blurb: 'The first all-welded warship in the Japanese Navy, meant to lay either mines or anti-submarine nets. Carrier aircraft sank her in the Philippines in September 1944.',
     hull: { z: [0, 2.5, 54, 2.5, 58.4, 3.9, 88, 4.1, 100, 4.8], rake: 2, bow: 'raked', stern: 'cruiser', ports: 1 },
     parts: [['h', 23, 35, 0.52, 1.3], ['h', 30, 35, 0.4, 1.4], ['h', 43, 52, 0.46, 2.3], ['h', 59, 70, 0.56, 2.7, { r: 1 }], ['b', 63.4, 69.8, 0.6, 'ijn', 2, { top: 10.6 }], ['g', 'jprange3', 65.6, 0, 0.8], ['f', 52.4, 10.4, 3.3, 2.7, { rake: -0.2, base: 1.2 }], ['m', 60.8, 23, 'tripod', { legs: 1.6, yards: [16.8, 2.4] }], ['m', 33.8, 15.8, 'tripod', { legs: -1.2, yards: [13, 1.8] }], ['l', [44.6], 0, 1.4], ['o', [47.4], 0.72, 8, 0.8], ['o', [64], 0.8, 7, 0.5], ['v', [48.6, 57], 0.36, 0.35]],
-    guns: [['jp12_45h', [81.2, 28], 0, [0.1, 0.1]], ['jp13t', [71.6], 0.3, 1], ['jpthrow', 14, 0.5], ['jpmine', [4.4, 8.4], 0.5]], labels: { mine: 'Mine rails' },
+    guns: [['jp12_45h', [81.2, 28], 0, [0.1, 0.1]], ['jp13t', [71.6], 0.3, 1], ['jpthrow', 14, 0.5], ['jpmine', [4.93, 8.4], 0.5]], labels: { mine: 'Mine rails' },
   },
   {
     id: 'w19', name: 'Minesweeper No. 19', cls: 'W19 class', nation: 'Japan', type: 'PG', role: 'Minesweeper', year: 1944, dim: [72.5, 7.9, 2.6], t: [648, 755], kts: 20, power: '3,850 shp, 2 shafts',

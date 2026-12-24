@@ -3,6 +3,8 @@ import type { Geo, V3 } from './geo.ts';
 import { DK, GLASS, SIDE, blunt, bulkhead, glaze, lift, mirror, onBody, panes } from './planes_base.ts';
 import type { Row, St } from './planes_base.ts';
 import { BIG, blob, cockpit, ports, props, w } from './planes_big.ts';
+import { craft } from './airframe.ts';
+import { JAPAN } from './craft_jp.ts';
 import type { Jet, Pod } from './planes_jets.ts';
 
 /** Second World War flying boats and bombers, each measured from its own drawing. Metres from the middle of the aircraft. */
@@ -88,3 +90,5 @@ export const HEAVY: Record<string, Jet> = {
     },
   },
 };
+/** The late Betty with an Ohka half inside its open bomb bay. */
+HEAVY.g4m2e = { ...HEAVY.betty, extra: (g, c, st) => { HEAVY.betty.extra!(g, c, st); g.add(craft(JAPAN.ohka, 'flying'), 1.2, 0, -1.62); } };

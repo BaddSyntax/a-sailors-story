@@ -45,7 +45,7 @@ export function plane(id: string, state: 'parked' | 'folded' | 'run' | 'flying')
 }
 /** A missile, nose forward, centred on its middle. */
 export function missileGeo(len: number, dia: number, id = ''): Geo {
-  const k = `m${id}${len}/${dia}`; let g = cache.get(k); if (g) return g; g = new Geo(); const L = len / 2, r = dia / 2, big = dia > 0.6, body = hex(id.startsWith('ss') || id.startsWith('sa') ? 0x8f9896 : 0xd9dad5), dk = hex(0x3a3f42);
+  if (id === 'mxy7') return plane('ohka', 'flying'); const k = `m${id}${len}/${dia}`; let g = cache.get(k); if (g) return g; g = new Geo(); const L = len / 2, r = dia / 2, big = dia > 0.6, body = hex(id.startsWith('ss') || id.startsWith('sa') ? 0x8f9896 : 0xd9dad5), dk = hex(0x3a3f42);
   g.tube([-L, 0, 0], [L * 0.72, 0, 0], r, r, body, 10, K.CANVAS); g.tube([L * 0.72, 0, 0], [L, 0, 0], r, r * 0.12, big ? dk : body, 10, K.CANVAS); g.tube([-L - 0.02, 0, 0], [-L, 0, 0], r * 0.7, r * 0.7, dk, 10, K.DARK); const f = big ? 2.4 : 2.6;
   for (const s of [1, -1]) { g.prism([[L * 0.1, s * r * 0.6], [-L * 0.12, s * r * f * (big ? 1.5 : 1)], [-L * 0.28, s * r * f * (big ? 1.5 : 1)], [-L * 0.3, s * r * 0.6]], -0.02, 0.03, body, body, K.CANVAS); g.prism([[-L * 0.72, s * r * 0.6], [-L * 0.86, s * r * f], [-L, s * r * f], [-L, s * r * 0.6]], -0.02, 0.03, body, body, K.CANVAS); g.box(-L * 0.86, 0, s > 0 ? r * 0.8 : -r * f, len * 0.12, 0.04, r * (f - 0.8), body, body, K.CANVAS); }
   cache.set(k, g); return g;

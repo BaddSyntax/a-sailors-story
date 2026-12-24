@@ -22,9 +22,9 @@ const keelAt = (L: number, T: number, x: number) => { const u = Math.max(0, Math
 const ROWS = 7, SIN = Array.from({ length: ROWS }, (_, i) => Math.sin(((ROWS - i) / ROWS) * Math.PI / 2));
 
 export class HullForm {
-  st: Station[] = []; cuts: number[]; /** -1 fine to 1 full */ s: number; plan: Plan; o: ReturnType<typeof linesOf>; private hollow: number;
+  st: Station[] = []; cuts: number[]; /** -1 fine to 1 full */ s: number; plan: Plan; o: ReturnType<typeof linesOf>; private hollow: number; /** catamaran: middle line of each hull, half its width at the waterline over that of the whole, thickness of the struts */ ty = 0; private tk = 0; private slim = 1;
   constructor(p: Plan, s: number) {
-    const o = linesOf(p), L = p.dim[0], cuts = (this.cuts = stepsOf(o.z)), N = 84, E = 0.0004, ts: [number, number][] = [], a = stationsAt(p, s); this.plan = p; this.s = s; this.o = o; this.hollow = o.bow === 'clipper' || o.bow === 'raked' ? 1.5 : 1;
+    const o = linesOf(p), L = p.dim[0], cuts = (this.cuts = stepsOf(o.z)), N = 84, E = 0.0004, ts: [number, number][] = [], a = stationsAt(p, s); this.plan = p; this.s = s; this.o = o; this.hollow = o.bow === 'clipper' || o.bow === 'raked' ? 1.5 : 1; if (o.twin) { this.tk = o.twin[0] / 2; this.ty = (p.dim[1] / 2) * (1 - this.tk); this.slim = o.twin[2] ?? 1; }
     for (let i = 0; i <= N; i++) { const u = i / N, t = 0.5 - 0.5 * Math.cos(Math.PI * u) * (0.72 + 0.28 * Math.cos(Math.PI * u) ** 2); if (!cuts.some((q) => Math.abs(q - t) < 0.004)) ts.push([t, 1]); } for (const q of cuts) ts.push([q - E, -1], [q + E, 1]); ts.sort((m, n) => m[0] - n[0]);
     let i = 1; for (const [t, k] of ts) { const near = cuts.find((q) => Math.abs(q - t) < E * 1.5), x = (Math.min(0.99999, Math.max(0.00001, near ?? t)) - 0.5) * L; while (i < a.length - 1 && a[i][0] < t) i++; const A = a[i - 1], B = a[i], f = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0] || 1))), q = (j: number) => ((A[j] + (B[j] - A[j]) * f) * p.dim[1]) / 2; this.st.push({ t, x, d: Math.max(0.03, q(1)), w: Math.max(0.0, q(2)), z: deckZ(o.z, near ?? t, k) }); }
     // Fair the widths; heights keep their steps.
@@ -45,20 +45,26 @@ export class HullForm {
   shape(x: number) { const f = FILL[this.o.form], q = (this.s + 1) / 2, mix = (i: number) => f[i] + (f[i + 1] - f[i]) * q, r = x / this.plan.dim[0], u = Math.max(0, Math.min(1, (Math.abs(r) - 0.06) / 0.44)), k = Math.pow(u, 1.4), m = mix(0); return power(m + (mix(r > 0 ? 2 : 4) - m) * k); }
   /** Half breadth below water at a station, as a share of its waterline: u is the depth as a share of the keel's. */
   private out(n: number, u: number) { return Math.pow(Math.max(0, 1 - Math.pow(Math.min(1, u), n)), 1 / n); }
+  /** Distance of the skin from the middle line of one hull of a catamaran at a depth, share of the keel's; a sunken body under a strut when she is a SWATH. */
+  private arm(s: { x: number; w: number }, u: number) { const w = s.w * this.tk; if (this.slim === 1) return w * this.out(this.shape(s.x), u); const v = (u - 0.7) / 0.3, r = 1 + 0.45 * this.s; return Math.max(w * this.slim, Math.abs(v) < 1 ? w * r * Math.sqrt(1 - v * v) : 0) * (u >= 1 ? 0 : 1); }
+  /** Inner side of one hull of a catamaran, from the keel to the underside of the deck between the hulls. */
+  inner(s: Station, q: number): P3[] { const r = this.ring(s, 1).slice(0, ROWS + 2).map(([x, y, z]): P3 => [x, q * (2 * this.ty - y), z]), n = s.w * this.tk * this.slim, z = this.o.twin![1]; r.push([this.X(s, z), q * (this.ty - n), z]); return r; }
   /** One side of a section from the keel to the deck edge. The first ROWS + 1 points lie below the boot stripe. */
   ring(s: Station, q: number): P3[] {
-    const D = this.keel(s.x), n = this.shape(s.x), u0 = Math.min(0.5, 0.4 / D), L = this.plan.dim[0], fl = 1 + (this.hollow - 1) * Math.min(1, Math.max(0, (s.x / L - 0.1) / 0.2)), P = (y: number, z: number): P3 => [this.X(s, z), q * y, z], r: P3[] = [];
+    const D = this.keel(s.x), n = this.shape(s.x), u0 = Math.min(0.5, 0.4 / D), L = this.plan.dim[0], fl = 1 + (this.hollow - 1) * Math.min(1, Math.max(0, (s.x / L - 0.1) / 0.2)), P = (y: number, z: number): P3 => [this.X(s, z), q * y, z], r: P3[] = [], tw = this.o.twin;
+    if (tw) { const O = this.ty + s.w * this.tk * this.slim; for (let i = 0; i <= ROWS; i++) { const u = i < ROWS ? u0 + (1 - u0) * Math.pow(SIN[i], this.slim < 1 ? 1 : 2 / n) : u0; r.push(P(this.ty + this.arm(s, u), -D * u)); } for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) { const z = 0.5 + (s.z - 0.5) * h; r.push(P(O + (Math.max(s.d, 0.03) - O) * Math.min(1, Math.max(0, (z - 0.5) / Math.max(0.5, tw[1] - 0.5))), z)); } return r; }
+   
     for (let i = 0; i < ROWS; i++) { const u = u0 + (1 - u0) * Math.pow(SIN[i], 2 / n); r.push(P(s.w * this.out(n, u), -D * u)); } r.push(P(s.w * this.out(n, u0), -D * u0));
     for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) r.push(P(s.w + (s.d - s.w) * Math.pow(h, fl), 0.5 + (s.z - 0.5) * h)); return r;
   }
   private wide(x: number) { let i = 1; const st = this.st; while (i < st.length - 1 && st[i].x < x) i++; const a = st[i - 1], b = st[i]; return a.w + (b.w - a.w) * Math.max(0, Math.min(1, (x - a.x) / (b.x - a.x || 1))); }
   /** Half breadth at a height below the waterline. */
-  half(x: number, z: number) { return this.wide(x) * this.out(this.shape(x), Math.max(0, -z) / this.keel(x)); }
+  half(x: number, z: number) { if (this.o.twin) return this.ty + this.arm({ x, w: this.wide(x) }, Math.max(0, -z) / this.keel(x)); return this.wide(x) * this.out(this.shape(x), Math.max(0, -z) / this.keel(x)); }
   /** Turn of the bilge at x: half breadth and height. */
   bilge(x: number): [number, number] { const k = Math.pow(0.5, 1 / this.shape(x)); return [this.wide(x) * k, -this.keel(x) * k]; }
   /** Tonnes of sea water the drawn body pushes aside. */
   tonnes() {
-    let v = 0, last: P3[] | null = null; for (const s of this.st) { const r = this.ring(s, 1).slice(0, ROWS + 2), m = r[ROWS], e = r[ROWS + 1], k = -m[2] / (e[2] - m[2]); r[ROWS + 1] = [m[0] + (e[0] - m[0]) * k, m[1] + (e[1] - m[1]) * k, 0];
+    let v = 0, last: P3[] | null = null; for (const s of this.st) { const r = this.ring(s, 1).slice(0, ROWS + 2), m = r[ROWS], e = r[ROWS + 1], k = -m[2] / (e[2] - m[2]); r[ROWS + 1] = [m[0] + (e[0] - m[0]) * k, m[1] + (e[1] - m[1]) * k, 0]; if (this.o.twin) for (const c of r) c[1] = 2 * (c[1] - this.ty); // both sides of each hull
       if (last) for (let i = 0; i <= ROWS; i++) { const a = last[i], b = last[i + 1], c = r[i], d = r[i + 1]; v += ((a[1] + b[1] + c[1] + d[1]) / 4) * ((c[0] + d[0] - a[0] - b[0]) / 2) * ((b[2] + d[2] - a[2] - c[2]) / 2); } last = r; }
     return v * 2 * 1.025;
   }

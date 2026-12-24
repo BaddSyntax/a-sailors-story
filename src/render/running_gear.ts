@@ -40,16 +40,18 @@ export function runningGear(y: Yard) {
   if (n) {
     const D = T * (n === 1 ? (ak ? 0.66 : 1) : n === 2 ? (sub ? 0.36 : c.type === 'BB' ? 0.52 : 0.68) : n === 3 ? (fast || c.type === 'DD' ? 0.5 : 0.46) : c.type === 'CV' || c.type === 'BB' ? 0.5 : 0.58), r = D / 2, b = n === 1 && !ak ? 5 : c.type === 'CV' && late ? 5 : late && !fast ? 5 : c.std > 9000 ? 4 : 3;
     const at: [number, number][] = n === 1 ? [[ak ? -0.468 : -0.45, 0]] : n === 2 ? [[-0.446, 0.5], [-0.446, -0.5]] : n === 3 ? [[-0.45, 0], [-0.43, 0.58], [-0.43, -0.58]] : [[-0.448, 0.34], [-0.448, -0.34], [-0.405, 0.68], [-0.405, -0.68]];
+    if (y.twinY) for (const q of at) q[1] = Math.sign(q[1]);
     for (const [u, w] of at) {
-      const x = u * L, hb = y.wl(x), yy = w * Math.max(hb, r * 2.1 / Math.max(0.34, Math.abs(w) || 1) * 0.5), z = ak ? -T * 0.58 : Math.min(-r * 1.15, -T * (n === 1 ? 1.06 : 1) + r), xf = x + L * (n === 1 ? 0.13 : 0.15), zf = Math.max(z + r * 0.1, -k(xf) * 0.86), sr = D * 0.055;
+      const x = u * L, hb = y.wl(x), yy = y.twinY ? w * y.twinY : w * Math.max(hb, r * 2.1 / Math.max(0.34, Math.abs(w) || 1) * 0.5), z = ak ? -T * 0.58 : Math.min(-r * 1.15, -T * (n === 1 ? 1.06 : 1) + r), xf = x + L * (n === 1 ? 0.13 : 0.15), zf = Math.max(z + r * 0.1, -k(xf) * 0.86), sr = D * 0.055;
       g.tube([x, yy, z], [xf, yy * 0.94, zf], sr, sr, shade(STEEL, 1.5), 9, K.CANVAS); g.tube([xf - L * 0.03, yy * 0.95, zf + (z - zf) * 0.2], [xf + L * 0.02, yy * 0.93, zf], sr * 1.8, sr * 3, STEEL, 9, K.CANVAS);
       if (!ak) for (const q of w ? [0.5, -0.9] : [0.7, -0.7]) { const X = x + D * 0.3; let Y = yy + q * r * (w < 0 ? -1 : 1), Z = Math.min(-0.1, -k(X) * 0.5); if (y.skinHalf) { while (Z < -0.5 && Math.abs(Y) > y.skinHalf(X, Z) * 0.92) Z += 0.1; const m = y.skinHalf(X, Z) * 0.92; Y = Math.max(-m, Math.min(m, Y)); } g.tube([X, yy, z], [X, Y, Z], sr * 0.9, sr * 0.9, STEEL, 6, K.CANVAS); g.tube([X - D * 0.12, yy, z], [X + D * 0.12, yy, z], sr * 1.7, sr * 1.7, STEEL, 10, K.CANVAS); }
       spin(x, yy, z, r, b, w < 0 ? -1 : 1, late ? 0.45 : 0.12);
     }
     const pair = (late && n >= 2 && !fast) || (n >= 3 && c.year > 1925 && c.std > 20000), x = -0.474 * L, l = Math.max(1, Math.min(L * 0.03, T * 0.75)), zb = -T * (ak ? 0.96 : 0.88);
-    if (pair) two((s) => rudder(y, x, s * Math.max(y.wl(-0.446 * L) * 0.36, 1), zb, -0.2, l, STEEL)); else rudder(y, x, 0, zb, -0.2, l, STEEL);
+    if (y.twinY) two((s) => rudder(y, x, s * y.twinY, zb, -0.2, l, STEEL)); else if (pair) two((s) => rudder(y, x, s * Math.max(y.wl(-0.446 * L) * 0.36, 1), zb, -0.2, l, STEEL)); else rudder(y, x, 0, zb, -0.2, l, STEEL);
   }
   // Bilge keels at the turn of the bilge, and stabiliser fins on later escorts.
+  if (y.twinY) return;
   if (!sub && !fast && !ak) for (let i = 0; i < 12; i++) two((s) => { const q = (j: number, o: number): V3 => { const x = (-0.17 + (0.34 * j) / 12) * L, [a, z] = y.turnOf?.(x) ?? [y.wl(x) * 0.86, -T * 0.8]; return [x, s * (a - 0.05 + o * 0.75), z + 0.05 - o * 0.7]; }, w = (j: number) => Math.min(1, j * 0.7, (12 - j) * 0.7) * Math.min(1.1, T * 0.16); g.quad(q(i, 0), q(i + 1, 0), q(i + 1, w(i + 1)), q(i, w(i)), shade(STEEL, 0.8), K.CANVAS); });
   if (late && !fast && c.type !== 'CV' && c.L > 90 && c.L < 200) two((s) => { const x = L * 0.02, [a, z] = y.turnOf?.(x) ?? [y.wl(x) * 0.88, -T * 0.86]; g.prism([[x + 1.1, s * a * 0.8], [x - 1.1, s * a * 0.8], [x - 0.9, s * (a + 1.7)], [x + 0.5, s * (a + 1.7)]], z - T * 0.06, z, STEEL, STEEL, K.CANVAS); });
   // Sonar: a bulb under the forefoot for the big sets, a small dome on the keel for the rest.

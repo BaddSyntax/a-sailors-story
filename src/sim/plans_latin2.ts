@@ -56,6 +56,6 @@ export const PLANS_LATIN2: Plan[] = [
     air: [['bo105', 1]], blurb: 'Four small frigates built at Kiel, which became the backbone of the Colombian navy. They were ordered for quarrels over borders and islands but have spent their lives hunting smugglers in the Caribbean.',
     hull: { z: [0, 2.8, 12, 2.8, 14, 5, 68, 5.2, 70, 3.8, 84, 4.2, 100, 5.8], rake: 5, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['p', 21, 4.8], ['h', 28.6, 47.8, 0.74, 4.4], ['f', 43.6, 11.8, 7, 5, { cap: 'flat' }], ['h', 54.8, 67, 0.78, 3.4], ['m', 56.3, 16.4, 'tower', { at: 16, r: 1.2, yards: [14.4, 2.6] }], ['g', 'castor', 56.3, 0, 16.4], ['m', 57.4, 23.4, 'pole', { yards: [] }], ['b', 57, 66.8, 0.66, 'late', 1, { top: 10.8 }], ['g', 'nlv200', 62.6, 0, 0.5], ['o', [51.6], 0.86, 5, 0.3]],
-    guns: [['it76_62m', 77.4, 0, 0.1], ['it40t', 9.4, 0, 0.1], ['mm40t', 52.3, 0.3, 0.05, { side: 1, face: 90 }], ['mm40t', 50.5, 0.3, 0.05, { side: -1, face: 90 }], ['mk32', 24, 0.86, 0.1]],
+    guns: [['it76_62m', 77.4, 0, 0.1], ['it40t', 9.4, 0, 0.1], ['mm40t', 52.7, 0.3, 0.05, { side: 1, face: 90 }], ['mm40t', 49.8, 0.3, 0.05, { side: -1, face: 90 }], ['mk32', 24, 0.86, 0.1]],
   },
 ];
