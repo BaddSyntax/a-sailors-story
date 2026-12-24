@@ -91,7 +91,7 @@ export const PLANS_ASIA10: Plan[] = [
     blurb: 'The last of the armoured Baltic gunboats, with an 8-inch gun on each bow. Renamed Krasnoye Znamya she fought for Leningrad, was sunk by Finnish motor torpedo boats in 1942, and was raised to fight on.',
     hull: { z: [0, 2.1, 22, 2.2, 22.4, 3.4, 61, 3.4, 61.4, 4.7, 100, 5], rake: 1.4, form: 'cr', bow: 'ram', stern: 'round', ports: 1, plank: true },
     parts: [['h', 23.6, 35, 0.4, 2], ['h', 47, 62, 0.4, 0.9], ['b', 73, 77.6, 0.56, 'fly', 1, { top: 7.6 }], ['f', 56.1, 12.8, 2.8, 2.6, { rake: 0.4 }], ['m', 18.9, 26.4, 'pole', { rake: 0.8, gaff: 1 }], ['m', 66.3, 28.4, 'pole', { rake: 0.8, yards: [14.4, 3.2] }], ['o', [42, 57.4], 0.8, 8.5, 0.8], ['v', [50, 54, 60], 0.3, 0.5]],
-    guns: [['ru203_45', 70.4, 0.86, 0], ['ru6_45', 13.4, 0, 0.1], ['uk47mm', [53, 41.4, 30.4, 92, 65], 0.8, 0.05], ['uk18t', [88], 0.5]],
+    guns: [['ru203_45', 70.4, 0.86, 0], ['ru6_45', 13.4, 0, 0.1], ['uk47mm', [53, 41.4, 30.4, 92, 65], 0.8, 0.05], ['uk18t', 88, 0.3]],
   },
   {
     id: 'kazarsky', name: 'Kazarsky', cls: 'Kazarsky class', nation: 'Russia', type: 'PG', role: 'Torpedo gunboat', year: 1890, paint: 'victorian', dim: [60.2, 7.4, 2.6], t: [394, 432], kts: 21, power: '3,500 ihp, 1 shaft, triple expansion', crew: 65,
