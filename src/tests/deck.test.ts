@@ -10,7 +10,7 @@ import { DeckShow } from '../ui/deckshow.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { box, foot, meets, work } from '../sim/footprint.ts';
 
-const JUMP = new Set(['yak38', 'sharrier', 'av8b']);
+const JUMP = new Set(['yak38', 'sharrier', 'av8b', 'f35b']);
 /** Launch and recover for 25 minutes and look at every pair of aircraft on deck once a second. */
 function fly(id: string, secs: number) {
   const w = new World({ title: '', seed: 11, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 20 }] }), s = w.ships[0], d = s.deck!, touch: string[] = [], offPad: string[] = [], over: string[] = [], off: string[] = []; let up = 0, down = 0, hovering = 0;

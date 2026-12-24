@@ -4,7 +4,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { AMPH } from '../sim/landing.ts';
 import { DECKS } from '../sim/deck.ts';
 import { PAINT } from './mounts.ts';
-import { circle, digits, lattice, line, pit, whip } from './hulls_mod.ts';
+import { circle, digits, lattice, line, pit, sideDigits, whip } from './hulls_mod.ts';
 import { around, house, openRail, platform, sym } from './fittings.ts';
 import { cans, doorsAft, glaze, rect, sideNo, slab, tower4 } from './hulls_escort.ts';
 import { canisters, net } from './hulls_cw.ts';
@@ -89,6 +89,31 @@ function wasp(c: ShipClass) {
     y.crane(-52, 0, Z, 5, -66, 0, Z + 5.4); raise(y, -52, 0, Z, 3, 3, 1); y.flag('USA', 8.6, Z + 26, 2.8);
   });
   y.anchors(110, 119, 1.6, 2.4, 0.9); return y;
+}
+/** The Wasp hull without a dock: plain high transom, longer hangar, and an island with two pole masts. */
+function america(c: ShipClass) {
+  const { y, g, p, Z, D } = big(c, 'usn80', USN, [11, 2]), S = p.steel;
+  g.prism(slab(-115.6, 104, 15.6, 15.6, 1), 15.4, Z - 1.1, S, p.roof); g.prism(slab(-125.4, -115.4, 9.2, 9.2, 0.4), 15.4, Z - 1.1, S, p.roof); g.prism(mir([[104, 13], [116, 10.4], [124, 6.4], [126, 3]]), 13.6, Z - 1.1, S, p.roof, K.STEEL, mir([[104, 16.6], [119, 16.2], [125, 12], [127, 8]]));
+  // Quarter platforms for the launcher and the after Phalanx, and one over the transom.
+  two((s) => { const q: P2[] = [[-127.6, s * 9.4], [-116.6, s * 9.4], [-116.6, s * 15.8], [-125.6, s * 15.4]]; g.prism(q, 15.2, 16.4, S, p.roof, K.DECK); y.coam(q, 16.4, 0.9); g.box(-121.6, s * 12.8, 14, 9, 5.4, 1.3, S, S); }); { const q: P2[] = [[-127.4, -3], [-134.2, -3], [-134.2, 3], [-127.4, 3]]; g.prism(q, 15.7, 16.2, S, p.roof, K.DECK); y.coam(q, 16.2, 0.8); }
+  // Machine gun platforms hung below the deck edge.
+  two((s) => { for (const [x, o, z] of [[114, 15, 17.2], [-100, 16.6, 17.4]]) { g.prism(quad(x, s * (o - 0.2), 2.6, 1.9), z - 0.3, z, S, p.roof, K.DECK); y.coam(quad(x, s * (o - 0.2), 2.6, 1.9), z, 0.9); g.tube([x, s * (o - 3), z - 3.4], [x, s * (o + 1), z - 0.3], 0.2, 0.2, S, 6); } });
+  // Transom: solid from side to side, with mooring ports where the others have their gate. Boat bays, side ports, rubbing strakes.
+  for (const yy of [-9.6, -3.4, 3.4, 9.6]) g.box(-128.2, yy, 11.4, 0.7, 3.2, 2, shade(S, 0.3), p.dark, K.DARK); catwalk(y, -112, 112, 17.6, Z - 1.7, [[-24, -4, 1], [-70, -48, -1], [-48, 40, -1], [-104, -96, 1], [-104, -96, -1]]);
+  for (const [x, s] of [[-48, 1], [24, 1], [-26, -1], [22, -1]]) pocket(y, x, s, 10.2, 12, 3.4); two((s) => { for (const x of [-96, -78, -4, 48, 66]) g.box(x, s * (y.hb(x) + 0.02), 9.6, 5, 0.2, 2.4, shade(S, 0.5), S, K.SLAT); for (const x of [-100, -80, -40, 0, 36, 56, 72]) g.box(x, s * (y.wl(x) * 0.35 + y.hb(x) * 0.65 + 0.05), 1, 0.35, 0.5, 9, shade(S, 0.9)); });
+  // Nine spots, the line the jump jets roll along, foul lines and the number.
+  D.helo.forEach((q, i) => { spotMark(y, q.x, 9.6, Z + 0.02); digits(g, String(i + 1), q.x - 1, 15.4, Z + 0.02, 1.6, WHITE); }); dashes(y, -122, 116, -0.8, Z + 0.015, 0.4, 5, hex(0xd2b04a)); two((s) => line(g, [-115.4, s * 17.2], [118, s * 17.2], Z + 0.015, 0.25)); line(g, [-115, -7], [118, -7], Z + 0.015, 0.2); digits(g, '6', 120, 4, Z + 0.02, 7, WHITE);
+  y.offset(-13, () => {
+    const g = y.g, h = (x0: number, x1: number, a: number, b: number, z0: number, z1: number, o = {}) => house(y, slab(x0, x1, a, b, 0.8), Z + z0, Z + z1, o);
+    h(-42, 36, 3.9, 3.7, 0, 5.2); h(-41, 28.5, 3.8, 3.6, 5.2, 8.6); h(-30, 20, 3.7, 3.6, 8.6, 11.8); glaze(y, slab(0, 20.05, 3.75, 3.65, 0.8), Z + 10, 12, 0.95, 1.2); h(2, 17, 3.5, 3.4, 11.8, 14.2); glaze(y, slab(2, 17.05, 3.55, 3.45, 0.8), Z + 12.5, 8, 0.9, 1.2); two((s) => g.box(15, s * 4.3, Z + 11.7, 5, 1.6, 0.16, S, p.roof, K.GRATE));
+    stack(y, -1.6, 0, Z + 11.6, Z + 18.4, 3, 2.5, 2); stack(y, -25.6, 0, Z + 11.4, Z + 17.8, 3.4, 2.5, 2);
+    // Foremast with the surface search and beacon aerials; mainmast with the height finder on its head.
+    tower4(y, [7.4, 11.4, 1.8], Z + 14.2, [8.4, 10.4, 0.9], Z + 25, 5); y.mast(9.4, Z + 25, Z + 35, [[Z + 27.4, 4.8], [Z + 30, 3.2]]); platform(y, 11.6, 0, Z + 20.4, 3.6, 3.4); y.fit('sps67', 12.2, 0, Z + 20.6); y.fit('urn20', 9.4, 0, Z + 35); platform(y, 11.8, 0, Z + 25, 4, 2.8); y.fit('spq9b', 12.6, 0, Z + 25.2);
+    tower4(y, [-16.6, -12, 1.9], Z + 11.8, [-15.8, -12.8, 1.1], Z + 22, 4); g.box(-14.3, 0, Z + 22, 4, 4, 0.25, S, p.roof, K.GRATE); y.fit('sps48', -14.3, 0, Z + 22.25); g.cyl(-33.4, 0, Z + 8.6, Z + 13.6, 1.1, 0.8, S, p.roof, K.STEEL, 0.9); y.fit('sps49', -33.4, 0, Z + 13.6);
+    y.fit('mk95', 14.8, 0, Z + 14.2); y.fit('mk95', -29, 0, Z + 11.8, Math.PI); two((s) => { y.fit('slq32', 5, s * 3.5, Z + 14.2, s * 1.5708); y.fit('srboc', 21.6, s * 2.4, Z + 8.6, s * 0.8); }); y.fit('spn35', -39.6, 0, Z + 13.8, Math.PI); g.cyl(-39.6, 0, Z + 8.6, Z + 13.8, 1.5, 1.7, S, p.roof, K.STEEL, 1, 20); y.fit('wsc6', -20.6, 0, Z + 11.8);
+    two((s) => { sideDigits(g, '6', -32.2, () => s * 3.9, Z + 2.5, 4, DK); sideDigits(g, '6', -32, () => s * 3.96, Z + 2.65, 4, WHITE); }); y.crane(-49, 0, Z, 4.6, -64, 0, Z + 5); raise(y, -49, 0, Z, 3, 3, 1); y.flag('USA', 7, Z + 27, 2.8);
+  });
+  sideNo(y, '6', 101, 11.4, 3.4); y.anchors(110, 119, 1.6, 2.4, 0.9); return y;
 }
 function ocean(c: ShipClass) {
   const { y, g, p, Z } = big(c, 'rn80', RN, [9, 2]), S = p.steel;
@@ -244,7 +269,7 @@ function alligator(c: ShipClass) {
 
 const e = (f: Entry['f'], paint: string, funnels: V3[]): Entry => ({ f, paint, funnels });
 export const HULLS_AMPH: Record<string, Entry> = {
-  tarawa: e(tarawa, 'usn80', [[-18, -11.2, 38.6], [3.2, -12, 38.6]]), wasp: e(wasp, 'usn80', [[1, -12.4, 37.6], [-27, -12.4, 36.6]]), ocean: e(ocean, 'rn80', [[-4, -11.2, 31]]),
+  tarawa: e(tarawa, 'usn80', [[-18, -11.2, 38.6], [3.2, -12, 38.6]]), wasp: e(wasp, 'usn80', [[1, -12.4, 37.6], [-27, -12.4, 36.6]]), america: e(america, 'usn80', [[-1.6, -13, 37.4], [-25.6, -13, 36.8]]), ocean: e(ocean, 'rn80', [[-4, -11.2, 31]]),
   whidbey: e(whidbey, 'usn80', [[28.4, 5.6, 29.6], [28.4, -5.6, 29.6]]), austin: e(austin, 'usn80', [[-11.6, 5.4, 28], [8, -5.4, 28]]), sanantonio: e(sanantonio, 'usn80', [[16.6, 7.6, 24.4], [-17.4, -7.6, 24.4]]), fearless: e(fearless, 'rn80', [[-3.4, -5.2, 22.4], [12.6, 5.2, 22.4]]), rogov: e(rogov, 'ussr', [[-26.4, 5, 32], [-26.4, -5, 32]]), type071: e(type071, 'plan', [[-8, 9.6, 26.4], [-8, -9.6, 26.4]]),
   newport: e(newport, 'usn80', [[-30.6, 5, 21], [-19.8, -5, 21]]), lst2: e(lst2, 'USA', [[-38, 2.2, 11.6]]), haskell: e(haskell, 'USA', [[-3.3, 0, 21.4]]), ropucha: e(ropucha, 'ussr', [[-26, 3.2, 16.4], [-26, -3.2, 16.4]]), alligator: e(alligator, 'ussr', [[-29, 0, 22]]),
 };

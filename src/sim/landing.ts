@@ -25,6 +25,7 @@ const dv = (craft: string, xs: number[], y: number, z: number): Davit[] => xs.fl
 export const AMPH: Record<string, Amph> = {
   tarawa: { dock: { at: 'stern', x: -125, half: 11.4, z: 0.4, top: 9.6, deep: 60 }, stock: [['lvtp7', 12], ['lcac', 1], ['lcu', 2]], davits: [], troops: 1903, sink: 2.4 },
   wasp: { dock: { at: 'stern', x: -126.5, half: 7.9, z: 0.4, top: 10, deep: 80 }, stock: [['lvtp7', 12], ['lcac', 3]], davits: [], troops: 1873, sink: 2.4 },
+  america: { stock: [], davits: [], troops: 1687, sink: 0 },
   whidbey: { dock: { at: 'stern', x: -91, half: 7.7, z: 0.3, top: 9.6, deep: 100 }, stock: [['lvtp7', 8], ['lcac', 4]], davits: [], troops: 440, sink: 1.9 },
   austin: { dock: { at: 'stern', x: -85, half: 7.6, z: 0.4, top: 8.6, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 930, sink: 2.2 },
   sanantonio: { dock: { at: 'stern', x: -102, half: 7.8, z: 0.4, top: 9.8, deep: 57 }, stock: [['lvtp7', 14], ['lcac', 2]], davits: [], troops: 800, sink: 2 },
