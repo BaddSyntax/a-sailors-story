@@ -31,3 +31,10 @@ export function coarseBarrel(g: Geo, d = 0.7): Geo {
   });
   return out;
 }
+
+/** What moves on a mount, seen from far off: a gun barrel as a bar, but missiles on their arms, box launchers and rocket racks with their own outline, fins and colours. */
+export function farBarrel(g: Geo, gun: boolean): Geo {
+  if (gun) { if (g.p.length / 9 < 420) return coarseBarrel(g); const c = coarse(g); return c.p.length / 9 > 150 ? c : coarseBarrel(g); }
+  // A slim missile falls flat when its corners are pulled 11 cm; a big one keeps its shape.
+  const fine = coarse(g, 0.045), n = fine.p.length / 9; if (n < 1000) return fine; const c = coarse(g, 0.08); return c.p.length < fine.p.length ? c : fine;
+}

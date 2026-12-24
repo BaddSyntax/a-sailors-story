@@ -3,7 +3,7 @@ import { HatchLayer } from './hatchlayer.ts';
 import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
 import { ajar, mountModel, risen } from './mounts.ts';
-import { coarse, coarseBarrel } from './coarse.ts';
+import { coarse, farBarrel } from './coarse.ts';
 import type { Door, MountModel } from './mounts.ts';
 import { Flags } from './flagcloth.ts';
 import { WEAPONS } from '../sim/weapons.ts';
@@ -186,7 +186,7 @@ export class ShipModel {
     if (this.hatches) { this.hatches.root.visible = mpp < 1; this.hatches.pose(ms, this.c); }
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; for (const q of g.doors) q.visible = show; if (!show) continue;
-      const far = fine > (g.far === 2 ? 0.09 : 0.1) ? 2 : g.size < 4 && fine > (g.far ? 0.025 : 0.028) ? 1 : 0; if (far !== g.far) { g.far = far; const f = far === 1 ? (g.geo.mid ??= { base: coarse(g.model.base, 0.045).build(), barrel: g.model.barrel ? coarse(g.model.barrel, 0.045).build() : null }) : far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? coarseBarrel(g.model.barrel).build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
+      const far = fine > (g.far === 2 ? 0.09 : 0.1) ? 2 : g.size < 4 && fine > (g.far ? 0.025 : 0.028) ? 1 : 0; if (far !== g.far) { g.far = far; const f = far === 1 ? (g.geo.mid ??= { base: coarse(g.model.base, 0.045).build(), barrel: g.model.barrel ? coarse(g.model.barrel, 0.045).build() : null }) : far ? (g.geo.far ??= { base: coarse(g.model.base).build(), barrel: g.model.barrel ? farBarrel(g.model.barrel, WEAPONS[this.c.mounts[g.idx[0]].w].kind === 'gun').build() : null }) : g.geo; g.base.geometry = f.base; if (g.barrel) g.barrel.geometry = f.barrel!; }
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
