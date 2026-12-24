@@ -1,4 +1,6 @@
 import { both, build, form, on } from './shape.ts';
+import { pair } from './shipdef.ts';
+import { battery, gun, hullOf } from './ships_ww1.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 
 /* First and Second World War ships of the second building programme. */
@@ -17,39 +19,39 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     id: 'barham', name: 'HMS Barham', cls: 'Queen Elizabeth class', nation: 'Britain', era: W1, type: 'BB', year: 1916,
     blurb: 'Oil fuel, 24 knots and eight 15-inch guns: the fast battleship arrives. Barham led the 5th Battle Squadron through the worst of Jutland.',
     L: 196.8, B: 27.6, T: 9.2, std: 27500, full: 33000, speed: 24, power: '75,000 shp steam turbines, 4 shafts', crew: 1124, range: '5,000 nm at 12 kts', belt: 330, deck: 76, turret: 330, tds: 0.3, magRisk: 1.6,
-    hull: form({ bow: 0.42, run: 0.3, stern: 0.22, swl: 0.1, z: [5.4, 7.8, 9.4], step: [0.3, 5.6], full: 2.2 }), citadel: [-66, 70], superstr: [-34, 38, 6.4, 13], eye: 34, top: 44, turn: 780, accel: 0.034, radar: [], searchlights: 8, smoke: true,
-    mounts: [on('uk15_42', 63, 0, 0.7, 0, 145, 'main'), on('uk15_42', 49, 0, 3.8, 0, 145, 'main'), on('uk15_42', -44, 0, 3.8, 180, 145, 'main'), on('uk15_42', -58, 0, 0.8, 180, 145, 'main'),
-      ...row('uk6_45c', [34, 27, 20, 13, 6], 12.2, -2.5, (x) => 90 - (x - 6) * 1.4, 62, 'sec'), ...both('uk12pdr', 3, 8, 2.8, 90, 85, 'aa'), ...both('ukt1b', 44, 6, 0, 90, 8, 'torp', true).map((m) => under(m))],
+    hull: hullOf(196.8, 27.6, 'rn', [[-98.4, 6.1], [-46.5, 5.7], [-46.5, 7.7], [20, 7.8], [98.4, 9.2]]), citadel: [-68, 62], superstr: [-38, 31, 6, 15], eye: 34, top: 44, turn: 780, accel: 0.034, radar: [], searchlights: 8, smoke: true,
+    mounts: [gun('uk15_42', 54, 8.5, 0, 145), gun('uk15_42', 38.4, 12, 0, 145), gun('uk15_42', -44.2, 10.4, 180, 145), gun('uk15_42', -60.4, 6.6, 180, 145),
+      ...battery('uk6_45c', 196.8, 27.6, 'rn', [39, 31.5, 23.5, 14.8, 6.8, -1.4], 5.25, 1.25, (x) => 90 - (x - 6) * 0.9, 62, 'sec'), ...pair('uk12pdr', -8.5, 8, 8, 90, 85, 'aa'), ...both('ukt1b', 66, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -3))],
   }, { ...L1, sec: '6" guns' }),
   bayern: build({
     id: 'bayern', name: 'SMS Bayern', cls: 'Bayern class', nation: 'Germany', era: W1, type: 'BB', year: 1916,
     blurb: 'Germany\'s answer to the 15-inch gun, finished six weeks too late for Jutland. British officers who examined her at Scapa Flow came away worried.',
     L: 180, B: 30, T: 9.4, std: 28530, full: 32200, speed: 22, power: '35,000 shp coal and oil turbines, 3 shafts', crew: 1187, range: '5,000 nm at 12 kts', belt: 350, deck: 60, turret: 350, tds: 0.45,
-    hull: form({ bow: 0.36, run: 0.3, stern: 0.24, swl: 0.12, z: [5.6, 7.6, 8.8], full: 2.6 }), citadel: [-62, 62], superstr: [-34, 36, 6, 12], eye: 34, top: 44, turn: 650, accel: 0.032, radar: [], searchlights: 8, smoke: true,
-    mounts: [on('de38_45', 57, 0, 0.7, 0, 145, 'main'), on('de38_45', 42, 0, 3.8, 0, 145, 'main'), on('de38_45', -39, 0, 3.8, 180, 145, 'main'), on('de38_45', -54, 0, 0.7, 180, 145, 'main'),
-      ...row('de15_45c', [31, 24, 17, 10, 3, -4, -11, -18], 13.7, -2.5, (x) => 90 - x * 0.9, 62, 'sec'), ...both('de88tb', 6, 7, 2.8, 90, 85, 'aa'), ...both('det1b', 36, 6, 0, 90, 8, 'torp', true).map((m) => under(m))],
+    hull: hullOf(179.8, 30, 'hsf', [[-90, 4.8], [-37, 4.6], [-37, 6.9], [30, 7.0], [90, 7.9]]), citadel: [-54, 56], superstr: [-24, 26, 6, 15], eye: 34, top: 44, turn: 650, accel: 0.032, radar: [], searchlights: 8, smoke: true,
+    mounts: [gun('de38_45', 47.4, 7.8, 0, 145), gun('de38_45', 33, 11.3, 0, 145), gun('de38_45', -30.4, 8.9, 180, 145), gun('de38_45', -45.4, 5.3, 180, 145),
+      ...battery('de15_45c', 179.8, 30, 'hsf', [41, 33.5, 25.5, 15, 4.5, -5.5, -16, -26.5], 4.5, 1.25, (x) => 90 - x * 0.8, 62, 'sec'), ...pair('de88tb', 21.5, 6.6, 9.8, 85, 85, 'aa'), ...both('det1b', 62, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -3))],
   }, { ...L1, sec: '15 cm guns' }),
   gneisenau14: build({
     id: 'gneisenau14', name: 'SMS Gneisenau', cls: 'Scharnhorst class (1906)', role: 'Armored cruiser', nation: 'Germany', era: W1, type: 'CA', year: 1914,
     blurb: 'Gunnery champion of the China station. With her sister Scharnhorst she destroyed Cradock\'s squadron off Coronel, and five weeks later met battlecruisers off the Falklands.',
     L: 144.6, B: 21.6, T: 8.4, std: 11616, full: 12985, speed: 23.6, power: '27,700 ihp triple expansion, 3 shafts', crew: 764, range: '4,800 nm at 14 kts', belt: 150, deck: 50, turret: 170, tds: 0.1, magRisk: 1.4,
-    hull: form({ bow: 0.42, run: 0.32, stern: 0.2, swl: 0.08, z: [5.4, 7.6, 8.6], full: 2.2 }), citadel: [-46, 46], superstr: [-30, 34, 5, 10], eye: 27, top: 38, turn: 620, accel: 0.034, radar: [], searchlights: 6, smoke: true,
-    mounts: [on('de21_40', 43, 0, 0.7, 0, 145, 'main'), on('de21_40', -42, 0, 0.7, 180, 145, 'main'), ...both('de21_40c', 21, 9.2, 0, 72, 75, 'mid'), ...both('de21_40c', -21, 9.2, 0, 108, 75, 'mid'),
-      ...row('de15_45c', [12, 0, -12], 9.5, -2.6, () => 90, 62, 'sec'), ...both('de88tb', 53, 4.6, 0.1, 40, 90, 'aa'), ...both('de88tb', -54, 4.4, 0.1, 140, 90, 'aa'), ...both('det1b', 30, 5, 0, 90, 8, 'torp', true).map((m) => under(m))],
+    hull: hullOf(144.6, 21.6, 'ca', [[-72.3, 5.7], [-37.5, 5.6], [23.5, 5.7], [23.5, 8.1], [72.3, 8.6]]), citadel: [-46, 46], superstr: [-37, 35, 5, 12], eye: 27, top: 38, turn: 620, accel: 0.034, radar: [], searchlights: 6, smoke: true,
+    mounts: [gun('de21_40', 39, 9, 0, 145), gun('de21_40', -41.6, 6.0, 180, 145), ...pair('de21_40c', 13.4, 9.5, 5.95, 72, 75, 'mid'), ...pair('de21_40c', -8.4, 9.5, 5.95, 108, 75, 'mid'),
+      ...battery('de15_45c', 144.6, 21.6, 'ca', [17.5, 3, -13], 3.1, 1.2, () => 90, 62, 'sec'), ...pair('de88tb', 6.6, 6.4, 8.5, 90, 80, 'aa'), ...pair('de88tb', 0.4, 6.4, 8.5, 90, 80, 'aa'), ...both('det1b', 30, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -3))],
   }, { ...L1, mid: '21 cm casemates', sec: '15 cm guns', aa: '8.8 cm guns' }),
   emden: build({
     id: 'emden', name: 'SMS Emden', cls: 'Dresden class', nation: 'Germany', era: W1, type: 'CL', year: 1914,
     blurb: 'One small cruiser alone in the Indian Ocean. In two months she took 23 merchantmen and raided Madras and Penang, some of it under a dummy fourth funnel.',
     L: 118.3, B: 13.5, T: 5.5, std: 3664, full: 4268, speed: 23.5, power: '13,300 ihp triple expansion, 2 shafts', crew: 361, range: '3,760 nm at 12 kts', belt: 0, deck: 50, turret: 50, tds: 0,
-    hull: form({ bow: 0.44, run: 0.34, stern: 0.24, swl: 0.12, z: [5, 4.6, 6.8], step: [0.72, 4.7], full: 2 }), citadel: [-34, 32], superstr: [-26, 32, 3.6, 7], eye: 22, top: 32, turn: 480, accel: 0.05, radar: [], searchlights: 4, smoke: true,
-    mounts: [...both('de105_45', 36, 2.9, 0.4, 15, 125, 'main', true), ...[17, 0, -17].flatMap((x) => both('de105_45', x, 5.1, 0.3, 90, 75, 'main', true)), ...both('de105_45', -42, 2.6, 0.3, 165, 125, 'main', true), ...both('det1b', 24, 4, 0, 90, 8, 'torp', true).map((m) => under(m, -2))],
+    hull: hullOf(118.3, 13.5, 'cl', [[-59.1, 5.6], [-33, 5.2], [-33, 3.3], [27, 3.3], [27, 5.4], [59.1, 5.9]]), citadel: [-34, 32], superstr: [-26, 35, 3, 7], eye: 22, top: 32, turn: 480, accel: 0.05, radar: [], searchlights: 4, smoke: true,
+    mounts: [...both('de105_45', 39, 2.4, 0.3, 15, 125, 'main', true), ...both('de105_45', 23, 5, 0.3, 80, 75, 'main', true), ...both('de105_45', 0.5, 5.6, 0.3, 90, 75, 'main', true), ...both('de105_45', -29, 4.9, 0.3, 100, 75, 'main', true), ...both('de105_45', -44.4, 2.2, 0.3, 165, 125, 'main', true), ...both('det1b', 24, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -2))],
   }, { ...L1, main: '10.5 cm guns' }),
   bremse: build({
     id: 'bremse', name: 'SMS Bremse', cls: 'Brummer class', role: 'Minelaying cruiser', nation: 'Germany', era: W1, type: 'CL', year: 1916,
     blurb: 'Built to look like a British cruiser, sow 400 mines by night and be gone by morning. Her engines had been ordered for a Russian battlecruiser.',
     L: 140.4, B: 13.2, T: 6, std: 4385, full: 5856, speed: 28, power: '33,000 shp steam turbines, 2 shafts', crew: 309, range: '5,800 nm at 12 kts', belt: 40, deck: 15, turret: 0, tds: 0,
-    hull: form({ bow: 0.46, run: 0.3, stern: 0.4, swl: 0.26, z: [3.9, 4.5, 7.4], step: [0.7, 4.5], full: 2 }), citadel: [-36, 36], superstr: [-30, 36, 3.8, 8], eye: 22, top: 32, turn: 560, accel: 0.06, radar: [], searchlights: 4, smoke: true,
-    mounts: [on('de15_45', 48, 0, 0.3, 0, 145, 'main'), on('de15_45', 2, 0, 2.9, 90, 170, 'main'), on('de15_45', -28, 0, 2.9, 180, 150, 'main'), on('de15_45', -42, 0, 0.3, 180, 150, 'main'), ...both('de88tb', 9, 4.4, 0.2, 90, 85, 'aa', true), ...both('det1', 25, 5, 0.2, 90, 60, 'torp', true),
+    hull: hullOf(140.4, 13.2, 'cl', [[-70.2, 3.9], [-47, 3.7], [24.5, 3.8], [24.5, 6.8], [70.2, 7.6]]), citadel: [-36, 36], superstr: [-47, 38, 3.4, 8], eye: 22, top: 32, turn: 560, accel: 0.06, radar: [], searchlights: 4, smoke: true,
+    mounts: [gun('de15_45', 42.6, 7.2, 0), gun('de15_45', 15.4, 6.8, 90, 170), gun('de15_45', -40.6, 6.8, 180, 150), gun('de15_45', -50.4, 4.0, 180, 150), ...both('de88tb', -15, 1.5, 2.9, 90, 85, 'aa', true), ...both('det1', 17.6, 4.7, 0.2, 90, 60, 'torp', true),
       ...both('mineema', -66.5, 1.9, 0.1, 180, 10, 'mine', true).map((m) => ({ ...m, rounds: 100 }))],
   }, { ...L1, main: '15 cm guns' }),
   u35: build({
