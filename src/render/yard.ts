@@ -121,7 +121,7 @@ export class Yard {
     g.box(x - l * 0.25, y, z - 0.35, 0.25, w * 0.9, 0.4, this.p.dark); g.box(x + l * 0.25, y, z - 0.35, 0.25, w * 0.9, 0.4, this.p.dark);
   }
   raft(x: number, y: number, z: number, rot = 0) { const c = hex(0x79756a), l = 2.1, w = 1.2; for (const s of [1, -1]) { this.g.box(x + Math.cos(rot + 1.5708) * s * w * 0.4, y + Math.sin(rot + 1.5708) * s * w * 0.4, z, l, 0.32, 0.45, c, shade(c, 1.15), K.CANVAS, rot); this.g.box(x + Math.cos(rot) * s * l * 0.42, y + Math.sin(rot) * s * l * 0.42, z, 0.32, w, 0.45, c, shade(c, 1.15), K.CANVAS, rot); } this.g.box(x, y, z, l * 0.8, w * 0.7, 0.12, this.p.dark, shade(c, 0.45), K.GRATE, rot); }
-  light(x: number, y: number, z: number) { const { g, p } = this; g.cyl(x, y, z, z + 0.7, 0.35, 0.35, p.steel); g.tube([x - 0.45, y, z + 1.05], [x + 0.5, y, z + 1.05], 0.55, 0.6, p.steel, 12); g.tube([x + 0.49, y, z + 1.05], [x + 0.53, y, z + 1.05], 0.5, 0.5, hex(0xcfd8dc), 12); }
+  light(x: number, y: number, z: number) { const { g, p } = this; g.cyl(x, y, z, z + 0.7, 0.35, 0.35, p.steel, p.steel, K.STEEL, 1, 10); g.tube([x - 0.45, y, z + 1.05], [x + 0.5, y, z + 1.05], 0.55, 0.6, p.steel, 12); g.tube([x + 0.49, y, z + 1.05], [x + 0.53, y, z + 1.05], 0.5, 0.5, hex(0xcfd8dc), 12); }
   /** Anchor gear: chains, capstans, hawse pipes. */
   anchors(x0: number, x1: number, y0: number, y1: number, cap: number) {
     const { g, p } = this, rust = hex(0x3a3330);

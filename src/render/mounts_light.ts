@@ -6,18 +6,18 @@ import { BAG, BRASS, DK, GLASS, GUN, RED, WHITE, bar, bore, dome, door, gunTube,
 /* Close-range guns: Bofors, Oerlikon, pom-pom, Hotchkiss and the modern gatlings. */
 const plate = (g: Geo, a: P2, b: P2, z0: number, z1: number, t: number, col: V3, lean = 0) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, n: P2 = [(-dy / l) * t, (dx / l) * t], up = (q: P2): P2 => [q[0] - lean, q[1]], o: P2[] = [a, b, [b[0] + n[0], b[1] + n[1]], [a[0] + n[0], a[1] + n[1]]]; g.prism(o, z0, z1, col, shade(col, 1.12), K.STEEL, o.map(up)); };
 /** Low rail round the crew platform. */
-const rail = (g: Geo, pts: P2[], z: number, h: number, col: V3) => { for (let i = 0; i < pts.length; i++) { bar(g, [...pts[i], z], [...pts[i], z + h], 0.022, col, 4); if (i) for (const k of [0.55, 1]) bar(g, [...pts[i - 1], z + h * k], [...pts[i], z + h * k], 0.018, col, 4); } };
+const rail = (g: Geo, pts: P2[], z: number, h: number, col: V3) => { for (let i = 0; i < pts.length; i++) { g.tube([...pts[i], z], [...pts[i], z + h], 0.022, 0.022, col, 3, K.STEEL, false); if (i) for (const k of [0.55, 1]) g.tube([...pts[i - 1], z + h * k], [...pts[i], z + h * k], 0.018, 0.018, col, 3, K.STEEL, false); } };
 
 /** One 40 mm Bofors: breech, loading tray with a clip in it, recoil spring, jacket and flash guard. */
 function bofors(p: Paint, o: { water?: boolean; l?: number; tray?: boolean; long?: boolean } = {}): Geo {
   const g = new Geo(), l = o.l ?? 2.25, r = 0.034; g.box(-0.42, 0, -0.17, 0.72, 0.17, 0.3, GUN, shade(GUN, 1.15)); g.box(-0.85, 0, -0.12, 0.2, 0.1, 0.16, GUN, GUN);
-  if (o.tray !== false) { g.box(-0.38, 0, 0.13, 0.34, 0.14, 0.3, shade(p.steel, 0.9), GUN); two((s) => g.box(-0.38, s * 0.075, 0.43, 0.34, 0.015, 0.16, p.steel, p.steel)); for (let i = 0; i < 2; i++) g.tube([-0.56, 0, 0.47 + i * 0.075], [-0.24, 0, 0.47 + i * 0.075], 0.03, 0.022, BRASS, 6); }
-  const c = o.water ? shade(p.steel, 0.92) : GUN; turned(g, o.water ? [[-0.06, 0.08], [0.32, 0.08], [0.32, 0.062], [l * 0.7, 0.062], [l * 0.7, r], [l - 0.22, r]] : [[-0.06, 0.075], [0.42, 0.075], [0.42, 0.046], [l * 0.55, 0.042], [l - 0.22, r]], c, 0, 8);
-  g.tube([l - 0.22, 0, 0], [l, 0, 0], r * 1.1, 0.07, GUN, 8); bore(g, l, 0, 0, 0.05, 6); if (o.water) g.tube([0.1, 0, -0.09], [0.6, 0, -0.06], 0.02, 0.02, shade(GUN, 1.4), 4, K.STEEL, false); return g;
+  if (o.tray !== false) { g.box(-0.38, 0, 0.13, 0.34, 0.14, 0.3, shade(p.steel, 0.9), GUN); two((s) => g.box(-0.38, s * 0.075, 0.43, 0.34, 0.015, 0.16, p.steel, p.steel)); for (let i = 0; i < 2; i++) g.tube([-0.56, 0, 0.47 + i * 0.075], [-0.24, 0, 0.47 + i * 0.075], 0.03, 0.022, BRASS, 3); }
+  const c = o.water ? shade(p.steel, 0.92) : GUN; turned(g, o.water ? [[-0.06, 0.08], [0.32, 0.08], [0.32, 0.062], [l * 0.7, 0.062], [l * 0.7, r], [l - 0.22, r]] : [[-0.06, 0.075], [0.42, 0.075], [0.42, 0.046], [l * 0.55, 0.042], [l - 0.22, r]], c, 0, 6);
+  g.tube([l - 0.22, 0, 0], [l, 0, 0], r * 1.1, 0.07, GUN, 6); bore(g, l, 0, 0, 0.05, 6); if (o.water) g.tube([0.1, 0, -0.09], [0.6, 0, -0.06], 0.02, 0.02, shade(GUN, 1.4), 3, K.STEEL, false); return g;
 }
 /** US-pattern Bofors mount for one or two water-cooled pairs. */
 function boforsUS(p: Paint, pairs: number): MountModel {
-  const g = new Geo(), w = pairs > 1 ? 1.75 : 1.2, S = p.steel, c = pairs > 1 ? [0.62, -0.62] : [0], tz = 1.22; ringBase(g, p, pairs > 1 ? 1.25 : 0.95, 0.22, 20);
+  const g = new Geo(), w = pairs > 1 ? 1.75 : 1.2, S = p.steel, c = pairs > 1 ? [0.62, -0.62] : [0], tz = 1.22; ringBase(g, p, pairs > 1 ? 1.25 : 0.95, 0.22, 16);
   g.prism(mir([[0.75, 0], [0.75, w * 0.62], [0.35, w], [-1.1, w], [-1.7, w * 0.62], [-1.7, 0]]), 0.22, 0.3, S, shade(p.roof, 1.1), K.GRATE);
   for (const y of c) { two((s) => { g.prism([[-0.5, y + s * 0.3 - 0.05], [0.42, y + s * 0.3 - 0.05], [0.42, y + s * 0.3 + 0.05], [-0.5, y + s * 0.3 + 0.05]], 0.3, tz + 0.12, S, p.roof, K.STEEL, [[-0.2, y + s * 0.3 - 0.05], [0.2, y + s * 0.3 - 0.05], [0.2, y + s * 0.3 + 0.05], [-0.2, y + s * 0.3 + 0.05]]); }); g.box(0.05, y, 0.3, 0.7, 0.5, 0.42, shade(S, 0.92), p.roof); /* case chute */ g.box(0.55, y, 0.3, 0.35, 0.4, 0.3, shade(S, 0.85), DK); }
   if (pairs > 1) g.box(-0.1, 0, 0.3, 0.9, 0.5, 0.55, S, shade(p.roof, 1.1)); // power drive
@@ -25,7 +25,7 @@ function boforsUS(p: Paint, pairs: number): MountModel {
   two((s) => { const y = s * (w - 0.27); seat(g, p, 0.0, y, 0.78, 0.95); g.box(0.42, y, 0.3, 0.22, 0.22, 0.75, S, p.roof); wheel(g, 0.36, y + s * 0.14, 1.05, 0.13); ringSight(g, 0.5, y, 1.05, 1.72, 0.14); });
   // Splinter shield in three plates, open round the guns.
   two((s) => { plate(g, [0.98, s * (pairs > 1 ? 0.95 : 0.36)], [0.62, s * (w + 0.12)], 0.34, 1.5, 0.03, S, 0.12); }); if (pairs > 1) plate(g, [1.0, 0.28], [1.0, -0.28], 0.34, 1.3, 0.03, S, 0.1); g.box(0.98, 0, 0.3, 0.04, w * 1.1, 0.42, S, S);
-  rail(g, [[-0.9, w - 0.05], [-1.62, w * 0.6], [-1.62, -w * 0.6], [-0.9, -w + 0.05]], 0.3, 0.95, S); for (const y of rowOf(pairs * 2, 0.56)) { g.box(-1.56, y, 0.45, 0.16, 0.42, 0.5, shade(S, 0.9), DK); for (let i = 0; i < 4; i++) g.tube([-1.62, y - 0.14 + i * 0.09, 1.0], [-1.45, y - 0.14 + i * 0.09, 1.0], 0.03, 0.03, BRASS, 5); }
+  rail(g, [[-0.9, w - 0.05], [-1.62, w * 0.6], [-1.62, -w * 0.6], [-0.9, -w + 0.05]], 0.3, 0.95, S); for (const y of rowOf(pairs * 2, 0.56)) { g.box(-1.56, y, 0.45, 0.16, 0.42, 0.5, shade(S, 0.9), DK); for (let i = 0; i < 3; i++) g.tube([-1.62, y - 0.12 + i * 0.12, 1.0], [-1.45, y - 0.12 + i * 0.12, 1.0], 0.036, 0.036, BRASS, 3); }
   return { base: g, barrel: bofors(p, { water: true }), ys: c.flatMap((y) => [y + 0.12, y - 0.12]), tx: 0.05, tz, muzzle: 2.27 };
 }
 /** Hand or power worked Bofors, air cooled. */
@@ -37,11 +37,11 @@ function boforsS(p: Paint, o: { n?: number; shield?: number; l?: number; cabin?:
 }
 /** Oerlikon with its drum, shoulder rests and barrel spring. */
 function oerlikon(p: Paint, o: { shoulder?: boolean; l?: number } = {}): Geo {
-  const g = new Geo(), l = o.l ?? 1.3; g.box(-0.3, 0, -0.07, 0.75, 0.1, 0.15, GUN, shade(GUN, 1.2)); g.tube([-0.38, 0, 0.21], [-0.17, 0, 0.21], 0.14, 0.14, shade(GUN, 0.85), 10); g.tube([-0.17, 0, 0.21], [-0.38, 0, 0.21], 0.14, 0.14, shade(GUN, 0.85), 10);
-  turned(g, [[0.05, 0.05], [0.5, 0.05], [0.5, 0.026], [l - 0.12, 0.021], [l, 0.032]], GUN, 0.014, 7); if (o.shoulder !== false) two((s) => { bar(g, [-0.62, s * 0.04, 0], [-0.82, s * 0.16, 0.02], 0.02, GUN, 4); bar(g, [-0.82, s * 0.16, 0.12], [-0.8, s * 0.2, -0.16], 0.035, BAG, 5); }); bar(g, [0.1, 0, 0.05], [0.1, 0, 0.32], 0.01, GUN, 3); return g;
+  const g = new Geo(), l = o.l ?? 1.3; g.box(-0.3, 0, -0.07, 0.75, 0.1, 0.15, GUN, shade(GUN, 1.2)); g.tube([-0.38, 0, 0.21], [-0.17, 0, 0.21], 0.14, 0.14, shade(GUN, 0.85), 8); g.tube([-0.37, 0, 0.21], [-0.38, 0, 0.21], 0.14, 0.14, shade(GUN, 0.85), 8);
+  turned(g, [[0.05, 0.05], [0.5, 0.05], [0.5, 0.026], [l - 0.12, 0.021], [l, 0.032]], GUN, 0.014, 6); if (o.shoulder !== false) two((s) => { bar(g, [-0.62, s * 0.04, 0], [-0.82, s * 0.16, 0.02], 0.02, GUN, 4); bar(g, [-0.82, s * 0.16, 0.12], [-0.8, s * 0.2, -0.16], 0.035, BAG, 5); }); bar(g, [0.1, 0, 0.05], [0.1, 0, 0.32], 0.01, GUN, 3); return g;
 }
 function oerlikonMount(p: Paint, n: number, shield = true): MountModel {
-  const g = new Geo(), S = p.steel, tz = 1.32, w = n > 1 ? 0.16 : 0; g.cyl(0, 0, -0.05, 0.08, 0.5, 0.5, S, p.roof, K.STEEL, 1, 12); g.cyl(0, 0, 0.08, 0.72, 0.34, 0.34, S, null, K.STEEL, 0.5, 12); g.cyl(0, 0, 0.72, tz - 0.16, 0.12, 0.12, shade(S, 0.8), S, K.STEEL, 1, 8); g.box(0, 0, tz - 0.18, 0.2, 0.2 + w * 2, 0.08, S, S); two((s) => g.box(0, s * (0.08 + w), tz - 0.12, 0.12, 0.03, 0.2, S, S));
+  const g = new Geo(), S = p.steel, tz = 1.32, w = n > 1 ? 0.16 : 0; g.cyl(0, 0, -0.05, 0.08, 0.5, 0.5, S, p.roof, K.STEEL, 1, 10); g.cyl(0, 0, 0.08, 0.72, 0.34, 0.34, S, null, K.STEEL, 0.5, 10); g.cyl(0, 0, 0.72, tz - 0.16, 0.12, 0.12, shade(S, 0.8), S, K.STEEL, 1, 6); g.box(0, 0, tz - 0.18, 0.2, 0.2 + w * 2, 0.08, S, S); two((s) => g.box(0, s * (0.08 + w), tz - 0.12, 0.12, 0.03, 0.2, S, S));
   // Two-part shield with the gap for the gun.
   if (shield) { two((s) => { plate(g, [0.3, s * (0.09 + w)], [0.24, s * (0.62 + w)], tz - 0.62, tz + 0.42, 0.018, S, -0.02); }); g.box(0.28, 0, tz - 0.62, 0.03, 0.34 + w * 2, 0.4, S, S); bar(g, [0.02, 0, tz - 0.3], [0.27, 0, tz - 0.4], 0.03, S, 4); } wheel(g, 0.0, 0.3, 0.66, 0.1);
   return { base: g, barrel: oerlikon(p), ys: n > 1 ? [0.14, -0.14] : [0], tx: 0.05, tz, muzzle: 1.31 };
