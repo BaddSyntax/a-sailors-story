@@ -14,14 +14,14 @@ export const PLANS_JAPAN6: Plan[] = [
     blurb: 'Japan\'s first true dreadnoughts, with turrets at the corners of a hexagon like the German Nassau. Kawachi blew up at anchor in 1918, and Settsu ended as a radio-controlled target for the pilots who trained for Pearl Harbor.',
     hull: { z: [0, 6.4, 100, 6.4], rake: 2.2, bow: 'clipper', stern: 'round', ports: 2, plank: true },
     parts: [['h', 25, 74.4, 0.46, 2.5], ['h', 41, 53.6, 0.62, 2.6], ['h', 25.4, 32, 0.4, 3.2], ['h', 27, 29.6, 0.3, 2.6], ['h', 69, 74.4, 0.42, 3.8], ['b', 69.4, 73.4, 0.5, 'fly', 1, { top: 16 }], ['f', 45.2, 20, 3.4, 3.4], ['f', 52.4, 20, 3.4, 3.4], ['f', 65, 20, 3.4, 3.4], ['m', 38.8, 54, 'tripod', { at: 37, r: 1.6, legs: 7.5, yards: [37, 3] }], ['m', 68.6, 54, 'tripod', { at: 37, r: 1.6, legs: 7.5, yards: [37, 3.4] }], ['o', [48.6], 0.44, 11, 1], ['o', [14], 0.5, 9, 1.4], ['v', [42.6, 50, 63], 0.3, 0.5], ['n', 8, 84]],
-    guns: [['uk12_50t', [78.4, 21], 0, 0.5], ['jp30_45t', [58.6, 37], 0.68, 0.4], ['uk6_45c', [66.6, 54.6, 48, 43.6, 30.4], 0, 0], ['jp120_40', [71, 63.4, 33, 27.4], 0.6, 0.1], ['jp8_40', [51, 45], 0.5, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', [84, 14], 0.9, -8]],
+    guns: [['uk12_50t', [78.4, 21], 0, 0.5], ['jp30_45t', [58.6, 37], 0.68, 0.4], ['uk6_45c', [66.6, 54.6, 48, 43.6, 30.4], 0, 0], ['jp120_40', [71, 63.4, 33, 27.4], 0.6, 0.1], ['jp8_40', [51, 45], 0.5, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', 84, 0.54, -8], ['uk18b', 14, 0.62, -8]],
   },
   {
     id: 'satsuma', name: 'Satsuma', cls: 'Satsuma class', nation: 'Japan', type: 'BB', year: 1910, dim: [146.9, 25.4, 8.4], t: [19372, 19700], kts: 18.3, power: '17,300 ihp, 2 shafts, triple expansion', crew: 887, range: '9,100 nm at 10 kts', arm: [229, 50, 229, 0.05],
     blurb: 'Laid down before Dreadnought and planned with twelve 12-inch guns, but there were not enough to go round and most became tens. She was the first battleship built in Japan, and the biggest warship in the world when launched.',
     hull: { z: [0, 6, 100, 7], rake: 1.4, bow: 'clipper', stern: 'round', ports: 2, plank: true },
     parts: [['h', 28, 72, 0.44, 2.6], ['h', 27.6, 33, 0.4, 3], ['h', 29.4, 32, 0.3, 2.2], ['h', 64.6, 71, 0.42, 3.6], ['b', 65, 69.4, 0.52, 'fly', 1, { top: 17.4 }], ['f', 44.6, 22, 4, 3.6], ['f', 56.6, 22, 4, 3.6], ['m', 33.2, 56, 'pole', { at: 26, r: 1.5, yards: [27.4, 4.4] }], ['m', 63.2, 56, 'pole', { at: 28.4, r: 1.5, yards: [28.6, 4.6] }], ['l', [31], 0, 0.6], ['o', [43.6, 54.6], 0.5, 11, 1.4], ['v', [47.6, 53.4], 0.3, 0.5], ['n', 8, 84]],
-    guns: [['jp30_45t', [75.4, 22.6], 0, 0.5], ['jp254_45t', [62, 49.4, 36.4], 0.72, 0.4], ['jp120_40c', [68, 57.4, 54, 43.6, 40.6, 30.6], 0, 0], ['jp8_40', [71, 28.4], 0.5, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', [84, 14], 0.9, -8]],
+    guns: [['jp30_45t', [75.4, 22.6], 0, 0.5], ['jp254_45t', [62, 49.4, 36.4], 0.72, 0.4], ['jp120_40c', [68, 57.4, 54, 43.6, 40.6, 30.6], 0, 0], ['jp8_40', [71, 28.4], 0.5, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', 84, 0.54, -8], ['uk18b', 14, 0.62, -8]],
   },
   {
     id: 'kashima05', name: 'Kashima', cls: 'Katori class (1905)', nation: 'Japan', type: 'BB', year: 1906, dim: [144.3, 23.8, 8.1], t: [16400, 17200], kts: 18.5, power: '15,800 ihp, 2 shafts, triple expansion', crew: 864, range: '10,000 nm at 10 kts', arm: [229, 50, 229, 0.05],
@@ -35,14 +35,14 @@ export const PLANS_JAPAN6: Plan[] = [
     blurb: 'Battleship guns on a cruiser, laid down at Kure in the middle of the war to replace the ships lost to mines. Tsukuba blew up in Yokosuka harbour in January 1917, set off, it was thought, by one of her own men.',
     hull: { z: [0, 5, 34.4, 4.7, 34.8, 7.2, 100, 7.8], rake: 1.6, bow: 'clipper', stern: 'round', ports: 2, plank: true },
     parts: [['h', 31.4, 35, 0.44, 4], ['h', 34.8, 70, 0.5, 1.2], ['h', 64.6, 70, 0.5, 2.8], ['b', 66, 69.6, 0.5, 'fly', 1, { top: 16.4 }], ['f', 50.6, 21, 4, 3.6], ['f', 62.2, 21, 4, 3.6], ['m', 37, 44, 'pole', { at: 24, r: 1.7, yards: [22, 3] }], ['m', 65.6, 43, 'pole', { at: 24.4, r: 1.5, yards: [24.8, 3] }], ['l', [35.4], 0, 0.6], ['o', [47, 55], 0.6, 11, 1], ['o', [15.4], 0.6, 8, 1.4], ['v', [44, 57.6], 0.3, 0.5], ['n', 14, 80]],
-    guns: [['uk12_45', [75.4, 25.6], 0, 0.5], ['uk6_45c', [63, 57.4, 54, 48.4, 45.4, 39.6], 0, [0, -2.2, 0, 0, -2.2, 0]], ['jp120_40c', [66.4, 51, 36.4], 0, [-2.6, -2.6, -2.6]], ['jp120_40', [68, 59.6, 41], 0.74, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', [82, 16], 0.9, -8]],
+    guns: [['uk12_45', [75.4, 25.6], 0, 0.5], ['uk6_45c', [63, 57.4, 54, 48.4, 45.4, 39.6], 0, [0, -2.2, 0, 0, -2.2, 0]], ['jp120_40c', [66.4, 51, 36.4], 0, [-2.6, -2.6, -2.6]], ['jp120_40', [68, 59.6, 41], 0.74, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', 82, 0.47, -8], ['uk18b', 16, 0.64, -8]],
   },
   {
     id: 'ibuki09', name: 'Ibuki', cls: 'Ibuki class', nation: 'Japan', type: 'CA', role: 'Battlecruiser', year: 1909, dim: [147.8, 23, 8], t: [14636, 15595], kts: 21.5, power: '24,000 shp, 2 shafts', crew: 844, range: '5,000 nm at 14 kts', arm: [178, 76, 178, 0.03],
     blurb: 'The first Japanese warship with turbines. She escorted the Anzac convoy in 1914 and let Sydney have the honour of going after the Emden.',
     hull: { z: [0, 5, 62, 5, 85, 5, 88.6, 7.4, 100, 8], rake: 1.8, bow: 'clipper', stern: 'round', ports: 2, plank: true },
     parts: [['h', 28.8, 38, 0.5, 2.7], ['h', 28.8, 34, 0.4, 3], ['h', 38, 62, 0.46, 2.6], ['h', 62, 86, 0.8, 2.6, { deck: 1 }], ['h', 66.6, 71, 0.44, 5.4], ['b', 66, 70.6, 0.5, 'fly', 1, { top: 17.6 }], ['f', 46.9, 21.4, 3.7, 3.6], ['f', 54.4, 21.4, 3.7, 3.6], ['f', 62, 21.4, 3.7, 3.6], ['m', 39.6, 50, 'tripod', { at: 32, r: 1.6, legs: 7.6, yards: [33, 3.4] }], ['m', 67.2, 50, 'tripod', { at: 32, r: 1.6, legs: 6.8, yards: [33, 3.4] }], ['o', [49, 58], 0.5, 10, 1.2], ['v', [43.6, 51, 58.6], 0.3, 0.5], ['n', 10, 82]],
-    guns: [['uk12_45', 75.8, 0, 0.8], ['uk12_45', 24, 0, 0.6], ['jp203_40t', [60, 41], 0.74, 0.4], ['jp120_40c', [73, 54.6, 46.6, 28], 0, 0], ['jp120_40', [65, 51, 36], 0.86, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', [82, 16], 0.9, -8]],
+    guns: [['uk12_45', 75.8, 0, 0.8], ['uk12_45', 24, 0, 0.6], ['jp203_40t', [60, 41], 0.74, 0.4], ['jp120_40c', [73, 54.6, 46.6, 28], 0, 0], ['jp120_40', [65, 51, 36], 0.86, 0.1], ['jp8_40', [90, 8], 0.4], ['uk18b', 82, 0.47, -8], ['uk18b', 16, 0.64, -8]],
   },
   {
     id: 'tone07', name: 'Tone (1907)', cls: 'Tone (1907)', nation: 'Japan', type: 'CL', role: 'Protected cruiser', year: 1910, dim: [113.8, 14.4, 5.1], t: [4113, 4900], kts: 23, power: '15,000 ihp, 2 shafts, triple expansion', crew: 370, range: '7,340 nm at 10 kts', arm: [0, 76, 38],

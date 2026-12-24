@@ -50,7 +50,7 @@ export function sideDigits(g: Geo, d: string, x: number, at: (x: number) => numb
 export function catapults(g: Geo, id: string) {
   const s = DECKS[id], Z = s.z;
   for (const t of s.launch) { if (!t.cat) continue; const C = Math.cos(t.r), N = Math.sin(t.r), q = (d: number, w: number): P2 => [t.x + C * d - N * w, t.y + N * d + C * w], a = q(4.5, 0), b = q(t.run - 1, 0); line(g, a, b, Z + 0.016, 2.6, hex(0x565b5e)); line(g, a, b, Z + 0.02, 1.3, hex(0x2c2f31)); line(g, a, b, Z + 0.03, 0.22, hex(0x86898a)); line(g, q(-JBD.d - JBD.l / 2, -JBD.w / 2 - 0.2), q(-JBD.d - JBD.l / 2, JBD.w / 2 + 0.2), Z + 0.012, JBD.l + 0.4, DK); }
-  const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r); for (const d of s.wires ?? []) for (const k of [1, -1]) g.box(l.x + C * d - N * k * 17.4, l.y + N * d + C * k * 17.4, Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163), K.STEEL, l.r);
+  const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r); for (const d of s.wires ?? []) for (const k of [1, -1]) g.box(l.x + C * d - N * k * ((s.wireHalf ?? 17) + 0.4), l.y + N * d + C * k * ((s.wireHalf ?? 17) + 0.4), Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163), K.STEEL, l.r);
 }
 
 function nimitz(c: ShipClass) {
@@ -67,13 +67,14 @@ function nimitz(c: ShipClass) {
   digits(g, '68', 148, 0, Z + 0.02, 11, pale, -1); for (let x = 70; x < 162; x += 8) line(g, [x, -1.5], [x + 4, -1.4], Z + 0.02, 0.35, pale);
   // Catwalks and sponsons.
   for (let i = 0; i < out.length - 1; i++) { const [a, b] = out[i], [d, e] = out[i + 1]; if (Math.abs(a - d) < 12 || i === 9) continue; const n = Math.hypot(d - a, e - b), nx = (e - b) / n, ny = -(d - a) / n; g.prism([[a, b], [d, e], [d + nx * 1.6, e + ny * 1.6], [a + nx * 1.6, b + ny * 1.6]], 18, 18.3, p.steel, p.roof, K.GRATE); g.prism([[a + nx * 1.5, b + ny * 1.5], [d + nx * 1.5, e + ny * 1.5], [d + nx * 1.65, e + ny * 1.65], [a + nx * 1.65, b + ny * 1.65]], 18.3, 19.2, p.steel, shade(p.steel, 1.2)); }
-  for (const m of c.mounts) { g.cyl(m.x, m.y, m.z - 0.8, m.z, m.w === 'ssparrow' ? 4.4 : 2.8, m.w === 'ssparrow' ? 3.6 : 2.8, p.steel, p.roof, K.DECK); g.box(m.x, m.y * 0.86, m.z - 1.4, 6, Math.abs(m.y) * 0.3, 1.3, p.steel, p.roof); if (m.w === 'ssparrow') dish(y, m.x + 5.4, m.y * 1.01, m.z - 0.6, 0.9, -Math.sign(-m.y) * 1.2); }
+  for (const m of c.mounts) { g.cyl(m.x, m.y, m.z - 0.8, m.z, m.w === 'ssparrow' ? 4.4 : 2.8, m.w === 'ssparrow' ? 3.6 : 2.8, p.steel, p.roof, K.DECK); g.box(m.x, m.y * 0.86, m.z - 1.4, 6, Math.abs(m.y) * 0.3, 1.3, p.steel, p.roof); if (m.w === 'ssparrow') { g.box(m.x + 5.6, m.y, m.z - 1, 3.4, 3, 0.4, p.steel, p.roof, K.DECK); y.fit('mk95', m.x + 6.2, m.y, m.z - 0.6, Math.sign(m.y) * 1.2); } }
   // Island, with the separate mast behind it.
   y.offset(-27.5, () => {
     const g = y.g;
     y.tier(-70, -45.5, 5, 4.4, Z, 27, { ch: 1 }); y.tier(-70.5, -45, 5.6, 5, 27, 30.5, { ch: 1.2 }); y.tier(-66, -44.5, 5.8, 5.6, 30.5, 33.6, { ch: 1.2 }); windows(y, -58, -44.6, 5.5, 32); y.tier(-64, -44.8, 5.4, 5.2, 33.6, 36.8, { ch: 1.2 }); windows(y, -57, -44.9, 5.1, 35); glaze(y, slab(-64, -44.7, 5.5, 5.3, 1.2), 35.4, -61, 0.95, 1.25); glaze(y, slab(-66, -44.4, 5.9, 5.7, 1.2), 32.2, -57, 0.9, 1.25); g.box(-69, 6, 33, 5, 3.4, 3.4, p.steel, p.roof); g.box(-69.2, 7.75, 34.6, 4.4, 0.08, 1.2, GLASS, GLASS, K.DARK);
-    both((s) => sideDigits(g, '68', -57.4, (x) => s * (5 - (0.6 * (x + 70)) / 24.5), 21.5, 4.8, WHITE)); panel(y, -50, -2.2, 38.5, 5, 5.4, 0.25, 0.4); g.tube([-59, 0, 36.8], [-59, 0, 60], 0.6, 0.25, p.steel, 8); both((s) => g.tube([-63, s * 2.6, 36.8], [-59, 0, 48], 0.32, 0.26, p.steel, 6)); y.mast(-59, 50, 62, [[53, 5.6], [57, 4]], 0); g.box(-58, 0, 46, 4, 5, 0.3, p.steel, p.roof, K.GRATE); panel(y, -56.6, 0, 47, 4.2, 2, 0.2, -0.3); both((s) => { dome(g, -66, s * 3.4, 36.8, 1.2, 1.4, WHITE); whip(y, -46, s * 4.8, 36.8, 9); g.box(-53, s * 4.4, 36.8, 2.2, 1.2, 1.6, p.steel, p.roof); });
-    lattice(y, -80.5, 0, Z, 40, 1.9, 1.0, 5); panel(y, -80.5, 0, 41, 12.5, 4.6, 0.12, 0.9); g.tube([-80.5, 0, 46], [-80.5, 0, 50], 0.16, 0.08, p.steel, 5); y.flag('USA', -64, 52, 3.4);
+    both((s) => sideDigits(g, '68', -57.4, (x) => s * (5 - (0.6 * (x + 70)) / 24.5), 21.5, 4.8, WHITE)); g.cyl(-49.4, 0, 36.7, 38.2, 1.5, 1.3, p.steel, p.roof, K.STEEL, 1, 20); y.fit('sps48', -49.4, 0, 38.2); g.tube([-59, 0, 36.8], [-59, 0, 60], 0.6, 0.25, p.steel, 8); both((s) => g.tube([-63, s * 2.6, 36.8], [-59, 0, 48], 0.32, 0.26, p.steel, 6)); y.mast(-59, 50, 62, [[53, 5.6], [57, 4]], 0); g.box(-57.6, 0, 47.8, 4.8, 3.4, 0.3, p.steel, p.roof, K.GRATE); y.fit('sps67', -56.4, 0, 48.1); y.fit('urn20', -59, 0, 62); both((s) => { y.fit('spn42', -68.6, s * 2.4, 30.5, Math.PI); y.fit('wsc3', -54.6, s * 2.6, 36.8, s * 0.6); whip(y, -46, s * 4.8, 36.8, 9); g.box(-53, s * 4.4, 36.8, 2.2, 1.2, 1.6, p.steel, p.roof); });
+    y.fit('spn44', -68.6, 0, 30.5, Math.PI); y.fit('spn41', -62, 0, 36.8, Math.PI); lattice(y, -80.5, 0, Z, 40, 1.9, 1.0, 5); g.box(-80.5, 0, 40, 3, 3, 0.2, p.steel, p.roof, K.GRATE); y.fit('sps49', -80.5, 0, 40.2);
+    g.box(-83.7, 0, 32, 4.6, 2.6, 0.25, p.steel, p.roof, K.GRATE); both((s) => g.tube([-81.8, s * 0.9, 29], [-85.6, s * 0.9, 32], 0.14, 0.14, p.steel, 6)); y.fit('spn43', -84.9, 0, 32.25, Math.PI); y.flag('USA', -64, 52, 3.4);
   });
   return y;
 }

@@ -56,7 +56,7 @@ export const PLANS_RUSSIA4: Plan[] = [
     blurb: 'Everything learned at Tsushima went into her, down to a hull with no scuttles at all, and by the time she was finished Dreadnought had made her old. A British motor boat torpedoed her at Kronstadt in 1919.',
     hull: { z: [0, 5.8, 60, 5.4, 100, 6.6], rake: 2.6, over: 1, bow: 'ram', stern: 'round', ports: 0, plank: true },
     parts: [['h', 38, 71, 0.66, 2.6], ['h', 46, 66, 0.6, 2.4], ['h', 35, 44, 0.3, 5.6], ['h', 66, 72, 0.4, 2.6], ['b', 71, 75.6, 0.5, 'fly', 1, { top: 16.4 }], ['h', 35.4, 37.6, 0.34, 2], ['f', 46.8, 24, 5, 3.8], ['f', 64.4, 24, 5, 3.8], ['m', 42.6, 55, 'cage', { at: 39, r: 2, yards: [39, 7, 47.6, 3.6, 50, 3] }], ['m', 67.9, 55, 'cage', { at: 39, r: 2, yards: [39, 6, 47.6, 3.6, 50, 3] }], ['k', 55, 0, 12, -8], ['o', [55.4], 0.4, 12, 1], ['o', [28], 0.6, 11, 1.2], ['v', [50, 61], 0.4, 0.5]],
-    guns: [['ru12_40t', [79.6, 18.6], 0, 0.6], ['ru203_50t', [70, 40.6], 0.78, 0.5], ['ru203_50c', [61.6, 55, 48.4], 0.66, 2.6], ['ru120_50c', [64, 60.6, 57.4, 53, 49.8, 46.6], 0.6, 5], ['uk47mm', [73, 37], 0.4, 0.1], ['uk18b', [84, 14], 0.9, -7]],
+    guns: [['ru12_40t', [79.6, 18.6], 0, 0.6], ['ru203_50t', [70, 40.6], 0.78, 0.5], ['ru203_50c', [61.6, 55, 48.4], 0.66, 2.6], ['ru120_50c', [64, 60.6, 57.4, 53, 49.8, 46.6], 0.6, 5], ['uk47mm', [73, 37], 0.4, 0.1], ['uk18b', 84, 0.54, -7], ['uk18b', 14, 0.62, -7]],
   },
   {
     id: 'alexander2', name: 'Imperator Nikolai I', cls: 'Imperator Aleksandr II class', nation: 'Russia', type: 'BB', year: 1891, paint: 'victorian', dim: [105.6, 20.4, 7.9], t: [9244, 9672], kts: 15.3, power: '8,500 ihp, 2 shafts, triple expansion', crew: 611, range: '4,440 nm at 8 kts', arm: [356, 63, 254, 0.05],

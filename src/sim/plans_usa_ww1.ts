@@ -39,21 +39,21 @@ export const PLANS_USA_WW1: Plan[] = [
     guns: [['us12_45t', [76, 67.2, 26, 18], 0, [0.6, 0.5, 3.6, 0.6]], ['us3_50c', [36.6, 42.3, 46.2, 50.3, 55.4], 0.84, 2.6], ['us3_50', [34, 39, 50, 55], 0.72, 0.1], ['us3_50', [82, 9], 0.4], ['ukt1b', 82, 0.6]],
   },
   {
-    id: 'omaha', name: 'USS Detroit', cls: 'Omaha class', nation: 'USA', type: 'CL', year: 1944, dim: [169.4, 16.9, 4.6], t: [7050, 9508], kts: 34, power: '90,000 shp, 4 shafts', crew: 458, range: '10,000 nm at 10 kts', arm: [76, 38, 25],
+    id: 'omaha', name: 'USS Detroit', num: '8', cls: 'Omaha class', nation: 'USA', type: 'CL', year: 1944, dim: [169.4, 16.9, 4.6], t: [7050, 9508], kts: 34, power: '90,000 shp, 4 shafts', crew: 458, range: '10,000 nm at 10 kts', arm: [76, 38, 25],
     blurb: 'Fast scouts of 1918 with guns stacked in casemates at the corners of the bridge, the look of an enlarged four-stack destroyer. Detroit got under way at Pearl Harbor and was in Tokyo Bay at the surrender.',
     hull: { z: [0, 4.2, 19.5, 3.9, 19.5, 5.2, 45, 6, 70, 7.2, 100, 9.2], bow: 'plumb', stern: 'cruiser', ports: 1, sd: 0.4, sw: 0.2, plank: false },
     parts: [['h', 20, 27, 0.56, 6.2], ['h', 31, 34.6, 0.3, 2.2], ['h', 36, 65, 0.42, 3], ['h', 71, 82, 0.62, 5.3, { r: 1 }], ['b', 71.8, 77.6, 0.44, 'us', 2, { top: 17.6 }], ['f', 40.8, 20, 3.2, 2.6, { rake: 0.4 }], ['f', 46.4, 20, 3.2, 2.6, { rake: 0.4 }], ['f', 57.4, 20.4, 3.2, 2.6, { rake: 0.4 }], ['f', 63, 20.4, 3.2, 2.6, { rake: 0.4 }], ['m', 73.6, 38, 'tripod', { at: 26.6, r: 2.2, legs: 3.6, yards: [31, 3.4] }], ['g', 'sk', 73.6, 0, 38], ['m', 29.4, 28, 'tripod', { legs: 2.2, yards: [25.4, 3] }], ['g', 'sg', 29.4, 0, 28], ['g', 'mk51', 23, 0, 0.6], ['c', 52.4, 0.62, 18, 12], ['k', 55, 0, 10, -6, 0.3], ['o', [37.8], 0.62, 8, 0.8], ['o', [68], 0.72, 8, 0.6], ['v', [43.6, 60], 0.28, 0.45]],
     guns: [['us6_53t', [86.2, 10.6], 0, [0.4, 0.3]], ['us6_53c', 79.4, 0.54, 0, { z: 8.4 }], ['us6_53c', 78.4, 0.54, 0, { z: 10.7 }], ['us6_53c', 21.4, 0.48, 0, { z: 8.6 }], ['us3_50', [66, 60, 46, 41.6], 0.66, 0.1], ['us21tr', 33.4, 0.66], ['us40t', [24.6, 80.6], 0.24, 0.2], ['us40t', 5, 0], ['us20', [88, 74.6, 35.4, 17], 0.4, 0.1]],
   },
   {
-    id: 'caldwell', name: 'USS Stockton', cls: 'Caldwell class', nation: 'USA', type: 'DD', year: 1918, dim: [96.2, 9.3, 2.7], t: [1120, 1187], kts: 30, power: '18,500 shp, 3 shafts', crew: 100, range: '2,500 nm at 20 kts',
+    id: 'caldwell', name: 'USS Stockton', num: '73', cls: 'Caldwell class', nation: 'USA', type: 'DD', year: 1918, dim: [96.2, 9.3, 2.7], t: [1120, 1187], kts: 30, power: '18,500 shp, 3 shafts', crew: 100, range: '2,500 nm at 20 kts',
     blurb: 'Six ships that brought in the level deck from stem to stern on which the Wickes and Clemson classes were built. Stockton had three funnels and three shafts, both rare in American destroyers of the war.',
     hull: { z: [0, 2.6, 40, 3, 70, 3.8, 100, 4.8], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.9 },
     parts: [['h', 12.4, 19, 0.5, 2.2], ['h', 27, 40, 0.34, 2.5], ['h', 48, 70, 0.62, 2.1], ['b', 65, 73.6, 0.56, 'us', 2, { top: 8.8 }], ['g', 'brrange9', 70, 0, 0.6], ['f', 45.6, 11, 2, 1.7, { base: 1.2 }], ['f', 53.8, 11.4, 2.7, 1.8, { base: 1 }], ['f', 61.2, 11.4, 2, 1.7, { base: 1 }], ['m', 67.4, 28, 'pole', { at: 18.2, r: 1, yards: [25, 1.6] }], ['m', 19.6, 28, 'pole', { yards: [18, 1.6] }], ['l', [15.8], 0, 1.6], ['o', [30, 36], 0.72, 6.6, 1.6], ['v', [43, 49.6, 57.6], 0.28, 0.32]],
     guns: [['us4_50', [84, 9.4], 0, 0.05], ['us4_50', 57.4, 0.46, 0.05], ['us21tr', [42.6, 23], 0.66], ['uk47mm', 77.4, 0], ['dcrail', 2.8, 0.35]],
   },
   {
-    id: 'sampson', name: 'USS Sampson', cls: 'Sampson class', nation: 'USA', type: 'DD', year: 1916, dim: [96.1, 9.1, 2.9], t: [1100, 1225], kts: 29.5, power: '17,500 shp, 2 shafts', crew: 99, range: '2,500 nm at 20 kts',
+    id: 'sampson', name: 'USS Sampson', num: '63', cls: 'Sampson class', nation: 'USA', type: 'DD', year: 1916, dim: [96.1, 9.1, 2.9], t: [1100, 1225], kts: 29.5, power: '17,500 shp, 2 shafts', crew: 99, range: '2,500 nm at 20 kts',
     blurb: 'Last of the "thousand tonners", raised-forecastle destroyers with four slim funnels and a dozen torpedo tubes. They hunted U-boats from Queenstown and Brest in 1917 and 1918.',
     hull: { z: [0, 3, 72, 2.9, 72, 4.9, 100, 5.5], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.6 },
     parts: [['h', 12.4, 20.4, 0.5, 2], ['h', 28.4, 47.6, 0.32, 2.1], ['b', 74.6, 79.6, 0.5, 'open', 2, { top: 9 }], ['f', 48, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 52.7, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 59.5, 9.4, 1.9, 1.6, { base: 0.8 }], ['f', 64.3, 9.4, 1.9, 1.6, { base: 0.8 }], ['m', 72.4, 29, 'pole', { rake: 0.9, yards: [19, 1.7] }], ['m', 16.6, 29.6, 'pole', { rake: 1, yards: [19, 1.7] }], ['l', [15.2], 0, 1.4], ['l', [75.2], 0, 0.8], ['o', [31, 39.4], 0.24, 7, 0.4], ['v', [50.4, 56, 62], 0.3, 0.32]],
@@ -81,7 +81,7 @@ export const PLANS_USA_WW1: Plan[] = [
     guns: [['us4_50', [79.4, 24.6, 10.4], 0, 0.05], ['uk47mm', [64, 34], 0.56, 0.1]],
   },
   {
-    id: 'eagle', name: 'USS Eagle 2', cls: 'Eagle boats', nation: 'USA', type: 'PG', role: 'Patrol craft', year: 1918, dim: [61.2, 10.1, 2.6], t: [500, 615], kts: 18.3, power: '2,500 shp, 1 shaft', crew: 61, range: '3,500 nm at 10 kts',
+    id: 'eagle', name: 'USS Eagle 2', num: ['2', { h: 1.2 }], cls: 'Eagle boats', nation: 'USA', type: 'PG', role: 'Patrol craft', year: 1918, dim: [61.2, 10.1, 2.6], t: [500, 615], kts: 18.3, power: '2,500 shp, 1 shaft', crew: 61, range: '3,500 nm at 10 kts',
     blurb: 'Henry Ford promised to turn these out like motor cars, so their sides are flat plates with hardly a curve. Sixty were finished, nearly all too late for the war they were meant for.',
     hull: { z: [0, 1.7, 30, 2.5, 55, 2.8, 100, 3.3], bow: 'plumb', rake: 0.2, stern: 'transom', over: 0.1, ports: 1, sd: 0.7, sw: 0.6, flare: 1, full: 1.5, plank: false },
     parts: [['h', 29, 37.4, 0.4, 2.1], ['h', 41.6, 49, 0.3, 1.6], ['h', 55, 75.4, 0.9, 1], ['h', 59, 75.4, 0.66, 1.1], ['b', 61.6, 68.2, 0.56, 'us', 1, { top: 7.9 }], ['f', 57.2, 9.9, 1.9, 1.6], ['m', 61.4, 17.4, 'pole', { yards: [15, 1.6] }], ['m', 9, 7.6, 'pole', { yards: [] }], ['o', [45.6], 0.6, 6, 1.4], ['l', [45.6], 0, 1.6], ['v', [40, 53], 0.3, 0.34]],

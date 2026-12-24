@@ -26,7 +26,9 @@ export const sh = (id: string, L: number, B: number, flat?: number) => subHull(L
 const US = { ciws: 'Phalanx', ssm: 'Harpoon', tlam: 'Tomahawk', tt: 'Mk 46 torpedoes', sam: 'Sea Sparrow', asroc: 'ASROC' };
 const SU = { ciws: 'AK-630', rbu: 'RBU-6000', rbu1: 'RBU-1000', gun: '100 mm guns' };
 
-export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
+/** Read off the drawing the 1984 refit is built from. */
+const iowaHull = [[0, 0.002, 0, 6.5], [0.0007, 0.081, 0.041, 6.5], [0.0026, 0.158, 0.079, 6.5], [0.0058, 0.227, 0.114, 6.49], [0.006, 0.23, 0.115, 6.49], [0.01, 0.285, 0.142, 6.49], [0.0151, 0.328, 0.164, 6.48], [0.02, 0.352, 0.176, 6.48], [0.0207, 0.355, 0.177, 6.48], [0.0267, 0.364, 0.182, 6.47], [0.0333, 0.403, 0.222, 6.46], [0.045, 0.473, 0.293, 6.45], [0.0667, 0.582, 0.42, 6.42], [0.1, 0.709, 0.571, 6.37], [0.1333, 0.802, 0.689, 6.32], [0.1667, 0.868, 0.788, 6.28], [0.2, 0.918, 0.866, 6.24], [0.2333, 0.953, 0.922, 6.21], [0.2667, 0.978, 0.962, 6.2], [0.3, 0.99, 0.984, 6.2], [0.3333, 0.999, 0.997, 6.2], [0.3667, 1, 1, 6.2], [0.4, 1, 1, 6.2], [0.4333, 1, 1, 6.2], [0.4667, 1, 1, 6.2], [0.5, 0.991, 1, 6.2], [0.5333, 0.973, 0.975, 6.2], [0.5667, 0.944, 0.922, 6.2], [0.6, 0.899, 0.856, 6.22], [0.6333, 0.837, 0.768, 6.3], [0.6667, 0.766, 0.676, 6.42], [0.7, 0.688, 0.579, 6.59], [0.7333, 0.607, 0.484, 6.91], [0.7667, 0.528, 0.39, 7.32], [0.8, 0.451, 0.306, 7.75], [0.8333, 0.377, 0.231, 8.19], [0.8667, 0.309, 0.164, 8.67], [0.9, 0.257, 0.105, 9.19], [0.9333, 0.21, 0.055, 9.76], [0.955, 0.184, 0.028, 10.16], [0.9667, 0.173, 0.018, 10.38], [0.98, 0.162, 0.01, 10.63], [0.9844, 0.158, 0.008, 10.71], [0.9879, 0.154, 0.006, 10.78], [0.9912, 0.142, 0.004, 10.84], [0.994, 0.124, 0.003, 10.89], [0.9941, 0.123, 0.003, 10.89], [0.9966, 0.098, 0.001, 10.94], [0.9985, 0.068, 0, 10.97], [0.9992, 0.05, 0, 10.99], [0.9994, 0.044, 0, 10.99], [0.9996, 0.038, 0, 10.99], [0.9996, 0.035, 0, 10.99], [0.9997, 0.031, 0, 11], [0.9998, 0.023, 0, 11], [0.9999, 0.016, 0, 11], [1, 0.008, 0, 11], [1, 0.002, 0, 11]];
+export const FLEET3: Record<string, ShipClass> = {
   iowa84: cls({
     id: 'iowa84', name: 'USS Iowa (1984)', cls: 'Iowa class, modernized', nation: 'USA', era: 'Cold War', type: 'BB', year: 1984,
     blurb: 'Forty years old and back in service, with 32 Tomahawks and 16 Harpoons added to the 16-inch guns. Nothing else afloat can shrug off a missile the way she can.',
@@ -34,9 +36,9 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 42, fc: false }, { name: 'Mk 13 fire control', range: 41, h: 35, fc: true }], airR: 330, ecm: 0.42, chaff: 40, decoys: 4, defense: 1.5, searchlights: 2, smoke: false,
     mounts: [
       one('us16_50', 61.2, 0, 7.2, 0, 150, 'main'), one('us16_50', 40.2, 0, 10.2, 0, 150, 'main'), one('us16_50', -66.4, 0, 6.8, 180, 150, 'main'),
-      ...pair('us5_38t', 10.6, 10.2, 11.2, 90, 80, 'sec'), ...pair('us5_38t', 1.6, 12.2, 8.7, 90, 80, 'sec'), ...pair('us5_38t', -9, 10.2, 11.2, 90, 80, 'sec'),
+      ...pair('us5_38t', 9.7, 10.6, 11.2, 90, 80, 'sec'), ...pair('us5_38t', 1.2, 12.2, 8.7, 90, 80, 'sec'), ...pair('us5_38t', -9, 10.2, 11.2, 90, 80, 'sec'),
       ...two('tasm', -14.6, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -19.1, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -41, 5.2, 10.84, 90, 180, 'tlam'), ...two('tasm', -47.2, 5.2, 10.84, 90, 180, 'tlam'),
-      ...two('harpoon', -29, 7.6, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 7.6, 13.2, 90, 180, 'ssm'),
+      ...two('harpoon', -29, 8.1, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 8.1, 13.2, 90, 180, 'ssm'),
       ...pair('phalanx', 12.2, 7, 18.22, 60, 120, 'ciws'), ...pair('phalanx', -24.8, 9, 15.42, 110, 110, 'ciws'),
     ],
   }, { ...US, main: '16" main battery', sec: '5" secondary' }),
@@ -95,7 +97,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 252, B: 28.5, T: 9.1, std: 24100, full: 28000, speed: 32, power: '150,000 shp, 2 reactors plus oil-fired superheat', crew: 727, range: '14,000 nm at 30 kts', air: [['ka27', 2], ['ka25', 1]], belt: 60, deck: 40, turret: 10, tds: 0.35, hull: kirovHull, citadel: [-70, 90], superstr: [-73, 25, 11, 22], eye: 40, top: 55, turn: 1000, accel: 0.06,
     radar: [{ name: 'MR-212 surface search', range: 50, h: 40, fc: false }, { name: 'MR-145 fire control', range: 40, h: 28, fc: true }], airR: 300, sonar: { active: 15000, passive: 25000 }, ecm: 0.42, chaff: 40, decoys: 6, defense: 8, noise: 1.2, searchlights: 2, smoke: false,
     mounts: [
-      one('ssn19', 37, 0, 9.9, 0, 180, 'granit'), one('san6', 55.3, 0, 10.3, 0, 180, 'fort'), ...two('san4', 17, 9.4, 13.4, 60, 130, 'osa'), one('ru100_59', -79.5, 0, 10, 180, 145, 'gun'), one('ru100_59', -67, 0, 13, 180, 140, 'gun'),
+      one('ssn19', 37, 0, 9.9, 0, 180, 'granit'), one('san6', 55.3, 0, 10.3, 0, 180, 'fort'), ...two('san4', 17, 9.4, 13.4, 60, 130, 'osa'), one('ru100_59', -79.5, 0, 10, 180, 145, 'gun'), one('ru100_59', -68.6, 0, 12.6, 180, 140, 'gun'),
       { ...one('ssn14l', 74, 0, 10.8, 0, 180, 'metel'), rounds: 14 }, one('rbu6000', 101, 0, 13.6, 0, 180, 'rbu'), ...two('rbu1000', -64, 9, 10.7, 110, 90, 'rbu1'),
       ...pair('ak630', 40.6, 11.3, 11.8, 60, 110, 'ciws'), ...pair('ak630', 34, 11.3, 11.8, 80, 110, 'ciws'), ...pair('ak630', -92, 9.3, 9.8, 110, 110, 'ciws'), ...pair('ak630', -98, 9.3, 9.8, 120, 110, 'ciws'), ...two('ru533t5', -48, 11.4, 5, 90, 70, 'tt').map((m) => ({ ...m, stow: 0 })),
     ],
@@ -118,7 +120,7 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 163.5, B: 19.3, T: 6.2, std: 6930, full: 7900, speed: 32, power: '120,000 shp, 4 gas turbines, 2 shafts', crew: 249, range: '10,500 nm at 14 kts', air: [['ka27', 2]], belt: 0, deck: 0, turret: 5, tds: 0, hull: [[0, 0.86, 0.6, 3.2], [0.015, 0.95, 0.68, 3.2], [0.04, 1, 0.77, 3.2], [0.15, 1, 0.92, 3.1], [0.25, 1, 0.98, 3.1], [0.335, 1, 1, 3.1], [0.347, 1, 1, 5.9], [0.5, 1, 0.99, 6], [0.6, 1, 0.92, 6.5], [0.68, 1, 0.8, 7.1], [0.75, 0.98, 0.66, 7.6], [0.8, 0.92, 0.54, 8], [0.85, 0.82, 0.41, 8.35], [0.9, 0.67, 0.26, 8.6], [0.94, 0.49, 0.14, 8.8], [0.97, 0.29, 0.055, 8.9], [0.985, 0.17, 0.02, 9], [1, 0.02, 0, 9]], citadel: [-40, 40], superstr: [-62, 32, 8, 14], eye: 25, top: 38, turn: 800, accel: 0.15,
     radar: [{ name: 'MR-212 surface search', range: 45, h: 28, fc: false }, { name: 'MR-145 fire control', range: 36, h: 18, fc: true }], airR: 230, sonar: { active: 16000, passive: 22000 }, tow: { name: 'MG-345 towed sonar', gain: 1.7, max: 15 }, ecm: 0.38, chaff: 30, decoys: 6, defense: 4, noise: 0.6, searchlights: 1, smoke: false,
     mounts: [
-      one('ru100_59', 46, 0, 8.3, 0, 145, 'gun'), one('ru100_59', 36, 0, 10.5, 0, 142, 'gun'), ...two('ssn14', 21.6, 7.2, 7.4, 0, 180, 'metel'), one('san9', 58.6, 0, 9.5, 0, 180, 'kinzhal'), one('san9', -36.6, 0, 8.2, 0, 180, 'kinzhal'),
+      one('ru100_59', 46, 0, 8.3, 0, 145, 'gun'), one('ru100_59', 36, 0, 10.5, 0, 142, 'gun'), ...two('ssn14', 22.6, 7.9, 6.85, 0, 180, 'metel'), one('san9', 58.6, 0, 9.5, 0, 180, 'kinzhal'), one('san9', -36.6, 0, 8.2, 0, 180, 'kinzhal'),
       ...pair('ak630', -25.6, 7.8, 8.35, 100, 110, 'ciws'), ...pair('ak630', -11.6, 7.8, 8.35, 100, 110, 'ciws'), ...two('rbu6000', -42.4, 5, 9.9, 150, 170, 'rbu'), ...two('ru533t4', -35, 7.2, 3.3, 90, 75, 'tt').map((m) => ({ ...m, stow: 0 })),
     ],
   }, { ...SU, metel: 'Rastrub (SS-N-14)', kinzhal: 'Kinzhal (SA-N-9)', tt: '53 cm torpedoes' }),
@@ -146,4 +148,4 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     radar: [{ name: 'Dubrava (Band Stand)', range: 60, h: 12.5, fc: true }, { name: 'Don 2', range: 35, h: 15, fc: false }], airR: 60, ecm: 0.3, chaff: 16, defense: 1, searchlights: 1, smoke: false,
     mounts: [...two('ssn9', 5.6, 4.5, 3.1, 0, 180, 'malakhit'), one('san4', 17, 0, 4.1, 0, 145, 'osa'), one('ru57t', -24.6, 0, 3, 180, 150, 'gun')],
   }, { malakhit: 'Malakhit (SS-N-9)', osa: 'Osa-M (SA-N-4)', gun: '57 mm guns' }),
-});
+};
