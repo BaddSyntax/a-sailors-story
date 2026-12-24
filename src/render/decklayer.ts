@@ -12,6 +12,7 @@ import { JBD, TUG, hitch, hook, newDeck, slotAt } from '../sim/deck.ts';
 import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
+import { dipAt } from '../sim/flightdeck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
 const ZED = new THREE.Vector3(0, 0, 1), WYE = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), BQ = new THREE.Quaternion(), V = new THREE.Vector3(), FLAT = { a: 0, x: 0, z: 0 };
@@ -114,7 +115,7 @@ export class DeckLayer {
     }); u.uCuts.value = n;
     for (const p of d.planes) {
       if (this.hangar) { if (p.low < 0.02 || (p.st === 'hangar' && !slotAt(h, p.slot).shown)) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
-      const w = this.wells[p.lift]; if (p.low > 0.98 && !(w && w.open > 0.02 && (p.st !== 'hangar' || !w.plate))) continue; this.one(p, sp.z + 0.02 - p.low * (w?.depth ?? 0), dt);
+      const w = this.wells[p.lift]; if (p.low > 0.98 && !(w && w.open > 0.02 && (p.st !== 'hangar' || !w.plate))) continue; this.one(p, sp.z + 0.02 - dipAt(sp, p.x) - p.low * (w?.depth ?? 0), dt);
     }
     if (!this.hangar) this.gear(d, sp.z + 0.02, dt); if (this.steam) this.steam.done(); if (this.flame) { this.flame.count = this.burn; this.flame.visible = this.burn > 0; this.flame.instanceMatrix.needsUpdate = true; } if (this.rotor.size > d.planes.length + 8) for (const k of this.rotor.keys()) if (!d.planes.some((p) => p.id === k)) this.rotor.delete(k);
     for (const b of this.batches.values()) { b.m.count = b.n; b.m.visible = b.n > 0; b.m.instanceMatrix.needsUpdate = true; b.m.instanceColor!.needsUpdate = true; }

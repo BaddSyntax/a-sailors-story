@@ -147,4 +147,34 @@ ls500|China|2003|Chinese laser guidance kit on a 500 kg bomb.
 cn250|China|1970|Chinese low-drag bomb for fighters.
 cn500|China|1970|Chinese low-drag bomb for strike aircraft.
 mk81|USA|1954|Smallest of the slim Mark 80 series of bombs.
+aim7a|USA|1956|First Sparrow in service. It rode the radar beam of the fighter, which had to keep pointing at the target until it hit.
+aim26|USA|1961|Large Falcon for the F-102 with a proximity fuse. The first version had a small nuclear charge; Sweden used this one as the Rb 27.
+air2|USA|1957|Unguided rocket with a 1.5 kiloton warhead for breaking up bomber formations. The game treats it as a very large blast against aircraft only.
+stormshadow|Britain|2002|Stealthy cruise missile with a warhead in two stages for hardened targets. It hit the submarine and landing ship in dock at Sevastopol in 2023.
+jassm|USA|2003|Stealthy cruise missile for bombers and fighters, and the base of the LRASM.
+alarm|Britain|1991|Radar killer that can climb, hang under a parachute and wait for a radar to be switched on again.
+brimstone|Britain|2005|Small missile with a millimetre radar seeker, first made against tanks and later used against fast boats.
+lmm|Britain|2021|Light missile of the Wildcat for use against small boats, carried up to twenty at a time.
+as11|France|1960|Small wire-guided missile, steered by eye with a joystick, for helicopters and light aircraft.
+as12|France|1960|Larger wire-guided missile for use against small ships. Wasps hit the submarine Santa Fe with them in 1982.
+mxy7|Japan|1945|Piloted rocket bomb let go by a Betty some 20 miles from the ships. Most of the bombers were shot down before they got that close.
+uk14air|Britain|1915|Light torpedo of the Short 184. With it a seaplane made the first hit on a ship by an aircraft torpedo, on August 12, 1915.
+uk18air1|Britain|1917|Torpedo of the Sopwith Cuckoo, meant for an attack on the High Seas Fleet in harbor.
+de45br|Germany|1915|Bronze 45 cm torpedo carried by the twin-engined Gotha and Brandenburg seaplanes from Zeebrugge.
+m117|USA|1954|Blunt 750 lb bomb of the Korean War period, carried in great numbers by the B-52 over Vietnam.
+gbu28|USA|1991|Deep penetrator first made from old 8 inch gun barrels in a few weeks during the Gulf War.
+bl755|Britain|1972|Cluster bomb for low-level attack that throws out 147 small shaped charges.
+mk20|USA|1968|Cluster bomb with 247 small shaped charges. Navy aircraft used it against fast boats.
+paveway4|Britain|2008|British 500 lb bomb steered by satellite position, laser, or both.
+it160as|Italy|1941|Anti-submarine bomb with a delay fuse, carried by the flying boats of the Regia Marina.
+uk20c|Britain|1915|Small bomb with a pointed tail, the usual load of fighters in the First World War.
+uk65|Britain|1915|Light case bomb of the Royal Naval Air Service, carried by seaplanes looking for submarines.
+uk112|Britain|1914|Heavy case bomb of the Royal Laboratory pattern, for large seaplanes and bombers.
+uk230d|Britain|1917|Delay-fused bomb that burst under water over a diving submarine.
+uk230|Britain|1917|Anti-submarine bomb with a delay fuse for flying boats of the spider-web patrol.
+uk520|Britain|1916|Light case bomb with half its weight in explosive, among the largest carried by the big flying boats.
+de12|Germany|1915|Smooth steel bomb with canted fins that made it spin as it fell.
+de50w|Germany|1915|Streamlined bomb of the German airships and bombers over England.
+de100w|Germany|1915|Medium bomb of the naval airships and the Gotha bombers.
+de300w|Germany|1916|Largest bomb regularly dropped on Britain by the naval airships.
 `;

@@ -94,7 +94,7 @@ export function onWall(y: Yard, id: string, a: P2, b: P2, z0: number, ta: P2, tb
   const d = -(nx * dx + ny * dy), tilt = Math.atan2(d, z1 - z0), zb = z - (h / 2) * Math.cos(tilt), k = (zb - z0) / (z1 - z0); fitOn(y, id, f[0] + dx * k + nx * out, f[1] + dy * k + ny * out, zb, Math.atan2(ny, nx), tilt);
 }
 /** Bow sonar let into the forefoot, or a keel dome at `x`; its stated size sets how far it hangs below the keel. */
-export function sonar(y: Yard, id: string, x?: number) { const { L, T } = y.c, d = GEARS[id], bow = x === undefined; y.fit(id, x ?? L / 2 - y.rakeB * 1.25 - d.w * 1.05, 0, bow ? -T + d.h * 0.42 : -T + 0.15); }
+export function sonar(y: Yard, id: string, x?: number) { const { L, T } = y.c, d = GEARS[id], bow = x === undefined; y.fit(id, x ?? L / 2 - y.rakeB * 1.25 - d.w * 1.05, 0, bow ? -T + d.h * 0.42 : -T + (y.c.type === 'SS' ? 0.6 : 0.15)); }
 /** Towed gear in its room under the after deck, seen only from inside: decoy winch to starboard, cable winch to port. */
 export function tail(y: Yard, x: number, ids: string[]) { ids.forEach((id, i) => { const d = GEARS[id], yy = ids.length < 2 ? 0 : i ? -1.6 : 1.6; y.fit(id, x, yy, y.z(x) - d.h - 0.35, Math.PI); }); }
 /** A small set on a stub post, so that it turns clear of the rail round its platform. */
