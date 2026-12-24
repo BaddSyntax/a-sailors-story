@@ -26,6 +26,8 @@ export class Sound {
   under(d: number, depth: number) { const a = this.far(d); this.burst('und', 0.12, 0, a.g * 0.7 * Math.max(0.3, 1 - depth / 300), 2.2, 420, 45, 55); }
   ping() { const c = this.ctx; if (!c) return; const t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.value = 1420; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.07, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.5); o.connect(g).connect(this.master); o.start(t); o.stop(t + 1.6); }
   missile(len: number, d: number, fast: boolean) { const a = this.far(d); this.burst('msl', 0.1, fast ? 0 : a.delay, a.g * 0.6, 2.2 + len * 0.15, 1500 * a.m + 200, 240, 0); this.burst('ms2', 0.1, fast ? 0 : a.delay, a.g * 0.35, 1.2, 4200 * a.m + 200, 900, 0); }
+  /** The puff of air or powder that sends off a torpedo or a depth charge. */
+  tube() { this.burst('tub', 0.08, 0, 0.3, 0.45, 1300, 220, 60); }
   flak(d: number, k: number) { const a = this.far(d); this.burst('flk', 0.08, 0, a.g * 0.22 * k, 0.5, 1500 * a.m + 100, 90, 90); }
   jet(d: number) { const a = this.far(d); this.burst('jet', 0.5, 0, a.g * 0.4, 2.6, 2600 * a.m + 200, 350); }
   nuke(d: number, fast: boolean) { const a = this.far(d * 0.05); this.burst('nuk', 1, fast ? 0 : Math.min(6, d / 340), 0.95 * a.g, 9, 700, 28, 38); this.burst('nk2', 1, fast ? 0.5 : Math.min(6, d / 340) + 0.8, 0.6 * a.g, 12, 260, 24, 26); }

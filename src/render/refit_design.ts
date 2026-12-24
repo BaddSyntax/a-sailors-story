@@ -34,11 +34,11 @@ function montana(c: ShipClass) {
   }
   y.breakwater(103, 5, 1.2); y.cables(110, 133, 1.7, 1.2, 1); y.anchor(130.5, 8.2, true, 1.25); y.dress(-134, 104, 70, [[-117, 9.6, 11], [-117, -9.6, 11], [-108, 0, now ? 15 : 0]]); y.ensign(-19.4, 29.4, 3); return y;
 }
-/** What the Iowas were given in the 1980s, in the places Montana has for it: launchers between the funnels and round the after tower, Phalanx high on both sides. */
+/** What the Iowas were given in the 1980s and what was proposed for them next: vertical launchers in a deckhouse between the funnels, Harpoon on the shelves of four 5-inch mounts, Tomahawk boxes round the after tower, Phalanx high on both sides. */
 function refitted(y: Slip) {
   const { g, p } = y, S = p.steel;
-  y.plat(sym([[5.2, 8.6], [-8.2, 8.6]]), D2 + 0.1, { rail: 'open' }); y.house(oct(-8, 5, 4.6, 4.6, 0.8), D1, D2 - 0.1, { rail: 'none', ports: 3 }); two((s) => { for (const x of [4.4, -1.4, -7.4]) g.tube([x, s * 8.2, D1], [x, s * 8.2, D2], 0.16, 0.16, S, 6); });
-  y.plat(sym([[-9.4, 10.9], [-22.6, 10.9]]), D2 + 0.1, { rail: 'open' }); y.plat(sym([[-27, 10], [-38, 10]]), D2 + 0.1, { rail: 'open' }); two((s) => { for (const x of [-10, -16.6, -22]) g.tube([x, s * 10.4, z(y, x, s * 10.4)], [x, s * 10.4, D2], 0.17, 0.17, S, 6); for (const x of [-27.6, -32.4, -37.4]) g.tube([x, s * 9.5, z(y, x, s * 9.5)], [x, s * 9.5, D2], 0.17, 0.17, S, 6); });
+  y.house(oct(-8.4, 5.2, 7.9, 7.9, 0.8), D1, D2, { rail: 'open', ports: 3 });
+  y.plat(sym([[-27, 10], [-38, 10]]), D2 + 0.1, { rail: 'open' }); two((s) => { for (const x of [-27.6, -32.4, -37.4]) g.tube([x, s * 9.5, z(y, x, s * 9.5)], [x, s * 9.5, D2], 0.17, 0.17, S, 6); });
   two((s) => { bracket(y, 15, s * 6.6, 19.6, 3.2, 2.4, 15, 2.6, s * 3); y.fit('slq32v3', 15, s * 6.6, 19.6, s * half); for (const x of [12.6, 15.4]) y.seat('srboc', x, s * 6.1, D2 + 0.05, 0.5, s * half); y.seat('wsc3', 28.4, s * 4.4, D3 + 0.1, 0.5, s * half); y.light(33.6, s * 4, D2); y.light(-12, s * 4.6, D3); whip(y, 38, s * 1.4, D2, 9, s); whip(y, -36.6, s * 3.4, D2, 9, s); cans(y, 24, s * 8.6, D1, 4); cans(y, -47, s * 8.4, D1, 2); y.craft(-46, s * 10.4, D1 + 0.4, 8, 'cabin'); });
   y.fit('sps67', -22.2, 0, 33.6, Math.PI); two((s) => y.fit('ssr1', -18.6, s * 0.7, 30.6)); y.fit('urn25', -19.4, 0, 38);
   const f = y.z(-108) + 0.06; heliDeck(y, -108, f, 7.4, hex(0xd4d1c4)); y.crane(-138.4, 0, 6.6, 3.8, -130, 0, 13); hullNo(y, '67', 122, 7.4, 2.6); hullNo(y, '67', -132, 3.6, 1.6, false);

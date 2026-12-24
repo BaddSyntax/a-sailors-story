@@ -52,10 +52,10 @@ export const PLANS_RUSSIA_OLD: Plan[] = [
     guns: [['ru75_50', [81, 8], 0, 0.05], ['ru450t', [58.8, 46.4, 30.6], 0, 0.05], ['uk47mm', [64, 42, 18], 0.72, 0.05]],
   },
   {
-    id: 'novgorod', name: 'Novgorod', cls: 'Novgorod, circular ironclad', nation: 'Russia', type: 'BB', role: 'Circular coast defence ship', year: 1874, paint: 'victorian', dim: [30.8, 30.8, 3.8], t: [2491, 2491], kts: 6.5, power: '3,000 ihp, 6 shafts, horizontal compound', crew: 149, arm: [229, 70, 229],
-    blurb: 'Admiral Popov asked how to float the most armour and the biggest guns in the shallows of the Black Sea, and the answer was a round ship with six propellers and twelve keels. She steered badly and was slow, but she was steady, and the Danube squadron of 1877 was glad of her.',
+    id: 'novgorod', name: 'Novgorod', cls: 'Novgorod, circular ironclad', nation: 'Russia', type: 'BB', role: 'Circular coast defence ship', year: 1874, paint: 'victorian', dim: [30.8, 30.8, 3.8], t: [2491, 2491], kts: 6.5, power: '3,000 ihp, 6 shafts, horizontal compound', crew: 149, arm: [229, 70, 229], batch: ['novgorod', 'Novgorod', 'The first round ship, with two 11 inch guns.'],
+    blurb: 'Round on purpose: 30.8 m long and 30.8 m wide. Admiral Popov asked how to float the most armour and the biggest guns in the shallows of the Black Sea, and the answer was a round ship with six propellers and twelve keels. She steered badly and was slow, but she was steady, and the Danube squadron of 1877 was glad of her.',
     hull: { z: [0, 1.6, 100, 1.6], rake: 0.2, over: 0.2, bow: 'plumb', stern: 'cruiser', ports: 0, plank: true, form: 'tub', disc: true },
-    parts: [['h', 36, 64, 0.28, 2.2, { r: 2 }], ['h', 74, 92, 0.24, 1], ['h', 14, 30, 0.2, 2.2], ['f', 66, 12, 2, 2, { y: 0.4 }], ['m', 32, 15, 'pole', { yards: [12, 2] }], ['o', [30], 0.55, 7, 1.2], ['v', [66], 0.1, 0.4], ['b', 22, 29.6, 0.26, 'fly', 1, { top: 7 }]],
-    guns: [['ru280_20', 53, 0.1, 0.05, { face: 0 }], ['uk47mm', [90, 16], 0.12, 0.05]],
+    parts: [['h', 36.6, 63.4, 0.28, 2.2, { r: 2 }], ['h', 68, 86, 0.58, 1.8, { r: 2 }], ['h', 86, 94.6, 0.38, 1.4, { r: 2 }], ['h', 5.4, 32, 0.13, 1.8], ['f', 59.4, 12, 2, 2, { y: 0.5 }], ['m', 33.8, 18, 'pole', { yards: [13, 2] }], ['o', [22], 0.4, 6, 1.2], ['v', [35, 65], 0.44, 0.4], ['b', 20.6, 28, 0.26, 'fly', 1, { top: 7 }]],
+    guns: [['ru280_20', 50, 0.1, 0.05, { face: 0 }], ['uk47mm', [80, 13], 0.38, 0.05]],
   },
 ];

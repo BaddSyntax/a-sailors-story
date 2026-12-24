@@ -236,7 +236,7 @@ const feet = new Map<string, number>(), footOf = (id: string, paint: PlanYard['p
 /** Sizes of a mount as drawn, for what it stands on. */
 function stand(y: PlanYard) {
   const { g, p, layout: l } = y, c = y.c; for (const m of c.mounts) {
-    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (!y.plan.flush && w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c|us9dc|us8rmlc|us11dc|uk6_26c|uk47_40c|uk64c|ru203_22c|ru6_23c|uk5_25c|uk\d+mlc|fr194sbc|fr100_45c|fr\d+_(?:18|19|20|21|28|30)c)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
+    if (m.z < 0) continue; const w = WEAPONS[m.w], cas = isCase(m.w); if (cas) { if (!y.plan.flush && w.kind === 'gun' && !/^(uk68c|uk110c|ru75_50c|us9dc|us8rmlc|us11dc|uk6_26c|uk47_40c|uk64c|ru203_22c|ru6_23c|uk5_25c|ah150_26c|fr194sbc|fr100_45c|fr\d+_(?:18|19|20|21|28|30)c|(?:uk\d+ml|de\d+p|ah\d+p)c)$/.test(m.w)) sponson(y, m.x, m.y, m.z); continue; }
     if (c.mounts.some((o) => o !== m && o.z < m.z - 1.4 && WEAPONS[o.w].size > w.size && Math.hypot(o.x - m.x, o.y - m.y) < 1.6)) continue; // on the roof of a turret
     if (w.kind !== 'gun' && w.size < 1.1 && !w.train) continue; const bigGun = w.kind === 'gun' && w.cal > 100 && w.size >= 2.9, aa = w.kind === 'gun' && w.cal < 65, r = bigGun ? barbette(m.w) : aa ? Math.max(0.62, w.size * (w.size > 1.3 ? 0.92 : 0.8)) : w.kind === 'torp' ? 1.35 : w.size * 0.5, [lo, hi] = l.foot(m.x, m.y, r, m.z + 0.2), over = (!y.plan.fd || Math.abs(m.z - y.z(m.x)) < 1.5) && Math.abs(m.y) + r * 0.7 > y.hb(m.x), rim = y.plan.fd ? rimAt(y.plan, m.x, Math.sign(m.y)) : 0;
     if (over) { // Sponson built out from the side, tapering down to the plating.

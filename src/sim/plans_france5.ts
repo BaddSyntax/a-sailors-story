@@ -19,14 +19,14 @@ export const PLANS_FRANCE5: Plan[] = [
   {
     id: 'jaureguiberry', name: 'Jauréguiberry', cls: 'Jauréguiberry', nation: 'France', type: 'BB', year: 1897, dim: [109.7, 22.2, 8.4], t: [11637, 11900], kts: 17.7, power: '14,400 ihp, 2 shafts, triple expansion', crew: 631, range: '3,900 nm at 10 kts', arm: [450, 70, 380],
     blurb: 'One of five half-sisters with their guns laid out like a diamond, a single 12-inch at each end and a 10.8-inch on each beam. She shelled the Turks at Kum Kale on 25 April 1915 in support of the French landing.',
-    hull: { z: [0, 5.6, 21, 5.7, 21, 7.2, 100, 7.8], rake: -1.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.12, plank: true },
+    hull: { z: [0, 5.6, 21, 5.7, 21, 7.2, 100, 7.8], rake: 1.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.12, plank: true },
     parts: [['h', 25, 78, 0.4, 2.5, { deck: 1 }], ['h', 24.8, 30.6, 0.34, 4], ['f', 53.7, 17.8, 3.6, 4.4, { cap: 'flat' }], ['f', 64.6, 17.8, 3.6, 4.4, { cap: 'flat' }], ['m', 27.2, 38, 'fight', { at: 22.6, r: 1.6, yards: [35, 3] }], ['m', 74, 38, 'fight', { at: 22.6, r: 1.6, yards: [34, 3] }], ['b', 74.6, 78, 0.4, 'open', 1, { top: 14.8 }], ['o', [38, 46, 58.6], 0.5, 9, 2.6], ['k', 36.6, 0, 8, 6, 0.3], ['v', [50, 60, 68.6], 0.2, 0.6]],
     guns: [['fr305_40', 84.4, 0, 2.2], ['fr305_40', 15.8, 0, 0.8], ['fr274_45', 48.2, 0.72, 0.1, { face: 0, arc: 160 }], ['fr138_45', [77, 70.6, 32, 25.6], 0.66, 0.1, { arc: 130 }], ['us57_45', [66, 57, 41], 0.36, 0.1], ['uk47mm', [92, 6, 10], 0.5, 0.1]],
   },
   {
     id: 'charlemagne', name: 'Gaulois', cls: 'Charlemagne class', nation: 'France', type: 'BB', year: 1899, dim: [117.7, 20.3, 8.4], t: [11100, 11300], kts: 18, power: '15,000 ihp, 3 shafts, triple expansion', crew: 694, range: '4,200 nm at 10 kts', arm: [368, 70, 380],
     blurb: 'With this class France went over to two twin turrets, like everybody else. Hit below the waterline at the Dardanelles on 18 March 1915, Gaulois was beached on Rabbit Island and saved, and torpedoed in the Aegean the next year.',
-    hull: { z: [0, 4.7, 25.4, 4.8, 25.4, 7, 73, 7, 100, 6.7], rake: -1, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.1, plank: true },
+    hull: { z: [0, 4.7, 25.4, 4.8, 25.4, 7, 73, 7, 100, 6.7], rake: 1, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.1, plank: true },
     parts: [['h', 26, 73, 0.42, 3.2, { deck: 1 }], ['f', 47.6, 20, 4, 4, { cap: 'band', base: 1.4 }], ['f', 61, 20, 4, 4, { cap: 'band', base: 1.4 }], ['m', 27.8, 39.6, 'fight', { at: 16.4, r: 1.2, yards: [] }], ['m', 67.4, 39.6, 'fight', { at: 21.4, r: 1.6, yards: [] }], ['b', 68.2, 72.8, 0.44, 'open', 2, { top: 16.2 }], ['h', 29.4, 32.4, 0.3, 3], ['o', [42, 56, 63.6], 0.56, 9, 0.8], ['k', 42, 0, 7, 5, 3.4], ['v', [51.6, 56.6], 0.2, 0.6]],
     guns: [['fr305_40t', 78.4, 0, 1.2], ['fr305_40t', 20.4, 0, 1.4], ['fr138_45c', [66.6, 55, 45.6, 37.6], 0, -1.6], ['fr100_45', [70.6, 60, 35, 28.6], 0.72, 0.1], ['uk47mm', [90, 86, 12, 7], 0.5, 0.1]],
   },
@@ -68,7 +68,7 @@ export const PLANS_FRANCE5: Plan[] = [
   {
     id: 'pothuau', name: 'Pothuau', cls: 'Pothuau', nation: 'France', type: 'CA', role: 'Armoured cruiser', year: 1897, dim: [113, 15.3, 6.5], t: [5374, 5550], kts: 19, power: '10,000 ihp, 2 shafts, triple expansion', crew: 459, range: '4,500 nm at 10 kts', arm: [60, 85, 180],
     blurb: 'A small armoured cruiser for the overseas stations, and the first French ship to try a telescope sight and central fire control. In 1914 she took part in the attack on the German Cameroons.',
-    hull: { z: [0, 5, 17.6, 5, 17.6, 7, 82.4, 7.2, 82.4, 5.8, 100, 6.2], rake: -5.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.3, tumble: 0.1 },
+    hull: { z: [0, 5, 17.6, 5, 17.6, 7, 82.4, 7.2, 82.4, 5.8, 100, 6.2], rake: 5.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.3, tumble: 0.1 },
     parts: [['h', 30, 72, 0.32, 1, { deck: 1 }], ['f', 47, 13.4, 2.6, 2.4, { cap: 'band', base: 1 }], ['f', 56.6, 13.4, 2.6, 2.4, { cap: 'band', base: 1 }], ['f', 66.2, 13.4, 2.6, 2.4, { cap: 'band', base: 1 }], ['m', 22.4, 29.6, 'fight', { at: 17, r: 0.9, yards: [12.8, 6] }], ['m', 73.6, 29.6, 'fight', { at: 17, r: 0.9, yards: [] }], ['b', 74.6, 78.6, 0.44, 'open', 1, { top: 12.4 }], ['h', 33.4, 36, 0.3, 3], ['o', [25.6, 42, 61.6], 0.6, 9, 1], ['v', [51.6, 61, 70], 0.2, 0.7]],
     guns: [['fr194_40', 86.4, 0, 0.2], ['fr194_40', 13, 0, 0.3], ['fr138_45c', [76.6, 69.6, 49.6, 36.6, 25], 0, -1.7], ['us57_45', [78, 59, 53, 31], 0.8, 0.1], ['uk47mm', [93, 6], 0.5, 0.1]],
   },
@@ -89,7 +89,7 @@ export const PLANS_FRANCE5: Plan[] = [
   {
     id: 'dentrecasteaux', name: 'D\'Entrecasteaux', cls: 'D\'Entrecasteaux', nation: 'France', type: 'CL', role: 'Protected cruiser', year: 1899, paint: 'white', dim: [120, 17.8, 7.5], t: [7995, 8120], kts: 19.2, power: '14,500 ihp, 2 shafts, triple expansion', crew: 559, range: '5,500 nm at 10 kts', arm: [0, 80, 230],
     blurb: 'Built as a flagship for the Far East, and so hot inside that the magazines had to be cooled. On 3 February 1915 her two 9.4-inch guns helped to stop the Turkish attack on the Suez Canal.',
-    hull: { z: [0, 6.2, 60, 6.6, 100, 7.4], rake: -6.4, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05 },
+    hull: { z: [0, 6.2, 60, 6.6, 100, 7.4], rake: 6.4, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05 },
     parts: [['h', 24.6, 28.8, 0.36, 4.6], ['h', 31, 68, 0.36, 1.4, { deck: 1 }], ['f', 34, 17.6, 3.2, 3, { cap: 'flat', base: 1 }], ['f', 55.6, 17.6, 3.2, 3, { cap: 'flat', base: 1 }], ['f', 65.4, 17.6, 3.2, 3, { cap: 'flat', base: 1 }], ['m', 26, 38, 'fight', { at: 22, r: 0.9, yards: [] }], ['m', 72.4, 38, 'fight', { at: 22, r: 0.9, yards: [] }], ['h', 70.4, 77.6, 0.44, 2.2], ['b', 73.4, 77.4, 0.42, 'open', 1, { top: 14.4 }], ['o', [35, 45, 57], 0.64, 9, 1], ['v', [40.6, 50, 60.4], 0.22, 0.7]],
     guns: [['uk92_40', 81.6, 0, 1.6], ['uk92_40', 20.8, 0, 1.6], ['fr138_45c', [71.6, 61.6, 43.6, 29.4], 0, -2.6], ['fr138_45', [51.6], 0.74, 0.1, { arc: 130 }], ['us57_45', [67, 39, 32], 0.82, 0.1], ['uk47mm', [90, 6], 0.5, 0.1]],
   },

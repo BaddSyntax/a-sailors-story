@@ -56,6 +56,10 @@ export const AMPH: Record<string, Amph> = {
   ruchamkin: { stock: [], davits: [...dv('lcvp', [-4.2], 5.5, 5.9), ...dv('lcvp', [-4.2], 5.5, 9)], troops: 162, sink: 0 },
   cabosanantonio: { dock: { at: 'bow', x: 62.4, half: 2.8, z: 0.9, top: 5.4, deep: 60, doors: true }, stock: [['lvtp7', 20]], davits: dv('lcvp', [-49, -37], 9.8, 9.4), troops: 700, sink: 0.6 },
   lsm: { dock: { at: 'bow', x: 29, half: 2.2, z: 0.6, top: 3.1, deep: 38, doors: true }, stock: [['lvt4', 3]], davits: [], troops: 54, sink: 0.4 },
+  miura: { dock: { at: 'bow', x: 43, half: 2.4, z: 0.8, top: 5, deep: 44, doors: true }, stock: [['lvtp7', 6]], davits: [...dv('lcvp', [-20], 6.2, 7.6)], troops: 180, sink: 0.6 },
+  bayfield43: { stock: [], davits: [...dv('lcvp', [-22, -9, 4], 9.6, 11.4), ...dv('lcm3', [-44, 26], 6.6, 9.6)], troops: 1500, sink: 0 },
+  windsor43: { stock: [], davits: [...dv('lcvp', [-16, -3], 9.2, 11.4), ...dv('lcvp', [-42, 20], 6.6, 9.6)], troops: 1468, sink: 0 },
+  monitor43: { dock: { at: 'stern', x: -68, half: 5, z: 0.5, top: 6.4, deep: 60 }, stock: [['lvt4', 19]], davits: dv('lcvp', [-20, -7], 8.6, 9.6), troops: 800, sink: 1.2 },
   type071: { dock: { at: 'stern', x: -103, half: 8.6, z: 0.3, top: 9.6, deep: 72 }, stock: [['zbd05', 12], ['type726', 4]], davits: [], troops: 700, sink: 2 },
 };
 

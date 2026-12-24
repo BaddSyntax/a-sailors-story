@@ -14,17 +14,19 @@ const FAR = `vec3 farOff(vec3 d,float u){vec3 a=d.z>0.?mix(vec3(.50,.61,.67),vec
 vec3 b=mix(vec3(.022,.17,.215),d.z>0.?vec3(.09,.36,.39):vec3(.008,.07,.11),smoothstep(0.,d.z>0.?.8:.3,abs(d.z)));return mix(a,b,u);}`;
 
 /** Rollers in the ship's own frame: wave number forward and to port, phase, height. All zero in a calm. */
-const SW = { sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, rough: { value: 0 } };
-const SWELL = `uniform vec4 sw[5];uniform float rough;float swell(vec2 p){float h=0.;if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z);return h;}`;
+const SW = { sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, rough: { value: 0 }, /** the deck of the ship lying in it: height and slopes forward and to port, and whether there is one; its height at four places from stern to stem; her length and half her beam */ dk: { value: new THREE.Vector4() }, dh: { value: new THREE.Vector4() }, db: { value: new THREE.Vector2(1, 1) } };
+/** The sea banks up along a ship's side and never stands on her deck. */
+const BANK = `uniform vec4 dk,dh;uniform vec2 db;float bank(vec2 p,float h){if(dk.w<.5)return h;float u=clamp(p.x/db.x,-.5,.5),q=(u+.5)*3.,z=q<1.?mix(dh.x,dh.y,q):q<2.?mix(dh.y,dh.z,q-1.):mix(dh.z,dh.w,q-2.);vec2 o=max(vec2(0.),abs(p)-vec2(db.x*.5,db.y*sqrt(max(0.,1.-pow(abs(u)*2.,3.)))+.6));return min(h,z+dk.x+dk.y*p.x+dk.z*p.y-.5+length(o)*.7);}`;
+export const SWELL = BANK + `uniform vec4 sw[5];uniform float rough;float swell(vec2 p){float h=0.;if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z);return bank(p,h);}`;
 /** The same on the sheet, whose outer rings are too coarse for the shorter trains. */
-const SHEET = `float sheet(vec2 p){float h=0.,g=max(length(p)*.07,.01);if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z)*smoothstep(2.5,5.,6.283/max(length(sw[i].xy),1e-4)/g);return h;}`;
+const SHEET = `float sheet(vec2 p){float h=0.,g=max(length(p)*.07,.01);if(rough>0.)for(int i=0;i<5;i++)h+=sw[i].w*cos(dot(sw[i].xy,p)+sw[i].z)*smoothstep(2.5,5.,6.283/max(length(sw[i].xy),1e-4)/g);return bank(p,h);}`;
 /** Fine near the ship, where the rollers are seen, and coarse out to the horizon; radii in ship lengths over 70. */
 function disc() {
   const r = [0]; for (let q = 0; r[r.length - 1] < 70; ) { q = r[r.length - 1]; r.push(Math.min(70, q < 0.6 ? q + 0.02 : q < 14 ? q * 1.07 : q * 1.4)); } const N = 160, p: number[] = [], ix: number[] = [];
   r.forEach((d, j) => { for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI; p.push((Math.cos(a) * d) / 70, (Math.sin(a) * d) / 70, 0); if (j) { const k = (i + 1) % N, A = (j - 1) * N, B = j * N; ix.push(A + i, B + i, B + k, A + i, B + k, A + k); } } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
 }
-const DROPS = 420, STEPS = 96, LEVELS = 40;
+const DROPS = 1500, STEPS = 96, LEVELS = 40;
 
 /** The sea round a ship on show: rippled and nearly opaque from above, a bright ceiling from below. */
 export class Pool {
@@ -73,7 +75,7 @@ export class Pool {
       #include <colorspace_fragment>
       }` });
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(DROPS * 3), 3)); g.setAttribute('a', new THREE.BufferAttribute(new Float32Array(DROPS * 2), 2));
-    this.drops = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } }, vertexShader: 'attribute vec2 a;varying float o;uniform float px;void main(){o=a.x;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_PointSize=min(90.,a.y*px*projectionMatrix[1][1]/gl_Position.w);}',
+    this.drops = new THREE.Points(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { px: { value: 1 } }, vertexShader: 'attribute vec2 a;varying float o;uniform float px;void main(){o=a.x;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);gl_PointSize=min(150.,a.y*px*projectionMatrix[1][1]/gl_Position.w);}',
       fragmentShader: `varying float o;${NOISE}void main(){vec2 p=gl_PointCoord*2.-1.;float r=length(p),k=smoothstep(1.,.1,r+(n(p*2.3+o*9.)-.5)*.9);gl_FragColor=vec4(.90,.94,.95,k*o*.6);if(gl_FragColor.a<.01)discard;}` }));
     this.drops.frustumCulled = false; this.drops.renderOrder = AFTER; this.drops.visible = false; this.drops.onBeforeRender = (r) => { (this.drops.material as THREE.ShaderMaterial).uniforms.px.value = r.domElement.height / 2; };
     this.m = new THREE.Group(); this.m.add(this.sky, this.sea, this.drops); this.m.visible = false;
@@ -84,16 +86,29 @@ export class Pool {
     if (!on) for (const q of u.sw.value) q.set(0, 0, 0, 0);
   }
   set tex(v: THREE.Texture) { this.u.tex.value = v; }
+  /** Her deck: height at four places from stern to stem, length and beam; none for a boat or a ship going down. */
+  deck(z: number[] | null, L = 1, B = 1) { const u = this.u; u.dk.value.w = z ? 1 : 0; if (z) { u.dh.value.set(z[0], z[1], z[2], z[3]); u.db.value.set(L, B / 2); } }
+  /** How she lies now, `lift` m up: returns how far she must be lifted further so that the sea comes no higher than her deck, the bow aside. */
+  lie(r: THREE.Euler, lift: number) {
+    const u = this.u, d = u.dk.value; if (!d.w) return 0; const h = u.dh.value, L = u.db.value.x, B = u.db.value.y; d.x = lift; d.y = Math.sin(-r.y); d.z = Math.sin(r.x); let e = 0;
+    for (const [q, z] of [[-0.45, h.x], [-0.3, (h.x + h.y) / 2], [-0.15, h.y], [0, (h.y + h.z) / 2], [0.15, h.z]]) for (const s of [B, -B]) e = Math.max(e, this.open(q * L, s) - (z + lift + d.y * q * L + d.z * s) + 0.6); d.x += e * 0.75; return e * 0.75;
+  }
   /** Height of the surface at a place, m. */
-  height(x: number, y: number) { let h = 0; if (this.u.rough.value) for (const q of this.u.sw.value) h += q.w * Math.cos(q.x * x + q.y * y + q.z); return h; }
-  /** the swell as the shaders know it, for whatever else lies on the water */ get swell() { return { sw: this.u.sw, rough: this.u.rough }; }
+  height(x: number, y: number) { let h = this.open(x, y); const { dk, dh, db } = this.u, d = dk.value; if (d.w) { const L = db.value.x, z = dh.value, u = Math.max(-0.5, Math.min(0.5, x / L)), q = (u + 0.5) * 3, t = q < 1 ? z.x + (z.y - z.x) * q : q < 2 ? z.y + (z.z - z.y) * (q - 1) : z.z + (z.w - z.z) * (q - 2); h = Math.min(h, t + d.x + d.y * x + d.z * y - 0.5 + 0.7 * Math.hypot(Math.max(0, Math.abs(x) - L / 2), Math.max(0, Math.abs(y) - db.value.y * Math.sqrt(Math.max(0, 1 - Math.pow(Math.abs(u) * 2, 3))) - 0.6))); } return h; }
+  /** The same with no ship there. */
+  private open(x: number, y: number) { let h = 0; if (this.u.rough.value) for (const q of this.u.sw.value) h += q.w * Math.cos(q.x * x + q.y * y + q.z); return h; }
+  /** the swell as the shaders know it, for whatever else lies on the water */ get swell() { const { sw, rough, dk, dh, db } = this.u; return { sw, rough, dk, dh, db }; }
   get clock() { return this.u.t.value; } get gone() { return this.u.run.value; }
   /** Put the rollers where they are now. */
   roll(s: Seaway) { const T = this.clock, R = this.gone; s.trains.forEach((q, i) => { const c = Math.cos(q.dir), n = Math.sin(q.dir); this.u.sw.value[i].set(q.k * c, -q.k * n, (q.k * c * R - q.w * T + q.ph) % (2 * Math.PI), q.a); }); }
+  private drop(x: number, y: number, z: number, vx: number, vy: number, vz: number, size: number) { const j = (this.next = (this.next + 1) % DROPS); (this.drops.geometry.attributes.position as THREE.BufferAttribute).setXYZ(j, x, y, z); this.fly.set([vx, vy, vz, 1, size], j * 5); }
+  /** Water breaking against something on deck, `w` m wide. */
+  burst(x: number, z: number, w: number, k: number) { const R = Math.random; for (let i = Math.round(20 + 50 * k); i > 0; i--) this.drop(x + R(), (R() - 0.5) * w, z + R(), 2 * R(), (R() - 0.5) * 7, 2 + 6 * k * R(), 0.8 + 1.4 * R()); }
+  /** what is left of the blow that throws the water up */ private jet = 0;
   /** Water thrown up on both sides of the stem, `hit` 0 to 1, and what is already in the air, carried by the wind felt aboard. */
   spray(dt: number, hit: number, L: number, hb: (x: number) => number, v: number, wx: number, wy: number) {
     const F = this.fly, P = this.drops.geometry.attributes.position as THREE.BufferAttribute, A = this.drops.geometry.attributes.a as THREE.BufferAttribute, R = Math.random, w = 0.6 + L * 0.006;
-    if (hit > 0.05) for (let i = Math.round(6 + hit * 22); i > 0; i--) { const j = (this.next = (this.next + 1) % DROPS), x = L * (0.485 - R() * 0.09), s = i % 2 ? 1 : -1; P.setXYZ(j, x, s * (hb(x) + 0.3), 0.5 + R() * 2); F.set([-v * (0.1 + 0.3 * R()), s * (1.5 + 7 * hit * R()), 3 + (5 + L * 0.02) * hit * R(), 1, w * (0.7 + 1.3 * R())], j * 5); }
+    this.jet = Math.max(hit > 0.05 ? hit : 0, this.jet * Math.exp(-dt / 0.35)); const J = this.jet; if (J > 0.05) for (let n = dt * (120 + 2000 * J * J) + R(); n >= 1; n--) { const q = R(), x = L * (0.492 - q * q * 0.1), s = R() < 0.5 ? 1 : -1, y = s * (hb(x) + 0.3), up = (3 + (9 + Math.min(7, L * 0.035)) * J * Math.sqrt(R())) * (1 - q * 0.4); this.drop(x, y, this.height(x, y) - 0.3, -v * (0.05 + 0.2 * R()), s * (1 + 7 * J * R()), up, w * (0.7 + 2.1 * J * R() + 0.6 * R())); }
     for (let j = 0; j < DROPS; j++) { const k = j * 5; if (F[k + 3] <= 0) { A.setXY(j, 0, 0); continue; } F[k + 3] -= dt * 0.55; F[k] += (wx - F[k]) * dt * 0.5; F[k + 1] += (wy - F[k + 1]) * dt * 0.5; F[k + 2] -= 9.8 * dt * 0.7; P.setXYZ(j, P.getX(j) + F[k] * dt, P.getY(j) + F[k + 1] * dt, P.getZ(j) + F[k + 2] * dt); A.setXY(j, Math.max(0, F[k + 3]), F[k + 4] * (1.6 - 0.8 * F[k + 3])); }
     P.needsUpdate = A.needsUpdate = true;
   }

@@ -60,9 +60,15 @@ uk8_30|Britain|1885|Medium breech-loader for cruisers and colonial gunboats.
 uk6_26 uk6_26c|Britain|1884|Standard medium gun of British cruisers before the quick-firing gun came in.
 uk47_40p uk47_40c|Britain|1888|The first large British quick-firing gun. It fired many times faster than the 5-inch gun it replaced.
 uk11ml|Britain|1877|The gun sank below the edge of its pit after each shot and was loaded there under cover.
+uk9mls|Britain|1866|One heavy gun alone in a turning turret, trained by men at a winch. Turrets like this were the first in the Royal Navy.
+uk105sbs uk105sbt|Britain|1864|Smooth-bore that threw a 150-pound round ball from the first turrets of the Royal Navy. It was soon replaced by rifled guns.
 uk10mlt uk9mlt uk8mlt uk7mlt|Britain|1865|Muzzle-loading rifles in an early turning turret, whose crew ran the guns in after every shot to load them.
 uk9ml uk7ml uk5ml|Britain|1866|Muzzle-loading rifle on a sliding carriage that could be pulled round on rails to fire to either side.
 ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
+uk64ml|Britain|1865|Lighter muzzle-loading rifle on a sliding carriage, for the bow and stern of cruising ships.
+uk5_25|Britain|1881|Small breech-loader for corvettes, sloops and gunboats, worked by hand on an open deck.
+uk10ml|Britain|1868|Eighteen tons of gun on a sliding carriage, the whole reason for the little flat-iron gunboats that carried one in the bow.
+uk20rbl|Britain|1859|Small Armstrong gun loaded from the breech, a boat and deck gun for sloops and gunboats.
 uk64c|Britain|1871|Muzzle-loading rifle for the broadsides of cruising ships on distant stations.
 uk5_25c|Britain|1881|Small breech-loader for the broadsides of corvettes.
 uk18t uk14t|Britain|1877|Tube through the hull below the waterline, out of reach of enemy shells.
@@ -76,6 +82,10 @@ jpmine|Japan|1933|Moored contact mine with horns, laid over the stern from rails
 ru6_28|Russia|1877|Early Obukhov breech-loader of the clippers and corvettes that cruised in the Pacific.
 ru203_22 ru203_22c|Russia|1870|Among the first rifled breech-loaders at sea. The first came from Krupp, and the Obukhov works near St Petersburg soon copied them.
 ru6_23 ru6_23c|Russia|1870|The smaller mate of the 8-inch gun in the ironclads and clippers of the 1870s.
+ru6_50r|Russia|1910|The end turrets of the big Amur monitors. No other river gunboat of the time carried anything as heavy.
+ru120_50r|Russia|1910|A pair of long guns in a low round turret, two of them to each Amur monitor.
+ru120_45r|Russia|1908|The Canet gun of the cruisers behind thin plates that keep out rifle fire on a river.
+ru305_20|Russia|1875|The heavier gun of the second round ironclad. Two stood side by side in the open ring amidships, each on its own slide, and it took ten minutes to load and lay one.
 ru280_20|Russia|1873|One of a pair of guns on separate slides in an open armored ring. The locks of the turntables were weak, and a story grew that the ship spun when she fired.
 ru229_20e|Russia|1867|Rifled guns put into the American-pattern turrets of the Russian monitors in place of their first smooth-bores.
 de88_76t|Germany|1932|Twin gun on a stabilized mounting, able to follow aircraft while the ship rolled.
@@ -112,10 +122,19 @@ fr305_40t|France|1902|Twin turret with which French battleships went over to fou
 fr194_40 fr194_40t|France|1896|Main gun of the French armored cruisers and second battery of the last battleships with mixed guns.
 fr164_45 fr164_45c fr164_45t|France|1896|Common French medium gun, behind shields, in the ship's side and in small turrets.
 fr138_45|France|1893|Quick-firing gun in small turrets along the sides of French battleships.
+it164c it164|Italy|1862|Cast-iron rifled gun with hoops, the common broadside piece of the Italian fleet at Lissa in 1866.
+it220|Italy|1870|Armstrong muzzle-loader that Italy fitted in the 1870s in place of a row of lighter guns.
+it229s|Britain|1865|Armstrong muzzle-loader firing a 300-pound shell. Affondatore carried one in each of her two turrets.
+it254_40t it254_40|Britain|1893|Armstrong gun of the light Italian battleships and of the first Garibaldi class cruisers.
+it305_40|Britain|1903|Armstrong gun in a single turret at each end of a fast battleship, trained and loaded by electric power.
 it203_45t|Britain|1906|Twin turrets with this gun stood along the sides of fast Italian battleships.
 fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
 it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
 it120_50c it120_50|Britain|1909|Armstrong gun sold widely, in the sides of battleships and on the decks of scouts and destroyers.
+uk92_31t|Britain|1883|Twin turret on armoured trunks, worked by water pressure, made for the two Brazilian turret ships.
+fr270_34|France|1888|Slow-firing Canet gun on an armoured barbette under a light steel hood.
+cn120_45t|France|1890|Small electric twin turret with Armstrong quick-firing guns, fitted in Capitan Prat, the first ship to have such turrets.
+it102_45t|Italy|1923|Two 4-inch guns in one mounting behind one shield, first carried by the Curtatone class.
 it102_45|Italy|1917|Common gun of Italian destroyers from the First World War, also sent abroad with ships built in Italy.
 it76_50|Italy|1911|Light gun for torpedo defense, later set on mountings that could rise against aircraft.
 uk4_50c|Britain|1913|Vickers gun along the sides of the small Spanish dreadnoughts.
@@ -145,6 +164,28 @@ us64p|USA|1862|Cast-iron rifle with a wrought-iron band round the breech. Cheap 
 us15z|USA|1888|Three long fixed tubes that threw a dynamite shell with compressed air. The ship herself had to be pointed at the target.
 us18tt us18td|USA|1902|Deck tubes on a turntable, turned by hand.
 usmk6m|USA|1917|Moored mine with a long copper wire above it. A steel hull touching the wire set it off, so one mine guarded a great depth.
+de26pc de240pc de24pc de21pc de17pc de15pc|Germany|1870|Krupp breech-loader on a sliding carriage behind a port in the ship's side. It loaded from the back, years before the British navy went that way for good.
+de26_22t|Germany|1876|Two Krupp guns in a round turret turned by steam, the only turrets of the masted German fleet.
+de21_19 de17_25 de15_22 ah150_26 ah150_26c de87_24|Germany|1872|Short Krupp breech-loader on a pivot, standing in the open for the crew to walk around.
+de21_19t|Germany|1870|Two guns in a turret of Captain Coles's type, turned by a crew working cranks below.
+de105_35|Germany|1890|First quick-firing gun of the German cruisers, loaded by hand with a shell of 16 kg. It could throw ten a minute.
+de305_22 dk35_25|Germany|1876|A huge short gun that pointed almost straight ahead. The whole ship had to be turned to aim it.
+de35_45t|Germany|1917|Made for the battlecruisers of the Mackensen class, which were never finished. Some of the guns went to the army on railway wagons.
+de17_40s|Germany|1904|The heaviest shell that men could still load by hand, in a turret for one gun at each corner of the upper deck.
+de24_40s|Germany|1902|Main gun of the older German armored ships, here alone in its turret at bow and stern.
+de36pc|Germany|1859|Smooth-bore of the wooden screw ships, a row of them to each side.
+de50_40|Germany|1892|Light quick-firer against torpedo boats.
+ah48pc ah30pc|Austria-Hungary|1860|Smooth-bore gun firing round shot. At Lissa hardly any of them hurt an armored side.
+ah15pc|Austria-Hungary|1863|Bronze or iron rifle loaded from behind, with a wedge that closed the breech.
+ah305_35|Austria-Hungary|1889|Krupp barrel on an Armstrong carriage, standing in the open above a ring of armor.
+ah240_40s ah190_42s ah190_42c ah150_40c|Austria-Hungary|1900|Guns of the last armored cruisers of the monarchy, most of them made by Skoda at Pilsen.
+uk11mlt|Britain|1870|Two muzzle-loaders in a round turret, pulled back inside and tipped down to be loaded.
+nl28_22t nl28_22|Netherlands|1877|Short Krupp guns in the low turret of a river or harbor monitor.
+nl21_35|Netherlands|1890|Krupp gun behind a curved shield on the bow of the small Dutch armored ships.
+dk26_35|Denmark|1886|Krupp gun alone in a round turret at bow and stern.
+dk150_45|Denmark|1922|Bofors gun with a shield, ten of them in the last big ship the Danish navy had.
+se152_53tr|Sweden|1947|Automatic gun that could rise to 70 degrees and fire at aircraft, a rare thing at this size.
+se25_42 se24_19t se120_45|Sweden|1897|Guns of the Swedish coast defense ships and monitors, made at Finspong and Bofors.
 `;
 export const ELEV: Record<string, [number, number]> = {
   us13_35t: [-5, 15], us12_35: [-5, 15], us12_35t: [-3, 15], us12_40t: [-3, 15], us10_40t: [-3, 14], us8_35t: [-4, 13], us8_35: [-5, 20], us7_45c: [-7, 15], us5_50: [-10, 15], us5_50c: [-10, 15], us4_40: [-15, 20], us4_40c: [-15, 20],

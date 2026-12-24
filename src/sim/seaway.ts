@@ -45,14 +45,14 @@ export function motion(s: Seaway, c: Hull, x: number, y: number, hdg: number, v:
 
 /** Water at the bow, followed from one moment to the next. */
 export class BowSea {
-  /** water over the stem, m */ level = 0; /** how far aft it has run, m */ run = 0; /** seas shipped so far */ shipped = 0; private last = 0; private armed = true;
+  /** water over the stem, m */ level = 0; /** how far aft its front has run, m */ run = 0; /** how far aft the last of it is, once the bow has shaken clear, m */ tail = 0; /** seas shipped so far */ shipped = 0; private last = 0; private armed = true;
   /** `up` is the sea at the stem, `free` the height of the deck there. Gives the strength of the spray thrown up now, mostly 0. */
   step(dt: number, up: number, free: number, v: number, L: number) {
     if (dt <= 0) return 0; const rate = clamp((up - this.last) / dt, -12, 12), at = clamp(free * 0.45, 0.5, 4.2); this.last = up; let spray = 0;
-    if (up < at * 0.5) this.armed = true; else if (this.armed && up > at && rate > 0.4) { this.armed = false; spray = clamp((rate * 0.55 + (up - at) * 0.3) * (0.25 + Math.max(0, v) / 11) * 0.42, 0, 1); }
-    if (up > free) { if (this.level < 0.12) { this.run = 0; this.shipped++; } this.level = Math.max(this.level, Math.min(3.2, up - free + 0.25)); }
-    else this.level *= Math.exp(-dt / 2.6);
-    if (this.level > 0.02) this.run = Math.min(L * Math.min(0.3, 0.07 + this.level * 0.09), this.run + dt * (5 + Math.max(0, v) * 0.6)); else this.level = this.run = 0;
+    if (up < at * 0.5) this.armed = true; else if (this.armed && up > at && rate > 0.4) { this.armed = false; spray = clamp((rate * 0.55 + (up - at) * 0.3) * (0.25 + Math.max(0, v) / 11) * 0.6, 0, 1); }
+    if (up > free) { if (this.level < 0.12) { this.run = 0; this.shipped++; } this.tail = 0; this.level = Math.max(this.level, Math.min(3.2, up - free + 0.25)); }
+    else { this.level *= Math.exp(-dt / 3); this.tail += dt * (2 + Math.max(0, v) * 0.25); if (this.tail > this.run * 1.2) this.level = 0; }
+    if (this.level > 0.02) this.run = Math.min(L * Math.min(0.3, 0.07 + this.level * 0.09), this.run + dt * (5 + Math.max(0, v) * 0.6)); else this.level = this.run = this.tail = 0;
     return spray;
   }
 }
