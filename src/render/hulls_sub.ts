@@ -63,12 +63,12 @@ export function foil(g: Geo, r0: V3, r1: V3, t0: V3, t1: V3, thick: number, out:
 const clip = (a: number) => Math.max(-1.2, Math.min(1.2, a));
 /** Half-width of a sail section `f` of the way back from its leading edge. */
 const section = (f: number, p: number, tail: number) => f < p ? Math.sqrt(Math.max(0, 1 - ((p - f) / p) ** 2)) : Math.pow(Math.max(0, 1 - ((f - p) / (1 - p)) ** 2), tail);
-export function sailSkin(g: Geo, o: Sail, col: V3, foot?: (x: number, yy: number) => number) {
+export function sailSkin(g: Geo, o: Sail, col: V3, foot?: (x: number, yy: number) => number, off = 0) {
   const L = o.lead.map(([z, x]) => [z, x]), T = o.trail.map(([z, x]) => [z, x]), l = curve(L, 1), t = curve(T, 1), z0 = L[0][0], z1 = Math.max(L[L.length - 1][0], T[T.length - 1][0]), rr = Math.min(o.rr ?? o.w * 0.6, o.w * 0.95), p = o.p ?? 0.32, tail = o.tail ?? 0.9, S = 0.62;
   const P = (u: number, v: number): V3 => {
     const a = v < 0.9 ? Math.max(0, (v - S) / (0.9 - S)) * 1.5708 : 1.5708, z = v < S ? z0 + (z1 - rr - z0) * (v / S) : z1 - rr + rr * Math.sin(a), c = v > 0.9 ? (v - 0.9) / 0.1 : 0, h = (z - z0) / (z1 - z0), cut = rr * (1 - Math.cos(a));
     let w = o.w * (1 - (o.lean ?? 0.12) * h * h) - cut, x0 = l(z) - cut * 0.9, x1 = t(z) + cut * 0.9; w += (o.flare ?? 0) * (1 - Math.min(1, h * 2.4)) ** 2.5; const m = x0 - (x0 - x1) * p; w *= 1 - c; x0 = m + (x0 - m) * (1 - c * 0.999); x1 = m + (x1 - m) * (1 - c * 0.999);
-    const q = u * 6.28319, f = (1 - Math.cos(q)) / 2; const X = x0 + (x1 - x0) * f, Y = (Math.sin(q) >= 0 ? 1 : -1) * Math.max(0.001, w) * section(f, p, tail), sink = foot && h < 0.4 ? Math.min(0, foot(X, Y) - 0.2 - z0) * (1 - h / 0.4) ** 2 : 0; return [X, Y, z + c * 0.06 + sink];
+    const q = u * 6.28319, f = (1 - Math.cos(q)) / 2; const X = x0 + (x1 - x0) * f, Y = (Math.sin(q) >= 0 ? 1 : -1) * Math.max(0.001, w) * section(f, p, tail), sink = foot && h < 0.4 ? Math.min(0, foot(X, Y) - 0.2 - z0) * (1 - h / 0.4) ** 2 : 0; return [X, Y + off, z + c * 0.06 + sink];
   };
   skin(g, P, 44, 26, col); return { P, z1, l, t };
 }

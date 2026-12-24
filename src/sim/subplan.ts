@@ -26,10 +26,10 @@ export interface SubPlan {
   /** humps and casings over missiles and turtlebacks: from, to, half width, height above the hull, lengths of the slopes aft and forward, percent */ hump?: [number, number, number, number, number?, number?][];
   /** missile hatches: from, to, rows, half spacing, radius */ hat?: [number, number, number, number, number][];
   tower: Tower; /** open bridge on top, or a closed sail */ open?: 0 | 1; /** periscope standards on the tower */ shear?: Tower; /** gun platforms and steps; the seventh number is the height of the underside when it overhangs, the eighth picks bare 0, rail 1 or bulwark 2 */ lv?: [number, number, number, number, number?, number?, number?, (0 | 1 | 2)?][];
-  /** domes and fairings on the deck: position, length m, half width m, height above the deck */ dome?: [number, number, number, number][];
+  /** domes and fairings on the deck: position, length m, half width m, height above the deck, metres to each side for a pair */ dome?: [number, number, number, number, number?][]; /** towed array pod on the upper rudder: length, radius, m */ pod?: [number, number];
   /** periscopes, masts and aerials: position, top, sort. p periscope, s snorkel, e warning receiver, w whip, c housed, or a gear id */ up: [number, number, string?][];
   /** missile containers that tilt up out of the deck, one each side: from, to, percent. The missiles themselves are entered under guns. */ cont?: [number, number][];
-  /** windows in the front of the sail */ glass?: 1; /** wireless masts on the casing: position, top */ poles?: [number, number][]; /** no jumping wire */ nowire?: 1; cutter?: 1;
+  /** windows in the front of the sail */ glass?: 1; /** wireless masts on the casing: position, top, and the radar on it if any */ poles?: [number, number, string?][]; /** no jumping wire */ nowire?: 1; cutter?: 1;
   /** bow planes: position, height */ bp?: [number, number]; /** planes on the sail: position, height, half span */ sp?: [number, number, number]; /** upper rudder: height above the water */ fin?: number; /** X-shaped tail */ cross?: 1; /** torpedo tubes angled out amidships, so none show on the bow */ mid?: 1;
   /** aircraft: types and numbers; place of one inside the hangar and of the door; catapult or stand from, to, percent; half width and height of the door;
    *  crane: position, side in metres, reach. `wet`: no catapult, hoisted out and flown off the water */
@@ -117,7 +117,7 @@ export const nuclear = (p: SubPlan) => /nuclear|reactor/.test(p.power);
 function rules(p: SubPlan): Partial<ShipClass> {
   const [L, B] = p.dim, l = subLines(p), nk = nuclear(p), y = p.year, ru = p.nation === 'USSR' || p.nation === 'Russia' || p.nation === 'China', top = Math.max(p.tower[3], p.shear?.[3] ?? 0), age = Math.max(0, Math.min(1, (y - 1950) / 45));
   const hull = isBoat(p) ? Array.from({ length: 21 }, (_, i) => { const u = i * 5, c = l.casing && l.cas(u) > 0 ? Math.min(l.casing[2], l.hb(u)) : l.hb(u) * 0.55; return [i / 20, +Math.max(0.02, c / (B / 2)).toFixed(3), +Math.max(0.02, (l.hb(u) / (B / 2)) * 0.97).toFixed(3), +Math.max(0.1, l.deck(u)).toFixed(2)]; }) : subHull(L, B, l.axis, SUBS[p.id].r);
-  const radar = p.up.filter(([, , k]) => k && GEARS[k]?.kind === 'radar').map(([, z, k]) => ({ name: `${GEARS[k!].name} search`, range: Math.min(30, GEARS[k!].range ?? 18), h: Math.round(z), fc: false }));
+  const radar = [...p.up, ...(p.poles ?? [])].filter(([, , k]) => k && GEARS[k]?.kind === 'radar').map(([, z, k]) => ({ name: `${GEARS[k!].name} search`, range: Math.min(30, GEARS[k!].range ?? 18), h: Math.round(z), fc: false }));
   return {
     hull, citadel: [0, 0], superstr: [X(p, p.tower[0]), X(p, p.tower[1]), p.tower[2], top].map((v) => +v.toFixed(1)) as [number, number, number, number], eye: Math.round(Math.max(4, top)), top: Math.round(top + 2.5), turn: Math.round(L * (nk && y > 1970 ? 5.4 : 4.7)), accel: +(0.045 + 0.02 * Math.min(1, 60 / L)).toFixed(3), radar, searchlights: 0, smoke: false,
     sonar: { active: y > 1950 && !nk ? 4000 : 0, passive: p.hear ?? Math.round((y < 1920 ? 2500 : y < 1946 ? 9000 : (13000 + 27000 * age * age + (nk ? 3000 : 0)) * (ru ? 0.75 : 1)) / 100) * 100 },
