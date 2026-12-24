@@ -19,6 +19,8 @@ const SAM = { role: 'sam' as const, launcher: 'arm' as const }, ACT = { homing: 
 
 // ---- United States, guns
 heavy('us14_45tr', '14"/45 triple', { cal: 355.6, len: 45, mass: 680, v0: 792, maxElev: 30, maxRange: 31360, rof: 1.75, barrels: 3, rounds: 300, size: 7.6, armor: 457 });
+heavy('us5_54t', '5"/54 Mk 41 twin', { cal: 127, len: 54, mass: 31.75, v0: 808, maxElev: 45, maxRange: 23690, rof: 15, barrels: 2, train: 25, casing: true, ap: false, engage: 14500, rounds: 900, icon: 'dual', size: 3, armor: 60 });
+heavy('de508', '50.8 cm twin (H-44 study)', { cal: 508, len: 52, mass: 2200, v0: 820, maxElev: 30, maxRange: 47500, rof: 1.5, barrels: 2, train: 4, casing: true, rounds: 400, size: 10.4, armor: 385 });
 heavy('us14_45t', '14"/45 twin', { cal: 355.6, len: 45, mass: 680, v0: 792, maxElev: 15, maxRange: 21000, rof: 1.75, barrels: 2, rounds: 200, size: 6.8, armor: 406 });
 heavy('us14_50tr', '14"/50 triple', { cal: 355.6, len: 50, mass: 680, v0: 823, maxElev: 30, maxRange: 33650, rof: 1.75, barrels: 3, rounds: 300, size: 7.8, armor: 457 });
 heavy('us16_45t', '16"/45 Mk 5 twin', { cal: 406.4, len: 45, mass: 1016, v0: 768, maxElev: 30, maxRange: 32000, rof: 1.5, barrels: 2, rounds: 200, size: 7.6, armor: 457 });

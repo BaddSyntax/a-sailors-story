@@ -119,3 +119,6 @@ export const HOUSES: Record<string, (p: Paint) => MountModel> = Object.fromEntri
   se152_55t: { k: 0.94, s: 0.7, tail: 0.76, nose: 0.7, pr: [[0, 3.2], [4.7, 3.2], [5.9, 2.7], [6.4, 2.0], [6.8, 0.5]], z0: 0.4, ring: [1.7, 6.3], L: 12.3, tz: 2.0, w: 2.6, cal: 0.152, ys: R2(1.5), soft: true, ear: [1.0, 2.5, 0.5, 0.5], sides: [[4.6, 2.2]], fc: 1.3, bc: 1.3, doors: 'back', bag: 0.5 },
 } as Record<string, House>).map(([id, o]) => [id, (p: Paint) => house(p, o)]));
 HOUSES.uk525d = HOUSES.uk525;
+// Turrets that never got beyond a design; a closer drawing in the table above takes their place.
+HOUSES.de508 ??= (p) => house(p, { ...de, pr: [[0, 3.4], [0.4, 5], [3.7, 6.05], [15.4, 6.05], [18.4, 4.6], [19, 2.6]], z0: 1.6, ring: [4.9, 19], L: 36, tz: 3.4, w: 7.1, cal: 0.508, ys: R2(3.66), bc: 4.2, fc: 2.9, tuck: [3.3, 0.65], ear: [4.5, 4.6, 1.5, 1.25], sides: [[12.5, 4.9]], bag: 1.3, tube: { k: [0.28, 0.5] } });
+HOUSES.us5_54t ??= (p) => house(p, { pr: [[0, 4.05], [2.3, 4.05], [3.4, 3.85], [4.3, 3.3], [4.95, 2.5], [5.4, 1.7], [5.6, 1.25]], z0: 0.45, ring: [0.8, 5], L: 10.4, tz: 2.65, w: 2.45, cal: 0.127, ys: [1.1, -1.1], k: 0.95, s: 0.6, tail: 0.9, bc: 0.4, nose: 0.88, fc: 1.1, port: 1.2, doors: 'side', sides: [[3.7, 2.75]], tube: { fat: 0.95 }, bag: 0.42, hoods: [[1.7, 0]] });
