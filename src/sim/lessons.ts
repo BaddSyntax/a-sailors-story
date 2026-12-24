@@ -1,3 +1,4 @@
+import { ignite } from './fires.ts';
 import type { Setup, Ship, World } from './world.ts';
 import { WEAPONS } from './weapons.ts';
 import { launchStrike } from './air.ts';
@@ -114,7 +115,7 @@ export const LESSONS: Lesson[] = [
   {
     id: 'damage', title: 'Damage control', about: 'Fire, flooding, list and counterflooding.', minutes: 4, ship: 'cleveland', make: sea('Damage control', [you('cleveland', 20)]),
     steps: [
-      { text: 'You have been hit and there is a fire aft of the bridge. Press Damage.', why: 'Two bars at the top left show how she is: the thick one is her upper works, the thin blue one is buoyancy. Fire eats the first, water the second.', at: ['#dcb'], begin: (c) => { c.s.fire = Math.max(c.s.fire, 3.2); c.s.hp -= c.s.maxHp * 0.12; c.w.events.push({ k: 'explode', x: c.s.x, y: c.s.y, size: 2, ship: c.s.id }); }, done: (c) => c.panel === 'damage', act: (c) => { c.panel = 'damage'; } },
+      { text: 'You have been hit and there is a fire aft of the bridge. Press Damage.', why: 'Two bars at the top left show how she is: the thick one is her upper works, the thin blue one is buoyancy. Fire eats the first, water the second.', at: ['#dcb'], begin: (c) => { ignite(c.w, c.s, -12, 0, 3.2, 'open'); c.s.hp -= c.s.maxHp * 0.12; c.w.events.push({ k: 'explode', x: c.s.x, y: c.s.y, size: 2, ship: c.s.id }); }, done: (c) => c.panel === 'damage', act: (c) => { c.panel = 'damage'; } },
       { text: 'Send the damage-control parties to the fire.', why: 'Left alone, a fire burns out guns, cuts the radar and can reach the magazines. Then flood the magazines: the button is here too. You cannot fire while they are flooded.', at: ['[data-k=dc][data-v=fire]', '#dcb'], done: (c) => c.s.dc === 'fire', act: (c) => { c.s.dc = 'fire'; } },
       { at: ['#fast'], text: '{Close the panel and speed|Speed} up time until the fire is small.', why: 'Every man at the fire is one less at the pumps. Choose what will kill the ship first.', now: (c) => `Fire ${c.s.fire.toFixed(1)}`, done: (c) => c.s.fire < 1.4, max: 1500 },
       { text: 'A torpedo has opened her port side. Send the parties to the flooding.', why: 'They shore up bulkheads and slow the water. The pumps can hold a leak, not a torpedo hole.', at: ['[data-k=dc][data-v=flood]', '#dcb'], slow: true, begin: (c) => { c.w.events.push({ k: 'explode', x: c.s.x, y: c.s.y, size: 3, ship: c.s.id }); flow(c.s, -20, 1, 1.05, 260, 0.35); }, now: (c) => list(c), done: (c) => c.s.dc === 'flood', act: (c) => { c.s.dc = 'flood'; } },
