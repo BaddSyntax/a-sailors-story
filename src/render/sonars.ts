@@ -11,7 +11,7 @@ const SET: Row = {
   losangeles: [['bqq5']], virginia: [['bqq10']], zumwalt: [['sqs60']], avenger: [['sqq32', 0.18]],
   z39: [['sgeraet', 0.32]], typeXXI: [['ghg', 0.36]], bremen: [['dsqs23']], sachsen: [['dsqs23']], dezeven: [['dsqs23']], type212: [['dbqs40']],
   belfast: [['t128', 0.32]], cossack: [['t128', 0.3]], bluebell: [['t128', 0.28]], abdiel: [['t128', 0.3]], hunt2: [['t128', 0.3]], upholder: [['t128', 0.34]], lochfada: [['t144', 0.28]], riverff: [['t144', 0.28]], algerine: [['t144', 0.28]],
-  exeter: [['t184', 0.3]], antrim: [['t184', 0.32]], leander: [['t184', 0.3], ['t170', 0.2]], broadsword: [['t2016', 0.3]], invincible: [['t2016', 0.33]], daring: [['mfs7000']], trafalgar: [['t2020']], astute: [['t2076']],
+  exeter: [['t184', 0.3]], antrim: [['t184', 0.32]], leander: [['t184', 0.3], ['t170', 0.2]], broadsword: [['t2016', 0.3]], invincible: [['t2016', 0.33]], illustrious14: [['t2016', 0.33]], daring: [['mfs7000']], trafalgar: [['t2020']], astute: [['t2076']],
   fubuki: [['t93sonar', 0.3]], yukikaze: [['t93sonar', 0.3]], akizuki: [['t93sonar', 0.3]], yubari: [['t93sonar', 0.3]], i19: [['t93sonar']],
   kirov: [['horsejaw']], udaloy: [['horsejaw']], sovremennyy: [['bullhorn', 0.33]], slava: [['bullhorn', 0.34]], kara: [['bullnose']], krivak: [['bullnose']], kronstadt: [['bullnose']], kashin: [['wolfpaw', 0.3]], grisha: [['argun', 0.26]], kiev: [['moosejaw']], neustrashimy: [['zvezda']], gorshkov: [['zarya']],
   foxtrot: [['hercules']], charlie: [['kerch']], alfa: [['alfaokean']], victor3: [['sharkgill']], akula: [['sharkgill']], oscar2: [['sharkgill']], kilo: [['rubikon']], severodvinsk: [['irtysh']], nanchang: [['sjd']],

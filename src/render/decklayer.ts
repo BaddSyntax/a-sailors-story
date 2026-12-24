@@ -1,3 +1,4 @@
+import { liftShape } from './liftshape.ts';
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
@@ -44,8 +45,9 @@ function hangarGeo(c: ShipClass, d: Deck) {
 /** Rotors and propellers of an aircraft with its engines running on deck. */
 const live = new Map<string, Mover[]>();
 const running = (id: string) => { let l = live.get(id); if (!l) live.set(id, (l = PLANES[id].kind === 'jet' ? [] : [...rotors(id), ...plane(id, 'run').movers])); return l; };
+/** The plate of a lift with a cut corner, about its own middle; or what is left of the rectangle beside it. */
 /** A lift well or hangar: what is seen through the hole, and the plate that rides up and down. */
-interface Well { cut: [THREE.Vector3, THREE.Vector3]; in: THREE.Group; plate: THREE.Mesh | null; depth: number; open: number }
+interface Well { /** the door in the ship's side, for a lift at the edge */ door?: [THREE.Vector3, THREE.Vector3]; cut: [THREE.Vector3, THREE.Vector3]; in: THREE.Group; plate: THREE.Mesh | null; depth: number; open: number }
 interface Batch { m: THREE.InstancedMesh; n: number }
 /** Aircraft on the flight deck, on the lifts, and below when the hangar is open to view. */
 export class DeckLayer {

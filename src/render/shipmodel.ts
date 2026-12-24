@@ -63,7 +63,7 @@ export function shipMaterial(u: ShipUniforms) {
       #endif
       c*=1.-.35*uWet*up;float ch=smoothstep(1.-uChar*.75,1.25-uChar*.6,fbm(vL.xy*.12+3.)+.12*fine);ch*=step(.01,uChar);if(uBurns>0){float rag=fbm(vL.xy*.33+vL.z*.2)*.9+.25*fine;for(int i=0;i<16;i++){if(i>=uBurns)break;vec4 b=uBurn[i];ch=max(ch,smoothstep(1.25,.45,length((vL.xy-b.xy)*vec2(.8,1.))/b.z+rag-.5)*b.w*.93);}}c=mix(c,vec3(.025,.023,.022),ch);
       c=mix(c,vec3(.8,.84,.88),uSnow*up*smoothstep(.25,.6,big+fine*.4)*ao);
-      if(uWash.z>.01&&vL.z>0.){float h=uWash.y-vL.z,j=vn(vec2(vL.x*.35+uWash.w*2.4,vL.y*.5))*.6+vn(vec2(vL.x*1.1+uWash.w*4.4,vL.y*1.4))*.4,e=smoothstep(uWash.x-2.,uWash.x+7.,vL.x+(j-.5)*9.-abs(vL.y)*.35),w=e*smoothstep(-.25,.35,h+(j-.5)*.9)*uWash.z;
+      if(uWash.z>.01&&vL.z>0.){float h=uWash.y-vL.z,j=vn(vec2(vL.x*.35+uWash.w*2.4,vL.y*.5))*.6+vn(vec2(vL.x*1.1+uWash.w*4.4,vL.y*1.4))*.4,e=smoothstep(.25,.6,vLN.z/max(length(vLN),1e-4))*smoothstep(uWash.x-2.,uWash.x+7.,vL.x+(j-.5)*9.-abs(vL.y)*.35),w=e*smoothstep(-.25,.35,h+(j-.5)*.9)*uWash.z;
         float f=smoothstep(.42,.72,j+.35*(1.-smoothstep(uWash.x+1.,uWash.x+14.,vL.x))-.12*min(h,1.5));c=mix(c,mix(vec3(.05,.13,.135),vec3(.80,.86,.87),f),clamp(w*(.72+.28*f),0.,.97));}
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,uWet*up);`)
