@@ -28,7 +28,7 @@ function belfast(c: ShipClass) {
     f: [{ x: 3, z0: 11, z1: 18.8, l: 2.9, w: 2.2, rake: 1.8, cap: 'flat', capH: 1.1, bands: [0.5, 0.8], pipes: 2 }, { x: -24, z0: 8.8, z1: 18.8, l: 2.9, w: 2.2, rake: 1.6, cap: 'flat', capH: 1.1, bands: [0.5, 0.8], pipes: 2 }],
     d: [['t284', 37, 0, 17.8, 1.5, 0], ['t285', 30.4, 4.2, 17.6, 0.9, 0.9], ['t285', 30.4, -4.2, 17.6, 0.9, -0.9], ['t284', -42.6, 0, 12, 1.4, EN], ['t285', -34.8, 0, 13.6, 1.3, EN], ['t282', 10.6, 0, 9.6, 0.6, 0]],
     m: [[28.4, 9, 39, -2.4, 2.4, [[32, 4.6], [35.4, 2.6]]], [-18, 8.8, 34.6, 2.4, 2.4, [[28.6, 3.8]]]], b: [[-30, 9.4, 5.4, 9], [24, 9.8, 7, 8.4]], lamps: [[-1.6, 2.4, 14.2, 0.6]], chain: [70, 85, 1.4], anchor: [83, 5.6], dress: [-88, 68, 36], keep: [[14.6, 0, 6]] }), g = y.g, p = y.p;
-  shelter(y, -34, 14, 8.8, [-10.4]); y.plat(disc(28.4, 0, 1.9), 26.8, { rail: 'solid', wall: 0.8 }); y.fit('t273', 28.4 - 0.01, 0, 39); y.plat(disc(-18, 0, 1.7), 22.4, { rail: 'open' }); y.fit('t281', -18, 0, 34.6);
+  shelter(y, -34, 14, 8.8, [-10.4]); y.plat(disc(28.4, 0, 1.9), 26.8, { rail: 'solid', wall: 0.8 }); y.g.cyl(28.4, 0, 38.4, 39.05, 0.7, 0.95, y.p.steel, y.p.roof, K.STEEL, 1, 16); y.fit('t273', 28.4 - 0.01, 0, 39); y.plat(disc(-18, 0, 1.7), 22.4, { rail: 'open' }); y.fit('t281', -18, 0, 34.6);
   // Athwartship catapult between the hangars, and the boat cranes abreast the funnel.
   y.catapult(17.6, 0, 6.6, 18.6, Math.PI / 2); two((s) => { y.pane(23.96, s * 4.4, 6.6, 5, 2.3, EN, shade(p.steel, 0.5)); y.crane(12.6, s * 9.2, 4.4, 7.5, -0.6, s * 9.9, 14.6); y.rafts([-38, 40], 3.2); }); y.breakwater(71, 5.4, 1); y.ensign(-18, 26, 2.6, 2.4); y.aerial(28.4, 32, 4, -18, 28.6, 3.4); return y;
 }
