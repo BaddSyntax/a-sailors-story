@@ -37,7 +37,7 @@ export const FLEET2: Record<string, ShipClass> = {
     radar: [{ name: 'SC search', range: 20, h: 32, fc: false }, { name: 'Mk 4 fire control', range: 29, h: 21, fc: true }], sonar: { active: 2300, passive: 3500 }, searchlights: 4, smoke: true,
     mounts: [one('us5_38t', 52.4, 0, 6.8, 0, 148, 'main'), one('us5_38t', 44.2, 0, 8.7, 0, 145, 'main'), one('us5_38t', 35.6, 0, 10.7, 0, 142, 'main'), one('us5_38t', -34, 0, 8.7, 180, 142, 'main'), one('us5_38t', -42.2, 0, 6.7, 180, 145, 'main'), one('us5_38t', -50.8, 0, 4.8, 180, 148, 'main'),
       ...pair('us5_38t', -23.6, 5.4, 4.9, 100, 75, 'main').map((m) => ({ ...m, b: 'main' })), ...pair('mk15q', -14.6, 6, 4.8, 90, 90, 'torp').map((m) => ({ ...m, stow: 0 })),
-      ...pair('us11q', -25.6, 2.6, 11.2, 110, 90, 'aa28'), ...pair('us11q', 14.8, 5.4, 10.4, 85, 85, 'aa28'), ...row('us20', [25, 22, 1.5, -1.5], 6.6, 5.2, 'aa20'), one('dcrail', -78.5, 2.2, 4.7, 180, 10, 'dc'), one('dcrail', -78.5, -2.2, 4.7, 180, 10, 'dc')],
+      ...pair('us11q', -25.6, 2.6, 11.2, 110, 90, 'aa28'), ...pair('us11q', 14.8, 5.4, 10.4, 85, 85, 'aa28'), ...row('us20', [25, 22, 12.2, 9.9], 6.6, 5.2, 'aa20'), one('dcrail', -78.5, 2.2, 4.7, 180, 10, 'dc'), one('dcrail', -78.5, -2.2, 4.7, 180, 10, 'dc')],
   }, { main: '5" main battery', torp: '21" torpedoes', aa28: '1.1" quads', aa20: '20 mm Oerlikon', dc: 'Depth charges' }),
 
   pt109: cls({
