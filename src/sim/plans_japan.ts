@@ -4,7 +4,7 @@ export const PLANS_JAPAN: Plan[] = [
   {
     id: 'mikasa', name: 'Mikasa', cls: 'Mikasa', nation: 'Japan', type: 'BB', year: 1902, dim: [131.7, 23.2, 8.3], t: [15140, 15179], kts: 18, power: '15,000 ihp, 2 shafts, triple expansion', crew: 830, range: '9,000 nm at 10 kts', arm: [229, 76, 254],
     blurb: 'Togo\'s flagship at Tsushima, where she led the line that destroyed the Russian Baltic Fleet. Built at Barrow, she is the last pre-dreadnought battleship left in the world.',
-    hull: { z: [0, 5, 29, 4.9, 29, 6.9, 67.6, 6.9, 67.6, 4.9, 100, 5.4], rake: 2.4, stern: 'counter', ports: 1 },
+    flush: 1, hull: { z: [0, 5, 29, 4.9, 29, 6.9, 67.6, 6.9, 67.6, 4.9, 100, 5.4], rake: 2.4, stern: 'counter', ports: 1 },
     parts: [['h', 29.4, 35.6, 0.44, 2.6, { deck: 1 }], ['h', 61.4, 67, 0.44, 2.6, { deck: 1 }], ['h', 42, 60, 0.3, 1.2], ['b', 62.4, 67, 0.34, 'open', 2], ['h', 30.6, 34, 0.28, 2.4], ['f', 48, 21.2, 4, 3.7, { cap: 'flat', base: 1.4 }], ['f', 55, 21.2, 4, 3.7, { cap: 'flat', base: 1.4 }], ['m', 36.2, 47, 'fight', { at: 19, r: 1.8, yards: [26.6, 5.6, 34.4, 3.4] }], ['m', 60.8, 47, 'fight', { at: 18.8, r: 1.8, yards: [26, 5.6, 34, 3.4] }], ['g', 'brrange9', 65.4, 0, 0.6], ['o', [40.4, 48.6, 56.8], 0.6, 9, 1.6], ['o', [11], 0.6, 8, 1.4], ['v', [44.6, 51.5, 58], 0.3, 0.55], ['l', [32.4, 64], 0.24, 0.8], ['n', 12, 84]],
     guns: [['uk12_40t', [72.8, 24.4], 0, 0.5], ['uk6_40c', [66, 56.4, 47.6, 39.8, 31.6], 0, -2.1], ['uk6_40c', [60.4, 36.6], 0, 0], ['uk12pdr', [53.4, 50, 46.4, 43], 0.92], ['uk12pdr', [80, 86, 14, 7], 0.6], ['uk47mm', [31, 63.6], 0.4], ['uk18t', [70, 28], 0.6]],
   },

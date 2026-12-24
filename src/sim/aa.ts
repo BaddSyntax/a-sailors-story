@@ -4,6 +4,8 @@ import type { Gun } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, wrap } from './math.ts';
 import { hurtAir } from './missiles.ts';
+import type { AirObj } from './missiles.ts';
+import { mayShoot } from './score.ts';
 
 /** Effective anti-aircraft range in metres and expected kills per round against an aircraft at half that range. */
 const AA: Record<string, [number, number]> = {
@@ -17,10 +19,10 @@ export const aaReach = (id: string) => AA[id]?.[0] ?? 0;
 /** Once a second, give every free gun mount the most dangerous thing it can reach. */
 export function assignAA(w: World, s: Ship) {
   for (const m of s.mounts) m.air = -1;
-  if (s.depth > 1) return; const near: { uid: number; d: number; b: number; s: number; z: number; msl: boolean }[] = [];
-  for (const c of w.airTracks[s.side].values()) { const o = w.air(c.uid); if (!o || !c.live) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d > 12000) continue; const cl = Math.cos(wrap(bearing(o.x, o.y, s.x, s.y) - o.hdg)); near.push({ uid: o.uid, d, b: wrap(bearing(s.x, s.y, o.x, o.y) - s.hdg), s: d / Math.max(60, o.v) - cl * 8 - (o.kind === 'msl' ? 20 : 0) - (s.airPick === o.uid ? 15 : 0), z: o.z, msl: o.kind === 'msl' }); }
+  if (s.depth > 1) return; const near: { uid: number; d: number; b: number; s: number; z: number; msl: boolean; o: AirObj }[] = [];
+  for (const c of w.airTracks[s.side].values()) { const o = w.air(c.uid); if (!o || !c.live) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d > 12000) continue; const cl = Math.cos(wrap(bearing(o.x, o.y, s.x, s.y) - o.hdg)); near.push({ uid: o.uid, d, b: wrap(bearing(s.x, s.y, o.x, o.y) - s.hdg), s: d / Math.max(60, o.v) - cl * 8 - (o.kind === 'msl' ? 20 : 0) - (s.airPick === o.uid ? 15 : 0), z: o.z, msl: o.kind === 'msl', o }); }
   if (!near.length) return; near.sort((a, b) => a.s - b.s);
-  s.cls.batteries.forEach((def, bi) => { const b = s.bats[bi]; if (!b.auto && (b.salvo > 0 || w.t - b.lastFire < 8)) return; for (const mi of def.mounts) { const md = s.cls.mounts[mi], a = AA[md.w]; if (!a || s.mounts[mi].hp <= 0) continue; let n = 0; for (const t of near) { if (Math.hypot(t.d, t.z) > a[0] * 1.15 || (t.msl && a[1] < 0.003 && s.cls.year < 1950) || Math.abs(wrap(t.b - md.face * DEG)) > (md.arc + 5) * DEG) continue; if (n++ < mi % 3 && near.length > 2) { s.mounts[mi].air = t.uid; continue; } s.mounts[mi].air = t.uid; break; } } });
+  s.cls.batteries.forEach((def, bi) => { const b = s.bats[bi]; if (!b.auto && (b.salvo > 0 || w.t - b.lastFire < 8)) return; for (const mi of def.mounts) { const md = s.cls.mounts[mi], a = AA[md.w]; if (!a || s.mounts[mi].hp <= 0) continue; let n = 0; for (const t of near) { if (!mayShoot(w, s, bi, t.o)) continue; if (Math.hypot(t.d, t.z) > a[0] * 1.15 || (t.msl && a[1] < 0.003 && s.cls.year < 1950) || Math.abs(wrap(t.b - md.face * DEG)) > (md.arc + 5) * DEG) continue; if (n++ < mi % 3 && near.length > 2) { s.mounts[mi].air = t.uid; continue; } s.mounts[mi].air = t.uid; break; } } });
 }
 
 /** Train and fire one mount at an air target. Returns false when it has none. */
