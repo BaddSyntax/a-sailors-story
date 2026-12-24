@@ -72,7 +72,7 @@ export function daring(c: ShipClass) {
   // The long block is a continuation of the hull sides, leaning in; the hangar rises from its after end.
   const deck = sym([[26.2, 8.4], [25.6, 9.5], [10, 10.15], [-20, 10.15], [-23.4, 10.1]]), roof = sym([[24.4, 7.6], [23.6, 8.7], [10, 9.4], [-20, 9.4], [-23.4, 9.3]]); lean(deck, Z - 0.1, z1, roof); trim(y, deck, Z, z1, { lean: 0.6, step: 4.6, ports: false }); openRail(y, sym([[8, 9.35], [-22.6, 9.25]]), z1);
   const h0 = sym([[-23.4, 10.1], [-36, 10], [-46.4, 9.5]]), h1 = sym([[-24.6, 8.6], [-36, 8.4], [-45, 8]]); lean(h0, Z - 0.1, 13.7, h1); openRail(y, sym([[-33, 8.3], [-44.8, 7.9]]), 13.7);
-  g.box(-46.2, 0, Z + 0.1, 0.5, 9.4, 5.2, shade(S, 0.72), S, K.SLAT); g.box(-45.6, 5.9, Z + 0.1, 0.9, 1.1, 2.1, shade(S, 0.8)); g.box(-45.5, 0, 14.6, 1.8, 3, 1.3, S, lite); g.box(-46.1, 0, 14.9, 0.7, 2.6, 0.7, GLASS, GLASS, K.GLASS);
+  g.box(-45.3, 0, Z - 0.1, 1.9, 10.2, 5.7, S, S); g.box(-46.2, 0, Z + 0.1, 0.5, 9.4, 5.2, shade(S, 0.72), S, K.SLAT); g.box(-45.6, 5.9, Z + 0.1, 0.9, 1.1, 2.1, shade(S, 0.8)); g.box(-45.5, 0, 14.6, 1.8, 3, 1.3, S, lite); g.box(-46.1, 0, 14.9, 0.7, 2.6, 0.7, GLASS, GLASS, K.GLASS);
   // Boat bays closed by roller shutters.
   both((s) => { for (let i = 0; i < 6; i++) g.box(-38.3, s * (9.72 - i * 0.125), Z + 0.5 + i * 0.8, 9.4, 0.3, 0.7, shade(S, i % 2 ? 0.78 : 0.86), S, K.SLAT); for (const x of [-43.2, -33.4]) g.box(x, s * 9.55, Z + 0.3, 0.3, 0.5, 5, lite); g.box(2.6, s * 9.86, Z + 0.9, 9, 0.3, 1.5, shade(S, 0.78), S, K.SLAT); });
   // Long-range radar on its own tower, with the after uptakes behind it.
