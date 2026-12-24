@@ -223,7 +223,7 @@ export const PLANS_BRITAIN_WW2: Plan[] = [
     blurb: 'Purpose-built coastal minelayer from Denny of Dumbarton. She laid more than 15,000 mines in the war and served until 1969.',
     hull: { z: [0, 2.8, 15.6, 2.8, 15.6, 4.2, 60, 4.4, 100, 5.5], rake: 1.2, stern: 'counter', over: 1.6, ports: 2, plank: false },
     parts: [['h', 19.4, 47.4, 0.6, 2, { r: 2 }], ['h', 60.4, 72, 0.6, 2.8, { r: 1 }], ['b', 63.4, 71, 0.56, 'slab', 1, { top: 10.2 }], ['f', 52.4, 10, 2.1, 2, { base: 1 }], ['m', 60, 21.4, 'tripod', { rake: 0.7, at: 16.8, r: 0, legs: 2.2, yards: [17, 2] }], ['k', 32.8, 0, 3.4, -3], ['o', [56], 0.74, 8, 1.4], ['v', [44, 62], 0.3, 0.35], ['h', 73.4, 78, 0.3, 0.9]],
-    guns: [['uk12pdr', 81.4, 0, 0.7], ['us20', 24, 0, 0.1], ['us20', 67.6, 0.76], ['minexvii', 3, 0.42, 0, { face: 180, rounds: 50 }]], labels: { main: '12 pounder' },
+    guns: [['uk12pdr', 81.4, 0, 0.7], ['us20', 24, 0, 0.1], ['us20', 67.6, 0.76], ['minexvii', 5.35, 0.42, 0, { face: 180, rounds: 50 }]], labels: { main: '12 pounder' },
   },
   {
     id: 'dragonfly', name: 'HMS Dragonfly', cls: 'Dragonfly class', nation: 'Britain', type: 'PG', role: 'River gunboat', year: 1939, dim: [59.9, 10.3, 1.9], t: [625, 715], kts: 17, power: '3,800 shp, 2 shafts', crew: 74, range: '1,500 nm at 12 kts',

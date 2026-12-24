@@ -266,7 +266,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'A flotilla leader turned minelayer, screened along the stern to hide her cargo. On the night of Jutland she mined the German way home, and Ostfriesland struck one of her mines.',
     hull: { z: [0, 2.6, 73, 2.6, 73, 4.9, 100, 5.3], rake: 0, stern: 'round', ports: 1, plank: false },
     parts: [['h', 14, 21.8, 0.4, 2.2, { rail: 2 }], ['h', 73.2, 79.4, 0.44, 2.4], ['b', 73.2, 80, 0.6, 'open', 2, { top: 10 }], ['f', 47.2, 9, 1.8, 1.9, { rake: 0.7 }], ['f', 55, 9, 1.8, 1.9, { rake: 0.7 }], ['f', 61.3, 9, 1.8, 1.9, { rake: 0.7 }], ['f', 69, 12, 1.8, 1.9, { rake: 0.7 }], ['m', 72.6, 28, 'pole', { rake: 2.4, yards: [20, 2.4] }], ['m', 20.6, 13, 'pole', { yards: [] }], ['h', 57, 60, 0.4, 1.4], ['h', 50, 52.6, 0.4, 1.4], ['o', [64.8, 42], 0.74, 7.5, 1.6], ['v', [44.8, 66.4], 0.24, 0.4], ['l', [18.6], 0, 0.6], ['w', 90, 0.6]],
-    guns: [['uk4_40', [84.6, 58.4, 51.2], 0, [0.2, 0.1, 0.1]], ['ukpom1', 15.6, 0, 0.1], ['minexvii', 2.4, 0.42, 0, { face: 180, rounds: 36 }]],
+    guns: [['uk4_40', [84.6, 58.4, 51.2], 0, [0.2, 0.1, 0.1]], ['ukpom1', 15.6, 0, 0.1], ['minexvii', 3.21, 0.42, 0, { face: 180, rounds: 36 }]],
   },
   {
     id: 'termagant16', name: 'HMS Termagant', cls: 'Talisman class', nation: 'Britain', type: 'DD', year: 1916, dim: [94.2, 8.7, 2.9], t: [1098, 1300], kts: 32, power: '25,000 shp, 3 shafts', crew: 102, range: '2,100 nm at 15 kts',
