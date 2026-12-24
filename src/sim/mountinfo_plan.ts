@@ -67,6 +67,8 @@ uk9ml uk7ml uk5ml|Britain|1866|Muzzle-loading rifle on a sliding carriage that c
 ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
 uk64ml|Britain|1865|Lighter muzzle-loading rifle on a sliding carriage, for the bow and stern of cruising ships.
 uk5_25|Britain|1881|Small breech-loader for corvettes, sloops and gunboats, worked by hand on an open deck.
+uk10ml|Britain|1868|Eighteen tons of gun on a sliding carriage, the whole reason for the little flat-iron gunboats that carried one in the bow.
+uk20rbl|Britain|1859|Small Armstrong gun loaded from the breech, a boat and deck gun for sloops and gunboats.
 uk64c|Britain|1871|Muzzle-loading rifle for the broadsides of cruising ships on distant stations.
 uk5_25c|Britain|1881|Small breech-loader for the broadsides of corvettes.
 uk18t uk14t|Britain|1877|Tube through the hull below the waterline, out of reach of enemy shells.
