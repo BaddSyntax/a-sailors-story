@@ -8,11 +8,12 @@ export const PLANS_UNBUILT_CV: Plan[] = [
     air: [['f2h', 54], ['aj1', 12]],
     hull: { z: [0, 11, 100, 14.6], rake: 10, bow: 'raked', stern: 'transom', ports: 1, sd: 0.74, sw: 0.46, form: 'cr' },
     fd: {
-      z: 18, port: [0.3, 14, 8, 17.5, 26, 18.5, 30, 28, 48, 29, 50.6, 19, 64, 19, 78, 18, 99, 14], star: [0.3, 14, 8, 17.5, 30, 19, 34, 24, 46, 26, 49, 19, 78, 18, 99, 14], hangar: [14, 82, 15, 8.6], sides: 'hull', flare: 13, lifts: [[55.4, 25, 19, 15], [24, -25, 19, 15], [66.6, -25, 19, 15], [5.4, 0, 18, 15]],
-      ropes: [10, 12, 14, 16, 18, 20], cats: [[76, 7, 0], [76, -7, 0]], park: 20, num: '58', marks: 'usa50', gal: [[9, 18, 0, 8, 3], [70, 84, 0, 8, 3]],
+      z: 18.4, port: [2.4, 12.4, 19, 16, 28, 16.4, 43, 24.6, 43.4, 28, 46.8, 30, 48.6, 20, 51, 16.6, 59, 16.4, 82, 15.6, 98.8, 12.4], star: [2.4, 12.4, 19, 16, 28, 15.6, 43, 23.6, 48, 26, 54.6, 26, 55.6, 17, 82, 15.6, 98.8, 12.4], hangar: [14, 82, 13.6, 8.6], sides: 'hull', flare: 11, lifts: [[55, 22.6, 19, 12.4], [24, -22, 19, 12.4], [66.6, -23, 19, 12.4], [5.2, 0, 18, 15]],
+      ropes: [10, 12, 14, 16, 18, 20], cats: [[75, 9.6, -1.6], [78.6, -10.6, 3], [28.4, 10, 9.6], [33.6, -12.4, -9.4]], park: 20, num: '58', marks: 'usa50', gal: [[8, 19, 0, 7, 5], [71, 84, 0, 7, 5]],
+      isle: [-14, [['h', 70.7, 71.7, 1.2, 4.6, { glass: 1 }], ['m', 70.2, 27, 'pole', { r: 0.4 }]]],
     },
     parts: [],
-    guns: [['us5_54s', [10.6, 16.4, 72, 82], 1], ['us3_70', [13.4, 75, 78.6], 1]],
+    guns: [['us5_54s', [9.6, 82.2], 1], ['us5_54s', 1.1, 0.5, 0, { z: 11, face: 180 }], ['us3_70', [13.6, 16.6, 74.4, 77.6], 1]],
   },
   // Outline of the deck from the printed dimensions and the description; the island follows John F. Kennedy.
   {
@@ -21,7 +22,7 @@ export const PLANS_UNBUILT_CV: Plan[] = [
     air: [['fa18', 24], ['a6', 10], ['s3', 10], ['ea6', 4], ['e2', 4], ['sh3', 6]],
     hull: { z: [0, 11.4, 12, 11.4, 16, 15, 86, 15, 100, 17], rake: 9, bow: 'bulb', stern: 'transom', ports: 1, sd: 0.78, sw: 0.5, form: 'cr' },
     fd: {
-      z: 19, port: [0.3, 13, 12, 17, 18, 32, 52, 34, 66, 38, 72, 30, 77, 16, 99.2, 12.4], star: [0.3, 24, 10, 22, 14, 30, 18, 38, 66, 38.6, 76, 18, 99.2, 11.4], hangar: [16, 82, 15, 9.4], lifts: [[23, -29.8, 24, 18, 4.6], [60, -29.8, 24, 18, 4.6]], flare: 15, num: '71', catch: 5,
+      z: 19, port: [0.3, 13, 12, 17, 18, 32, 52, 34, 66, 38, 72, 30, 77, 16, 99.2, 12.4], star: [0.3, 24, 10, 22, 14, 30, 18, 38, 66, 38.6, 76, 18, 99.2, 11.4], hangar: [16, 82, 15, 9.4], lifts: [[23, -29.8, 24, 18, 4.6], [60, -29.8, 24, 18, 4.6]], flare: 15, catch: 5,
       angle: [1, -12, 10.5], wires: 3, cats: [[71, 6, 0], [36, 25, 1]], gal: [[7.4, 10.4, 0, 8, 3.4], [80, 83, -1, 8, 3.4]],
       isle: [-32, [['h', 36, 48, 4.6, 8], ['h', 36, 48, 5, 4], ['f', 38.4, 38, 13, 5.4, { cap: 'slant', y: 1.6, side: -1 }], ['b', 42, 48, 5, 'late', 1, { top: 37 }], ['m', 42.4, 60, 'pole', { at: 50, r: 2.2, yards: [54, 6] }], ['g', 'sps10', 42.4, 0, 50.4], ['g', 'sps49', 46, 0, 0.6], ['m', 32.4, 38, 'lattice', { r: 2.2 }], ['g', 'sps48', 32.4, 0, 38.4]]],
     },
@@ -29,17 +30,17 @@ export const PLANS_UNBUILT_CV: Plan[] = [
     guns: [['phalanx', 9, 1], ['phalanx', 81.4, 1, 0, { side: -1 }]],
   },
   {
-    id: 'cva01', name: 'HMS Queen Elizabeth (CVA-01)', num: 'R08', cls: 'CVA-01', nation: 'Britain', type: 'CV', role: 'Fleet carrier', year: 1973, dim: [293.5, 37.2, 9.8], t: [54500, 63000], kts: 28, power: '135,000 shp, 3 shafts', crew: 2720, range: '6,000 nm at 20 kts', arm: [0, 25, 0, 0.35],
+    id: 'cva01', name: 'HMS Queen Elizabeth (CVA-01)', cls: 'CVA-01', nation: 'Britain', type: 'CV', role: 'Fleet carrier', year: 1973, dim: [293.5, 37.2, 9.8], t: [54500, 63000], kts: 28, power: '135,000 shp, 3 shafts', crew: 2720, range: '6,000 nm at 20 kts', arm: [0, 25, 0, 0.35],
     blurb: 'The ship that was to replace Ark Royal and Victorious, with a deck angled only three and a half degrees so that aircraft could taxi round outside the island. The Defence Review of February 1966 dropped her, and the minister for the Navy and the First Sea Lord resigned.',
     air: [['f4', 18], ['buccaneer', 18], ['gannetaew', 4], ['seaking', 5]],
     hull: { z: [0, 8, 4, 8, 4.2, 12, 100, 13.4], rake: 11, bow: 'raked', stern: 'transom', ports: 1, sd: 0.7, sw: 0.4, form: 'cr' },
     fd: {
-      z: 16, port: [4, 21, 12, 27, 60, 29, 74, 24, 80, 16, 99, 11], star: [4, 20, 16, 21, 17.4, 27.4, 26.6, 27.4, 28, 27.4, 60, 27.4, 70, 22, 84, 15, 99, 10], hangar: [14, 72, 12, 7.6], sides: 'hull', flare: 10.5, lifts: [[22, -23.4, 21, 13], [59.6, -10, 21, 11]],
-      angle: [4.4, 9.6, 3.5], wires: 4, cats: [[72, 4.6, 1], [48, 22, 2]], num: 'Q/R08', col: 0x4f555a, gal: [[10.4, 13.6, 0, 4, 2.4], [72.4, 75.6, 0, 4, 2.4]],
-      isle: [-20, [['h', 34, 55, 3, 7.4], ['h', 35, 52.6, 2.8, 4], ['m', 38, 53, 'mack', { r: 2.6, at: 44, yards: [46, 4] }], ['m', 50.6, 36, 'mack', { r: 2.6, at: 34 }], ['g', 't984', 44.4, 0, 0.6], ['b', 49.6, 55, 2.9, 'late', 1, { top: 29 }], ['g', 't909', [34.6, 54.2], 0, 0.6]]],
+      z: 15.4, port: [4, 22, 13, 28, 24, 34, 42, 36, 80, 35.4, 80.6, 26, 82, 20, 99, 12.4], star: [4.6, 13.4, 17.2, 14, 17.6, 15.6, 26.6, 15.6, 27, 27.6, 31, 29.6, 77, 30, 80, 22.6, 99, 12], hangar: [14, 72, 12, 7.6], sides: 'hull', flare: 9.5, lifts: [[22.1, -21.4, 23, 11.6], [59.6, -6, 22, 10]],
+      angle: [4.4, 14.4, 3.5], wires: 4, cats: [[70, -18, 9.4], [48.6, 27, 1.6]], num: 'Q', col: 0x4f555a, gal: [[10.4, 13.6, 1, 4, 2.4], [50, 53.4, 1, 4, 2.4], [82.4, 85.6, -1, 4, 2.4]],
+      isle: [-16.7, [['h', 34, 41.6, 4.1, 7.2], ['h', 41.6, 51.4, 4.1, 12.6], ['h', 51.4, 57.4, 4.1, 6.6], ['b', 52, 57.4, 4.2, 'late', 1, { top: 25.4 }], ['m', 38.8, 53, 'mack', { r: 2.6, at: 44, yards: [46, 4] }], ['g', 't992', 38.8, 0, 44.4], ['g', 't909', 35.4, 0, 0.6], ['g', 't909', 54.4, 0, 0.6], ['h', 48.2, 51.2, 4, 10.6, { r: 2, rail: 0 }], ['h', 47.9, 51.5, 5, 4.6, { r: 2, rail: 0 }], ['h', 48.2, 51.2, 4.2, 2, { r: 2, rail: 0 }], ['h', 48.8, 50.6, 2.6, 1.3, { r: 2, rail: 0 }]]],
     },
     parts: [],
-    guns: [['seadart', 1.6, 0, 0, { z: 8, face: 180 }], ['seacat', [12, 74], 1]],
+    guns: [['seadart', 1.6, 0, 0, { z: 8, face: 180 }], ['seacat', [12, 51.6], 1, 0, { side: 1 }], ['seacat', 84, 1, 0, { side: -1 }]],
   },
   {
     id: 'malta', name: 'HMS Malta', cls: 'Malta class, design X1', nation: 'Britain', type: 'CV', role: 'Fleet carrier', year: 1948, dim: [279.3, 35.4, 10.5], t: [46900, 56800], kts: 32.5, power: '200,000 shp, 4 shafts', crew: 3535, range: '7,100 nm at 20 kts', arm: [102, 25, 0, 0.45],
@@ -60,9 +61,9 @@ export const PLANS_UNBUILT_CV: Plan[] = [
     blurb: 'An airfield of pykrete, frozen sawdust and water, meant to sail in mid-Atlantic beyond the reach of land-based aircraft. A model as big as a house was built on a Canadian lake in 1943 and lasted a summer. Longer-ranged aircraft and more escort carriers made it pointless.',
     air: [['mosquito', 50], ['seafire', 50]],
     hull: { z: [0, 14, 100, 14], rake: 6, bow: 'plumb', stern: 'transom', ports: 0, sd: 0.94, sw: 0.94, full: 3, ent: 0.12, run: 0.06, form: 'tub' },
-    fd: { z: 18, port: [2, 34, 97, 34], hangar: [8, 90, 28, 6], sides: 'shut', lifts: [[24, 20, 16, 14], [72, 20, 16, 14]], ropes: [6, 7.4, 8.8], col: 0xb9c4c9, isle: [-28, [['h', 46, 54, 4, 6], ['b', 50, 53.6, 4, 'slab', 2, { top: 30 }], ['f', 48, 34, 9, 5], ['m', 49.6, 48, 'tripod', { at: 38, legs: 3, r: 1.4, yards: [42, 5] }], ['g', 't281', 49.6, 0, 48]]] },
+    fd: { z: 18, port: [2, 34, 97, 34], hangar: [8, 90, 28, 6], sides: 'shut', lifts: [[24, 20, 16, 14], [72, 20, 16, 14]], ropes: [8, 9.4, 10.8], go: 18, park: 12, col: 0xb9c4c9, isle: [-28, [['h', 46, 54, 4, 6], ['b', 50, 53.6, 4, 'slab', 2, { top: 30 }], ['f', 48, 34, 9, 5], ['m', 49.6, 48, 'tripod', { at: 38, legs: 3, r: 1.4, yards: [42, 5] }], ['g', 't281', 49.6, 0, 48]]] },
     parts: [],
-    guns: [['uk45_4t', [15, 22, 29, 36, 43, 57, 64, 71, 78, 85], 0.88, 0, { z: 14 }], ['uk40x', [18.5, 32.5, 50, 67.5, 81.5], 0.88, 0, { z: 14 }]],
+    guns: [['uk45_4t', [18, 24, 30, 36, 42, 58, 64, 70, 76, 82], 0.88, 0, { z: 14 }], ['uk40x', [21, 33, 50, 67, 79], 0.88, 0, { z: 14 }]],
   },
   {
     id: 'ulyanovsk', name: 'Ulyanovsk', cls: 'Ulyanovsk, Project 1143.7', nation: 'USSR', type: 'CV', role: 'Nuclear aircraft-carrying cruiser', year: 1995, dim: [321.2, 40, 10.6], t: [62580, 75000], kts: 30, power: '280,000 shp, 4 reactors, 4 shafts', crew: 3400, range: 'Unlimited by fuel', arm: [0, 60, 0, 0.4],
@@ -82,7 +83,7 @@ export const PLANS_UNBUILT_CV: Plan[] = [
     id: 'cgn42', name: 'CGN-42', num: '42', cls: 'Improved Virginia class, CGN-42', nation: 'USA', type: 'CG', role: 'Nuclear Aegis cruiser', year: 1988, dim: [178.3, 19.2, 7.2], t: [10400, 12100], kts: 30, power: '60,000 shp, 2 reactors, 2 shafts', crew: 540, range: 'Unlimited by fuel',
     blurb: 'A Virginia with the Aegis system, asked for as the cheap way to a nuclear escort after the strike cruiser was refused. The price still came out above two Ticonderogas, and she was dropped before a contract was let.',
     hull: { z: [0, 7.2, 30, 7.2, 62, 7.8, 100, 10.6], stern: 'transom', rake: 6.4, sd: 0.8, sw: 0.6, ports: 1 },
-    parts: [['p', 9.4, 7], ['h', 26, 63, 0.7, 3], ['h', 27, 38, 0.8, 8, { ch: 2 }], ['h', 27.6, 36, 0.62, 3, { ch: 1.4 }], ['h', 38, 48.6, 0.52, 3.6], ['h', 48.6, 61, 0.82, 8, { ch: 2 }], ['h', 50, 60, 0.62, 3, { ch: 1.4, glass: 1 }], ['g', 'spy1', 61, 0.24, -5, 0], ['g', 'spy1', 27, -0.24, -5, 180], ['g', 'spg62', [29, 33.6], 0, 0.3], ['g', 'spg62', [55, 51.4], 0, 0.3], ['m', 47, 38, 'tower', { at: 36, r: 2.6, yards: [31, 6] }], ['g', 'sps49', 41, 0, 0.6], ['g', 'spq9', 47, 0, 38], ['g', 'slq32', 54, 0.62, 0.2], ['o', [43], 0.82, 8, 0.4]],
+    parts: [['p', 9.4, 7], ['h', 26, 63, 0.7, 3], ['h', 27, 38, 0.8, 8, { ch: 2 }], ['h', 27.6, 36, 0.62, 3, { ch: 1.4 }], ['h', 38, 48.6, 0.52, 3.6], ['h', 48.6, 61, 0.82, 8, { ch: 2 }], ['h', 50, 60, 0.62, 3, { ch: 1.4, glass: 1 }], ['g', 'spy1', 61, 0, -5, 0], ['g', 'spy1', 55, 0.82, -5, -90, -1], ['g', 'spy1', 27, 0, -5, 180], ['g', 'spy1', 32.4, 0.8, -5, 90, 1], ['g', 'spg62', [29, 33.6], 0, 0.3], ['g', 'spg62', [55, 51.4], 0, 0.3], ['m', 47, 38, 'tower', { at: 36, r: 2.6, yards: [31, 6] }], ['g', 'sps49', 41, 0, 0.6], ['g', 'spq9', 47, 0, 38], ['g', 'slq32', 54, 0.62, 0.2], ['o', [43], 0.82, 8, 0.4]],
     guns: [['us5_54', [66.4, 22.4], 0, 0.1], ['sm2mk26', [75.4, 15.4], 0, 0.1], ['harpoon', 3, 0.3, 0.1], ['tasm', 43.6, 0.5, 0.1], ['phalanx', 45.6, 0.66, 0.1], ['mk32', 40.4, 0.84]],
   },
 ];

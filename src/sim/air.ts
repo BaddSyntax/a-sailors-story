@@ -37,6 +37,7 @@ const prop = (s: Ship) => s.cls.year < 1950;
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
   if (s.fire > 0 && deckBurns(s)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
   if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return s.depth > 0.5 || s.orderDepth > 0.5 ? 'Submerged' : w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
+  /* a deck as long as a runway ashore, and there was only ever one on paper, needs no wind */ if ((s.deck?.spec.launch[0]?.run ?? 0) > 400) return null;
   const wd = windMs(w.weather.wind), over = s.spd - Math.cos(wrap(w.weather.dir - s.hdg)) * wd; return over < (prop(s) ? 12 : 7) ? 'Needs wind over the deck: speed up or turn into the wind' : null;
 }
 
