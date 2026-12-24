@@ -171,7 +171,7 @@ export const PLANS_FRANCE10: Plan[] = [
     guns: [['us50s', [84, 68], 0.8, 0.1]],
   },
   {
-    id: 'foudre90', name: 'Foudre (1990)', cls: 'Foudre class, TCD 90', nation: 'France', type: 'AK', role: 'Dock landing ship', year: 1990, num: 'L9011', dim: [168, 23.5, 5.2], t: [9300, 11880], kts: 21, power: '21,600 bhp, 2 shafts, diesel', crew: 210, range: '11,000 nm at 15 kts', arm: [0, 0, 0],
+    id: 'foudre90', name: 'Foudre (1990)', cls: 'Foudre class, TCD 90', nation: 'France', type: 'AK', role: 'Dock landing ship', year: 1990, num: ['L9011', { x: 84 }], dim: [168, 23.5, 5.2], t: [9300, 11880], kts: 21, power: '21,600 bhp, 2 shafts, diesel', crew: 210, range: '11,000 nm at 15 kts', arm: [0, 0, 0],
     blurb: 'A whole mechanised regiment with its vehicles, four big helicopters and a hospital in one hull. Foudre and Siroco went wherever France sent troops for twenty years and now serve Chile and Brazil.',
     hull: { z: [0, 6.8, 5, 6.8, 5, 9, 32, 9.4, 32, 11.4, 41, 14, 70, 14.4, 89, 14.4, 89, 10.4, 100, 11.4], rake: 8, bow: 'raked', stern: 'transom', sd: 0.94, sw: 0.86, form: 'mod', ports: 2 },
     parts: [['h', 5.4, 31, 0.08, 1.4, { y: 0.88 }], ['h', 8, 21, 0.9, 0.5, { z: 9 }], ['p', 15, 9], ['p', 49, 10], ['p', 60, 10], ['h', 70, 86, 0.94, 5, { deck: 1 }], ['h', 72.6, 85, 0.8, 3, { deck: 1 }], ['b', 76, 86.4, 0.96, 'mod', 1, { top: 24.4 }], ['h', 70.6, 75.4, 0.84, 5.6], ['f', 73, 27, 4, 2.6, { y: 0.6, cap: 'box' }], ['m', 76.4, 42, 'tower', { at: 34, r: 1.6, yards: [33, 4] }], ['g', 'drbv51', 81, 0, 1.8], ['g', 'syracuse', 79, 0.5, 0.4], ['g', 'syracuse', 72.4, 0, 0.4], ['k', 67.4, 0.84, 5, -12, 0.84], ['k', 25, 0.88, 6, 10, 0.6], ['o', [36], 0.88, 9, 0.4], ['r', [66.6], 0.9]],
