@@ -8,6 +8,9 @@ import { clamp, DEG, lerp, smooth } from '../sim/math.ts';
 import { vent } from '../sim/fires.ts';
 import { LandingLayer } from './landinglayer.ts';
 import { sun, windMs } from '../sim/weather.ts';
+import { BowSea, felt, motion, seaway } from '../sim/seaway.ts';
+import type { Seaway } from '../sim/seaway.ts';
+import { hullAt } from '../sim/shipdef.ts';
 import { mountModel } from './mounts.ts';
 import { AirLayer } from './airlayer.ts';
 import type { AirObj } from '../sim/missiles.ts';
@@ -22,7 +25,7 @@ export const QUALITY: Record<string, Quality> = {
 };
 /** The sea about a submarine's sail: foam, waves, narrow wake, and the periscope pushed up through the surface. */
 interface Boat { foam: THREE.Mesh; kel: THREE.Mesh; wake: WakeRibbon; scope: THREE.Mesh; run: number }
-interface Vis { boat: Boat | null; m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number }
+interface Vis { boat: Boat | null; m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number; stem: BowSea; /** height of the deck at the stem */ free: number; wash: number }
 
 const LAY = new THREE.PlaneGeometry(1, 1), TUBE = new THREE.CylinderGeometry(0.11, 0.15, 1, 10).rotateX(Math.PI / 2).translate(0, 0, 0.5);
 
@@ -64,6 +67,7 @@ export class View {
   private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); const b = v.boat; if (b) { this.scene.remove(b.foam, b.kel, b.wake.mesh); b.wake.mesh.geometry.dispose(); b.wake.mat.dispose(); for (const m of [b.foam, b.kel, b.scope]) (m.material as THREE.Material).dispose(); } }
   sx(x: number) { return this.w / 2 + (x - this.x) / this.mpp; }
   sy(y: number) { return this.h / 2 - (y - this.y) / this.mpp; }
+  /** waves of this weather, and the clock they run by */ way: Seaway = seaway(3, 0); private seaT = 0;
   /** ship whose hangar is laid open */ hangarOf = -1;
   /** A second look at the sea in a window: its centre in the world, its scale, and its place on the screen. */ inset: { x: number; y: number; mpp: number; px: number; py: number; w: number; h: number; id: number } | null = null; private drawn = new Set<number>(); private second = false;
   private inInset(x: number, y: number, m = 0) { const q = this.inset; return !!q && Math.abs(x - q.x) < (q.w / 2) * q.mpp + m && Math.abs(y - q.y) < (q.h / 2) * q.mpp + m; }
@@ -77,7 +81,7 @@ export class View {
     // Kelvin quad: x runs from the bow (0) astern (-1), y is -1..1.
     (kel.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
     kel.frustumCulled = skirt.frustumCulled = false; kel.renderOrder = -7; skirt.renderOrder = -5; const wake = new WakeRibbon(this.sea.tex);
-    this.scene.add(m.root, wake.mesh, kel, skirt); v = { m, wake, kel, skirt, boat: null, smokeAcc: 0 }; this.vis.set(s.id, v);
+    this.scene.add(m.root, wake.mesh, kel, skirt); v = { m, wake, kel, skirt, boat: null, smokeAcc: 0, stem: new BowSea(), free: Math.max(0.6, hullAt(s.cls, s.cls.L * 0.46).z), wash: 0 }; this.vis.set(s.id, v);
     const sail = m.assets.hull.sail; if (sail) {
       const b: Boat = (v.boat = { foam: new THREE.Mesh(LAY, sailMaterial(this.sea.tex)), kel: new THREE.Mesh(kel.geometry, kelvinMaterial(this.sea.tex)), wake: new WakeRibbon(this.sea.tex), scope: new THREE.Mesh(TUBE, new THREE.MeshStandardMaterial({ color: 0x565d60, roughness: 0.6 })), run: 0 });
       for (const o of [wake.mesh, kel, skirt, b.wake.mesh, b.kel, b.foam]) { Object.assign(o.material as THREE.Material, OVER); (o.material as THREE.Material).side = THREE.DoubleSide; o.frustumCulled = false; }
@@ -119,24 +123,27 @@ export class View {
     this.time += dt; const W = this.w * this.mpp, H = this.h * this.mpp, wv = windMs(w.weather.wind) * 0.55, wx = Math.sin(w.weather.dir) * wv, wy = Math.cos(w.weather.dir) * wv, { dir } = this.sky(w);
     const shx = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * this.mpp * 8 : 0, shy = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * this.mpp * 8 : 0; this.shake *= Math.exp(-dt * 7);
     this.cam.left = -W / 2 + shx; this.cam.right = W / 2 + shx; this.cam.top = H / 2 + shy; this.cam.bottom = -H / 2 + shy; this.cam.position.set(0, 0, 300); this.cam.updateProjectionMatrix();
-    this.sea.update(this.x, this.y, W, H, w.t % 100000, w.weather.dir, w.weather.wind);
+    if (this.way.force !== w.weather.wind || this.way.dir !== w.weather.dir) this.way = seaway(w.weather.wind, w.weather.dir); this.seaT = (this.seaT + simDt) % 1e5; const blow = windMs(w.weather.wind);
+    this.sea.update(this.x, this.y, W, H, this.seaT, this.way);
     const ext = Math.min(Math.hypot(W, H) / 2 + 30, 420), sh = this.q.shadow > 0 && this.mpp < 1.4 && this.sunL.intensity > 0.05; this.sunL.castShadow = sh;
     if (sh) { const c = this.sunL.shadow.camera; c.left = c.bottom = -ext; c.right = c.top = ext; c.near = 10; c.far = 1100; this.sunL.position.copy(dir).multiplyScalar(550); c.updateProjectionMatrix(); }
     (this.scene.getObjectByName('seaShadow') as THREE.Mesh).visible = sh;
     for (const s of w.ships) {
       const gone = s.sunk && s.sinkT > 130, px = s.cls.L / this.mpp; const see = !gone && seen(s) && this.onScreen(s.x, s.y, s.cls.L * 7) && px > 5;
       let v = this.vis.get(s.id); if (!see) { if (v) { v.m.root.visible = v.kel.visible = v.skirt.visible = v.wake.mesh.visible = false; if (v.boat) v.boat.foam.visible = v.boat.kel.visible = v.boat.wake.mesh.visible = false; } continue; }
-      simDt = this.drawn.has(s.id) ? 0 : step; this.drawn.add(s.id); v = this.get(s); const rt = v.m.root, sea = w.weather.wind, heavy = Math.sqrt(s.cls.full / 3000), T = 6 + s.cls.B * 0.28, amp = (0.004 + 0.0022 * sea * sea) / heavy;
-      const dive = s.depth, sk = s.sunk ? s.sinkT : 0; rt.visible = true; rt.position.set(s.x + Math.sin(s.hdg) * s.spd * this.lag - this.x, s.y + Math.cos(s.hdg) * s.spd * this.lag - this.y, -dive - (sk ? Math.pow(sk / 130, 1.7) * (s.cls.T + 34) : 0) + Math.sin(w.t * 0.7 + s.id) * amp * 14 - s.flood.reduce((a, b) => a + b, 0) * 0.14 * s.cls.T + (s.cls.foil && !s.sunk ? s.cls.foil * clamp((s.spd / (s.cls.speed * 0.5144) - 0.35) / 0.3, 0, 1) : 0));
+      simDt = this.drawn.has(s.id) ? 0 : step; this.drawn.add(s.id); v = this.get(s); const rt = v.m.root, sea = w.weather.wind, X = s.x + Math.sin(s.hdg) * s.spd * this.lag, Y = s.y + Math.cos(s.hdg) * s.spd * this.lag, foils = s.cls.foil && !s.sunk ? clamp((s.spd / (s.cls.speed * 0.5144) - 0.35) / 0.3, 0, 1) : 0, mo = motion(this.way, s.cls, X, Y, s.hdg, s.spd, this.seaT, s.depth), calm = 1 - 0.75 * foils;
+      const dive = s.depth, sk = s.sunk ? s.sinkT : 0; rt.visible = true; rt.position.set(X - this.x, Y - this.y, -dive - (sk ? Math.pow(sk / 130, 1.7) * (s.cls.T + 34) : 0) + mo.heave * calm - s.flood.reduce((a, b) => a + b, 0) * 0.14 * s.cls.T + (s.cls.foil ?? 0) * foils);
       rt.rotation.z = Math.PI / 2 - s.hdg;
-      v.m.body.rotation.set(-clamp(Math.sin((w.t / T) * 6.28 + s.id) * amp * (dive > 5 ? 0.1 : 1) + s.list * 0.6 + s.rudder * s.spd * 0.0035 + (sk ? (s.capsized ? Math.min(2.5, sk * 0.07) : Math.min(0.5, sk * 0.008)) * (s.list >= 0 ? 1 : -1) : 0), s.capsized ? -3.1 : -1.2, s.capsized ? 3.1 : 1.2), clamp(-Math.sin((w.t / T) * 4.1) * amp * 0.3 - s.trim * 0.25 + (sk ? Math.min(0.22, sk * 0.003) * (s.id % 2 ? 1 : -1) : 0), -0.4, 0.4), 0);
+      v.m.body.rotation.set(-clamp(mo.roll * calm + s.list * 0.6 + s.rudder * s.spd * 0.0035 + (sk ? (s.capsized ? Math.min(2.5, sk * 0.07) : Math.min(0.5, sk * 0.008)) * (s.list >= 0 ? 1 : -1) : 0), s.capsized ? -3.1 : -1.2, s.capsized ? 3.1 : 1.2), clamp(-mo.pitch * calm - s.trim * 0.25 + (sk ? Math.min(0.22, sk * 0.003) * (s.id % 2 ? 1 : -1) : 0), -0.4, 0.4), 0);
       v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : this.aims(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) q.im.scale.setScalar(open ? 0 : 1); for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5 && (!s.sunk || rt.position.z + s.deck.spec.z > 0); if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.3; { const l = s.scorch; u.uBurns.value = l.length; for (let i = 0; i < l.length; i++) { const b = l[i], [x, y] = b.open ? [b.x, b.y] : vent(s, b.x, b.y); u.uBurn.value[i].set(x, y, b.open ? b.r : b.r * 0.8, b.open ? 1 : 0.75); } } u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
       if (v.m.well && s.landing) { rt.position.z -= s.landing.low; v.m.well.root.visible = this.mpp < 3; v.m.well.pose(s.landing); }
       const br = v.boat && breaks(v.m.assets.hull.sail!, dive), k = (br ? br.hull : clamp(1 - dive / 6, 0, 1)) * (s.sunk ? clamp(1 - sk / 30, 0, 1) : 1), vs = Math.abs(s.spd), wk = this.q.wakes && px > 14; v.kel.visible = wk && k > 0 && vs > 2.5; v.skirt.visible = k > 0 && px > 30;
-      if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
-      if (v.skirt.visible) { const m = (v.skirt.material as THREE.ShaderMaterial).uniforms; m.v.value = vs; m.B.value = s.cls.B; m.time.value = w.t % 4000; m.light.value.copy(this.lightC); m.k.value = k; m.sea.value = clamp(sea / 9, 0, 1); v.skirt.position.set(rt.position.x, rt.position.y, 0); v.skirt.rotation.z = rt.rotation.z; }
+      if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1) * (1 - 0.6 * smooth(4.5, 9, sea)); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
+      if (v.skirt.visible) { const m = (v.skirt.material as THREE.ShaderMaterial).uniforms; m.v.value = vs * (1 + 0.3 * clamp(mo.bow / 3, -1, 1)); m.B.value = s.cls.B; m.time.value = w.t % 4000; m.light.value.copy(this.lightC); m.k.value = k; m.sea.value = clamp(sea / 9, 0, 1); v.skirt.position.set(rt.position.x, rt.position.y, 0); v.skirt.rotation.z = rt.rotation.z; }
       v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, s.sunk ? 0 : br ? br.hull : 1);
       if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
+      this.weather(v, s, mo.bow, simDt, px, k, foils);
+      const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
       if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);
@@ -147,6 +154,18 @@ export class View {
     this.flash.intensity *= Math.exp(-dt * 11);
     this.parts.mat.uniforms.light.value.copy(this.lightC).multiplyScalar(1.25); this.parts.mat.uniforms.sun.value.set(dir.x, dir.y); this.parts.update(simDt, wx, wy, this.x, this.y); this.parts.mesh.visible = this.mpp < 40;
     this.r.render(this.scene, this.cam);
+  }
+
+  /** Spray thrown aside when the bow comes down on a sea, and green water run in over the forecastle. */
+  private weather(v: Vis, s: Ship, up: number, dt: number, px: number, k: number, foils: number) {
+    const b = v.stem, u = v.m.u.uWash.value, c = s.cls; if (k < 0.5 || s.sunk || foils > 0.5) { u.z = 0; return; } const hit = b.step(dt, up, v.free, s.spd, c.L); v.wash = (v.wash + dt) % 4000;
+    const show = clamp(b.level / 0.35, 0, 1); u.set(c.L * 0.5 - b.run, v.free + b.level, show, v.wash); if (hit < 0.06 || this.mpp > 3 || px < 60) return;
+    const P = this.parts, R = Math.random, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), w = clamp(c.B * 0.055, 0.35, 1.6), n = Math.round((5 + hit * 15) * clamp(this.q.particles / 2200, 0.45, 1.3) * clamp(1.4 / this.mpp, 0.4, 1)), white: [number, number, number] = [0.4, 0.42, 0.42];
+    for (const side of [1, -1]) for (let i = 0; i < n; i++) {
+      const f = R(), lx = c.L * (0.48 - f * 0.09), ly = side * (hullAt(c, lx, true).hb + 0.4), out = side * (1.5 + 6 * hit * (0.3 + R())), on = s.spd * (0.6 + 0.35 * R()), x = s.x + lx * sn - ly * cs, y = s.y + lx * cs + ly * sn, V = { vx: on * sn - out * cs, vy: on * cs + out * sn, drag: 1.1 };
+      if (i % 4) P.add(PK.SMOKE, x, y, w * 0.8, w * (1.8 + 3 * hit * R()), 1 + R() * 1.3 + hit * 0.6, white, 0.45 + 0.35 * hit, V); else P.add(PK.SPLASH, x, y, w * 0.4, w * (0.9 + 1.3 * hit), 0.8 + R() * 0.6, white, 0.35, V);
+    }
+    for (const side of [1, -1]) P.add(PK.FOAM, s.x + c.L * 0.4 * sn - side * c.B * 0.42 * cs, s.y + c.L * 0.4 * cs + side * c.B * 0.42 * sn, w * 1.5, w * (3 + 4 * hit), 5 + 5 * hit, [0.72, 0.8, 0.82], 0.6);
   }
 
   /** Splash, waves and wake of the sail, or of a periscope once the sail is under. */

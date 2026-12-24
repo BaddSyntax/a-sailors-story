@@ -11,7 +11,7 @@ export interface Seaway { force: number; dir: number; /** height of the higher w
 const HEIGHT = [0, 0.1, 0.2, 0.6, 1.1, 2.1, 3.2, 4.4, 5.9, 7.6, 9.4, 11.6, 14], LENGTH = [2, 4, 7, 14, 26, 46, 70, 98, 130, 165, 200, 235, 270];
 const table = (t: number[], f: number) => { const q = clamp(f, 0, 12), i = Math.min(11, Math.floor(q)); return t[i] + (t[i + 1] - t[i]) * (q - i); };
 /** Length against the main train, share of the height, how far it runs off the wind, and where it starts. */
-const MIX = [[1, 1, 0, 0], [0.72, 0.7, 0.33, 2.1], [1.33, 0.6, -0.21, 4.4], [0.5, 0.42, -0.45, 1.3], [0.86, 0.45, 0.52, 5.2]];
+const MIX = [[1, 1, 0, 0], [0.72, 0.7, 0.2, 2.1], [1.8, 0.6, -0.14, 4.4], [0.5, 0.42, -0.33, 1.3], [0.86, 0.45, 0.4, 5.2]];
 const SHARE = 0.25 * Math.sqrt(2 / MIX.reduce((s, m) => s + m[1] * m[1], 0));
 
 /** The waves for a wind of so many Beaufort blowing toward `dir`. */
