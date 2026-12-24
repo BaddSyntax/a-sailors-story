@@ -5,6 +5,7 @@ import type { Paint } from './mounts.ts';
 import { gearModel } from './gearkit.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
+import { GEARS } from '../sim/gear.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { Yard, mountsBase } from './yard.ts';
 import { DK, GLASS, WHITE, around, house, openRail, pipe, platform, sym, trim } from './fittings.ts';
@@ -94,3 +95,9 @@ export function onWall(y: Yard, id: string, a: P2, b: P2, z0: number, ta: P2, tb
 }
 /** White weather cover over a satellite or data-link aerial that is not in the catalogue. */
 export function bubble(y: Yard, x: number, yy: number, z: number, r: number) { const g = y.g, n = 6, R = (k: number) => r * Math.sin(0.5 + (k / n) * 2.64), H = (k: number) => z + 0.25 + r * 0.88 - r * Math.cos(0.5 + (k / n) * 2.64); g.cyl(x, yy, z, z + 0.3, r * 0.6, r * 0.5, y.p.steel, y.p.steel, K.STEEL, 1, 12); for (let i = 0; i < n; i++) g.cyl(x, yy, H(i), H(i + 1), R(i), R(i), WHITE, i === n - 1 ? WHITE : null, K.CANVAS, R(i + 1) / R(i), 14); }
+/** Bow sonar let into the forefoot, or a keel dome at `x`; its stated size sets how far it hangs below the keel. */
+export function sonar(y: Yard, id: string, x?: number) { const { L, T } = y.c, d = GEARS[id], bow = x === undefined; y.fit(id, x ?? L / 2 - y.rakeB * 1.25 - d.w * 1.05, 0, bow ? -T + d.h * 0.42 : -T + 0.15); }
+/** Towed gear in its room under the after deck, seen only from inside: decoy winch to starboard, cable winch to port. */
+export function tail(y: Yard, x: number, ids: string[]) { ids.forEach((id, i) => { const d = GEARS[id], yy = ids.length < 2 ? 0 : i ? -1.6 : 1.6; y.fit(id, x, yy, y.z(x) - d.h - 0.35, Math.PI); }); }
+/** A small set on a stub post, so that it turns clear of the rail round its platform. */
+export function stand(y: Yard, id: string, x: number, yy: number, z: number, face = 0) { const h = Math.max(0.1, 1.3 - gearModel(id, y.paint).tz); y.g.cyl(x, yy, z - 0.05, z + h, 0.42, 0.36, y.p.steel, y.p.roof, K.STEEL, 1, 12); y.fit(id, x, yy, z + h, face); }

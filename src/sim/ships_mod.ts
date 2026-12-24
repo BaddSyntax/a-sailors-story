@@ -33,9 +33,9 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 270.43, B: 32.96, T: 11.5, std: 48425, full: 57500, speed: 32.5, power: '212,000 shp, 4 shafts', crew: 1518, range: '14,800 nm at 20 kts', belt: 307, deck: 152, turret: 495, tds: 0.55, hull: iowaHull, citadel: [-78, 68], superstr: [-56, 29, 9.5, 21], eye: 40, top: 52, turn: 745, accel: 0.05,
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 42, fc: false }, { name: 'Mk 13 fire control', range: 41, h: 35, fc: true }], airR: 330, ecm: 0.42, chaff: 40, decoys: 4, defense: 1.5, searchlights: 2, smoke: false,
     mounts: [
-      one('us16_50', 59.5, 0, 7.9, 0, 150, 'main'), one('us16_50', 39, 0, 11, 0, 150, 'main'), one('us16_50', -64, 0, 7, 180, 150, 'main'),
-      ...pair('us5_38t', 10.6, 10.2, 11.5, 90, 80, 'sec'), ...pair('us5_38t', 2, 12.2, 9.2, 90, 80, 'sec'), ...pair('us5_38t', -6.6, 10.2, 11.5, 90, 80, 'sec'),
-      ...two('tasm', -13.4, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -18, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -41, 5.2, 10.84, 90, 180, 'tlam'), ...two('tasm', -47.2, 5.2, 10.84, 90, 180, 'tlam'),
+      one('us16_50', 61.2, 0, 7.2, 0, 150, 'main'), one('us16_50', 40.2, 0, 10.2, 0, 150, 'main'), one('us16_50', -66.4, 0, 6.8, 180, 150, 'main'),
+      ...pair('us5_38t', 10.6, 10.2, 11.2, 90, 80, 'sec'), ...pair('us5_38t', 1.6, 12.2, 8.7, 90, 80, 'sec'), ...pair('us5_38t', -9, 10.2, 11.2, 90, 80, 'sec'),
+      ...two('tasm', -14.6, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -19.1, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -41, 5.2, 10.84, 90, 180, 'tlam'), ...two('tasm', -47.2, 5.2, 10.84, 90, 180, 'tlam'),
       ...two('harpoon', -29, 7.6, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 7.6, 13.2, 90, 180, 'ssm'),
       ...pair('phalanx', 12.2, 7, 18.22, 60, 120, 'ciws'), ...pair('phalanx', -24.8, 9, 15.42, 110, 110, 'ciws'),
     ],
