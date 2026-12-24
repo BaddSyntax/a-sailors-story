@@ -107,7 +107,7 @@ export class TestRange {
       for (let k = n(open ? 10 + f.size * 9 : f.size > 0.4 ? 3 + f.size * 3 : 0); k > 0; k--) { const a = R() * 6.28, q = Math.sqrt(R()) * r, X = x + Math.cos(a) * q, Y = clamp(y + Math.sin(a) * q * 0.6, -s.cls.B / 2, s.cls.B / 2), p = this.place(X, Y, this.top(X, Y)); if (p.z < 0) continue; P.add(PK.FIRE, p.x, p.y, 0.4 + r * 0.25, (0.6 + r * 0.5) * (0.7 + R() * 0.6), 0.5 + R() * 0.6, [1, 1, 1], 0.95, { z: p.z + 0.4, vz: 2 + f.size * 1.4 + R() * 2, vx: -0.8 }); }
       const g = open && f.size > 0.8 ? 0.035 : f.size > 0.8 ? 0.06 : 0.17; for (let k = n(2 + f.size * 2.2); k > 0; k--) { const p = this.place(x + (R() - 0.5) * r, y + (R() - 0.5) * r * 0.6, this.top(x, y)); if (p.z < 0) continue; P.add(PK.SMOKE, p.x, p.y, 0.8 + r * 0.5, (3.5 + r * 3) * (0.8 + R() * 0.7), 5 + f.size * 2 + R() * 4, [g, g * 0.95, g * 0.91], Math.min(0.62, 0.34 + f.size * 0.16), { z: p.z + 1.5, vz: 5 + f.size * 2, vx: -2.2, vy: 0.6, drag: 0.25 }); } }
   }
-  step(dt: number) {
+  step(dt: number, /** metres to a pixel */ mpp = 0.05) {
     dt = Math.min(dt, 0.1); this.t += dt; const m = this.m, c = m.c;
     if (this.w && this.s) {
       const w = this.w, s = this.s; this.since += dt; this.acc += dt * (s.sunk ? 6 : this.rate); for (let n = 0; this.acc >= 0.1 && n < 60; n++) { this.acc -= 0.1; w.step(); for (const e of w.events) if (e.k === 'explode') this.blast(clamp(e.x - s.x, -c.L / 2, c.L / 2), 0, Math.min(6, e.size)); w.events.length = 0; } if (this.acc > 1) this.acc = 0; s.throttle = 0;
@@ -117,7 +117,7 @@ export class TestRange {
       m.body.rotation.set(-this.roll, this.pitch, 0); m.root.position.z = -this.low; m.root.updateMatrixWorld(true); s.mounts.forEach((q, i) => { if (q.hp <= 0) this.ps[i].hp = 0; }); if (!s.sunk || sk < 60) this.burning(dt);
     }
     const dead = this.s?.sunk; this.ps.forEach((p, i) => { if (p.hp <= 0) return; const w = WEAPONS[c.mounts[i].w], q = dead ? null : this.want(i), face = c.mounts[i].face * DEG; p.recoil = Math.max(0, p.recoil - dt * (w.kind === 'gun' && w.cal > 200 ? 0.7 : w.kind === 'gun' ? 3 : 0.5)); if (!q) return; const v = this.speed(w) * DEG * dt, cur = wrap(p.brg - face), to = wrap(q.brg - face); p.brg = wrap(face + (w.train ? cur + clamp(to - cur, -v, v) : to)); p.elev += clamp(q.elev - p.elev, -25 * dt, 25 * dt); });
-    this.due = this.due.filter((q) => { if (q.t > this.t) return true; if (!dead) this.launch(q.i, q.k); return false; }); this.fly(dt); this.parts.update(dt, -2, 0.5, 0, 0); m.pose(this.ps, 0.05);
+    this.due = this.due.filter((q) => { if (q.t > this.t) return true; if (!dead) this.launch(q.i, q.k); return false; }); this.fly(dt); this.parts.update(dt, -2, 0.5, 0, 0); m.pose(this.ps, mpp);
   }
   /** Bearings for the directors, clockwise from the bow. */
   get aims() { return this.aim ? [Math.atan2(-this.aim.y, this.aim.x)] : []; }
