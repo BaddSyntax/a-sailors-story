@@ -156,7 +156,7 @@ export function bridgeTiers(st: BridgeStyle, x0: number, x1: number, w: number, 
     const top = i === n - 1, k = n > 1 ? i / (n - 1) : 0;
     switch (st) {
       case 'open': add(0.05 * i, 1 - 0.08 * i, 1 - 0.1 * i, 0.72 - 0.06 * i, top ? 2.3 : 2.4, n > 1 ? i === n - 2 : top); break;
-      case 'fly': add(0, 1, 1, 0.9, 4.8); break;
+      case 'fly': if (!i) add(0, 1, 1, 0.9, 4.8); break; // drawn in one piece, whatever the number of levels
       case 'slab': add(0.1 * k, 1, 1 - 0.1 * k, 0.94 - 0.06 * k, 2.5, n > 2 ? i === n - 2 : top); break;
       case 'us': add(0.05 * i, 1 - 0.07 * i, 1 - 0.13 * i, 0.8 - 0.1 * i, 2.5, n > 2 ? i === n - 2 : top); break;
       case 'usdd': add(0.04 * i, 1 - 0.05 * i, i ? 0.86 : 1, i ? 0.8 : 0.92, 2.5, top); break;

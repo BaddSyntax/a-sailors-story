@@ -44,7 +44,7 @@ export const PLANS_BRITAIN_82: Plan[] = [
   {
     id: 'sirgalahad', name: 'RFA Sir Galahad', cls: 'Round Table class', nation: 'Britain', type: 'AK', role: 'Landing ship, logistic', year: 1982, dim: [125.6, 17.7, 4], t: [3270, 5674], kts: 17, power: '9,400 bhp diesel, 2 shafts', crew: 68, range: '8,000 nm at 15 kts',
     blurb: 'Six of these ships put tanks ashore through doors at both ends. Sir Galahad was bombed at Fitzroy on 8 June 1982 with Welsh Guardsmen still aboard; 48 men died, and her wreck was sunk at sea as a war grave.',
-    num: ['L3005', { x: 90 }], hull: { z: [0, 8.4, 34.6, 8.4, 34.6, 6.2, 84.4, 6.2, 84.8, 9.6, 100, 10.9], rake: 4.6, stern: 'transom', form: 'cr', ports: 1, plank: false, sw: 0.5 },
+    num: ['L3005', { x: 90 }], hull: { z: [0, 8.4, 34.6, 8.4, 34.6, 6.2, 84.6, 6.2, 84.6, 9.6, 100, 10.9], rake: 4.6, stern: 'transom', form: 'cr', ports: 1, plank: false, sw: 0.5 },
     parts: [['h', 0.6, 34.6, 0.94, 2.3, { rail: 1 }], ['h', 19.6, 34.6, 0.8, 2.6, { rail: 2 }], ['f', 23, 17.6, 5.6, 4, { rake: 0.6, cap: 'slant', base: 0.4 }], ['h', 26, 34.6, 0.72, 2.4, { rail: 2 }], ['b', 28, 34.6, 0.78, 'late', 1, { top: 18 }], ['m', 30, 27, 'tower', { r: 1.1, at: 24, yards: [25, 2.4] }], ['g', 't1006', 33, 0, 0.8], ['k', 36.8, 0, 7.6, 15], ['k', 81.4, 0, 6, -9], ['m', 87.6, 19.8, 'pole', { yards: [18.8, 1.4] }], ['h', 44, 70, 0.36, 0.7], ['o', [24, 30], 0.86, 7.4, 0.5], ['p', 10, 7]],
     guns: [['uk40s', 90.6, 0.42, 0.2]],
   },
