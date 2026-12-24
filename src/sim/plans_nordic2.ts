@@ -1,0 +1,118 @@
+import type { Plan } from './shipplan.ts';
+
+/** Coast defence ships and small craft of Sweden, Norway, Denmark and the Netherlands. */
+const NORGE: Plan = {
+  id: 'norge', name: 'Norge', cls: 'Norge class', nation: 'Norway', type: 'BB', role: 'Coast defence ship', year: 1900, dim: [94.6, 15.4, 5.4], t: [3645, 4165], kts: 16.5, power: '4,500 ihp, 2 shafts, triple expansion', crew: 266, range: '4,000 nm at 9 kts', arm: [152, 50, 229],
+  blurb: 'At Narvik on 9 April 1940 Eidsvold refused to surrender and was torpedoed before she could fire. Norge got off a few salvoes in the snow and was sunk too; 282 men died in the two forty-year-old ships.',
+  hull: { z: [0, 3.6, 100, 3.9], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.9 },
+  parts: [['h', 32.4, 76.4, 0.76, 2.8, { deck: 1 }], ['h', 35, 74, 0.4, 1.8, { deck: 1 }], ['m', 38.8, 41, 'fight', { at: 14, r: 1.1, yards: [26, 3] }], ['f', 56.4, 18, 3, 3, { cap: 'flat' }], ['f', 63, 18, 3, 3, { cap: 'flat' }], ['b', 67.4, 73.6, 0.5, 'open', 1, { top: 11 }], ['m', 71, 39, 'fight', { at: 14, r: 1, yards: [23, 4] }], ['o', [43.6, 50, 59.8], 0.56, 8, 0.6], ['l', [36.4], 0.16, 0.6], ['v', [46.6, 53, 66], 0.24, 0.5]],
+  guns: [['no210_44', [80.6, 28], 0, 0.3], ['de15_45c', [72, 38], 0, 0], ['de15_45', 55, 0.86, 0.1], ['uk12pdr', [64, 46], 0.7, 0.1], ['uk12pdr', [73.6, 35.6], 0.3, 0.1]],
+};
+export const PLANS_NORDIC2: Plan[] = [
+  {
+    id: 'sverige', name: 'HSwMS Sverige', cls: 'Sverige class', nation: 'Sweden', type: 'BB', role: 'Coast defence ship', year: 1917, dim: [120, 18.6, 6.7], t: [6852, 7516], kts: 22.5, power: '25,400 shp, 4 shafts', crew: 427, range: '2,720 nm at 14 kts', arm: [200, 45, 200, 0.05],
+    blurb: 'When the government would not pay for her, the people did: a public collection raised the whole price within months. She and her two sisters were rebuilt again and again and guarded Swedish neutrality through a second world war.',
+    hull: { z: [0, 4, 100, 5], rake: 0, bow: 'plumb', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.9 },
+    parts: [['h', 31.4, 70.6, 0.68, 2.7, { deck: 1 }], ['h', 28.4, 33.4, 0.36, 6, { r: 1 }], ['g', 'derange4', 31.4, 0, 0.6], ['m', 34.8, 43, 'pole', { at: 24, r: 0.8, yards: [25, 5] }], ['h', 38.4, 45, 0.3, 1.6], ['f', 47.4, 16.4, 3.6, 3.2, { cap: 'flat' }], ['f', 57.8, 16.4, 3.6, 3.2, { cap: 'flat' }], ['m', 60.8, 43, 'tripod', { at: 24, legs: -2.6, r: 1.1, yards: [25, 5] }], ['h', 62, 67.4, 0.44, 2.4, { r: 1 }], ['b', 62.4, 66.8, 0.44, 'open', 1, { top: 13 }], ['g', 'derange4', 65, 0, 0.6], ['k', 36.6, 0, 7, 8, 0.6], ['o', [52.4], 0.56, 11, 0.6], ['l', [41.6], 0.16, 0.6], ['v', [44.4, 54.4], 0.2, 0.5]],
+    guns: [['se283_45', [77.6, 23.4], 0, 0.3], ['se152_50t', 69.6, 0, 0.2], ['se152_50', [60, 46, 36.6], 0.86, 0.1], ['uk12pdr', [56, 50, 41], 0.6, 0.1], ['ukt1b', 40, 0.6]],
+  },
+  {
+    id: 'dristig', name: 'HSwMS Dristigheten', cls: 'Dristigheten', nation: 'Sweden', type: 'BB', role: 'Coast defence ship', year: 1901, dim: [86.9, 14.8, 4.9], t: [3270, 3620], kts: 16.5, power: '5,400 ihp, 2 shafts, triple expansion', crew: 262, range: '2,040 nm at 10 kts', arm: [200, 50, 200],
+    blurb: 'The first Swedish armoured ship with quick-firing 21 cm guns, and the model for the four of the Äran class. In 1927 the guns came out and she went on for twenty years more as a seaplane tender.',
+    hull: { z: [0, 3.2, 100, 4], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.8 },
+    parts: [['h', 32.6, 68, 0.7, 2.5, { deck: 1 }], ['h', 33, 38, 0.4, 2, { r: 1 }], ['m', 38.6, 31, 'fight', { at: 16.6, r: 0.8, yards: [18, 5] }], ['h', 44.6, 60, 0.34, 1], ['f', 49.6, 14.6, 2.8, 2.6, { cap: 'flat' }], ['f', 56.2, 14.6, 2.8, 2.6, { cap: 'flat' }], ['b', 62, 67.4, 0.5, 'open', 1, { top: 10 }], ['m', 62.8, 31, 'fight', { at: 16.6, r: 0.8, yards: [17.4, 5] }], ['o', [42.6, 53, 59], 0.6, 8, 0.6], ['l', [36], 0, 0.5], ['v', [46.4, 53, 60], 0.24, 0.5]],
+    guns: [['no210_44', [72.4, 28.4], 0, 0.3], ['de15_45c', [65, 50, 36], 0, 0], ['us57_45', [57, 45.6], 0.66, 0.1], ['us57_45', [82, 18], 0.4, 0.1]],
+  },
+  {
+    id: 'oland47', name: 'HSwMS Uppland', cls: 'Öland class', nation: 'Sweden', type: 'DD', year: 1948, dim: [112, 11.2, 3.4], t: [1880, 2400], kts: 35, power: '44,000 shp, 2 shafts', crew: 210, range: '2,500 nm at 20 kts',
+    blurb: 'Two destroyers begun during the war with guns that could fire at aircraft and light armour over the bridge and engines. Öland and Uppland led the Swedish flotillas through the first cold war years.',
+    hull: { z: [0, 3.3, 55, 3.6, 58, 4.4, 100, 6.8], rake: 3, stern: 'transom', sd: 0.5, ports: 1 },
+    parts: [['h', 17.4, 27.6, 0.46, 2.4], ['h', 33.6, 42.6, 0.46, 2.4], ['m', 32.4, 13, 'pole', { yards: [11, 2] }], ['h', 42.6, 71, 0.56, 2.7, { r: 1 }], ['f', 45.8, 13.8, 5.6, 3.6, { cap: 'cowl', rake: 0.5 }], ['b', 51.6, 63, 0.56, 'late', 2, { top: 14 }], ['m', 52.6, 25, 'tripod', { at: 20, r: 0.6, yards: [20, 3] }], ['g', 'derange4', 57.6, 0, 0.8], ['g', 'derange4', 23, 0, 0.5], ['o', [42], 0.76, 7, 0.4], ['w', 88, 0.5]],
+    guns: [['se120_50t', [76.4, 13.4], 0, 0.1], ['se40t', [67.6, 39.4], 0, 0.1], ['se40t', [25.8, 19.6], 0, 0.1], ['se25t', 48.4, 0.7, 0.1], ['ukt3', 30.6, 0, 0.1], ['dcrail', 3, 0.5]],
+  },
+  {
+    id: 'spica66', name: 'HSwMS Spica', cls: 'Spica class', nation: 'Sweden', type: 'PT', role: 'Fast attack craft, torpedo', year: 1966, num: 'T121', dim: [42.7, 7.1, 1.6], t: [200, 235], kts: 40, power: '12,750 shp, 3 shafts, gas turbine', crew: 30, range: '500 nm at 30 kts',
+    blurb: 'Gas-turbine boats with six long torpedoes steered by wire, a bridge set far back and a radar-laid 57 mm gun. Denmark, Malaysia and Yugoslavia copied the pattern.',
+    hull: { z: [0, 1.9, 60, 2.2, 100, 3.1], rake: 2.8, stern: 'transom', sd: 0.8, sw: 0.7, ports: 0 },
+    parts: [['h', 10, 27, 0.4, 1.1], ['h', 21, 25, 0.3, 1.9], ['h', 27, 42.4, 0.48, 2.6, { r: 1 }], ['b', 31.4, 42, 0.48, 'late', 1, { top: 6.4 }], ['m', 28.8, 12, 'pole', { yards: [7.8, 1] }], ['g', 'm20', 33.4, 0, 0.6], ['r', [18], 0.6]],
+    guns: [['se57', 65.4, 0, 0.1], ['uk21s', [61, 43.6], 0.82, 0.05, { face: 4, arc: 2 }], ['uk21s', 18, 0.72, 0.05, { face: 6, arc: 3 }]], smooth: 1,
+  },
+  {
+    id: 'norrkoping', name: 'HSwMS Norrköping', cls: 'Norrköping class', nation: 'Sweden', type: 'PT', role: 'Fast attack craft, missile', year: 1985, num: 'R131', dim: [43.6, 7.1, 1.9], t: [220, 255], kts: 40.5, power: '12,900 shp, 3 shafts, gas turbine', crew: 28, range: '500 nm at 40 kts',
+    blurb: 'Twelve larger Spicas. From 1982 they gave up four of the six torpedoes for RBS 15 missiles and were called missile boats; six of them served into this century.',
+    hull: { z: [0, 2, 60, 2.2, 100, 3], rake: 2.6, stern: 'transom', sd: 0.8, sw: 0.7, ports: 0 },
+    parts: [['h', 19.6, 45, 0.56, 3, { r: 1 }], ['m', 27.4, 9.4, 'lattice', { at: 8.8, r: 1.4, yards: [] }], ['g', 'giraffe150', 28.4, 0, 9.2], ['m', 25.4, 13.6, 'pole', { yards: [11.6, 1] }], ['b', 35, 44.6, 0.52, 'late', 1, { top: 6.4 }], ['g', 'nlv200', 38.6, 0, 0.3]],
+    guns: [['se57', 64.4, 0, 0.1], ['rbs15', 12, 0.5, 0.1, { face: 20 }], ['uk21s', 54, 0.72, 0.05, { face: 6, arc: 3 }]], smooth: 1,
+  },
+  {
+    id: 'plejad', name: 'HSwMS Plejad', cls: 'Plejad class', nation: 'Sweden', type: 'PT', role: 'Motor torpedo boat', year: 1955, num: 'T102', dim: [48, 5.8, 1.6], t: [155, 170], kts: 37.5, power: '9,000 bhp, 3 shafts, diesel', crew: 33, range: '600 nm at 30 kts',
+    blurb: 'Eleven steel boats drawn from the German S-boat, with six torpedo tubes and two Bofors guns. They were the teeth of the Swedish coastal fleet until the gas turbines came.',
+    hull: { z: [0, 1.7, 60, 2.2, 100, 2.9], rake: 2, stern: 'transom', sd: 0.7, sw: 0.5, ports: 0 },
+    parts: [['h', 31, 41, 0.4, 0.9], ['h', 42, 47, 0.4, 2.2], ['h', 50, 66, 0.52, 2.4, { r: 1 }], ['b', 56, 65, 0.44, 'late', 1, { top: 6 }], ['m', 53, 12.6, 'pole', { yards: [9, 1.4] }], ['r', [35], 0.4]],
+    guns: [['se40_70', [76, 23.4], 0, 0.1], ['uk21s', [70, 46], 0.72, 0.05, { face: 6, arc: 3 }]],
+  },
+  {
+    id: 'alvsborg', name: 'HSwMS Älvsborg', cls: 'Älvsborg class', nation: 'Sweden', type: 'PG', role: 'Minelayer', year: 1971, num: 'M02', dim: [92.4, 14.7, 4], t: [2500, 2660], kts: 17, power: '4,200 bhp, 1 shaft, diesel', crew: 95, range: '6,000 nm at 12 kts',
+    blurb: 'A minelayer with room for three hundred mines that spent the peace as mother ship to the submarines. Chile bought her in 1997 as a depot ship for her own.',
+    hull: { z: [0, 4.4, 12, 4.4, 16, 6.6, 60, 6.8, 100, 8.8], rake: 4, stern: 'transom', sd: 0.7, sw: 0.6, ports: 2 },
+    parts: [['h', 32, 77, 0.76, 2.8, { deck: 1 }], ['h', 34, 48, 0.6, 2.4], ['f', 43.6, 16, 6.4, 5, { cap: 'flat' }], ['h', 56.6, 69, 0.64, 2.6], ['b', 58, 68, 0.6, 'late', 1, { top: 15 }], ['m', 60.6, 21, 'lattice', { at: 19.6, r: 2.2, yards: [16, 4] }], ['g', 'giraffe150', 60.6, 0, 20], ['g', 'nlv200', 65.4, 0, 0.4], ['k', 3, 0.3, 7, 9, 0.5], ['o', [52.4], 0.8, 7, 0.6], ['w', 92, 0.5]],
+    guns: [['se40_70', [74, 82.6], 0, 0.1], ['se40_70', 36, 0, 0.1], ['mineemc', 9, 0.74]], labels: { mine: 'Mine rails' },
+  },
+  NORGE,
+  {
+    ...NORGE, id: 'haarfagre', name: 'Tordenskjold', cls: 'Harald Haarfagre class', year: 1898, dim: [92.7, 14.8, 5.4], t: [3380, 3858], kts: 16.9, crew: 245, arm: [178, 50, 200],
+    blurb: 'Built on the Tyne when Norway was arming against a break with Sweden. The Germans took the two old sisters at Horten in 1940 and made them floating flak batteries, Thetis and Nymphe.',
+    hull: { ...NORGE.hull, z: [0, 3.6, 100, 4] },
+    parts: [['h', 29.6, 69.4, 0.7, 2.7, { deck: 1 }], ['h', 34, 68, 0.4, 1.8, { deck: 1 }], ['m', 32, 35.6, 'fight', { at: 14.6, r: 1, yards: [21, 3.4] }], ['f', 52.6, 18.2, 3.8, 3.4, { cap: 'flat' }], ['b', 62, 67.6, 0.5, 'open', 1, { top: 11.4 }], ['m', 65.4, 35.6, 'fight', { at: 15, r: 0.9, yards: [25, 5] }], ['o', [38.6, 45, 59], 0.56, 8, 0.6], ['l', [30.6], 0, 0.5], ['v', [47.6, 57], 0.24, 0.5]],
+    guns: [['no210_44', [74.4, 25.4], 0, 0.3], ['uk47_40p', [61, 49, 36], 0.88, 0.1], ['uk12pdr', [66, 55, 42], 0.62, 0.1]],
+  },
+  {
+    id: 'draug08', name: 'Draug', cls: 'Draug class', nation: 'Norway', type: 'DD', year: 1908, dim: [69.2, 7.3, 2.9], t: [540, 578], kts: 26.5, power: '8,000 ihp, 2 shafts, triple expansion', crew: 76, range: '700 nm at 17 kts',
+    blurb: 'Thirty-two years old, Draug stopped a German supply ship off Haugesund on 9 April 1940 and crossed to Britain with the crew aboard as prisoners.',
+    hull: { z: [0, 2.2, 74, 2.3, 83, 4.6, 100, 4.8], rake: 0, bow: 'plumb', stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
+    parts: [['h', 20, 28, 0.44, 2.3, { r: 1 }], ['m', 27, 18, 'pole', { rake: -0.4 }], ['l', [26], 0, 0.6], ['h', 45, 48, 0.36, 0.8], ['f', 46.8, 9, 2, 1.8, { cap: 'flat', rake: 0.3 }], ['f', 55.2, 9, 2.2, 1.8, { cap: 'flat', rake: 0.3 }], ['f', 61.4, 9, 2.2, 1.8, { cap: 'flat', rake: 0.3 }], ['f', 69.6, 9.8, 2.2, 1.8, { cap: 'flat', rake: 0.3 }], ['b', 74.6, 81, 0.7, 'fly', 1, { top: 7.4 }], ['m', 73.6, 24, 'pole', { rake: 0.8, yards: [15, 2] }], ['o', [37], 0.74, 7, 0.6], ['v', [51.4, 65.6], 0.24, 0.35]],
+    guns: [['uk12pdr', 85.6, 0, 0.1], ['uk12pdr', [66, 50], 0.84, 0.1], ['uk12pdr', 22.6, 0, 0.1], ['uk18s', 7.4, 0, 0.1], ['uk18s', 41.6, 0.8, 0.1]],
+  },
+  {
+    id: 'ofischer', name: 'Olfert Fischer', cls: 'Herluf Trolle class', nation: 'Denmark', type: 'BB', role: 'Coast defence ship', batch: ['ofischer', 'Olfert Fischer, 1905', 'The first two ships, with tall pole masts and lighter guns.'], year: 1905, dim: [82.9, 15.4, 5], t: [3400, 3592], kts: 15.5, power: '4,200 ihp, 2 shafts, triple expansion', crew: 254, range: '2,620 nm at 9 kts', arm: [195, 45, 190],
+    blurb: 'Copenhagen\'s floating defence, with two big guns in single turrets on a hull hardly above the water. Olfert Fischer ended as a target for naval aircraft in 1936.',
+    hull: { z: [0, 1.4, 86, 1.6, 91, 3.6, 100, 4], rake: 0, bow: 'plumb', stern: 'round', sd: 0.4, plank: true, full: 2.2 },
+    parts: [['h', 27.4, 72, 0.74, 3.2, { deck: 1, r: 2 }], ['h', 32, 67, 0.44, 1.8, { deck: 1 }], ['l', [33.6], 0, 0.6], ['m', 35.6, 36, 'pole', { at: 18, r: 0.7, yards: [17, 5] }], ['f', 54, 15.6, 3.4, 3, { cap: 'flat' }], ['b', 63.6, 69, 0.44, 'open', 1, { top: 10.6 }], ['m', 64.6, 36, 'fight', { at: 19, r: 0.7, yards: [17, 5] }], ['l', [68], 0, 0.6], ['o', [41.6, 48.6, 58], 0.6, 8, 0.7], ['v', [47.6, 58.4], 0.24, 0.5]],
+    guns: [['dk240_43', [76.4, 22.6], 0, 0.2], ['de15_45c', [67, 33], 0, 0], ['us57_45', [61, 53, 38], 0.62, 0.1]],
+  },
+  {
+    id: 'hekla', name: 'Hekla', cls: 'Hekla', nation: 'Denmark', type: 'CL', role: 'Small protected cruiser', year: 1891, dim: [70.6, 10.4, 3.5], t: [1300, 1300], kts: 17, power: '3,000 ihp, 2 shafts, triple expansion', crew: 156, range: '2,000 nm at 9 kts', arm: [0, 43, 0],
+    blurb: 'A cruiser hardly longer than a torpedo boat, with a gun at each end and four torpedo tubes. Gejser and Heimdal followed to nearly the same plan, and the three trained Danish sailors for a generation.',
+    hull: { z: [0, 3.1, 82, 3.1, 88, 3.4, 100, 3], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true },
+    parts: [['h', 21, 32.6, 0.62, 2.3, { deck: 1 }], ['h', 47, 60, 0.34, 1.6], ['h', 67.4, 80, 0.62, 2.3, { deck: 1 }], ['l', [26.6], 0, 0.8], ['m', 30, 29, 'pole', { at: 18.4, r: 0.6, yards: [] }], ['f', 55, 11.8, 3, 2.6, { cap: 'flat' }], ['b', 68.6, 73.6, 0.5, 'fly', 1, { top: 8.4 }], ['m', 74.8, 29, 'pole', { at: 18.4, r: 0.6, yards: [15.6, 4] }], ['o', [38, 52], 0.62, 7.5, 0.6], ['l', [61.8], 0, 2.4], ['v', [44.6, 64], 0.24, 0.5]],
+    guns: [['kr15_35', [83.6, 17.6], 0, 0.1], ['us57_45', [77, 30], 0.76, 0.1], ['uk47mm', [71, 24], 0.5, 0.1]],
+  },
+  {
+    id: 'willemoes', name: 'Willemoes', cls: 'Willemoes class', nation: 'Denmark', type: 'PT', role: 'Fast attack craft, missile', year: 1980, num: 'P549', dim: [46, 7.4, 1.8], t: [240, 260], kts: 38, power: '12,750 shp, 3 shafts, gas turbine and diesel', crew: 25, range: '400 nm at 36 kts',
+    blurb: 'Ten boats taken from the Swedish Spica but armed the American way, with Harpoon missiles and an Italian gun. Two could carry torpedoes besides, and all of them could swap missiles for mines.',
+    hull: { z: [0, 2.2, 50, 2.4, 100, 3.3], rake: 2.6, stern: 'transom', sd: 0.8, sw: 0.7, ports: 0 },
+    parts: [['h', 19.4, 51, 0.6, 2.7, { r: 1 }], ['m', 28.4, 9.6, 'lattice', { at: 9.4, r: 1.4, yards: [] }], ['m', 25, 13, 'pole', { yards: [11, 1] }], ['g', 'scanter', 28.8, 0, 9.8], ['g', 'nlv200', 36, 0, 1.6], ['b', 40, 50, 0.52, 'late', 1, { top: 6.8 }]],
+    guns: [['it76_62m', 64.4, 0, 0.1], ['harpoon', 13.6, 0.3, 0.05, { side: 1, face: 60 }], ['harpoon', 6.4, 0.3, 0.05, { side: -1, face: 60 }], ['uk21s', 55.4, 0.74, 0.05, { face: 6, arc: 3 }]], smooth: 1,
+  },
+  {
+    id: 'flyvefisken', name: 'Flyvefisken', cls: 'Flyvefisken class', nation: 'Denmark', type: 'PG', role: 'Multi-role vessel', year: 1995, num: 'P550', dim: [54, 9, 2.5], t: [320, 450], kts: 30, power: '5,680 shp gas turbine and 5,800 bhp diesels, 3 shafts', crew: 29, range: '2,400 nm at 18 kts',
+    blurb: 'Standard Flex: one hull with four wells into which a crane drops a gun, missiles, mine gear or a crane as the week demands. Fourteen did the work of twenty-two older boats.',
+    hull: { z: [0, 2.6, 28, 2.6, 42, 4.6, 100, 5], rake: 3.4, stern: 'transom', sd: 0.8, sw: 0.7, ports: 0 },
+    parts: [['h', 33, 45, 0.6, 3.4], ['h', 42.6, 67, 0.76, 2.4, { r: 1 }], ['b', 50, 66, 0.72, 'mod', 1, { top: 9.2 }], ['m', 47.6, 16, 'tower', { at: 15.4, r: 1.6, yards: [11, 2] }], ['g', 'trs3d', 47.6, 0, 16], ['g', 'nlv200', 57.6, 0, 0.6], ['g', 'scanter', 64, 0, 0.6], ['k', 26.4, 0, 4, -6, 0.4]],
+    guns: [['it76sr', 77, 0, 0.1], ['harpoon', 21.4, 0.3, 0.05, { side: 1, face: 90 }], ['harpoon', 17.8, 0.3, 0.05, { side: -1, face: 90 }], ['mk48vls', 8.6, 0, 0.1]], smooth: 1,
+  },
+  {
+    id: 'mhtromp', name: 'HNLMS Marten Harpertszoon Tromp', cls: 'Tromp, 1906', nation: 'Netherlands', type: 'BB', role: 'Coast defence ship', year: 1906, dim: [100.8, 15.2, 5.7], t: [5210, 5300], kts: 16.5, power: '6,400 ihp, 2 shafts, triple expansion', crew: 340, range: '3,000 nm at 10 kts', arm: [150, 50, 200],
+    blurb: 'An improved Koningin Regentes built for the Indies station, with her 15 cm guns in turrets. Her older sister Hertog Hendrik ended as the German flak ship Ariadne.',
+    hull: { z: [0, 5, 100, 5.8], rake: -1, bow: 'ram', stern: 'round', sd: 0.38, ports: 2, plank: true, full: 1.8 },
+    parts: [['h', 25, 40, 0.36, 1.4], ['m', 30.8, 40, 'fight', { at: 17, r: 0.8, yards: [26, 4] }], ['h', 45, 60, 0.36, 1.2], ['f', 55.6, 15, 3.4, 3, { cap: 'flat', rake: 0.2 }], ['h', 63.6, 73, 0.44, 2, { r: 1 }], ['b', 65.6, 71.6, 0.56, 'open', 1, { top: 10.6 }], ['m', 65, 40, 'fight', { at: 17, r: 0.8, yards: [26, 4] }], ['l', [70.6], 0, 0.6], ['o', [30, 40.6, 51], 0.7, 8.5, 0.8], ['o', [11.6], 0.66, 7, 0.8], ['v', [46, 49, 61.6], 0.24, 0.5]],
+    guns: [['dk240_43', [78.6, 19.4], 0, 0.3], ['de15_45', [69, 37], 0.88, 0], ['uk12pdr', [60, 55, 45.6, 26], 0.84, 0.1]],
+  },
+  {
+    id: 'deruyter53', name: 'HNLMS De Ruyter', cls: 'De Ruyter class', nation: 'Netherlands', type: 'CL', year: 1953, num: 'C801', dim: [187.3, 17.3, 6.7], t: [9529, 11850], kts: 32, power: '85,000 shp, 2 shafts', crew: 926, range: '6,900 nm at 12 kts', arm: [100, 25, 125],
+    blurb: 'Laid down in 1939 and finished to a new plan fourteen years later, with fully automatic guns that could fire at jets. Peru bought her in 1973; as Almirante Grau she was the last gun cruiser in service anywhere, until 2017.',
+    hull: { z: [0, 4.2, 25.4, 4.2, 27.4, 7, 100, 8.2], rake: 6, stern: 'cruiser', sd: 0.4, ports: 2 },
+    parts: [['h', 28.6, 75.6, 0.72, 2.6, { deck: 1 }], ['h', 32, 42, 0.44, 3], ['h', 33.6, 39, 0.34, 3], ['g', 'm45', 36.6, 0, 0.6], ['f', 47.6, 21, 7, 4.8, { cap: 'flat', base: 2.6 }], ['m', 47.4, 41, 'lattice', { at: 39.6, r: 4.4, yards: [26, 6] }], ['g', 'da02', 47.4, 0, 40], ['f', 57, 23.4, 7, 5, { cap: 'flat', base: 2.6 }], ['m', 56.6, 47, 'tower', { at: 42, r: 2.2, yards: [40, 5] }], ['g', 'lw01', 58.2, 0, 24.4], ['h', 61.4, 67.4, 0.96, 2.6, { deck: 1 }], ['h', 60, 74, 0.56, 2.8, { r: 1 }], ['b', 60.4, 72.4, 0.56, 'late', 2, { top: 19.4 }], ['g', 'm45', 63, 0, 2.4], ['g', 'm45', 69, 0, 0.6], ['g', 'zw01', 56.6, 0, 42.4], ['o', [52, 43.4], 0.74, 9, 0.6], ['r', [58], 0.76], ['w', 94, 0.5]],
+    guns: [['se152_53t', [88.6, 81, 23.4, 15.6], 0, [0.1, 3, 3, 0.2]], ['se57t', [74.6, 30.4], 0, 0.1], ['se57t', 64.4, 0.78, 0.1], ['se40_70', [54.6, 49, 41, 35], 0.62, 0.1]],
+  },
+];
