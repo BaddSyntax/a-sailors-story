@@ -128,7 +128,8 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'liberty', name: 'SS Jeremiah O\'Brien', cls: 'Liberty ship', nation: 'USA', era: 'WW2', type: 'AK', year: 1943,
     blurb: 'Ten thousand tons of cargo at eleven knots, built in weeks. The war at sea was fought over ships like this.',
     L: 134.57, B: 17.34, T: 8.46, std: 7176, full: 14245, speed: 11, power: '2,500 ihp, triple expansion', crew: 80, range: '17,000 nm at 11 kts',
-    belt: 0, deck: 0, turret: 0, tds: 0, hull: libertyHull, citadel: [-12, 12], superstr: [-9, 9, 7, 13], eye: 16, top: 25, turn: 700, accel: 0.02,
+    belt: 0, deck: 0, turret: 0, tds: 0, hull: lines(134.57, 17.34, { d: [[-65.3, 3.87], [-60.6, 5.38], [-52.5, 7.02], [-40.4, 8.06], [-26.9, 8.58], [-10.1, 8.67], [6.7, 8.67], [16.8, 9.37], [26.9, 8.35], [37, 6.7], [47.1, 4.76], [55.2, 3.01], [61.9, 1.46], [65.6, 0.48]],
+      w: [[-67.3, 1.04], [-60.6, 3.87], [-51.1, 6.35], [-39, 8.06], [-23.5, 8.67], [1.3, 8.58], [13.5, 9.54], [25.6, 7.15], [37, 4.66], [48.4, 2.38], [58.5, 0.65], [67.3, 0]], z: [[-67.28, 5.2], [-56, 4.6], [-40, 3.5], [38, 3.5], [52, 4.6], [67.28, 6.8]] }), citadel: [-12, 12], superstr: [-9, 9, 7, 13], eye: 16, top: 25, turn: 700, accel: 0.02,
     radar: [], searchlights: 1, smoke: true,
     mounts: [
       one('us5_38o', -60.5, 0, 8.2, 180, 140, 'main'), one('us3_50', 61, 0, 8.2, 0, 140, 'fwd'),
@@ -140,7 +141,8 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'toamaru', name: 'Toa Maru', cls: 'Kawasaki fast tanker', nation: 'Japan', era: 'WW2', type: 'AK', year: 1943,
     blurb: 'A fast fleet oiler carrying the fuel Japan went to war for. Deep, valuable, and she burns.',
     L: 160, B: 19.8, T: 8.8, std: 10051, full: 21000, speed: 18, power: '8,600 shp', crew: 90, range: '15,000 nm at 14 kts',
-    belt: 0, deck: 0, turret: 0, tds: 0.1, hull: toaHull, citadel: [-70, -45], superstr: [8, 24, 8, 14], eye: 16, top: 26, turn: 750, accel: 0.025,
+    belt: 0, deck: 0, turret: 0, tds: 0.1, hull: lines(160, 19.8, { d: [[-77.6, 3.99], [-72, 5.54], [-62.4, 7.72], [-48, 9.21], [-32, 9.8], [-12, 9.9], [8, 9.9], [20, 10.7], [32, 9.54], [44, 7.65], [56, 5.43], [65.6, 3.44], [73.6, 1.66], [78, 0.54]],
+      w: [[-80, 1.19], [-72, 3.99], [-60.8, 7.03], [-46.4, 9.21], [-28, 9.9], [1.6, 9.8], [16, 10.45], [30.4, 7.84], [44, 5.11], [57.6, 2.61], [69.6, 0.74], [80, 0]], z: [[-80, 5.6], [-41, 5.2], [-41, 2.7], [62, 2.9], [62, 5.8], [80, 7.2]] }), citadel: [-70, -45], superstr: [8, 24, 8, 14], eye: 16, top: 26, turn: 750, accel: 0.025,
     radar: [], searchlights: 1, smoke: false,
     mounts: [
       one('jp8_40', 71, 0, 9, 0, 140, 'fwd'), one('jp8_40', -73.5, 0, 9, 180, 140, 'main'),
