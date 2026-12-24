@@ -28,6 +28,18 @@ gun('se152_50', '152 mm/50 Bofors 1912 single', { cal: 152, len: 50, mass: 45.4,
 gun('se152_50t', '152 mm/50 Bofors 1912 twin', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 2, rounds: 300, size: 3.8, armor: 125 });
 gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7, v0: 900, maxElev: 45, maxRange: 25500, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
 gun('uk6_50s', '6"/50 Elswick, single turret', { cal: 152, len: 50, mass: 45.4, v0: 914, maxElev: 20, maxRange: 20100, rof: 5, barrels: 1, rounds: 100, size: 3.2, armor: 63 });
+gun('jp203_40t', '8"/40 Elswick twin', { cal: 203, len: 40, mass: 113.4, v0: 760, maxElev: 18, maxRange: 13200, rof: 1.2, barrels: 2, rounds: 160, size: 4, armor: 152 });
+gun('jp203_40', '8"/40 Elswick single', { cal: 203, len: 40, mass: 113.4, v0: 760, maxElev: 18, maxRange: 13200, rof: 1.2, barrels: 1, rounds: 80, size: 3, armor: 114 });
+gun('jp254_40', '10"/40 Elswick single', { cal: 254, len: 40, mass: 227, v0: 700, maxElev: 18, maxRange: 15000, rof: 0.8, barrels: 1, rounds: 70, size: 4.4, armor: 152 });
+gun('jp260_35', '26 cm/35 Krupp single', { cal: 260, len: 35, mass: 205, v0: 575, maxElev: 16, maxRange: 9500, rof: 0.4, barrels: 1, rounds: 50, size: 3.8, armor: 51 });
+gun('jp320_38', '32 cm/38 Canet single', { cal: 320, len: 38, mass: 450, v0: 650, maxElev: 12, maxRange: 12000, rof: 0.2, barrels: 1, rounds: 60, size: 5, armor: 102 });
+gun('jp120_40', '4.7"/40 QF Elswick single', { cal: 120, len: 40, mass: 20.4, v0: 655, maxElev: 18, maxRange: 9000, rof: 8, barrels: 1, rounds: 200, size: 1.9 });
+gun('jp120_40c', '4.7"/40 QF Elswick, sponson in the side', { cal: 120, len: 40, mass: 20.4, v0: 655, maxElev: 16, maxRange: 8600, rof: 8, barrels: 1, rounds: 200, size: 2.2, armor: 25 });
+gun('jp240_20c', '24 cm/20 Krupp in a battery port', { cal: 238, len: 20, mass: 140, v0: 450, maxElev: 12, maxRange: 5500, rof: 0.4, barrels: 1, rounds: 60, size: 3, armor: 203, train: 2 });
+gun('cn305_25t', '30.5 cm/25 Krupp twin', { cal: 305, len: 25, mass: 329, v0: 500, maxElev: 14, maxRange: 7800, rof: 0.25, barrels: 2, rounds: 100, size: 5, armor: 305 });
+gun('cn210_35t', '21 cm/35 Krupp twin', { cal: 209, len: 35, mass: 140, v0: 530, maxElev: 16, maxRange: 8400, rof: 0.5, barrels: 2, rounds: 100, size: 3.4, armor: 51 });
+gun('cn210_35', '21 cm/35 Krupp single', { cal: 209, len: 35, mass: 140, v0: 530, maxElev: 16, maxRange: 8400, rof: 0.5, barrels: 1, rounds: 50, size: 2.8, armor: 51 });
+gun('cn150_35', '15 cm/35 Krupp, small turret', { cal: 149, len: 35, mass: 51, v0: 530, maxElev: 20, maxRange: 8800, rof: 1.5, barrels: 1, rounds: 100, size: 2.4, armor: 13 });
 gun('ru130_55', '130 mm/55 Obukhov single', { cal: 130, len: 55, mass: 36.9, v0: 823, maxElev: 30, maxRange: 18290, rof: 6, barrels: 1, rounds: 150, size: 2.4 });
 gun('ru130_55c', '130 mm/55 Obukhov casemate', { cal: 130, len: 55, mass: 36.9, v0: 823, maxElev: 30, maxRange: 18290, rof: 6, barrels: 1, rounds: 150, size: 2.4, armor: 25 });
 gun('ru180_60', '180 mm/60 MK-1-180 single', { cal: 180, len: 60, mass: 97.5, v0: 920, maxElev: 45, maxRange: 37100, rof: 4, barrels: 1, rounds: 120, size: 4.2, armor: 76 });

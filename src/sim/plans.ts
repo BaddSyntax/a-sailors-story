@@ -11,7 +11,8 @@ import { PLANS_RUSSIA2 } from './plans_russia2.ts';
 import { PLANS_RUSSIA3 } from './plans_russia3.ts';
 import { PLANS_JAPAN4 } from './plans_japan4.ts';
 import { PLANS_ASIA } from './plans_asia.ts';
+import { PLANS_JAPAN5 } from './plans_japan5.ts';
 import { PLANS_USA } from './plans_usa.ts';
 
 /** Every ship built from a plan. One file for each nation. */
-export const FLEET_PLAN = fleetOf([...PLANS_USA, ...PLANS_BRITAIN, ...PLANS_FRANCE, ...PLANS_ITALY, ...PLANS_JAPAN, ...PLANS_JAPAN2, ...PLANS_JAPAN3, ...PLANS_JAPAN4, ...PLANS_ASIA, ...PLANS_RUSSIA, ...PLANS_RUSSIA2, ...PLANS_RUSSIA3, ...PLANS_EUROPE]);
+export const FLEET_PLAN = fleetOf([...PLANS_USA, ...PLANS_BRITAIN, ...PLANS_FRANCE, ...PLANS_ITALY, ...PLANS_JAPAN, ...PLANS_JAPAN2, ...PLANS_JAPAN3, ...PLANS_JAPAN4, ...PLANS_ASIA, ...PLANS_JAPAN5, ...PLANS_RUSSIA, ...PLANS_RUSSIA2, ...PLANS_RUSSIA3, ...PLANS_EUROPE]);
