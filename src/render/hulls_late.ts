@@ -1,4 +1,5 @@
 /** Warships of the present day, proportioned from side and top elevations: flush sides, closed masts, fixed arrays. */
+import { neustrashimy } from './hulls_rus3.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -91,22 +92,6 @@ export function gorshkov(c: ShipClass) {
   two((s) => { whip(y, -31.6, s * 5.4, 11, 10, s); whip(y, 4.6, s * 5.6, 14.4, 11, s); g.box(-38, s * 5.6, 11, 2, 1.4, 1.4, S, y.p.roof); crt(y, -10, s * 5.4, 9.3); g.box(12.4, s * 1.8, 14.4, 0.9, 0.9, 1.2, S, y.p.roof); }); canisters(y, [-24.4, -26], 6.2, 9.3);
   door(y, -46.7, 0, d(-47) + 0.1, 6.6, 5.3); aft(y, -56, 5.2, -47.6); sideNo(y, '454', 40, 5, 2.6, PALE); return finish(y, [-45, 14.8, 2], { water: 53, keep: [[-56, 0, 9], [23, 0, 9]], n: 34 });
 }
-/** Project 11540: long low hull, a stepped bridge with a pylon, and a lattice mainmast with the Fregat aerial over the hangar. */
-export function neustrashimy(c: ShipClass) {
-  const { y, g, d } = lay(c, { paint: 'ussr', side: hex(0x8697a0), deck: hex(0x74483c), rake: [9, 1.2] }), S = y.p.steel, Z = d(0);
-  // Forward island: three stepped decks, square windows in rows as on the ship.
-  const f1 = flush(y, 5.4, 27, 5.8, 9.2, { k: 0.9, t: 0.35, f: 0.6, cut: 2.4 }); openRail(y, f1, 9.2); const f2 = sym([[24.6, 2.8], [22.8, 5.2], [6.4, 5.5]]); house(y, f2, 9.1, 11.8, { lean: 0.15, glass: 10.2, ports: false }); const f3 = sym([[23, 2.6], [21.6, 4.9], [12.6, 5.2]]); house(y, f3, 11.7, 14.2, { lean: 0.15, ports: false }); glass(y, f3, 12.7, 13); house(y, quad(29.4, 0, 2.6, 3.2), d(29.4) - 0.2, d(29.4) + 2.9, { lean: 0.15 });
-  dish(y, 20, 0, 14.2, 1.35, 0, 1.3); two((s) => { g.box(18, s * 3.6, 14.2, 1, 1, 1.4, S, y.p.roof); platform(y, 20.6, s * 5.9, 11.6, 3, 1.8); });
-  // Foremast pylon with cross-trees and a pair of navigation radars.
-  g.prism(quad(11.6, 0, 4, 2.6), 11.7, 16.6, S, y.p.roof, K.STEEL, quad(11, 0, 2.2, 1.7)); g.prism(quad(11, 0, 1.6, 1.3), 16.6, 21, S, y.p.roof, K.STEEL, quad(10.6, 0, 0.8, 0.7)); for (const [z, w] of [[16.6, 5.4], [18.9, 3.8]]) { platform(y, 11, 0, z, 4.2, 4.4); two((s) => { g.tube([11, s * 1.4, z], [10.6, s * w, z + 0.4], 0.17, 0.12, S, 6); dome(g, 10.6, s * w, z + 0.4, 0.55, 1, WHITE); g.cyl(10.8, s * w * 0.66, z + 0.2, z + 1.4, 0.2, 0.16, WHITE); }); } bar(y, 13, 0, 16.8, 1.6); bar(y, 11.6, 0, 21.1, 1.4); pole(y, 7.4, 14, 23.4, [[20.8, 1.4]]); g.tube([7.4, 0, 16.4], [10, 0, 16.4], 0.2, 0.2, S, 6);
-  // First funnel behind the bridge, the open waist with its boats and Uran racks.
-  uptake(y, 3.2, Z + 0.1, 15.2, 2.7, 2.9, 2, 0.1); house(y, quad(-2.4, 0, 6.6, 3.4), Z - 0.1, Z + 2.9, { lean: 0.1 }); two((s) => { y.boat(3.6, s * 6.4, Z + 1.2, 7.4, 2.3); y.g.tube([1, s * 5, Z], [1, s * 6.4, Z + 3.6], 0.15, 0.12, S, 6); y.g.tube([6.2, s * 5, Z], [6.2, s * 6.4, Z + 3.6], 0.15, 0.12, S, 6); });
-  // After island: second funnel built into it, lattice mast above, then the hangar.
-  const a1 = flush(y, -34, -8.4, 5.6, 9.6, { k: 0.5, t: 0.4, f: 0.4, a: 0.6 }); openRail(y, a1, 9.6); house(y, quad(-16.6, 0, 7, 4.5), 9.5, 11.4, { lean: 0.2 }); uptake(y, -18.2, 11.3, 14.3, 3, 2.7, 2); lattice(y, -11.8, 0, 11.3, 21.6, 2.5, 1.2, 5, 0); for (const [z, w] of [[16.4, 4.6], [21.6, 3]]) { platform(y, -11.8, 0, z, 4, 4); two((s) => { g.tube([-11.8, s * 1.4, z], [-12.2, s * w, z + 0.4], 0.15, 0.1, S, 6); dome(g, -12.2, s * w, z + 0.4, 0.5, 0.9, WHITE); }); } panel(y, -11.8, 0, 23, 4.6, 3.6, 0.25, 0); pole(y, -16, 15, 27, [[24.6, 1.6]]); g.tube([-16, 0, 20.6], [-12.4, 0, 20.6], 0.2, 0.2, S, 6); dish(y, -8.6, 0, 16.6, 0.9, 0, 0.4);
-  g.cyl(-27.4, 0, 9.6, 11.2, 1.9, 1.7, S, y.p.roof, K.STEEL, 1, 20); dome(g, -27.4, 0, 11, 1.8, 2.8, WHITE, 24); for (let x = -31; x < -9; x += 3.1) inset(y, x, 7.3, 0.5, 0.5, y.hb(x) - 0.72, GLASS, K.GLASS); inset(y, -13.4, 6.6, 6, 2.2, y.hb(-13.4) - 0.68, shade(S, 0.5), K.SLAT);
-  two((s) => { whip(y, -24.4, s * 4.4, 9.6, 12, s); whip(y, -20.6, s * 4, 11.4, 11, s); whip(y, 21, s * 4, 14.2, 7, s); whip(y, 23, s * 2.6, 14.2, 7, s * 0.6); crt(y, -30.6, s * 3.6, 9.6); crt(y, 25.4, s * 3.8, 9.2); });
-  door(y, -33.6, 0, d(-34) + 0.1, 6.4, 3.6); aft(y, -45.6, 5.4, -34.6); g.box(-61, 0, d(-61) + 0.02, 5, 6, 0.06, DK, S); sideNo(y, '712', 42, 4.6, 2.6, PALE); return finish(y, [-33, 13.6, 2], { water: 51, keep: [[-45.6, 0, 9]] });
-}
 /** Type 055: flush from the bridge to the hangar, arrays let into the cut corners, a closed mast above and two broad uptakes. */
 export function nanchang(c: ShipClass) {
   const { y, g, d } = lay(c, { paint: 'plan', side: hex(0x969fa2), deck: hex(0x59636a), rake: [10, 1.6] }), S = y.p.steel, R = 12.6;
@@ -124,5 +109,5 @@ export function nanchang(c: ShipClass) {
 
 export const HULLS_LATE: Record<string, Entry> = {
   preble: { f: arleighburke, paint: 'usn80', funnels: [[4.7, 0, 21.4], [-14.6, 0, 21.4]] }, sachsen: { f: sachsen, paint: 'bund', funnels: [[-8.6, 0, 18]] }, dezeven: { f: dezeven, paint: 'bund', funnels: [[-5.2, 0, 18.2]] }, gorshkov: { f: gorshkov, paint: 'ussr', funnels: [[-17, 0, 13.6]] },
-  neustrashimy: { f: neustrashimy, paint: 'ussr', funnels: [[3.3, 0, 15.8], [-18.2, 0, 14.9]] }, nanchang: { f: nanchang, paint: 'plan', funnels: [[3.4, 0, 20.8], [-13, 0, 20]] },
+  neustrashimy: { f: neustrashimy, paint: 'ussr', funnels: [[4, 0, 13.8], [-16.6, 0, 12.8]] }, nanchang: { f: nanchang, paint: 'plan', funnels: [[3.4, 0, 20.8], [-13, 0, 20]] },
 };
