@@ -54,6 +54,11 @@ gun('uk6_26', '6"/26 BL Mk IV single', { cal: 152.4, len: 26, mass: 45.4, v0: 59
 gun('uk6_26c', '6"/26 BL Mk IV in a gunport', { cal: 152.4, len: 26, mass: 45.4, v0: 597, maxElev: 13, maxRange: 7200, rof: 1.5, barrels: 1, rounds: 100, size: 2.1, armor: 25 });
 gun('uk47_40p', '4.7"/40 QF Mk I, shield', { cal: 120, len: 40, mass: 20.4, v0: 647, maxElev: 20, maxRange: 9100, rof: 6, barrels: 1, rounds: 200, size: 2, armor: 25 });
 gun('uk47_40c', '4.7"/40 QF Mk I in a gunport', { cal: 120, len: 40, mass: 20.4, v0: 647, maxElev: 15, maxRange: 8200, rof: 6, barrels: 1, rounds: 200, size: 2, armor: 25 });
+gun('uk11ml', '11" 25-ton muzzle-loading rifle on a barbette', { cal: 279, len: 13, mass: 248, v0: 401, maxElev: 13, maxRange: 5100, rof: 0.5, barrels: 1, rounds: 60, size: 4, armor: 254 });
+gun('uk10mlt', '10" 18-ton muzzle-loading rifle twin', { cal: 254, len: 14, mass: 181, v0: 416, maxElev: 13, maxRange: 5200, rof: 0.6, barrels: 2, rounds: 120, size: 4.6, armor: 254 });
+gun('uk9mlt', '9" 12-ton muzzle-loading rifle twin', { cal: 229, len: 14, mass: 115, v0: 433, maxElev: 13, maxRange: 5000, rof: 0.6, barrels: 2, rounds: 120, size: 4, armor: 254 });
+gun('uk64c', '64 pdr muzzle-loading rifle, broadside', { cal: 160, len: 16, mass: 29, v0: 381, maxElev: 12, maxRange: 3700, rof: 1.2, barrels: 1, rounds: 80, size: 1.9, ap: false, train: 2 });
+gun('uk5_25c', '5"/25 BL Mk II, broadside', { cal: 127, len: 25, mass: 22.7, v0: 533, maxElev: 13, maxRange: 5900, rof: 2, barrels: 1, rounds: 100, size: 1.9, train: 3 });
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);
 like('uk14t', 'uk18b', { name: '14" submerged tube', range: 550, speed: 24, warhead: 45, tubes: 1, rounds: 4, engage: 400 } as Partial<Weapon>);
 like('uk18s', 'det1', { name: '18" single deck tube', speed: 30, range: 1500, warhead: 90, engage: 1100, rounds: 2 } as Partial<Weapon>);
