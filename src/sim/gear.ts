@@ -225,6 +225,7 @@ const LIST: Gear[] = [
   G('marestail', 'MG-325 Vega (Mare Tail)', 'sonar', 'USSR', 1969, 2.9, 2.5, 'fixed', 'Towed variable-depth sonar', 15, 'The hoist on the stern of Krivak, Kara, Moskva and Kiev.'),
   G('foaltail', 'MG-329 (Foal Tail)', 'sonar', 'USSR', 1972, 1.2, 2.3, 'fixed', 'Dipping sonar', 7, 'A helicopter\'s dipping sonar on a small davit, for Turya, Stenka, Pauk and Grisha.'),
   G('sharkgill', 'MGK-503 Skat (Shark Gill)', 'sonar', 'USSR', 1977, 7.4, 7.2, 'fixed', 'Submarine bow array', 90, 'The great drum of hydrophones in the bow of Victor III, Akula, Sierra, Oscar and Typhoon.'),
+  G('kdp', 'KDP director post', 'director', 'USSR', 1937, 6, 3, 'track', 'Gun director', 25, 'Round armoured post with two rangefinders one above the other. Kirov class cruisers and the 1930s destroyers.'),
   // Britain and western Europe
   G('t279', 'Type 279', 'radar', 'Britain', 1940, 3.6, 2, 'spin', 'Air search', 139, 'Early British air warning set, one light frame of long dipoles on each mast. King George V, the older battleships and many cruisers.'),
   G('t281', 'Type 281', 'radar', 'Britain', 1940, 3.5, 2.9, 'spin', 'Air search', 194, 'Improved air warning set with two stacked pairs of dipoles in an H-shaped frame. The usual big-ship set from 1941 onward.'),
@@ -355,6 +356,9 @@ const LIST: Gear[] = [
   G('scanter', 'Scanter Mil / 2001', 'nav', 'Denmark', 1990, 3.6, 0.52, 'spin', 'Surface search and helicopter control', 89, 'A wide slotted bar for search close to the sea and for helicopter control. Danish ships and many allied frigates.'),
   G('ceafar', 'CEAFAR', 'radar', 'Australia', 2010, 2.6, 3, 'fixed', 'Phased array', 200, 'Flat plates all round a tall faceted mast, half of them for search and half for guidance. Modernised Anzac class, and chosen for the Hunter class.'),
   G('mfstar', 'EL/M-2248 MF-STAR', 'radar', 'Israel', 2014, 3, 3, 'fixed', 'Four-face phased array', 450, 'One of four square faces on the mast. Indian Kolkata and Visakhapatnam classes and the Israeli Sa\'ar 6.'),
+  G('frdct', '12 m director, French', 'director', 'France', 1936, 9, 3, 'track', 'Main battery director', 35, 'The big faceted director with stereo rangefinder on the towers of Dunkerque and Richelieu.'),
+  G('frdct5', '5 m director, French', 'director', 'France', 1934, 5, 2.4, 'track', 'Gun director', 22, 'Smaller French director with a 5 m rangefinder, on the bridges of large destroyers and cruisers.'),
+  G('nldct', 'Hazemeyer cruiser director', 'director', 'Netherlands', 1936, 5, 2.8, 'track', 'Main battery director', 25, 'Dutch director and rangefinder house on top of the tower of De Ruyter.'),
   // Germany, Japan, Italy and China
   G('fumo21', 'FuMO 21', 'radar', 'Germany', 1941, 6, 1.5, 'track', 'Surface search and ranging', 20, 'A long low mattress on a small turning base. Light cruisers and destroyers in the middle of the war.'),
   G('fumo23', 'FuMO 23 Seetakt', 'radar', 'Germany', 1941, 4, 2.2, 'track', 'Surface search and ranging', 25, 'A 4 m by 2 m mattress on the front of the rangefinder cupolas. Bismarck had three of them.'),
@@ -431,5 +435,6 @@ const LIST: Gear[] = [
   G('t984ew', 'Type 984 jammer', 'ew', 'China', 1995, 1.4, 1.5, 'fixed', 'Jamming', undefined, 'A flat box with square and round windows, on each side of the superstructure of Chinese destroyers.'),
   G('cnsat', 'Satellite aerial', 'comms', 'China', 1996, 2, 2.05, 'fixed', 'Satellite communications, in a dome', undefined, 'A white dome for the satellite link, usually two or more on modern Chinese ships.'),
   G('sjd', 'SJD-9 bow sonar', 'sonar', 'China', 2004, 3.2, 2.8, 'fixed', 'Bow sonar', 18, 'Bow sonar of the Type 052 series and Type 054A frigates, developed from a French set.'),
+  G('itdct', 'Italian director tower', 'director', 'Italy', 1935, 5, 2.8, 'track', 'Main battery director', 25, 'Two round houses one on the other, the rangefinder in the lower one. Battleships, cruisers and destroyers of the 1930s.'),
 ];
 export const GEARS: Record<string, Gear> = Object.fromEntries(LIST.map((g) => [g.id, g]));

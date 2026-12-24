@@ -10,7 +10,7 @@ import { MSL } from './mounts_msl.ts';
 import { ASW } from './mounts_asw.ts';
 
 /** A weapon mount: `base` trains, `barrel` also elevates about its trunnion. All face +x. */
-export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** nothing runs back when it fires */ rigid?: boolean; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
+export interface MountModel { base: Geo; barrel: Geo | null; ys: number[]; tx: number; tz: number; muzzle: number; /** only a stand-in block, no drawing of its own */ plain?: boolean; /** nothing runs back when it fires */ rigid?: boolean; /** vertical launch tubes, and the hatch that covers each; the hatch turns about its forward edge */ cells?: P2[]; lid?: Geo; hinge?: number; lidZ?: number }
 export interface Paint { steel: V3; roof: V3; dark: V3 }
 export const PAINT: Record<string, Paint> = {
   USA: { steel: hex(0x8592a0), roof: hex(0x748190), dark: hex(0x1d2024) },
@@ -44,5 +44,5 @@ export function barrel(len: number, r0: number, r1: number, col: V3, bag = 0, br
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
   const key = id + nation; let m = cache.get(key); if (m) return m; const p = PAINT[nation] ?? PAINT.USA;
-  m = (LIGHT[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? plain(id, p); cache.set(key, m); return m;
+  m = (LIGHT[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; cache.set(key, m); return m;
 }
