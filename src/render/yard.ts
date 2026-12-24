@@ -140,7 +140,8 @@ export class Yard {
       let a: V3 | null = null; for (let i = 0; i <= 8; i++) { const t = (i / 8) * Math.PI / 2, x = tip - 3.2 + 3.05 * Math.sin(t), y = s * 2.45 * Math.pow(Math.cos(t), 0.8), z = this.z(x), b: V3 = [x, y, z + 1.05]; g.tube([x, y, z], b, 0.045, 0.045, lite, 4); if (a) { g.tube(a, b, 0.035, 0.035, lite, 4, K.STEEL, false); if (modern) g.quad([a[0], a[1], a[2] - 1.05], [x, y, z], b, a, p.steel, K.STEEL); } a = b; }
     }
     g.tube([tip - 1.2, 0, 10.7], [tip + 0.12, 0, 10.75], 0.42, 0.5, p.steel, 14); g.tube([tip + 0.1, 0, 10.75], [tip + 0.14, 0, 10.75], 0.3, 0.3, p.dark, 12, K.DARK); g.tube([tip - 2.2, 0, 11.2], [tip - 1.7, 0, 16.5], 0.07, 0.04, lite, 5);
-    for (let i = -7; i < 7; i++) { const q = (j: number, r: number): P2 => { const a = (j / 7) * 0.62; return [59 + Math.cos(a) * r, Math.sin(a) * r]; }, a = q(i, 21), b = q(i + 1, 21); g.prism([a, b, q(i + 1, 21.25), q(i, 21.25)], this.z(76) - 0.4, this.z(79) + 1.35, p.steel, lite); }
+    let end = 0.62; while (Math.sin(end) * 21.25 > this.hb(59 + Math.cos(end) * 21) - 0.9) end -= 0.01; // breakwater, stopping short of the deck edge
+    for (let i = -7; i < 7; i++) { const q = (j: number, r: number): P2 => { const a = (j / 7) * end; return [59 + Math.cos(a) * r, Math.sin(a) * r]; }, a = q(i, 21), b = q(i + 1, 21); g.prism([a, b, q(i + 1, 21.25), q(i, 21.25)], this.z(76) - 0.4, this.z(79) + 1.35, p.steel, lite); }
     g.box(116, 0, this.z(116), 1.8, 1.4, 0.35, p.steel, shade(p.roof, 1.2));
   }
   breakwater(x: number, reach: number, h = 1.2) { for (const s of [1, -1]) { const y = s * (this.hb(x - reach) - 1.2), a: V3 = [x, 0, 0], b: V3 = [x - reach, y, 0]; const z0 = this.z(x), n = Math.hypot(reach, y), nx = Math.abs(y) / n, ny = (s * reach) / n; this.g.prism([[a[0], a[1]], [b[0], b[1]], [b[0] - nx * 0.22, b[1] - ny * 0.22], [a[0] - 0.24, a[1]]], z0 - 0.4, z0 + h, this.p.steel, shade(this.p.steel, 1.3)); } }

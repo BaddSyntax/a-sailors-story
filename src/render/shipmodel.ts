@@ -190,7 +190,7 @@ export class ShipModel {
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(el * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -el * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.doors.length) {
-        const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], k = doorsOpen(s.elev, s.recoil), o = this.o; o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); D.forEach((r, j) => { this.q.position.set(r.x - (r.turn ? 0 : k * 1.2), r.y, r.z - (r.turn ? 0 : k * 0.5)); this.q.rotation.set(r.turn * k, 0, 0); this.q.updateMatrix(); g.doors[j].setMatrixAt(i, this.m.multiplyMatrices(o.matrix, this.q.matrix)); }); }); for (const q of g.doors) q.instanceMatrix.needsUpdate = true;
+        const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], k = doorsOpen(s.elev, s.recoil), o = this.o; o.position.set(d.x, d.y, d.z); o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -s.brg); o.updateMatrix(); D.forEach((r, j) => { this.q.position.set(r.x, r.y, r.z); this.q.rotation.set(r.turn * k, r.pitch, 0); this.q.updateMatrix(); g.doors[j].setMatrixAt(i, this.m.multiplyMatrices(o.matrix, this.q.matrix)); }); }); for (const q of g.doors) q.instanceMatrix.needsUpdate = true;
       }
       if (g.lids && g.lids.visible) {
         const { cells, hinge, lidZ } = g.model, n = cells!.length;

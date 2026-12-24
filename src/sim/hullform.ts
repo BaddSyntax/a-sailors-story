@@ -30,6 +30,7 @@ export class HullForm {
     // Fair the widths; heights keep their steps.
     const st = this.st; for (let k = 0; k < 4; k++) for (const f of ['d', 'w'] as const) { let was = st[0][f]; for (let j = 1; j < st.length - 1; j++) { const v = st[j][f]; st[j][f] = (was + 2 * v + st[j + 1][f]) / 4; was = v; } }
     for (let j = 1; j < st.length; j++) if (st[j].x === st[j - 1].x) { st[j].low = st[j - 1].low = Math.min(st[j].z, st[j - 1].z); for (const f of ['d', 'w'] as const) st[j][f] = st[j - 1][f] = (st[j][f] + st[j - 1][f]) / 2; } // both sides of a step meet
+    if (o.tri) for (const q of st) q.w *= o.tri[0];
   }
   /** Shift of the stem (towards the stern) at a height, m. */
   stem(z: number) {
@@ -57,6 +58,7 @@ export class HullForm {
     if (tw) { const O = this.ty + s.w * this.tk * this.slim; for (let i = 0; i <= ROWS; i++) { const u = i < ROWS ? u0 + (1 - u0) * Math.pow(SIN[i], this.slim < 1 ? 1 : 2 / n) : u0; r.push(P(this.ty + this.arm(s, u), -D * u)); } for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) { const z = 0.5 + (s.z - 0.5) * h; r.push(P(O + (Math.max(s.d, 0.03) - O) * Math.min(1, Math.max(0, (z - 0.5) / Math.max(0.5, tw[1] - 0.5))), z)); } return r; }
    
     for (let i = 0; i < ROWS; i++) { const u = u0 + (1 - u0) * Math.pow(SIN[i], 2 / n); r.push(P(s.w * this.out(n, u), -D * u)); } r.push(P(s.w * this.out(n, u0), -D * u0));
+    if (this.o.tri) { const h = this.o.tri[1], a = Math.min(s.w * 1.12, s.d), k = h + 0.8; for (const [y, z] of [[s.w, 0.5], [(s.w + a) / 2, h - 0.6], [a, h], [s.d, k], [s.d, (k + s.z) / 2], [s.d, s.z]]) r.push(P(y, z)); return r; }
     for (const h of [0, 0.2, 0.4, 0.6, 0.8, 1]) { const z = 0.5 + (s.z - 0.5) * h, e = s.low === undefined ? h : Math.min(1, (z - 0.5) / Math.max(0.1, s.low - 0.5)); r.push(P(s.w + (s.d - s.w) * Math.pow(e, fl), z)); } return r;
   }
   private wide(x: number) { let i = 1; const st = this.st; while (i < st.length - 1 && st[i].x < x) i++; const a = st[i - 1], b = st[i]; return a.w + (b.w - a.w) * Math.max(0, Math.min(1, (x - a.x) / (b.x - a.x || 1))); }
@@ -64,10 +66,16 @@ export class HullForm {
   half(x: number, z: number) { if (this.o.disc) { const r = this.round(z) * this.plan.dim[1] * 0.4925; return Math.sqrt(Math.max(0, r * r - x * x)); } if (this.o.twin) return this.ty + this.arm({ x, w: this.wide(x) }, Math.max(0, -z) / this.keel(x)); return this.wide(x) * this.out(this.shape(x), Math.max(0, -z) / this.keel(x)); }
   /** Turn of the bilge at x: half breadth and height. */
   bilge(x: number): [number, number] { const k = Math.pow(0.5, 1 / this.shape(x)); return [this.wide(x) * k, -this.keel(x) * k]; }
+  /** Side hulls of a trimaran: rings from the after to the fore end, keel to deck underside, for one side. */
+  amas(q: number): P3[][] {
+    const [, h, f, t, b] = this.o.tri!, [L, B, T] = this.plan.dim, x0 = (f / 100 - 0.5) * L, x1 = (t / 100 - 0.5) * L, y = B / 2 - b / 2 - 0.35, D = T * 0.62, out: P3[][] = [];
+    for (let i = 0; i <= 24; i++) { const u = i / 24, w = (b / 2) * (u < 0.5 ? 1 : Math.max(0.02, 1 - Math.pow((u - 0.5) / 0.5, 2.2))), r: P3[] = [], lean = (z: number) => (u > 0.6 ? ((h + 0.7 - z) / (h + 0.7 + D)) * -((u - 0.6) / 0.4) * 5 : 0); for (const [k, z] of [[0, -D], [0.55, -D * 0.8], [0.9, -D * 0.4], [1, -0.4], [1, 0.5], [1, h + 0.7]]) r.push([x0 + (x1 - x0) * u + lean(z), q * (y + w * k), z]); for (let j = r.length - 1; j >= 1; j--) r.push([r[j][0], q * 2 * y - r[j][1], r[j][2]]); r.push([...r[0]] as P3); out.push(r); } return out;
+  }
   /** Tonnes of sea water the drawn body pushes aside. */
   tonnes() {
     let v = 0, last: P3[] | null = null; for (const s of this.st) { const r = this.ring(s, 1).slice(0, ROWS + 2), m = r[ROWS], e = r[ROWS + 1], k = -m[2] / (e[2] - m[2]); r[ROWS + 1] = [m[0] + (e[0] - m[0]) * k, m[1] + (e[1] - m[1]) * k, 0]; if (this.o.twin) for (const c of r) c[1] = 2 * (c[1] - this.ty); // both sides of each hull
       if (last) for (let i = 0; i <= ROWS; i++) { const a = last[i], b = last[i + 1], c = r[i], d = r[i + 1]; v += ((a[1] + b[1] + c[1] + d[1]) / 4) * ((c[0] + d[0] - a[0] - b[0]) / 2) * ((b[2] + d[2] - a[2] - c[2]) / 2); } last = r; }
+    if (this.o.tri) { const [, , f, t, b] = this.o.tri, [L, , T] = this.plan.dim; v += ((t - f) / 100) * L * b * T * 0.62 * 0.6; }
     return v * 2 * 1.025;
   }
 }
