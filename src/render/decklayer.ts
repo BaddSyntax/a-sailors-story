@@ -1,3 +1,4 @@
+import { liftShape } from './liftshape.ts';
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
@@ -39,8 +40,10 @@ function hangarGeo(c: ShipClass, d: Deck) {
 /** Rotors and propellers of an aircraft with its engines running on deck. */
 const live = new Map<string, Mover[]>();
 const running = (id: string) => { let l = live.get(id); if (!l) live.set(id, (l = PLANES[id].kind === 'jet' ? [] : [...rotors(id), ...plane(id, 'run').movers])); return l; };
+/** The plate of a lift with a cut corner, about its own middle; or what is left of the rectangle beside it. */
+const slab = (l: { x: number; y: number; l: number; w: number; cut?: number }, m: number, h: number, rest = false) => { const p = liftShape(l, m).map(([x, y]) => new THREE.Vector2(x - l.x, y - l.y)), s = Math.sign(l.y) || 1, q = rest ? [new THREE.Vector2(l.l / 2, (-s * l.w) / 2), ...p.filter((v) => v.x > l.l / 2 - l.cut! - 0.3 && v.y * s < l.w * 0.4)] : p, g = new THREE.ExtrudeGeometry(new THREE.Shape(q), { depth: h, bevelEnabled: false }); g.translate(0, 0, -h / 2); return g; };
 /** A lift well or hangar: what is seen through the hole, and the plate that rides up and down. */
-interface Well { cut: [THREE.Vector3, THREE.Vector3]; in: THREE.Group; plate: THREE.Mesh | null; depth: number; open: number }
+interface Well { /** the door in the ship's side, for a lift at the edge */ door?: [THREE.Vector3, THREE.Vector3]; cut: [THREE.Vector3, THREE.Vector3]; in: THREE.Group; plate: THREE.Mesh | null; depth: number; open: number }
 interface Batch { m: THREE.InstancedMesh; n: number }
 /** Aircraft on the flight deck, on the lifts, and below when the hangar is open to view. */
 export class DeckLayer {
@@ -52,8 +55,9 @@ export class DeckLayer {
     this.wells = sp.lifts.map((l) => {
       const g = new THREE.Group(); g.visible = false; this.root.add(g); const box = (x: number, y: number, z0: number, z1: number, lx: number, ly: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(lx, ly, z1 - z0), dark); m.position.set(x, y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); };
       if (l.door !== undefined) { const s = SHEDS[c.id], w = s.w! / 2, h = s.h!; box(l.door + 7.6, l.y, sp.z - 0.04, sp.z + h + 0.1, 16.2, w * 2 + 0.2); return { cut: [V(l.door - 1.1, l.y - w, sp.z), V(l.door + 15.6, l.y + w, sp.z + h)], in: g, plate: null, depth: 0, open: 0 }; }
-      const depth = sp.z - sp.hangar.z, side = Math.abs(l.y) + l.w / 2 > sp.hangar.half + 3, m = new THREE.Mesh(new THREE.BoxGeometry(l.l - 0.1, l.w - 0.1, 0.4), plate!); m.receiveShadow = m.castShadow = true; m.position.set(l.x, l.y, sp.z - 0.17); g.add(m);
-      if (!side) box(l.x, l.y, sp.hangar.z - 0.5, sp.z - 0.02, l.l + 0.1, l.w + 0.1); return { cut: [V(l.x - l.l / 2, l.y - l.w / 2, sp.hangar.z - 0.4), V(l.x + l.l / 2, l.y + l.w / 2, sp.z + 0.3)], in: g, plate: m, depth, open: 0 };
+      const depth = sp.z - sp.hangar.z, side = Math.abs(l.y) + l.w / 2 > sp.hangar.half + 3, m = new THREE.Mesh(l.cut ? slab(l, 0.05, 0.4) : new THREE.BoxGeometry(l.l - 0.1, l.w - 0.1, 0.4), plate!); m.receiveShadow = m.castShadow = true; m.position.set(l.x, l.y, sp.z - 0.17); g.add(m); if (l.cut) { /* the deck beside the cut corner stays where it is */ const k = new THREE.Mesh(slab(l, 0, 0.4, true), plate!); k.position.set(l.x, l.y, sp.z - 0.22); g.add(k); }
+      if (!side) box(l.x, l.y, sp.hangar.z - 0.5, sp.z - 0.02, l.l + 0.1, l.w + 0.1); /* a lift at the edge takes the edge of the deck down with it, and a door opens in the side behind it */ const e = side ? Math.sign(l.y) : 0, y0 = l.y - l.w / 2 - (e < 0 ? 1.7 : 0), y1 = l.y + l.w / 2 + (e > 0 ? 1.7 : 0), B = c.B / 2, hz = sp.hangar.z, dl = l.l * 0.4, d0 = Math.min(Math.abs(l.y) - l.w / 2, B) - 9; if (e) box(l.x, e * (d0 + 4.6), hz - 0.05, hz + 6.2, dl * 2, 9);
+      return { cut: [V(l.x - l.l / 2, y0, hz - 0.4), V(l.x + l.l / 2, y1, sp.z + 0.3)], door: e ? [V(l.x - dl, Math.min(e * (d0 + 1), e * (B + 1.5)), hz), V(l.x + dl, Math.max(e * (d0 + 1), e * (B + 1.5)), hz + 6)] : undefined, in: g, plate: m, depth, open: 0 };
     }); if (sp.launch.some((l) => l.cat)) { this.steam = new Puffs(260); this.flame = new THREE.InstancedMesh(flameGeo(), flameMat(), 24); this.flame.frustumCulled = false; this.flame.renderOrder = 5; this.root.add(this.steam.mesh, this.flame); } this.pose(this.first, 0);
   }
   private put(k: string, geo: () => THREE.BufferGeometry, dim: number) {
@@ -110,7 +114,7 @@ export class DeckLayer {
     if (this.hangar && !this.room) { this.room = new THREE.Mesh(hangarGeo(this.c, d), mat!); this.room.castShadow = this.room.receiveShadow = true; this.root.add(this.room); } if (this.room) this.room.visible = this.hangar;
     d.lifts.forEach((l, i) => {
       const w = this.wells[i], shed = !w.plate; w.open = shed ? Math.max(0, Math.min(1, w.open + (l.who >= 0 ? dt : -dt) / 3)) : l.low; w.in.visible = !this.hangar && w.open > 0.005; if (w.plate) w.plate.position.z = sp.z - 0.17 - l.low * w.depth;
-      if (w.in.visible && n < 4) { u.uCutA.value[n].copy(w.cut[0]); u.uCutB.value[n].copy(w.cut[1]); if (shed) u.uCutB.value[n].z = sp.z + (w.cut[1].z - sp.z) * w.open; n++; }
+      if (w.in.visible && n < 4) { u.uCutA.value[n].copy(w.cut[0]); u.uCutB.value[n].copy(w.cut[1]); if (shed) u.uCutB.value[n].z = sp.z + (w.cut[1].z - sp.z) * w.open; n++; if (w.door && n < 4) { u.uCutA.value[n].copy(w.door[0]); u.uCutB.value[n].copy(w.door[1]); n++; } }
     }); u.uCuts.value = n;
     for (const p of d.planes) {
       if (this.hangar) { if (p.low < 0.02 || (p.st === 'hangar' && !slotAt(h, p.slot).shown)) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
