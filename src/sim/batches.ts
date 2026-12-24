@@ -30,6 +30,7 @@ export const BATCHES: Record<string, Batch> = {
   kashin: ['kashin', 'As built', 'Two twin Volna launchers, four turbine funnels, no missiles against ships.'], kronstadt: ['kresta1', 'Kresta II', 'Turned against submarines: Rastrub missiles in the same places, the Shtorm system and a three-dimensional radar.'],
   kotlin: ['kotlin', 'As built', 'Gun and torpedo destroyer: four 130 mm, sixteen 45 mm and ten tubes.'], kildin: ['kildin', 'As built', 'One great rail aft for the KSShch missile.'], kanin: ['krupnyy', 'Kanin, 57A', 'Rebuilt with Volna against aircraft aft, twelve homing torpedoes and a helicopter deck; the anti-ship missiles went ashore.'], skoryy: ['skoryy', 'As built', 'Two banks of tubes, an old 85 mm turret and light flak.'],
   kirov: ['kirov', 'Kirov', 'The first: two single 100 mm guns, Osa launchers, eight Gatlings and a reloading launcher for Metel missiles on the bow.'], sverdlov: ['sverdlov', 'As built', 'Gun cruiser: twelve 152 mm in four turrets.'],
+  polnocny: ['polnocnya', 'Polnocny B', 'Two gun mounts, a longer house and stronger bow doors.'],
   udaloy: ['udaloy', 'Udaloy I', 'Submarine hunter with eight Rastrub missiles and two helicopters.'], sovremennyy: ['sovremennyy', '956', 'As designed, with the first Moskit in short tubes.'],
 };
 /** The flight or batch of a ship, if her class had several. */
