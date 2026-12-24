@@ -47,11 +47,11 @@ export const SHIPS: Record<string, ShipClass> = {
     belt: 320, deck: 95, turret: 360, tds: 0.62, hull: bisHull, citadel: [-85, 85], superstr: [-50, 38, 10, 20], eye: 36, top: 48, turn: 870, accel: 0.045,
     radar: [{ name: 'FuMO 23 Seetakt', range: 18, h: 30, fc: false }], sonar: { active: 0, passive: 9000 }, searchlights: 7, smoke: true,
     mounts: [
-      { w: 'de38_52', x: 70.6, y: 0, z: 7.4, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: 52.4, y: 0, z: 9.9, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: -58.6, y: 0, z: 10, face: 180, arc: 145, b: 'main' }, { w: 'de38_52', x: -76.6, y: 0, z: 7, face: 180, arc: 145, b: 'main' },
+      { w: 'de38_52', x: 70.6, y: 0, z: 7.4, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: 52.4, y: 0, z: 10.5, face: 0, arc: 145, b: 'main' }, { w: 'de38_52', x: -58.6, y: 0, z: 10.5, face: 180, arc: 145, b: 'main' }, { w: 'de38_52', x: -76.6, y: 0, z: 7, face: 180, arc: 145, b: 'main' },
       ...pair('de15_55', 26, 13.2, 6.1, 60, 80, 'sec'), ...pair('de15_55', 7.2, 15, 6.1, 90, 75, 'sec'), ...pair('de15_55', -24, 14.6, 6.1, 115, 80, 'sec'),
       ...pair('de105_65', 18.6, 13, 7.9, 80, 80, 'flak'), ...pair('de105_65', -0.6, 13.4, 7.9, 90, 80, 'flak'), ...pair('de105_65', -32, 12, 7.9, 100, 80, 'flak'), ...pair('de105_65', -42.6, 11.6, 7.9, 110, 80, 'flak'),
-      ...pair('de37', 36.4, 3.8, 12.8, 60, 95, 'aa37'), ...pair('de37', 20.6, 6.2, 14.5, 85, 85, 'aa37'), ...pair('de37', -29.6, 5, 12.1, 95, 80, 'aa37'), ...pair('de37', -42.2, 2.4, 12.9, 125, 90, 'aa37'),
-      ...pair('de20', 27.4, 6.8, 12.8, 60, 90, 'aa20'), ...pair('de20', 11.6, 6, 14.5, 90, 85, 'aa20'), ...pair('de20', -21, 5.8, 12.1, 90, 85, 'aa20'), ...pair('de20', -34, 5.2, 10.3, 100, 85, 'aa20'), ...pair('de20', -44.6, 3.6, 10.3, 120, 85, 'aa20'), ...pair('de20', 39.4, 2.6, 12.8, 60, 85, 'aa20'),
+      ...pair('de37', 36.4, 3.8, 12.8, 60, 95, 'aa37'), ...pair('de37', 20.6, 6.2, 14.5, 85, 85, 'aa37'), ...pair('de37', -29.6, 5.2, 12.1, 95, 80, 'aa37'), ...pair('de37', -42.2, 2.4, 12.9, 125, 90, 'aa37'),
+      ...pair('de20', 27.4, 6.8, 12.8, 60, 90, 'aa20'), ...pair('de20', 11.6, 6, 14.5, 90, 85, 'aa20'), ...pair('de20', -18.9, 5.6, 12.1, 90, 85, 'aa20'), ...pair('de20', -34, 5.2, 10.3, 100, 85, 'aa20'), ...pair('de20', -44.6, 3.6, 10.3, 120, 85, 'aa20'), ...pair('de20', 39.4, 2.6, 12.8, 60, 85, 'aa20'),
     ],
   }, { main: '38 cm main battery', sec: '15 cm secondary', flak: '10.5 cm flak', aa37: '3.7 cm flak', aa20: '2 cm flak' }),
 
@@ -86,6 +86,6 @@ export const SHIPS: Record<string, ShipClass> = {
   const { batteries, ...b } = SHIPS.bismarck, L = Object.fromEntries(batteries.map((q) => [q.id.split('.')[0], q.label])), add = pair;
   SHIPS.tirpitz = cls({
     ...b, id: 'tirpitz', name: 'Tirpitz', year: 1944, std: 42900, full: 52600, crew: 2608, blurb: 'Bismarck\'s sister hid in Norwegian fjords and never fired at an enemy ship, yet tied down the Home Fleet for two years. It took midget submarines, carrier strikes and five-ton bombs to finish her.', range: '8,870 nm at 19 kts',
-    mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 6.2, 90, 60, 'torp'), ...add('de20', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20', -66, 10, 6, 120, 90, 'aa20')],
+    mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 5.75, 90, 60, 'torp'), ...add('de20', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20', -66, 10, 6, 120, 90, 'aa20')],
   }, { ...L, torp: 'Torpedoes' });
 }
