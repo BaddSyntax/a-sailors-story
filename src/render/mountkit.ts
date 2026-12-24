@@ -69,7 +69,7 @@ export const sideHood = (g: Geo, p: Paint, x: number, y: number, z: number, l = 
 /** Round launching tube with stiffening rings and a domed or flat cover, centred on `c` and pointing up at `el`. */
 export function canister(g: Geo, c: V3, l: number, r: number, el: number, col: V3, o: { rings?: number; front?: V3; back?: V3; seg?: number; lip?: number; cone?: number } = {}) {
   const C = Math.cos(el), S = Math.sin(el), P = (d: number): V3 => [c[0] + (d - 0.5) * l * C, c[1], c[2] + (d - 0.5) * l * S], seg = o.seg ?? 14, n = o.rings ?? 5, lip = o.lip ?? 1.08;
-  g.tube(P(0), P(1), r, r, col, seg, K.STEEL, false); for (let i = 0; i < n; i++) { const d = n === 1 ? 0.5 : 0.03 + (i / (n - 1)) * 0.94, w = 0.055 / l; g.tube(P(d - w), P(d + w), r * lip, r * lip, shade(col, 0.9), seg); g.tube(P(d + w), P(d - w), r * lip, r * lip, shade(col, 0.9), seg); }
+  g.tube(P(0), P(1), r, r, col, seg, K.STEEL, false); for (let i = 0; i < n; i++) { const d = n === 1 ? 0.5 : 0.03 + (i / (n - 1)) * 0.94, w = 0.055 / l; g.tube(P(d - w), P(d), r, r * lip, shade(col, 0.86), seg, K.STEEL, false); g.tube(P(d), P(d + w), r * lip, r, shade(col, 0.96), seg, K.STEEL, false); }
   const e = (o.cone ?? 0.08) / l; g.tube(P(1), P(1 + e), r * 0.98, r * 0.55, o.front ?? shade(col, 0.85), seg); g.tube(P(0), P(-e), r * 0.98, r * 0.6, o.back ?? shade(col, 0.72), seg);
 }
 export const bore = (g: Geo, x: number, y: number, z: number, r: number, seg = 10) => g.tube([x, y, z], [x + 0.012, y, z], r, r, DK, seg, K.DARK);
