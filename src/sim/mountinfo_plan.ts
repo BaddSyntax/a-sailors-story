@@ -107,6 +107,7 @@ it203_45t|Britain|1906|Twin turrets with this gun stood along the sides of fast 
 fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
 it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
 it120_50c it120_50|Britain|1909|Armstrong gun sold widely, in the sides of battleships and on the decks of scouts and destroyers.
+it102_45t|Italy|1923|Two 4-inch guns in one mounting behind one shield, first carried by the Curtatone class.
 it102_45|Italy|1917|Common gun of Italian destroyers from the First World War, also sent abroad with ships built in Italy.
 it76_50|Italy|1911|Light gun for torpedo defense, later set on mountings that could rise against aircraft.
 uk4_50c|Britain|1913|Vickers gun along the sides of the small Spanish dreadnoughts.

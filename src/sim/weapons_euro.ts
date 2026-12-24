@@ -47,6 +47,7 @@ gun('it254_45t', '254 mm/45 Armstrong 1908 twin', { cal: 254, len: 45, mass: 221
 gun('it190_45t', '190 mm/45 Armstrong 1908 twin', { cal: 190, len: 45, mass: 90.9, v0: 864, maxElev: 20, maxRange: 18000, rof: 2.5, barrels: 2, rounds: 220, size: 4, armor: 178 });
 gun('it120_50c', '120 mm/50 Armstrong 1909 casemate', { cal: 120, len: 50, mass: 22.1, v0: 850, maxElev: 20, maxRange: 13000, rof: 7, barrels: 1, rounds: 200, size: 2.3, armor: 110 });
 gun('it120_50', '120 mm/50 Armstrong 1909 single', { cal: 120, len: 50, mass: 22.1, v0: 850, maxElev: 25, maxRange: 14000, rof: 7, barrels: 1, rounds: 200, size: 2.2 });
+gun('it102_45t', '102 mm/45 Schneider twin', { cal: 102, len: 45, mass: 13.8, v0: 850, maxElev: 35, maxRange: 15000, rof: 7, barrels: 2, rounds: 400, size: 2.4 });
 gun('it102_45', '102 mm/45 Schneider single', { cal: 102, len: 45, mass: 13.8, v0: 850, maxElev: 35, maxRange: 15000, rof: 7, barrels: 1, rounds: 200, size: 1.9 });
 gun('it76_50', '76 mm/50 Armstrong 1909 single', { cal: 76.2, len: 50, mass: 6.4, v0: 760, maxElev: 40, maxRange: 10000, rof: 12, barrels: 1, rounds: 300, size: 1.6 });
 gun('uk4_50c', '4"/50 Vickers casemate', { cal: 101.6, len: 50, mass: 14, v0: 870, maxElev: 15, maxRange: 10600, rof: 8, barrels: 1, rounds: 200, size: 2.2, armor: 76 });
