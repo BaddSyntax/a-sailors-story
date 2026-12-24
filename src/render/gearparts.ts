@@ -99,4 +99,6 @@ export class Kit {
 /** Make a model from a builder that fills the fixed part and the turning part and gives back the pivot height. */
 export const M = (f: (b: Kit, t: Kit) => number | void): GearMaker => (p) => { const b = new Kit(p), t = new Kit(p), tz = f(b, t) ?? 0; return { base: b.g, top: t.g.p.length ? t.g : null, tz }; };
 /** Satellite aerial or radar hidden in a dome on a collar. */
+/** The same model drawn larger or smaller as a whole. */
+export const sized = (k: number, f: GearMaker): GearMaker => (p) => { const m = f(p); for (const g of [m.base, m.top]) if (g) for (let i = 0; i < g.p.length; i++) g.p[i] *= k; return { ...m, tz: m.tz * k }; };
 export const dome = (r: number, z: number, col?: V3, base = 0.8, h = r) => M((b) => { b.cyl(0, z - r * 0.45, r * base * 0.8); b.cyl(z - r * 0.45, z - r * 0.25, r * base * 1.02); b.ball(z, r, { col: col ?? shade(WHITE, 1.05), cut: 0.25, h }); });

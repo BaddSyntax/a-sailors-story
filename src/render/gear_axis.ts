@@ -1,6 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { V3 } from './geo.ts';
-import { BLACK, GLASS, GREY, M, RUST, WHITE, dome } from './gearparts.ts';
+import { BLACK, GLASS, GREY, M, RUST, WHITE, dome, sized } from './gearparts.ts';
 import type { GearMaker, Kit } from './gearparts.ts';
 import { bar, face, oct } from './gear_us.ts';
 import { wasp } from './gear_ussr.ts';
@@ -87,8 +87,8 @@ export const AXIS: Record<string, GearMaker> = {
   ops28: net(2.9, 0.95, { n: 3, ph: 0.65, pr: 0.32, ribs: 6, kind: K.STEEL, cut: 0.4 }),
   ops24: plate(4.6, 3.2, 0.25, 14),
   ops12: plate(4.6, 3.4, 0.35, 12),
-  fcs1: tracker(0.85, 1.25, 1.35, { cam: 1 }),
-  fcs2: M((b, t) => { ped2(b, 0.8, 0.75); t.yoke(2, 1.45, 0.9, 0.3); t.ball(1.55, 0.98, { col: DOME, h: 0.98, x: 0.1 }); t.cyl(0.2, 0.75, 0.6, { col: t.m }); t.drum([0, -1.15, 1.95], [0.45, -1.15, 1.96], 0.15, { seg: 10, face: GLASS }); t.box(0, -1.15, 1.62, 0.4, 0.2, 0.2, t.m); return 0.8; }),
+  fcs1: sized(1.25, tracker(0.85, 1.25, 1.35, { cam: 1 })),
+  fcs2: sized(1.2, M((b, t) => { ped2(b, 0.8, 0.75); t.yoke(2, 1.45, 0.9, 0.3); t.ball(1.55, 0.98, { col: DOME, h: 0.98, x: 0.1 }); t.cyl(0.2, 0.75, 0.6, { col: t.m }); t.drum([0, -1.15, 1.95], [0.45, -1.15, 1.96], 0.15, { seg: 10, face: GLASS }); t.box(0, -1.15, 1.62, 0.4, 0.2, 0.2, t.m); return 0.8; })),
   fcs3: M((b) => { face(b, 1.6, 1.6, 0.2, GREY); b.slab(0.02, 0, 2.15, 0.5, 0.95, 0.95, 0, b.s, K.STEEL, 0, DOME); b.box(-0.35, 0, 1.55, 0.5, 1.3, 1.1); }),
   opy2: M((b) => { face(b, 2.2, 2.8, 0.25, GREY); }),
   nolr: M((b) => { b.cyl(0, 0.3, 0.32); for (const [z, r] of [[0.3, 0.55], [0.68, 0.45], [1.06, 0.32]]) { b.cyl(z, z + 0.32, r, { col: DOME, seg: 18 }); b.cyl(z + 0.32, z + 0.4, r * 1.06, { seg: 18 }); } b.ball(1.45, 0.25, { cut: 1, h: 0.2, col: DOME }); }),
@@ -121,6 +121,7 @@ export const AXIS: Record<string, GearMaker> = {
   t984ew: M((b) => { b.box(-0.35, 0, 0, 0.14, 1.4, 1.5); b.box(0, 0, 0.1, 0.65, 1.3, 1.25); for (const y of [0.33, -0.33]) { b.slab(0.34, y, 0.95, 0.06, 0.5, 0.45, 0, GREY); b.drum([0.3, y, 0.4], [0.42, y, 0.4], 0.2, { seg: 12, nose: 0.14, face: DOME }); } }),
   cnsat: dome(1, 1.2, undefined, 0.85),
   dts: M((b, t) => { ped2(b, 0.6, 0.4); t.yoke(1.1, 0.8, 0.5, 0.18); t.ball(0.82, 0.42, { col: t.s }); t.drum([0.25, 0, 0.85], [0.44, 0, 0.86], 0.26, { seg: 14, face: GLASS }); return 0.6; }),
+  t760: M((b, t) => { b.cyl(0, 0.12, 0.28); b.box(-0.05, 0, 0.12, 0.55, 0.45, 0.4); t.cyl(0, 0.1, 0.12); t.wall([[-0.16, 0.1], [0.14, 0.1], [0.17, 0.25], [0.14, 0.44], [-0.1, 0.46], [-0.18, 0.34]], -1.2, 1.2, WHITE, WHITE); return 0.52; }),
   sjd: M((b) => { b.pod(7.2, 3.2, 2.8, { neck: 0.45, blunt: 0.35, col: RUST }); }),
   fumo1: M((b, t) => { b.cyl(0, 0.2, 1.1); b.cyl(0.2, 0.8, 0.7); t.cyl(0, 0.3, 0.75); t.box(-0.7, 0, 0.25, 1.2, 1.4, 1.7); t.truss([-0.35, 0, 0.3], [-0.35, 0, 7.2], 0.5, 9, 0.045); for (const z of [1.3, 3.8, 6.3]) { frame(t, 0, 6.2, 2.4, z, 0.06); levels(t, 0, 6.2, [z - 0.6, z, z + 0.6]); ups(t, 0.02, 6.2, 5, z, 2.4, 0.03, t.m); ups(t, 0.32, 5.6, 8, z, 1.3, 0.035); t.rod([0.3, -2.7, z], [0.3, 2.7, z], 0.03); for (const y of [-2.45, 0, 2.45]) t.rod([-0.02, y, z], [0.32, y, z], 0.03); t.box(-0.2, 0, z - 0.15, 0.4, 0.5, 0.3, t.m); } return 0.8; }),
   fumo22: M((b, t) => { b.cyl(0, 0.5, 0.3); t.cyl(0, 0.15, 0.32); t.box(-0.25, 0, 0.1, 0.3, 0.8, 1.7, t.m); frame(t, 0.02, 5.9, 2, 1.1, 0.07); crosses(t, 0.03, 5.6, 1.7, 1.1, 8, 2, 0.028); levels(t, 0.03, 5.9, [0.6, 1.1, 1.6]); for (const z of [0.6, 1.6]) { for (let i = 0; i < 10; i++) { const y = ((i + 0.5) / 10 - 0.5) * 5.7; t.rod([0.02, y, z], [0.25, y, z], 0.022, 0.022, 3); } ups(t, 0.25, 5.7, 10, z, 0.36); } for (const s of [1, -1]) t.rod([-0.3, s * 0.3, 0.4], [0, s * 2, 1.1], 0.06); return 0.5; }),

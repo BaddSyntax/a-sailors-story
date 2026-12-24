@@ -5,6 +5,9 @@ import { JETS, jet } from './planes_jets.ts';
 export type { Jet } from './planes_jets.ts';
 import { PROPS, propPlane } from './planes_prop.ts';
 import { HELOS, helo } from './planes_helo.ts';
+import { camoGLSL } from './camo.ts';
+import { craft, craftPipes, lit } from './airframe.ts';
+import { CRAFTS } from './crafts.ts';
 
 export { insignia } from './planes_base.ts';
 export type { Mark, St, Sec } from './planes_base.ts';
@@ -16,28 +19,29 @@ export function planeMaterial() {
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying float vK;varying vec3 vP;varying vec3 vPN;float ph(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
-      float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+vec2(1,1)),f.x),f.y);}`)
+      float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+vec2(1,1)),f.x),f.y);}
+      ${camoGLSL()}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
-      if(vK>4.2&&vK<4.8&&!gl_FrontFacing)diffuseColor.rgb=vec3(.022,.026,.028);else if(vK<9.5){float px=max(fwidth(vP.x),fwidth(vP.y)),n=1.-smoothstep(.05,.22,px);vec2 q=vP.xy/vec2(1.35,.95);q.x+=floor(q.y)*.37;float l=min(smoothstep(0.,.018+px*.6,.5-abs(fract(q.x)-.5)),smoothstep(0.,.025+px*.8,.5-abs(fract(q.y)-.5)));
+      if(vK>99.)diffuseColor.rgb=camo(diffuseColor.rgb,int(vK-99.5),vP);if(!gl_FrontFacing&&(vK>4.2&&vK<4.8||vK>99.&&abs(fract(vK)-.3)<.1))diffuseColor.rgb=vec3(.022,.026,.028);else if(vK<9.5||vK>99.){float px=max(fwidth(vP.x),fwidth(vP.y)),n=1.-smoothstep(.05,.22,px);vec2 q=vP.xy/vec2(1.35,.95);q.x+=floor(q.y)*.37;float l=min(smoothstep(0.,.018+px*.6,.5-abs(fract(q.x)-.5)),smoothstep(0.,.025+px*.8,.5-abs(fract(q.y)-.5)));
       diffuseColor.rgb*=mix(1.,mix(.72,1.,l),n*.8)*(.9+.2*ph(floor(q)))*(.84+.32*pn(vP.xy*vec2(.35,1.6)));
       float soot=smoothstep(.45,.9,pn(vec2(vP.x*.25,vP.y*3.)))*smoothstep(1.,-5.,vP.x)*smoothstep(1.8,.2,abs(vP.y));diffuseColor.rgb*=1.-.3*soot;}`)
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(vK>9.5){roughnessFactor=.12;}')
-      .replace('#include <opaque_fragment>', 'if(vK>9.5)diffuseColor.a=.5;\n#include <opaque_fragment>');
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(vK>9.5&&vK<99.){roughnessFactor=.12;}')
+      .replace('#include <opaque_fragment>', 'if(vK>9.5&&vK<99.)diffuseColor.a=.5;\n#include <opaque_fragment>');
   }; return m;
 }
 /** Height of the body axis above the deck for aircraft that bring their own wheels. */
-export const stance = (id: string) => (JETS[id] ?? HEAVY[id])?.gear?.h;
+export const stance = (id: string) => CRAFTS[id]?.gear?.h ?? (JETS[id] ?? HEAVY[id])?.gear?.h;
 /** Where jet exhaust leaves an aircraft, in its own axes (x to the nose, y to port, z from the body axis), with the radius of each opening. Flame and smoke start here and go aft (-x). Empty for propellers and rotors. */
 export function nozzles(id: string): { x: number; y: number; z: number; r: number }[] {
-  const j = JETS[id] ?? HEAVY[id], l: { x: number; y: number; z: number; r: number }[] = [], put = (x: number, y: number, z: number, r: number) => { for (const s of y ? [1, -1] : [1]) l.push({ x, y: s * y, z, r }); }; if (!j) return l;
+  if (CRAFTS[id]) return craftPipes(CRAFTS[id]); const j = JETS[id] ?? HEAVY[id], l: { x: number; y: number; z: number; r: number }[] = [], put = (x: number, y: number, z: number, r: number) => { for (const s of y ? [1, -1] : [1]) l.push({ x, y: s * y, z, r }); }; if (!j) return l;
   for (const [, x, y, z, r] of j.noz ?? []) put(x, y, z, r * 0.78); for (const q of j.pipes ?? []) put(...q); if (!l.length && !plane(id, 'flying').movers.length) for (const p of j.pods ?? []) if (p.dark) { const e = p.st[p.st.length - 1]; put(e[0], e[5] ?? 0, (e[2] + e[3]) / 2, Math.max(0.15, (e[2] - e[3]) / 2)); } return l;
 }
 /** True for aircraft that light an afterburner on take-off. */
-export const afterburner = (id: string) => !!(JETS[id] ?? HEAVY[id])?.burner;
+export const afterburner = (id: string) => (CRAFTS[id] ? lit(CRAFTS[id]) : !!(JETS[id] ?? HEAVY[id])?.burner);
 const cache = new Map<string, Geo>();
 /** state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
 export function plane(id: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  const k = id + state; let g = cache.get(k); if (!g) { g = JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state); cache.set(k, g); } return g;
+  const k = id + state; let g = cache.get(k); if (!g) { g = CRAFTS[id] ? craft(CRAFTS[id], state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state); cache.set(k, g); } return g;
 }
 /** A missile, nose forward, centred on its middle. */
 export function missileGeo(len: number, dia: number, id = ''): Geo {
