@@ -9,7 +9,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
 import { plane } from './planes.ts';
 import { mesh } from './fittings.ts';
-import { DECKS, JBD } from '../sim/deck.ts';
+import { DECKS, JBD, wireEnd } from '../sim/deck.ts';
 
 const BOOT = hex(0x1b1d1f), RED = hex(0x6a3029), WHITE = hex(0xc3c7c5), DK = hex(0x17191b), GLASS = hex(0x27343b);
 const both = (f: (s: number) => void) => { f(1); f(-1); };
@@ -48,7 +48,7 @@ export function sideDigits(g: Geo, d: string, x: number, at: (x: number) => numb
 export function catapults(g: Geo, id: string) {
   const s = DECKS[id], Z = s.z;
   for (const t of s.launch) { if (!t.cat) continue; const C = Math.cos(t.r), N = Math.sin(t.r), q = (d: number, w: number): P2 => [t.x + C * d - N * w, t.y + N * d + C * w], a = q(4.5, 0), b = q(t.run - 1, 0); line(g, a, b, Z + 0.016, 2.6, hex(0x565b5e)); line(g, a, b, Z + 0.02, 1.3, hex(0x2c2f31)); line(g, a, b, Z + 0.03, 0.22, hex(0x86898a)); line(g, q(-JBD.d - JBD.l / 2, -JBD.w / 2 - 0.2), q(-JBD.d - JBD.l / 2, JBD.w / 2 + 0.2), Z + 0.012, JBD.l + 0.4, DK); }
-  const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r); for (const d of s.wires ?? []) for (const k of [1, -1]) g.box(l.x + C * d - N * k * ((s.wireHalf ?? 17) + 0.4), l.y + N * d + C * k * ((s.wireHalf ?? 17) + 0.4), Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163), K.STEEL, l.r);
+  const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r); for (const d of s.wires ?? []) for (const k of [1, -1]) g.box(l.x + C * d - N * k * (wireEnd(s, d, k) + 0.4), l.y + N * d + C * k * (wireEnd(s, d, k) + 0.4), Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163), K.STEEL, l.r);
 }
 
 export const masts = (y: Yard, list: [number, number, number, number][], z: number) => { for (const [x, yy, r, h] of list) { y.g.tube([x, yy, z], [x, yy, z + h], r, r * 0.75, shade(y.p.steel, 1.35), 9); y.g.tube([x, yy, z + h], [x, yy, z + h + 0.5], r * 0.6, r * 0.45, y.p.dark, 7); } };
