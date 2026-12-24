@@ -3,6 +3,7 @@ import { ShipModel, loneUniforms, shipMaterial } from '../render/shipmodel.ts';
 import { mountModel } from '../render/mounts.ts';
 import type { MountModel } from '../render/mounts.ts';
 import { gearModel } from '../render/gearkit.ts';
+import { headOf } from '../render/directors.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { Geo } from '../render/geo.ts';
@@ -41,7 +42,7 @@ export class Showroom {
   /** A weapon mount by itself, guns raised a little. */
   showMount(id: string, paint = 'USA') { if (this.id === 'm:' + id) return; const m = mountModel(id, paint); this.lone('m:' + id, this.parts(m).map((q) => q.p), WEAPONS[id].size); }
   /** A radar, director or other fitting by itself. */
-  showGear(id: string, paint = 'USA') { if (this.id === 'g:' + id) return; const m = gearModel(id, paint); this.lone('g:' + id, [[m.base, 0, 0, 0, 0], ...(m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])], 4); }
+  showGear(id: string, paint = 'USA', elev = 0) { const key = 'g:' + id + (elev || ''); if (this.id === key) return; const m = gearModel(id, paint), h = elev ? headOf(id, m) : null; this.lone(key, [[m.base, 0, 0, 0, 0], ...(h ? [[h.body, 0, 0, m.tz, 0], [h.head, h.x, 0, m.tz + h.z, -Math.min(elev, h.up)]] as Part[] : m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])], 4); }
   private parts(m: MountModel): { p: Part; is: 'base' | 'gun' | 'lid' }[] { const o: { p: Part; is: 'base' | 'gun' | 'lid' }[] = [{ p: [m.base, 0, 0, 0, 0], is: 'base' }]; if (m.barrel) for (const y of m.ys) o.push({ p: [m.barrel, m.tx, y, m.tz, -8 * DEG], is: 'gun' }); if (m.lid) for (const [x, y] of m.cells!) o.push({ p: [m.lid, x + m.hinge!, y, m.lidZ ?? 0.03, 0], is: 'lid' }); return o; }
   private put(parts: Part[]) { const g = (this.p = new THREE.Group()), mat = shipMaterial(loneUniforms()), geo = new Map<Geo, THREE.BufferGeometry>(), out: THREE.Mesh[] = []; for (const [q, x, y, z, a] of parts) { let b = geo.get(q); if (!b) geo.set(q, (b = q.build())); const m = new THREE.Mesh(b, mat); m.position.set(x, y, z); m.rotation.y = a; m.castShadow = m.receiveShadow = true; if (q.p.length) g.add(m); out.push(m); } this.pool.m.visible = false; this.scene.add(g); return out; }
   private lone(id: string, parts: Part[], L: number) { this.wipe(); this.id = id; this.put(parts); this.dim = { L: L * 1.6, B: L, top: L * 0.6 }; this.light(L * 3); this.zoom = 1; }
