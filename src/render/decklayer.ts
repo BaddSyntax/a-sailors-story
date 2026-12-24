@@ -17,6 +17,7 @@ import { JBD, TUG, hitch, hook, newDeck, overSide, slotAt, wireEnd } from '../si
 import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
+import { wearing } from './airmarks.ts';
 import { dipAt } from '../sim/flightdeck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
@@ -24,9 +25,9 @@ const ZED = new THREE.Vector3(0, 0, 1), WYE = new THREE.Vector3(0, 1, 0), Q = ne
 const CAP = 96, geos = new Map<string, THREE.BufferGeometry>(); let mat: THREE.MeshStandardMaterial | null = null, hallMat: THREE.MeshStandardMaterial | null = null;
 const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
 /** An aircraft standing on its wheels, or with the engine running. */
-function standing(id: string, st: 'parked' | 'folded' | 'run') {
-  const k = id + st; let q = geos.get(k); if (q) return q; const g = new Geo(), dark = hex(0x1d2124), z = lift0(id), kind = PLANES[id].kind;
-  g.add(plane(id, st === 'run' && kind === 'jet' ? 'parked' : st), 0, 0, z);
+function standing(skin: string, st: 'parked' | 'folded' | 'run') {
+  const k = skin + st, id = skin.split('@')[0]; let q = geos.get(k); if (q) return q; const g = new Geo(), dark = hex(0x1d2124), z = lift0(id), kind = PLANES[id].kind;
+  g.add(plane(skin, st === 'run' && kind === 'jet' ? 'parked' : st), 0, 0, z);
   if (kind === 'jet' && stance(id) === undefined) { g.tube([4.6, 0, 0], [4.6, 0, 1.6], 0.22, 0.12, dark, 5); for (const s of [1, -1]) g.tube([-1.5, s * 1.9, 0], [-1.5, s * 1.6, 1.5], 0.4, 0.2, dark, 6); }
   q = g.build(); geos.set(k, q); return q;
 }
@@ -93,17 +94,18 @@ export class DeckLayer {
   /** Helicopters spread their blades before the rotor starts, and stop it before they fold. */
   private heli(p: DeckPlane, z: number, dt: number) {
     const o = this.o, dim = this.hangar ? 1 : 1 - 0.3 * p.low; let q = this.rotor.get(p.id); if (!q) this.rotor.set(p.id, (q = { open: p.folded ? 0 : 1, spin: p.running ? 1 : 0, a: 0 })); if (!p.folded) { q.open = Math.min(1, q.open + dt / 5); if (q.open >= 1) q.spin = Math.min(1, Math.max(0, q.spin + (p.running ? dt : -dt) / 7)); } else { q.spin = Math.max(0, q.spin - dt / 4); if (!q.spin) q.open = Math.max(0, q.open - dt / 5); }
-    o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); if (q.open <= 0) { this.put(p.type + 'folded', () => standing(p.type, 'folded'), dim); return; } this.put(p.type + 'run', () => standing(p.type, 'run'), dim); const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type), e = q.open * q.open * (3 - 2 * q.open), T = 6.2832;
+    o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); if (q.open <= 0) { this.put(p.type + 'folded', () => standing(this.skinOf(p.type), 'folded'), dim); return; } this.put(p.type + 'run', () => standing(this.skinOf(p.type), 'run'), dim); const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type), e = q.open * q.open * (3 - 2 * q.open), T = 6.2832;
     running(p.type).forEach((m, i) => {
       if (i === 0) q.a = (q.a + swing(m, dt) * q.spin * q.spin) % T; const a = i === 0 ? q.a : Math.sign(m.rate) * Math.abs(q.a) * (m.axis === 'z' ? 1 : 3); o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z);
       if (m.axis === 'z' && m.r > 3 && e < 1) { for (let b = 0; b < m.blades; b++) { const f = Math.PI + (b - (m.blades - 1) / 2) * 0.11; let g = ((b / m.blades) * T + a - f) % T; if (g > Math.PI) g -= T; if (g < -Math.PI) g += T; o.rotation.set(0, 0, p.r + f + g * e); this.put(p.type + '~blade', () => cached(p.type + '~blade', () => rotorBlade(m.r)), dim); } const X = o.position.x, Y = o.position.y, Z = o.position.z, low = running(p.type).reduce((v, q) => (q.axis === 'z' && q.r > 3 ? Math.min(v, q.z) : v), m.z); /* the shaft between two rotors, or into the roof */ this.rod('shaft', () => cached('shaft', () => bar(0.13, hex(0x4a5053), 8)), [X, Y, Z - (m.z - low) - 0.95], [X, Y, Z], dim); return; }
       o.quaternion.setFromAxisAngle(ZED, p.r).multiply(attitude(m, a, Q)); this.put(`${p.type}~${i}`, () => moverGeo(m), dim);
     });
   }
+  /** in the markings of the ship's navy */ private skinOf(t: string) { return wearing(t, PLANES[t].nation, this.c.nation, this.c.year); }
   private one(p: DeckPlane, z: number, dt: number) {
     if (PLANES[p.type].kind === 'helo') { this.heli(p, z, dt); return; } this.fire(p, z);
     const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.3 * p.low, B = this.lift(p, dt), base = (x: number, y: number, h: number) => { V.set(x, y, h).applyQuaternion(BQ); o.position.set(p.x + V.x + B.x * Math.cos(p.r), p.y + V.y + B.x * Math.sin(p.r), z + p.h + V.z + B.z); }; BQ.setFromAxisAngle(ZED, p.r).multiply(Q.setFromAxisAngle(WYE, B.a));
-    base(0, 0, 0); o.quaternion.copy(BQ); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return; const up = lift0(p.type);
+    base(0, 0, 0); o.quaternion.copy(BQ); this.put(p.type + s, () => standing(this.skinOf(p.type), s), dim); if (!open) return; const up = lift0(p.type);
     running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } base(m.x, m.y, up + m.z); o.quaternion.copy(BQ).multiply(attitude(m, a, Q)); this.put(k, () => moverGeo(m), dim); });
   }
   private tails = new Map<number, number>();

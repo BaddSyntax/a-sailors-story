@@ -1,3 +1,4 @@
+import { DRESS } from './airmarks.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { dome } from './planes_dome.ts';
@@ -26,7 +27,7 @@ const FONT: Record<string, [number, number, number, number][]> = {
 };
 const SEG7: Record<string, string> = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abfgcd' }, SG: Record<string, [number, number, number, number]> = { a: [0, 1, 0.6, 1], b: [0.6, 1, 0.6, 0.5], c: [0.6, 0.5, 0.6, 0], d: [0, 0, 0.6, 0], e: [0, 0, 0, 0.5], f: [0, 0.5, 0, 1], g: [0, 0.5, 0.6, 0.5] };
 export function lettering(g: Geo, s: string, x: number, at: (x: number, z: number) => number, z: number, h: number, col: V3) {
-  const adv = 0.95 * h, W = s.length * adv, t = h * 0.075;
+  if (DRESS.as) return; const adv = 0.95 * h, W = s.length * adv, t = h * 0.075;
   for (const side of [1, -1]) [...s].forEach((ch, i) => {
     const l = FONT[ch] ?? [...(SEG7[ch] ?? '')].map((q) => SG[q]), o = -W / 2 + i * adv;
     for (const [a0, b0, c0, d0] of l) for (let q = 0; q < 4; q++) { const L = (u: number, v: number, k: number) => u + (v - u) * k, a = L(a0, c0, q / 4), b = L(b0, d0, q / 4), c = L(a0, c0, (q + 1) / 4), d = L(b0, d0, (q + 1) / 4); const ux = c - a, uz = d - b, n = Math.hypot(ux, uz) || 1, px = (-uz / n) * t, pz = (ux / n) * t, P = (u: number, v: number, k: number): V3 => { const X = x - side * (o + u * h + k * px), Z = z + (v - 0.5) * h + k * pz; return [X, side * (at(X, Z) * 1.018 + 0.012), Z]; }, A = P(a, b, 1), B = P(c, d, 1), C = P(c, d, -1), D = P(a, b, -1); g.quad(A, B, C, D, col, K.CANVAS); }
@@ -34,7 +35,7 @@ export function lettering(g: Geo, s: string, x: number, at: (x: number, z: numbe
 }
 /** National marking on the side of the body. */
 export function sideMark(g: Geo, x: number, at: (x: number, z: number) => number, z: number, r: number, m: Mark) {
-  for (const s of [1, -1]) { const t = new Geo(); insignia(t, 0, 0, 0, r, m); const L = fine(m === 'star' ? turn90(t) : t, r * 0.45), q = new Geo(); for (let i = 0; i < L.p.length; i += 3) { const X = x - s * L.p[i], Z = z + L.p[i + 1]; q.p.push(X, s * (at(X, Z) * 1.018 + L.p[i + 2] + 0.01), Z); q.n.push(-s * L.n[i], s * L.n[i + 2], L.n[i + 1]); } q.c = L.c; q.k = L.k; g.add(q); }
+  for (const s of [1, -1]) { const t = new Geo(); insignia(t, 0, 0, 0, r, m); const L = fine(m === 'star' || DRESS.as ? turn90(t) : t, r * 0.45), q = new Geo(); for (let i = 0; i < L.p.length; i += 3) { const X = x - s * L.p[i], Z = z + L.p[i + 1]; q.p.push(X, s * (at(X, Z) * 1.018 + L.p[i + 2] + 0.01), Z); q.n.push(-s * L.n[i], s * L.n[i + 2], L.n[i + 1]); } q.c = L.c; q.k = L.k; g.add(q); }
 }
 /** Cut big flat triangles up so that they can follow a curved side. */
 function fine(t: Geo, max: number): Geo {
@@ -93,7 +94,7 @@ export function jet(o: Jet, state: string): Geo {
     if (r < 0.25) for (const a of [0.785, 2.356]) { const C = Math.cos(a), N = Math.sin(a); for (const [f0, f1, h] of [[0.36, 0.49, 2.6], ...(r < 0.12 ? [[-0.2, -0.32, 3.2]] : [])]) for (const k of [1, -1]) { const A: V3 = [x - l * f0, s * y, z], B: V3 = [x - l * f1, s * y + k * C * r * h, z + k * N * r * h], D: V3 = [x - l * f1, s * y, z]; g.tri(A, B, D, cl, K.CANVAS); g.tri(A, D, B, cl, K.CANVAS); } }
     if (y > 1.2) { const w = cutAt(o.wing, Math.min(y, o.wing[o.wing.length - 1][2])); if (z + r < w[3] - 0.05 && x < w[0] + l * 0.4) { const a = Math.min(x + l * 0.16, w[0] - 0.05), b = Math.max(a - Math.max(0.9, l * 0.34), w[1] + 0.1); g.prism([[a, s * y - 0.05], [a, s * y + 0.05], [b, s * y + 0.05], [b, s * y - 0.05]], z + r * 0.8, w[3], low, low, K.CANVAS); } }
   }
-  if (!folded) { const [, y] = o.mark, q = cutAt(o.wing, y), v = o.sign ?? 'star', X = q[0] + (q[1] - q[0]) * 0.45; badge(g, o.wing, X, y, 1, o.mark[2], v); if (v !== 'star') badge(g, o.wing, X, y, -1, o.mark[2], v); }
+  if (!folded) { const [, y] = o.mark, q = cutAt(o.wing, y), v = o.sign ?? 'star', X = q[0] + (q[1] - q[0]) * 0.45; badge(g, o.wing, X, y, 1, o.mark[2], v); if (v !== 'star' || DRESS.as) badge(g, o.wing, X, y, -1, o.mark[2], v); }
   // Half width of the aircraft's side at a point, so that paint follows the skin.
   const all = [o.body, ...(o.more ?? []), ...(o.pods ?? []).filter((q) => !q.dark || q.st[0][5]! < 1.2).map((q) => q.st)].map((l) => smooth(l, 4)), at = (x: number, z: number) => { let y = 0; for (const l of all) for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1]; if (x > a[0] || x < b[0]) continue; const f = (a[0] - x) / (a[0] - b[0] || 1), m = a.map((v, j) => v + (b[j] - v) * f), v = Math.abs(z - (m[2] + m[3]) / 2) / ((m[2] - m[3]) / 2 || 1); if (v < 1) y = Math.max(y, m[5] + m[1] * Math.pow(1 - Math.pow(v, m[4]), 1 / m[4])); } return y; };
   if (o.side) sideMark(g, o.side[0], at, o.side[2], o.side[3], o.sign ?? 'star'); for (const [t, x, , z, h, c] of o.text ?? []) lettering(g, t, x, at, z, h, hex(c));

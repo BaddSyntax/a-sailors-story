@@ -8,6 +8,8 @@ import { HELOS, helo } from './planes_helo.ts';
 import { camoGLSL } from './camo.ts';
 import { craft, craftPipes, lit } from './airframe.ts';
 import { CRAFTS } from './crafts.ts';
+import { DRESS } from './airmarks.ts';
+import type { Badge } from './airmarks.ts';
 
 export { insignia } from './planes_base.ts';
 export type { Mark, St, Sec } from './planes_base.ts';
@@ -39,9 +41,11 @@ export function nozzles(id: string): { x: number; y: number; z: number; r: numbe
 /** True for aircraft that light an afterburner on take-off. */
 export const afterburner = (id: string) => (CRAFTS[id] ? lit(CRAFTS[id]) : !!(JETS[id] ?? HEAVY[id])?.burner);
 const cache = new Map<string, Geo>();
-/** state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
-export function plane(id: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  const k = id + state; let g = cache.get(k); if (!g) { g = CRAFTS[id] ? craft(CRAFTS[id], state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state); cache.set(k, g); } return g;
+/** Builds a model in the markings of another navy. */
+function dressed<T>(as: Badge | undefined, f: () => T): T { DRESS.as = as ?? null; DRESS.used = []; try { return f(); } finally { DRESS.as = null; } }
+/** id: the type, or `type@marking` for one in the markings of another navy (see wearing). state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
+export function plane(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
+  const k = skin + state; let g = cache.get(k); if (!g) { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...CRAFTS[id], mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : CRAFTS[id], state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); cache.set(k, g); } return g;
 }
 /** A missile, nose forward, centred on its middle. */
 export function missileGeo(len: number, dia: number, id = ''): Geo {

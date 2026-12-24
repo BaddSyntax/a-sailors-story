@@ -1,3 +1,4 @@
+import { DRESS } from './airmarks.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { DK, badge, blades, crew, cutAt, foil, insignia, loft, mirror, office, onBody, squat, wings } from './planes_base.ts';
@@ -69,7 +70,7 @@ export function propPlane(o: Prop, state: string): Geo {
   g.add(hull);
   const wing = W(o.wing), upLow = low; wings(g, wing, shade(top, 1.03), upLow, folded, o.fold, shade(top, 1.12)); if (o.low2) wings(g, W(o.low2), top, low, folded, o.fold);
   wings(g, W(o.tail), top, low, false); foil(g, o.fin.map(([z, l, t, th]) => ({ a: [X(l), 0, z + o.dz] as V3, b: [X(t), 0, z + o.dz] as V3, t: th })), [0, 1, 0], mid, mid);
-  if (!folded) { const [y, r] = o.badge, q = cutAt(wing, y); for (const s of o.mark === 'star' ? [1] : [1, -1]) badge(g, wing, q[0] + (q[1] - q[0]) * 0.44, y, s, r, o.mark); for (const y2 of o.guns ?? []) mirror((s) => { const e = cutAt(wing, y2); g.tube([e[0] - 0.1, s * y2, e[3]], [e[0] + 0.22, s * y2, e[3]], 0.035, 0.03, DK, 5); }); }
+  if (!folded) { const [y, r] = o.badge, q = cutAt(wing, y); for (const s of o.mark === 'star' && !DRESS.as ? [1] : [1, -1]) badge(g, wing, q[0] + (q[1] - q[0]) * 0.44, y, s, r, o.mark); for (const y2 of o.guns ?? []) mirror((s) => { const e = cutAt(wing, y2); g.tube([e[0] - 0.1, s * y2, e[3]], [e[0] + 0.22, s * y2, e[3]], 0.035, 0.03, DK, 5); }); }
   if (o.side) sideMark(g, onBody(body), X(o.side[0]), o.side[1] + o.dz, o.side[2], o.mark);
   // Aileron and flap joints.
   if (!folded) for (const f of [0.5, 0.88]) { const y = o.wing[0][2] + (o.wing[o.wing.length - 1][2] - o.wing[0][2]) * f, e = cutAt(wing, y); mirror((s) => g.tube([e[1] + (e[0] - e[1]) * 0.27, s * y, e[3] + e[4] * 0.24], [e[1] + 0.03, s * y, e[3] + e[4] * 0.04], 0.012, 0.012, shade(top, 0.4), 4, K.CANVAS, false)); }
