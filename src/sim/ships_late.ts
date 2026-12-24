@@ -17,8 +17,8 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'littlerock', name: 'USS Little Rock', cls: 'Galveston class', nation: 'USA', era: C, type: 'CG', year: 1965,
     blurb: 'A 1944 gun cruiser with her after half torn off and rebuilt as a magazine for 46 Talos, a ramjet missile the length of a bus. Off Vietnam, Talos from other cruisers brought down MiGs a hundred kilometres inland.',
     L: 186, B: 20.2, T: 7.8, std: 10670, full: 15142, speed: 31.6, power: '100,000 shp steam, 4 shafts', crew: 1395, range: '8,000 nm at 15 kts', ...none, belt: 127, deck: 51, turret: 165, tds: 0.1,
-    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.44, z: [6.4, 6.8, 10] }), citadel: [-46, 50], superstr: [-38, 38, 6.4, 16], eye: 30, top: 50, turn: 640, accel: 0.07, radar: [r('SPS-10 surface search', 42, 34), r('SPG-49 guidance', 40, 22, true)], airR: 350, ecm: 0.22, chaff: 8, defense: 2, noise: 1.2, searchlights: 2,
-    mounts: [on('us6_47', 57, 0, 0.6, 0, 148, 'main'), on('us5_38t', 45, 0, 3.2, 0, 145, 'sec'), on('talos', -68, 0, 0.6, 180, 150, 'talos')],
+    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.44, z: [7.5, 6.5, 9.1] }), citadel: [-46, 50], superstr: [-38, 38, 6.4, 16], eye: 30, top: 50, turn: 640, accel: 0.07, radar: [r('SPS-10 surface search', 42, 34), r('SPG-49 guidance', 40, 22, true)], airR: 350, ecm: 0.22, chaff: 8, defense: 2, noise: 1.2, searchlights: 2,
+    mounts: [on('us6_47', 57.4, 0, 0.5, 0, 148, 'main'), { ...on('us5_38t', 46.4, 0, 0, 0, 145, 'sec'), z: 9.9 }, on('talos', -64, 0, 0.6, 180, 150, 'talos')],
   }, L),
   leahy: build({
     id: 'leahy', name: 'USS Leahy', cls: 'Leahy class', nation: 'USA', era: C, type: 'CG', year: 1967,

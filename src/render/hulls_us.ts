@@ -172,11 +172,37 @@ export function longbeach(c: ShipClass): Yard {
   y.clutter(-104, 104, 34, [[79, 0, 9], [52, 0, 12], [15, 0, 32], [-30, 0, 34], [-94, 0, 12], [-76, 0, 9], [94, 0, 7]]); y.flag('USA', -45, 34, 2.8); return y;
 }
 
+/** Little Rock: gun cruiser forward, Talos ship aft, with her boats stacked on an open deck between the funnels. */
+export function littlerock(c: ShipClass): Yard {
+  const { y, g, p, S, lite } = usn(c, { rake: [1.8, 0.8], flare: 1.25, rails: [-91, 88] }), half = Math.PI / 2, D = 6.55, B = 8.9;
+  const round = (x: number, xb: number, w: number, r = 3): P2[] => [...Array.from({ length: 6 }, (_, i): P2 => { const a = (i / 5) * half; return [x - r + Math.cos(a) * r, w - r + Math.sin(a) * r]; }), [xb, w]];
+  // Raised gun, then the enclosed bridge standing ahead of the main house.
+  block(y, [[50.4, 2], [48.6, 4], [42, 4.6]], D, 9.4); block(y, round(43, 28, 5.6, 4), D, 9, { step: 5 }); block(y, round(41, 30.6, 4.8, 3.4), 9, 12.4, { rail: false, step: 5 }); const b1 = round(41.8, 30.4, 6.2, 4), b2 = round(41.4, 30.6, 5.8, 3.8);
+  block(y, b1, 12.4, 14.2, { trim: false, rail: false }); glass(y, sym(b1), 13, 30.6, 0.75, 1.05); block(y, b2, 14.2, 16.4, { trim: false }); glass(y, sym(b2), 15.15, 30.8, 0.75, 1.05); two((s) => { for (const x of [31.6, 36]) pipe(g, [x, s * 5.8, 12.4], [x, s * 4.8, 10.6], 0.12, S); });
+  g.cyl(39.2, 0, 16.4, 18.6, 0.7, 0.6, S, p.roof, K.STEEL, 1, 12); y.fit('wlr1', 39.2, 0, 18.6); for (const [x, h] of [[32.6, 12.6], [44, 14]] as const) g.tube([x, x > 40 ? 3.6 : 0, x > 40 ? 9.4 : 16.4], [x, x > 40 ? 3.6 : 0, (x > 40 ? 9.4 : 16.4) + h], 0.16, 0.05, S, 6);
+  block(y, round(28, 8.8, 7, 4.4), D, 12.9, { step: 4 }); block(y, round(27, 8.8, 6.2, 4), 12.9, 15.6, { step: 4 }); block(y, round(25, 8.8, 5.6, 3.6), 15.6, 18.3); block(y, [[24.4, 2.4], [14, 3]], 18.3, 19.4, { trim: false, rail: false });
+  g.cyl(17.2, 0, 19.3, 22.4, 1.6, 1.5, S, p.roof, K.STEEL, 1, 20); g.cyl(17.2, 0, 22.3, 22.45, 2.2, 2.2, S, p.roof, K.STEEL, 1, 20); y.fit('mk37', 17.2, 0, 22.45); g.cyl(25.4, 0, 15.55, 20, 1.4, 1.3, S, p.roof, K.STEEL, 1, 18); g.cyl(25.4, 0, 19.9, 20.05, 2, 2, S, p.roof, K.STEEL, 1, 18); y.fit('mk56', 25.4, 0, 20.05);
+  // Foremast against the forward funnel, tall lattice mainmast behind the after one.
+  block(y, [[13.4, 1.8], [8.8, 1.8]], 18.3, 20.7, { trim: false }); truss(y, [9, 12.5, 1.7], 20.7, [9, 10.9, 1], 33.4, 6, 0.16); platform(y, 10.2, 0, 27.8, 7, 5); platform(y, 11.2, 0, 33.4, 6.2, 3.4); y.fit('sps10', 13, 0, 33.6); g.tube([9.2, 0, 33.4], [9.2, 0, 38], 0.26, 0.12, S, 7); y.fit('urn20', 9.2, 0, 38); yard(y, 9, 30.6, 6, 3); two((s) => { bubble(y, 12.6, s * 1.8, 28, 0.5); g.cyl(7.6, s * 1.8, 28, 29.4, 0.35, 0.35, S, lite, K.STEEL, 1, 10); });
+  const fun = (x: number) => { const el = (cx: number, a: number, b: number): P2[] => Array.from({ length: 22 }, (_, i) => { const t = (i / 22) * 6.2832; return [cx + Math.cos(t) * a, Math.sin(t) * b] as P2; }); block(y, [[x + 3, 3.4], [x - 3, 3.4]], B, 15.2, { step: 3 }); g.prism(el(x, 2, 2.6), 15.1, 22.9, S, S, K.STEEL, el(x - 0.2, 1.85, 2.5)); g.prism(el(x - 0.2, 1.9, 2.55), 22.9, 24.3, hex(0x1b1d1f), hex(0x0b0b0c), K.DARK); g.prism(el(x - 0.2, 2.05, 2.7), 22.75, 22.95, S, S, K.STEEL); g.prism(el(x, 2.3, 2.9), 17.8, 17.9, S, S, K.GRATE); g.tube([x + 2.2, 0, 15.2], [x + 2, 0, 24.4], 0.2, 0.2, lite, 8); }; fun(6.2); fun(-7.4);
+  block(y, [[-9.6, 2.8], [-15, 2.8]], B, 16.2, { step: 3 }); truss(y, [-14.2, -10, 1.9], 16.2, [-14, -11.4, 1.1], 38.4, 9, 0.18); platform(y, -11.6, 0, 38.4, 10.2, 4.4); y.fit('sps29', -14.4, 0, 38.6); g.tube([-11, 0, 38.4], [-11, 0, 50], 0.28, 0.12, S, 8); yard(y, -11, 46.4, 4, 3); yard(y, -11.6, 34.6, 6.4, 3); y.fit('ulq6', -8, 0, 38.6);
+  // Boat deck on posts.
+  block(y, [[8.8, 5], [-20.4, 5]], D, B - 0.2, { rail: false, step: 5 }); const bd = sym([[8.9, 8.8], [-20.4, 8.8]]); g.prism(bd, B - 0.2, B, S, p.roof, K.DECK); openRail(y, bd, B); two((s) => { for (let x = 8; x > -21; x -= 4) pipe(g, [x, s * 8.5, D - 0.1], [x, s * 8.5, B - 0.2], 0.14, S); for (const [x, l] of [[-12.4, 10], [2, 9]] as const) { y.boat(x, s * 6.8, B + 0.45, l, 2.6); y.boat(x, s * 6.8, 13.2, l, 2.6); for (const q of [-0.32, 0.32]) { pipe(g, [x + q * l, s * 8.2, B], [x + q * l, s * 8.2, 12.9], 0.13, S); pipe(g, [x + q * l, s * 5.4, B], [x + q * l, s * 5.4, 12.9], 0.13, S); g.box(x + q * l, s * 6.8, 12.8, 0.4, 3, 0.4, S, S); g.box(x + q * l, s * 6.8, B, 0.4, 2, 0.45, S, S); } } });
+  g.tube([-19.6, 0, B - 0.1], [-19.6, 0, 20], 0.75, 0.55, S, 14); g.tube([-19.6, 0, 20], [-19.6, 0, 34], 0.24, 0.08, S, 7); for (const [ex, ez] of [[-27.4, 22.4], [-8.6, 19.4]] as const) two((s) => { const ey = ex < -20 ? s * 3 : s * 4.6; g.tube([-19.6, s * 0.7, 15.2], [ex, ey, ez], 0.2, 0.12, S, 6); pipe(g, [-19.6, s * 0.4, 19.8], [ex, ey, ez], 0.05, S, 4); });
+  // Missile house with its workshops, the height finder on its tower and two Talos trackers.
+  block(y, [[-20.6, 7], [-50, 7], [-55.8, 5.6], [-58.2, 3.8]], D, 11.9, { top: [[-20.6, 7], [-49.6, 6.8], [-55, 5.3], [-56.6, 3.5]], step: 5 }); two((s) => { for (let x = -23; x > -48; x -= 4.4) g.box(x, s * 7.05, 9, 2, 0.12, 1.9, shade(S, 0.84), lite); });
+  block(y, [[-28.8, 3], [-41, 3.4]], 11.9, 18.6, { step: 3.6 }); block(y, [[-29.4, 2.2], [-35.2, 2.2]], 18.6, 21.2, { trim: false }); truss(y, [-35, -29.6, 2], 21.2, [-34.4, -29.8, 1.6], 25.3, 2, 0.16); platform(y, -31.8, 0, 25.3, 9, 4.8); g.cyl(-30.4, 0, 25.4, 27, 1.7, 1.4, S, p.roof, K.STEEL, 1, 18); y.fit('sps30', -30.4, 0, 27); block(y, [[-41, 3.2], [-46.6, 2.8]], 11.9, 15.3, { step: 3 });
+  g.cyl(-43.8, 0, 15.2, 18.9, 1.7, 1.5, S, p.roof, K.STEEL, 1, 20); g.cyl(-43.8, 0, 18.8, 18.95, 2.6, 2.6, S, p.roof, K.STEEL, 1, 20); y.fit('spg49', -43.8, 0, 18.95, Math.PI); g.cyl(-50.2, 0, 11.8, 13, 1.9, 1.8, S, p.roof, K.STEEL, 1, 20); y.fit('spg49', -50.2, 0, 13, Math.PI);
+  two((s) => { platform(y, -31, s * 4.4, 15.8, 4.4, 3); pipe(g, [-31, s * 5.6, 15.8], [-31, s * 3.2, 13.6], 0.12, S); y.light(-31, s * 4.6, 15.98); whip(y, -53, s * 4.4, 11.9, 12); whip(y, 27.6, s * 4.4, 15.6, 12); cans(y, -26, s * 6, 11.9, 2); cans(y, 12, s * 6.4, 15.6, 3); y.light(22, s * 5, 18.3); y.raft(20, s * 7.6, D + 0.1); ladder(y, 17.4, s * 7.5, D, 12.9); });
+  const f = y.z(-87) + 0.05; heliDeck(y, -81, f, 5); y.breakwater(69, 5, 1.1); y.anchors(74, 85, 1.4, 1.9, 0.9); hullNo(y, '4', 80, 5.4, 2.8); hullNo(y, '4', -88, 3.6, 1.2, false); y.clutter(-90, 90, 34, [[57, 0, 11], [46, 0, 8], [15, 0, 30], [-30, 0, 34], [-61, 0, 9], [-81, 0, 9]]); y.flag('USA', -19.8, 30, 2.8); return y;
+}
+
 export const HULLS_US: Record<string, Entry> = {
   bunkerhill: { f: bunkerhill, paint: 'usn80', funnels: [[13.4, 3.2, 25.6], [-19, -3.4, 23.2]] },
   arleighburke: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] }, preble: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] },
   perry: { f: perry, paint: 'usn80', funnels: [[-25.2, 0, 13]] },
   knox: { f: knox, paint: 'usn80', funnels: [[0, 0, 22]] },
   longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
+  littlerock: { f: littlerock, paint: 'usn80', funnels: [[6, 0, 24.4], [-7.6, 0, 24.4]] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };
