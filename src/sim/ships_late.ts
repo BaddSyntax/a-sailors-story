@@ -24,8 +24,8 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'leahy', name: 'USS Leahy', cls: 'Leahy class', nation: 'USA', era: C, type: 'CG', year: 1967,
     blurb: 'The first American warship with no main guns at all: a Terrier launcher at each end, forty missiles apiece, and faith that nothing would ever get close.',
     L: 162.5, B: 16.6, T: 7.6, std: 5670, full: 7800, speed: 32.7, power: '85,000 shp steam, 2 shafts', crew: 396, range: '8,000 nm at 20 kts', ...none,
-    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.48, z: [5, 6.4, 10.4], step: [0.2, 5] }), citadel: [-38, 36], superstr: [-42, 38, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.13, radar: [r('SPS-10 surface search', 42, 33), r('SPG-55 guidance', 38, 18, true)], airR: 330, sonar: { active: 11000, passive: 10000 }, ecm: 0.26, chaff: 12, decoys: 4, defense: 3, noise: 0.8,
-    mounts: [{ ...on('terrier', 53, 0, 0.5, 0, 145, 'terrier'), rounds: 40 }, on('asroc', 42.5, 0, 0.5, 0, 140, 'asroc'), { ...on('terrier', -57, 0, 0.5, 180, 145, 'terrier'), rounds: 40 }, ...both('us3_50t', -5, 6.4, 3.4, 90, 85, 'g3'), ...both('mk32', 14, 7, 0.2, 90, 60, 'tt', true)],
+    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.48, z: [4.6, 6.4, 9.9], step: [0.16, 4.6] }), citadel: [-38, 36], superstr: [-42, 38, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.13, radar: [r('SPS-10 surface search', 42, 33), r('SPG-55 guidance', 38, 18, true)], airR: 330, sonar: { active: 11000, passive: 10000 }, ecm: 0.26, chaff: 12, decoys: 4, defense: 3, noise: 0.8,
+    mounts: [{ ...on('terrier', 46, 0, 0.5, 0, 145, 'terrier'), rounds: 40 }, on('asroc', 29.4, 0, 0.1, 0, 140, 'asroc'), { ...on('terrier', -61, 0, 0.5, 180, 145, 'terrier'), rounds: 40 }, ...both('us3_50t', -10.4, 6.2, 0, 90, 85, 'g3').map((m) => ({ ...m, z: 9.1 })), ...both('mk32', 16, 7.2, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, L),
   antrim: build({
     id: 'antrim', name: 'HMS Antrim', cls: 'County class', nation: 'Britain', era: C, type: 'DD', year: 1982,
