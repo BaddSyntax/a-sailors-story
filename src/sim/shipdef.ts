@@ -1,8 +1,9 @@
+import './weapons_subs.ts';
 import { WEAPONS } from './weapons.ts';
 
 /** Ship-local axes: +x to the bow, +y to port, z up from the waterline, metres, origin amidships.
  *  `face` is degrees clockwise from the bow; the mount trains `arc` degrees either side of it. */
-export interface MountDef { w: string; x: number; y: number; z: number; face: number; arc: number; b: string; /** bearing when idle, if not `face` */ stow?: number; /** missiles carried, if not the launcher's usual load */ rounds?: number }
+export interface MountDef { w: string; x: number; y: number; z: number; face: number; arc: number; b: string; /** bearing when idle, if not `face` */ stow?: number; /** missiles carried, if not the launcher's usual load */ rounds?: number; /** torpedoes in a salvo, if the boat's tubes differ from the weapon's usual number */ tubes?: number; /** its place in the plan the ship was built from */ from?: string }
 export interface BatteryDef { id: string; label: string; side: 'P' | 'S' | 'C'; mounts: number[] }
 export interface RadarDef { name: string; /** km against a battleship */ range: number; h: number; fc: boolean }
 export type ShipType = 'BB' | 'CV' | 'CG' | 'CA' | 'CL' | 'DD' | 'PG' | 'PT' | 'SS' | 'AK';
