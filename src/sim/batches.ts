@@ -105,6 +105,7 @@ export const BATCHES: Record<string, Batch> = {
   valcour: ['barnegat', 'Flagship in the Gulf', 'White, with most of the guns gone and quarters for an admiral.'],
   currituck: ['currituck', 'Seaplane tender, 1945', 'Gun-armed, with cranes and workshops for flying boats.'],
   nortonsound73: ['currituck', 'Test ship for Aegis', 'Stripped of guns, with the first Aegis radar on the bridge.'],
+  zumwalt: ['zumwalt', 'As built', 'Two 155 mm guns forward and 80 launching cells round the edges of the deck.'],
   sanantonio: ['sanantonio', 'Dock transport', 'As built: troops, a well for two air-cushion craft, and a flight deck.'],
   montana: ['montana', '1945', 'As designed in the war.'],
   montana84: ['montana', '1980s', 'With Tomahawk, Harpoon and Phalanx.'],

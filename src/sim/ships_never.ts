@@ -1,25 +1,40 @@
 import './weapons_plan_usa.ts';
 import { both, build } from './shape.ts';
+import { hullAt } from './shipdef.ts';
 import type { MountDef, Raw, ShipClass } from './shipdef.ts';
 import type { DeckSpec } from './deck.ts';
 import { FLEET3 } from './ships_mod.ts';
+import { FLEET_LATE } from './ships_late.ts';
 import { FLEET_DESIGN } from './ships_design.ts';
 import { FLEET_AMPH } from './ships_amph.ts';
 
 /* Conversions that were studied, drawn or offered and never built. Hulls come from the ships they would have been made of; what was to go on them is as reported, and where it stood is worked out here when no report says. */
-const LABEL: Record<string, string> = { main: '16" main battery', sec: '5" secondary', talos: 'Talos', tartar: 'Tartar', asroc: 'ASROC', regulus: 'Regulus', aa: '3" guns', ssm: 'Harpoon', ciws: 'Phalanx', tlam: 'Tomahawk', sm2: 'Standard SM-2', gun: '8" gun', ram: 'RAM', g30: '30 mm guns', tt: 'Mk 46 torpedoes' };
+const LABEL: Record<string, string> = { cps: 'Conventional Prompt Strike', us30: '30 mm guns', main: '16" main battery', sec: '5" secondary', talos: 'Talos', tartar: 'Tartar', asroc: 'ASROC', regulus: 'Regulus', aa: '3" guns', ssm: 'Harpoon', ciws: 'Phalanx', tlam: 'Tomahawk', sm2: 'Standard SM-2', gun: '8" gun', ram: 'RAM', g30: '30 mm guns', tt: 'Mk 46 torpedoes' };
 const from = (b: ShipClass, o: Partial<Raw>, keep: (m: MountDef) => boolean, add: MountDef[]): ShipClass => { const { batteries: _, ...r } = b; return build({ ...r, ...o, mounts: [...b.mounts.filter(keep), ...add] } as Raw, LABEL); };
 const at = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z, face, arc, b });
 const pair = (w: string, x: number, y: number, z: number, arc: number, b: string, face = 90, one = false): MountDef[] => [at(w, x, y, z, -face, arc, one ? b : b + '.P'), at(w, x, -y, z, face, arc, one ? b : b + '.S')];
 const r = (name: string, range: number, h: number, fc = false) => ({ name, range, h, fc });
 /** 320 cells: a block of 32 and one of 64 in each of three columns, and one more block of 32 in the middle. Middle of the block, height. */
 const cells = (x: number, z: number): MountDef[] => [...[6.5, 0, -6.5].flatMap((y) => [at('tasm61', x, y, z, 0, 180, 'tlam'), at('tasm16', x, y, z + 0.01, 0, 180, 'tlam'), at('sm2c', x + 8, y, z, 0, 180, 'sm2')]), at('sm2c', x - 8, 0, z, 0, 180, 'sm2')];
-const { iowa84, longbeach } = FLEET3, { montana84 } = FLEET_DESIGN, { sanantonio } = FLEET_AMPH;
+const { zumwalt } = FLEET_LATE, { iowa84, longbeach } = FLEET3, { montana84 } = FLEET_DESIGN, { sanantonio } = FLEET_AMPH;
 const gone = (...x: number[]) => (m: MountDef) => !(m.w === 'us16_50' && x.some((q) => Math.abs(q - m.x) < 1));
 const guns = (f: (m: MountDef) => boolean) => (m: MountDef) => f(m) && /^us(16|5)_/.test(m.w);
 const sixties = { era: 'Cold War', chaff: 0, decoys: 0, ecm: 0.2, airR: 380 };
 
+/** Her forward launching cells, from behind the raised deck back along the foot of the deckhouse. */
+const AFT = [37.7, 33.3, 28.9, 24.5, 20.1, 15.7], moved = (l: MountDef[]) => { const xs = [...new Set(l.filter((m) => m.w.startsWith('mk57') && m.x > 0).map((m) => m.x))].sort((p, q) => q - p); return l.map((m) => { const i = m.w.startsWith('mk57') ? xs.indexOf(m.x) : -1; if (i < 0) return m; const h = hullAt(zumwalt, AFT[i]); return { ...m, x: AFT[i], y: Math.sign(m.y) * (h.hb - 1.5), z: h.z + (m.z - hullAt(zumwalt, m.x).z) }; }); };
+const refitted: ShipClass = { ...zumwalt, mounts: moved(zumwalt.mounts) };
+const tubes = at('cps', 47.7, 0, 9.2, 0, 180, 'cps');
 export const FLEET_NEVER: Record<string, ShipClass> = {
+  zumwaltcps: from(refitted, {
+    id: 'zumwaltcps', name: 'USS Zumwalt, one gun kept', year: 2025, batch: ['zumwalt', 'Missile refit as first drawn', 'Four wide tubes with twelve hypersonic missiles where the forward gun stood; the after gun stays.'],
+    blurb: 'The Navy first meant to give up only the forward gun for the new hypersonic missiles, and early drawings show the after one still in place. By the time the work was done both had gone ashore. This is the ship of those drawings.',
+  }, (m) => !(m.w === 'us155' && m.x > 40), [tubes]),
+  // Real, and here only because she is made from another ship like the rest.
+  zumwalt26: from(refitted, {
+    id: 'zumwalt26', name: 'USS Zumwalt', year: 2026, batch: ['zumwalt', 'Hypersonic missile refit', 'Both guns gone. Four wide tubes with twelve hypersonic missiles under a raised foredeck; the place of the after gun is kept for something later.'],
+    blurb: 'Rebuilt at Pascagoula from 2023 and back at sea in January 2026. Her guns never had a shell they could afford to fire, so both were lifted out, and four wide tubes for Conventional Prompt Strike took the place of the forward one. She carries the first hypersonic missiles of the U.S. Navy to go to sea in a surface ship.',
+  }, (m) => m.w !== 'us155', [tubes]),
   iowa58: from(iowa84, {
     id: 'iowa58', name: 'USS Iowa (1958 study)', cls: 'Iowa class, missile battleship study', role: 'Missile battleship', year: 1962, ...sixties, std: 45000, full: 57500, crew: 2000, turret: 0, defense: 9,
     batch: ['iowa', '1958 missile study', 'Every gun gone; Talos fore and aft, Tartar on both beams, ASROC and four Regulus.'],

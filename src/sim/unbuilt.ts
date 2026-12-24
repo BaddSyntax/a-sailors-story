@@ -2,7 +2,7 @@
 export type Fate = 'never built' | 'never finished' | 'prototype only';
 const LIST: Record<'ships' | 'planes', Record<Fate, string>> = {
   ships: {
-    'never built': 'montana montana84 h44 iowa58 kentucky56 iowa62 iowaias iowacv montanaias longbeach80 sanantoniobmd illinois42 lcsmmc lcsffgx scs74 vss78 arsenal97 csgn76',
+    'never built': 'montana montana84 h44 iowa58 kentucky56 iowa62 iowaias iowacv montanaias longbeach80 sanantoniobmd illinois42 lcsmmc lcsffgx scs74 vss78 arsenal97 csgn76 zumwaltcps',
     'never finished': 'gzeppelin mackensen17 ibuki43',
     'prototype only': '',
   },

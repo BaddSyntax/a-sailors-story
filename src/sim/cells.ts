@@ -14,10 +14,14 @@ const m41 = deal(craned(fill(modules(4, 2)), 53)), m29 = deal(craned(fill(module
 /** Cells in a circle, as in the revolving launchers of Soviet descent. */
 const ring = (n: number, r: number) => Array.from({ length: n }, (_, k): [number, number] => [Math.cos((k * 2 * Math.PI) / n) * r, Math.sin((k * 2 * Math.PI) / n) * r]);
 const at = (ys: number[], n: number, px: number) => ys.flatMap((y) => Array.from({ length: n }, (_, i): [number, number] => [(i - (n - 1) / 2) * px, y]));
+/** The four wide tubes for hypersonic missiles that took the place of the Zumwalt's forward gun. */
+/** How far the deck over them is raised, m. */
+export const CPS_DECK = 1.5;
+export const CPS_TUBES: [number, number][] = [[2.6, 1.75], [-2.6, -1.75], [2.6, -1.75], [-2.6, 1.75]];
 export const CELLS: Record<string, [number, number][]> = {
   sm2vls: m41.slice(0, 45), tasm16: m41.slice(45), sm2b: m29.slice(0, 21), vlasroc8: m29.slice(21), san6s: grid(4, 2, 5, 5),
   tasm61: m41.slice(0, 45), vlasroc: m41.slice(45),
-  sm2c: deal(fill(modules(2, 2))), sm2d: deal(three), sm6: deal(fill(modules(3, 1))), essm: fill(modules(1, 1)), asrocm: fill(modules(1, 1)), mst: fill(modules(3, 1)).filter((_, i) => i % 4 < 2).map(([x, y]) => [x, y - MK41.col]), mstvpt: [1.5, -1.5].flatMap((x) => [0, 1, 2, 3, 4, 5].map((k): [number, number] => [x + Math.cos(k * 1.0472) * 0.66, Math.sin(k * 1.0472) * 0.66])),
+  sm2c: deal(fill(modules(2, 2))), sm2d: deal(three), sm6: deal(fill(modules(3, 1))), essm: fill(modules(1, 1)), asrocm: fill(modules(1, 1)), mst: fill(modules(3, 1)).filter((_, i) => i % 4 < 2).map(([x, y]) => [x, y - MK41.col]), /* three to a tube; one tube after another */ cps: [0, 1, 2].flatMap((k) => CPS_TUBES.map(([x, y]): [number, number] => [x + Math.cos(k * 2.0944) * 0.54, y + Math.sin(k * 2.0944) * 0.54])), mstvpt: [1.5, -1.5].flatMap((x) => [0, 1, 2, 3, 4, 5].map((k): [number, number] => [x + Math.cos(k * 1.0472) * 0.66, Math.sin(k * 1.0472) * 0.66])),
   aster30: deal(at([1.87, 0.43, -0.43, -1.87], 8, 0.65)), aster15: at([0.72, -0.72], 8, 0.65), redut: deal(grid(8, 4, 0.95, 0.95, 0.2)), kalibr: grid(4, 2, 1.1, 1.1), tsirkon: grid(4, 2, 1.1, 1.1), oniks: grid(6, 4, 1.7, 1.2), hhq9: deal(grid(8, 6, 1.15, 1.05, 0.3)), yj18: deal(grid(8, 4, 1.15, 1.05)), yj21: grid(8, 1, 1.15, 1), granit24: grid(12, 2, 3.4, 11.6),
   rifm: grid(3, 2, 3.6, 3.6), cdome: grid(5, 2, 0.44, 0.5), umkhonto: grid(4, 2, 0.55, 0.6),
   tasmcap: grid(6, 2, 1.35, 1.7), ssn7: grid(4, 1, 3.3, 1), ssn19: grid(5, 4, 4.15, 3.55), san6: grid(4, 3, 3.7, 4.5), san9: grid(2, 2, 2.9, 2.9),

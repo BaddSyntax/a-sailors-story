@@ -1,3 +1,4 @@
+import { CPS_DECK } from '../sim/cells.ts';
 import { angled, helos, vee } from './never_kit.ts';
 import { K, hex, shade } from './geo.ts';
 import { PAINT } from './mounts.ts';
@@ -297,6 +298,18 @@ function polaris(y: Yard) {
 function regulusHangar(y: Yard) { const g = y.g, S = y.p.steel; block(y, [[-80, 6.4], [-95, 6]], 6.1, 10.6, { step: 5 }); two((s) => { g.box(-95.05, s * 2.9, 6.5, 0.16, 5, 3.6, shade(S, 0.6), S, K.SLAT); g.box(-95.12, s * 2.9, 10.1, 0.2, 5.4, 0.25, S, S); for (const d of [-0.8, 0.8]) line(g, [-95, s * 2.9 + d], [-99, d * 0.75], y.z(-97) + 0.08, 0.14, BLK); }); }
 
 /** Zumwalt: sides leaning in all the way up, a faceted deckhouse with its windows and arrays flush in the walls, and the launch cells along the deck edges. */
+/** Raised deck over the hypersonic missile tubes: a flat top with a slope down behind, a wall ahead, and bulwarks that run out along both edges towards the stem. After drawings of the refit. */
+function foredeck(y: Yard, S: V3, roof: V3, plated: boolean) {
+  const g = y.g, H = CPS_DECK, x0 = 41.7, x1 = 54.2, tip = 78, e = (x: number) => y.hb(x) - 0.12, top = shade(S, 0.84), z = y.z(47.7) + H, wall = (x: number) => y.z(x) + H * Math.min(1, Math.max(0, (tip - x) / (tip - x1))), N = 7, xs = Array.from({ length: N + 1 }, (_, i) => x0 + ((x1 - x0) * i) / N), lean = 0.3;
+  two((s) => {
+    const f = (A: V3, B: V3, C: V3, E: V3, c: V3) => (s > 0 ? g.quad(A, B, C, E, c, K.STEEL) : g.quad(E, C, B, A, c, K.STEEL));
+    for (let i = 0; i < N; i++) { const a = xs[i], b = xs[i + 1]; f([a, 0, z], [b, 0, z], [b, s * (e(b) - lean), z], [a, s * (e(a) - lean), z], top); f([b, s * e(b), y.z(b) - 0.1], [a, s * e(a), y.z(a) - 0.1], [a, s * (e(a) - lean), z], [b, s * (e(b) - lean), z], S); }
+    f([x0 - 2, 0, y.z(x0 - 2) - 0.05], [x0, 0, z], [x0, s * (e(x0) - lean), z], [x0 - 2, s * (e(x0 - 2) - 0.1), y.z(x0 - 2) - 0.05], S); const q0: V3 = [x0 - 2, s * (e(x0 - 2) - 0.1), y.z(x0 - 2) - 0.05], q1: V3 = [x0, s * e(x0), y.z(x0) - 0.1], q2: V3 = [x0, s * (e(x0) - lean), z]; if (s > 0) g.tri(q1, q0, q2, S, K.STEEL); else g.tri(q2, q0, q1, S, K.STEEL);
+    f([x1, s * (e(x1) - lean), y.z(x1) - 0.05], [x1, 0, y.z(x1) - 0.05], [x1, 0, z], [x1, s * (e(x1) - lean), z], shade(S, 0.8));
+    for (let i = 0; i < 9; i++) { const a = x1 + ((tip - x1) * i) / 9, b = x1 + ((tip - x1) * (i + 1)) / 9, A = i ? wall(a) : z, B = wall(b), ya = e(a), yb = e(b), la = lean * (A - y.z(a)) / H, lb = lean * (B - y.z(b)) / H, w = 0.22; f([b, s * yb, y.z(b) - 0.05], [a, s * ya, y.z(a) - 0.05], [a, s * (ya - la), A], [b, s * (yb - lb), B], S); f([a, s * (ya - la - w), A], [b, s * (yb - lb - w), B], [b, s * (yb - lb), B], [a, s * (ya - la), A], top); f([a, s * (ya - la - w), y.z(a) - 0.05], [b, s * (yb - lb - w), y.z(b) - 0.05], [b, s * (yb - lb - w), B], [a, s * (ya - la - w), A], shade(S, 0.8)); }
+  });
+  if (plated) { const d = y.z(25) + 0.02, c = shade(roof, 0.9); g.prism([[34, -2.9], [34, 2.9], [20.6, 2.9], [20.6, -2.9]], d - 0.2, d + 0.12, S, c, K.DECK); for (const x of [25, 29.5]) g.box(x, 0, d + 0.12, 0.08, 5.6, 0.02, shade(c, 0.8), shade(c, 0.8)); }
+}
 export function zumwalt(c: ShipClass): Yard {
   const { y, g, p, S, lite } = usn(c, { rake: [-8, 0.6], tuck: true, flare: 1, rails: [0, 0], side: hex(0x737d83), deck: hex(0x565f64), keep: () => 0 }), D = y.z(0), R = 13.4, T = 26.8;
   // A strip let into the wall between foot points a, b and roof points ta, tb, from s0 to s1 along it.
@@ -311,7 +324,7 @@ export function zumwalt(c: ShipClass): Yard {
   const zr = R; two((s) => { g.cyl(-44.8, s * 5.4, zr - 0.05, zr + 0.5, 1.2, 1.1, S, p.roof, K.STEEL, 1, 16); y.light(-30, s * 5.6, zr); });
   // Armoured compartments of the launch modules, flush in the deck at its edges.
   two((s) => { for (const m of c.mounts.filter((k) => k.w.startsWith('mk57') && k.y * s > 0)) g.box(m.x, m.y, y.z(m.x), 4.36, 2.3, 0.02, shade(p.roof, 0.8), shade(p.roof, 0.8), K.DECK); });
-  const f = y.z(-66) + 0.05; heliDeck(y, -66, f, 6.6); two((s) => line(g, [-90, s * 6.6], [-51, s * 7.2], f, 0.16)); deckNet(y, -90, -72, f, (x) => y.hb(x)); hullNo(y, '1000', 60, 4.9, 1.9); y.clutter(56, 72, 6, []); tail(y, -84, ['slq25']); y.flag('USA', -0.2, T + 2.6, 1.6); return y;
+  const f = y.z(-66) + 0.05; heliDeck(y, -66, f, 6.6); two((s) => line(g, [-90, s * 6.6], [-51, s * 7.2], f, 0.16)); deckNet(y, -90, -72, f, (x) => y.hb(x)); const cps = c.id !== 'zumwalt'; hullNo(y, '1000', 60, 4.9, 1.9); if (cps) foredeck(y, S, p.roof, !c.mounts.some((m) => m.w === 'us155')); else y.clutter(56, 72, 6, []); tail(y, -84, ['slq25']); y.flag('USA', -0.2, T + 2.6, 1.6); return y;
 }
 
 /** Avenger: wooden minehunter with a gallery deck along her sides, one tapering stack, a lattice mast and a stern full of sweep gear. */
@@ -346,7 +359,7 @@ export const HULLS_US: Record<string, Entry> = {
   iowa84: { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] },
   ...Object.fromEntries(['iowa58', 'kentucky56', 'iowa62', 'iowaias', 'iowacv'].map((id) => [id, { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] as V3[] }])),
   longbeach80: { f: longbeach80, paint: 'usn80', funnels: [] },
-  zumwalt: { f: zumwalt, paint: 'usn80', funnels: [] },
+  zumwalt: { f: zumwalt, paint: 'usn80', funnels: [] }, zumwaltcps: { f: zumwalt, paint: 'usn80', funnels: [] }, zumwalt26: { f: zumwalt, paint: 'usn80', funnels: [] },
   avenger: { f: avenger, paint: 'usn80', funnels: [[-8.2, 0, 14.8]] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };

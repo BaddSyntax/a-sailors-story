@@ -1,7 +1,7 @@
-import { Geo, K, shade } from './geo.ts';
+import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { MountModel, Paint } from './mounts.ts';
-import { CELLS, MK41, modules } from '../sim/cells.ts';
+import { CELLS, CPS_TUBES, MK41, modules } from '../sim/cells.ts';
 import { DK, WHITE, none, two } from './mountkit.ts';
 
 /* Vertical launchers. Lids are drawn apart and swing open about their forward edge. */
@@ -50,6 +50,7 @@ export const VLS: Record<string, (p: Paint) => MountModel> = {
   sm2vls: (p) => mk41(p, 'sm2vls', m4, ['vlasroc'], crane(m4[6])), tasm61: (p) => mk41(p, 'tasm61', m4, ['vlasroc'], crane(m4[6])), tasm16: (p) => guest(p, 'tasm16'), vlasroc: (p) => guest(p, 'vlasroc'), sm2b: (p) => mk41(p, 'sm2b', m2, ['vlasroc8'], crane(m2[1])), vlasroc8: (p) => guest(p, 'vlasroc8'),
   sm2c: (p) => mk41(p, 'sm2c', m2), sm2d: (p) => mk41(p, 'sm2d', m2.slice(0, 3)), sm6: (p) => mk41(p, 'sm6', modules(3, 1)), essm: (p) => mk41(p, 'essm', [[0, 0]]), asrocm: (p) => mk41(p, 'asrocm', [[0, 0]]), mst: (p) => mk41(p, 'mst', modules(3, 1), [], undefined, true),
   mk57: (p) => mk57(p, 'mk57'), mk57sm2: (p) => mk57(p, 'mk57sm2'), mk57mst: (p) => mk57(p, 'mk57mst'), mk57asr: (p) => mk57(p, 'mk57asr'),
+  cps: (p) => { const g = new Geo(), c = shade(p.steel, 0.95); for (const [x, y] of CPS_TUBES) { g.cyl(x, y, 0.0, 0.03, 1.22, 1.22, shade(p.steel, 0.8), shade(p.steel, 0.72), K.STEEL, 1, 32); g.cyl(x, y, 0.03, 0.035, 1.08, 1.08, DK, DK, K.DARK, 1, 28); } for (const [x, y] of CELLS.cps) g.cyl(x, y, 0.035, 0.04, 0.46, 0.46, hex(0x8a8d86), hex(0x8a8d86), K.STEEL, 1, 18); return { base: g, barrel: null, ...none, cells: CPS_TUBES, lid: lidRd(1.1, 0.07, c), hinge: 1.1, lidZ: 0.045 }; },
   mstvpt: (p) => { const g = new Geo(); for (const x of [1.5, -1.5]) { g.cyl(x, 0, -0.3, 0.02, 1.22, 1.22, p.steel, shade(p.steel, 0.9), K.STEEL, 1, 28); g.cyl(x, 0, 0.02, 0.05, 0.3, 0.3, p.steel, p.roof, K.STEEL, 1, 14); } for (const [x, y] of CELLS.mstvpt) g.cyl(x, y, 0.02, 0.03, 0.27, 0.27, DK, DK, K.DARK, 1, 12); return { base: g, barrel: null, ...none, cells: CELLS.mstvpt, lid: lidRd(0.3, 0.03, shade(p.steel, 1.25)), hinge: 0.3, lidZ: 0.03 }; },
   aster30: (p) => bank(p, 'aster30', 0.58, 0.62, { ex: [1.15, -1.15].map((y) => [0, y, 5.0, 0.42]), split: 2 }), aster15: (p) => bank(p, 'aster15', 0.58, 0.62, { ex: [[0, 0, 5.0, 0.42]], split: 2 }), aster15q: (p) => bank(p, 'aster15q', 0.58, 0.62, { ex: [[0, 0, 2.4, 0.42]] }),
   oniks: (p) => { const m = bank(p, 'oniks', 0.95, 0.95, { round: true, bare: true }); return m; }, granit24: (p) => bank(p, 'granit24', 2.8, 2.2, { bare: true }),

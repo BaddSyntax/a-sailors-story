@@ -8,7 +8,7 @@ const keel = (id: string, u: number, ships: string): Row => Object.fromEntries(s
 /** Hull and bow sonars of the ships whose own plans do not fit them. A number after the name puts a dome on the keel at that share of the length ahead of amidships; without one it is a bulb in the forefoot, or an array inside the bow of a submarine. */
 const SET: Row = {
   fletcher: [['qc', 0.3]], atlanta: [['qc', 0.3]], sumner: [['qc', 0.3]], gearing: [['qc', 0.3]], benson: [['qc', 0.3]], buckley: [['qc', 0.3]], gato: [['qc', 0.34]],
-  losangeles: [['bqq5']], virginia: [['bqq10']], zumwalt: [['sqs60']], avenger: [['sqq32', 0.18]],
+  losangeles: [['bqq5']], virginia: [['bqq10']], zumwalt: [['sqs60']], zumwaltcps: [['sqs60']], zumwalt26: [['sqs60']], avenger: [['sqq32', 0.18]],
   z39: [['sgeraet', 0.32]], typeXXI: [['ghg', 0.36]], bremen: [['dsqs23']], sachsen: [['dsqs23']], dezeven: [['dsqs23']], type212: [['dbqs40']],
   belfast: [['t128', 0.32]], cossack: [['t128', 0.3]], bluebell: [['t128', 0.28]], abdiel: [['t128', 0.3]], hunt2: [['t128', 0.3]], upholder: [['t128', 0.34]], lochfada: [['t144', 0.28]], riverff: [['t144', 0.28]], algerine: [['t144', 0.28]],
   exeter: [['t184', 0.3]], antrim: [['t184', 0.32]], leander: [['t184', 0.3], ['t170', 0.2]], broadsword: [['t2016', 0.3]], invincible: [['t2016', 0.33]], illustrious14: [['t2016', 0.33]], daring: [['mfs7000']], trafalgar: [['t2020']], astute: [['t2076']],
