@@ -15,6 +15,8 @@ const X = (p: Plan, v: number) => (v / 100 - 0.5) * p.dim[0];
 export function rimAt(p: Plan, x: number, side: number): number { const f = p.fd!, l = side > 0 ? f.port : f.star ?? f.port, n = l.length / 2, a = (i: number) => X(p, l[i * 2]); if (x < a(0) - 1e-6 || x > a(n - 1) + 1e-6) return 0; for (let i = 1; i < n; i++) if (x <= a(i) + 1e-6) { const d = a(i) - a(i - 1); return l[i * 2 - 1] + (l[i * 2 + 1] - l[i * 2 - 1]) * (d > 1e-6 ? (x - a(i - 1)) / d : 1); } return l[l.length - 1]; }
 /** Outline of the deck, from the stern along the starboard side and back along the port side. */
 export function outline(p: Plan): P2[] { const f = p.fd!, s = f.star ?? f.port, o: P2[] = []; for (let i = 0; i < s.length; i += 2) o.push([X(p, s[i]), -s[i + 1]]); for (let i = f.port.length - 2; i >= 0; i -= 2) o.push([X(p, f.port[i]), f.port[i + 1]]); return o; }
+/** How far the deck has sloped down at x, m. */
+export function dipAt(s: DeckSpec, x: number): number { const d = s.dip; if (!d) return 0; const a = s.edge.reduce((m, q) => Math.min(m, q[0]), 0), b = s.edge.reduce((m, q) => Math.max(m, q[0]), 0); return x < d[0] ? (d[1] * (d[0] - Math.max(a, x))) / (d[0] - a) : x > d[2] ? (d[3] * (Math.min(b, x) - d[2])) / (b - d[2]) : 0; }
 const inside = (l: P2[], x: number, y: number) => { let c = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if (l[i][1] > y !== l[j][1] > y && x < ((l[j][0] - l[i][0]) * (y - l[i][1])) / (l[j][1] - l[i][1]) + l[i][0]) c = !c; return c; };
 /** Tail, nose and greatest half width of an aircraft, folded or spread. */
 const size = (t: string, wide = false) => { const b = foot(t, wide).b; return { a: Math.min(...b.map(([x, l]) => x - l)), n: Math.max(...b.map(([x, l]) => x + l)), w: Math.max(...b.map((q) => q[2])) }; };
