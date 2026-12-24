@@ -122,7 +122,7 @@ export function bridgeTiers(st: BridgeStyle, x0: number, x1: number, w: number, 
       case 'ijn': add(0.03 * i, 1 - 0.05 * i, 1 - 0.07 * i, 0.72 - 0.05 * i, 2.35, i > 0); break;
       case 'pagoda': add(0.02 + 0.045 * i + (i % 2 ? 0.06 : 0), 1 - 0.07 * i - (i % 2 ? 0.05 : 0), (1 - 0.09 * i) * (i % 2 ? 0.8 : 1), (0.86 - 0.08 * i) * (i % 2 ? 0.8 : 1), i % 2 ? 1.9 : 2.5, i % 2 === 1); break;
       case 'tower': add(0.1 * k, 1 - 0.12 * k, 1 - 0.3 * k, 0.8 - 0.3 * k, 2.6, i === n - 2); break;
-      case 'turm': case 'it': case 'fr': add(i ? 0.12 : 0, i ? 0.92 - 0.05 * k : 1, i ? 0.72 - 0.16 * k : 1, i ? 0.6 - 0.14 * k : 0.84, 2.6, i === 1 || i === n - 2); break;
+      case 'turm': case 'it': case 'fr': add(i ? 0.12 : 0, i ? 0.92 - 0.05 * k : 1, i ? 0.72 - 0.16 * k : 1, i ? 0.6 - 0.14 * k : 0.84, 2.6, i === 1 || i === n - 2 || n === 1); break;
       case 'late': add(0.05 * i, 1 - 0.04 * i, 1 - 0.08 * i, 0.94 - 0.08 * i, 2.5, i === n - 2 || (n < 3 && top)); break;
       default: add(0.03 * i, 1 - 0.05 * i, 1 - 0.05 * i, 0.94 - 0.05 * i, 2.6, i === n - 2 || (n < 3 && top));
     }

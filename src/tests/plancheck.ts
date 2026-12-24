@@ -3,6 +3,9 @@ import { PLANS, isCase, layoutOf, shp } from '../sim/shipplan.ts';
 import type { Plan } from '../sim/shipplan.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { hullAt } from '../sim/shipdef.ts';
+import { GEARS } from '../sim/gear.ts';
+import type { ShipClass } from '../sim/shipdef.ts';
+import type { Layout } from '../sim/shipplan.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { buildHull } from '../render/hulls.ts';
 import { mountModel } from '../render/mounts.ts';
@@ -11,6 +14,17 @@ const radius = new Map<string, number>();
 /** Reach of the turning part of a mount, without the barrels. */
 export function reachOf(w: string) { let r = radius.get(w); if (r === undefined) { const p = mountModel(w, 'USA').base.p; r = 0; for (let i = 0; i < p.length; i += 3) r = Math.max(r, Math.hypot(p[i], p[i + 1])); r = Math.min(r || 9, WEAPONS[w].size * 1.2); radius.set(w, r); } return r; }
 const LIMIT: Record<string, number> = { BB: 90000, CV: 90000, CA: 75000, CG: 75000, CL: 65000, DD: 42000, PG: 30000, PT: 20000, AK: 50000, SS: 30000 };
+/** Radars and directors: each stands on something, can turn a full circle, and keeps clear of its neighbours and the guns. */
+function gearFaults(fit: { id: string; x: number; y: number; z: number }[], l: Layout, c: ShipClass, bad: (w: string) => void) {
+  const L = c.L, up = fit.filter((f) => f.z > 0 && GEARS[f.id].move !== 'fixed'), at = (f: { x: number }) => `at ${((f.x / L) * 100 + 50).toFixed(1)}%`, masts = l.p.parts.filter((q) => q[0] === 'm') as [string, number, number, string, { rake?: number }?][];
+  up.forEach((f, i) => {
+    const g = GEARS[f.id], r = g.w / 2, z0 = f.z + 0.8, z1 = f.z + 0.8 + g.h, onMast = masts.some((m) => Math.abs((m[1] / 100 - 0.5) * L - f.x) < 2.5 && m[2] >= f.z - 3) && f.z - l.top(f.x, f.y) > 4;
+    if (!onMast && f.z - l.top(f.x, f.y) > 4.1) bad(`${f.id} ${at(f)} hangs ${(f.z - l.top(f.x, f.y)).toFixed(1)} m in the air`); if (l.top(f.x, f.y) > f.z + 0.3 && !onMast) bad(`${f.id} ${at(f)} is buried`);
+    for (const s of l.solids) { const dx = Math.max(s.x0 - f.x, 0, f.x - s.x1), dy = Math.max(Math.abs(f.y - s.y) - Math.max(s.h0, s.h1), 0); if (s.z0 < z1 && s.z1 > z0 + 0.3 && Math.hypot(dx, dy) < r * 0.95 && !(onMast && s.thin)) bad(`${f.id} ${at(f)} cannot turn: ${l.p.parts[s.part][0]} ${l.p.parts[s.part][1]} in the way`); }
+    for (const o of up.slice(i + 1)) { const q = GEARS[o.id], d = Math.hypot(f.x - o.x, f.y - o.y); if (d < (r + q.w / 2) * 0.95 && f.z < o.z + 0.8 + q.h && o.z < z1) bad(`${f.id} ${at(f)} touches ${o.id} ${at(o)} (${d.toFixed(1)} m apart)`); }
+    for (const m of c.mounts) { const k = WEAPONS[m.w], d = Math.hypot(f.x - m.x, f.y - m.y); if (m.z > 0 && !isCase(m.w) && d < (g.w + k.size) * 0.45 && m.z < z1 && m.z + Math.max(1.2, k.size * 0.4) > f.z) bad(`${f.id} ${at(f)} touches ${m.w} ${at(m)}`); }
+  });
+}
 /** Tonnes the drawn underwater body displaces. */
 export function drawnTonnes(p: Plan) { const h = layoutOf(p.id).hull, [L, B, T] = p.dim; let v = 0; for (let i = 1; i < h.length; i++) { const t = (h[i][0] + h[i - 1][0]) / 2, w = ((h[i][2] + h[i - 1][2]) / 2) * B, u = Math.max(0, Math.min(1, (0.2 - t) / 0.2)), d = T * (1 - 0.74 * Math.pow(u, 1.5)), full = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 4)), 0.8); v += (h[i][0] - h[i - 1][0]) * L * w * d * (0.45 * (full * 0.55 + 0.45) + 0.5 * (full * 0.7 + 0.2) + 0.05); } return v * 1.025; }
 export interface Fault { id: string; what: string; hard: boolean }
@@ -33,6 +47,6 @@ export function check(id: string, draw = true): { faults: Fault[]; tris: number;
     if (k.kind === 'gun' && m.arc < (m.y ? 24 : 75)) bad(`${tag}: arc only ${m.arc} either side`); if (k.kind === 'gun' && !m.y && !isCase(m.w) && m.x > L * 0.2 && m.face === 180) bad(`${tag}: forward gun faces aft`, false); if (k.kind === 'gun' && !m.y && m.x < -L * 0.25 && m.face === 0) bad(`${tag}: after gun faces forward`, false);
     for (let j = i + 1; j < ms.length; j++) { const o = ms[j]; if (m.z < 0 || o.z < 0) continue; const q = WEAPONS[o.w], d = Math.hypot(m.x - o.x, m.y - o.y), a = Math.min(reachOf(m.w), m.y || k.size > 3 ? 99 : 99) * 0.66, b = reachOf(o.w) * 0.66, dz = Math.abs(m.z - o.z), low = m.z < o.z ? k : q, h = low.kind === 'gun' ? Math.max(1.3, low.size * 0.45) : 1.6; if (d < a + b && dz < h) bad(`${tag} overlaps ${o.w} at ${(o.x / L * 100 + 50).toFixed(1)}% (${d.toFixed(1)} m apart)`); }
   });
-  if (draw) { const h = buildHull(c); tris = h.geo.p.length / 9; for (const m of ms) if (m.z > 0) { const q = mountModel(m.w, h.paint); if (!q.base.p.length) bad(`no model for ${m.w}`, false); } if (!h.geo.p.every(Number.isFinite)) bad('geometry is not finite'); if (tris > LIMIT[c.type]) bad(`${Math.round(tris)} triangles in the hull`); if (h.funnels.some((f) => !f.every(Number.isFinite))) bad('funnel position'); }
+  if (draw) { const h = buildHull(c); tris = h.geo.p.length / 9; for (const m of ms) if (m.z > 0) { const q = mountModel(m.w, h.paint); if (!q.base.p.length) bad(`no model for ${m.w}`, false); } if (!h.geo.p.every(Number.isFinite)) bad('geometry is not finite'); gearFaults(h.fitted, l, c, bad); if (tris > LIMIT[c.type]) bad(`${Math.round(tris)} triangles in the hull`); if (h.funnels.some((f) => !f.every(Number.isFinite))) bad('funnel position'); }
   return { faults, tris, bytes: JSON.stringify(p).length, tonnes };
 }
