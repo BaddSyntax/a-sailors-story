@@ -4,7 +4,7 @@ import { lay } from './airmarks.ts';
 import type { Badge } from './airmarks.ts';
 import { camoKind } from './camo.ts';
 import type { Camo } from './camo.ts';
-import { DK, GLASS, PADDLE, SIDE, blades, bulkhead, crew, cutAt, foil, glaze, mirror, office, onBody, panes, smooth, squat, swung, wings } from './planes_base.ts';
+import { DK, GLASS, PADDLE, SIDE, blades, bulkhead, crew, cutAt, foil, glaze, mirror, nosed, noseSlope, office, onBody, panes, smooth, squat, swung, wings } from './planes_base.ts';
 import type { Fold, Sec, St } from './planes_base.ts';
 import { lettering, pod } from './planes_jets.ts';
 
@@ -90,7 +90,7 @@ export function craft(o: Craft, state: string): Geo {
   const engCol = (c?: number) => (c === undefined ? (_: number, up: number) => (up < line ? low : up > 0.45 ? top : mid) : partCol(c));
   const partCol = (c?: number) => (c === undefined ? skin : (_: number, up: number) => (up < -0.35 ? shade(hex(c), 0.92) : hex(c)));
   // The body is drawn by itself first, so that windows and cockpits can be cut into its skin.
-  const body = S(o.body), B = onBody(body), sk = new Geo(), x0b = o.body[0][0]; loft(o.body, skin, { to: sk, glassNose: (o.glaze ?? []).some((q) => q[0] < x0b + 0.12 && q[3] - q[2] > 100) });
+  const body = S(o.body), B = onBody(body), sk = new Geo(), x0b = o.body[0][0], glassNose = (o.glaze ?? []).some((q) => q[0] < x0b + 0.12 && q[3] - q[2] > 100), hid = (o.eng ?? []).some((e) => !e.y && e.x < x0b + 0.8) || (o.duct ?? []).some((d) => !d.st[0][5] && d.st[0][0] < x0b + 0.6); loft(!glassNose && !hid && o.body[0][1] > 0.05 && noseSlope(o.body) > 0.6 ? nosed(o.body) : o.body, skin, { to: sk, glassNose });
   for (const [x0, x1, a0, a1, na, nl] of o.glaze ?? []) {
     // Bars in degrees, cut at the belly line where the angle starts again.
     const D = Math.PI / 180, l: [number, number][] = [], e = 1.2; for (let i = 0; i < nl; i++) { let a = a0 + ((a1 - a0) * i) / nl, b = a0 + ((a1 - a0) * (i + 1)) / nl; if (a >= 270) { a -= 360; b -= 360; } if (b > 270 + e) { l.push([a, 270 - e], [-90 + e, b - 360]); } else l.push([a, Math.min(b, 270 - e)]); }
@@ -108,7 +108,7 @@ export function craft(o: Craft, state: string): Geo {
     for (let i = 0; i < ends.length - 1; i++) { const a = ends[i], b = ends[i + 1], first = !rows.length; if (b - a < 0.09 || !open((a + b) / 2)) continue; const P = Math.PI, bars = wide > 0.62 ? [rail, 0.95, P / 2, P - 0.95, P - rail] : first || flat ? [rail, 1.0, P - 1.0, P - rail] : [rail, P - rail]; if (c.roof && a > c.roof[0] - 0.02) rows.push([X(a), X(b), [rail, c.roof[1]]], [X(a), X(b), [P - c.roof[1], P - rail]]); else rows.push([X(a), X(b), bars]); }
     if (!rows.length) continue; const ga = o.n - rows[0][0], gb = o.n - rows[rows.length - 1][1], L = gb - ga, peak = st.reduce((a, q) => (q[2] > a[2] + 0.02 ? q : a), st[0])[0], side = wide > 0.62 ? 0.42 : 0, one = Math.min(gb - 0.35, Math.max(ga + 0.75, Math.min(peak + 0.35, ga + 1.25)));
     const seats: P2[] = (c.seats ?? (wide > 0.62 ? [[one, side], [one, -side]] as P2[] : L > 2.7 ? [[ga + 1.1, 0], [Math.min(gb - 0.4, ga + 1.1 + Math.max(1.35, (L - 1.6) * 0.75)), 0]] as P2[] : [[one, 0]] as P2[])).map(([x, y]): P2 => [X(x), y]);
-    office(g, sk, cs, rows, seats, { paint: mid, glass: gl, gap: air ? 0.055 : 0.07, seg: 14, sub: 2, helmet: c.helmet ?? (/jet/.test(o.era ?? '') || o.noz || o.duct ? 0xe0e0da : 0x4a3a2c), suit: o.noz || o.duct ? 0x747a5c : 0x57503c });
+    office(g, sk, cs, rows, seats, { on: body, paint: mid, roof: top, glass: gl, gap: air ? 0.055 : 0.07, seg: 14, sub: 2, helmet: c.helmet ?? (/jet/.test(o.era ?? '') || o.noz || o.duct ? 0xe0e0da : 0x4a3a2c), suit: o.noz || o.duct ? 0x747a5c : 0x57503c });
   }
   g.add(sk);
   // Lifting surfaces.
