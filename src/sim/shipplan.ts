@@ -195,8 +195,10 @@ function blocked(l: Layout, x: number, y: number, z: number, w: string, brg: num
 }
 const small = (w: string) => { const k = WEAPONS[w]; return k.kind === 'gun' && k.cal < 65; };
 /** Battery a weapon belongs to when the plan does not say. */
-function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (k.kind === 'torp') return 'torp'; if (k.kind === 'dc') return k.mine ? 'mine' : 'dc'; if (k.kind === 'msl') return k.role; if (k.cal >= big * 0.98) return 'main'; if (k.cal < 26) return 'aa20'; if (k.cal < 65) return p.year < 1922 ? 'light' : 'aa40'; return k.cal > 65 && k.cal < 90 && big > 100 ? 'light' : 'sec'; }
-const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
+function batteryOf(p: Plan, w: string, big: number) { const k = WEAPONS[w]; if (k.kind === 'torp') return 'torp'; if (k.kind === 'dc') return k.mine ? 'mine' : k.fwd ? 'mort' : 'dc'; if (k.kind === 'msl') return k.role; if (k.cal >= big * 0.98) return 'main'; if (k.cal < 26) return 'aa20'; if (k.cal < 65) return p.year < 1922 ? 'light' : 'aa40'; return k.cal > 65 && k.cal < 90 && big > 100 ? 'light' : 'sec'; }
+const LABELS: Record<string, string> = { main: 'Main battery', sec: 'Secondary guns', light: 'Light guns', aa40: 'Heavy automatic guns', aa20: 'Light automatic guns', torp: 'Torpedoes', dc: 'Depth charges', mort: 'Anti-submarine rockets and mortars', mine: 'Mines', ssm: 'Anti-ship missiles', sam: 'Anti-air missiles', asw: 'Anti-submarine missiles', main2: 'Second main battery' };
+/** Mortars that fire up at a steep angle. */
+const lobs = (w: string) => /^(squid|limbo|menon)/.test(w);
 const boxed0 = (w: string) => { const k = WEAPONS[w]; return k.kind === 'msl' && k.role === 'ssm' && k.launcher === 'box' && !k.train; };
 export function mountsOf(l: Layout): MountDef[] {
   const p = l.p, B = p.dim[1] / 2, out: MountDef[] = [], big = Math.max(0, ...p.guns.map(([w]) => { const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); return k.kind === 'gun' ? k.cal : 0; }));
@@ -216,7 +218,8 @@ export function mountsOf(l: Layout): MountDef[] {
       const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       const crate = k.kind === 'msl' && !k.train && k.launcher === 'box'; if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
-      if (Number.isNaN(face) && k.kind === 'dc' && !k.throw) face = 180; // Rails run fore and aft and drop over the stern.
+      if (Number.isNaN(face) && k.kind === 'dc' && !k.throw && !k.fwd) face = 180; // Rails run fore and aft and drop over the stern.
+      if (k.kind === 'dc' && k.fwd && Number.isNaN(face) && (lobs(w) || x > 0)) face = 0; if (k.kind === 'dc' && k.train && lobs(w) && Number.isNaN(arc)) arc = 160; // Launchers throw ahead; mortars lob their bombs over everything in the way.
       // Fixed boxes of anti-ship missiles fire across the beam: one alone to port, the next on the middle line to starboard, and so on. The missile turns to its target afterwards.
       const box = boxed0(w); if (box && !s && Number.isNaN(face)) face = out.filter((q) => q.y === 0 && boxed0(q.w)).length % 2 ? 90 : -90; if (box && Number.isNaN(arc)) arc = 85;
       if (Number.isNaN(face)) {

@@ -19,10 +19,16 @@ test('catapults and cranes in the rules stand where the hull models have them', 
   }
 });
 test('floatplanes are shot off a trained catapult and hoisted back aboard', () => {
-  for (const id of ['iowa', 'bismarck', 'grafspee', 'baltimore', 'scharnhorst', 'yamato', 'nagato', 'kirishima', 'atago', 'mogami', 'belfast', 'konigsberg', 'rodney', 'princewales']) {
+  for (const id of ['iowa', 'bismarck', 'grafspee', 'baltimore', 'scharnhorst', 'yamato', 'nagato', 'kirishima', 'atago', 'mogami', 'belfast', 'konigsberg', 'rodney', 'princewales', 'h44', 'hipper39', 'deutsch39']) {
     const w = alone(id), s = w.ships[0], f = s.floats!, had = s.air.reduce((a, g) => a + (PLANES[g.type].float ? g.ready : 0), 0); assert.ok(f, id); assert.equal(launch(w, s, s.air[0].type, 'scout', 1, { x: 6000, y: 6000 }), null, id);
     let up = 0, wet = 0, swung = 0, down = 0; for (let i = 0; i < 9000; i++) { w.over = -1; w.step(); for (const e of w.events) if (e.k === 'takeoff') up++; else if (e.k === 'landed') down++; w.events.length = 0; f.cats.forEach((c, k) => { swung = Math.max(swung, Math.abs(c.a - f.gear.cats[k].rot)); }); if (f.planes.some((p) => p.st === 'water' && p.z < 0)) wet++; if (w.flights[0]?.left === 0 && w.flights[0].phase !== 'home') recall(w, w.flights[0]); }
     assert.equal(up, 1, id); assert.equal(down, 1, id); assert.ok(wet > 10, id + ' water'); if (!['bismarck', 'belfast', 'princewales'].includes(id)) assert.ok(swung > (f.gear.cats[0].to ?? 1.15) * 0.65, id + ' swing'); assert.equal(f.planes.filter((p) => p.st === 'cat').length + Object.values(f.below).reduce((a, b) => a + b, 0), had, id); assert.ok(f.planes.every((p) => p.st === 'cat'), id);
+  }
+});
+test('a catapult that lies along the ship swings outboard, clear of the superstructure, before it fires', () => {
+  for (const c of Object.values(SHIPS)) {
+    if (c.type === 'SS' || !c.air?.some(([t]) => PLANES[t].float) || !GEAR[c.id]?.cats.length) continue; const w = alone(c.id), s = w.ships[0], f = s.floats!, t = s.air.find((g) => PLANES[g.type].float)!; if (launch(w, s, t.type, PLANES[t.type].loads[0].id, 1, { x: 6000, y: 6000 }) !== null) continue;
+    let aim = 0, n = 0; for (let i = 0; i < 1400 && !n; i++) { w.over = -1; w.step(); w.events.length = 0; for (const p of f.planes) if (p.st === 'shot') { n++; aim = Math.abs(Math.sin(f.cats[p.cat].a)); } } if (n) assert.ok(aim > 0.45, `${c.id} fires at ${aim}`);
   }
 });
 test('escort helicopters come out of the hangar, fly, land and go back in', () => {

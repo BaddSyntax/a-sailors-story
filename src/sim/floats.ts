@@ -49,7 +49,7 @@ export function floatStep(w: World, s: Ship, held: (type: string) => boolean, fl
   // Fire the next one: into the wind side if the catapult stands amidships, else over its own side.
   if (w.tick % 10 === 0 && w.t >= s.nextLaunch && !(G.shed && (G.wet || f.planes.some((p) => p.fold))) && !f.planes.some((p) => p.st === 'run' || p.st === 'shot')) {
     const q = w.flights.find((k) => k.home === s.id && !k.base && k.left > 0 && !held(k.type)), p = q && f.planes.find((k) => k.st === 'cat' && k.type === q.type && Math.abs(wrap(f.cats[k.cat].a - f.cats[k.cat].goal)) < 0.01);
-    if (q && p) { const c = G.cats[p.cat], port = Math.abs(c.y) > 2 ? c.y > 0 : wrap(w.weather.dir - s.hdg) < 0; p.st = 'run'; p.flight = q.id; p.t = w.t; f.cats[p.cat].goal = c.l > 24 || Math.abs(Math.abs(c.rot) - Math.PI / 2) < 0.1 ? c.rot : (port ? 1 : -1) * (c.to ?? 1.15); }
+    if (q && p) { const c = G.cats[p.cat], port = Math.abs(c.y) > 2 ? c.y > 0 : wrap(w.weather.dir - s.hdg) < 0; p.st = 'run'; p.flight = q.id; p.t = w.t; f.cats[p.cat].goal = Math.abs(Math.abs(c.rot) - Math.PI / 2) < 0.1 ? c.rot : (port ? 1 : -1) * (c.to ?? 1.15); }
     // Nothing on the catapults: bring one up from below. If there is no crane, it is simply rolled on.
     else if (q && !G.shed && (f.below[q.type] ?? 0) > 0) { const i = freeCat(f), idle = f.planes.every((k) => k.st === 'cat'); if (i >= 0 && idle) lift(w, f, q.type, i);
       // Every catapult holds another type: strike one of those below first.
