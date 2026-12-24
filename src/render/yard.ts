@@ -2,6 +2,8 @@ import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
+import { headOf } from './directors.ts';
+import type { Head } from './directors.ts';
 import type { Paint } from './mounts.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { SailLine } from './boatwaves.ts';
@@ -12,7 +14,7 @@ import { Rng } from '../sim/math.ts';
 import type { FlagSpot } from './flagcloth.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** door of a hangar on a submarine, hinged at x, y */ 'door' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot. A crane that `stows` lies in the deck when it has no work */ stows?: boolean; l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** door of a hangar on a submarine, hinged at x, y */ 'door' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot. A crane that `stows` lies in the deck when it has no work */ stows?: boolean; l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number; /** set from the catalogue, and its tipping part */ gear?: string; tip?: Head }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
@@ -164,7 +166,7 @@ export class Yard {
   /** Fit a radar, director or other electronics from the catalogue in sim/gear.ts, standing on (x, y, z). `face` is where it looks at rest, rad from the bow, to port. */
   fit(id: string, x: number, y: number, z: number, face = 0) {
     const m = gearModel(id, this.paint), d = GEARS[id]; this.fitted.push({ id, x, y, z }); this.g.add(m.base, x, y, z, face);
-    if (m.top) { const g = new Geo(); g.add(m.top); this.spins.push({ x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
+    if (m.top) { const g = new Geo(); g.add(m.top); const track = d.move === 'track'; this.spins.push({ gear: id, tip: track ? headOf(id, m) ?? undefined : undefined, x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
   offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; }
