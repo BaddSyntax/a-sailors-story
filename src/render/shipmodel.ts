@@ -146,10 +146,10 @@ export class ShipModel {
   /** Search aerials go round while the radars are up; directors follow `aims`, bearings from the bow. */
   turn(dt: number, up: boolean, aims: number[], mpp: number, /** shaft speed, 1 for full ahead */ shaft = 1) {
     let n = 0; for (const q of this.spins) {
-      q.im.visible = mpp < (q.s.kind === 'prop' ? 0.4 : 1.8); if (!q.im.visible) continue;
+      q.im.visible = mpp < (q.s.kind === 'prop' ? 0.4 : 1.8); if (q.s.stows && !this.floats?.crane) q.im.visible = false; if (!q.im.visible) continue;
       if (q.s.kind === 'prop') { q.a = (q.a + q.s.rate * shaft * dt) % 6.2832; this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(q.a, 0, 0); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; continue; }
       if (q.s.kind === 'ride') continue; if (q.s.kind === 'search') { if (up) q.a = (q.a - q.s.rate * dt) % 6.2832; }
-      else if (q.s.kind === 'cat' || q.s.kind === 'crane') { /* worked by the floatplane crews */ } else { n++; let d = (aims.length ? -aims[(n - 1) % aims.length] : q.s.rest) - q.s.face - q.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; q.a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d)); }
+      else if (q.s.kind === 'cat' || q.s.kind === 'crane' || q.s.kind === 'door') { /* worked by the floatplane crews */ } else { n++; let d = (aims.length ? -aims[(n - 1) % aims.length] : q.s.rest) - q.s.face - q.a; while (d > Math.PI) d -= 6.2832; while (d < -Math.PI) d += 6.2832; q.a += Math.max(-0.7 * dt, Math.min(0.7 * dt, d)); }
       this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, q.a); this.o.scale.x = q.k; this.o.updateMatrix(); this.o.scale.x = 1; q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true;
     }
   }

@@ -3,6 +3,8 @@ import type { MountDef, Nation, ShipClass } from './shipdef.ts';
 import { WEAPONS } from './weapons.ts';
 import { GEARS } from './gear.ts';
 import { SUBS, subHull } from './ships_mod.ts';
+import { PLANES } from './planedefs.ts';
+import { GEAR } from './floatgear.ts';
 import './weapons_plan.ts';
 import './weapons_subs.ts';
 
@@ -29,6 +31,9 @@ export interface SubPlan {
   /** missile containers that tilt up out of the deck, one each side: from, to, percent. The missiles themselves are entered under guns. */ cont?: [number, number][];
   /** windows in the front of the sail */ glass?: 1; /** wireless masts on the casing: position, top */ poles?: [number, number][]; /** no jumping wire */ nowire?: 1; cutter?: 1;
   /** bow planes: position, height */ bp?: [number, number]; /** planes on the sail: position, height, half span */ sp?: [number, number, number]; /** upper rudder: height above the water */ fin?: number; /** X-shaped tail */ cross?: 1; /** torpedo tubes angled out amidships, so none show on the bow */ mid?: 1;
+  /** aircraft: types and numbers; place of one inside the hangar and of the door; catapult or stand from, to, percent; half width and height of the door;
+   *  crane: position, side in metres, reach. `wet`: no catapult, hoisted out and flown off the water */
+  hangar?: { air: [string, number][]; x: number; door: number; cat: [number, number]; w: number; h: number; crane: [number, number, number]; wet?: 1 };
   /** mines: weapon and how many. They leave through round doors in the stern (height of their middle, half spacing), through upright shafts
    *  (from, to, how many in a row, half spacing, radius), or over rails inside the casing and out of doors at its after end. */
   mines?: { w: string; n: number; tubes?: [number, number]; shafts?: [number, number, number, number, number][]; rails?: 1 };
@@ -80,6 +85,13 @@ export function subTop(p: SubPlan, u: number, tower = true) {
   const l = subLines(p); let z = l.deck(u); for (const [a, b, , h, s = 5, f = 5] of p.hump ?? []) if (u > a && u < b) z = Math.max(z, l.deck(u) + h * Math.sin(Math.min(1, (u - a) / s, (b - u) / f) * 1.5708));
   if (tower) for (const t of [p.tower, ...(p.lv ?? [])]) if (u >= t[0] && u <= t[1]) z = Math.max(z, t[3] - (t === p.tower && isOpen(p) ? 1 : 0)); return z;
 }
+/** The aircraft a boat can carry, as far as the game knows the types. */
+export const planesOf = (p: SubPlan) => (p.hangar?.air ?? []).filter(([t]) => PLANES[t]);
+/** Catapult, crane and hangar of a boat with a floatplane. The rails follow the slope of the deck. */
+export function hangarGear(p: SubPlan): (typeof GEAR)[string] {
+  const h = p.hangar!, l = subLines(p), a = Math.min(...h.cat), b = Math.max(...h.cat), len = X(p, b) - X(p, a), m = (a + b) / 2, slope = (l.deck(b) - l.deck(a)) / len, r = (v: number) => +v.toFixed(3); let z = 0; for (let i = 0; i <= 12; i++) { const u = a + ((b - a) * i) / 12; z = Math.max(z, l.deck(u) - slope * (X(p, u) - X(p, m))); }
+  const [cu, cy, cl] = h.crane; return { cats: [{ x: r(X(p, m)), y: 0, z: r(z + 0.6), l: r(len), rot: 0, to: 0, slope: r(slope) }], cranes: [{ x: r(X(p, cu)), y: cy, z: r(l.deck(cu) + 0.5), l: cl, up: 5.4, rot: 0 }], shed: { x: r(X(p, h.x)), door: r(X(p, h.door)) }, ...(h.wet ? { wet: true } : {}) };
+}
 export const isOpen = (p: SubPlan) => (p.open ?? (p.year < 1946 ? 1 : 0)) === 1;
 const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles', mine: 'Mines' };
 function mountsOf(p: SubPlan): MountDef[] {
@@ -116,8 +128,8 @@ export const SUBPLANS: Record<string, SubPlan> = {};
 const HEAVY = ['hull', 'mounts', 'batteries', 'citadel', 'superstr', 'eye', 'top', 'turn', 'accel', 'radar', 'sonar'] as const;
 /** The class data of a plan. The parts that need working out wait until somebody asks for them. */
 export function subOf(p: SubPlan): ShipClass {
-  SUBPLANS[p.id] = p; const l = subLines(p); SUBS[p.id] = { axis: l.axis, tail: l.tail, r: (t) => l.hb(t * 100) / (p.dim[1] / 2) };
-  const r = rules(p), plain = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), nation: p.nation, era: p.year < 1922 ? 'WW1' : p.year < 1950 ? 'WW2' : p.year < 1992 ? 'Cold War' : 'Modern', type: 'SS', year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts[0], subSpeed: p.kts[1], power: p.power, crew: p.crew, range: p.range, belt: 0, deck: 0, turret: 0, tds: 0, maxDepth: r.maxDepth, battery: r.battery, ...('noise' in r ? { noise: r.noise } : {}), ...('decoys' in r ? { decoys: r.decoys } : {}), searchlights: 0, smoke: false } as unknown as ShipClass;
+  SUBPLANS[p.id] = p; if (planesOf(p).length) GEAR[p.id] = hangarGear(p); const l = subLines(p); SUBS[p.id] = { axis: l.axis, tail: l.tail, r: (t) => l.hb(t * 100) / (p.dim[1] / 2) };
+  const r = rules(p), plain = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), ...(planesOf(p).length ? { air: planesOf(p) } : {}), nation: p.nation, era: p.year < 1922 ? 'WW1' : p.year < 1950 ? 'WW2' : p.year < 1992 ? 'Cold War' : 'Modern', type: 'SS', year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts[0], subSpeed: p.kts[1], power: p.power, crew: p.crew, range: p.range, belt: 0, deck: 0, turret: 0, tds: 0, maxDepth: r.maxDepth, battery: r.battery, ...('noise' in r ? { noise: r.noise } : {}), ...('decoys' in r ? { decoys: r.decoys } : {}), searchlights: 0, smoke: false } as unknown as ShipClass;
   const c = { ...plain }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const k = cls({ ...plain, ...r, ...p.fix, mounts: mountsOf(p) } as never, { ...LABELS, ...p.labels }); done = k; } return done; };
   for (const k of HEAVY) Object.defineProperty(c, k, { enumerable: true, configurable: true, get: () => { const v = all()[k]; Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true }); return v; } }); if (p.fix) Object.assign(c, Object.fromEntries(Object.entries(p.fix).filter(([k]) => !(HEAVY as readonly string[]).includes(k)))); return c;
 }

@@ -5,9 +5,10 @@ import { PAINT } from './mounts.ts';
 import type { Yard } from './yard.ts';
 import { old, sailSkin, skin, sub } from './hulls_sub.ts';
 import type { Sail, Skin, Sub } from './hulls_sub.ts';
-import { SUBPLANS, X, isBoat, isOpen, nuclear, subLines } from '../sim/subplan.ts';
+import { SUBPLANS, X, hangarGear, planesOf, isBoat, isOpen, nuclear, subLines } from '../sim/subplan.ts';
 import type { SubPlan, Tower } from '../sim/subplan.ts';
 import { GEARS } from '../sim/gear.ts';
+import { hangarKit } from './hangar.ts';
 
 /* Draws the submarines that are written as plans, with the smooth skins of hulls_sub.ts. */
 const DK = hex(0x101214), GLASS = hex(0x27343b), two = (f: (s: number) => void) => { f(1); f(-1); };
@@ -49,6 +50,8 @@ function more(p: SubPlan, y: Yard, H: Skin) {
   for (const [a, b] of p.cont ?? []) two((s) => { const W = Math.min(l.hb(a), l.hb(b)), yy = s * W * 0.52, r = 0.85, z = Math.min(H.top(x(a), yy), H.top(x(b), yy)) - r * 0.72, n = 12; g.tube([x(a), yy, z], [x(b), yy, z], r, r, shade(S, 1.1), 18); for (const f of [0.15, 0.5, 0.85]) { const v = x(a) + (x(b) - x(a)) * f; g.tube([v - 0.12, yy, z], [v + 0.12, yy, z], r + 0.04, r + 0.04, shade(S, 0.75), 18); } const v0 = x(a) - 3, v1 = x(a) - 0.1; for (let i = 0; i < n; i++) { const q = (j: number, m: number): V3 => { const v = v0 + ((v1 - v0) * j) / n, k = yy + m * r * 0.9; return [v, k, H.top(v, k) + 0.03]; }; g.quad(q(i, -1), q(i + 1, -1), q(i + 1, 1), q(i, 1), shade(S, 0.42), K.CANVAS); } });
   // Shutters over the torpedo tubes, let into the sides of the bow of a boat; an odd one lies on the stem.
   const nT = boat && !p.mid ? p.torp.reduce((a, q) => Math.max(a, q[1]), 0) : 0; for (let i = 0; i < Math.ceil(nT / 2); i++) { const len = p.form === 'snort' ? 0.36 : 0.62, dz = Math.min(0.85, (T * 0.5) / Math.ceil(nT / 2)), hh = Math.min(0.27, dz * 0.42), z = -T * 0.27 - i * dz; let v = L / 2 - (p.form === 'snort' ? 1.05 : 1.7); while (v > L * 0.35 && H.hw(v + len * 1.3, z - hh) < 0.16) v -= 0.1; two((s) => { for (const [k, d, m] of [[1.15, 0.02, 1.3], [1, 0.035, 0.6]]) { const q = (a: number, f: number): V3 => { const X1 = v + Math.cos(a) * len * k * f, Z = z + Math.sin(a) * hh * k * f; return [X1, s * (H.hw(X1, Z) + d), Z]; }, col = shade(hex(red(p) ? 0x4a2f2b : p.year < 1946 ? 0x46302c : 0x3a2a29), m), n = 20; for (let j = 0; j < n; j++) { const a = (j / n) * 6.2832 * s, b = ((j + 1) / n) * 6.2832 * s; g.tri(q(0, 0), q(b, 0.5), q(a, 0.5), col, K.CANVAS); g.quad(q(a, 0.5), q(b, 0.5), q(b, 1), q(a, 1), col, K.CANVAS); } } }); }
+  // Hangar door, rails for the catapult, and the crane that comes up out of the casing.
+  if (p.hangar) hangarKit(y, hangarGear(p), { w: p.hangar.w, h: p.hangar.h, z: top(x(p.hangar.door)), deck: top, col: S, live: planesOf(p).length > 0 });
   // Mines: doors in the stern, covers over upright shafts, or doors at the end of the casing with the rails running out of them.
   if (p.mines) {
     const low = hex(red(p) ? 0x4a2f2b : 0x46302c); if (p.mines.tubes) { const [z, d] = p.mines.tubes, a = -0.4 * L, b = -0.478 * L, r = 0.5; two((s) => { g.tube([a, s * Math.min(d, H.hw(a, z)), z], [b, s * d, z], r * 0.98, r, low, 20); const ring = (R: number, x: number, col: V3) => { for (let i = 0; i < 20; i++) { const q = (j: number): V3 => [x, s * d + Math.cos((j / 20) * 6.28319) * R, z + Math.sin((j / 20) * 6.28319) * R]; g.tri([x, s * d, z], q(i + 1), q(i), col, K.CANVAS); } }; ring(r, b - 0.005, shade(low, 1.5)); ring(r * 0.84, b - 0.02, shade(low, 0.45)); }); }
@@ -70,9 +73,9 @@ function more(p: SubPlan, y: Yard, H: Skin) {
     if (rail) for (let i = 0; i < rim.length; i++) { const P = rim[i], Q = rim[(i + 1) % rim.length]; if (inside(P[0], P[1]) || inside(Q[0], Q[1])) continue; if (rail === 2) { const A: V3 = [P[0], P[1], z], D: V3 = [Q[0], Q[1], z], E: V3 = [Q[0], Q[1], z + 0.95], F: V3 = [P[0], P[1], z + 0.95]; g.quad(A, D, E, F, S, K.STEEL); g.quad(D, A, F, E, shade(S, 0.8), K.STEEL); g.tube(F, E, 0.04, 0.04, lite, 5, K.STEEL, false); } else { for (const h of [0.5, 0.98]) g.tube([P[0], P[1], z + h], [Q[0], Q[1], z + h], 0.028, 0.028, lite, 4, K.STEEL, false); if (i % 2 === 0) g.tube(P, [P[0], P[1], z + 0.98], 0.032, 0.032, lite, 4); } }
   }
   if (p.shear) { const [, , , z] = p.shear; sailSkin(g, sailOf(p, p.shear, floor - 0.1, z, { p: 0.45, tail: 0.6, rr: 0.1, lean: 0.1 }), shade(S, 0.98)); }
-  const deck = (v: number) => (boat ? top(v) + 0.02 : up(v, 0)), ends: [number, number] = [x(Math.max(8, (c?.[0] ?? 6) + 5)), x(Math.min(94, (c?.[1] ?? 97) - (L < 50 ? 9 : 4)))];
+  const deck = (v: number) => (boat ? top(v) + 0.02 : up(v, 0)), ends: [number, number] = [x(Math.max(8, (c?.[0] ?? 6) + 5)), x(p.hangar && p.hangar.cat[0] > p.hangar.door ? p.hangar.door - 1 : Math.min(94, (c?.[1] ?? 97) - (L < 50 ? 9 : 4)))];
   if (open) {
-    old(y, H, { sail: [x(p.tower[4] ?? ta) + 0.3, x(p.tower[5] ?? tb) - 0.2, tw * 0.9, floor], scopes: [], slots: [0, 0], deck, ends, cutter: !!p.cutter, planks: [], wire: !p.nowire, rail: Math.min(0.92, (c?.[2] ?? 1.3) * 0.72) });
+    old(y, H, { sail: [x(p.tower[4] ?? ta) + 0.3, x(p.tower[5] ?? tb) - 0.2, tw * 0.9, floor], scopes: [], slots: [0, 0], deck, ends, cutter: !!p.cutter, planks: [], wire: !p.nowire && !p.hangar, rail: Math.min(0.92, (c?.[2] ?? 1.3) * 0.72) });
     for (const [u, zt, k = 'p'] of p.up) { const v = x(u), sh = p.shear && u >= p.shear[0] && u <= p.shear[1] ? p.shear[3] : 0, on = u >= ta && u <= tb, z0 = sh || (on ? floor : subFoot(p, u, deck(v))), t = Math.min(13.4, zt);
       if (k === 'p') { const m = z0 + Math.max(0.5, (t - z0) * (sh ? 0.25 : 0.42)); g.cyl(v, 0, z0 - 0.05, m, 0.25, 0.21, shade(S, 0.95), lite, K.STEEL, 0.9, 14); g.tube([v, 0, m - 0.05], [v, 0, t - 0.4], 0.12, 0.085, shade(S, 0.8), 10); g.cyl(v, 0, t - 0.42, t, 0.1, 0.08, DK, DK, K.CANVAS, 0.9, 10); g.box(v + 0.09, 0, t - 0.25, 0.04, 0.09, 0.13, GLASS, GLASS, K.GLASS); }
       else if (k === 's') { g.tube([v, 0, z0 - 0.1], [v, 0, t - 0.3], 0.2, 0.18, S, 12); g.cyl(v, 0, t - 0.4, t, 0.3, 0.3, S, DK, K.STEEL, 0.8, 14); }
