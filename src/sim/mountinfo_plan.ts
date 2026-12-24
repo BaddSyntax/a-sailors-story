@@ -23,6 +23,7 @@ jp203_40t jp203_40|Japan|1899|Armstrong gun of the armored cruisers that fought 
 jp254_45t|Japan|1910|Gun of the side turrets of Satsuma, where 12-inch guns had been wanted.
 jp254_40|Japan|1904|Armstrong gun that could rise higher and shoot farther than many 12-inch guns of its day. One stood in the bow of Kasuga.
 jp260_35|Germany|1884|Krupp gun on an open mounting at bow and stern of cruisers built abroad for Asian navies.
+jp24_35|Germany|1884|Krupp gun on an open mounting in the side sponsons of a French-built cruiser for Japan.
 jp320_38|France|1891|A huge Canet gun put in a small cruiser to beat Chinese battleships. In battle it fired only a few rounds.
 jp120_40 jp120_40c|Britain|1889|Elswick quick-firing gun. A row of them gave the Japanese cruisers their hail of shells off the Yalu in 1894.
 jp240_20c|Germany|1877|Short Krupp breech-loader set in an armored box in the middle of the ship.
@@ -65,6 +66,7 @@ ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
 uk64c|Britain|1871|Muzzle-loading rifle for the broadsides of cruising ships on distant stations.
 uk5_25c|Britain|1881|Small breech-loader for the broadsides of corvettes.
 uk18t uk14t|Britain|1877|Tube through the hull below the waterline, out of reach of enemy shells.
+jp61fix|Japan|1926|Tubes let into the side of the hull under the upper deck, aimed by turning the ship. Given up for trainable mounts that could not blow up the engine rooms.
 uk18s uk21s|Britain|1890|One tube on a turntable on deck, trained by hand.
 it533q|Italy|1942|Four tubes on one turntable, two groups to a ship in the fast Capitani Romani cruisers.
 jp12_45t|Japan|1926|Twin anti-aircraft gun, trained and raised by power but loaded by hand.
