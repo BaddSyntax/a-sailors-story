@@ -44,14 +44,18 @@ export function foil(g: Geo, secs: { a: V3; b: V3; t: number; up?: V3 }[], up: V
 }
 /** Spanwise interpolation, used to cut a wing at its fold. */
 export const cutAt = (w: Sec[], y: number): Sec => { for (let i = 0; i < w.length - 1; i++) if (y <= w[i + 1][2]) { const f = (y - w[i][2]) / (w[i + 1][2] - w[i][2]); return w[i].map((v, j) => v + (w[i + 1][j] - v) * f) as Sec; } return w[w.length - 1]; };
-export type Fold = { y: number; how: 'up' | 'back'; ang?: number };
+/** up: hinged upward. back: turned on edge and laid along the body. swing: swept back flat, as biplanes do it. `lift` raises panels laid along the body, or the tips of those swung back. */
+export type Fold = { y: number; how: 'up' | 'back' | 'swing'; ang?: number; lift?: number; /** metres closer to the body */ near?: number };
+/** Where a point of the outer panel of wing `w` comes to lie when it swings back about the rear spar. */
+export const swung = (w: Sec[], fold: Fold, s: number) => { const h = cutAt(w, fold.y), hs = h[1] + (h[0] - h[1]) * 0.3 + (fold.near ?? 0), up = fold.lift ? fold.lift / (w[w.length - 1][2] - fold.y) : 0; return (x: number, y: number, z: number): V3 => [h[1] - 0.04 - (y - fold.y), s * (fold.y + x - hs), z + up * (y - fold.y)]; };
 export function wings(g: Geo, w: Sec[], top: V3, low: V3, folded: boolean, fold?: Fold, lead?: V3) {
   mirror((s) => {
     const flat = (q: Sec) => ({ a: [q[0], s * q[2], q[3]] as V3, b: [q[1], s * q[2], q[3]] as V3, t: q[4] });
     if (!folded || !fold) { foil(g, w.map(flat), [0, 0, 1], top, low, true, lead); return; }
     const h = cutAt(w, fold.y), inner = [...w.filter((q) => q[2] < fold.y - 0.02), h], outer = [h, ...w.filter((q) => q[2] > fold.y + 0.02)]; foil(g, inner.map(flat), [0, 0, 1], top, low, true, lead);
     if (fold.how === 'up') { const a = ((fold.ang ?? 95) + (s > 0 ? 3 : 0)) * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), M = (x: number, y: number, z: number): V3 => [x, s * (fold.y + (y - fold.y) * c - (z - h[3]) * n), h[3] + 0.08 + (y - fold.y) * n + (z - h[3]) * c]; foil(g, outer.map((q) => ({ a: M(q[0], q[2], q[3]), b: M(q[1], q[2], q[3]), t: q[4] })), [0, -s * n, c], top, low, true, lead); }
-    else { const hx = h[1] + (h[0] - h[1]) * 0.6, M = (x: number, y: number): V3 => [hx - 0.35 - (y - fold.y) * 0.985, s * (fold.y + 0.22 + (y - fold.y) * 0.03), h[3] + 0.2 - (x - hx) * 0.96]; foil(g, outer.map((q) => ({ a: M(q[0], q[2]), b: M(q[1], q[2]), t: q[4] })), [0, s, 0], low, top, true, lead); }
+    else if (fold.how === 'swing') { const M = swung(w, fold, s); foil(g, outer.map((q) => ({ a: M(q[0], q[2], q[3]), b: M(q[1], q[2], q[3]), t: q[4] })), [0, 0, 1], top, low, true, lead); }
+    else { const hx = h[1] + (h[0] - h[1]) * 0.6, M = (x: number, y: number): V3 => [hx - 0.35 - (y - fold.y) * 0.985, s * (fold.y + 0.22 + (y - fold.y) * 0.03), h[3] + 0.2 + (fold.lift ?? 0) - (x - hx) * 0.96]; foil(g, outer.map((q) => ({ a: M(q[0], q[2]), b: M(q[1], q[2]), t: q[4] })), [0, s, 0], low, top, true, lead); }
   });
 }
 

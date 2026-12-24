@@ -4,7 +4,7 @@ import { lay } from './airmarks.ts';
 import type { Badge } from './airmarks.ts';
 import { camoKind } from './camo.ts';
 import type { Camo } from './camo.ts';
-import { DK, GLASS, PADDLE, SIDE, blades, bulkhead, crew, cutAt, foil, glaze, mirror, office, onBody, panes, smooth, squat, wings } from './planes_base.ts';
+import { DK, GLASS, PADDLE, SIDE, blades, bulkhead, crew, cutAt, foil, glaze, mirror, office, onBody, panes, smooth, squat, swung, wings } from './planes_base.ts';
 import type { Fold, Sec, St } from './planes_base.ts';
 import { lettering, pod } from './planes_jets.ts';
 
@@ -153,7 +153,7 @@ export function craft(o: Craft, state: string): Geo {
     const cl = hex(c); loft(([[-0.5, 0.05], [-0.4, 0.72], [-0.28, 1], [0.32, 1], [0.5, 0.45]] as P2[]).map(([k, q]): St => [x + l * k, r * q, z + r * q, z - r * q, 2, y]), () => cl, { side: s, seg: 8 }); if (f !== 'b') for (const a of [0.785, 2.356]) { const C = Math.cos(a), N = Math.sin(a), h = r < 0.12 ? 2.8 : 1.9; for (const [f0, f1] of [[0.34, 0.48], ...(r < 0.12 ? [[-0.3, -0.18]] : [])]) for (const k of [1, -1]) { const A = P(x + l * f0, s * y, z), D = P(x + l * f1, s * y + k * C * r * h, z + k * N * r * h), E = P(x + l * f1, s * y, z); g.tri(A, D, E, cl, K.CANVAS); g.tri(A, E, D, cl, K.CANVAS); } }
     if (y > 0.5 && o.wing.length && y <= o.wing[o.wing.length - 1][2]) { const w2 = o.wing2, q2 = w2 && y <= w2[w2.length - 1][2] ? cutAt(w2, y) : undefined, q = q2 && z < q2[3] ? q2 : cutAt(o.wing, y); if (z + r < q[3] - 0.05) { const a = Math.max(x - l * 0.2, q[0] + 0.1), b = Math.min(a + Math.max(0.8, l * 0.35), q[1] - 0.1); if (b > a) g.prism([[X(a), s * y - 0.05], [X(a), s * y + 0.05], [X(b), s * y + 0.05], [X(b), s * y - 0.05]], z + r * 0.8, q[3], low, low, K.CANVAS); } }
   }
-  for (const [a, b, r] of o.struts ?? []) if (Math.max(a[1], b[1]) < cutY) mirror((s) => g.tube(P(a[0], s * a[1], a[2]), P(b[0], s * b[1], b[2]), r, r, mid, 6, K.CANVAS, false));
+  for (const [a, b, r] of o.struts ?? []) if (Math.max(a[1], b[1]) < cutY) mirror((s) => g.tube(P(a[0], s * a[1], a[2]), P(b[0], s * b[1], b[2]), r, r, mid, 6, K.CANVAS, false)); else if (o.fold?.how === 'swing' && Math.min(a[1], b[1]) > cutY) mirror((s) => { const M = (v: V3) => swung(o.wing2 && Math.abs(cutAt(o.wing2, v[1])[3] - v[2]) < Math.abs(cutAt(o.wing, v[1])[3] - v[2]) ? W(o.wing2) : W0, o.fold!, s)(...P(...v)); g.tube(M(a), M(b), r, r, mid, 6, K.CANVAS, false); });
   for (const [x, z, h, tx, tz] of o.mast ?? []) { g.tube(P(x, 0, z - 0.1), P(x + 0.06, 0, z + h), 0.035, 0.018, DK, 5); if (tx !== undefined) g.tube(P(x + 0.06, 0, z + h), P(tx, 0, tz!), 0.008, 0.008, DK, 3, K.CANVAS, false); }
   for (const [x, y, z, l] of o.probe ?? []) for (const s of y ? [1, -1] : [1]) g.tube(P(x + l, s * y, z), P(x, s * y, z), 0.035, 0.012, hex(0x8b9194), 5);
   for (const f of o.floats ?? []) if (f.y < cutY) mirror2(f.y, (s) => {
