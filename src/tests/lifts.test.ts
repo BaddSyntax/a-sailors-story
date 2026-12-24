@@ -22,6 +22,6 @@ for (const id of Object.keys(DECKS)) test(`${id}: aircraft go between lift and h
       if (out.some(([x, y]) => y * s > WALL && (x < g.x0 || x > g.x1))) at('goes through the side'); if (out.some(([, y]) => -y * s > WALL)) at('goes through the far wall');
     }
   }
-  assert.ok(rides > 0, 'nobody used a lift'); assert.deepEqual([...bad].slice(0, 5), []);
+  assert.ok(rides > 0 || /* Audacity had neither lift nor hangar */ !d.spec.lifts.length, 'nobody used a lift'); assert.deepEqual([...bad].slice(0, 5), []);
 });
 test('no lift overlaps another', () => { for (const [id, s] of Object.entries(DECKS)) s.lifts.forEach((a, i) => s.lifts.slice(i + 1).forEach((b) => assert.ok(Math.abs(a.x - b.x) > (a.l + b.l) / 2 || Math.abs(a.y - b.y) > (a.w + b.w) / 2, id))); });

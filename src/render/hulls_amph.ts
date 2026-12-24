@@ -2,7 +2,8 @@ import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { AMPH } from '../sim/landing.ts';
-import { DECKS } from '../sim/deck.ts';
+import { DECKS, overSide } from '../sim/deck.ts';
+import { gapped } from './liftbay.ts';
 import { PAINT } from './mounts.ts';
 import { circle, digits, lattice, line, pit, sideDigits, whip } from './hulls_mod.ts';
 import { around, house, openRail, platform, sym } from './fittings.ts';
@@ -37,8 +38,8 @@ const raise = (y: Yard, x: number, yy: number, z: number, l: number, w: number, 
 
 /* ---- Assault ships with a full-length deck ---- */
 function big(c: ShipClass, paint: string, side: V3, rake: [number, number]) {
-  const p = PAINT[paint], y = new Yard(c, p, USD, K.DECK), g = y.g, D = DECKS[c.id], Z = D.z; y.hull(side, BOOT, RED, 0.3, rake[0], rake[1], 1.2); g.prism(D.edge as P2[], Z - 1.1, Z, shade(p.steel, 0.9), FD, K.DECK);
-  for (const l of D.lifts) { const k = 0.14, out = Math.abs(l.y) > 14; if (!out) g.box(l.x, l.y, Z + 0.004, l.l, l.w, 0.02, p.dark, shade(FD, 0.5)); g.box(l.x, l.y, Z - (out ? 0.02 : -0.006), l.l - k * 2, l.w - k * 2, 0.03, p.steel, shade(FD, 0.93), K.DECK); if (out) { const s = Math.sign(l.y), e = Math.abs(l.y) - l.w / 2; g.box(l.x, s * (e - 1.4), Z - 7.6, l.l + 0.6, 0.5, 6.5, shade(p.steel, 0.3), p.dark, K.DARK); for (const q of [-1, 1]) { g.box(l.x + q * (l.l / 2 + 0.5), s * (e + 0.2), Z - 8.4, 0.9, 1.3, 8, p.steel, shade(p.steel, 1.1)); g.box(l.x + q * (l.l / 2 + 0.35), l.y, Z - 1.3, 0.5, l.w, 1.2, p.steel, p.roof); g.tube([l.x + q * (l.l / 2 + 0.35), s * (e + 0.6), Z - 6.4], [l.x + q * (l.l / 2 + 0.35), s * (e + l.w * 0.8), Z - 1.3], 0.22, 0.22, p.steel, 6); } } }
+  const p = PAINT[paint], y = new Yard(c, p, USD, K.DECK), g = y.g, D = DECKS[c.id], Z = D.z; y.hull(side, BOOT, RED, 0.3, rake[0], rake[1], 1.2); g.prism(gapped(D.edge as P2[], D), Z - 1.1, Z, shade(p.steel, 0.9), FD, K.DECK);
+  for (const l of D.lifts) if (!overSide(D, l)) { const k = 0.14; g.box(l.x, l.y, Z + 0.004, l.l, l.w, 0.02, p.dark, shade(FD, 0.5)); g.box(l.x, l.y, Z + 0.006, l.l - k * 2, l.w - k * 2, 0.03, p.steel, shade(FD, 0.93), K.DECK); }
   return { y, g, p, Z, D };
 }
 /** Walkway below the deck edge with rafts, whips and a rail. */
@@ -56,7 +57,7 @@ function tarawa(c: ShipClass) {
   two((s) => { const q: P2[] = [[-126.6, s * 10.2], [-105.6, s * 10.2], [-105.6, s * 15.6], [-125, s * 15.2]]; g.prism(q, H, 16.4, S, p.roof, K.DECK); y.coam(q, 16.4, 1); }); g.box(-113, -13, 16.4, 3, 2.4, 1.6, S, p.roof);
   gate(y, 2, 3); catwalk(y, -104, 97, 17.6, Z - 1.7, [[-70, -47, 1], [-46, 42, -1]]);
   // Boats in their pockets, side ports, fuelling bays and the rubbing strakes.
-  for (const [x, s] of [[-40, 1], [27, 1], [-40, -1], [27, -1]]) pocket(y, x, s, 10.4, 13, 3.4); two((s) => { for (const x of [-86, -20, 6, 50, 66]) { const w = y.hb(x); g.box(x, s * (w + 0.02), 9.8, 4.6, 0.2, 2.4, shade(S, 0.5), S, K.SLAT); } for (const x of [-94, -76, -28, 14, 40, 54, 69]) g.box(x, s * (y.wl(x) * 0.35 + y.hb(x) * 0.65 + 0.05), 1, 0.35, 0.5, 9, shade(S, 0.9)); g.box(74, s * y.hb(74), 5.4, 5, 0.3, 2.8, shade(S, 0.7), S); });
+  for (const [x, s] of [[-40, 1], [27, 1], [-40, -1], [27, -1]]) pocket(y, x, s, 10.4, 13, 3.4); two((s) => { for (const x of [-86, -20, 6, 50, 66]) { const w = y.hb(x); g.box(x, s * (w + 0.02), 9.8, 4.6, 0.2, 2.4, shade(S, 0.5), S, K.SLAT); } for (const x of [-94, -76, -28, 14, 40, 54, 69]) g.box(x, s * (y.wl(x) * 0.35 + y.hb(x) * 0.65 + 0.05), 1, 0.35, 0.5, 9, shade(S, 0.9)); });
   // Deck markings: landing spots, tram line for the jump jets, foul lines, hull number on the bow.
   for (const x of [-79, -42, -4, 31, 60, 88]) spotMark(y, x, 9.6, Z + 0.02); dashes(y, -100, 97, 9.6, Z + 0.015, 0.4, 5, hex(0xd2b04a)); dashes(y, -100, 97, -1.6, Z + 0.015, 0.25, 4); two((s) => { line(g, [-103, s * 17.2], [98.6, s * 17.2], Z + 0.015, 0.25); line(g, [110, s * 10.2], [125, s * 10.2], Z + 0.015, 0.25); }); digits(g, '1', 119, 4, Z + 0.02, 7, WHITE);
   y.offset(-9.6, () => {
@@ -126,7 +127,7 @@ function ocean(c: ShipClass) {
   y.offset(-11.2, () => {
     const g = y.g, h = (x0: number, x1: number, a: number, b: number, z0: number, z1: number, o = {}) => house(y, slab(x0, x1, a, b, 0.7), Z + z0, Z + z1, o);
     h(-25, 37, 3.3, 3.2, 0, 3.4); h(-20, 33, 3.2, 3, 3.4, 6.6); h(10, 31, 3.1, 2.9, 6.6, 9.6); glaze(y, slab(10, 31.05, 3.15, 2.95, 0.7), Z + 8, 18, 0.95, 1.15); stack(y, -4, 0, Z + 6.4, Z + 14.6, 5, 2.5, 3); stack(y, -16.6, 0, Z + 6.4, Z + 9.4, 2.2, 2, 1);
-    g.tube([18, 0, Z + 9.6], [18, 0, Z + 21], 1, 0.5, S, 12); y.mast(18, Z + 20, Z + 27, [[Z + 22, 3.4], [Z + 24.4, 2.2]]); platform(y, 18, 0, Z + 17, 4, 4.4); y.fit('t1006', 20.6, 0, Z + 12.4); g.box(19.6, 0, Z + 12.2, 2.6, 1.4, 0.2, S); y.fit('t996', 18, 0, Z + 27); two((s) => { y.fit('scot', 12, s * 1.9, Z + 9.6); y.fit('uaa1', 18, s * 1.9, Z + 17.2); y.fit('corvus', 35, s * 1.8, Z + 3.4, s * 0.7); }); y.crane(43, 0, Z, 4.6, 56, 0, Z + 4.8); y.flag('Britain', 15.8, Z + 20, 2.4);
+    g.tube([18, 0, Z + 9.6], [18, 0, Z + 21], 1, 0.5, S, 12); y.mast(18, Z + 20, Z + 27, [[Z + 22, 3.4], [Z + 24.4, 2.2]]); platform(y, 18, 0, Z + 17, 4, 4.4); y.fit('t1006', 20.6, 0, Z + 12.4); g.box(19.6, 0, Z + 12.2, 2.6, 1.4, 0.2, S); y.fit('t996', 18, 0, Z + 27); two((s) => { y.fit('scot', 12, s * 1.9, Z + 9.6); y.fit('uaa1', 18, s * 1.9, Z + 17.2); y.fit('corvus', 35, s * 1.8, Z + 3.4, s * 0.7); }); y.crane(61.6, 0, Z, 4.6, 74.6, 0, Z + 4.8); y.flag('Britain', 15.8, Z + 20, 2.4);
   });
   y.anchors(86, 93.6, 1.3, 2, 0.8); return y;
 }
@@ -245,7 +246,7 @@ function haskell(c: ShipClass) {
   for (const [x, l] of [[-27, 9], [-42, 8], [21, 9], [37, 8]]) y.hatch(x, d(x), l, 6.2); y.derricks(-35.6, d(-35), 13, 3.6, [-8, 9]); y.derricks(28.4, d(28), 13, 3.6, [9, -8]); y.derricks(-16.8, d(-16), 10, 4.6, [-8]); y.mast(-35.6, d(-35) + 12, 34, [[27, 3]]); y.mast(28.4, d(28) + 12, 34, [[27, 3.2], [30.4, 1.8]]); platform(y, 29.4, 0, 28.6, 2.2, 2.2); y.fit('sg', 29.8, 0, 28.8); platform(y, 28.4, 0, 33.9, 1.6, 1.6); y.fit('sc2', 28.4, 0, 34.1);
   // Guns: five-inch right aft, forties in tubs above it and on the bow, twenties along the boat deck.
   g.cyl(-62.4, 0, d(-62) - 0.3, 10.4, 2.6, 2.6, S, p.roof, K.DECK); house(y, slab(-57, -45.4, 4.6, 4.6, 0.8), d(-50), 11.4); y.tub(-54, 0, 11.4, 13, 2.8); y.tub(-48.4, 0, 11.4, 11.8, 2.3); two((s) => { y.tub(54, s * 4, d(54) - 0.3, 12.6, 2.3); }); g.cyl(59.5, 0, d(59), 14.2, 1.4, 1.4, S, p.roof); y.tub(59.5, 0, 13.6, 14.2, 2.4); y.fit('mk51', 56.6, 0, 13); g.cyl(56.6, 0, d(56), 13, 0.7, 0.7, S, p.roof); y.fit('mk51', -50.8, 2.6, 11.4, Math.PI);
-  two((s) => { for (const x of [-40, 14, 30]) y.raft(x, s * 7.6, d(x)); for (const x of [-38, -10, 12, 32]) { const w = y.hb(x); for (let i = 0; i < 7; i++) g.tube([x - 3 + i, s * (w + 0.12), d(x) + 0.6], [x - 3 + i, s * (y.wl(x) + (w - y.wl(x)) * 0.35 + 0.18), 1.2], 0.03, 0.03, hex(0x8a7c5c), 3); } }); falls(y, (x) => d(x)); sideNo(y, '117', 50, 6.2, 2.6, hex(0xd8dad6)); return finish(y, [-36.6, 27, 2], { n: 16, keep: [[-62, 0, 5], [55, 0, 9], [-50, 0, 8], ...AMPH.haskell.davits.map((q): [number, number, number] => [q.x, q.y, 7])] });
+  two((s) => { for (const x of [-40, 14, 30]) y.raft(x, s * 7.6, d(x)); for (const x of [-38, -10, 12, 32]) { const w = y.hb(x); for (let i = 0; i < 7; i++) g.tube([x - 3 + i, s * (w + 0.12), d(x) + 0.6], [x - 3 + i, s * (y.wl(x) + (w - y.wl(x)) * 0.35 + 0.18), 1.2], 0.03, 0.03, hex(0x8a7c5c), 3); } }); falls(y, (x) => d(x)); sideNo(y, '117', 50, 6.2, 2.6, hex(0xd8dad6)); return finish(y, [-35.95, 27, 2], { n: 16, keep: [[-62, 0, 5], [55, 0, 9], [-50, 0, 8], ...AMPH.haskell.davits.map((q): [number, number, number] => [q.x, q.y, 7])] });
 }
 function ropucha(c: ShipClass) {
   const { y, g, p, d } = lay(c, { paint: 'ussr', side: SOV, deck: SOVD, rake: [3, 1], flare: 1 }), S = p.steel;

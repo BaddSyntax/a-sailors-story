@@ -42,7 +42,7 @@ export function trim(y: Yard, pts: P2[], z0: number, z1: number, o: { lean?: num
     else if (k === 2) put(z0 + Math.min(1.5, h * 0.45), 1.3, 0.14, Math.min(0.9, h * 0.3), shade(p.steel, 0.5), K.SLAT);
     else if (k === 4) put(z0 + 0.05, 1.5, 0.7, 0.85, shade(p.steel, 1.04));
     else if (k === 7) { put(z0 + 0.7, 0.5, 0.3, 0.7, RED); put(z0 + 0.1, 0.16, 0.16, h - 0.2, shade(p.steel, 0.85), K.STEEL, 0.9); }
-    if (o.ports !== false) for (let q = 0; q < tiers; q++) if (q || k !== 2) put(z0 + q * dh + Math.min(1.5, dh * 0.6), 0.34, 0.06, 0.34, DK, K.DARK, k % 2 ? 1.1 : -1.1);
+    if (o.ports !== false) for (let q = 0; q < tiers; q++) if ((q || k !== 2) && (y.c.year < 1970 || (i + q) % 3 === 0)) put(z0 + q * dh + Math.min(1.5, dh * 0.6), 0.34, 0.06, 0.34, DK, K.DARK, k % 2 ? 1.1 : -1.1);
   });
 }
 /** A deckhouse: outline, sloped walls, eaves, doors, ports, trunking and lockers along the foot of the walls. */
