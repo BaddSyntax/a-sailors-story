@@ -27,9 +27,15 @@ gun('ru75_50c', '75 mm/50 Canet in a gunport', { cal: 75, len: 50, mass: 4.9, v0
 gun('se152_50', '152 mm/50 Bofors 1912 single', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 1, rounds: 150, size: 2.6, armor: 125 });
 gun('se152_50t', '152 mm/50 Bofors 1912 twin', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 2, rounds: 300, size: 3.8, armor: 125 });
 gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7, v0: 900, maxElev: 45, maxRange: 25500, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
+gun('ru130_55', '130 mm/55 Obukhov single', { cal: 130, len: 55, mass: 36.9, v0: 823, maxElev: 30, maxRange: 18290, rof: 6, barrels: 1, rounds: 150, size: 2.4 });
+gun('ru130_55c', '130 mm/55 Obukhov casemate', { cal: 130, len: 55, mass: 36.9, v0: 823, maxElev: 30, maxRange: 18290, rof: 6, barrels: 1, rounds: 150, size: 2.4, armor: 25 });
+gun('ru180_60', '180 mm/60 MK-1-180 single', { cal: 180, len: 60, mass: 97.5, v0: 920, maxElev: 45, maxRange: 37100, rof: 4, barrels: 1, rounds: 120, size: 4.2, armor: 76 });
+gun('ru102_60', '102 mm/60 Obukhov single', { cal: 102, len: 60, mass: 17.5, v0: 823, maxElev: 30, maxRange: 16100, rof: 10, barrels: 1, rounds: 160, size: 2 });
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);
 like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partial<Weapon>);
 like('t93q5', 't93q', { name: '61 cm Type 93 quintuple', tubes: 5, rounds: 5, size: 2.7 } as Partial<Weapon>);
 like('jp12_45t', 'jp12_45h', { name: '12 cm/45 10th Year high-angle twin', barrels: 2, rounds: 400, size: 2.6, icon: 'dual' } as Partial<Weapon>);
+like('ru450tr', 'it450t', { name: '450 mm triple tubes', tubes: 3, rounds: 3, size: 1.9 } as Partial<Weapon>);
+like('ru450t', 'it450t', { name: '450 mm twin tubes' } as Partial<Weapon>);
 like('jpmine', 'minekb', { name: 'Type 93 contact mine', charge: 100, rounds: 12 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
