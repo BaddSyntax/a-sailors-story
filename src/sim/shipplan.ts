@@ -43,10 +43,12 @@ export type Part =
 export interface MOpt { /** height above water, m */ z?: number; face?: number; arc?: number; b?: string; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; stow?: number; rounds?: number; /** both sides fire as one battery */ one?: 1 }
 /** weapon, position or positions, side (0 on the centre line, otherwise a pair), height of its stand, extras */
 export type MountPlan = [string, number | number[], number?, (number | number[])?, MOpt?];
+/** Hull number: middle in % from the stern, height of its middle above water and of the figures, m; height on the quarter, 0 for none there. Whatever is left out follows the custom of the navy and the year. */
+export interface NumOpt { x?: number; z?: number; h?: number; ink?: 'white' | 'black' | 'red' | 'grey'; shadow?: 0 | 1; stern?: number }
 export interface Plan {
   id: string; name: string; cls: string; nation: ShipClass['nation']; type: ShipType; role?: string; year: number; blurb: string; /** key of a paint scheme, if not the nation's */ paint?: string; /** hull colour */ side?: number;
   dim: [number, number, number]; /** standard and full displacement, t */ t: [number, number]; kts: number; power: string; crew?: number; range?: string; /** belt, deck, turret face, mm; share of a torpedo hit the side protection takes */ arm?: [number, number, number, number?];
-  hull: Lines; parts: Part[]; guns: MountPlan[]; labels?: Record<string, string>; /** where the ensign flies: position, height above water */ flag?: [number, number];
+  hull: Lines; parts: Part[]; guns: MountPlan[]; labels?: Record<string, string>; /** where the ensign flies: position, height above water */ flag?: [number, number]; /** hull number or pennant as painted on the bow */ num?: string | [string, NumOpt];
   /** anything the rules get wrong */ fix?: Partial<Omit<ShipClass, 'mounts' | 'batteries' | 'id'>>;
 }
 
