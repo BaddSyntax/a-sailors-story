@@ -303,7 +303,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
       isle: [-19.6, [['h', 42, 68, 3, 5.4], ['h', 43.4, 66.6, 2.7, 3], ['f', 53.6, 32.4, 12, 5, { base: 0.4, cap: 'flat' }], ['m', 47, 40, 'lattice', { at: 33, r: 1.5, k: 0.5, yards: [37, 4.4] }], ['g', 't293', 47, 0, 33.6], ['m', 58.6, 38, 'lattice', { at: 37.8, r: 1.3, k: 0.6 }], ['g', 't965m', 58.6, 0, 38], ['b', 62, 67.6, 3, 'late', 1, { top: 28 }], ['g', 't984', 63.6, 0, 1],]],
     },
     parts: [['k', 33, -1.0, 6, 5]],
-    guns: [['uk45_6', [12.4, 16.6], 1], ['seacat', [22], 1, 0, { side: 1 }], ['seacat', [26], 1, 0, { side: -1 }], ['seacat', [83], 1]],
+    guns: [['uk45_6', [12.4, 16.6], 1], ['seacat', [20.6], 1, 0, { side: 1 }], ['seacat', [26], 1, 0, { side: -1 }], ['seacat', [83], 1]],
   },
   {
     id: 'arkroyal70', name: 'HMS Ark Royal (1970)', cls: 'Ark Royal', nation: 'Britain', type: 'CV', year: 1970, dim: [245, 34.4, 11], t: [43340, 53060], kts: 31, power: '152,000 shp, 4 shafts', crew: 2637, range: '4,500 nm at 24 kts', arm: [114, 25, 0, 0.35],
@@ -363,7 +363,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
       isle: [-14.4, [['h', 51.6, 65.6, 2, 6.4], ['h', 53.6, 61, 1.8, 2.6], ['f', 57.2, 26.4, 5, 3.4, { base: 0.4, cap: 'flat' }], ['m', 59.8, 44, 'lattice', { at: 38, r: 1.4, k: 0.4, yards: [40, 4.4, 33, 3] }], ['g', 't960', 59.8, 0, 44], ['g', 't293', 59.8, 0, 38.6], ['b', 61, 66, 2.3, 'late', 1, { top: 23 }], ['g', 't277q', 63, 0, 0.6], ['g', 't277q', 53, 0, 0.6]]],
     },
     parts: [['k', 47, -1.0, 6, 6]],
-    guns: [['uk40t', [23.6, 28], 1], ['uk40s', [74, 78, 85], 1], ['uk40s', [39], 1, 0, { side: -1 }]],
+    guns: [['uk40t', [22.2, 25.2], 1], ['uk40s', [74, 78, 85], 1], ['uk40s', [39], 1, 0, { side: -1 }]],
   },
   {
     id: 'queenelizabeth17', name: 'HMS Queen Elizabeth (2017)', cls: 'Queen Elizabeth class', nation: 'Britain', type: 'CV', year: 2017, dim: [280, 39, 11], t: [65000, 70600], kts: 26, power: '2 gas turbines and 4 diesels, electric drive, 2 shafts', crew: 679, range: '10,000 nm', arm: [0, 25, 0, 0.35],
