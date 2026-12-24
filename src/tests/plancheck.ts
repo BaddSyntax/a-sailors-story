@@ -14,11 +14,13 @@ const radius = new Map<string, number>();
 /** Reach of the turning part of a mount, without the barrels. */
 export function reachOf(w: string) { let r = radius.get(w); if (r === undefined) { const p = mountModel(w, 'USA').base.p; r = 0; for (let i = 0; i < p.length; i += 3) r = Math.max(r, Math.hypot(p[i], p[i + 1])); r = Math.min(r || 9, WEAPONS[w].size * 1.2); radius.set(w, r); } return r; }
 const LIMIT: Record<string, number> = { BB: 90000, CV: 90000, CA: 75000, CG: 75000, CL: 65000, DD: 42000, PG: 30000, PT: 20000, AK: 50000, SS: 30000 };
+/** How far from its mast an aerial may stand: hulls_plan draws a stayed bracket up to 5.4 m long, and a wide aerial needs one to swing clear. */
+const reach = (id: string) => Math.max(2.5, Math.min(5.2, GEARS[id].w / 2 + 1.6));
 /** Radars and directors: each stands on something, can turn a full circle, and keeps clear of its neighbours and the guns. */
 function gearFaults(fit: { id: string; x: number; y: number; z: number }[], l: Layout, c: ShipClass, bad: (w: string) => void) {
   const L = c.L, up = fit.filter((f) => f.z > 0 && GEARS[f.id].move !== 'fixed'), at = (f: { x: number }) => `at ${((f.x / L) * 100 + 50).toFixed(1)}%`, masts = l.items.map((q) => q.q).filter((q) => q[0] === 'm') as [string, number, number, string, { rake?: number }?][];
   up.forEach((f, i) => {
-    const g = GEARS[f.id], r = g.w / 2, z0 = f.z + 0.8, z1 = f.z + 0.8 + g.h, onMast = masts.some((m) => Math.abs((m[1] / 100 - 0.5) * L - f.x) < 2.5 && m[2] >= f.z - 3) && f.z - l.top(f.x, f.y) > 4;
+    const g = GEARS[f.id], r = g.w / 2, z0 = f.z + 0.8, z1 = f.z + 0.8 + g.h, onMast = masts.some((m) => Math.abs((m[1] / 100 - 0.5) * L - f.x) < reach(f.id) && m[2] >= f.z - 3) && f.z - l.top(f.x, f.y) > 4;
     if (!onMast && f.z - l.top(f.x, f.y) > 4.1) bad(`${f.id} ${at(f)} hangs ${(f.z - l.top(f.x, f.y)).toFixed(1)} m in the air`); if (l.top(f.x, f.y) > f.z + 0.3 && !onMast) bad(`${f.id} ${at(f)} is buried`);
     for (const s of l.solids) { const dx = Math.max(s.x0 - f.x, 0, f.x - s.x1), dy = Math.max(Math.abs(f.y - s.y) - Math.max(s.h0, s.h1), 0); if (s.z0 < z1 && s.z1 > z0 + 0.3 && Math.hypot(dx, dy) < r * 0.95 && !(onMast && s.thin)) bad(`${f.id} ${at(f)} cannot turn: ${l.items[s.part]?.q[0] ?? 'flight deck'} ${l.items[s.part]?.q[1] ?? ''} in the way`); }
     for (const o of up.slice(i + 1)) { const q = GEARS[o.id], d = Math.hypot(f.x - o.x, f.y - o.y); if (d < (r + q.w / 2) * 0.95 && f.z < o.z + 0.8 + q.h && o.z < z1) bad(`${f.id} ${at(f)} touches ${o.id} ${at(o)} (${d.toFixed(1)} m apart)`); }
@@ -35,7 +37,7 @@ export function check(id: string, draw = true): { faults: Fault[]; tris: number;
   for (const { q } of l.items) for (const v of [q[0] === 'g' ? q[2] : q[1]].flat()) if (typeof v === 'number' && (v < 0 || v > 100)) bad(`${q[0]} at ${v}%`);
   // Nothing may hang in the air: houses need something under them, aerials a roof or a mast.
   for (const s of l.solids) { if (s.fd) continue; const x = (s.x0 + s.x1) / 2, under = Math.max(l.deck(x).z, ...l.solids.filter((q) => q !== s && q.z1 <= s.z0 + 0.4 && q.x0 < s.x1 && q.x1 > s.x0 && Math.abs(q.y - s.y) < q.h0 + s.h0).map((q) => q.z1)); if (s.z0 - under > 0.5) bad(`${l.items[s.part].q[0]} at ${(x / L * 100 + 50).toFixed(1)}% hangs ${(s.z0 - under).toFixed(1)} m in the air`); }
-  for (const { q } of l.items) if (q[0] === 'g' && (q[4] ?? 0) > 4 && !l.items.some(({ q: m }) => m[0] === 'm' && [q[2]].flat().some((x) => Math.abs(m[1] - x) * L / 100 < 2.5))) bad(`${q[1]} at ${q[2]}% hangs in the air`);
+  for (const { q } of l.items) if (q[0] === 'g' && (q[4] ?? 0) > 4 && !l.items.some(({ q: m }) => m[0] === 'm' && [q[2]].flat().some((x) => Math.abs(m[1] - x) * L / 100 < reach(q[1])))) bad(`${q[1]} at ${q[2]}% hangs in the air`);
   const ms = c.mounts, used = new Set(c.batteries.flatMap((b) => b.mounts)); if (used.size !== ms.length) bad('mounts outside any battery'); for (const b of c.batteries) if (!b.label || b.label === b.id) bad(`battery ${b.id} has no label`);
   ms.forEach((m, i) => {
     const k = WEAPONS[m.w], tag = `${m.w} at ${(m.x / L * 100 + 50).toFixed(1)}%${m.y ? (m.y > 0 ? ' port' : ' starboard') : ''}`; if (![m.x, m.y, m.z, m.face, m.arc].every(Number.isFinite)) return bad(`${tag}: not a number`);
