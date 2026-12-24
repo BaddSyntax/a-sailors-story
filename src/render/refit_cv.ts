@@ -1,7 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { DECKS } from '../sim/deck.ts';
-import { WEAPONS } from '../sim/weapons.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { DK, Slip, disc, oct, oval, sym } from './slip.ts';
 import type { Shell } from './slip.ts';
