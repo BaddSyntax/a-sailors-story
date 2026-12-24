@@ -314,6 +314,7 @@ export const PLANS_BRITAIN2: Plan[] = [
     ...VICEROY, id: 'valentine17', name: 'HMS Valentine', year: 1917, crew: 115, t: [1188, 1490], kts: 34, power: '27,000 shp, 2 shafts',
     batch: ['viceroy', 'V class leaders', 'The first five V class boats were leaders, with room for a captain and staff and two pairs of torpedo tubes. Valentine was rebuilt for anti-aircraft work and bombed ashore in the Scheldt on 15 May 1940.'],
     blurb: 'One of five leaders that began the V and W classes. Guns above guns at both ends kept two of them dry when the sea came over the bow. She was lost in May 1940, bombed in the mouth of the Scheldt.',
+    parts: VICEROY.parts.map((q) => (q[0] === 'f' && q[1] === 52.4 ? ['f', 51.4, 9.6, 2.7, 2.4, { rake: 0.3, base: 0.8 }] : q)),
     guns: [['uk4_45s', [83.8, 76.8, 15.4, 8.4], 0, [0.2, 0.1, 0.1, 0.2]], ['ukt2', [38, 27.6], 0, 0.3], ['uk12pdr', 44, 0, 0.1]],
   },
   {
