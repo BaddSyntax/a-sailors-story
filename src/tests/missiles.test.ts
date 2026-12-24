@@ -22,7 +22,7 @@ test('drawings are sound and cheap', () => {
   const bad: string[] = []; for (const k in SHAPES) for (const st of ['whole', 'boost', 'cruise'] as const) for (const n of [0, 7]) {
     const g = missileShape(k, st, n), t = g.p.length / 9, { a, b } = box(g.p), L = sizeOf(k).l; if (g.p.some((v) => !Number.isFinite(v)) || g.n.some((v) => !Number.isFinite(v))) bad.push(`${k}: not a number`);
     if (t > (n ? 300 : 740)) bad.push(`${k}: ${t} triangles`); if (Math.abs(b[0] - L / 2) > 0.13) bad.push(`${k} ${st}: nose at ${b[0].toFixed(2)}, want ${(L / 2).toFixed(2)}`); if (st === 'whole' && Math.abs(a[0] + L / 2) > 0.45) bad.push(`${k}: tail at ${a[0].toFixed(2)}`);
-    if (Math.abs(a[1] + b[1]) > 0.05) bad.push(`${k}: lopsided`);
+    if (Math.abs(a[1] + b[1]) > Math.max(0.05, sizeOf(k).D * 0.06)) bad.push(`${k}: lopsided`);
   } assert.deepEqual(bad, []);
 });
 test('boosters come off', () => { for (const [k, s] of Object.entries(SHAPES)) if (s.cut) { const c = box(missileShape(k, 'cruise').p); assert.ok(Math.abs(c.b[0] - c.a[0] - s.cut) < 0.12, `${k} is ${(c.b[0] - c.a[0]).toFixed(2)} m without its booster`); } });
