@@ -61,7 +61,8 @@ export class Yard {
       }
     }
     for (const r of rings) g.skin(r, (_, k) => (k < 3 ? bottom : k === 3 ? boot : side), this.hullKind, false);
-    const t = st[0]; if (t.d > 0.5) for (const s of [1, -1]) { const A: V3 = [t.x, 0, t.z], B: V3 = [t.x, s * t.d, t.z], C: V3 = [t.x + rakeStern, s * t.w, 0], D: V3 = [t.x + rakeStern, 0, 0]; if (s > 0) g.quad(D, A, B, C, side, this.hullKind); else g.quad(C, B, A, D, side, this.hullKind); }
+    // The flat of the stern, whatever its width.
+    const r = rings[0][0], l = rings[1][0]; for (let k = 0; k + 1 < r.length; k++) g.quad(l[k], l[k + 1], r[k + 1], r[k], k < 3 ? bottom : k === 3 ? boot : side, this.hullKind);
   }
   rails(x0: number, x1: number, step = 2.4) {
     for (const s of [1, -1]) for (let x = x0; x < x1; x += step) { const y = s * (this.hb(x) - 0.15), z = this.z(x), x2 = Math.min(x1, x + step); this.g.tube([x, y, z], [x, y, z + 1.05], 0.045, 0.045, shade(this.p.steel, 1.15), 4); this.g.tube([x, y, z + 1.05], [x2, s * (this.hb(x2) - 0.15), this.z(x2) + 1.05], 0.035, 0.035, shade(this.p.steel, 1.2), 4, K.STEEL, false); }
