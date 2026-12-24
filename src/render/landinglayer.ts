@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { LAID } from './sea.ts';
-import { loneUniforms, shipMaterial } from './shipmodel.ts';
+import { CUTS, loneUniforms, shipMaterial } from './shipmodel.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { PK } from './particles.ts';
 import type { View } from './view.ts';
@@ -137,7 +137,7 @@ export class WellLayer {
     mesh(g, this.room);
   }
   pose(l: Landing) {
-    this.boats.forEach((b, i) => { b.visible = l.davit[i]; }); const u = this.u, c = this.cut; this.own.uWater = u.uWater; if (!c) return; let n = u.uCuts.value; if (n > 0 && u.uCutA.value[n - 1].equals(c[0])) n--; const open = l.gate > 0.002; this.room.visible = open; if (open && n < 4) { u.uCutA.value[n].copy(c[0]); u.uCutB.value[n].copy(c[1]); n++; } u.uCuts.value = n; if (!open) return;
+    this.boats.forEach((b, i) => { b.visible = l.davit[i]; }); const u = this.u, c = this.cut; this.own.uWater = u.uWater; if (!c) return; let n = u.uCuts.value; if (n > 0 && u.uCutA.value[n - 1].equals(c[0])) n--; const open = l.gate > 0.002; this.room.visible = open; if (open && n < CUTS) { u.uCutA.value[n].copy(c[0]); u.uCutB.value[n].copy(c[1]); n++; } u.uCuts.value = n; if (!open) return;
     if (this.doors.length) { const a = Math.min(1, l.gate / 0.55), r = Math.max(0, (l.gate - 0.5) / 0.5); this.doors.forEach((d, i) => { d.rotation.z = (i ? -1 : 1) * a * 1.95; }); this.gate!.rotation.y = r * 1.72; } else this.gate!.rotation.y = this.tilt + (-1.72 - this.tilt) * l.gate;
   }
   dispose() { this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.mat.dispose(); }

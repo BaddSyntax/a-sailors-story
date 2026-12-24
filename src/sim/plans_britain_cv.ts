@@ -1,6 +1,8 @@
 import type { Plan } from './shipplan.ts';
 
 /* British and Commonwealth aircraft carriers, measured from the drawings in Conway. */
+/** Lines shared by the Invincible class. */
+const INV = { rake: 10.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.12, run: 0.44, ent: 0.46, full: 5.8, flare: 0.25, form: 'cr' } as const;
 export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'hermes24', name: 'HMS Hermes (1940)', cls: 'Hermes', nation: 'Britain', type: 'CV', year: 1940, dim: [182.9, 21.4, 5.7], t: [10850, 13000], kts: 25, power: '40,000 shp, 2 shafts', crew: 664, range: '6,000 nm at 18 kts', arm: [76, 25, 0, 0.05],
@@ -39,7 +41,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
       z: 18, port: [6.6, 9, 10, 12, 14, 13.9, 74, 13.9, 79, 10, 82, 6, 84, 2.4], hangar: [9, 80, 11.4, 11.2], sides: 'shut', lifts: [[24, 0, 14, 12], [64, 0, 14, 12]], ropes: [18, 21, 27.4, 30, 33],
       bays: [[16, 19.4, 7, 3], [27, 32, 6.6, 3, 0, 1], [33, 36, 7, 2.4], [59, 64, 6.6, 3, 0, 1], [83, 87, 8, 2], [88.4, 92, 8, 2], [93.4, 96, 8.4, 1.8]],
       gal: [[21, 26, 0, 4.4, 4.6], [37, 42, 0, 4.4, 4.6], [46, 52, 0, 3, 2], [66, 71, 0, 3, 2]],
-      isle: [-13.2, [['h', 55.5, 61.8, 1.5, 2.8], ['b', 57.4, 61.6, 1.6, 'slab', 1, { top: 23.6 }], ['m', 58.6, 33, 'tripod', { at: 28, r: 1.2, legs: 2.4 }], ['g', 't281', 58.6, 0, 33], ['g', 'ukhac', 56.6, 0, 0.6]]],
+      isle: [-13.2, [['h', 55.5, 61.8, 1.5, 2.8], ['b', 57.4, 61.6, 1.6, 'slab', 1, { top: 23.6 }], ['m', 58.6, 33, 'pole'], ['g', 't281', 58.6, 0, 33], ['g', 'ukhac', 56.6, 0, 0.6]]],
     },
     parts: [['g', 'ukhac', 90, 0, 3]],
     guns: [['uk4', [4], 0, 0], ['uk4', [91], 0, 0.4], ['uk4', [23.4, 39.4], 1], ['ukpom', [48.6], 1], ['ukpom', [68.6], 1], ['us20', [30, 33, 53, 73, 75], 1]],
@@ -104,7 +106,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     id: 'unicorn43', name: 'HMS Unicorn', cls: 'Unicorn', nation: 'Britain', type: 'CV', role: 'Maintenance carrier', year: 1943, dim: [196.9, 27.43, 7.32], t: [14750, 20300], kts: 24, power: '40,000 shp, 2 shafts', crew: 1200, range: '7,000 nm at 13.5 kts', arm: [0, 51, 0, 0.1],
     blurb: 'Planned as a floating workshop for the aircraft of the big carriers, with two hangars so high that she looked top-heavy. She fought as a carrier at Salerno, and off Korea her guns shelled the shore, a rare thing for a carrier.',
     air: [['seafire', 24], ['swordfish', 6]],
-    hull: { z: [0, 7.6, 10, 7.6, 10, 12.9, 94, 12.9, 100, 13], rake: 4.6, bow: 'raked', stern: 'transom', over: 9, ports: 2, sd: 0.75, sw: 0.4, form: 'cr' },
+    hull: { z: [0, 7.6, 10, 7.6, 10, 12.9, 94, 12.9, 100, 13], rake: 4.6, bow: 'raked', stern: 'transom', over: 4, ports: 2, sd: 0.75, sw: 0.4, form: 'cr' },
     fd: {
       z: 14.7, park: 13, port: [0.4, 11, 4, 13.6, 90, 13.6, 96, 11.6, 99.6, 8.6], hangar: [12, 86, 9.8, 6.6], sides: 'hull', flare: 7.6, lifts: [[14, 0, 14, 10], [79, 0, 13.7, 13.7]], ropes: [6, 9, 18.8, 21.4, 24, 27], cats: [[86, 5, 0]],
       bays: [[6.4, 9.2, 4.6, 2.2], [12, 15, 5, 2.2], [17, 19.6, 5, 2.2], [20.6, 23, 5, 2.2], [31, 36.6, 8.6, 3.6, 0, 1], [38, 42.6, 5, 2.4], [50, 53.4, 5, 2.4], [58, 64, 5, 2.4], [71, 75, 5, 2.4], [84, 88, 5, 2.4], [90, 92.6, 5, 2.4]],
@@ -302,7 +304,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
       bays: [[2, 5, 6, 2], [6, 9, 6, 2], [20, 23, 6, 2], [26, 33, 7, 3.6, 0, 1], [36, 40, 6, 2.2], [47, 52, 5.4, 2.4, 0, 1], [54, 57, 6, 2.4], [66, 69, 6, 2.4], [74, 78, 6, 2.4], [86, 90, 9, 1.6], [92, 94, 8, 1.8]],
       isle: [-19.6, [['h', 42, 68, 3, 5.4], ['h', 43.4, 66.6, 2.7, 3], ['f', 53.6, 32.4, 12, 5, { base: 0.4, cap: 'flat' }], ['m', 47, 40, 'lattice', { at: 33, r: 1.5, k: 0.5, yards: [37, 4.4] }], ['g', 't293', 47, 0, 33.6], ['m', 58.6, 38, 'lattice', { at: 37.8, r: 1.3, k: 0.6 }], ['g', 't965m', 58.6, 0, 38], ['b', 62, 67.6, 3, 'late', 1, { top: 28 }], ['g', 't984', 63.6, 0, 1],]],
     },
-    parts: [['k', 33, -1.0, 6, 5]],
+    parts: [],
     guns: [['uk45_6', [12.4, 16.6], 1], ['seacat', [20.6], 1, 0, { side: 1 }], ['seacat', [26], 1, 0, { side: -1 }], ['seacat', [83], 1]],
   },
   {
@@ -315,9 +317,9 @@ export const PLANS_BRITAIN_CV: Plan[] = [
       angle: [1, -2, 8.5], wires: 4, cats: [[44, 20, -2], [76, 6, 0]], num: 'R/R09', spec: { helo: [{ x: -38, y: -10, r: 1.57, t: 'seaking' }] },
       gal: [[10, 16, 0, 3.4, 2.2], [81, 85, 0, 3, 2.2]],
       bays: [[2, 5, 6, 2], [6, 9, 6, 2], [18, 20, 6, 2], [22, 25, 6, 2], [26, 34, 7, 3.6, 0, 1], [46, 47.6, 5.4, 1.8], [49, 52, 5.4, 2.4, 0, 1], [66, 68, 6, 2.4], [69.6, 71.4, 6, 2.4], [76, 78, 6, 2.4], [86, 90, 9, 1.6], [94, 96, 8, 1.8]],
-      isle: [-19.4, [['h', 43.4, 67.6, 3, 5.4], ['h', 45, 62, 2.7, 2.6], ['f', 54.6, 32, 7.4, 4.8, { base: 0.4, cap: 'flat' }], ['m', 49, 37.6, 'lattice', { at: 37.4, r: 1.3, k: 0.8 }], ['g', 't965m', 49, 0, 37.6], ['m', 57.4, 42.4, 'lattice', { at: 42.2, r: 1.3, k: 0.8, yards: [38, 3.4] }], ['g', 't965m', 57.4, 0, 42.4], ['g', 't982', 45.4, 0, 0.5], ['g', 't983', 47.2, 0, 0.5], ['b', 61, 67.6, 3, 'late', 1, { top: 27 }], ['g', 't983', 63.6, 0, 1]]],
+      isle: [-19.4, [['g', 'spn35', 41.7, 0, 0.5], ['h', 43.4, 67.6, 3, 5.4], ['h', 45, 62, 2.7, 2.6], ['f', 54.6, 32, 7.4, 4.8, { base: 0.4, cap: 'flat' }], ['m', 49, 37.6, 'lattice', { at: 37.4, r: 1.3, k: 0.8 }], ['g', 't965m', 49, 0, 37.6], ['m', 57.4, 42.4, 'lattice', { at: 42.2, r: 1.3, k: 0.8, yards: [38, 3.4] }], ['g', 't965m', 57.4, 0, 42.4], ['g', 't982', 45.4, 0, 0.5], ['g', 't983', 47.2, 0, 0.5], ['b', 61, 67.6, 3, 'late', 1, { top: 27 }], ['g', 't983', 63.6, 0, 1]]],
     },
-    parts: [['g', 'spn35', 40.4, -1.12, 0.5], ['k', 33, -1.0, 6, 5]],
+    parts: [],
     guns: [],
   },
   {
@@ -367,13 +369,13 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   },
   {
     id: 'invincible', name: 'HMS Invincible', cls: 'Invincible class', nation: 'Britain', type: 'CV', year: 1982, dim: [209.1, 27.5, 7.3], t: [16860, 20600], kts: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 1051, range: '7,000 nm at 19 kts', arm: [0, 0, 0, 0.15],
-    blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier, and as good as sold to Australia when she was sent to the Falklands. The ramp at the bow lets a loaded Sea Harrier leap off a deck half the usual length.',
+    blurb: 'Ordered as a "through-deck cruiser" because nobody would pay for a carrier, and as good as sold to Australia when she was sent to the Falklands. The ramp at the bow lets a Sea Harrier leap off half the usual deck.',
     air: [['sharrier', 8], ['seaking', 9]],
-    hull: { z: [0, 11, 84.2, 11, 84.2, 14.5, 100, 14.9], rake: 10.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.12, run: 0.44, ent: 0.46, full: 5.8, flare: 0.25, form: 'cr' }, smooth: 1, num: 'R05',
+    hull: { z: [0, 11, 84.2, 11, 84.2, 14.5, 100, 14.9], ...INV }, smooth: 1, num: ['R05', { x: 92.4, h: 2 }],
     fd: {
       z: 14.7, port: [0.4, 13.6, 3, 15.3, 16, 16.8, 88.9, 16.8], star: [0.4, 11, 1, 14.4, 3, 15.4, 16, 16.7, 84.2, 16.7, 84.8, 3.4, 88.9, 3.4], hangar: [14, 78, 10.4, 7.4], sides: 'hull', flare: 5, lifts: [[27, 5, 17.5, 9.7], [66, 0.1, 17.5, 9.7]],
       num: 'N/R05', ramp: [76, 88.8, 2, 3.4, 16.4], stuff: 'steel', marks: 'jump',
-      bays: [[6, 8, 8, 1.5], [26, 30.6, 7.7, 2], [40.4, 43.2, 8, 1.5], [40.4, 43.2, 10.6, 1.5], [43.8, 48.6, 8, 4, 1, 1], [43.8, 48.6, 8, 4, -1], [49.4, 56, 8.6, 3.4, 1], [57.4, 60.2, 8, 1.5], [57.4, 60.2, 10.6, 1.5], [61, 65, 8, 2]],
+      bays: [[26, 30.6, 7.7, 2], [40.4, 43.2, 8, 1.5], [40.4, 43.2, 10.6, 1.5], [43.8, 48.6, 8, 4, 1, 1], [43.8, 48.6, 8, 4, -1], [49.4, 56, 8.6, 3.4, 1], [61, 65, 8, 2]],
       isle: [-9, [['h', 25.9, 46.8, 4.1, 4.7], ['h', 46.8, 70.7, 4.1, 4.7], ['h', 40.7, 46.6, 1.7, 4.7, { y: 5.7, side: -1 }], ['h', 26.1, 29.9, 3, 2.8], ['h', 29.9, 34.2, 2.8, 3.6], ['m', 31.8, 31, 'tower', { r: 2.5, at: 30.6, black: 28, yards: [] }], ['g', 't1006', 31.8, 0, 30.8], ['f', 37.6, 28.9, 11.6, 5.2, { cap: 'box', base: 0.3 }], ['m', 46.8, 44.6, 'tower', { r: 2.3, at: 40, black: 29.6, yards: [36.6, 2.6] }], ['o', [34.8, 52.6], 5.6, 9, 1.4, -1], ['g', 't992', 46.8, 0, 44.6], ['f', 55.2, 31, 12, 5.4, { cap: 'box', base: 0.3 }],
         ['h', 60.3, 68, 3.4, 4.6], ['b', 62.2, 67.2, 3.6, 'late', 1, { top: 28 }], ['m', 60.9, 48, 'pole', { yards: [40.4, 3.4, 44, 1.6] }], ['g', 't1007', 61.9, 0, 38], ['g', 't1022', 64.8, 0, 3.4], ['g', 'scot', 63, 2.3, 0.8], ['g', 't909', 28, 0, 0.3], ['g', 't909', 69.4, 0, 0.3]]],
       spec: { lane: 10.6, sto: true, lanes: [7, 12, 4, 2], pads: [6, -30, -66].map((x) => ({ x, y: 10.6, r: 0, t: 'sharrier' })), launch: [{ x: -44, y: 10.6, r: 0, run: 124 }], land: { x: -84, y: 10.6, r: 0, run: 40 }, helo: [{ x: 57, y: -6.4, r: 0, t: 'seaking' }], park: [-67.8, -76.2, -84.6].map((x) => ({ x, y: -8.4, r: 1.15, t: 'sharrier' })) },
@@ -385,7 +387,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     id: 'illustrious14', name: 'HMS Illustrious (2014)', cls: 'Invincible class', nation: 'Britain', type: 'CV', role: 'Helicopter carrier', year: 2014, dim: [209.1, 27.5, 7.5], t: [16860, 22000], kts: 28, power: '97,200 shp, 4 gas turbines, 2 shafts', crew: 730, range: '7,000 nm at 19 kts', arm: [0, 0, 0, 0.15],
     blurb: 'The last of three sisters, in her last year. With the Harriers sold she carried helicopters only, and she left the fleet in August 2014, as Queen Elizabeth was being finished.',
     air: [['merlin', 6], ['ah64', 3], ['ch47', 2], ['lynx', 3]],
-    hull: { z: [0, 11, 88.6, 11, 88.6, 14.6, 100, 14.9], rake: 10.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.12, run: 0.44, ent: 0.46, full: 5.8, flare: 0.25, form: 'cr' }, smooth: 1, num: 'R06',
+    hull: { z: [0, 11, 88.6, 11, 88.6, 14.6, 100, 14.9], ...INV }, smooth: 1, num: ['R06', { x: 92.4, h: 2 }],
     fd: {
       z: 14.7, port: [0.4, 13.6, 3, 15.3, 16, 16.8, 88.9, 16.8], star: [0.4, 11, 1, 14.4, 3, 15.4, 16, 16.7, 88.9, 16.7], hangar: [14, 78, 10.4, 7.4], sides: 'hull', flare: 5, lifts: [[27, 5, 17.5, 9.7], [66, 0.6, 17.5, 9.7]],
       num: 'L/R06', ramp: [74.5, 88.8, 2.9, 2.7, 16.4], stuff: 'steel', marks: 'jump',
