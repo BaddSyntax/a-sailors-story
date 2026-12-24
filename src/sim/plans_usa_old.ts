@@ -50,7 +50,7 @@ export const PLANS_USA_OLD: Plan[] = [
     blurb: 'The second and last try at stacking 8-inch turrets on the 12-inch, with two more of them on the beam. Two of the class were sunk by Army bombers in the tests of 1923.',
     hull: { z: [0, 6.2, 50, 6.2, 100, 7.6], bow: 'ram', rake: 2.6, stern: 'round', ports: 1, sd: 0.28 },
     parts: [['h', 30.4, 68.4, 0.46, 2.6, { deck: 1 }], ['b', 30.6, 34.4, 0.3, 'open', 1, { top: 13 }], ['b', 62.8, 68.4, 0.34, 'open', 2, { top: 15 }], ['f', 44, 23.2, 3.1, 3.1, { base: 1 }], ['f', 51.7, 23.2, 3.1, 3.1, { base: 1 }], ['f', 59.4, 23.2, 3.1, 3.1, { base: 1 }], ['m', 32.4, 41.5, 'fight', { at: 23, r: 1.8, yards: [32, 4] }], ['m', 66.4, 41.5, 'fight', { at: 23, r: 1.8, yards: [32, 4] }], ['k', 45.4, 0.56, 10, 5, 0.4], ['o', [39.6, 48, 55], 0.34, 10, 0.8], ['v', [47.8, 55.6], 0.12, 0.6]],
-    guns: [['us12_40t', [25, 73.6], 0, 0.4], ['us8_45t', [25.7, 73], 0, 0, { z: 9.8 }], ['us8_45t', [59.5], 0.7, 0.4], ['us6_50c', [34.5, 39.6, 46, 52, 64, 70]], ['us3_50', [38, 42, 46, 50], 0.84, 0.1], ['us3_50c', [10, 88]], ['uk18t', [82], 0.6]],
+    guns: [['us12_40t', [25, 73.6], 0, [-0.8, -0.8]], ['us8_45t', [25.7, 73], 0, 0, { z: 9.8 }], ['us8_45t', [59.5], 0.7, 0.4], ['us6_50c', [34.5, 39.6, 46, 52, 64, 70]], ['us3_50', [38, 42, 46, 50], 0.84, 0.1], ['us3_50c', [10, 88]], ['uk18t', [82], 0.6]],
   },
   {
     id: 'connecticut', name: 'USS Connecticut', cls: 'Connecticut class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1906, paint: 'white', dim: [139.1, 23.4, 7.5], t: [16000, 17666], kts: 18, power: '16,500 ihp, 2 shafts, triple expansion', crew: 827, arm: [279, 76, 305],
@@ -64,7 +64,7 @@ export const PLANS_USA_OLD: Plan[] = [
     blurb: 'A cut-price Connecticut, twenty metres shorter and a knot slower, that nobody much liked. Greece bought both sisters in 1914, and as Lemnos and Kilkis they were bombed at Salamis in 1941.',
     hull: { z: [0, 3.4, 32.6, 3.4, 32.6, 5.2, 100, 5.4], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.28 },
     parts: [['h', 33, 69.4, 0.48, 2.4, { deck: 1 }], ['b', 63.6, 69.6, 0.34, 'open', 2, { top: 14.6 }], ['f', 50.6, 21, 3, 3, { base: 1 }], ['f', 58.5, 21, 3, 3, { base: 1 }], ['m', 35, 40, 'cage', { at: 31, r: 2.2, yards: [34, 3] }], ['m', 67.8, 36.4, 'fight', { at: 20, r: 1.8, yards: [28, 4] }], ['k', 47, 0.56, 10, 5, 0.4], ['o', [44, 54.4], 0.32, 9, 0.6], ['v', [54.4], 0.12, 0.6], ['l', [39], 0.2, 1.4]],
-    guns: [['us12_45t', [25.4, 75.6], 0, 0.3], ['us8_45t', [42, 61.6], 0.68, 0.4], ['us7_45c', [36, 47, 56, 73]], ['us3_50', [48, 52, 56], 0.8, 0.1], ['us3_50', [8, 13], 0.5, 0.1], ['us3_50', 86, 0.4, 0.1], ['uk18t', [82], 0.6]],
+    guns: [['us12_45t', [25.4, 75.6], 0, 0.3], ['us8_45t', [42, 61.6], 0.71, 0.4], ['us7_45c', [36, 47, 56, 73]], ['us3_50', [48, 52, 56], 0.8, 0.1], ['us3_50', [8, 13], 0.5, 0.1], ['us3_50', 86, 0.4, 0.1], ['uk18t', [82], 0.6]],
   },
   {
     id: 'maryland05', name: 'USS Maryland', cls: 'Pennsylvania class', nation: 'USA', type: 'CA', role: 'Armoured cruiser', year: 1905, paint: 'white', dim: [153.6, 21.2, 7.3], t: [13680, 15138], kts: 22, power: '23,000 ihp, 2 shafts, triple expansion', crew: 829, arm: [152, 38, 165],

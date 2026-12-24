@@ -143,7 +143,7 @@ export function bridgeTiers(st: BridgeStyle, x0: number, x1: number, w: number, 
   for (let i = 0; i < n; i++) {
     const top = i === n - 1, k = n > 1 ? i / (n - 1) : 0;
     switch (st) {
-      case 'open': add(0.05 * i, 1 - 0.08 * i, 1 - 0.1 * i, 0.72 - 0.06 * i, top ? 2.3 : 2.4, n > 1 && i === n - 2); break;
+      case 'open': add(0.05 * i, 1 - 0.08 * i, 1 - 0.1 * i, 0.72 - 0.06 * i, top ? 2.3 : 2.4, n > 1 ? i === n - 2 : top); break;
       case 'fly': add(0, 1, 1, 0.9, 4.8); break;
       case 'slab': add(0.1 * k, 1, 1 - 0.1 * k, 0.94 - 0.06 * k, 2.5, n > 2 ? i === n - 2 : top); break;
       case 'us': add(0.05 * i, 1 - 0.07 * i, 1 - 0.13 * i, 0.8 - 0.1 * i, 2.5, n > 2 ? i === n - 2 : top); break;

@@ -42,8 +42,8 @@ export const PLANS_EUROPE: Plan[] = [
     id: 'gotland', name: 'HSwMS Gotland', cls: 'Gotland', nation: 'Sweden', type: 'CL', role: 'Seaplane cruiser', year: 1936, dim: [134.8, 15.4, 5.5], t: [4700, 5550], kts: 28, power: '33,000 shp, 2 shafts', crew: 467, range: '4,000 nm at 12 kts', arm: [51, 51, 51],
     blurb: 'A light cruiser with an aircraft deck over the stern for up to eight Osprey seaplanes. On 20 May 1941 she met Bismarck coming out through the Kattegat, and her report was the first warning that reached London.',
     hull: { z: [0, 4.4, 62, 4.6, 100, 5.8], rake: 1.4, stern: 'round', sd: 0.4, ports: 2 },
-    parts: [['h', 0.6, 25, 0.86, 1.6, { deck: 1 }], ['c', 25.6, 0, 14, 90], ['k', 3.4, 0, 9, 9, 0.4], ['h', 28.6, 74, 0.5, 1.4, { deck: 1 }], ['h', 38, 62, 0.42, 2.6, { deck: 1 }], ['f', 49.4, 15.6, 3.6, 3.2, { cap: 'flat', rake: 0.4 }], ['f', 59.4, 16.2, 3.6, 3.2, { cap: 'flat', rake: 0.4 }], ['h', 63.6, 74, 0.44, 1.4, { r: 1 }], ['b', 64.2, 73.6, 0.5, 'late', 2, { top: 12.4 }], ['m', 64, 33, 'tripod', { at: 20, r: 0.7, yards: [26, 4] }], ['g', 'derange6', 69.8, 0, 0.8], ['l', [44], 0, 0.6], ['o', [56, 52], 0.62, 8, 1.4], ['v', [42, 54], 0.24, 0.5]],
-    guns: [['se152_53t', [78.6, 33.4], 0, [0.4, 0]], ['fr138_55c', 70.4, 0, 0.8], ['us3_50', [46, 40], 0.7], ['uk40t', 37, 0.28], ['de20', [65, 57], 0.8], ['ukt3', 43.4, 0.74]],
+    parts: [['h', 0.6, 25, 0.86, 1.6, { deck: 1 }], ['c', 25.6, 0, 14, 90], ['k', 3.4, 0, 9, 9, 0.4], ['h', 28.6, 74, 0.5, 1.4, { deck: 1 }], ['h', 38.3, 62, 0.42, 2.6, { deck: 1 }], ['f', 49.4, 15.6, 3.6, 3.2, { cap: 'flat', rake: 0.4 }], ['f', 59.4, 16.2, 3.6, 3.2, { cap: 'flat', rake: 0.4 }], ['h', 63.6, 74, 0.44, 1.4, { r: 1 }], ['b', 64.2, 73.6, 0.5, 'late', 2, { top: 12.4 }], ['m', 64, 33, 'tripod', { at: 20, r: 0.7, yards: [26, 4] }], ['g', 'derange6', 69.8, 0, 0.8], ['l', [44], 0, 0.6], ['o', [56, 52], 0.62, 8, 1.4], ['v', [42, 54], 0.24, 0.5]],
+    guns: [['se152_53t', [78.6, 33.4], 0, [0.4, 0]], ['fr138_55c', 70.4, 0, 0.8], ['us3_50', [46, 40], 0.7], ['uk40t', 37, 0.28, -0.25], ['de20', [65, 57], 0.8], ['ukt3', 43.4, 0.74]],
   },
   {
     id: 'goteborg', name: 'HSwMS Göteborg', cls: 'Göteborg class', nation: 'Sweden', type: 'DD', year: 1936, dim: [94.6, 9, 2.9], t: [1040, 1240], kts: 39, power: '32,000 shp, 2 shafts', crew: 135, range: '1,200 nm at 20 kts',
@@ -64,7 +64,7 @@ export const PLANS_EUROPE: Plan[] = [
     blurb: 'Built to train gunners, she carried the finest anti-aircraft fire control of any ship her size. She escaped to Britain in May 1940, stopped enemy merchant ships in the Caribbean and escorted Atlantic convoys for years.',
     hull: { z: [0, 2.6, 38.6, 2.7, 38.6, 4.8, 80, 5, 100, 6.2], rake: 1.2, stern: 'round', sd: 0.42, ports: 2 },
     parts: [['h', 22, 38.6, 0.56, 2.2, { deck: 1 }], ['h', 41, 59, 0.44, 2.7], ['h', 43, 49.8, 0.3, 1.2], ['m', 49.2, 16, 'pole'], ['f', 55.8, 13.2, 3.6, 3.2, { cap: 'cowl', rake: 0.3 }], ['h', 62.4, 79, 0.5, 2.2, { r: 1 }], ['b', 63, 73, 0.6, 'late', 2], ['g', 'derange6', 65, 0, 0.2], ['m', 68, 21, 'pole', { yards: [18, 2.4] }], ['g', 'brrange9', 70.6, 0, 0.2], ['o', [53], 0.72, 8, 0.4], ['l', [36.4], 0, 0.6], ['v', [51.4, 60.4], 0.3, 0.5]],
-    guns: [['se120_46', [82.6, 75.6, 25.6, 19], 0, 0.1], ['uk40t', [47.6, 44.2], 0], ['us20', [66, 33], 0.6], ['dcrail', 2.4, 0.4]],
+    guns: [['se120_46', [82.6, 75.6, 25.6, 19], 0, 0.1], ['uk40t', [47.6, 44.49], 0], ['us20', [66, 33], 0.6], ['dcrail', 2.4, 0.4]],
   },
   {
     id: 'flores', name: 'HNLMS Flores', cls: 'Flores class', nation: 'Netherlands', type: 'PG', role: 'Gunboat', year: 1926, dim: [75.6, 11.5, 3.6], t: [1457, 1793], kts: 15, power: '2,000 ihp, 2 shafts, triple expansion', crew: 132, range: '2,000 nm at 10 kts', arm: [0, 25, 25],
