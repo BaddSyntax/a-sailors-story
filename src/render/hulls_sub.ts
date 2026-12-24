@@ -41,7 +41,7 @@ function masts(y: Yard, list: Sub['masts'], top: (x: number) => number) {
     else y.fit(k, x, yy, t);
   }
 }
-interface Sail { /** front and back edges as [height, x] */ lead: P2[]; trail: P2[]; w: number; /** thickest part, share of the length from the front */ p?: number; /** bluntness of the tail: small is blunt */ tail?: number; /** radius of the rounded top */ rr?: number; flare?: number; lean?: number; glass?: boolean }
+export interface Sail { /** front and back edges as [height, x] */ lead: P2[]; trail: P2[]; w: number; /** thickest part, share of the length from the front */ p?: number; /** bluntness of the tail: small is blunt */ tail?: number; /** radius of the rounded top */ rr?: number; flare?: number; lean?: number; glass?: boolean }
 export interface Sub {
   col: number; low?: number; paint?: string; flag: string;
   /** stern to bow: x, top, keel, half beam */ st: number[][];
@@ -53,7 +53,7 @@ export interface Sub {
 export interface Skin { top: (x: number, yy?: number) => number; hw: (x: number, z?: number) => number; patch: (x0: number, x1: number, y0: number, y1: number, col: V3, dz?: number) => void; disc: (x: number, yy: number, r: number, col: V3, dz?: number) => void; /** point on the upper hull, lifted off it by d */ on: (x: number, yy: number, d: number) => V3; slot: (x: number, z: number, l: number, h: number, col?: V3) => void; /** hinged door over a slanted tube, rounded at its outer end: x, length, inner and outer y */ flap: (x: number, l: number, y0: number, y1: number, col?: V3) => void; col: V3; axis: number; /** outline of the sail where its side meets the top, and that height */ rim: [number, number][]; rimZ: number }
 
 /** Thin plate with a rounded leading edge and tip, from root to tip. `out` is the direction of its thickness. */
-function foil(g: Geo, r0: V3, r1: V3, t0: V3, t1: V3, thick: number, out: 1 | 2, col: V3) {
+export function foil(g: Geo, r0: V3, r1: V3, t0: V3, t1: V3, thick: number, out: 1 | 2, col: V3) {
   skin(g, (u, v) => { const a = u * 6.28319, f = (1 - Math.cos(a)) / 2, s = Math.sin(a), k = v > 0.86 ? Math.sqrt(Math.max(0, 1 - ((v - 0.86) / 0.14) ** 2)) : 1, q = v > 0.86 ? 0.86 + 0.14 * Math.sin(((v - 0.86) / 0.14) * 1.5708) : v, P: V3 = [0, 0, 0]; for (let i = 0; i < 3; i++) { const A = r0[i] + (t0[i] - r0[i]) * q, B = r1[i] + (t1[i] - r1[i]) * q; P[i] = A + (B - A) * f; } P[out] += s * thick * (1 - v * 0.35) * k * (f < 0.3 ? 1 : 1 - ((f - 0.3) / 0.7) ** 1.6 * 0.75); return P; }, 20, 8, col);
 }
 const clip = (a: number) => Math.max(-1.2, Math.min(1.2, a));
@@ -110,23 +110,23 @@ export const sub = (o: Sub) => (c: ShipClass) => {
   o.more?.(y, H); y.flag(o.flag, xb + 1, z1 + 0.9, 0.8); y.sail = { lead: y.sail?.lead.length ? y.sail.lead : o.sail.lead, trail: o.sail.trail, w: o.sail.w, scope: y.sail?.scope ?? o.masts[0]?.[0] ?? (xf + xb) / 2, tips: y.sail?.tips ?? o.masts.map((m) => [m[0], z1 + m[3] + 0.4]) }; return y;
 };
 /** Fittings of an old submersible: open bridge, periscope standards, rails, free-flood slots, jumping wires and net cutter. */
-function old(y: Yard, H: Skin, o: { sail: [number, number, number, number]; scopes: [number, number][]; slots: [number, number]; deck: (x: number) => number; ends: [number, number]; cutter?: boolean; planks: [number, number, number][]; wire?: boolean }) {
+export function old(y: Yard, H: Skin, o: { sail: [number, number, number, number]; scopes: [number, number][]; slots: [number, number]; deck: (x: number) => number; ends: [number, number]; cutter?: boolean; planks: [number, number, number][]; wire?: boolean }) {
   const g = y.g, [a, b, w, z] = o.sail, S = H.col, m = (a + b) / 2, keep = y.p;
   y.p = { ...keep, steel: shade(S, 0.92) }; y.coam(H.rim.map(([p, q]): P2 => [m + (p - m) * 0.985, q * 0.96]), H.rimZ, z + 1 - H.rimZ); y.p = keep; g.prism(H.rim.map(([p, q]): P2 => [m + (p - m) * 0.97, q * 0.95]), z - 0.05, z + 0.05, shade(S, 0.5), shade(S, 0.5), K.SLAT); for (let i = 0; i < H.rim.length; i++) { const p = H.rim[i], q = H.rim[(i + 1) % H.rim.length]; g.tube([p[0], p[1], z + 1.02], [q[0], q[1], z + 1.02], 0.045, 0.045, shade(S, 1.25), 5, K.STEEL, false); } for (const [x, h] of o.scopes) { g.cyl(x, 0, z, z + 1.2, 0.26, 0.2, shade(S, 0.95), null, K.STEEL, 1, 14); g.tube([x, 0, z + 1.1], [x, 0, h], 0.12, 0.07, shade(S, 0.8), 10); } g.cyl(b - 0.9, 0, z, z + 1.05, 0.11, 0.09, S, shade(S, 1.3)); g.cyl(m, w * 0.4, z, z + 0.14, 0.33, 0.33, shade(S, 0.7), shade(S, 1.2), K.STEEL, 1, 14);
   for (const [x0, x1, h] of o.planks) H.patch(x0, x1, -h, h, shade(S, 0.62), 0.04); for (let x = o.slots[0]; x < o.slots[1]; x += 1.1) H.slot(x, H.top(x) - 0.42, 0.6, 0.2);
   two((s) => { const n = Math.round((o.ends[1] - o.ends[0]) / 3), q = (i: number): V3 => { const x = o.ends[0] + ((o.ends[1] - o.ends[0]) * i) / n; return [x, s * 0.92, o.deck(x)]; }; for (let i = 0; i <= n; i++) { const p = q(i); if (p[0] > a - 1 && p[0] < b + 3.4) continue; g.tube(p, [p[0], p[1], p[2] + 0.85], 0.03, 0.03, DK, 4); const r = q(i + 1); if (i < n && !(r[0] > a - 1 && p[0] < b + 3.4)) g.tube([p[0], p[1], p[2] + 0.83], [r[0], r[1], r[2] + 0.83], 0.02, 0.02, DK, 4); } });
   const [e0, e1] = o.ends; if (o.wire !== false) { g.tube([b - 0.4, 0, z + 1.9], [e1 + 0.6, 0, o.deck(e1) + 0.7], 0.025, 0.025, DK, 4); g.tube([a + 0.4, 0, z + 1.9], [e0 - 1, 0, o.deck(e0) + 0.3], 0.025, 0.025, DK, 4); for (const x of [a + 0.4, b - 0.4]) g.tube([x, 0, z], [x, 0, z + 1.9], 0.05, 0.04, DK, 5); }
   if (o.cutter) { const x = e1 + 0.4, t = o.deck(e1); g.tube([x - 3, 0, t], [x - 0.8, 0, t + 1.6], 0.07, 0.06, DK, 5); g.tube([x - 0.8, 0, t + 1.6], [x + 1, 0, t + 0.2], 0.07, 0.06, DK, 5); for (let i = 1; i < 7; i++) { const u = i / 7; g.tube([x - 3 + 2.2 * u, 0, t + 1.6 * u], [x - 3 + 2.2 * u + 0.16, 0, t + 1.6 * u + 0.34], 0.05, 0.02, DK, 4); } }
-  mountsBase(y, () => 0.0001 - 0.62); y.sail = { lead: [], trail: [], w: 0, scope: o.scopes[0][0], tips: o.scopes };
+  mountsBase(y, () => 0.0001 - 0.62); y.sail = { lead: [], trail: [], w: 0, scope: o.scopes[0]?.[0] ?? 0, tips: o.scopes };
 }
 /** Round hull on a level axis: x and radius. */
 const rnd = (axis: number, B: number, q: number[][]) => q.map(([x, r]) => [x, (r * B) / 2 - axis, (-r * B) / 2 - axis, (r * B) / 2]);
 const BLACK = 0x33393d, SOV = 0x363d41, limber = (H: Skin, x0: number, x1: number, dz: number, step = 2.2, l = 0.9) => { for (let x = x0; x <= x1; x += step) H.slot(x, H.top(x) - dz, l, 0.24); };
 
 /** Free-flood holes in groups, as [x, height, how many]. */
-const holes = (H: Skin, list: [number, number, number?][], l = 0.62, h = 0.3) => { for (const [x, z, n = 2] of list) for (let i = 0; i < n; i++) H.slot(x + (i - (n - 1) / 2) * l * 1.7, z, l, h); };
+export const holes = (H: Skin, list: [number, number, number?][], l = 0.62, h = 0.3) => { for (const [x, z, n = 2] of list) for (let i = 0; i < n; i++) H.slot(x + (i - (n - 1) / 2) * l * 1.7, z, l, h); };
 /** Outline of a flush panel in the side. */
-const frame = (H: Skin, x0: number, x1: number, z0: number, z1: number, t = 0.07) => { const c = shade(H.col, 0.5), m = (z0 + z1) / 2, n = Math.max(1, Math.round((x1 - x0) / 1.5)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) for (const z of [z0, z1]) H.slot(x0 + (i + 0.5) * w, z, w, t, c); for (const x of [x0, x1]) H.slot(x, m, t, z1 - z0, c); };
+export const frame = (H: Skin, x0: number, x1: number, z0: number, z1: number, t = 0.07) => { const c = shade(H.col, 0.5), m = (z0 + z1) / 2, n = Math.max(1, Math.round((x1 - x0) / 1.5)), w = (x1 - x0) / n; for (let i = 0; i < n; i++) for (const z of [z0, z1]) H.slot(x0 + (i + 0.5) * w, z, w, t, c); for (const x of [x0, x1]) H.slot(x, m, t, z1 - z0, c); };
 
 const SUBHULLS: Record<string, (c: ShipClass) => Yard> = {
   losangeles: sub({ col: BLACK, flag: 'USA', st: rnd(2.75, 10.1, [[-54.6, 0.09], [-48.3, 0.24], [-41.7, 0.56], [-33, 0.87], [-22, 1], [54, 1]]), nose: { len: 15, z: -2.75, p: 2.1 }, casing: [[-40, 41, 0.75, 0.16]], joint: 48.6,
@@ -209,7 +209,7 @@ const SUBHULLS: Record<string, (c: ShipClass) => Yard> = {
 };
 
 /** Smooth upright wall round a rounded-rectangle outline, with an inner face when `t` is given. */
-function shell(g: Geo, cx: number, a: number, b: number, n: number, z0: number, z1: number, col: V3, t = 0, grow = 0) {
+export function shell(g: Geo, cx: number, a: number, b: number, n: number, z0: number, z1: number, col: V3, t = 0, grow = 0) {
   const q = (u: number, da: number): P2 => { const e = u * 6.28319, C = Math.cos(e), S = Math.sin(e); return [cx + (a + da) * Math.sign(C) * Math.abs(C) ** (2 / n), (b + da) * Math.sign(S) * Math.abs(S) ** (2 / n)]; };
   skin(g, (u, v) => { const p = q(-u, grow * v); return [p[0], p[1], z0 + (z1 - z0) * v]; }, 40, 3, col, K.STEEL); if (!t) return;
   skin(g, (u, v) => { const p = q(u, grow * v - t); return [p[0], p[1], z0 + (z1 - z0) * v]; }, 40, 2, shade(col, 0.8), K.STEEL); for (let i = 0; i < 40; i++) { const f = (k: number, d: number): V3 => { const p = q(k / 40, d); return [p[0], p[1], z1]; }; g.quad(f(i, grow - t), f(i, grow), f(i + 1, grow), f(i + 1, grow - t), shade(col, 1.25), K.STEEL); }

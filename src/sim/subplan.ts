@@ -1,0 +1,102 @@
+import { cls } from './shipdef.ts';
+import type { MountDef, Nation, ShipClass } from './shipdef.ts';
+import { WEAPONS } from './weapons.ts';
+import { GEARS } from './gear.ts';
+import { SUBS, subHull } from './ships_mod.ts';
+import './weapons_plan.ts';
+import './weapons_subs.ts';
+
+/* Submarines as short plans. A plan says what can be read off a side view; the class data and the drawn boat both come
+   from it. Positions along the boat are percent of the length from the stern (0) to the bow (100). Heights are metres
+   above the surfaced waterline and half widths are metres, unless a line says otherwise. */
+
+/** old: narrow casing on a rounded hull with saddle tanks. fleet: long broad deck, twin screws. snort: streamlined, flush deck.
+ *  drop: teardrop, one screw. tube: long round hull. double: round but wider than deep, with a flat back. */
+export type SubForm = 'old' | 'fleet' | 'snort' | 'drop' | 'tube' | 'double';
+/** conning tower or platform: after end, fore end, half width, height of the top; then the ends at the top where the walls slope */
+export type Tower = [number, number, number, number, number?, number?];
+export interface SubPlan {
+  id: string; name: string; cls: string; nation: Nation; role?: string; year: number; blurb: string; /** hull colour */ col?: number;
+  /** length, beam, draft */ dim: [number, number, number]; /** surfaced and submerged displacement */ t: [number, number]; /** speed surfaced and submerged */ kts: [number, number]; power: string; crew: number; range: string; /** diving depth, m */ depth?: number;
+  /** submerged endurance, nautical miles; 0 for a nuclear boat */ batt?: number; noise?: number; /** reach of the listening gear, m */ hear?: number;
+  form: SubForm; /** top of the boat, pairs of position and height. For the round forms one number: the freeboard. */ deck: number[] | number;
+  /** length of the rounded nose, percent */ nose?: number; /** where the stern begins to narrow */ run?: number; /** casing: from, to, half width, height */ cas?: [number, number, number, number];
+  /** humps and casings over missiles and turtlebacks: from, to, half width, height above the hull, lengths of the slopes aft and forward, percent */ hump?: [number, number, number, number, number?, number?][];
+  /** missile hatches: from, to, rows, half spacing, radius */ hat?: [number, number, number, number, number][];
+  tower: Tower; /** open bridge on top, or a closed sail */ open?: 0 | 1; /** periscope standards on the tower */ shear?: Tower; /** gun platforms and steps; the seventh number is the height of the underside when it overhangs, the eighth picks bare 0, rail 1 or bulwark 2 */ lv?: [number, number, number, number, number?, number?, number?, (0 | 1 | 2)?][];
+  /** domes and fairings on the deck: position, length m, half width m, height above the deck */ dome?: [number, number, number, number][];
+  /** periscopes, masts and aerials: position, top, sort. p periscope, s snorkel, e warning receiver, w whip, c housed, or a gear id */ up: [number, number, string?][];
+  /** windows in the front of the sail */ glass?: 1; /** wireless masts on the casing: position, top */ poles?: [number, number][]; /** no jumping wire */ nowire?: 1; cutter?: 1;
+  /** bow planes: position, height */ bp?: [number, number]; /** planes on the sail: position, height, half span */ sp?: [number, number, number]; /** upper rudder: height above the water */ fin?: number; /** X-shaped tail */ cross?: 1; /** torpedo tubes angled out amidships, so none show on the bow */ mid?: 1;
+  /** torpedoes: weapon, bow tubes, stern tubes, beam or deck tubes, how many carried */ torp: [string, number, number?, number?, number?][];
+  /** guns and missiles: weapon, position, side as half widths in m, rounds */ guns?: [string, number, number?, number?][]; labels?: Record<string, string>; fix?: Partial<Omit<ShipClass, 'mounts' | 'batteries' | 'id'>>;
+}
+
+/** Fair curve through pairs of position and value that never overshoots them. */
+export function fair(p: number[]) {
+  const n = p.length / 2, X = (i: number) => p[i * 2], Y = (i: number) => p[i * 2 + 1], h: number[] = [], s: number[] = [], m: number[] = []; for (let i = 0; i < n - 1; i++) { h.push(X(i + 1) - X(i) || 1e-6); s.push((Y(i + 1) - Y(i)) / h[i]); }
+  for (let i = 0; i < n; i++) m.push(n === 1 ? 0 : i === 0 ? s[0] : i === n - 1 ? s[n - 2] : s[i - 1] * s[i] <= 0 ? 0 : (2 * s[i - 1] * s[i]) / (s[i - 1] + s[i]));
+  return (x: number) => { if (x <= X(0)) return Y(0); if (x >= X(n - 1)) return Y(n - 1); let i = 0; while (X(i + 1) < x) i++; const t = (x - X(i)) / h[i], a = t * t, b = a * t; return Y(i) * (2 * b - 3 * a + 1) + h[i] * m[i] * (b - 2 * a + t) + Y(i + 1) * (3 * a - 2 * b) + h[i] * m[i + 1] * (b - a); };
+}
+const W = { old: [0, 0.06, 7, 0.27, 17.5, 0.62, 34, 0.95, 50, 1, 64, 0.935, 78, 0.67, 89, 0.38, 100, 0.15], fleet: [0, 0.07, 4, 0.24, 11, 0.52, 22, 0.82, 36, 0.98, 50, 1, 64, 0.95, 76, 0.74, 87, 0.45, 94, 0.27, 100, 0.13], snort: [0, 0.05, 6, 0.24, 16, 0.55, 32, 0.9, 50, 1, 66, 0.98, 79, 0.76, 90, 0.46, 100, 0.2] };
+const KEEL = { old: [0, 0.14, 7, 0.47, 17.5, 0.8, 34, 0.97, 50, 1, 78, 0.98, 89, 0.92, 100, 0.72], fleet: [0, 0.05, 4, 0.26, 11, 0.6, 22, 0.9, 36, 1, 78, 1, 90, 0.94, 100, 0.76], snort: [0, 0.38, 5, 0.6, 16, 0.85, 34, 0.98, 50, 1, 80, 0.99, 91, 0.94, 100, 0.84] };
+export type BoatForm = 'old' | 'fleet' | 'snort';
+export const isBoat = (p: SubPlan): p is SubPlan & { form: BoatForm; deck: number[] } => p.form === 'old' || p.form === 'fleet' || p.form === 'snort';
+/** Lines of a plan: deck height, keel depth and half beam at a position in percent. */
+export interface SubLines { deck: (u: number) => number; keel: (u: number) => number; hb: (u: number) => number; /** casing: height it adds, and half width */ cas: (u: number) => number; casing?: [number, number, number, number]; axis: number; tail: number; /** half the depth of a round hull */ vr: number }
+const cache = new Map<string, SubLines>();
+export function subLines(p: SubPlan): SubLines {
+  let l = cache.get(p.id); if (l) return l; const [, B, T] = p.dim;
+  if (isBoat(p)) {
+    const d = fair(p.deck), k = fair(KEEL[p.form]), w = fair(W[p.form]), c = p.cas ?? (p.form === 'old' ? [6, 97, B * 0.19, 0.6] : p.form === 'fleet' ? [4, 97, B * 0.24, 0.7] : undefined) as SubLines['casing'];
+    l = { deck: d, keel: (u) => k(u) * T, hb: (u) => (w(u) * B) / 2, casing: c, cas: (u) => (!c || u <= c[0] || u >= c[1] ? 0 : c[3] * Math.sin(Math.min(1, ((u - c[0]) / (c[1] - c[0])) * 6, ((c[1] - u) / (c[1] - c[0])) * 9) * 1.5708)), axis: T * 0.45, tail: T * 0.42, vr: B / 2 };
+  } else {
+    const free = p.deck as number, vr = p.form === 'double' ? (free + T) / 2 : B / 2, axis = vr - free, N = p.nose ?? (p.form === 'drop' ? 34 : 13), R = p.run ?? (p.form === 'drop' ? 55 : 36), a = 0.07, r = (u: number) => (u > 100 - N ? Math.sqrt(Math.max(0, 1 - ((u - 100 + N) / N) ** 2.15)) : u < R ? a + (1 - a) * Math.sin((Math.max(0, u) / R) * Math.PI / 2) ** (p.form === 'drop' ? 0.92 : 0.85) : 1);
+    l = { deck: (u) => r(u) * vr - axis, keel: (u) => r(u) * vr + axis, hb: (u) => (r(u) * B) / 2, cas: () => 0, axis, tail: axis, vr };
+  }
+  cache.set(p.id, l); return l;
+}
+export const X = (p: { dim: number[] }, u: number) => (u / 100 - 0.5) * p.dim[0];
+/** Top of whatever is on the centre line at a position: deck, hump, platform or tower. */
+export function subTop(p: SubPlan, u: number, tower = true) {
+  const l = subLines(p); let z = l.deck(u); for (const [a, b, , h, s = 5, f = 5] of p.hump ?? []) if (u > a && u < b) z = Math.max(z, l.deck(u) + h * Math.sin(Math.min(1, (u - a) / s, (b - u) / f) * 1.5708));
+  if (tower) for (const t of [p.tower, ...(p.lv ?? [])]) if (u >= t[0] && u <= t[1]) z = Math.max(z, t[3] - (t === p.tower && isOpen(p) ? 1 : 0)); return z;
+}
+export const isOpen = (p: SubPlan) => (p.open ?? (p.year < 1946 ? 1 : 0)) === 1;
+const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles' };
+function mountsOf(p: SubPlan): MountDef[] {
+  const out: MountDef[] = [], [L, , T] = p.dim, late = p.year > 1945;
+  for (const [w, bow, stern = 0, beam = 0, all] of p.torp) {
+    const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const n = bow + stern + beam, tot = all ?? Math.round(n * (n > 4 ? 2 : 1.7)), arc = late ? 100 : 45, share = (q: number) => Math.max(q, Math.round((tot * q) / n)), dual = k.kind === 'msl' ? 'ssm' : k.kind === 'torp' && k.asw ? 'asw' : '';
+    if (bow) out.push({ w, x: +(L * 0.44).toFixed(1), y: 0, z: -T * 0.5, face: 0, arc: k.kind === 'msl' ? 180 : arc, b: dual || 'bow', rounds: share(bow), ...(k.kind === 'torp' ? { tubes: bow } : {}) });
+    if (stern) out.push({ w: w === 'mk14b' ? 'mk14s' : w === 'g7e4' ? 'g7e1' : w === 'g6b' ? 'g6s' : w, x: -L * 0.42, y: 0, z: -T * 0.45, face: 180, arc, b: dual === 'asw' ? 'aswst' : 'stern', rounds: share(stern), tubes: stern });
+    if (beam) out.push({ w, x: -L * 0.1, y: 0, z: -0.6, face: 90, arc: 170, b: 'beam', rounds: share(beam), tubes: beam });
+  }
+  for (const [w, u, y = 0, rounds] of p.guns ?? []) {
+    const k = WEAPONS[w]; if (!k) throw new Error(`${p.id}: unknown weapon ${w}`); const x = X(p, u), aft = u < (p.tower[0] + p.tower[1]) / 2, z = +(subTop(p, u) + (k.kind === 'gun' ? 0.06 : 0)).toFixed(2), msl = k.kind !== 'gun', b = msl ? 'ssm' : k.kind === 'gun' && k.cal < 45 ? 'aa' : 'gun';
+    for (const s of y ? [1, -1] : [0]) out.push({ w, x: +x.toFixed(2), y: s * y, z: msl && !k.train && k.kind === 'msl' && k.launcher === 'vls' ? 0 : z, face: msl ? 0 : aft ? 180 : 0, arc: msl ? 180 : u >= p.tower[0] && u <= p.tower[1] ? 180 : 150, b, ...(rounds ? { rounds } : {}) });
+  }
+  return out;
+}
+export const nuclear = (p: SubPlan) => /nuclear|reactor/.test(p.power);
+function rules(p: SubPlan): Partial<ShipClass> {
+  const [L, B] = p.dim, l = subLines(p), nk = nuclear(p), y = p.year, ru = p.nation === 'USSR' || p.nation === 'Russia' || p.nation === 'China', top = Math.max(p.tower[3], p.shear?.[3] ?? 0), age = Math.max(0, Math.min(1, (y - 1950) / 45));
+  const hull = isBoat(p) ? Array.from({ length: 21 }, (_, i) => { const u = i * 5, c = l.casing && l.cas(u) > 0 ? Math.min(l.casing[2], l.hb(u)) : l.hb(u) * 0.55; return [i / 20, +Math.max(0.02, c / (B / 2)).toFixed(3), +Math.max(0.02, (l.hb(u) / (B / 2)) * 0.97).toFixed(3), +Math.max(0.1, l.deck(u)).toFixed(2)]; }) : subHull(L, B, l.axis, SUBS[p.id].r);
+  const radar = p.up.filter(([, , k]) => k && GEARS[k]?.kind === 'radar').map(([, z, k]) => ({ name: `${GEARS[k!].name} search`, range: Math.min(30, GEARS[k!].range ?? 18), h: Math.round(z), fc: false }));
+  return {
+    hull, citadel: [0, 0], superstr: [X(p, p.tower[0]), X(p, p.tower[1]), p.tower[2], top].map((v) => +v.toFixed(1)) as [number, number, number, number], eye: Math.round(Math.max(4, top)), top: Math.round(top + 2.5), turn: Math.round(L * (nk && y > 1970 ? 5.4 : 4.7)), accel: +(0.045 + 0.02 * Math.min(1, 60 / L)).toFixed(3), radar, searchlights: 0, smoke: false,
+    sonar: { active: y > 1950 && !nk ? 4000 : 0, passive: p.hear ?? Math.round((y < 1920 ? 2500 : y < 1946 ? 9000 : (13000 + 27000 * age * age + (nk ? 3000 : 0)) * (ru ? 0.75 : 1)) / 100) * 100 },
+    maxDepth: p.depth ?? (y < 1920 ? 50 : y < 1940 ? 90 : y < 1946 ? 120 : nk ? 300 : 200), battery: nk ? 1e12 : (p.batt || (y < 1920 ? 80 : y < 1946 ? 100 : 320)) * 1852,
+    ...(y > 1945 ? { noise: p.noise ?? +(nk ? (ru ? 0.85 : 0.6) - (ru ? 0.55 : 0.44) * age : 0.32 - 0.16 * age).toFixed(2), decoys: y > 1960 ? 4 : 2 } : p.noise ? { noise: p.noise } : {}),
+  };
+}
+export const SUBPLANS: Record<string, SubPlan> = {};
+const HEAVY = ['hull', 'mounts', 'batteries', 'citadel', 'superstr', 'eye', 'top', 'turn', 'accel', 'radar', 'sonar'] as const;
+/** The class data of a plan. The parts that need working out wait until somebody asks for them. */
+export function subOf(p: SubPlan): ShipClass {
+  SUBPLANS[p.id] = p; const l = subLines(p); SUBS[p.id] = { axis: l.axis, tail: l.tail, r: (t) => l.hb(t * 100) / (p.dim[1] / 2) };
+  const r = rules(p), plain = { id: p.id, name: p.name, cls: p.cls, ...(p.role ? { role: p.role } : {}), nation: p.nation, era: p.year < 1922 ? 'WW1' : p.year < 1950 ? 'WW2' : p.year < 1992 ? 'Cold War' : 'Modern', type: 'SS', year: p.year, blurb: p.blurb, L: p.dim[0], B: p.dim[1], T: p.dim[2], std: p.t[0], full: p.t[1], speed: p.kts[0], subSpeed: p.kts[1], power: p.power, crew: p.crew, range: p.range, belt: 0, deck: 0, turret: 0, tds: 0, maxDepth: r.maxDepth, battery: r.battery, ...('noise' in r ? { noise: r.noise } : {}), ...('decoys' in r ? { decoys: r.decoys } : {}), searchlights: 0, smoke: false } as unknown as ShipClass;
+  const c = { ...plain }; let done: Partial<ShipClass> | null = null; const all = () => { if (!done) { const k = cls({ ...plain, ...r, ...p.fix, mounts: mountsOf(p) } as never, { ...LABELS, ...p.labels }); done = k; } return done; };
+  for (const k of HEAVY) Object.defineProperty(c, k, { enumerable: true, configurable: true, get: () => { const v = all()[k]; Object.defineProperty(c, k, { value: v, enumerable: true, writable: true, configurable: true }); return v; } }); if (p.fix) Object.assign(c, Object.fromEntries(Object.entries(p.fix).filter(([k]) => !(HEAVY as readonly string[]).includes(k)))); return c;
+}
+export const subsOf = (list: SubPlan[]) => Object.fromEntries(list.map((p) => [p.id, subOf(p)]));

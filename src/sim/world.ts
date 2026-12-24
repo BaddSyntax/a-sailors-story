@@ -341,7 +341,7 @@ export class World {
   }
 
   private fireTorps(s: Ship, mi: number, w: Torpedo, pos: { x: number; y: number }, ax: number, ay: number) {
-    const nk = !!w.nuke && s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].ammo === 'N', m = s.mounts[mi], n = nk ? 1 : Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : w.tubes, m.ammo), tg = this.ships[s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].targetId];
+    const nk = !!w.nuke && s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].ammo === 'N', m = s.mounts[mi], n = nk ? 1 : Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : s.cls.mounts[mi].tubes ?? w.tubes, m.ammo), tg = this.ships[s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].targetId];
     // The solution is a guess at course and speed; the faster the target, the worse the guess.
     const guess = w.homing ? 0 : 0.37 * (1 + 0.28 * ((tg?.spd ?? 8) / KTS)) * DEG, h = bearing(pos.x, pos.y, ax, ay) + this.rng.gauss() * guess * 0.9;
     for (let k = 0; k < n; k++) {

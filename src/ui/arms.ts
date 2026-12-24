@@ -10,6 +10,7 @@ import { SHIPS } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { MOUNTINFO } from '../sim/mountinfo.ts';
+import { SUB_FISH } from '../sim/weapons_subs.ts';
 import { roundsOf as realRounds } from '../render/rounds.ts';
 import type { DepthCharge, Gun, Missile, Torpedo, Weapon } from '../sim/weapons.ts';
 import { penetration, rangeTable, solve } from '../sim/ballistics.ts';
@@ -90,7 +91,7 @@ function shell(cal: number, len: number, body: number, tip: number, cased: boole
 }
 /** Diameter and length, m, colour of the body, blades. */
 const FISH: Record<string, [number, number, string?]> = {
-  mk15: [0.533, 7.32], mk15q: [0.533, 7.32], mk15t: [0.533, 7.32], mk8: [0.533, 6.5], mk14b: [0.533, 6.25], mk14s: [0.533, 6.25], g7e4: [0.533, 7.19], g7e1: [0.533, 7.19], g7a4: [0.533, 7.19], g7a3: [0.533, 7.19], g7a1: [0.533, 7.19], lut21: [0.533, 7.19], t5: [0.533, 7.19], t90: [0.61, 8.5], t93q: [0.61, 9], t93t: [0.61, 9], t95: [0.533, 7.15],
+  ...Object.fromEntries(Object.entries(SUB_FISH).map(([k, f]) => [k, [f[2], f[1]]])), mk15: [0.533, 7.32], mk15q: [0.533, 7.32], mk15t: [0.533, 7.32], mk8: [0.533, 6.5], mk14b: [0.533, 6.25], mk14s: [0.533, 6.25], g7e4: [0.533, 7.19], g7e1: [0.533, 7.19], g7a4: [0.533, 7.19], g7a3: [0.533, 7.19], g7a1: [0.533, 7.19], lut21: [0.533, 7.19], t5: [0.533, 7.19], t90: [0.61, 8.5], t93q: [0.61, 9], t93t: [0.61, 9], t95: [0.533, 7.15],
   type91: [0.45, 5.5], mk13: [0.569, 4.1], fido: [0.483, 2.13], mk12air: [0.45, 4.9], mk48: [0.533, 5.84], adcap: [0.533, 5.84], spearfish: [0.533, 7], dm2a4: [0.533, 6.6], tigerfish: [0.533, 6.46], fizik: [0.533, 7.2], mk32: [0.324, 2.59], mk32f: [0.324, 2.59], mk46air: [0.324, 2.59], stingray: [0.324, 2.59], paket: [0.324, 3.1], ut40air: [0.4, 3.4], at1: [0.45, 3.8],
   ru533t4: [0.533, 7.2], ru533t2: [0.533, 7.2], ru533t5: [0.533, 7.2], ru5365: [0.533, 7.2], ru5365k: [0.533, 7.2], ruset65: [0.533, 7.8], test71: [0.533, 7.9], ru533n: [0.533, 7.6], ru65: [0.65, 9.14], shkval: [0.533, 8.2], ukt2: [0.533, 6.9], ukt1b: [0.533, 6.9], ukt4: [0.533, 7.2], ukt3: [0.533, 7.2], mk8u: [0.533, 6.58], uk18b: [0.45, 5.4], det2: [0.5, 7], det1: [0.5, 7], det1b: [0.5, 7], g6b: [0.5, 6], g6s: [0.5, 6],
 };

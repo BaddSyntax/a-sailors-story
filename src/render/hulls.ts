@@ -24,6 +24,7 @@ import { REFIT } from './refit.ts';
 
 import { HULLS_US } from './hulls_us.ts';
 import { planEntry } from './hulls_plan.ts';
+import { subEntry } from './subs_plan.ts';
 
 /** Type VIIC from the builder's general plan: a slim planked casing riding on wide saddle tanks that are nearly awash. */
 function typeVII(c: ShipClass) {
@@ -68,4 +69,4 @@ const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels:
   typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_US,
   ...REFIT,
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id)!; const y = b.f(c); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };
