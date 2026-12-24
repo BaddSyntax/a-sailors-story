@@ -10,7 +10,7 @@ const CLEMENCEAU: Plan = {
   id: 'clemenceau', name: 'Clemenceau', cls: 'Clemenceau class', nation: 'France', type: 'CV', year: 1980, dim: [265, 31.7, 8.6], t: [22000, 32780], kts: 32, power: '126,000 shp, 2 shafts', crew: 1338, range: '7,500 nm at 18 kts', arm: [0, 45, 0, 0.3], num: 'R98',
   blurb: 'The first carrier France designed and finished as one, small for her jets but in steady use for thirty-six years. Clemenceau and her sister Foch took turns off Lebanon, Djibouti and the former Yugoslavia.',
   air: [['superetendard', 16], ['crusaderfn', 8], ['alize', 7], ['etendard', 3], ['superfrelon', 2], ['alouette3', 2]],
-  hull: { z: [0, 11, 5, 13.6, 100, 13.8], rake: 11, over: 8, bow: 'raked', stern: 'transom', ports: 1, sd: 0.7, sw: 0.2, form: 'cr' },
+  hull: { z: [0, 11, 5, 13, 100, 13], rake: 11, over: 8, bow: 'raked', stern: 'transom', ports: 1, sd: 0.7, sw: 0.2, form: 'cr' },
   fd: {
     z: 15.5, port: [1.2, 9.2, 3, 10.8, 17, 13.8, 26, 16.2, 33, 17.8, 38, 19, 52, 23.4, 63.4, 23.6, 64, 13, 90, 12.6, 94, 11, 96.4, 8.6, 97, 6], star: [1.2, 10, 3.4, 18.6, 11, 17.2, 13, 15.8, 31, 15.8, 33.6, 22.4, 42, 22.4, 44, 20.6, 66, 20.6, 69.4, 19, 69.8, 14.2, 88, 14.2, 94, 12, 96.4, 8.8, 97, 6],
     hangar: [18, 76, 11.5, 7.4], sides: 'hull', flare: 9, lifts: [[37.8, -16.8, 17, 11], [67.3, -4.4, 16.6, 11.4]], angle: [1.5, -7.7, 8], wires: 4, cats: [[72.5, 4.2, 0], [37, 12.4, 6.8]], park: 12, gal: [[11, 22, 0, 5.5, 2.4], [70, 78, 0, 5.5, 2.4]], num: '98',
@@ -96,7 +96,7 @@ export const PLANS_EUROPE_CV: Plan[] = [
     id: 'aquila', name: 'Aquila (1943)', cls: 'Aquila', nation: 'Italy', type: 'CV', year: 1943, dim: [231.4, 29.4, 7.31], t: [23130, 28350], kts: 30, power: '151,000 shp, 4 shafts', crew: 1408, range: '5,500 nm at 18 kts', arm: [0, 80, 0, 0.25],
     blurb: 'An Atlantic liner turned into a fleet carrier, with the engines of two cruisers and a shell of concrete against torpedoes. She was almost ready when Italy left the war, and never sailed as a warship.',
     air: [['re2001', 37], ['g50', 4]],
-    hull: { z: [0, 10.6, 7, 11, 8, 15.4, 94, 15.4, 95, 12.6, 100, 13], rake: 9, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.55, sw: 0.14, form: 'cr' },
+    hull: { z: [0, 10.6, 7, 11, 8, 13.5, 94, 13.5, 95, 12.6, 100, 13], rake: 9, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.55, sw: 0.14, form: 'cr' },
     fd: {
       z: 17, port: [4, 8, 8, 11.4, 16, 12.7, 82, 12.7, 90, 11.4, 97.6, 9], star: [4, 8, 8, 11.4, 16, 12.7, 42, 12.7, 44, 16.6, 66, 16.6, 68, 12.7, 82, 12.7, 90, 11.4, 97.6, 9], hangar: [13, 82, 9, 9.4], sides: 'hull', flare: 11, lifts: [[42, 0, 15, 13], [72, 0, 15, 13]], ropes: [9, 12, 15, 18, 21], cats: [[84, 4.4, 0], [84, -4.4, 0]], park: 12,
       gal: [[20, 34, 0, 4, 3.4], [72, 84, 0, 4, 3.4], [48, 58, 1, 3, 1.6], [34.6, 39.8, -1, 3, 1.6], [66.6, 71.6, -1, 3, 1.6]],
@@ -135,7 +135,7 @@ export const PLANS_EUROPE_CV: Plan[] = [
     id: 'cavour09', name: 'Cavour (2009)', cls: 'Cavour', nation: 'Italy', type: 'CV', year: 2012, dim: [244, 29.5, 8.7], t: [22290, 27900], kts: 28, power: '118,000 shp, 4 gas turbines, 2 shafts', crew: 830, range: '7,000 nm at 16 kts', arm: [0, 0, 0, 0.15], num: '550',
     blurb: 'Carrier and transport in one, with a hangar floor strong enough for tanks. In 2010 she went to the Caribbean loaded with field hospitals and engineers after the earthquake in Haiti.',
     air: [['av8b', 10], ['merlin', 6]],
-    hull: { z: [0, 12, 100, 13], rake: 12, bow: 'raked', stern: 'transom', ports: 0, sd: 0.9, sw: 0.4, form: 'cr' }, smooth: 1,
+    hull: { z: [0, 11.9, 100, 11.9], rake: 12, bow: 'raked', stern: 'transom', ports: 0, sd: 0.9, sw: 0.4, form: 'cr' }, smooth: 1,
     fd: {
       z: 14.6, port: [0.6, 14.4, 10, 16.6, 30, 17.6, 74, 17.6, 82, 15, 99.4, 10.6], star: [0.6, 14.4, 10, 17, 24, 19.4, 72, 19.4, 80, 14, 99.4, 9], hangar: [16, 72, 10.5, 6.6], sides: 'hull', flare: 7, marks: 'plain', lifts: [[30, -20.8, 18, 14], [72.4, -7.6, 21, 14]], num: '550', gal: [[4, 10, 1, 4, 2], [74, 85, -1, 5, 2.6]],
       isle: [-13.4, [['h', 37, 66, 5.4, 8, { lean: 0.6 }], ['h', 39, 47, 4.4, 5, { lean: 0.5 }], ['h', 54, 65.4, 4.6, 4.4, { lean: 0.5 }], ['b', 59, 64.8, 4.8, 'mod', 1, { top: 30 }], ['f', 44.6, 30.4, 8, 5, { cap: 'flat' }], ['f', 52.4, 29, 5, 4.6, { cap: 'flat', base: 0.4 }], ['m', 58, 45, 'tower', { at: 42, r: 2.4, yards: [38, 3] }], ['g', 'empar', 58, 0, 42.2], ['m', 41.6, 38, 'tower', { at: 35.6, r: 2.2, yards: [33, 3] }], ['g', 'ran40l', 41.6, 0, 35.8], ['g', 'rtn30', 62, 2, 0.4], ['g', 'rtn30', 38, 0, 0.4]]],
