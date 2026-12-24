@@ -27,6 +27,7 @@ gun('ru75_50c', '75 mm/50 Canet in a gunport', { cal: 75, len: 50, mass: 4.9, v0
 gun('se152_50', '152 mm/50 Bofors 1912 single', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 1, rounds: 150, size: 2.6, armor: 125 });
 gun('se152_50t', '152 mm/50 Bofors 1912 twin', { cal: 152, len: 50, mass: 45.4, v0: 850, maxElev: 15, maxRange: 13000, rof: 6, barrels: 2, rounds: 300, size: 3.8, armor: 125 });
 gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7, v0: 900, maxElev: 45, maxRange: 25500, rof: 6, barrels: 1, rounds: 150, size: 2.7, armor: 25 });
+gun('uk6_50s', '6"/50 Elswick, single turret', { cal: 152, len: 50, mass: 45.4, v0: 914, maxElev: 20, maxRange: 20100, rof: 5, barrels: 1, rounds: 100, size: 3.2, armor: 63 });
 gun('ru130_55', '130 mm/55 Obukhov single', { cal: 130, len: 55, mass: 36.9, v0: 823, maxElev: 30, maxRange: 18290, rof: 6, barrels: 1, rounds: 150, size: 2.4 });
 gun('ru130_55c', '130 mm/55 Obukhov casemate', { cal: 130, len: 55, mass: 36.9, v0: 823, maxElev: 30, maxRange: 18290, rof: 6, barrels: 1, rounds: 150, size: 2.4, armor: 25 });
 gun('ru180_60', '180 mm/60 MK-1-180 single', { cal: 180, len: 60, mass: 97.5, v0: 920, maxElev: 45, maxRange: 37100, rof: 4, barrels: 1, rounds: 120, size: 4.2, armor: 76 });
