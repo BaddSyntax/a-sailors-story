@@ -54,7 +54,7 @@ export type MountPlan = [string, number | number[], number?, (number | number[])
 export interface FlightDeck {
   z: number; /** edge of the deck from its after to its forward end: position, metres out, position, metres out ... `star` when the starboard side differs */ port: number[]; star?: number[];
   /** from, to, half width, height of its floor */ hangar: [number, number, number, number]; /** open: roller doors on the main deck. shut: plated, with small openings. hull: the ship's side itself reaches up to the flight deck. frame: no walls, only trestles and braces */ sides?: 'open' | 'shut' | 'hull' | 'frame';
-  /** middle, metres to port, length, width. One that lies beyond the edge is a deck-edge lift */ lifts: [number, number, number, number][];
+  /** middle, metres to port, length, width. One that lies beyond the edge is a deck-edge lift */ lifts: [number, number, number, number, number?][];
   /** metres to port of the middle line of the island (starboard is negative), and its parts: as those of a hull, but half widths and sideways distances in metres from that line */ isle?: [number, Part[]];
   /** angled deck: middle of the landing area where aircraft cross the stern, metres to port there, and its angle in degrees */ angle?: [number, number, number]; /** wires on an angled deck (4), or drawn across a straight one at these positions */ wires?: number; ropes?: number[];
   /** steam catapults: shuttle at the start, metres to port, degrees to port. On a straight deck they are only drawn */ cats?: [number, number, number][];
