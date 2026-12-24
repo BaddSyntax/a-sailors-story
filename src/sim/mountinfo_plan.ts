@@ -101,6 +101,7 @@ fr164_28 fr164_28c|France|1881|First steel gun of this size in the French navy, 
 fr138_21 fr138_21c|France|1870|Common gun of French cruisers and sloops, on open slides along the deck and in broadside ports.
 fr138_30 fr138_45o|France|1884|Deck gun behind a light shield for cruisers, the later kind quick-firing and much longer.
 fr100_45c fr100_26 fr90_24 fr65_50|France|1885|Light gun of sloops, torpedo gunboats and the first French destroyers.
+fr45s fr45d|France|1890|Tubes on a turntable on deck, one or two together, trained by hand.
 fr38t fr45t|France|1886|Tube fixed in the hull and laid by turning the ship; many were taken out again as a danger to their own ship.
 fr138_30c|France|1885|The light gun of the French ships of the 1880s, a long row of them on each side to wreck the unarmoured parts of an enemy.
 fr164_45s fr138_45c|France|1899|Medium guns of the French battleships around 1900, high up in single turrets and lower down behind ports.

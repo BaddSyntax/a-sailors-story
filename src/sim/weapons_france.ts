@@ -35,3 +35,5 @@ gun('fr90_24', '90 mm/24 Mle 1881 single', { cal: 90, len: 24, mass: 8, v0: 455,
 gun('fr65_50', '65 mm/50 Mle 1891 single', { cal: 65, len: 50, mass: 4, v0: 715, maxElev: 20, maxRange: 6500, rof: 10, rounds: 250, size: 1.4 });
 like('fr38t', 'uk18b', { name: '380 mm tube in the hull', nation: 'France', speed: 27, range: 800, warhead: 75, engage: 600, rounds: 2, tubes: 1 } as Partial<Weapon>);
 like('fr45t', 'uk18b', { name: '450 mm tube in the hull', nation: 'France', speed: 30, range: 1500, warhead: 100, engage: 1100, rounds: 2, tubes: 1 } as Partial<Weapon>);
+like('fr45s', 'uk18s', { name: '450 mm single deck tube', nation: 'France', speed: 30, range: 1500, warhead: 100, engage: 1100, rounds: 2, tubes: 1 } as Partial<Weapon>);
+like('fr45d', 'it450t', { name: '450 mm twin deck tubes', nation: 'France', speed: 36, range: 3000, warhead: 110, engage: 2300 } as Partial<Weapon>);

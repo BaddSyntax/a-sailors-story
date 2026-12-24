@@ -1,3 +1,4 @@
+import { bank } from './mounts_asw.ts';
 import { shade } from './geo.ts';
 import { MEDIUM, open } from './mounts_medium.ts';
 import { port, round, table } from './mounts_plan.ts';
@@ -14,6 +15,7 @@ const FRANCE: Record<string, (p: Paint) => MountModel> = {
   fr240_28: (p) => domed(p, 2.7, 0.24, 5.4), fr340_21: (p) => domed(p, 3.7, 0.34, 5.8), fr340_28: (p) => domed(p, 4, 0.34, 7.6), fr370_28: (p) => domed(p, 4.3, 0.37, 8.2), fr420_22: (p) => domed(p, 4.6, 0.42, 7.4),
   fr164_28: (p) => open(p, { cal: 0.165, l: 3.8, tz: 1.3, r: 1, rec: 'under', sh: { x: 0.9, w: 1.2, h: 2, d: 0.9, lean: 0.15 } }), fr138_21: (p) => open(p, { cal: 0.139, l: 2.4, tz: 1.2, r: 0.8, rec: 'under', tray: false }), fr138_30: (p) => open(p, { cal: 0.139, l: 3.5, tz: 1.3, r: 0.9, rec: 'under', sh: { x: 0.85, w: 1.1, h: 2, d: 0.8, lean: 0.15 } }),
   fr138_45o: (p) => open(p, { cal: 0.139, l: 5.2, tz: 1.35, r: 1, rec: 'under', sh: { x: 1, w: 1.25, h: 2.2, d: 1.3, lean: 0.2 } }), fr100_26: (p) => open(p, { cal: 0.1, l: 2.2, tz: 1.2, r: 0.7, rec: 'under', tray: false }), fr90_24: (p) => open(p, { cal: 0.09, l: 1.9, tz: 1.2, r: 0.6, rec: 'under', tray: false }), fr65_50: (p) => open(p, { cal: 0.065, l: 2.7, tz: 1.3, r: 0.5, rec: 'under', tray: false }),
+  fr45s: (p) => MEDIUM.uk18s(p), fr45d: (p) => bank(p, { n: 2, l: 6.4, r: 0.25, ring: 0.9 }),
   fr100_45c: (p) => port(p, 0.1, 2.7, 0.15),
 };
 Object.assign(MEDIUM, FRANCE);
