@@ -1,7 +1,7 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { DK, PANE, Slip, disc, oct, oval, sym } from './slip.ts';
+import { DK, PANE, Slip, disc, oct, oval, sym, waist } from './slip.ts';
 import type { House, Stack } from './slip.ts';
 import { shelter } from './refit_ijn2.ts';
 import type { Yard } from './yard.ts';
@@ -9,7 +9,7 @@ import type { Yard } from './yard.ts';
 /* Belfast, destroyers, escorts, torpedo boats and merchantmen, laid out from measured stations and heights. */
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 const two = (f: (s: number) => void) => { f(1); f(-1); }, EN = Math.PI, RED = hex(0x64302b);
-const ARMS: Parameters<Slip['arm']>[0] = { uk6_50t: ['bar', 3.3], uk47_45: ['bar', 1.6], uk4: ['ring', 1.5], uk4_45s: ['ring', 1.4], ukpom: ['tub', 2.8], ukpom4: ['tub', 1.8], ukpom1: ['tub', 1.5], us20: ['ring', 0.5], ukt4: ['bar', 1.3], ukt3: ['bar', 1.2], de15_48t: ['bar', 2.3], de15_48: ['ring', 1.6], g7a4: ['bar', 1.3], de37: ['ring', 0.9], de20: ['ring', 0.45], g7a1: ['none', 0], us5_38o: ['tub', 3], us3_50: ['tub', 2.4], jp8_40: ['ring', 1.4], jp25t: ['tub', 1.5], us37: ['ring', 0.4], us50t: ['ring', 0.8], mk8: ['none', 0], squid: ['ring', 1.2] };
+const ARMS: Parameters<Slip['arm']>[0] = { uk6_50t: ['bar', 3.3], uk47_45: ['bar', 1.6], uk4: ['ring', 1.5], uk4_45s: ['ring', 1.4], ukpom: ['tub', 2.8], ukpom4: ['tub', 1.8], ukpom1: ['tub', 1.6], us20: ['ring', 0.5], ukt4: ['bar', 1.3], ukt3: ['bar', 1.2], de15_48t: ['bar', 2.3], de15_48: ['ring', 1.6], g7a4: ['bar', 1.3], de37: ['ring', 0.9], de20: ['ring', 0.45], g7a1: ['none', 0], us5_38o: ['tub', 3], us3_50: ['tub', 2.4], jp8_40: ['ring', 1.4], jp25t: ['tub', 1.5], us37: ['ring', 0.4], us50t: ['ring', 0.8], mk8: ['none', 0], squid: ['ring', 2] };
 interface Kit { paint: string; side: V3; deck: V3; full?: number; stem: P2[]; stern: P2[]; ports: [number, number, number][]; h: [P2[], number, number, House?][]; pl?: [P2[], number][]; f: Stack[]; d: [string, number, number, number, number, number][]; /** masts: x, foot, truck, leg run, leg spread, yards */ m: [number, number, number, number, number, [number, number][]][]; b: [number, number, number, number][]; lamps?: [number, number, number, number][]; chain?: [number, number, number]; anchor?: [number, number]; keep?: [number, number, number][]; dress: [number, number, number] }
 function rig(c: ShipClass, o: Kit) {
   const L = c.L, k = L > 150 ? 1 : L > 100 ? 0.7 : 0.55, y = new Slip(c, o.paint, { deck: o.deck }); y.shell({ side: o.side, bottom: RED, margin: 0.3, flare: 2, full: o.full ?? 4, stem: o.stem, stern: o.stern }); y.rails(-L / 2 + 1.4, L / 2 - 1.8, 2.4); for (const [a, b, z] of o.ports) y.scuttles(a, b, z, 2.7);
@@ -24,17 +24,17 @@ const lattice = (y: Slip, x: number, z0: number, z1: number, w0: number, w1: num
 
 function belfast(c: ShipClass) {
   const y = rig(c, { paint: 'Britain', side: RN, deck: hex(0x847766), full: 8, stem: [[-6.9, 5], [-3, 1.6], [0, 1.6], [7.8, 0]], stern: [[-6.9, 14], [-2, 5], [0, 2.4], [4.6, 0]], ports: [[-90, -62, 2.4], [18, 86, 4]],
-    h: [[sym([[14, 4], [10, 5.6], [-34, 5.6], [-46, 5], [-55, 3]]), 4.2, 8.8, { rail: 'none' }], [oct(-46, -28.6, 3.6, 4, 1.2), 8.8, 11.4], [sym([[49, 3], [45, 6.4], [38, 8.2], [24, 8.2]]), 6.3, 9], [oct(24.4, 47, 5.6, 4.6, 1.4, 2.4), 9, 11.8], [oct(25, 47, 4.8, 4.2, 1.4, 2.2), 11.8, 14.4], [oct(27, 47.2, 5.2, 4.2, 1.4, 2.2), 14.4, 17, { rail: 'solid', win: [[1.2, 100]] }], [oct(-9, 7.4, 3.2, 3.4, 1), 8.8, 11]],
+    h: [[sym(waist([[14, 4], [10, 5.6], [-34, 5.6], [-46, 5], [-55, 3]], [-7.2, -13.6, 3.2])), 4.2, 8.8, { rail: 'none' }], [oct(-46, -28.6, 3.6, 4, 1.2), 8.8, 11.4], [sym([[49, 3], [45, 6.4], [38, 8.2], [24, 8.2]]), 6.3, 9], [oct(24.4, 47, 5.6, 4.6, 1.4, 2.4), 9, 11.8], [oct(25, 47, 4.8, 4.2, 1.4, 2.2), 11.8, 14.4], [oct(27, 47.2, 5.2, 4.2, 1.4, 2.2), 14.4, 17, { rail: 'solid', win: [[1.2, 100]] }], [oct(-9, 7.4, 3.2, 3.4, 1), 8.8, 11]],
     f: [{ x: 3, z0: 11, z1: 18.8, l: 2.9, w: 2.2, rake: 1.8, cap: 'flat', capH: 1.1, bands: [0.5, 0.8], pipes: 2 }, { x: -24, z0: 8.8, z1: 18.8, l: 2.9, w: 2.2, rake: 1.6, cap: 'flat', capH: 1.1, bands: [0.5, 0.8], pipes: 2 }],
     d: [['t284', 37, 0, 17.8, 1.5, 0], ['t285', 30.4, 4.2, 17.6, 0.9, 0.9], ['t285', 30.4, -4.2, 17.6, 0.9, -0.9], ['t284', -42.6, 0, 12, 1.4, EN], ['t285', -34.8, 0, 13.6, 1.3, EN], ['t282', 10.6, 0, 9.6, 0.6, 0]],
     m: [[28.4, 9, 39, -2.4, 2.4, [[32, 4.6], [35.4, 2.6]]], [-18, 8.8, 34.6, 2.4, 2.4, [[28.6, 3.8]]]], b: [[-30, 9.4, 5.4, 9], [24, 9.8, 7, 8.4]], lamps: [[-1.6, 2.4, 14.2, 0.6]], chain: [70, 85, 1.4], anchor: [83, 5.6], dress: [-88, 68, 36], keep: [[14.6, 0, 6]] }), g = y.g, p = y.p;
   shelter(y, -34, 14, 8.8, [-10.4]); y.plat(disc(28.4, 0, 1.9), 26.8, { rail: 'solid', wall: 0.8 }); y.fit('t273', 28.4 - 0.01, 0, 39); y.plat(disc(-18, 0, 1.7), 22.4, { rail: 'open' }); y.fit('t281', -18, 0, 34.6);
   // Athwartship catapult between the hangars, and the boat cranes abreast the funnel.
-  { const q = new Geo(); q.box(0, 0, 0, 1.6, 18.6, 0.9, p.steel, shade(p.roof, 1.1), K.GRATE); for (let i = 2; i < q.p.length; i += 3) q.p[i] += 6.5; for (let i = 0; i < q.p.length; i += 3) q.p[i] += 17.6; g.add(q); } two((s) => { y.pane(23.96, s * 4.4, 6.6, 5, 2.3, EN, shade(p.steel, 0.5)); y.crane(11, s * 7.2, 8.8, 3.6, -1, s * 8.4, 12.4); y.rafts([-38, 40], 3.2); }); y.breakwater(71, 5.4, 1); y.ensign(-18, 26, 2.6, 2.4); y.aerial(28.4, 32, 4, -18, 28.6, 3.4); return y;
+  y.catapult(17.6, 0, 6.6, 18.6, Math.PI / 2); two((s) => { y.pane(23.96, s * 4.4, 6.6, 5, 2.3, EN, shade(p.steel, 0.5)); y.crane(12.6, s * 9.2, 4.4, 7.5, -0.6, s * 9.9, 14.6); y.rafts([-38, 40], 3.2); }); y.breakwater(71, 5.4, 1); y.ensign(-18, 26, 2.6, 2.4); y.aerial(28.4, 32, 4, -18, 28.6, 3.4); return y;
 }
 function cossack(c: ShipClass) {
   const y = rig(c, { paint: 'Britain', side: RN, deck: RND, stem: DSTEM, stern: DSTERN, ports: [[12, 50, 4.4], [12, 48, 2], [-50, -30, 2]],
-    h: [[sym([[33, 1.2], [29, 3], [11, 3.4]]), 5.6, 8.1], [oct(11.6, 23.4, 3, 2.7, 0.9), 8.1, 10.4], [sym([[23.2, 1.4], [21.4, 2.9], [12, 3]]), 10.4, 12.4, { rail: 'solid', win: [[1, 125]] }], [oct(-10, 9.4, 2.4, 2.6, 0.8), 3.3, 5.6], [oct(-41, -17, 2.7, 3, 1), 3.3, 6.2], [oct(-28.4, -23.4, 1.7, 1.7, 0.6), 6.2, 8.4]],
+    h: [[sym([[33, 1.2], [29, 3], [11, 3.4]]), 5.6, 8.1], [oct(11.6, 23.4, 3, 2.7, 0.9), 8.1, 10.4], [sym([[23.2, 1.4], [21.4, 2.9], [12, 3]]), 10.4, 12.4, { rail: 'solid', win: [[1, 125]] }], [oct(-8.4, 9.4, 2.4, 2.6, 0.8), 3.3, 5.6], [oct(-41, -17.7, 2.7, 3, 1), 3.3, 6.2], [oct(-28.4, -23.4, 1.7, 1.7, 0.6), 6.2, 8.4]],
     f: [{ x: 6.6, z0: 5.6, z1: 12.9, l: 2.1, w: 1.4, rake: 0.9, cap: 'flat', capH: 0.9, bands: [0.5, 0.8], pipes: 1 }, { x: -6.8, z0: 5.6, z1: 12.3, l: 1.7, w: 1.3, rake: 0.8, cap: 'flat', capH: 0.9, bands: [0.5, 0.8], pipes: 1 }],
     d: [['t285', 14, 0, 13.6, 0.8, 0], ['brrange9', 17.6, 0, 12.4, 0.6, 0]], m: [[9.6, 5.6, 28, 1.6, 1.4, [[21.6, 2.8], [24.6, 1.7]]], [-30.2, 6.2, 19.6, -1.4, 1.1, [[17.6, 2]]]], b: [[4, 4.8, 5.2, 7.6]], lamps: [[-26, 0, 9.4, 0.6]], chain: [45, 52, 0.7], anchor: [52, 5], dress: [-52, 44, 20] });
   y.fit('t286', 9.6, 0, 28); y.breakwater(43.4, 3.4, 0.7); y.ensign(-30.3, 14.4, 1.8, 1.8); y.rafts([-34], 2.2, 6.2); y.aerial(9.6, 21.6, 2.6, -30.2, 17.6, 1.8); return y;
@@ -55,8 +55,8 @@ function lochfada(c: ShipClass) {
 /** Asdic hut, lantern and bridge wings common to the small escorts. */
 function bluebell(c: ShipClass) {
   const y = rig(c, { paint: 'Britain', side: hex(0x97a3a8), deck: RND, full: 3, stem: [[-4.4, 6], [-2, 2.4], [0, 1.8], [5.4, 0]], stern: [[-4.4, 6], [-1.4, 1.6], [0, 1.4], [3, 0]], ports: [[-10, 24, 2.7], [-20, 22, 1]],
-    h: [[oct(-5, 13, 2.9, 2.8, 0.8), 3.4, 5.9], [oct(3, 12.4, 2.4, 2.2, 0.7), 5.9, 7.9, { rail: 'none', win: [[0.9, 60]] }], [oct(-9.4, -5, 1.8, 2, 0.6), 3.4, 5]], pl: [[oct(4.6, 12.6, 3.7, 3.2, 1), 7.95]],
-    f: [{ x: -1.6, z0: 5.9, z1: 11.4, l: 1.4, w: 1.4, cap: 'flat', capH: 0.7, bands: [0.7], pipes: 1 }], d: [['t271', 5.6, 0, 9, 0.8, 0]], m: [[2.2, 5.9, 20, 0, 0, [[17.4, 1.8]]]], b: [[-6.4, 4.1, 4.4, 5.6]], lamps: [[10.6, 2.4, 8.6, 0.25]], chain: [22, 26.6, 0.6], anchor: [27.2, 4], dress: [-28, 20, 12] });
+    h: [[oct(-5, 13, 2.9, 2.8, 0.8), 3.4, 5.9], [oct(3, 12.4, 2.4, 2.2, 0.7), 5.9, 7.9, { rail: 'none', win: [[0.9, 60]] }], [oct(-9.4, -5, 1.8, 2, 0.6), 3.4, 5]], pl: [[oct(4.6, 12.6, 4, 4, 1), 7.95]],
+    f: [{ x: -1.6, z0: 5.9, z1: 11.4, l: 1.4, w: 1.4, cap: 'flat', capH: 0.7, bands: [0.7], pipes: 1 }], d: [['t271', 5.6, 0, 9, 0.8, 0]], m: [[2.2, 5.9, 20, 0, 0, [[17.4, 1.8]]]], b: [[-6.4, 4.1, 4.4, 5.6]], lamps: [[7.8, 2.9, 8.6, 0.25]], chain: [22, 26.6, 0.6], anchor: [27.2, 4], dress: [-28, 20, 12] });
   y.house(oct(9.4, 11.6, 0.9, 0.9, 0.3), 7.9, 10, { rail: 'none', plain: true }); two((s) => { y.cowl(-7.4, s * 1.2, 1.9, 0.38, 0, 5); y.cowl(-3.9, s * 2, 1.7, 0.34, 0, 5.9); y.rafts([-14], 2.8, y.z(-14)); }); y.ensign(2.1, 13, 1.5, 1.7); y.g.box(24.6, 0, y.z(24.6), 1.2, 1.4, 0.8, y.p.steel, y.p.roof); return y;
 }
 function algerine(c: ShipClass) {
