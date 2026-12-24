@@ -257,7 +257,7 @@ export const PLANS_BRITAIN_WW2: Plan[] = [
     id: 'falcon31', name: 'HMS Falcon', cls: 'Falcon', nation: 'Britain', type: 'PG', role: 'River gunboat', year: 1931, dim: [45.72, 8.76, 1.83], t: [372, 372], kts: 15, power: '2,250 shp, 2 shafts', crew: 55,
     blurb: 'A Yangtze gunboat with a mountain howitzer, to drop shells behind the river banks. In 1942 she was given to China and served on at Chungking.',
     hull: { form: 'tub', z: [0, 1.4, 70, 1, 78, 1.4, 100, 2.1], rake: 0.6, stern: 'round', ports: 0, plank: false },
-    parts: [['h', 7.4, 86, 0.8, 1.8, { deck: 1, rail: 2 }], ['h', 7.4, 73, 0.66, 2.5, { deck: 1, rail: 2 }], ['h', 13.4, 43.6, 0.44, 2.2, { rail: 2 }], ['h', 48, 55, 0.4, 0.8], ['b', 64.6, 73, 0.6, 'slab', 1, { top: 7.8 }], ['f', 50.9, 10.3, 2.6, 2], ['m', 61.6, 21, 'pole', { yards: [15, 2.4] }], ['m', 13, 15.4, 'pole', { yards: [], gaff: 3 }], ['o', [35], 0.92, 7, 0.6], ['l', [68.6], 0, 0.3], ['v', [47, 56.4], 0.3, 0.3]],
+    parts: [['h', 7.4, 86, 0.72, 1.8, { deck: 1, rail: 2 }], ['h', 7.4, 73, 0.58, 2.5, { deck: 1, rail: 2 }], ['h', 13.4, 43.6, 0.44, 2.2, { rail: 2 }], ['h', 48, 55, 0.4, 0.8], ['b', 64.6, 73, 0.6, 'slab', 1, { top: 7.8 }], ['f', 50.9, 10.3, 2.6, 2], ['m', 61.6, 21, 'pole', { yards: [15, 2.4] }], ['m', 13, 15.4, 'pole', { yards: [], gaff: 3 }], ['o', [35], 0.92, 7, 0.6], ['l', [68.6], 0, 0.3], ['v', [47, 56.4], 0.3, 0.3]],
     guns: [['uk37how', 81, 0, 0.1], ['us57_45', 10, 0.3, 0.1]], labels: { main: '3.7-inch howitzer' },
   },
   {

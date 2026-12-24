@@ -565,7 +565,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
   {
     id: 'thistle99', name: 'HMS Thistle', cls: 'Bramble class', nation: 'Britain', type: 'PG', role: 'Gunboat', year: 1916, dim: [56, 10.06, 2.44], t: [710, 710], kts: 13, power: '1,300 ihp, 2 shafts, triple expansion', crew: 85,
     blurb: 'Last of the old white-hulled gunboats, shallow enough for the rivers of Africa and China. Thistle shelled the shore in the campaign for German East Africa.',
-    hull: { z: [0, 3.8, 14, 3.8, 14, 2.6, 27, 2.6, 27, 3.8, 100, 4.6], form: 'tub', rake: 0.4, stern: 'counter', over: 2, ports: 1, sd: 0.3, plank: true },
+    hull: { z: [0, 2.8, 27, 2.6, 27, 3.8, 100, 4.6], form: 'tub', rake: 0.4, stern: 'counter', over: 2, ports: 1, sd: 0.3, plank: true },
     parts: [['m', 25, 26, 'pole', { yards: [], gaff: 5 }], ['m', 70, 26, 'pole', { yards: [17, 2.8] }], ['h', 46, 64, 0.4, 1.6, { deck: 1 }], ['b', 74.6, 78.6, 0.6, 'fly', 1, { top: 7 }], ['f', 55.6, 9, 2, 1.9, { base: 0.4 }], ['o', [35, 60], 0.88, 7.5, 1.4], ['v', [48, 62.6], 0.2, 0.4]],
     guns: [['uk4_40', [85, 20], 0, 0.1], ['uk12pdr', [43, 67], 0.8, 0.1]], labels: { main: '4-inch guns' },
   },
@@ -580,7 +580,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'agamemnon79', name: 'HMS Agamemnon (1883)', cls: 'Ajax class', nation: 'Britain', type: 'BB', role: 'Turret ironclad', year: 1883, paint: 'victorian', dim: [91.67, 20.12, 7.16], t: [8510, 8510], kts: 13, power: '6,000 ihp, 2 shafts, compound', crew: 345, arm: [457, 76, 406],
     blurb: 'A cheaper Inflexible, with short bare ends and two turrets set across the middle. She and her sister Ajax steered badly, and were the last British battleships armed with muzzle-loaders.',
     hull: { z: [0, 3, 100, 3.6], rake: 1.4, bow: 'ram', stern: 'round', sd: 0.3, ports: 1, plank: true },
-    parts: [['h', 3, 38, 0.36, 3.5, { deck: 1 }], ['h', 64, 95, 0.36, 3.5, { deck: 1 }], ['h', 38, 64, 0.16, 3.6, { deck: 1 }], ['b', 65.4, 68.6, 0.46, 'fly', 1, { top: 11 }], ['b', 33.4, 36, 0.46, 'fly', 1, { top: 9.6 }], ['f', 51, 20, 5, 3, { base: 0.4 }], ['m', 29.5, 39, 'pole', { at: 25, r: 1.7, yards: [], gaff: 9 }], ['m', 73.4, 38.5, 'pole', { at: 25, r: 1.7, yards: [15, 5], gaff: 9 }], ['o', [12, 22], 0.4, 9, 0.6], ['o', [82], 0.4, 9, 0.6], ['v', [46, 56], 0.08, 0.5]],
+    parts: [['h', 3, 38, 0.36, 3.5, { deck: 1 }], ['h', 64, 95, 0.36, 3.5, { deck: 1 }], ['h', 38, 64, 0.16, 3.6, { deck: 1 }], ['b', 65.4, 68.6, 0.3, 'fly', 1, { top: 11 }], ['b', 33.4, 36, 0.3, 'fly', 1, { top: 9.6 }], ['f', 51, 20, 5, 3, { base: 0.4 }], ['m', 29.5, 39, 'pole', { at: 25, r: 1.7, yards: [], gaff: 9 }], ['m', 73.4, 38.5, 'pole', { at: 25, r: 1.7, yards: [15, 5], gaff: 9 }], ['o', [12, 22], 0.4, 9, 0.6], ['o', [82], 0.4, 9, 0.6], ['v', [46, 56], 0.08, 0.5]],
     guns: [['uk125mlt', 57.4, 0.46, 0.3, { side: 1 }], ['uk125mlt', 44.6, 0.46, 0.3, { side: -1 }], ['uk6_26', [6, 90], 0, 0.1], ['us57_45', [16, 27, 78], 0.32, 0.1]], labels: { main: '12.5-inch turrets', sec: '6-inch guns' },
   },
 ];
