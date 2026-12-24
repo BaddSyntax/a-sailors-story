@@ -223,7 +223,7 @@ const start = (d: Deck, p: DeckPlane, plan: Plan) => { p.plan = plan; p.st = 'mo
 const hooked = (d: Deck, p: DeckPlane) => d.tugs.some((t) => t.job === p.id && t.st === 'on');
 /** Lets go of the tractor that is with this aircraft or on its way to it. */
 /** A tractor stands on the run an aircraft is about to make, or will drive on to it in the next few seconds. */
-const inWay = (d: Deck, p: DeckPlane, now: number) => { const t = p.track >= 0 ? d.spec.launch[p.track % 100] : undefined; if (!t || !d.tugs.length) return false; const c = Math.cos(t.r), n = Math.sin(t.r), w = Math.max(...foot(p.type, true).b.map((q) => q[2])) + 2.6; return d.tugs.some((q) => (q.plan ? [0, 1, 2, 3, 4] : [0]).some((k) => { const [x, y] = k ? poseAt(q, now + k) : [q.x, q.y], u = (x - p.x) * c + (y - p.y) * n, v = (y - p.y) * c - (x - p.x) * n; return u > -6 && u < t.run + 4 && Math.abs(v) < w; })); };
+const inWay = (d: Deck, p: DeckPlane, now: number) => { const t = p.track >= 0 ? d.spec.launch[p.track % 100] : undefined; if (!t || !d.tugs.length) return false; const c = Math.cos(t.r), n = Math.sin(t.r), w = Math.max(...foot(p.type, true).b.map((q) => q[2])) + 2.6; return d.tugs.some((q) => (q.st !== 'idle' || q.plan) && (q.plan ? [0, 1, 2, 3, 4] : [0]).some((k) => { const [x, y] = k ? poseAt(q, now + k) : [q.x, q.y], u = (x - p.x) * c + (y - p.y) * n, v = (y - p.y) * c - (x - p.x) * n; return u > -6 && u < t.run + 4 && Math.abs(v) < w; })); };
 const free = (d: Deck, p: DeckPlane) => { for (const t of d.tugs) if (t.job === p.id) { t.job = -1; t.st = 'idle'; t.done = false; } };
 /** Is a tractor hooked on? If not, send for one. After a while the deck crew push the aircraft by hand instead. */
 function called(w: World, d: Deck, p: DeckPlane): boolean {
