@@ -41,7 +41,7 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'kamome', name: 'Tsubame', cls: 'Tsubame class', nation: 'Japan', type: 'PG', role: 'Light minelayer', year: 1929, dim: [65.5, 7.2, 2.1], t: [450, 502], kts: 19, power: '2,500 ihp, 2 shafts, triple expansion', crew: 56, range: '1,500 nm at 10 kts',
     blurb: 'A pair of cheap netlayers and minelayers whose shape was repeated in half a dozen later classes. They guarded coastal convoys, and both were sunk, one by a submarine and one by aircraft.',
     hull: { z: [0, 2.7, 84, 2.8, 93, 4.1, 100, 4.5], rake: 1.6, bow: 'raked', stern: 'cruiser', ports: 1, bilge: 0.55 },
-    parts: [['h', 34.6, 42, 0.5, 2.1], ['h', 51.6, 63, 0.5, 1.7], ['h', 62.6, 69.2, 0.6, 2.6, { r: 1 }], ['b', 63, 69, 0.68, 'open', 1, { top: 8.4 }], ['g', 'jprange3', 64.4, 0, 0.6], ['f', 53.4, 9.4, 2.2, 1.8, { rake: 0.3 }], ['m', 37.4, 15.4, 'pole', { rake: 0.6 }], ['m', 60.6, 19.4, 'pole', { rake: 1, yards: [14.6, 1.8] }], ['o', [45.4], 0.7, 7.5, 0.8], ['t', 74.6, 0, 1.4, 1], ['v', [49, 57], 0.36, 0.3]],
+    parts: [['h', 34.6, 42, 0.5, 2.1], ['h', 51.6, 63, 0.5, 1.7], ['h', 62.6, 69.2, 0.6, 2.6, { r: 1 }], ['b', 63, 69, 0.68, 'ijn', 1, { top: 8.4 }], ['g', 'jprange3', 64.4, 0, 0.6], ['f', 53.4, 9.4, 2.2, 1.8, { rake: 0.3 }], ['m', 37.4, 15.4, 'pole', { rake: 0.6 }], ['m', 60.6, 19.4, 'pole', { rake: 1, yards: [14.6, 1.8] }], ['o', [45.4], 0.7, 7.5, 0.8], ['t', 74.6, 0, 1.4, 1], ['v', [49, 57], 0.36, 0.3]],
     guns: [['jp8_40', 74.6, 0, 0.05], ['jp13t', 34.8, 0, 0.1], ['jpthrow', 22, 0.5], ['jpmine', [5, 12], 0.5], ['jprail', 2, 0]], labels: { mine: 'Mine rails' },
   },
   {
@@ -76,7 +76,7 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'ch1', name: 'Submarine Chaser No. 1', cls: 'Ch1 class', nation: 'Japan', type: 'PG', role: 'Submarine chaser', year: 1934, dim: [65, 5.9, 1.5], t: [266, 276], kts: 24, power: '3,400 bhp diesel, 2 shafts', crew: 45, range: '1,500 nm at 14 kts',
     blurb: 'The first Japanese submarine chasers, long, low and so light that they rolled badly until they were rebuilt. Their diesels and layout led to the scores of No. 13 type boats of the war.',
     hull: { z: [0, 1.6, 60, 2, 100, 2.7], rake: 1, bow: 'raked', stern: 'round', ports: 1, bilge: 0.45 },
-    parts: [['h', 33, 52, 0.5, 1.9], ['h', 53, 58, 0.36, 0.7], ['h', 68, 78, 0.6, 2.2, { r: 1 }], ['b', 72.6, 78, 0.62, 'open', 1, { top: 6.2 }], ['g', 'jprange3', 70.6, 0, 1.2], ['f', 46.6, 6.3, 1.4, 1.1, { rake: -0.6 }], ['m', 66, 15.6, 'tripod', { legs: 1.4, yards: [9.4, 1.4] }], ['l', [69.2], 0, 0.8], ['o', [41], 0.68, 6, 1.8], ['v', [50], 0.3, 0.25]],
+    parts: [['h', 33, 52, 0.5, 1.9], ['h', 53, 58, 0.36, 0.7], ['h', 68, 78, 0.6, 2.2, { r: 1 }], ['b', 72.6, 78, 0.62, 'ijn', 1, { top: 6.2 }], ['g', 'jprange3', 70.6, 0, 1.2], ['f', 46.6, 6.3, 1.4, 1.1, { rake: -0.6 }], ['m', 66, 15.6, 'tripod', { legs: 1.4, yards: [9.4, 1.4] }], ['l', [69.2], 0, 0.8], ['o', [41], 0.68, 6, 1.8], ['v', [50], 0.3, 0.25]],
     guns: [['jp40t', 82.6, 0, 0.3], ['jp40t', 27.6, 0, 0.05], ['jpthrow', [20, 14.6], 0.5], ['jprail', 3, 0.3]],
   },
   {
