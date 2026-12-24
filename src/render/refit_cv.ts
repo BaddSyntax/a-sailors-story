@@ -1,6 +1,7 @@
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { DECKS } from '../sim/deck.ts';
+import { DECKS, overSide } from '../sim/deck.ts';
+import { gapped } from './liftbay.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { DK, Slip, disc, oct, oval, sym } from './slip.ts';
 import type { Shell } from './slip.ts';
@@ -18,11 +19,11 @@ function carrier(c: ShipClass, o: Air) {
   const y = new Slip(c, o.paint, { deck: o.fore }), D = DECKS[c.id], Z = D.z; y.p = { ...y.p, roof: o.roof }; const g = y.g, p = y.p, st = p.steel; y.shell(o.shell); y.rails(c.L * 0.44, c.L * 0.49, 2.2); y.rails(-c.L * 0.49, D.edge[0][0] + 8, 2.2);
   const wall = (x: number, z: number) => { const h = o.box.find(([a, b]) => x >= a && x <= b); return Math.max(h && z > y.z(x) - 0.1 ? h[2] + ((h[3] - h[2]) * (x - h[0])) / (h[1] - h[0]) : 0, z < y.z(x) ? y.skinAt(x, z).y : 0, 0.6 * rim(c, x)); };
   for (const [a, b, w0, w1] of o.box) { const f = Math.min(y.z(a), y.z(b)) - 0.1; g.prism(sym([[b, w1], [a, w0]]), f, Z - o.t, st, p.roof, K.DECK); y.mark(sym([[b, w1], [a, w0]]), Z - o.t); }
-  const deck = o.bays ? y.notch(D.edge as P2[], Z - o.t, Z + 0.3) : (D.edge as P2[]); g.prism(deck, Z - o.t, Z, shade(st, 0.92), o.planks, o.kind); y.under(deck, Z - o.t); y.mark(deck, Z);
+  const edge = gapped(D.edge as P2[], D), deck = o.bays ? y.notch(edge, Z - o.t, Z + 0.3) : edge; g.prism(deck, Z - o.t, Z, shade(st, 0.92), o.planks, o.kind); y.under(deck, Z - o.t); y.mark(deck, Z);
   for (const [x, w, a, b, sides] of o.doors) for (const s of sides) { const q = wall(x, (a + b) / 2) + 0.04; y.pane(x, s * q, a, w, b - a, s * Math.PI / 2, shade(st, 0.42)); for (let k = 1; k < 5; k++) y.pane(x, s * (q + 0.02), a + ((b - a) * k) / 5, w, 0.06, s * Math.PI / 2, shade(st, 0.7), 0, K.STEEL); g.box(x, s * (q + 0.05), b, w + 0.5, 0.2, 0.22, st, st); two((k) => g.box(x + k * (w / 2 + 0.12), s * (q + 0.05), a, 0.24, 0.2, b - a, st, st)); }
   for (const x of o.posts) two((s) => { const w = Math.min(y.hb(x) - 0.7, rim(c, x) - 1.4); g.tube([x, s * w, y.z(x) - 0.1], [x, s * w, Z - o.t], 0.3, 0.3, st, 8); g.tube([x, s * w, Z - o.t - 2.2], [x + 2.2, s * w, Z - o.t], 0.14, 0.14, st, 5); g.tube([x, s * w, Z - o.t - 2.2], [x, s * w * 0.4, Z - o.t], 0.14, 0.14, st, 5); });
-  // Lifts: a dark seam round a plate; a deck-edge lift is a slab on its own guides.
-  for (const l of D.lifts) { const out = Math.abs(l.y) > rim(c, l.x) - 1; if (out) { const s = Math.sign(l.y), i = rim(c, l.x); g.box(l.x, l.y, Z - 0.75, l.l, l.w, 0.75, st, o.planks, o.kind); y.under(disc(l.x, l.y, l.l * 0.6, l.w * 0.6, 4), Z - 0.75); for (const k of [-0.42, 0, 0.42]) g.tube([l.x + l.l * k, s * wall(l.x, 11), Z - 5], [l.x + l.l * k, l.y + s * l.w * 0.3, Z - 0.8], 0.3, 0.2, st, 6); two((k) => g.box(l.x + k * l.l * 0.48, s * (i - 0.5), y.z(l.x), 0.7, 0.7, Z - y.z(l.x) - 0.1, st, st)); } else { g.box(l.x, l.y, Z, l.l, l.w, 0.02, DK, DK); g.box(l.x, l.y, Z, l.l - 0.3, l.w - 0.3, 0.035, st, shade(o.planks, 0.93), o.kind); } }
+  // Lifts: a dark seam round a plate. One at the edge leaves a gap; the deck layer draws it.
+  for (const l of D.lifts) { if (!overSide(D, l)) { g.box(l.x, l.y, Z, l.l, l.w, 0.02, DK, DK); g.box(l.x, l.y, Z, l.l - 0.3, l.w - 0.3, 0.035, st, shade(o.planks, 0.93), o.kind); } }
   for (const [a, b, s, w] of o.walk) { const n = Math.max(1, Math.round((b - a) / 9)); for (let i = 0; i < n; i++) { const x0 = a + ((b - a) * i) / n, x1 = a + ((b - a) * (i + 1)) / n, r0 = rim(c, x0), r1 = rim(c, x1), q: P2[] = [[x0, s * (r0 - 0.5)], [x1, s * (r1 - 0.5)], [x1, s * (r1 + w)], [x0, s * (r0 + w)]]; y.plat(q, o.gz, { rail: 'none', t: 0.18, grate: true });
     for (const h of [0.5, 1]) g.tube([x0, s * (r0 + w - 0.05), o.gz + h], [x1, s * (r1 + w - 0.05), o.gz + h], 0.035, 0.035, shade(st, 1.15), 4); for (let k = 0; k <= 3; k++) { const x = x0 + ((x1 - x0) * k) / 3, r = r0 + ((r1 - r0) * k) / 3 + w - 0.05; g.tube([x, s * r, o.gz], [x, s * r, o.gz + 1], 0.035, 0.035, shade(st, 1.15), 4); if (k < 3) g.tube([x + 0.4, s * wall(x, o.gz - 2.2), o.gz - 2.2], [x + 0.4, s * (r - 0.3), o.gz - 0.15], 0.11, 0.09, st, 5); } } }
   // Sponsons grow out of the side below each gun.
