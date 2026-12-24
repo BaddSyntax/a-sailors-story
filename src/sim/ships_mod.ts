@@ -1,4 +1,5 @@
 import { cls, pair } from './shipdef.ts';
+import { form } from './shape.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 
 const one = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z, face, arc, b });
@@ -6,7 +7,7 @@ const one = (w: string, x: number, y: number, z: number, face: number, arc: numb
 const two = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string) => pair(w, x, y, z, face, arc, b).map((m) => ({ ...m, b }));
 
 const nimitzHull = [[0, 0.72, 0.3, 11], [0.02, 0.8, 0.45, 11], [0.08, 0.92, 0.72, 11], [0.18, 1, 0.93, 11], [0.3, 1, 1, 11], [0.6, 1, 1, 11], [0.72, 0.96, 0.86, 11.4], [0.82, 0.8, 0.58, 12.6], [0.9, 0.62, 0.3, 14.4], [0.96, 0.46, 0.1, 16], [0.99, 0.3, 0.02, 17], [1, 0.05, 0, 17.4]];
-const lbHull = [[0, 0.3, 0.12, 6.3], [0.015, 0.46, 0.26, 6.3], [0.06, 0.64, 0.5, 6.3], [0.14, 0.82, 0.74, 6.3], [0.26, 0.97, 0.94, 6.3], [0.4, 1, 1, 6.3], [0.56, 1, 0.97, 6.3], [0.66, 0.95, 0.84, 6.4], [0.76, 0.8, 0.6, 6.6], [0.85, 0.58, 0.35, 7.2], [0.92, 0.37, 0.16, 8.6], [0.97, 0.18, 0.05, 9.8], [1, 0.015, 0, 10.6]];
+const lbHull = form({ bow: 0.42, run: 0.24, stern: 0.6, swl: 0.4, z: [6.9, 6.6, 9.2], full: 2, flare: 0.6 });
 const sprHull = [[0, 0.74, 0.62, 4.4], [0.02, 0.78, 0.68, 4.4], [0.08, 0.88, 0.82, 4.4], [0.142, 0.94, 0.9, 4.4], [0.146, 0.95, 0.91, 7.2], [0.28, 1, 0.99, 7.2], [0.5, 1, 1, 7.2], [0.62, 0.98, 0.93, 7.2], [0.72, 0.9, 0.74, 7.5], [0.81, 0.74, 0.5, 8.1], [0.89, 0.52, 0.27, 8.8], [0.95, 0.29, 0.1, 9.4], [0.985, 0.11, 0.02, 9.8], [1, 0.015, 0, 9.9]];
 const phmHull = [[0, 0.84, 0.72, 2.3], [0.08, 0.92, 0.8, 2.3], [0.3, 1, 0.86, 2.45], [0.5, 1, 0.82, 2.65], [0.65, 0.94, 0.66, 2.9], [0.78, 0.76, 0.42, 3.2], [0.88, 0.5, 0.2, 3.5], [0.95, 0.26, 0.06, 3.7], [1, 0.03, 0, 3.8]];
 const kirovHull = [[0, 0.85, 0.5, 7.1], [0.01, 0.93, 0.58, 7.1], [0.04, 0.965, 0.7, 7.1], [0.1, 0.98, 0.83, 7.1], [0.142, 0.99, 0.88, 7.1], [0.16, 1, 0.9, 9.5], [0.3, 1, 0.98, 9.5], [0.45, 1, 1, 9.5], [0.6, 1, 0.94, 9.5], [0.65, 0.99, 0.88, 9.5], [0.7, 0.965, 0.79, 9.7], [0.75, 0.92, 0.68, 10.1], [0.8, 0.85, 0.55, 10.7], [0.85, 0.75, 0.4, 11.6], [0.9, 0.61, 0.25, 12.8], [0.94, 0.45, 0.13, 13.9], [0.97, 0.28, 0.055, 14.8], [0.985, 0.17, 0.02, 15.2], [1, 0.02, 0, 15.6]];
@@ -32,11 +33,11 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 270.43, B: 32.96, T: 11.5, std: 48425, full: 57500, speed: 32.5, power: '212,000 shp, 4 shafts', crew: 1518, range: '14,800 nm at 20 kts', belt: 307, deck: 152, turret: 495, tds: 0.55, hull: iowaHull, citadel: [-78, 68], superstr: [-56, 29, 9.5, 21], eye: 40, top: 52, turn: 745, accel: 0.05,
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 42, fc: false }, { name: 'Mk 13 fire control', range: 41, h: 35, fc: true }], airR: 330, ecm: 0.42, chaff: 40, decoys: 4, defense: 1.5, searchlights: 2, smoke: false,
     mounts: [
-      one('us16_50', 59.5, 0, 7.9, 0, 150, 'main'), one('us16_50', 39, 0, 11, 0, 150, 'main'), one('us16_50', -64, 0, 7, 180, 150, 'main'),
-      ...pair('us5_38t', 10, 12.2, 9.4, 90, 80, 'sec'), ...pair('us5_38t', 0.5, 10.2, 12.2, 90, 80, 'sec'), ...pair('us5_38t', -31, 12.2, 9.4, 90, 80, 'sec'),
-      ...two('tasm', -12.5, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -20, 9.4, 12.5, 90, 180, 'tlam'), ...two('tasm', -42.6, 7.7, 12.5, 90, 180, 'tlam'), ...two('tasm', -48.6, 5.9, 12.5, 90, 180, 'tlam'),
-      ...two('harpoon', -27.5, 7.8, 15.2, 90, 180, 'ssm'), ...two('harpoon', -32, 7.8, 15.2, 90, 180, 'ssm'),
-      ...pair('phalanx', 21, 6.6, 20.6, 60, 120, 'ciws'), ...pair('phalanx', -26, 9.2, 15.2, 110, 110, 'ciws'),
+      one('us16_50', 61.2, 0, 7.2, 0, 150, 'main'), one('us16_50', 40.2, 0, 10.2, 0, 150, 'main'), one('us16_50', -66.4, 0, 6.8, 180, 150, 'main'),
+      ...pair('us5_38t', 10.6, 10.2, 11.2, 90, 80, 'sec'), ...pair('us5_38t', 1.6, 12.2, 8.7, 90, 80, 'sec'), ...pair('us5_38t', -9, 10.2, 11.2, 90, 80, 'sec'),
+      ...two('tasm', -14.6, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -19.1, 5.2, 13.2, 90, 180, 'tlam'), ...two('tasm', -41, 5.2, 10.84, 90, 180, 'tlam'), ...two('tasm', -47.2, 5.2, 10.84, 90, 180, 'tlam'),
+      ...two('harpoon', -29, 7.6, 13.2, 90, 180, 'ssm'), ...two('harpoon', -33.2, 7.6, 13.2, 90, 180, 'ssm'),
+      ...pair('phalanx', 12.2, 7, 18.22, 60, 120, 'ciws'), ...pair('phalanx', -24.8, 9, 15.42, 110, 110, 'ciws'),
     ],
   }, { ...US, main: '16" main battery', sec: '5" secondary' }),
 
@@ -56,8 +57,8 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 219.9, B: 22.3, T: 7.3, std: 15111, full: 16602, speed: 30.5, power: '80,000 shp, 2 reactors, 2 shafts', crew: 958, range: 'Unlimited by fuel', belt: 0, deck: 0, turret: 0, tds: 0.1, hull: lbHull, citadel: [-60, 60], superstr: [-66, 48, 6, 20], eye: 32, top: 50, turn: 900, accel: 0.07,
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 44, fc: false }, { name: 'SPG-49 fire control', range: 45, h: 36, fc: true }], airR: 370, sonar: { active: 9000, passive: 15000 }, ecm: 0.42, chaff: 40, decoys: 4, defense: 5, noise: 1, searchlights: 0, smoke: false,
     mounts: [
-      one('sm2er', 79, 0, 6.9, 0, 150, 'smf'), one('sm2er', 52, 0, 10.2, 0, 145, 'smf'), ...two('tasm', -80, 4.2, 6.6, 90, 180, 'tlam'), ...two('harpoon', -69.5, 4.6, 6.6, 90, 180, 'ssm'), one('asroc', -5.5, 0, 9.9, 90, 180, 'asroc'),
-      ...pair('us5_38s', -22, 8.2, 6.5, 90, 80, 'gun'), ...pair('phalanx', -57, 4.4, 14.6, 120, 120, 'ciws'), ...two('mk32', 24, 9.6, 6.5, 90, 70, 'tt'),
+      one('sm2er', 79, 0, 7.4, 0, 150, 'smf'), one('sm2er', 52.4, 0, 10.2, 0, 145, 'smf'), ...two('tasm', -76, 3.6, 6.8, 90, 180, 'tlam'), ...two('harpoon', -61.6, 2.2, 14.5, 90, 180, 'ssm'), one('asroc', -7.8, 0, 9.7, 90, 180, 'asroc'),
+      ...pair('us5_38s', -22, 8.6, 6.9, 90, 80, 'gun'), ...pair('phalanx', -56.6, 4.2, 14.5, 120, 120, 'ciws'), ...two('mk32', 45, 8, 6.75, 90, 70, 'tt'),
     ],
   }, { ...US, smf: 'Standard SM-2ER', gun: '5" guns' }),
 
@@ -67,8 +68,8 @@ export const fleet3 = (iowaHull: number[][]): Record<string, ShipClass> => ({
     L: 171.7, B: 16.76, T: 6.3, std: 6156, full: 8040, speed: 32.5, power: '80,000 shp, 4 gas turbines, 2 shafts', crew: 324, range: '6,000 nm at 20 kts', air: [['sh60', 2]], belt: 0, deck: 0, turret: 0, tds: 0, hull: sprHull, citadel: [-40, 40], superstr: [-52, 36, 7.5, 16], eye: 26, top: 46, turn: 780, accel: 0.16,
     radar: [{ name: 'SPS-55 surface search', range: 45, h: 36, fc: false }, { name: 'SPQ-9A fire control', range: 37, h: 32, fc: true }], airR: 250, sonar: { active: 18000, passive: 24000 }, tow: { name: 'SQR-19 towed array', gain: 2.5, max: 16 }, ecm: 0.45, chaff: 36, decoys: 6, defense: 2, noise: 0.4, searchlights: 0, smoke: false,
     mounts: [
-      one('us5_54', 54.5, 0, 8.6, 0, 150, 'gun'), one('us5_54', -73, 0, 4.7, 180, 150, 'gun'), one('tasm61', 40.5, 0, 7.55, 0, 180, 'tlam'), one('vlasroc', 40.5, 0, 7.56, 0, 180, 'asroc'), one('ssparrow', -60.5, 0, 9.6, 180, 150, 'sam'),
-      ...two('harpoon', -3.6, 3.2, 10.6, 90, 180, 'ssm'), one('phalanx', 31, -4.4, 19, 50, 150, 'ciws'), one('phalanx', -27, 4.6, 19, -120, 150, 'ciws'), ...two('mk32', -64.5, 6.4, 4.7, 90, 60, 'tt'),
+      one('us5_54', 55, 0, 8.45, 0, 150, 'gun'), one('us5_54', -72.4, 0, 4.6, 180, 150, 'gun'), one('tasm61', 40.8, 0, 7.75, 0, 180, 'tlam'), one('vlasroc', 40.8, 0, 7.76, 0, 180, 'asroc'), one('ssparrow', -58.6, 0, 7.4, 180, 145, 'sam'),
+      ...two('harpoon', 0.6, 2.6, 12.9, 90, 180, 'ssm'), one('phalanx', 21.6, -4.8, 16.25, 60, 145, 'ciws'), one('phalanx', -26.2, 4.8, 16.25, -120, 145, 'ciws'), ...two('mk32', -44, 6.2, 4.5, 90, 45, 'tt'),
     ],
   }, { ...US, gun: '5" guns' }),
 

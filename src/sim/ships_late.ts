@@ -3,6 +3,9 @@ import type { MountDef, ShipClass } from './shipdef.ts';
 import { sh } from './ships_mod.ts';
 
 /* Missile-age ships that brought weapons the earlier classes lacked, up to the present day. */
+/** Four-cell launch modules in line along both deck edges. */
+const LOAD: Record<string, string> = { mk57: 'essm', mk57sm2: 'sm2', mk57mst: 'mst', mk57asr: 'asroc' };
+const edge = (at: number[][], w: string[]) => at.flatMap(([x, y], i) => both(w[i], x, y, 0, 0, 180, LOAD[w[i]], true));
 const L = {
   gun: 'Main gun', main: '6" guns', sec: '5" guns', g3: '3" guns', aa: '20 mm guns', ciws: 'Phalanx', keeper: 'Goalkeeper', kash: 'Palash guns', cn: '30 mm CIWS', laser: 'HELIOS laser', ak: 'AK-630',
   talos: 'Talos', terrier: 'Terrier', slug: 'Sea Slug', cat: 'Sea Cat', volna: 'Volna (SA-N-1)', shtorm: 'Shtorm (SA-N-3)', osa: 'Osa-M (SA-N-4)', klinok: 'Kinzhal (SA-N-9)', kortik: 'Kortik missiles', redut: 'Redut', sm2: 'Standard SM-2MR', sm6: 'Standard SM-6', essm: 'Evolved Sea Sparrow', ram: 'Rolling Airframe Missile', a30: 'Aster 30', a15: 'Aster 15', hq9: 'HHQ-9B', hq10: 'HHQ-10',
@@ -17,15 +20,15 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'littlerock', name: 'USS Little Rock', cls: 'Galveston class', nation: 'USA', era: C, type: 'CG', year: 1965,
     blurb: 'A 1944 gun cruiser with her after half torn off and rebuilt as a magazine for 46 Talos, a ramjet missile the length of a bus. Off Vietnam, Talos from other cruisers brought down MiGs a hundred kilometres inland.',
     L: 186, B: 20.2, T: 7.8, std: 10670, full: 15142, speed: 31.6, power: '100,000 shp steam, 4 shafts', crew: 1395, range: '8,000 nm at 15 kts', ...none, belt: 127, deck: 51, turret: 165, tds: 0.1,
-    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.44, z: [6.4, 6.8, 10] }), citadel: [-46, 50], superstr: [-38, 38, 6.4, 16], eye: 30, top: 50, turn: 640, accel: 0.07, radar: [r('SPS-10 surface search', 42, 34), r('SPG-49 guidance', 40, 22, true)], airR: 350, ecm: 0.22, chaff: 8, defense: 2, noise: 1.2, searchlights: 2,
-    mounts: [on('us6_47', 57, 0, 0.6, 0, 148, 'main'), on('us5_38t', 45, 0, 3.2, 0, 145, 'sec'), on('talos', -68, 0, 0.6, 180, 150, 'talos')],
+    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.44, z: [7.5, 6.5, 9.1] }), citadel: [-46, 50], superstr: [-38, 38, 6.4, 16], eye: 30, top: 50, turn: 640, accel: 0.07, radar: [r('SPS-10 surface search', 42, 34), r('SPG-49 guidance', 40, 22, true)], airR: 350, ecm: 0.22, chaff: 8, defense: 2, noise: 1.2, searchlights: 2,
+    mounts: [on('us6_47', 57.4, 0, 0.5, 0, 148, 'main'), { ...on('us5_38t', 46.4, 0, 0, 0, 145, 'sec'), z: 9.9 }, on('talos', -64, 0, 0.6, 180, 150, 'talos')],
   }, L),
   leahy: build({
     id: 'leahy', name: 'USS Leahy', cls: 'Leahy class', nation: 'USA', era: C, type: 'CG', year: 1967,
     blurb: 'The first American warship with no main guns at all: a Terrier launcher at each end, forty missiles apiece, and faith that nothing would ever get close.',
     L: 162.5, B: 16.6, T: 7.6, std: 5670, full: 7800, speed: 32.7, power: '85,000 shp steam, 2 shafts', crew: 396, range: '8,000 nm at 20 kts', ...none,
-    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.48, z: [5, 6.4, 10.4], step: [0.2, 5] }), citadel: [-38, 36], superstr: [-42, 38, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.13, radar: [r('SPS-10 surface search', 42, 33), r('SPG-55 guidance', 38, 18, true)], airR: 330, sonar: { active: 11000, passive: 10000 }, ecm: 0.26, chaff: 12, decoys: 4, defense: 3, noise: 0.8,
-    mounts: [{ ...on('terrier', 53, 0, 0.5, 0, 145, 'terrier'), rounds: 40 }, on('asroc', 42.5, 0, 0.5, 0, 140, 'asroc'), { ...on('terrier', -57, 0, 0.5, 180, 145, 'terrier'), rounds: 40 }, ...both('us3_50t', -5, 6.4, 3.4, 90, 85, 'g3'), ...both('mk32', 14, 7, 0.2, 90, 60, 'tt', true)],
+    hull: form({ bow: 0.46, run: 0.26, stern: 0.6, swl: 0.48, z: [4.6, 6.4, 9.9], step: [0.16, 4.6] }), citadel: [-38, 36], superstr: [-42, 38, 6, 13], eye: 25, top: 42, turn: 700, accel: 0.13, radar: [r('SPS-10 surface search', 42, 33), r('SPG-55 guidance', 38, 18, true)], airR: 330, sonar: { active: 11000, passive: 10000 }, ecm: 0.26, chaff: 12, decoys: 4, defense: 3, noise: 0.8,
+    mounts: [{ ...on('terrier', 46, 0, 0.5, 0, 145, 'terrier'), rounds: 40 }, on('asroc', 29.4, 0, 0.1, 0, 140, 'asroc'), { ...on('terrier', -61, 0, 0.5, 180, 145, 'terrier'), rounds: 40 }, ...both('us3_50t', -10.4, 6.2, 0, 90, 85, 'g3').map((m) => ({ ...m, z: 9.1 })), ...both('mk32', 16, 7.2, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, L),
   antrim: build({
     id: 'antrim', name: 'HMS Antrim', cls: 'County class', nation: 'Britain', era: C, type: 'DD', year: 1982,
@@ -80,8 +83,8 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'avenger', name: 'USS Avenger', cls: 'Avenger class', role: 'Mine countermeasures ship', nation: 'USA', era: C, type: 'DD', year: 1991,
     blurb: 'Oak and fir under a plastic skin, so that a magnetic mine will not notice her. She finds them one at a time with a high-frequency sonar and sends a small robot to blow them up.',
     L: 68.4, B: 11.9, T: 3.7, std: 1195, full: 1379, speed: 14, power: '2,400 shp diesel, 2 shafts', crew: 84, range: '2,500 nm at 10 kts', ...none,
-    hull: form({ bow: 0.42, run: 0.24, stern: 0.78, swl: 0.62, z: [3.2, 3.6, 7] , step: [0.4, 3.4] }), citadel: [-12, 12], superstr: [-14, 18, 4.2, 9], eye: 15, top: 25, turn: 240, accel: 0.08, radar: [r('SPS-55 surface search', 34, 20)], airR: 20, sonar: { active: 1500, passive: 1500 }, sweep: { w: 240, max: 10, kinds: ['contact', 'influence'], hunt: 900 }, ecm: 0.1, noise: 0.25, searchlights: 2,
-    mounts: [...both('us50t', 12, 4.8, 3, 70, 95, 'mg', true), ...both('us50t', -13, 3.8, 3, 120, 95, 'mg', true)],
+    hull: form({ bow: 0.42, run: 0.24, stern: 0.78, swl: 0.62, z: [3.3, 3.5, 6] }), citadel: [-12, 12], superstr: [-14, 18, 4.2, 9], eye: 15, top: 25, turn: 240, accel: 0.08, radar: [r('SPS-55 surface search', 34, 20)], airR: 20, sonar: { active: 1500, passive: 1500 }, sweep: { w: 240, max: 10, kinds: ['contact', 'influence'], hunt: 900 }, ecm: 0.1, noise: 0.25, searchlights: 2,
+    mounts: [...both('us50t', 6, 5, 0, 70, 95, 'mg', true), ...both('us50t', -12.6, 4.6, 0, 120, 95, 'mg', true)].map((m) => ({ ...m, z: 6.32 })),
   }, L),
 
   neustrashimy: build({
@@ -95,16 +98,16 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'preble', name: 'USS Preble', cls: 'Arleigh Burke class, Flight IIA', nation: 'USA', era: M, type: 'DD', year: 2024,
     blurb: 'The first destroyer to carry a laser as part of her armament: HELIOS, bolted on ahead of the bridge, burns down drones for the price of the fuel. Behind it are 96 launch cells.',
     L: 155.3, B: 20.1, T: 6.3, std: 6900, full: 9200, speed: 31, power: '100,000 shp, 4 gas turbines, 2 shafts', crew: 320, range: '4,400 nm at 20 kts', air: [['sh60', 2]], ...none, turret: 5,
-    hull: form({ bow: 0.48, run: 0.24, stern: 0.74, swl: 0.62, z: [6, 6.8, 11.4], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-52, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17, radar: [r('SPS-73 surface search', 45, 36), r('SPY-1D(V)', 42, 18, true)], airR: 420, sonar: { active: 20000, passive: 26000 }, ecm: 0.58, chaff: 48, decoys: 8, defense: 8, noise: 0.3,
-    mounts: [on('us5_62', 55, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 42, 0, 0.6, 'sm2'), vls('sm6', -40, 1.8, 6.4, 'sm6'), vls('essm', -40, 0, 6.4, 'essm'), vls('mst', -40, -1.8, 6.4, 'mst'), on('helios', 31.4, 0, 3.1, 0, 130, 'laser'), on('phalanx', -48, 0, 6.6, 180, 140, 'ciws'), ...both('mk32', -20, 8.4, 3.2, 90, 60, 'tt', true)],
+    hull: form({ bow: 0.48, run: 0.24, stern: 0.74, swl: 0.62, z: [6.2, 6.2, 9.5], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-52, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17, radar: [r('SPS-73 surface search', 45, 36), r('SPY-1D(V)', 42, 18, true)], airR: 420, sonar: { active: 20000, passive: 26000 }, ecm: 0.58, chaff: 48, decoys: 8, defense: 8, noise: 0.3,
+    mounts: [on('us5_62', 49, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 40.2, 0, 0.35, 'sm2'), ...([['sm6', -37.29, 1.6, 'sm6'], ['essm', -42.53, 1.6, 'essm'], ['mst', -37.29, -0.84, 'mst'], ['mst', -37.29, -2.36, 'mst'], ['asrocm', -42.53, -1.6, 'asroc']] as const).map(([w, x, yy, b]) => ({ ...vls(w, x, yy, 0, b), z: 11.92 })), { ...on('helios', 31.2, 0, 0, 0, 130, 'laser'), z: 12.85 }, { ...on('phalanx', -47.6, 0, 0, 180, 140, 'ciws'), z: 13.1 }, ...both('mk32', -3, 7.6, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, { ...L, gun: '5" gun' }),
   zumwalt: build({
     id: 'zumwalt', name: 'USS Zumwalt', cls: 'Zumwalt class', nation: 'USA', era: M, type: 'DD', year: 2019,
     blurb: 'Fifteen thousand tons that show up on radar as a fishing boat. Built round two 155 mm guns whose guided shells cost so much that nobody bought any; she fires plain ones here.',
     L: 185.9, B: 24.6, T: 8.4, std: 14000, full: 15995, speed: 30, power: '105,000 shp, gas turbines with electric drive, 2 shafts', crew: 175, range: '6,000 nm at 15 kts', air: [['sh60', 1]], ...none, turret: 5,
-    hull: form({ bow: 0.6, run: 0.12, stern: 0.72, swl: 0.8, z: [6.6, 7.6, 8], full: 1.5, flare: 1.15 }), citadel: [-46, 40], superstr: [-50, 22, 7.4, 20], eye: 26, top: 31, turn: 760, accel: 0.12, radar: [r('SPY-3 multi-function', 45, 24, true)], airR: 300, sonar: { active: 12000, passive: 22000 }, tow: { name: 'SQR-20 towed array', gain: 2.6, max: 16 }, ecm: 0.72, chaff: 48, decoys: 6, defense: 6, noise: 0.18,
-    mounts: [on('us155', 53, 0, 0.1, 0, 150, 'gun'), on('us155', 36, 0, 0.1, 0, 145, 'gun'), ...both('essm', 24, 8.4, 0.1, 0, 180, 'essm', true), ...both('mst', -58, 7.6, 0.1, 0, 180, 'mst', true), ...both('sm2c', -72, 5.4, 0.1, 0, 180, 'sm2', true).map((m) => ({ ...m, rounds: 12 }))],
-  }, { ...L, gun: '155 mm guns' }),
+    hull: form({ bow: 0.6, run: 0.12, stern: 0.86, swl: 0.9, z: [7.4, 7.6, 8], full: 1.8, flare: 1.15 }).map(([t, d, w, z]) => [t, d * 0.88, w, z]), citadel: [-46, 40], superstr: [-50, 22, 7.4, 20], eye: 26, top: 31, turn: 760, accel: 0.12, radar: [r('SPY-3 multi-function', 45, 24, true)], airR: 300, sonar: { active: 12000, passive: 22000 }, tow: { name: 'SQR-20 towed array', gain: 2.6, max: 16 }, ecm: 0.72, chaff: 48, decoys: 6, defense: 6, noise: 0.18,
+    mounts: [on('us155', 45.4, 0, 0.1, 0, 150, 'gun'), on('us155', 28.8, 0, 0.1, 0, 145, 'gun'), ...edge([[47, 4.75], [42.5, 5.45], [38, 6.1], [33.5, 6.65], [29, 7.15], [24.5, 7.6]], ['mk57', 'mk57sm2', 'mk57mst', 'mk57sm2', 'mk57mst', 'mk57']), ...edge([[-55, 9.3], [-59.5, 9.3], [-64, 9.3], [-68.5, 9.2]], ['mk57sm2', 'mk57asr', 'mk57mst', 'mk57sm2']), ...both('us30', -44.8, 5.4, 0, 135, 130, 'us30').map((m) => ({ ...m, z: 13.9 }))],
+  }, { ...L, gun: '155 mm guns', us30: '30 mm guns' }),
   sachsen: build({
     id: 'sachsen', name: 'Sachsen', cls: 'Sachsen class (F124)', role: 'Air defense frigate', nation: 'Germany', era: M, type: 'DD', year: 2006,
     blurb: 'A cruiser\'s radar on a frigate\'s hull. SM-2 for the long shots, Sea Sparrow for the middle, and 42 small RAM missiles for whatever is left.',

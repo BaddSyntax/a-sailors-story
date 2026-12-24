@@ -7,7 +7,6 @@ import { crt, digits, dish, heliDeck, lattice, panel, pit, tower, whip, windows 
 import { DK, WHITE, finish, lay, quad, two } from './kit.ts';
 import type { Entry } from './kit.ts';
 import { Yard } from './yard.ts';
-import { bunkerhill, knox, perry } from './hulls_escort.ts';
 import { bremen, broadsword, exeter } from './hulls_nato.ts';
 import { krivak } from './hulls_rus.ts';
 import { osa, tarantul } from './hulls_rus3.ts';
@@ -24,7 +23,7 @@ export const net = (y: Yard, x0: number, x1: number, z: number) => two((s) => { 
 export const ball = (y: Yard, x: number, yy: number, z: number, r: number) => { y.g.cyl(x, yy, z, z + r * 0.9, r * 0.8, r * 0.95, y.p.steel, null); dome(y.g, x, yy, z + r * 0.85, r, r * 1.25, WHITE); };
 const e = (f: Entry['f'], paint: string, funnels: V3[] = []): Entry => ({ f, paint, funnels });
 export const HULLS_CW: Record<string, Entry> = {
-  bunkerhill: e(bunkerhill, 'usn80', [[9.6, 2, 20], [-17.6, -2, 20]]), perry: e(perry, 'usn80', [[-13.6, 0, 15]]), knox: e(knox, 'usn80', [[-5, 0, 20]]),
+  
   exeter: e(exeter, 'rn80', [[-9.6, 0, 15.8]]), broadsword: e(broadsword, 'rn80', [[-9.8, 0, 17.8]]), bremen: e(bremen, 'rn80', [[-6.3, 3, 15.2], [-6.3, -3, 15.2]]), slava: e(slava, 'ussr', [[-18.5, 3.8, 21.4], [-18.5, -3.8, 21.4]]), kara: e(kara, 'ussr', [[-18.6, 0, 20]]), krivak: e(krivak, 'ussr', [[-17, 0, 11.4]]),
   osa: e(osa, 'ussr'), tarantul: e(tarantul, 'ussr'),
 };

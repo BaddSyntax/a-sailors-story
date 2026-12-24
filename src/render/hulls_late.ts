@@ -12,7 +12,6 @@ import type { Entry } from './kit.ts';
 import { GLASS, around, house, ladder, openRail, platform, sym } from './fittings.ts';
 import { ball, canisters, net } from './hulls_cw.ts';
 import { doorsAft, glaze, sideNo, slab } from './hulls_escort.ts';
-import { arleighburke } from './hulls_big.ts';
 import type { Yard } from './yard.ts';
 
 const PALE = hex(0xd6d9d6), BLK = hex(0x1b1e20), ARR = hex(0x596267);
@@ -128,6 +127,6 @@ export function nanchang(c: ShipClass) {
 }
 
 export const HULLS_LATE: Record<string, Entry> = {
-  preble: { f: arleighburke, paint: 'usn80', funnels: [[4.7, 0, 21.4], [-14.6, 0, 21.4]] }, sachsen: { f: sachsen, paint: 'bund', funnels: [[-8.6, 0, 18]] }, dezeven: { f: dezeven, paint: 'bund', funnels: [[-5.2, 0, 18.2]] }, gorshkov: { f: gorshkov, paint: 'ussr', funnels: [[-17, 0, 13.6]] },
+  sachsen: { f: sachsen, paint: 'bund', funnels: [[-8.6, 0, 18]] }, dezeven: { f: dezeven, paint: 'bund', funnels: [[-5.2, 0, 18.2]] }, gorshkov: { f: gorshkov, paint: 'ussr', funnels: [[-17, 0, 13.6]] },
   neustrashimy: { f: neustrashimy, paint: 'ussr', funnels: [[4, 0, 13.8], [-16.6, 0, 12.8]] }, nanchang: { f: nanchang, paint: 'plan', funnels: [[3.4, 0, 20.8], [-13, 0, 20]] },
 };

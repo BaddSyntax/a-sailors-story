@@ -1,7 +1,7 @@
 import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
-import { antrim, leahy, leander } from './hulls_nato.ts';
+import { antrim, leander } from './hulls_nato.ts';
 import { kashin, kronstadt } from './hulls_rus2.ts';
 import { grisha } from './hulls_rus3.ts';
 import { dome } from './mounts_mod.ts';
@@ -87,37 +87,19 @@ function mogami(c: ShipClass) {
 }
 
 // ---- Cold War ----------------------------------------------------------------------------
-function littlerock(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'usn80', side: USN8, deck: USD8, kind: K.DECK, rake: [4, 3] }), z = d(0); y.tier(-52, 36, 8, 6.6, z, z + 2.6, { ch: 1.8 }); y.tier(8, 38, 6.4, 5, d(26) + 0.2, d(26) + 5.2, { ch: 1.6 }); const t = bridge(y, 18, 35, 4.8, d(26) + 5.2, 2, 2.6); mk34(y, 22, t, 1.4); mk37(y, 31, t - 2.6, 0.8); for (const x of [8, -9]) { y.funnel(x, z + 2.4, 23, 2.6, 1.8, 0.4, 1.2); y.tier(x - 3.6, x + 3.6, 3.4, 3.4, z + 2.6, z + 5.4, { ch: 0.8 }); }
-  lattice(y, 14.6, 0, z + 5, 34, 3, 1.4, 6); y.mast(14.6, 33, 48, [[40, 4], [36, 5]], 0); panel(y, 16, 0, 34.6, 7, 3.6, 0.15, 0.3); lattice(y, -1.6, 0, z + 2.6, 32, 2.8, 1.3, 6); g.cyl(-1.6, 0, 32, 32.6, 2.6, 2.6, p.steel, p.roof); panel(y, -1.6, 0, 33.2, 8, 3, 0.2, 0.8); lattice(y, -25, 0, z + 2.6, 28, 2.6, 1.3, 5); panel(y, -25, 0, 29, 6, 5.4, 0.25, 0.1);
-  // The two Talos guidance radars and the long missile house.
-  for (const x of [-34, -42]) { g.cyl(x, 0, z + 2.4, z + 8 - (x < -38 ? 2.4 : 0), 1.9, 1.7, p.steel, p.roof); dish(y, x, 0, z + 8 - (x < -38 ? 2.4 : 0), 2, Math.PI, 1.2); } y.tier(-60, -46, 6.4, 6.4, d(-52), d(-52) + 3.6, { ch: 1 }); two((s) => { boats(y, [], 0, 0); y.boat(1, s * 7.2, z + 2.9, 8.6, 2.6); crt(y, -14, s * 5, z + 2.6); whip(y, -30, s * 6, z + 2.6, 9); }); heliDeck(y, -84, d(-84) + 0.05, 5); digits(g, '4', 84, 0, d(84) + 0.1, 3, WHITE); vents(y, [3, -16], 3, z + 2.6); return finish(y, [-26, 24, 2.6], { water: 74, keep: [[-84, 0, 8]] });
-}
 function soviet(c: ShipClass, o: { fore: [number, number, number, number]; funnels: number[]; towers: [number, number][]; guide: [number, number, number][]; aft: [number, number, number, number]; deck?: boolean; heli?: number; num: string }) {
   const { y, g, p, d } = lay(c, { paint: 'ussr', side: SOV, deck: SOVD, rake: [6, 1.2] }), z = d(0), [f0, f1, fw, fh] = o.fore, [a0, a1, aw, ah] = o.aft; y.tier(a0, f1, fw * 1.1, fw * 0.95, z, z + 2.7, { ch: 1.2 }); y.tier(f0, f1 - 1, fw, fw * 0.82, z + 2.7, z + fh, { ch: 1.1 }); windows(y, f1 - 9, f1 - 1, fw * 0.82, z + fh - 1.6); y.tier(a0, a1, aw, aw, z + 2.7, z + ah, { ch: 0.8 });
   for (const x of o.funnels) { stackGT(y, x, 0, z + 2.5, z + 9.4, fw * 0.66, fw * 0.5, 2); } for (const [x, h] of o.towers) { lattice(y, x, 0, z + 2.6, z + h, 2.4, 1.1, 5); panel(y, x, 0, z + h + 0.7, 6.4, 2.8, 0.2, x > 0 ? 0.2 : 0.7); y.mast(x - 1.2, z + h - 1, z + h + 9, [[z + h + 5, 2.6]], 0); }
   for (const [x, h, r] of o.guide) { g.cyl(x, 0, z + 2.6, z + h, r * 0.9, r * 0.75, p.steel, p.roof); dish(y, x, 0, z + h, r, x > 0 ? 0 : Math.PI, 0.9); two((s) => dish(y, x + (x > 0 ? 0.8 : -0.8), s * r * 0.9, z + h - 0.6, r * 0.5, x > 0 ? 0 : Math.PI, 0.6)); }
   if (o.heli) { heliDeck(y, o.heli, d(o.heli) + 0.05, 5.4, GOLD); net(y, o.heli - 8, o.heli + 8, d(o.heli)); } two((s) => { y.boat((o.funnels[0] + (o.funnels[1] ?? o.funnels[0] - 8)) / 2, s * fw * 1.2, z + 1, 8, 2.4); crt(y, f0 + 2, s * fw * 0.8, z + fh); whip(y, f0 + 5, s * fw * 0.86, z + fh, 9); y.light(f1 - 3, s * fw * 0.7, z + fh); g.box(a0 + 4, s * aw * 0.6, z + ah, 1.6, 1.4, 1.6, p.steel, p.roof); }); rafts(y, [a1 + 2, f0 - 2], fw * 0.95, z + 2.8); digits(g, o.num, c.L * 0.33, 0, d(c.L * 0.33) + 0.1, 2.2, WHITE); return finish(y, [o.towers[o.towers.length - 1][0] - 1.4, z + 13, 2.3], { water: c.L * 0.41, keep: o.heli ? [[o.heli, 0, 8]] : [] });
 }
-function avenger(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'usn80', side: USN8, deck: USD8, rake: [4, 0.6] }), z = d(4), za = d(-20); y.tier(-15, 17, 5, 4.2, d(2), d(2) + 2.9, { ch: 1 }); y.tier(1, 15, 4.4, 3.6, z + 2.8, z + 5.6, { ch: 0.9 }); windows(y, 6, 15, 3.6, z + 4.2); dome(g, 10, 0, z + 5.6, 1, 1.3, WHITE); y.funnel(-5, z + 2.6, z + 9.4, 2, 1.8, 0.3, 1); g.tube([1.6, 0, z + 5], [1.6, 0, z + 19], 0.7, 0.25, p.steel, 9); y.mast(1.6, z + 16, z + 21, [[z + 14, 2.6]], 0); dish(y, 2.4, 0, z + 11, 0.6, 0.3, 0.6);
-  // Disposal vehicle, sweep reels, cranes and orange floats on the working deck.
-  for (const x of [-18, -22]) g.tube([x, -2.2, za + 1.4], [x, 2.2, za + 1.4], 1.2, 1.2, hex(0x2c2d2c), 18); two((s) => { y.crane(-26, s * 3.6, za, 3.6, -30, s * 5, za + 5); g.tube([-31, s * 2, za + 0.7], [-27.4, s * 2, za + 0.7], 0.42, 0.3, hex(0xc8552a), 10); y.boat(-11, s * 4.6, d(-11) + 0.5, 5, 1.8); whip(y, 4, s * 3.6, z + 5.6, 7); }); g.box(-25, 0, za, 3.8, 1.5, 1.2, hex(0xc9a53a), hex(0xd8b548)); g.tube([-26.8, 0, za + 1.5], [-23.2, 0, za + 1.5], 0.45, 0.4, hex(0xd8b548), 12); digits(g, '1', 27, 0, d(27) + 0.1, 1.8, WHITE); return finish(y, [0.6, z + 13, 1.5], { water: 25 });
-}
-
 // ---- The present day ---------------------------------------------------------------------
-function zumwalt(c: ShipClass) {
-  const { y, g, p, d } = lay(c, { paint: 'usn80', side: hex(0x737d83), deck: hex(0x5a6368), rake: [-9, 0.6], flare: 1 }), z = d(0), o: P2[] = [[-48, -7.6], [6, -8.6], [20, -5.2], [23, -2], [23, 2], [20, 5.2], [6, 8.6], [-48, 7.6]], at = (k: number, dx: number): P2[] => o.map(([a, b]): P2 => [-13 + (a + 13) * (1 - (1 - k) * 0.28) + dx, b * k]); g.prism(o, z - 0.2, z + 6, p.steel, p.roof, K.CANVAS, at(0.82, 0)); const up: P2[] = [[-26, -6.4], [4, -7], [15, -4.2], [17.4, -1.8], [17.4, 1.8], [15, 4.2], [4, 7], [-26, 6.4]], u = (k: number): P2[] => up.map(([a, b]): P2 => [-6 + (a + 6) * (1 - (1 - k) * 0.35), b * k]); g.prism(up, z + 6, z + 17, p.steel, shade(p.roof, 1.05), K.CANVAS, u(0.62));
-  // Flush windows, radar faces, hidden exhausts and hatches; nothing sticks out.
-  g.box(17.1, 0, z + 9, 0.12, 4, 0.7, GLASS, GLASS, K.DARK); two((s) => { g.box(8, s * 6.05, z + 8.9, 9, 0.12, 0.7, GLASS, GLASS, K.DARK); face(y, -2, s * 5.5, z + 12.5, s * Math.PI / 2, 1.7, 4); g.box(-40, s * 7.1, z + 1.6, 6, 0.1, 2, DK, DK, K.DARK); for (let i = 0; i < 5; i++) { g.box(-52 - i * 5, s * 9.2, d(-56) + 0.02, 3.8, 1.6, 0.05, p.roof, shade(p.roof, 1.18)); g.box(28 + i * 4.6, s * Math.max(2, y.hb(28 + i * 4.6) - 2.4), d(30 + i * 4.6) + 0.02, 3.4, 1.4, 0.05, p.roof, shade(p.roof, 1.18)); } }); face(y, 15.8, 0, z + 12.6, 0, 1.7, 4); for (const x of [-19, -14, -9]) { g.box(x, 0, z + 16.96, 3.2, 3.6, 0.1, DK, DK, K.DARK); } g.box(4, 0, z + 17, 1.2, 1.2, 1.6, p.steel, p.roof); y.mast(4, z + 18, z + 21, [], 0); hangar(y, -49, -40, 6.4, z, 5.6, 2); heliDeck(y, -66, d(-66) + 0.05, 7.6); digits(g, '1000', 68, 0, d(68) + 0.1, 2, WHITE); y.flag('USA', -30, z + 12, 1.8); return y;
-}
-
 
 const e = (f: Entry['f'], paint: string, funnels: V3[] = []): Entry => ({ f, paint, funnels }); void ((g: Geo) => g);
 export const HULLS_NEW: Record<string, Entry> = {
   barham: e(barham, 'Britain', [[15, 0, 28], [1, 0, 28]]), bayern: e(bayern, 'HSF', [[13.5, 0, 25.6], [-1.5, 0, 25.6]]), gneisenau14: e(gneisenau14, 'HSF', [[14.5, 0, 24.5], [5.5, 0, 24.5], [-3.5, 0, 24.5], [-12.5, 0, 24.5]]), emden: e(emden, 'HSF', [[16, 0, 19.4], [7.5, 0, 19.4], [-1, 0, 19.4]]), bremse: e(bremse, 'HSF', [[23, 0, 20.4], [15, 0, 20.4], [6.5, 0, 20.4]]),
   southdakota: e(southdakota, 'USA', [[3, 0, 28.4]]), rodney: e(rodney, 'Britain', [[-22, 0, 30]]), brooklyn: e(brooklyn, 'USA', [[6, 0, 24], [-5.5, 0, 24]]), buckley: e(buckley, 'USA', [[7.6, 0, 14.2]]), lochfada: e(lochfada, 'Britain', [[-1.5, 0, 14.6]]), abdiel: e(abdiel, 'Britain', [[12.4, 0, 18.4], [2, 0, 18.4], [-8.6, 0, 18.4]]), algerine: e(algerine, 'Britain', [[-0.8, 0, 12.4]]),
   konigsberg: e(konigsberg, 'Germany', [[13.4, 0, 22.6], [-4.6, 0, 22]]), akizuki: e(akizuki, 'Japan', [[5.5, 0, 16.4]]), mogami: e(mogami, 'Japan', [[6.6, 0, 23.4], [0.8, 0, 21.6]]),
-  littlerock: e(littlerock, 'usn80', [[7.6, 0, 24], [-9.4, 0, 24]]), leahy: e(leahy, 'usn80', [[4.4, 3.2, 21.6], [4.4, -3.2, 21.6], [-20.4, 3.2, 21.6], [-20.4, -3.2, 21.6]]), antrim: e(antrim, 'rn80', [[13.7, 0, 18.3], [-11.9, 0, 17]]), leander: e(leander, 'rn80', [[-1.9, 0, 16.2]]), kashin: e(kashin, 'ussr', [[4.6, 3.4, 14], [4.6, -3.4, 14], [-27.4, 3.4, 12.2], [-27.4, -3.4, 12.2]]), kronstadt: e(kronstadt, 'ussr', [[-12.6, 0, 18]]), grisha: e(grisha, 'ussr', [[-4.6, 1, 6.6]]), avenger: e(avenger, 'usn80', [[-5.3, 0, 14.4]]),
-  zumwalt: e(zumwalt, 'usn80', [[-14, 0, 24.8]]),
+  antrim: e(antrim, 'rn80', [[13.7, 0, 18.3], [-11.9, 0, 17]]), leander: e(leander, 'rn80', [[-1.9, 0, 16.2]]), kashin: e(kashin, 'ussr', [[4.6, 3.4, 14], [4.6, -3.4, 14], [-27.4, 3.4, 12.2], [-27.4, -3.4, 12.2]]), kronstadt: e(kronstadt, 'ussr', [[-12.6, 0, 18]]), grisha: e(grisha, 'ussr', [[-4.6, 1, 6.6]]), 
+  
 };
