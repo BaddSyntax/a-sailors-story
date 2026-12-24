@@ -2,6 +2,7 @@ import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { PLANES } from './planedefs.ts';
 import { SHEDS } from './sheds.ts';
+import { AMPH_DECKS } from './ships_amph.ts';
 import type { Flight, Plane } from './air.ts';
 import { box, foot, meets, nose } from './footprint.ts';
 import type { Foot } from './footprint.ts';
@@ -65,12 +66,7 @@ export const DECKS: Record<string, DeckSpec> = {
     helo: [{ x: -105, y: 12, r: 0, t: 'ka27' }, { x: -125, y: 3, r: 0, t: 'ka27' }], park: [{ x: 44, y: 7, r: 1.57, t: 'yak38' }, ...[-71.5, -80.5, -89.5, -98.5].map((x): Spot => ({ x, y: -8.4, r: 1.25, t: 'yak38' }))],
     hangar: { z: 7.4, x0: -96, x1: 60, half: 11.4, rows: [-6.8, 0, 6.8], lane: 3.4, step: 13.4, r: 0 },
   },
-  tarawa: {
-    z: 16.4, lane: 7.5, edge: [[-116, -17.4], [-114, -17.9], [108, -17.9], [112, -16.4], [112, -7], [126, -6.4], [126, 6.4], [112, 7], [112, 16.4], [108, 17.9], [-116, 17.9], [-127, 8.6], [-127, -8.6]], sto: true, lanes: [4, 10, 1, 13], walls: [{ x: -5.5, y: -9.8, l: 87, w: 14.6 }], pads: [31, -4, -42, -79].map((x): Spot => ({ x, y: 9.6, r: 0, t: 'av8b' })),
-    launch: [{ x: -57, y: 9.6, r: 0, run: 168 }], land: { x: -100, y: 9.6, r: 0, run: 60 }, lifts: [{ x: -60, y: 23.2, l: 15.2, w: 10.4 }, { x: -111, y: 0, l: 11, w: 18.3 }],
-    helo: [{ x: 94.5, y: -9.4, r: 0, t: 'sh60' }, { x: 115, y: -1.6, r: 0, t: 'sh60' }], park: [...[47, 57.5, 68, 78.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' })), ...[-59, -69.5, -80, -90.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' }))],
-    hangar: { z: 7.6, x0: -104, x1: 0, half: 12, rows: [-7, 7], lane: 0, step: 14.4, r: 0 },
-  },
+  ...AMPH_DECKS,
   shokaku: {
     z: 14.3, lane: 0, edge: sym([[-124.8, 11.4], [-119, 12.3], [-57, 12.7], [-47, 14], [48, 14], [59, 12.4], [100, 10], [117.4, 9]]), lanes: [6.4, 3, -5, 9], launch: [{ x: -4, y: 0, r: 0, run: 126 }], land: { x: -98, y: 0, r: 0, run: 58 }, helo: [], lifts: [{ x: -21, y: 0, l: 13.1, w: 13 }, { x: 41, y: 0, l: 12.8, w: 16 }, { x: -85.2, y: 0, l: 13.2, w: 13 }],
     park: [...rows([-114.5, -103.6], [-5.6, 5.6], 'kate'), ...rows([-92, -80.2], [-7.6], 'val'), ...rows([-67, -56.4, -45.8, -35.2], [-8], 'zero')],
@@ -350,9 +346,10 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
   const al = d.planes.filter((p) => p.alert); if (al.length > s.std.alert) al[0].alert = false; else if (al.length < s.std.alert) { const p = d.planes.filter((q) => q.st === 'spot' && q.flight < 0 && !q.alert && q.busy <= w.t && PLANES[q.type].loads.some((l) => l.role === 'cap')).sort((a, b) => b.x - a.x)[0]; if (p) p.alert = true; }
   // Quiet moments: bring aircraft up to fill the gaps left by those that flew, keeping room for the ones still up.
   const rota = d.rota || d.spec.rota || 0; if (rota && !landing && settled && (d.tugs.length || !flown.length) && d.mode === 'aft' && w.t >= d.nextRota) {
-    d.nextRota = w.t + rota; const far = (p: DeckPlane) => Math.min(...d.spec.lifts.map((q) => Math.hypot(q.x - p.x, q.y - p.y))), l = d.planes.filter((p) => p.st === 'spot' && p.flight < 0 && !p.alert && p.away < 0 && p.spot < 1000 && p.busy <= w.t && d.planes.some((q) => q.st === 'hangar' && q.type === p.type)).sort((a, b) => a.since - b.since || far(a) - far(b)); if (l.length) l[0].away = l[0].retry = w.t;
+    d.nextRota = w.t + rota; const far = (p: DeckPlane) => Math.min(...d.spec.lifts.map((q) => Math.hypot(q.x - p.x, q.y - p.y))), l = d.planes.filter((p) => p.st === 'spot' && p.flight < 0 && !p.alert && p.away < 0 && (p.spot < 1000 || d.rota > 0) && p.busy <= w.t && (/* on show, one goes below and comes back even if the whole air group fits on deck */ d.rota > 0 || d.planes.some((q) => q.st === 'hangar' && q.type === p.type))).sort((a, b) => a.since - b.since || far(a) - far(b)); if (l.length) l[0].away = l[0].retry = w.t;
   }
   for (const p of d.planes) if (p.away >= 0) { if (p.st !== 'spot' || p.flight >= 0 || w.t - p.away > 160) { p.away = -1; if (p.st === 'spot') free(d, p); } else if (w.t >= p.retry) { p.retry = w.t + 2; toLift(w, d, p, fixed.length > 0, landing); } }
+  if (d.rota && settled && w.tick % 40 === 20) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind === 'helo').length, n = d.planes.filter((p) => p.low < 1 && isHelo(p)).length, p = d.planes.filter((q) => q.st === 'hangar' && isHelo(q)).sort((a, b) => a.since - b.since)[0]; if (p && !d.spec.small && n + up < d.spec.helo.length) toLift(w, d, p, fixed.length > 0, landing); }
   if ((!flown.length || rota) && !landing && settled && d.mode === 'aft' && w.tick % 40 === 0) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind !== 'helo').length, n = d.planes.filter((p) => p.low < 1 && !isHelo(p)).length; if (n + up < d.spec.park.length) { const used = new Set(d.planes.map((p) => p.spot)), i = d.spec.park.findIndex((q, k) => !used.has(k) && d.planes.some((p) => p.st === 'hangar' && p.type === q.t)), p = i < 0 ? undefined : d.planes.find((q) => q.st === 'hangar' && q.type === d.spec.park[i].t); if (p) toLift(w, d, p, false, false); } }
 }
 

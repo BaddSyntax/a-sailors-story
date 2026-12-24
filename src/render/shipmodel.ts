@@ -12,6 +12,8 @@ import { GEAR } from '../sim/floatgear.ts';
 import { FloatLayer } from './floatlayer.ts';
 import type { Spin } from './yard.ts';
 import { DeckLayer } from './decklayer.ts';
+import { WellLayer } from './landinglayer.ts';
+import { AMPH, newLanding } from '../sim/landing.ts';
 
 const NOISE = /* glsl */ `
 float h1(float n){return fract(sin(n*127.1)*43758.5453);}
@@ -116,7 +118,7 @@ export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !
 
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
-  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number }[] = []; floats: FloatLayer | null = null;
+  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number }[] = []; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null;
   private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
@@ -133,6 +135,7 @@ export class ShipModel {
     for (const { s, geo } of a.spins) { const im = new THREE.InstancedMesh(geo, this.mat, 1); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); this.spins.push({ s, im, a: s.kind === 'search' ? (s.x * 7.3) % 6.28 : s.rest - s.face, k: 1 }); } this.turn(0, false, [], 0.1);
     if (specOf(c.id) && c.air) { this.deck = new DeckLayer(c, this.u); this.body.add(this.deck.root); }
     if (GEAR[c.id]) { this.floats = new FloatLayer(this); this.body.add(this.floats.root); }
+    if (AMPH[c.id]) { this.well = new WellLayer(c, this.u); this.body.add(this.well.root); this.well.pose(newLanding(c.id)!); }
     this.pose(c.mounts.map((m) => ({ brg: m.face * DEG, elev: 0, recoil: 0, hp: 1 })), 0.1);
   }
   /** Search aerials go round while the radars are up; directors follow `aims`, bearings from the bow. */
@@ -163,5 +166,5 @@ export class ShipModel {
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); this.deck?.dispose(); this.floats?.dispose(); for (const q of this.spins) q.im.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
+  dispose() { this.mat.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) q.im.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
 }
