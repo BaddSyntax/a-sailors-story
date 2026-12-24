@@ -29,3 +29,7 @@ test('on a rolling ship shells leave along the barrels, and the guns are laid ag
   }
   assert.ok(Math.abs(level[0] - heeled[0]) < 0.05, `${level[0]} ${heeled[0]}`);
 });
+
+test('each weapon aboard can be fired by itself, to port if it cannot bear to starboard', () => {
+  for (const id of ['fletcher', 'iowa', 'kongo', 'ticonderoga']) for (const w of new Set(SHIPS[id].mounts.map((d) => d.w))) { const r = rig(id), t = new TestRange(r, new THREE.Texture()); assert.ok(t.fire('#' + w) > 0, `${id} ${w}`); t.dispose(); }
+});

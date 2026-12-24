@@ -86,6 +86,7 @@ export class Pool {
   set tex(v: THREE.Texture) { this.u.tex.value = v; }
   /** Height of the surface at a place, m. */
   height(x: number, y: number) { let h = 0; if (this.u.rough.value) for (const q of this.u.sw.value) h += q.w * Math.cos(q.x * x + q.y * y + q.z); return h; }
+  /** the swell as the shaders know it, for whatever else lies on the water */ get swell() { return { sw: this.u.sw, rough: this.u.rough }; }
   get clock() { return this.u.t.value; } get gone() { return this.u.run.value; }
   /** Put the rollers where they are now. */
   roll(s: Seaway) { const T = this.clock, R = this.gone; s.trains.forEach((q, i) => { const c = Math.cos(q.dir), n = Math.sin(q.dir); this.u.sw.value[i].set(q.k * c, -q.k * n, (q.k * c * R - q.w * T + q.ph) % (2 * Math.PI), q.a); }); }

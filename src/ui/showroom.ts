@@ -16,6 +16,7 @@ import { DeckShow } from './deckshow.ts';
 import { LandShow } from './landshow.ts';
 import { plane, planeMaterial } from '../render/planes.ts';
 import { Movers } from '../render/movers.ts';
+import { Wash } from './wash.ts';
 import { Pool, above, eye, wet } from './pool.ts';
 import { BowSea, felt, motion, seaway } from '../sim/seaway.ts';
 import type { Seaway } from '../sim/seaway.ts';
@@ -49,17 +50,23 @@ export class Showroom {
   }
   private air: DeckShow | null = null; private land: LandShow | null = null;
   /** The weather a ship is shown in: null is the usual quiet sea. */ private way: Seaway | null = null; private now: Seaway | null = null; private kts = 0; private stem = new BowSea();
-  /** Set a sea: wind force 0 to 9 (null for the usual calm), where it comes from in degrees off the bow, positive to starboard, and her speed, which is eased in bad weather if none is given. It stays until changed. */
+  /** Set a sea: wind force 0 to 9 (null for the usual calm), where it comes from in degrees off the bow, positive to starboard, and her speed in knots, her best if none is given. It stays until changed. */
   sea(force: number | null, from = 0, kts?: number) { this.way = force === null ? null : seaway(force, (from + 180) * DEG); this.kts = kts ?? -1; this.stem = new BowSea(); this.rough(); }
+  /** told when a sea is picked with the test buttons: its force, 0 for calm */ onSea: ((force: number) => void) | null = null;
+  /** speed through the water, m/s */ private spd = 0; private wash: Wash | null = null;
   private lap = (x: number, y: number) => this.pool.height(x, y);
   /** Landing ships work only in sheltered water, so they never get more than a ripple. */
   private rough() { this.now = this.way && this.land && this.way.force > 2 ? seaway(2, this.way.dir) : this.way; this.pool.way(this.now); if (this.m) { this.m.u.uWash.value.z = 0; if (!this.range?.damaged) { this.m.body.rotation.set(0, 0, 0); if (!this.land) this.m.root.position.z = 0; } if (this.air) { this.air.root.position.z = 0; this.air.root.rotation.set(0, 0, 0); } } }
   /** Move the ship on her sea and let the flags fly. A damaged one already lies as the test range has put her, and the sea lifts her from there. */
+  /** What she is making for: all she has, unless landing craft are in the water. */
+  private get best() { const c = this.m!.c; return this.land?.busy ? LandShow.SPEED : (this.kts >= 0 ? this.kts : c.speed) * 0.5144; }
+  /** How far a hydrofoil is up on her foils, 0 to 1. */
+  private get foils() { const c = this.m!.c; return c.foil && !this.range?.damaged ? Math.max(0, Math.min(1, (this.spd / (c.speed * 0.5144) - 0.35) / 0.3)) : 0; }
   private ride(dt: number, v: number, hurt: boolean) {
-    const m = this.m!, c = m.c, s = this.now, [wx, wy] = felt(s ? windMs(s.force) : 3, s ? s.dir : Math.PI * 1.1, 0, v); m.flags.blow(dt, wx, wy); if (!s || s.hs <= 0.15) return; this.pool.roll(s); if (this.range) this.range.sea = this.lap; if (this.land) return;
+    const m = this.m!, c = m.c, s = this.now, [wx, wy] = felt(s ? windMs(s.force) : 3, s ? s.dir : Math.PI * 1.1, 0, v); m.flags.blow(dt, wx, wy); const up = this.foils, rise = (c.foil ?? 0) * up; this.wash?.step(v, this.pool.gone, s?.force ?? 0, up); if (rise && !hurt) m.root.position.z = rise; if (!s || s.hs <= 0.15) return; this.pool.roll(s); if (this.range) this.range.sea = this.lap; if (this.land) return;
     const o = motion(s, c, 0, this.pool.gone, 0, v, this.pool.clock), b = m.body.rotation, w = m.u.uWash.value; if (hurt) { m.root.position.z += o.heave; b.x -= o.roll; b.y -= o.pitch; w.z = 0; this.pool.lace(b, m.root.position.z); this.pool.spray(dt, 0, c.L, () => 0, v, wx, wy); return; }
-    m.root.position.z = o.heave; b.set(-o.roll, -o.pitch, 0); if (this.air) { this.air.root.position.z = o.heave; this.air.root.rotation.copy(b); }
-    this.pool.lace(b, o.heave); const q = this.stem, free = Math.max(0.6, hullAt(c, c.L * 0.46).z), hit = q.step(dt, o.bow, free, v, c.L); w.set(c.L * 0.5 - q.run, free + q.level, Math.min(1, q.level / 0.35), this.pool.clock % 4000); this.pool.spray(dt, hit, c.L, (x) => hullAt(c, x, true).hb, v, wx, wy);
+    const calm = 1 - 0.8 * up; o.heave = o.heave * calm + rise; m.root.position.z = o.heave; b.set(-o.roll * calm, -o.pitch * calm, 0); if (this.air) { this.air.root.position.z = o.heave; this.air.root.rotation.copy(b); }
+    this.pool.lace(b, o.heave); const q = this.stem, free = Math.max(0.6, hullAt(c, c.L * 0.46).z), hit = up > 0.5 ? 0 : q.step(dt, o.bow, free, v, c.L); w.set(c.L * 0.5 - q.run, free + q.level, up > 0.5 ? 0 : Math.min(1, q.level / 0.35), this.pool.clock % 4000); this.pool.spray(dt, hit, c.L, (x) => hullAt(c, x, true).hb, v, wx, wy);
   }
   /** for the weapons of what is shown */ range: TestRange | null = null; private tex: THREE.Texture; private seen = 0;
   /** Points the weapons at a place on the screen. */
@@ -77,11 +84,11 @@ export class Showroom {
   }
   order(o: string) {
     const [a, b] = o.split(':'); if (a === 'fire') { this.seen = this.t; this.range?.fire(b); } else if (a === 'air') { if (b === 'up') this.air?.launch(); else this.air?.recover(); } else if (a === 'land') { if (b === 'out') this.land?.launch(); else this.land?.recover(); }
-    else if (a === 'sea') this.sea(b ? +b : null, 35);
+    else if (a === 'sea') { this.sea(b ? +b : null, 35); this.onSea?.(b ? +b : 0); }
     else if (a === 'mend') { const id = this.id, keep = { az: this.az, el: this.el, zoom: this.zoom, at: this.at.clone(), mode: this.mode }; this.id = ''; this.show(id); this.az = keep.az; this.el = keep.el; this.zoom = keep.zoom; this.at.copy(keep.at); this.mode = keep.mode; } else if (a === 'hurt') { if (this.air) this.air.root.visible = false; if (this.land) { this.land.root.visible = false; } this.range?.start(b as Trial); }
   }
   private drop() { if (this.range) { this.range.dispose(); this.range = null; } }
-  private wipe() { this.drop(); this.gaze = null; if (this.cav) { this.scene.remove(this.cav.mesh); this.cav.dispose(); this.cav = null; } this.spots = []; this.grid = 0; this.work = null; this.goal = null; this.floor.visible = false; this.size = null; this.base.set(0, 0, 0); if (this.land) { this.scene.remove(this.land.root); this.land.dispose(); this.land = null; } if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
+  private wipe() { this.drop(); if (this.wash) { this.scene.remove(this.wash.root); this.wash.dispose(); this.wash = null; } this.gaze = null; if (this.cav) { this.scene.remove(this.cav.mesh); this.cav.dispose(); this.cav = null; } this.spots = []; this.grid = 0; this.work = null; this.goal = null; this.floor.visible = false; this.size = null; this.base.set(0, 0, 0); if (this.land) { this.scene.remove(this.land.root); this.land.dispose(); this.land = null; } if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
   private cav: ScrewFoam | null = null;
   showPlane(skin: string, state: 'flying' | 'parked' | 'folded' | 'run' = 'flying') {
     const key = `p:${skin}:${state}`; if (this.id === key) return; this.wipe(); this.id = key; const id = skin.split('@')[0], t = PLANES[id], g = (this.p = new THREE.Group()), mat = planeMaterial(), m = new THREE.Mesh(plane(skin, state).build(), mat); m.castShadow = m.receiveShadow = true; g.add(m); this.rot = state === 'flying' || state === 'run' ? new Movers(id, g, mat) : null; this.pool.m.visible = false; this.scene.add(g); this.dim = { L: Math.max(t.len, t.span * 0.9), B: t.span, top: 2.5 }; this.light(this.dim.L * 1.3); this.zoom = 1;
@@ -119,7 +126,7 @@ export class Showroom {
     };
   }
   private light(L: number) { const c = this.sun.shadow.camera; c.left = c.bottom = -L * 0.56; c.right = c.top = L * 0.56; c.near = L * 0.05; c.far = L * 4; c.updateProjectionMatrix(); this.sun.shadow.normalBias = Math.min(0.06, L * 0.004); this.sun.position.set(this.base.x + L * 0.45, this.base.y - L * 0.8, this.base.z + L * 1.05); this.sun.target.position.copy(this.base); }
-  show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); const sc = this.m.spins.filter((q) => q.s.kind === 'prop').map((q): [number, number, number, number] => { let r = 0; for (let i = 0; i < q.s.g.p.length; i += 3) r = Math.max(r, Math.hypot(q.s.g.p[i + 1], q.s.g.p[i + 2])); return [q.s.x, q.s.y, q.s.z, r]; }); if (sc.length) { this.cav = new ScrewFoam(sc, SHIPS[id].L); this.scene.add(this.cav.mesh); } if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); this.stem = new BowSea(); this.rough(); }
+  show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); const sc = this.m.spins.filter((q) => q.s.kind === 'prop').map((q): [number, number, number, number] => { let r = 0; for (let i = 0; i < q.s.g.p.length; i += 3) r = Math.max(r, Math.hypot(q.s.g.p[i + 1], q.s.g.p[i + 2])); return [q.s.x, q.s.y, q.s.z, r]; }); if (sc.length) { this.cav = new ScrewFoam(sc, SHIPS[id].L); this.scene.add(this.cav.mesh); } if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); this.stem = new BowSea(); this.rough(); this.wash = new Wash(SHIPS[id], this.m.assets.skirt, this.tex, this.pool.swell); this.scene.add(this.wash.root); this.spd = this.best; }
   /** Metres on the model for one pixel on screen. */
   /** metres to a pixel when a picture is drawn with another camera */ fine: number | null = null;
   private get wpp() { return (2 * this.dist * Math.tan(6 * DEG)) / innerHeight / this.zoom; }
@@ -154,9 +161,8 @@ export class Showroom {
       D = (this.dist = q ? Math.max((sa * q.x + ca * q.y) * 1.12 / (vw / h), (se * (ca * q.x + sa * q.y) + ce * q.z) * 1.2 / (vh / h)) / (2 * half) + (ca * q.x + sa * q.y) * ce * 0.5 : Math.max(needW, needH)), a = this.at, b = this.base; this.mid = [left + vw / 2, top + vh / 2]; this.cam.zoom = this.zoom;
     const tz = this.m || this.id.startsWith('p:') ? c.top * 0.28 * Math.cos(this.el) * (this.el < 0 ? Math.max(0, 1 + this.el * 8) : 1) : 0, X = a.x + b.x, Y = a.y + b.y, Z = a.z + b.z; this.cam.position.set(X + Math.cos(this.az) * Math.cos(this.el) * D, Y + Math.sin(this.az) * Math.cos(this.el) * D, Z + Math.sin(this.el) * D + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = D * (this.m ? 0.02 : 0.3); this.cam.far = D * (this.m ? 60 : 2.5); this.cam.lookAt(X, Y, Z + tz);
     this.cam.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
-    this.work?.(this.t); const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); this.land?.step(dt); } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); const slow = ((this.land ?? this.air)?.speed ?? 6) * 0.7, v = hurt ? 0 : m0 && this.way && !this.land ? (this.kts >= 0 ? this.kts : Math.min(m0.c.speed * 0.6, 24 - this.way.force * 1.1)) * 0.5144 : slow; this.pool.step(dt, v); if (m0) { m0.point = this.range?.look ?? null; m0.turn(dt, !hurt, [], 0.05, hurt ? 0 : 0.7); } this.range?.step(dt, this.fine ?? this.wpp); if (m0) this.ride(dt, v, hurt); // Weapons and directors follow the pointer; left alone they go back to rest.
-    // She speeds up and slows down again, so that the bubbles come and go.
-    this.cav?.step(dt, !hurt && this.cam.position.z < 0 ? Math.max(0, Math.min(1, 0.55 + 0.9 * Math.sin(this.t * 0.35))) : 0);
-    this.pool.edge = this.range?.upright ?? true; this.tint(); this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
+    this.work?.(this.t); const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); this.land?.step(dt); } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); if (m0) { /* she stops when hit, and eases down for her landing craft */ const to = hurt ? 0 : this.best; this.spd += Math.max(-dt * 2.5, Math.min(dt * 1.5, to - this.spd)); } const v = m0 ? this.spd : 0; if (this.range) this.range.run = v; this.pool.step(dt, v); if (m0) { m0.point = this.range?.look ?? null; m0.turn(dt, !hurt, [], 0.05, hurt ? 0 : 1); } this.range?.step(dt, this.fine ?? this.wpp); if (m0) this.ride(dt, v, hurt); // Weapons and directors follow the pointer; left alone they go back to rest.
+    this.cav?.step(dt, !hurt && this.cam.position.z < 0 ? Math.min(1, v / (m0!.c.speed * 0.5144)) : 0);
+    this.pool.edge = (this.range?.upright ?? true) && !(m0 && this.foils > 0.3); if (this.wash) this.wash.root.visible = this.cam.position.z > 0; this.tint(); this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
   }
 }

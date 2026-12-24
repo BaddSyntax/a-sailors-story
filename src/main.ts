@@ -1,3 +1,4 @@
+import { seaway } from './sim/seaway.ts';
 import { Ency, classLine } from './ui/ency.ts';
 import { testDrive } from './sim/testdrive.ts';
 import { View, QUALITY } from './render/view.ts';
@@ -47,13 +48,16 @@ declare const __BUILT__: string, __VERSION__: string, __BUILD__: number;
 
 const $ = <T extends HTMLElement>(q: string, r: ParentNode = document) => r.querySelector(q) as T;
 const ui = $('#ui');
-interface Opts { preset: string; brightness: number; weatherFx: boolean; wakes: boolean; volume: number; scale: number }
-const opts: Opts = { preset: /Android|iPhone|iPad/.test(navigator.userAgent) ? 'medium' : 'high', brightness: 1, weatherFx: true, wakes: true, volume: 0.6, scale: 1 };
+interface Opts { preset: string; brightness: number; weatherFx: boolean; wakes: boolean; volume: number; scale: number; /** wind force of the sea in the encyclopedia, 0 for calm */ encySea: number }
+const opts: Opts = { preset: /Android|iPhone|iPad/.test(navigator.userAgent) ? 'medium' : 'high', brightness: 1, weatherFx: true, wakes: true, volume: 0.6, scale: 1, encySea: 0 };
 try { Object.assign(opts, JSON.parse(localStorage.getItem('sailor.opts') ?? '{}')); } catch { /* private mode: defaults are fine */ }
 const quality = (): Quality => ({ ...QUALITY[opts.preset] ?? QUALITY.high, brightness: opts.brightness, weatherFx: opts.weatherFx, wakes: opts.wakes && QUALITY[opts.preset]?.wakes !== false });
 document.documentElement.style.setProperty('--s', String(opts.scale));
 
 const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r, view.sea.tex);
+const keepOpts = () => { try { localStorage.setItem('sailor.opts', JSON.stringify(opts)); } catch { /* not persisted */ } };
+const SEAS = ['Calm', 'Light air', 'Light breeze', 'Gentle breeze', 'Moderate breeze', 'Fresh breeze', 'Strong breeze', 'Near gale', 'Gale', 'Severe gale'], wave = (f: number) => seaway(f, 0).hs.toFixed(1);
+if (!SEAS[opts.encySea]) opts.encySea = 0; const encySea = () => room.sea(opts.encySea || null, 35); encySea(); room.onSea = (f) => { opts.encySea = f; keepOpts(); };
 snd.vol = opts.volume;
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
 let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null, stp: StoresPanel | null = null, flt: FleetPanel | null = null;
@@ -102,10 +106,11 @@ function options() {
     <label>Graphics quality<select id="preset">${Object.keys(QUALITY).map((k) => `<option${k === opts.preset ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
     <label>Wakes<select id="wakes"><option value="1">On</option><option value="0"${opts.wakes ? '' : ' selected'}>Off</option></select></label>
     <label>Rain and snow effects<select id="fx"><option value="1">On</option><option value="0"${opts.weatherFx ? '' : ' selected'}>Off</option></select></label>
+    <label>Encyclopedia sea state<select id="sea">${SEAS.map((n, i) => `<option value="${i}"${i === opts.encySea ? ' selected' : ''}>${n}${i ? `, force ${i}, waves ${wave(i)} m` : ''}</option>`).join('')}</select></label>
     <label>Brightness<input id="br" type="range" min="0.7" max="1.8" step="0.05" value="${opts.brightness}"></label>
     <label>Sound volume<input id="vol" type="range" min="0" max="1" step="0.05" value="${opts.volume}"></label>
     <label>Interface size<input id="sc" type="range" min="0.8" max="1.4" step="0.05" value="${opts.scale}"></label></div></div></div>`);
-  p.addEventListener('input', () => { opts.preset = ($('#preset', p) as HTMLSelectElement).value; opts.wakes = ($('#wakes', p) as HTMLSelectElement).value === '1'; opts.weatherFx = ($('#fx', p) as HTMLSelectElement).value === '1'; opts.brightness = +($('#br', p) as HTMLInputElement).value; opts.volume = +($('#vol', p) as HTMLInputElement).value; opts.scale = +($('#sc', p) as HTMLInputElement).value; snd.setVol(opts.volume); document.documentElement.style.setProperty('--s', String(opts.scale)); view.setQuality(quality()); try { localStorage.setItem('sailor.opts', JSON.stringify(opts)); } catch { /* not persisted */ } });
+  p.addEventListener('input', () => { opts.preset = ($('#preset', p) as HTMLSelectElement).value; opts.wakes = ($('#wakes', p) as HTMLSelectElement).value === '1'; opts.weatherFx = ($('#fx', p) as HTMLSelectElement).value === '1'; opts.brightness = +($('#br', p) as HTMLInputElement).value; opts.volume = +($('#vol', p) as HTMLInputElement).value; opts.scale = +($('#sc', p) as HTMLInputElement).value; snd.setVol(opts.volume); document.documentElement.style.setProperty('--s', String(opts.scale)); view.setQuality(quality()); const sea = +($('#sea', p) as HTMLSelectElement).value; if (sea !== opts.encySea) { opts.encySea = sea; encySea(); } keepOpts(); });
   click(p, '#back', menu); show(p);
 }
 const ency = new Ency(room, { menu, tick: () => { snd.start(); snd.click(); }, show: (e) => show(e), drive: (id) => drive(id) });
