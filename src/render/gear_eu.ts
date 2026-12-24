@@ -1,6 +1,6 @@
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { AMBER, BLACK, GLASS, GREEN, GREY, M, RED, RUST, WHITE, dome, sized } from './gearparts.ts';
+import { AMBER, BLACK, GLASS, GREEN, GREY, M, RED, RUST, WHITE, dome } from './gearparts.ts';
 import type { GearMaker, Kit } from './gearparts.ts';
 import { bar, face, fish } from './gear_us.ts';
 

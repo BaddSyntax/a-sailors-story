@@ -440,12 +440,6 @@ const LIST: Gear[] = [
   G('elm2238', 'EL/M-2238 STAR', 'radar', 'Israel', 2001, 3.9, 2.6, 'spin', 'Three-dimensional air search', 135, 'A ribbed flat panel leaning far back with a small identification array on its top edge. Indian and Singapore frigates.'),
   G('elm2258', 'EL/M-2258 ALPHA', 'radar', 'Israel', 2017, 3.2, 1.9, 'spin', 'Three-dimensional air search', 215, 'A slim round-ended upright panel that turns on a short stand.'),
   G('deseaver', 'Deseaver', 'ew', 'Israel', 1988, 1.2, 1.8, 'track', 'Decoy launcher', undefined, 'A turning box of small decoy rockets standing at a steep angle. Sa\'ar 4.5 and Sa\'ar 5 classes.'),
-  G('uat', 'UAT Outfit', 'ew', 'Britain', 1995, 2.1, 1.8, 'fixed', 'Radar warning', undefined, 'Curved upright shells set round a bracket, each looking in its own direction. Type 23, Type 45 and the assault ships.'),
-  G('scout', 'Scout', 'nav', 'Netherlands', 1995, 1.8, 0.4, 'spin', 'Quiet surface search', 25, 'A radar with so little power that warning receivers seldom hear it. De Zeven Provinciën class and many patrol ships.'),
-  G('sabre', 'Sabre', 'ew', 'Netherlands', 2002, 1.4, 1.5, 'fixed', 'Radar warning and jamming', undefined, 'Boxes with flat receiving and jamming faces on each side of the superstructure. De Zeven Provinciën class.'),
-  G('n3rm20', '3RM20', 'nav', 'Germany', 1978, 2.4, 0.4, 'spin', 'Surface search and navigation', 45, 'The navigation set of German warships of the 1970s and 1980s, among them the Bremen class.'),
-  G('msp500', 'MSP 500', 'director', 'Germany', 2004, 0.9, 1.2, 'track', 'Gun director, camera and laser', 15, 'A small turning head with thermal camera, television and laser that aims the gun of the Sachsen class.'),
-  G('satnato', 'Satellite aerial', 'comms', 'Germany', 1990, 2, 2.2, 'fixed', 'Satellite communications, in a dome', undefined, 'White domes placed in pairs so that one always has a clear view. German and Dutch frigates.'),
   // Germany, Japan, Italy and China
   G('fumo21', 'FuMO 21', 'radar', 'Germany', 1941, 4.2, 2.3, 'track', 'Surface search and ranging', 20, 'A 4 by 2 m lattice frame with a post through its middle, on a turning column. Light cruisers and destroyers in the middle of the war.'),
   G('fumo1', 'FuMO 1 Freya', 'radar', 'Germany', 1940, 6.2, 7.5, 'track', 'Long-range air search', 120, 'The tall three-tier Freya mattress of the coast stations, carried at sea only by the night fighter direction ships.'),
