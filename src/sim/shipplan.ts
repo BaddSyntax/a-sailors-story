@@ -35,7 +35,7 @@ export type Part =
   | ['b', number, number, number, BridgeStyle, number, HouseOpt?] // bridge: from, to, width, style, levels
   | ['f', number, number, number, number, FunnelOpt?] // funnel: position, top above water, length m, width m
   | ['m', number, number, MastStyle, MastOpt?] // mast: position, top above water
-  | ['g', string, number | number[], number?, number?, number?] // gear by id: position, side, height of its stand (above 4: on a mast, this high above the water), face in degrees
+  | ['g', string, number | number[], number?, number?, number?, (1 | -1)?] // gear by id: position, side, height of its stand (above 4: on a mast, this high above the water), face in degrees, one side only
   | ['o', number[], number, number?, number?] // boats: positions, side, length m, height above what is below
   | ['k', number, number, number, number, number?] // crane or derrick: position, side, height m, reach in percent of length, side of the tip
   | ['c', number, number, number, number] // catapult: position, side, length m, degrees to port of the bow
@@ -54,10 +54,11 @@ export type MountPlan = [string, number | number[], number?, (number | number[])
 export interface FlightDeck {
   z: number; /** edge of the deck from its after to its forward end: position, metres out, position, metres out ... `star` when the starboard side differs */ port: number[]; star?: number[];
   /** from, to, half width, height of its floor */ hangar: [number, number, number, number]; /** open: roller doors on the main deck. shut: plated, with small openings. hull: the ship's side itself reaches up to the flight deck. frame: no walls, only trestles and braces */ sides?: 'open' | 'shut' | 'hull' | 'frame';
-  /** middle, metres to port, length, width. One that lies beyond the edge is a deck-edge lift */ lifts: [number, number, number, number, number?][];
+  /** middle, metres to port, length, width. One that lies beyond the edge is a deck-edge lift. Fifth: the inner fore corner is cut off over this length */ lifts: [number, number, number, number, number?][];
   /** metres to port of the middle line of the island (starboard is negative), and its parts: as those of a hull, but half widths and sideways distances in metres from that line */ isle?: [number, Part[]];
   /** angled deck: middle of the landing area where aircraft cross the stern, metres to port there, and its angle in degrees */ angle?: [number, number, number]; /** wires on an angled deck (4), or drawn across a straight one at these positions */ wires?: number; ropes?: number[];
   /** steam catapults: shuttle at the start, metres to port, degrees to port. On a straight deck they are only drawn */ cats?: [number, number, number][];
+  /** arms at the bow that catch the bridles after a launch, metres beyond the edge */ catch?: number; /** closed galleries under the overhang between the lifts: from, to, side, height of the foot above water */ spon?: [number, number, 1 | -1, number][];
   /** platforms for guns outboard of the edge: from, to, side (0 both), width, how far below the deck */ gal?: [number, number, 1 | -1 | 0, number, number?][];
   /** where the take-off run starts on a straight deck */ go?: number; /** most aircraft parked on deck (angled 24, straight 20) */ park?: number; /** height at which plating begins to spread out to an overhanging edge */ flare?: number;
   /** colour of the deck, and what it is made of */ col?: number; stuff?: 'wood' | 'steel' | 'teak'; /** number painted on it */ num?: string; marks?: 'usa' | 'usa50' | 'britain' | 'japan' | 'plain';
