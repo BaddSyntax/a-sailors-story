@@ -131,6 +131,26 @@ us64p|USA|1862|Cast-iron rifle with a wrought-iron band round the breech. Cheap 
 us15z|USA|1888|Three long fixed tubes that threw a dynamite shell with compressed air. The ship herself had to be pointed at the target.
 us18tt us18td|USA|1902|Deck tubes on a turntable, turned by hand.
 usmk6m|USA|1917|Moored mine with a long copper wire above it. A steel hull touching the wire set it off, so one mine guarded a great depth.
+de26pc de24pc de21pc de17pc de15pc|Germany|1870|Krupp breech-loader on a sliding carriage behind a port in the ship's side. It loaded from the back, years before the British navy went that way for good.
+de26_22t|Germany|1876|Two Krupp guns in a round turret turned by steam, the only turrets of the masted German fleet.
+de21_19 de17_25 de15_22 ah150_26 ah150_26c de87_24|Germany|1872|Short Krupp breech-loader on a pivot, standing in the open for the crew to walk around.
+de21_19t|Germany|1870|Two guns in a turret of Captain Coles's type, turned by a crew working cranks below.
+de105_35|Germany|1890|First quick-firing gun of the German cruisers, loaded by hand with a shell of 16 kg. It could throw ten a minute.
+de305_22 dk35_25|Germany|1876|A huge short gun that pointed almost straight ahead. The whole ship had to be turned to aim it.
+de35_45t|Germany|1917|Made for the battlecruisers of the Mackensen class, which were never finished. Some of the guns went to the army on railway wagons.
+de17_40s|Germany|1904|The heaviest shell that men could still load by hand, in a turret for one gun at each corner of the upper deck.
+de24_40s|Germany|1902|Main gun of the older German armored ships, here alone in its turret at bow and stern.
+ah48pc ah30pc|Austria-Hungary|1860|Smooth-bore gun firing round shot. At Lissa hardly any of them hurt an armored side.
+ah15pc|Austria-Hungary|1863|Bronze or iron rifle loaded from behind, with a wedge that closed the breech.
+ah305_35|Austria-Hungary|1889|Krupp barrel on an Armstrong carriage, standing in the open above a ring of armor.
+ah240_40s ah190_42s ah150_40c|Austria-Hungary|1900|Guns of the last armored cruisers of the monarchy, most of them made by Skoda at Pilsen.
+uk11mlt|Britain|1870|Two muzzle-loaders in a round turret, pulled back inside and tipped down to be loaded.
+nl28_22t nl28_22|Netherlands|1877|Short Krupp guns in the low turret of a river or harbor monitor.
+nl21_35|Netherlands|1890|Krupp gun behind a curved shield on the bow of the small Dutch armored ships.
+dk26_35|Denmark|1886|Krupp gun alone in a round turret at bow and stern.
+dk150_45|Denmark|1922|Bofors gun with a shield, ten of them in the last big ship the Danish navy had.
+se152_53tr|Sweden|1947|Automatic gun that could rise to 70 degrees and fire at aircraft, a rare thing at this size.
+se25_42 se24_19t se120_45|Sweden|1897|Guns of the Swedish coast defense ships and monitors, made at Finspong and Bofors.
 `;
 export const ELEV: Record<string, [number, number]> = {
   us13_35t: [-5, 15], us12_35: [-5, 15], us12_35t: [-3, 15], us12_40t: [-3, 15], us10_40t: [-3, 14], us8_35t: [-4, 13], us8_35: [-5, 20], us7_45c: [-7, 15], us5_50: [-10, 15], us5_50c: [-10, 15], us4_40: [-15, 20], us4_40c: [-15, 20],
