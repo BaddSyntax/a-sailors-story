@@ -21,7 +21,7 @@ export class Yard {
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
-  /** how far the stem slopes back, m */ rakeB = 4;
+  /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
   keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }
 
@@ -46,7 +46,7 @@ export class Yard {
       for (const s of [1, -1]) {
         const q = (A: V3, B: V3, C: V3, D: V3, col: V3, k: number) => (s > 0 ? g.quad(A, B, C, D, col, k) : g.quad(D, C, B, A, col, k));
         // Stem and stern slope in below the deck edge; the forefoot is cut away further down.
-        const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, ds = nose ? (z < 0 ? 1 : 1 - Math.pow(z / o.z, 2.4)) : z < 0 ? 1 + 0.5 * (-z / T) : e, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * ds * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
+        const X = (o: typeof a, z: number) => { const e = 1 - z / o.z, u = Math.max(0, o.x / c.L * 2 - 0.72) / 0.28, v = Math.max(0, -o.x / c.L * 2 - 0.78) / 0.22, ds = nose ? (z < 0 ? 1 : 1 - Math.pow(z / o.z, this.stem)) : z < 0 ? 1 + 0.5 * (-z / T) : e, dn = z < 0 ? 1 + 0.5 * (-z / T) : e; return o.x - rakeBow * ds * u * u + rakeStern * dn * (z < 0 ? 1.8 : 1) * v * v; };
         const fl = 1 + (flare - 1) * Math.min(1, Math.max(0, (a.x / c.L - 0.08) / 0.2)), up = (o: typeof a, h: number): V3 => { const z = 0.5 + (o.z - 0.5) * h; return [X(o, z), s * (o.w + (o.d - o.w) * Math.pow(0.06 + 0.94 * h, fl)), z]; };
         const ring = (o: typeof a): V3[] => { const p = (y: number, z: number): V3 => [X(o, z), y, z]; const D = Math.max(0.6, this.keel(o.x)); return [p(0, -D), p(s * full(o) * 0.82, -D * 0.96), p(s * (full(o) * 0.5 + o.w * 0.5), -D * 0.45), p(s * o.w, -0.4), up(o, 0), up(o, 0.25), up(o, 0.5), up(o, 0.75), up(o, 1)]; };
         rings[s > 0 ? 0 : 1].push(ring(a)); if (i === N - 1) rings[s > 0 ? 0 : 1].push(ring(b));
@@ -162,7 +162,7 @@ export class Yard {
     if (m.top) { const g = new Geo(); g.add(m.top); this.spins.push({ x, y, z: z + m.tz, g, kind: d.move === 'spin' ? 'search' : 'track', rate: d.w > 6 ? 0.75 : d.w > 3 ? 1.2 : 2, face: 0, rest: face }); }
   }
   /** Run a few build steps shifted sideways, for islands and other off-centre structures. */
-  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; }
+  offset(dy: number, f: () => void) { const g = this.g, t = new Geo(), n = this.spins.length, f0 = this.fitted.length; this.g = t; f(); this.g = g; g.add(t, 0, dy, 0); for (const s of this.spins.slice(n)) s.y += dy; for (const q of this.fitted.slice(f0)) q.y += dy; }
   catapult(x: number, y: number, z: number, l: number, rot: number) { const { p } = this, g = new Geo(); this.g.cyl(x, y, z - 0.6, z, 1.6, 1.6, p.steel, p.roof); g.box(0, 0, 0, l, 1.7, 1, p.steel, shade(p.roof, 1.1), K.GRATE); for (const d of [0.55, -0.55]) g.box(0, d, 1, l, 0.16, 0.13, p.dark, shade(p.steel, 1.3), K.STEEL); this.spins.push({ x, y, z, g, kind: 'cat', rate: 0, face: 0, rest: rot, l }); }
   crane(x: number, y: number, z: number, h: number, tx: number, ty: number, tz: number) { const { g, p } = this; g.cyl(x, y, z, z + h, 0.7, 0.7, p.steel, p.roof); const l = Math.hypot(tx - x, ty - y), up = tz - z - h * 0.8, b = new Geo(); b.tube([0, 0, 0], [l, 0, up], 0.32, 0.14, shade(p.steel, 1.12), 6); b.tube([0, 0, h * 0.2], [l, 0, up], 0.05, 0.05, p.dark, 4); this.spins.push({ x, y, z: z + h * 0.8, g: b, kind: 'crane', rate: 0, face: 0, rest: Math.atan2(ty - y, tx - x), l, up }); }
   /** Cargo hatch with coaming and tarpaulin. */

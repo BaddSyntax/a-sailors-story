@@ -2,7 +2,8 @@ import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import { glaze, slab } from './hulls_escort.ts';
-import { sovremennyy, udaloy } from './hulls_soviet.ts';
+import { sovremennyy, udaloy } from './hulls_rus.ts';
+import { nanuchka } from './hulls_rus3.ts';
 import { dome } from './mounts_mod.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
@@ -94,19 +95,11 @@ function longbeach(c: ShipClass) {
 
 export const masts = (y: Yard, list: [number, number, number, number][], z: number) => { for (const [x, yy, r, h] of list) { y.g.tube([x, yy, z], [x, yy, z + h], r, r * 0.75, shade(y.p.steel, 1.35), 9); y.g.tube([x, yy, z + h], [x, yy, z + h + 0.5], r * 0.6, r * 0.45, y.p.dark, 7); } };
 const SOVDECK = hex(0x74483c);
-function nanuchka(c: ShipClass) {
-  const p = PAINT.ussr, y = new Yard(c, p, SOVDECK, K.DECK), g = y.g;
-  y.hull(hex(0x8697a0), BOOT, RED, 0.15, 3.6, 0.6); y.rails(-29, 28, 1.8); mountsBase(y, (w) => (w === 'san4' ? -2.4 : w === 'ru57t' ? -2 : 0));
-  y.tier(-20, 14, 3.1, 2.6, 2.9, 5.2, { ch: 0.7 }); y.tier(-4.6, 13.2, 2.8, 2.2, 5.2, 7.5, { ch: 0.8 }); windows(y, 7, 13.1, 2.2, 6.1, 0.65); y.tier(-3.4, 6.4, 2.1, 1.9, 7.5, 9.6, { ch: 0.6 }); g.cyl(0.9, 0, 9.4, 10.4, 1.5, 1.5, p.steel, p.roof); dome(g, 0.9, 0, 10.4, 1.65, 3.6, shade(WHITE, 1.04), 22); g.cyl(5.4, 0, 7.5, 9.4, 0.9, 0.85, p.steel, p.roof); dish(y, 5.4, 0, 9.2, 0.95, 0, 0.6);
-  lattice(y, -3.2, 0, 7.5, 17, 1, 0.45, 5); y.mast(-3.2, 16, 21, [[17.4, 2.2], [13.6, 2.6]], 0); g.box(-2.4, 0, 18.3, 0.4, 3, 0.5, WHITE, WHITE, K.CANVAS); both((s) => { panel(y, -3.8, s * 1.8, 14.2, 1.8, 0.9, 0.2, 0.3 * s); dome(g, -7.6, s * 1.6, 5.2, 0.55, 0.7, WHITE); });
-  g.cyl(-18.4, 0, 5.2, 7.2, 0.8, 0.7, p.steel, p.roof); g.cyl(-18.4, 0, 7.2, 8.4, 0.95, 0.95, WHITE, WHITE, K.CANVAS, 0.85); g.box(-11.4, 0, 5.2, 5.4, 3.4, 0.9, p.steel, shade(p.roof, 0.9)); for (const x of [-13, -11.4, -9.8]) g.box(x, 0, 6.1, 0.9, 2.8, 0.1, DK, DK, K.GRATE); both((s) => { crt(y, -16.4, s * 2.2, 5.2); y.raft(-8.6, s * 4.4, 3); y.raft(-13, s * 4.4, 3); whip(y, -10, s * 2.6, 5.2, 8); whip(y, 11, s * 1.7, 7.5, 7); for (const x of [-24, -18, -12]) g.tube([x, s * 5.6, 1.1], [x, s * 5.9, 1.05], 0.35, 0.35, DK, 10, K.DARK); }); boats(y, -14.6, 4.2, 3, 4.6); y.light(8, 1.6, 7.5);
-  y.anchors(21, 25.5, 0.7, 0.9, 0.45); y.clutter(-28, 26, 16, [[18.2, 0, 4], [5.6, 4.3, 7], [5.6, -4.3, 7], [-4, 0, 17], [-24.2, 0, 4]]); y.flag('USSR', -4.6, 15.6, 1.3); return y;
-}
 
 
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 export const FLEET_MOD: Record<string, Entry> = {
   nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
-  sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-13.8, 0, 17.4]] },
-  udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.8, 2.7, 17.6], [-0.8, -2.7, 17.6], [-21.3, 2.7, 16.6], [-21.3, -2.7, 16.6]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
+  sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-11.8, 0, 17.4]] },
+  udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.4, 3.2, 17.6], [-0.4, -3.2, 17.6], [-20.6, 3.2, 16], [-20.6, -3.2, 16]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
 };
