@@ -8,8 +8,17 @@ export const plan = (z: number, deg: number, t0: number, t1: number, l: [number,
   const y0 = l[0][2], e = l[l.length - 1], k = Math.tan((deg * Math.PI) / 180), at = (y: number) => z + (y - y0) * k, q = l.map(([le, te, y]): Sec => [le, te, y, at(y), t0 + ((t1 - t0) * (y - y0)) / Math.max(0.01, e[2] - y0)]);
   return y1 ? [...q.slice(0, -1), ...tip(e[0], e[1], e[2], at(e[2]), t1, y1, a, at(y1))] : q;
 };
+/** Struts, guns and floats outside the wing fold are left out when the wings are folded, so that nothing hangs in the air. */
+const foldAway = (o: Craft): Craft => {
+  const y = o.fold?.y; if (y === undefined) return o; const S = (o.struts ?? []).filter((q) => Math.max(q[0][1], q[1][1]) > y), G = (o.guns ?? []).filter((q) => q[1] > y), F = (o.floats ?? []).filter((q) => q.y > y); if (!S.length && !G.length && !F.length) return o;
+  return { ...o, struts: o.struts?.filter((q) => !S.includes(q)), guns: o.guns?.filter((q) => !G.includes(q)), floats: o.floats?.filter((q) => !F.includes(q)), extra: (g, c, st) => {
+    if (st !== 'folded') {
+      for (const [a, b, r] of S) c.tube(a, b, r, r, undefined, true); for (const [x, gy, z, l, r = 0.04] of G) c.tube([x + l, gy, z], [x, gy, z], r, r * 0.9, 0x25282a, true);
+      for (const f of F) { const L = f.x1 - f.x0, q = (k: number, w: number, t: number, b: number): Craft['body'][number] => [f.x0 + L * k, f.w * w, f.z - t * f.d, f.z - b * f.d, 2.4, f.y]; c.hull([q(0, 0.05, 0.25, 0.4), q(0.05, 0.5, 0.1, 0.62), q(0.16, 0.88, 0.02, 0.9), q(0.35, 1, 0, 1), q(0.54, 1, 0, 1.02), q(0.56, 0.98, 0, 0.8), q(0.78, 0.72, 0.02, 0.58), q(0.93, 0.34, 0.04, 0.36), q(1, 0.05, 0.08, 0.2)], undefined, true); for (const [x, a, b, z] of f.legs ?? []) c.tube([x, f.y, f.z - 0.05], [a, b, z], 0.09, 0.09, undefined, true); }
+    } o.extra?.(g, c, st); } };
+};
 /** Side badges laid in finer pieces, so that they keep to the skin of a round body. */
-export const fineSide = (t: Record<string, Craft>): Record<string, Craft> => Object.fromEntries(Object.entries(t).map(([id, o]) => { const m = o.markSide ?? o.mark, q = o.side; if (!q || m === 'none') return [id, o]; const [x, z, r] = q; return [id, { ...o, markSide: 'none', extra: (g, c, st) => { for (const s of [1, -1]) lay(g, m, r, [0, s, 0], (u, v, h) => c.P(x + s * v, s * (c.side(x + s * v, z + u) + h + 0.012), z + u), 0.42); o.extra?.(g, c, st); } } satisfies Craft]; }));
+export const fineSide = (t: Record<string, Craft>): Record<string, Craft> => Object.fromEntries(Object.entries(t).map(([id, o0]) => { const o = foldAway(o0), m = o.markSide ?? o.mark, q = o.side; if (!q || m === 'none') return [id, o]; const [x, z, r] = q; return [id, { ...o, markSide: 'none', extra: (g, c, st) => { for (const s of [1, -1]) lay(g, m, r, [0, s, 0], (u, v, h) => c.P(x + s * v, s * (c.side(x + s * v, z + u) + h + 0.012), z + u), 0.42); o.extra?.(g, c, st); } } satisfies Craft]; }));
 /** Fin flash in three upright stripes, front to back. */
 export const stripes = (x: number, w: number, z0: number, z1: number, c: [number, number, number]): NonNullable<Craft['flash']> => c.map((v, i) => [x + (w * i) / 3, x + (w * (i + 1)) / 3, z0, z1, v]);
 const flashUK = (x: number, w: number, z0: number, z1: number) => stripes(x, w, z0, z1, [0xa8262a, 0xdcdcd4, 0x2a3a62]);
