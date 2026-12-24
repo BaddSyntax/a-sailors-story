@@ -95,7 +95,7 @@ function island(y: Yard, Z: number) {
   const f1 = slab(-18.8, -2.6, 4.2, 4.5, 1); house(y, f1, a, B - 0.2, { ports: false, roof: ROOF }); around(f1, 1.25, (x, yy, q) => { if (Math.cos(q) < 0.3 && x < -8) g.box(x + Math.cos(q) * 0.03, yy + Math.sin(q) * 0.03, a + 2.1, 0.09, 0.95, 0.85, GLASS, GLASS, K.GLASS, q); });
   house(y, slab(-13, -2.6, 3.3, 3.6, 0.8), B - 0.2, Z + 12.7, { lean: 0.2, roof: ROOF }); y.fit('headlight', -9.4, 0, Z + 12.7, Math.PI); g.cyl(-16.4, 0, B - 0.2, B + 0.7, 0.9, 0.8, S, p.roof); y.fit('owlscreech', -16.4, 0, B + 0.7, Math.PI);
   // Pop Groups on brackets, one each beam, each looking over its own launcher.
-  shelf(y, -4.4, -4.2, -6.2, B, 3.4); y.fit('popgroup', -4.4, -4.9, B, -2.2); shelf(y, 34, 4.2, 7, B, 3.6); y.fit('popgroup', 34, 5.4, B, 0.8); pipe(g, [34.4, 5.8, B - 0.2], [34.4, 4.4, a], 0.2, S); pipe(g, [-4.4, -5.8, B - 0.2], [-4.4, -4.4, a], 0.2, S);
+  shelf(y, -4.4, -4.2, -6.2, B, 3.4); y.fit('popgroup', -4.4, -4.9, B, -2.2); shelf(y, 34, 4.2, 7.6, B, 3.6); y.fit('popgroup', 34, 5.9, B, 0.8); pipe(g, [34.4, 5.8, B - 0.2], [34.4, 4.4, a], 0.2, S); pipe(g, [-4.4, -5.8, B - 0.2], [-4.4, -4.4, a], 0.2, S);
 
   // The great slab: a broad lower part, the narrower upper part raked at the front, and the uptake casing standing proud of it aft.
   house(y, slab(-3, 34.6, 4.5, 4.3, 0.8), a, Z + 10.6, { rail: 'none', ports: false, roof: ROOF }); profile(g, [[-3.4, Z + 10.4], [35, Z + 10.4], [30.8, Z + 20.2], [-3.4, Z + 20.2]], 3.55, S, ROOF, { top: 3.2 });
