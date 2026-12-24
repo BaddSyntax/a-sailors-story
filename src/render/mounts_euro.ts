@@ -11,5 +11,6 @@ const EURO: Record<string, (p: Paint) => MountModel> = {
   it120_50: (p) => open(p, { cal: 0.12, l: 4.9, tz: 1.3, r: 0.95, rec: 'under', sh: { x: 0.9, w: 1.15, h: 2.1, d: 1.1, lean: 0.15 } }), it102_45: (p) => open(p, { cal: 0.102, l: 3.9, tz: 1.35, r: 0.85, rec: 'under' }), it76_50: (p) => MEDIUM.ru75_50(p),
   ar190_52t: (p) => TURRETS.it203_50(p), no210_44: (p) => round(p, { f: 3, b: 3.4, w: 2.9, h: 2.3, cal: 0.21, l: 6.2, gap: 0, n: 1, q: 2.2 }), nl280_42: (p) => round(p, { f: 3.8, b: 4.6, w: 3.4, h: 2.6, cal: 0.283, l: 8.2, gap: 0, n: 1, q: 2.4 }),
   se120_50: (p) => open(p, { cal: 0.12, l: 4.9, tz: 1.45, r: 1.05, rec: 'top', sh: { x: 1.15, w: 1.35, h: 2.35, d: 1.7, roof: 1.1, lean: 0.35 } }), se120_50t: (p) => open(p, { cal: 0.12, l: 4.9, n: 2, gap: 0.8, tz: 1.5, r: 1.35, rec: 'top', sh: { x: 1.35, w: 1.7, h: 2.5, d: 2.5, roof: 1.9, lean: 0.35 } }),
+  de17_40c: (p) => MEDIUM.de15_45c(p), de24_40t: (p) => round(p, { f: 3.7, b: 4.6, w: 3.5, h: 2.5, cal: 0.24, l: 6.4, gap: 1.9, q: 2.6 }),
 };
 Object.assign(MEDIUM, EURO);
