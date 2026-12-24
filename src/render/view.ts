@@ -139,7 +139,7 @@ export class View {
       v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, s.sunk ? 0 : br ? br.hull : 1);
       if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
       this.weather(v, s, mo.bow, simDt, px, k, foils);
-      const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
+      const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
       if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);
