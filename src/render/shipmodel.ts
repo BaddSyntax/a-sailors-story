@@ -154,14 +154,14 @@ export class ShipModel {
     }
   }
   /** brg is clockwise from the bow, so it is negated for the counter-clockwise z rotation. */
-  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number }[], mpp: number) {
+  pose(ms: { brg: number; elev: number; recoil: number; hp: number; cell?: number; ammo?: number }[], mpp: number) {
     for (const q of this.spins) if (q.s.kind === 'ride') { this.o.position.set(q.s.x, q.s.y, q.s.z); this.o.rotation.set(0, 0, -(ms[q.s.on!].brg - this.c.mounts[q.s.on!].face * DEG)); this.o.updateMatrix(); q.im.setMatrixAt(0, this.o.matrix); q.im.instanceMatrix.needsUpdate = true; }
     for (const g of this.groups) {
       const show = g.size / mpp > 1.6; g.base.visible = show; if (g.barrel) g.barrel.visible = show; if (g.lids) g.lids.visible = show && mpp < 1; if (!show) continue;
       const fix = fixedMount(this.c.mounts[g.idx[0]].w);
       g.idx.forEach((mi, i) => {
         const d = this.c.mounts[mi], s = ms[mi], o = this.o, q = this.q, brg = fix ? (d.stow ?? d.face) * DEG : s.brg;
-        const j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
+        const j = this.carry[mi]; if (j < 0) o.position.set(d.x, d.y, d.z); else { const e = this.c.mounts[j], t = -(ms[j].brg - e.face * DEG), X = d.x - e.x, Y = d.y - e.y; o.position.set(e.x + X * Math.cos(t) - Y * Math.sin(t), e.y + X * Math.sin(t) + Y * Math.cos(t), d.z); } o.rotation.set(s.hp <= 0 ? 0.06 : 0, s.hp <= 0 ? 0.05 : 0, -brg); if (d.w === 'kaiten' && s.ammo === 0) o.position.z = -500; o.updateMatrix(); g.base.setMatrixAt(i, o.matrix);
         if (g.barrel) g.model.ys.forEach((y, k) => { const rc = g.model.rigid ? 0 : s.recoil * Math.min(1.1, g.model.muzzle * 0.07); q.position.set(g.model.tx - rc * Math.cos(s.elev * DEG), y, g.model.tz); q.rotation.set(0, s.hp <= 0 ? 0.12 : -s.elev * DEG, 0); q.updateMatrix(); g.barrel!.setMatrixAt(i * g.model.ys.length + k, this.m.multiplyMatrices(o.matrix, q.matrix)); });
       });
       if (g.lids && g.lids.visible) {

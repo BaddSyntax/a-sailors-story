@@ -1,5 +1,6 @@
 import { WEAPONS } from './weapons.ts';
 import type { Weapon } from './weapons.ts';
+import './weapons_euro.ts';
 
 /* Torpedoes of the submarines built from plans, one row for each: how the game uses them, what they are, and what they look like. */
 interface Fish { name: string; speed: number; range: number; warhead: number; tubes?: number; reload?: number; rounds?: number; engage?: number; homing?: 'active' | 'passive' | 'wake'; acq?: number; asw?: boolean; wake?: boolean }
@@ -29,6 +30,9 @@ fish('l5', { name: 'L5 torpedo', speed: 35, range: 9500, warhead: 150, homing: '
 fish('f17', { name: 'F17 torpedo', speed: 38, range: 18000, warhead: 250, homing: 'active', acq: 2000, asw: true }, ['F17 mod 2', 5.38, 0.533, 1406, 'usmod'], 'France', 1983, 'Wire guided heavy torpedo that can also find its own way.', 'Agosta, Rubis and later classes');
 fish('it53s', { name: '533 mm Si 270 torpedo', speed: 50, range: 4000, warhead: 270, tubes: 4 }, ['533 mm Si 270', 7.2, 0.533, 1700, 'it'], 'Italy', 1935, 'Fast, reliable and well made at Naples and Fiume. The Germans bought it to drop from aircraft.', 'All Italian submarines of the Second World War');
 fish('a184', { name: 'A184 torpedo', speed: 36, range: 17000, warhead: 250, homing: 'active', acq: 2000, asw: true }, ['A184', 6, 0.533, 1265, 'usmod'], 'Italy', 1974, 'Wire guided torpedo for surface ships and submarines, with a silver and zinc battery.', 'Toti and Sauro classes');
+fish('se53s', { name: '53 cm m/27 torpedo', speed: 40, range: 6000, warhead: 250, tubes: 3 }, ['53 cm torped m/27', 7.05, 0.533, 1500, 'uk'], 'Sweden', 1927, 'Swedish wet heater torpedo, the same size as the ones the destroyers carried.', 'Draken and later wartime classes');
+fish('jp45s', { name: '45 cm Type 97 torpedo', speed: 44, range: 5500, warhead: 350, tubes: 2, rounds: 2 }, ['45 cm Type 97', 5.6, 0.45, 980, 'jp'], 'Japan', 1939, 'Small oxygen torpedo made for the midget submarines. The two tubes lay one above the other in the bow.', 'Ko-hyoteki midget submarines');
+fish('kaiten', { name: 'Kaiten Type 1', speed: 30, range: 23000, warhead: 1550, tubes: 1, rounds: 1, engage: 8000, homing: 'passive', acq: 1500, reload: 9000 }, ['Kaiten Type 1', 14.75, 1, 8300, 'jp'], 'Japan', 1944, 'A Type 93 torpedo with a cockpit let into the middle. One man steered it into the target and could not get out.', 'I-58 and other large boats, which carried four to six on deck');
 fish('tp61', { name: 'Tp 613 torpedo', speed: 45, range: 20000, warhead: 240, homing: 'passive', acq: 1500 }, ['Tp 613', 7.03, 0.533, 1850, 'usmod'], 'Sweden', 1984, 'Burns alcohol in hydrogen peroxide, which leaves almost no wake. A wire runs back to the boat.', 'Näcken and later classes');
 fish('tp42', { name: 'Tp 42 torpedo', speed: 25, range: 10000, warhead: 45, homing: 'active', acq: 900, asw: true }, ['Tp 42', 2.6, 0.4, 298, 'lwt'], 'Sweden', 1983, 'Light wire guided torpedo against submarines, two to a tube.', 'Swedish submarines and helicopters');
 fish('yu4', { name: 'Yu-4 torpedo', speed: 30, range: 15000, warhead: 309, homing: 'passive', acq: 1200 }, ['Yu-4', 7.75, 0.533, 1775, 'rumod'], 'China', 1984, 'Electric homing torpedo for use against ships.', 'Ming and Han classes');
@@ -53,7 +57,12 @@ deck('it120s', 'it120_45t', '120 mm/45 submarine mounting', [0.12, 5.1, 1.4, 0.9
 deck('fr100s', 'fr100_45', '100 mm/45 Modèle 1925', [0.1, 4.3, 1.35, 0.8], 'France', 1928, '-5|30', 5, 'Deck gun of the big French ocean boats.', 'Redoutable class');
 deck('uk4s', 'uk4_40', '4"/40 QF submarine mounting', [0.102, 3.9, 1.3, 0.8], 'Britain', 1918, '-10|20', 5, 'British captains used it on small craft not worth a torpedo and to shell coastal railways.', 'L, O, P, T and S classes');
 deck('ru100s', 'ru100_56', '100 mm/51 B-24', [0.1, 4.8, 1.4, 0.85], 'USSR', 1931, '-5|45', 5, 'Deck gun made for submarines from the start, later also mounted in escorts.', 'Dekabrist, Leninets, S and K classes');
-Object.assign(WEAPONS.it120s, { barrels: 1, icon: 'single' });
+deck('se105s', 'se105_50', '105 mm/41 submarine mounting', [0.105, 4.3, 1.35, 0.85], 'Sweden', 1928, '-5|35', 5, 'Bofors deck gun, set close ahead of the tower.', 'Draken class');
+deck('se25s', 'se25t', '25 mm/64 submarine mounting', [0.025, 1.7, 1.3, 0.42], 'Sweden', 1932, '-10|85', 3, 'Light gun on the after end of the bridge.', 'Draken class');
+deck('us6_53s', 'us6_53c', '6"/53 Mk 17 wet mounting', [0.152, 8.1, 1.5, 1.2], 'USA', 1928, '-10|25', 8, 'The biggest guns ever put in American submarines, made to fight armed merchant ships far from help.', 'Argonaut and Narwhal class');
+WEAPONS.fr203s = { ...WEAPONS.fr203_50, id: 'fr203s', name: '203 mm/50 Mle 1924 in a watertight turret', rounds: 60, rof: 2.5, maxRange: 27400, engage: 12000, maxElev: 30 } as Weapon;
+rows.push('fr203s|203 mm/50 Modèle 1924, submarine turret|France|1934||-5|30||2.5|20|Doors sealed the muzzles while she was under water. The guns could open fire about two and a half minutes after she broke the surface.|Surcouf');
+Object.assign(WEAPONS.se25s, { barrels: 1, icon: 'aa' }); Object.assign(WEAPONS.it120s, { barrels: 1, icon: 'single' });
 /** Mines for submarines: id, title, charge kg, how many, what sets it off, nation, year, how it is carried, users. */
 export const SUB_MINES: string[] = [];
 const sow = (id: string, name: string, charge: number, rounds: number, set: 'contact' | 'influence', nation: string, year: number, what: string, users: string) => { if (WEAPONS[id]) throw new Error('weapon id taken: ' + id); WEAPONS[id] = { ...WEAPONS[set === 'contact' ? 'mineema' : 'minelmb'], id, name, charge, rounds, mine: set } as Weapon; SUB_MINES.push(id); rows.push(`${id}|${name}|${nation}|${year}||||||0|${what}|${users}`); };
@@ -63,4 +72,6 @@ sow('minesma', 'SMA mine, upright shafts', 350, 15, 'influence', 'Germany', 1942
 sow('minexvi', 'Mk XVI mine, casing rails', 145, 50, 'contact', 'Britain', 1933, 'Carried on two rails under the deck casing and drawn aft by a chain, then over the stern. The boat could lay them on the surface or at periscope depth.', 'HMS Porpoise and Grampus class');
 sow('minejp88', 'Type 88 mine, stern tubes', 180, 42, 'contact', 'Japan', 1928, 'Moored contact mine for submarines. Fields laid off Australia and in the Java Sea sank several ships early in 1942.', 'KRS type');
 sow('minepltm', 'PLT mine, stern tubes', 230, 20, 'contact', 'USSR', 1933, 'Moored contact mine with its anchor in one long case that slid out of a tube in the stern.', 'Leninets class');
+sow('mineep36', 'EP-36 mine, chutes', 300, 20, 'contact', 'USSR', 1936, 'Lay in chutes through the ballast tanks amidships and dropped out of the bottom of the boat.', 'K class');
+sow('sidecharge', 'X-craft side charge', 1700, 2, 'influence', 'Britain', 1942, 'Two tonnes of explosive shaped to the side of the boat and let go from inside. A clock set it off after the crew had crept away.', 'X-craft and XE-craft');
 export const SUB_ARMS = rows.join('\n');
