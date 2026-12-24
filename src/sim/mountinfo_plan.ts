@@ -89,6 +89,19 @@ fr240_50t|France|1911|Six twin turrets of these stood along the sides of each Da
 es280_35|Spain|1893|Gun of the Spanish armored cruisers of 1898, under a light hood on a tall armored ring. Many shells and breeches proved defective in battle.
 fr340_42 fr340_42t|France|1890|Slow, very heavy French gun of the 1880s, one to a turret at first and then two.
 fr194_45c|France|1911|The last French armored cruisers had this gun at every corner, some of them in the side of the hull.
+fr194sbc|France|1849|Smooth-bore for round shot and shell that stood beside the first rifled guns in the oldest ironclads.
+fr164_19c|France|1860|Rifled gun that loaded from the muzzle, then from the breech. Gloire, the first armored battleship, carried 36 of them.
+fr194_20c fr194_20 fr240_19c fr240_19|France|1870|Breech-loader of cast iron strengthened with steel hoops, the usual gun of French ironclads and cruisers of the 1870s.
+fr274_18c fr274_18|France|1870|Heavy breech-loader of the French central battery ships, in ports below and on open platforms above them.
+fr240_19t fr274_20t|France|1868|Two breech-loaders in a round turret on a coast defense ship, turned by steam.
+fr274_28 fr240_28|France|1885|One heavy gun with a long reach made up most of an armored gunboat.
+fr340_21c fr340_21|France|1880|First of the really big French guns. One burst aboard Amiral Duperré in 1888 and killed six men.
+fr340_28 fr370_28 fr420_22|France|1887|Giant gun on an open turntable inside a ring of armor, with only a thin hood over the breech. It took several minutes to load.
+fr164_28 fr164_28c|France|1881|First steel gun of this size in the French navy, later altered to use brass cases and fire faster.
+fr138_21 fr138_21c|France|1870|Common gun of French cruisers and sloops, on open slides along the deck and in broadside ports.
+fr138_30 fr138_45o|France|1884|Deck gun behind a light shield for cruisers, the later kind quick-firing and much longer.
+fr100_26 fr90_24 fr65_50|France|1885|Light gun of sloops, torpedo gunboats and the first French destroyers.
+fr38s fr45s|France|1890|Tube on a swivel on the open deck, one torpedo in it and a spare beside it.
 fr138_30c|France|1885|The light gun of the French ships of the 1880s, a long row of them on each side to wreck the unarmoured parts of an enemy.
 fr164_45s fr138_45c|France|1899|Medium guns of the French battleships around 1900, high up in single turrets and lower down behind ports.
 it431_27|Italy|1885|Four 100-ton guns stood in the open in the middle of the ship on turntables, and one shot could pierce any armor of the day.
