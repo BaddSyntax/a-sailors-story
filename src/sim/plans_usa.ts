@@ -37,11 +37,11 @@ export const PLANS_USA: Plan[] = [
     guns: [['us12_50t', [82, 75.8, 43.8, 35.6, 22.4, 15.6], 0, [0.7, 3.2, 3.2, 0.7, 3.4, 0.7], {}], ['us5_51c', [90, 84, 73, 68.5, 64, 59.5, 55, 50.5, 13, 7]], ['ukt1b', 84, 0.6]],
   },
   {
-    id: 'alaska', name: 'USS Alaska', cls: 'Alaska class', nation: 'USA', type: 'CA', role: 'Large cruiser', year: 1945, dim: [246.4, 27.8, 9.7], t: [29779, 34253], kts: 33, power: '150,000 shp, 4 shafts', crew: 1517, range: '12,000 nm at 15 kts', arm: [229, 102, 325],
+    id: 'alaska', name: 'USS Alaska', cls: 'Alaska class', nation: 'USA', type: 'CA', role: 'Large cruiser', year: 1945, dim: [246.4, 27.8, 9.7], t: [29779, 34253], kts: 33, power: '150,000 shp, 4 shafts', crew: 1517, range: '12,000 nm at 15 kts', arm: [229, 102, 325], air: [['seahawk1', 4]],
     blurb: 'Built to hunt down heavy cruisers and raiders, with nine new 12-inch guns on a hull longer than South Dakota. By the time she arrived there was little left to hunt.',
     hull: { z: [0, 7.2, 66, 7.2, 100, 10.8], bow: 'bulb', rake: 6, stern: 'transom', sd: 0.42, sw: 0.24, plank: true },
     parts: [['h', 29.5, 63.8, 0.6, 2.7, { deck: 1 }], ['h', 31.32, 47, 0.42, 2.7], ['h', 50, 60, 0.44, 2.7, { r: 1 }], ['b', 52.5, 59.6, 0.34, 'us', 3], ['h', 51, 53.6, 0.24, 14.6], ['h', 50.8, 53.8, 0.32, 2.2, { glass: 1 }], ['h', 51, 53.6, 0.24, 4], ['g', 'mk38', 52.3, 0, 0], ['m', 50.65, 40, 'pole', { yards: [35, 5, 31, 3] }], ['g', 'sk2', 50.65, 0, 40], ['g', 'mk37', 56.25, 0, 1.2], ['f', 43.6, 28.5, 10, 5.4, { base: 3, cap: 'hood' }], ['h', 33.7, 36, 0.22, 7], ['g', 'mk38', 34.8, 0, 0], ['g', 'mk37', 32.8, 0, 1.4], ['m', 39.4, 37, 'pole', { yards: [32, 3.4, 28, 2] }], ['g', 'sg', 39.4, 0, 37], ['c', 49, 0.8, 19, 8], ['k', 40.6, 0.36, 13, 8, 0.7], ['l', [41.4], 0.46, 8], ['o', [42.5], 0.79, 8], ['w', 89, 1.2]],
-    guns: [['us12_50tr', [73.8, 66.4, 25.4], 0, [0.8, 3.9, 0.9]], ['us5_38t', [61.2, 30.4], 0, [0.3, 0.3]], ['us5_38t', [56.6, 38.4], 0.8, 0.3], ['us40q', [59.7, 54.6, 36.2, 33], 0.52, 0.6], ['us40q', [10, 80], 0.42], ['us40q', 3.2, 0.33], ['us20', [70, 68, 28, 26, 19, 17, 15], 0.74], ['us20', [84.5, 86.5], 0.3]],
+    guns: [['us12_50tr', [73.8, 66.4, 25.4], 0, [0.8, 3.9, 0.9]], ['us5_38t', [61.2, 30.4], 0, [0.3, 0.3]], ['us5_38t', [56.6, 38.4], 0.8, 0.3], ['us40q', [59.7, 36.2, 33], 0.52, 0.6], ['us40q', 54.6, 0.52, 3.3], ['us40q', [10, 80], 0.42], ['us40q', 3.2, 0.33], ['us20', [70, 68, 28, 26, 19, 17, 15], 0.74], ['us20', [84.5, 86.5], 0.3]],
   },
   {
     id: 'northampton', name: 'USS Northampton', cls: 'Northampton class', nation: 'USA', type: 'CA', year: 1940, dim: [183, 20.14, 5.92], t: [9006, 11420], kts: 32.5, power: '107,000 shp, 4 shafts', crew: 734, range: '10,000 nm at 15 kts', arm: [76, 25, 64],

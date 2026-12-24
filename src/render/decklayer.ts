@@ -13,7 +13,8 @@ import type { Bay } from './liftbay.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { box, foot, meets } from '../sim/footprint.ts';
-import { JBD, TUG, hitch, hook, newDeck, overSide, slotAt, wireEnd } from '../sim/deck.ts';
+import { JBD, TUG, hitch, hook, newDeck, overSide, seat, slotAt, wireEnd } from '../sim/deck.ts';
+import { hullAt } from '../sim/shipdef.ts';
 import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
@@ -35,10 +36,11 @@ function standing(skin: string, st: 'parked' | 'folded' | 'run') {
 }
 const cached = (k: string, f: () => Geo) => { let q = geos.get(k); if (!q) geos.set(k, (q = f().build())); return q; };
 /** The hangar with the flight deck lifted off: hull outline, side bays, walls, bulkhead tracks and lift wells. */
-function hangarGeo(c: ShipClass, d: Deck) {
-  const g = new Geo(), h = d.spec.hangar, steel = hex(0x59656e), floor = hex(0x434c52), wall = hex(0x8a959c), half = c.B / 2, out: P2[] = [], N = 26;
+function hangarGeo(c: ShipClass, d: Deck, /** only the deck itself, inside the lines of the hull, which stays below it */ keel = false) {
+  const g = new Geo(), h = d.spec.hangar, steel = hex(keel ? 0x78848b : 0x59656e), floor = hex(keel ? 0x8b979b : 0x434c52), wall = hex(0x8a959c), half = c.B / 2, out: P2[] = [], N = 26;
   const w = (u: number) => half * (u > 0.4 ? 1 - Math.pow((u - 0.4) / 0.6, 2) * 0.94 : u < -0.8 ? 1 - (-0.8 - u) * 1.6 : 1); for (let i = 0; i <= N; i++) { const u = -0.98 + (1.96 * i) / N; out.push([(u * c.L) / 2, -w(u)]); } for (let i = N; i >= 0; i--) { const u = -0.98 + (1.96 * i) / N; out.push([(u * c.L) / 2, w(u)]); }
-  g.prism(out, h.z - 5, h.z, steel, shade(steel, 0.85), K.DECK); const cx = (h.x0 + h.x1) / 2, l = h.x1 - h.x0;
+  if (keel) { out.length = 0; const b = (x: number) => { const a = hullAt(c, x), l = hullAt(c, x, true); return Math.max(0.05, (a.z > h.z ? l.hb + ((a.hb - l.hb) * h.z) / a.z : a.hb) - 0.05); }; for (let i = 0; i <= N; i++) { const x = (-0.495 + (0.98 * i) / N) * c.L; out.push([x, -b(x)]); } for (let i = N; i >= 0; i--) { const x = (-0.495 + (0.98 * i) / N) * c.L; out.push([x, b(x)]); } }
+  g.prism(out, keel ? h.z - 0.2 : h.z - 5, h.z + (keel ? 0.02 : 0), steel, shade(steel, 0.85), K.DECK); const cx = (h.x0 + h.x1) / 2, l = h.x1 - h.x0;
   g.box(cx, 0, h.z, l, h.half * 2, 0.06, floor, floor, K.CANVAS); for (const s of [1, -1]) { /* open at the lifts in the ship's side */ const gap = d.spec.lifts.filter((q) => overSide(d.spec, q) && Math.sign(q.y) === s).map((q) => [q.x - q.l / 2, q.x + q.l / 2]).sort((a, b) => a[0] - b[0]); let x0 = h.x0 - 0.5; for (const [a, b] of [...gap, [h.x1 + 0.5, 0]]) { if (a > x0) g.box((x0 + a) / 2, s * (h.half + 0.25), h.z, a - x0, 0.5, 4.6, wall, shade(wall, 1.1)); x0 = b; } for (let x = h.x0 + 6; x < h.x1; x += 12) if (!gap.some(([a, b]) => x > a - 0.4 && x < b + 0.4)) g.box(x, s * (h.half + 1.1), h.z, 0.5, 1.6, 4.2, wall, wall); } for (const x of [h.x0, h.x1]) g.box(x, 0, h.z, 0.5, h.half * 2 + 1, 4.6, wall, shade(wall, 1.1));
   for (const f of [0.34, 0.67]) g.box(h.x0 + l * f, 0, h.z + 0.06, 0.35, h.half * 2, 0.03, hex(0xb49a3a), hex(0xb49a3a), K.CANVAS); for (let x = h.x0 + 3; x < h.x1 - 2; x += 5) g.box(x, h.lane, h.z + 0.06, 2.4, 0.16, 0.02, hex(0x8f9a9e), hex(0x8f9a9e), K.CANVAS);
   for (const q of d.spec.lifts) { g.box(q.x, q.y, h.z + 0.02, q.l + 1, q.w + 1, 0.06, hex(0xb49a3a), hex(0xb49a3a), K.CANVAS); g.box(q.x, q.y, h.z + 0.06, q.l, q.w, 0.05, floor, shade(floor, 1.35), K.CANVAS); }
@@ -118,16 +120,18 @@ export class DeckLayer {
   }
   private done = new Set<string>();
   /** aircraft at rest in the hangar can be seen through its doors */ stocked = false;
+  /** more to be cut out of the ship, for a look inside */ cuts: [number[], number[]][] = []; /** the hangar of an escort is open from above */ peek = false; /** how many stand side by side there */ rows = 1; /** the hull stays in sight under the open hangar */ keel = false;
   pose(d: Deck, dt: number) {
     this.done.clear(); this.burn = 0; for (const b of this.batches.values()) b.n = 0; const sp = d.spec, h = sp.hangar, u = this.u; let n = 0;
-    if (this.hangar && !this.room) { this.room = new THREE.Mesh(hangarGeo(this.c, d), mat!); this.room.castShadow = this.room.receiveShadow = true; this.root.add(this.room); } if (this.room) this.room.visible = this.hangar;
+    if (this.hangar && !this.room) { this.room = new THREE.Mesh(hangarGeo(this.c, d, this.keel), mat!); this.room.castShadow = this.room.receiveShadow = true; this.root.add(this.room); } if (this.room) this.room.visible = this.hangar;
     d.lifts.forEach((l, i) => {
-      const w = this.wells[i], shed = !w.plate; w.open = shed ? Math.max(0, Math.min(1, w.open + (l.who >= 0 ? dt : -dt) / 3)) : l.low; w.in.visible = !this.hangar && w.open > 0.005; if (w.plate) { w.plate.position.z = sp.z - l.low * w.depth; w.plate.visible = !this.hangar; }
-      if (w.in.visible && n < CUTS) { u.uCutA.value[n].copy(w.cut[0]); u.uCutB.value[n].copy(w.cut[1]); if (shed) u.uCutB.value[n].z = sp.z + (w.cut[1].z - sp.z) * w.open; n++; }
+      const w = this.wells[i], shed = !w.plate; w.open = shed ? Math.max(0, Math.min(1, w.open + (l.who >= 0 ? dt : -dt) / 3)) : l.low; w.in.visible = !this.hangar && !this.peek && w.open > 0.005; if (w.plate) { w.plate.position.z = sp.z - l.low * w.depth; w.plate.visible = !this.hangar && !this.peek; }
+      if ((w.in.visible || (this.peek && shed)) && n < CUTS) { u.uCutA.value[n].copy(w.cut[0]); u.uCutB.value[n].copy(w.cut[1]); if (shed && this.peek) u.uCutA.value[n].z += 0.15; /* its doors stand open while one looks in */ else if (shed) u.uCutB.value[n].z = sp.z + (w.cut[1].z - sp.z) * w.open; n++; }
     });
-    if (this.hall) { const on = !this.hangar && (sp.lifts.some((l) => overSide(sp, l)) || this.wells.some((w) => w.in.visible)); this.hall.visible = on; if (on) for (const [a, b] of this.bay!.cuts) if (n < CUTS) { u.uCutA.value[n].set(...a); u.uCutB.value[n++].set(...b); } } u.uCuts.value = n;
+    if (this.hall) { const on = !this.hangar && (sp.lifts.some((l) => overSide(sp, l)) || this.wells.some((w) => w.in.visible)); this.hall.visible = on; if (on) for (const [a, b] of this.bay!.cuts) if (n < CUTS) { u.uCutA.value[n].set(...a); u.uCutB.value[n++].set(...b); } } for (const [a, b] of this.cuts) if (n < CUTS) { u.uCutA.value[n].set(a[0], a[1], a[2]); u.uCutB.value[n++].set(b[0], b[1], b[2]); } u.uCuts.value = n; let bay = 0;
     for (const p of d.planes) {
       if (this.hangar) { if (p.low < 0.02 || (p.st === 'hangar' && !slotAt(h, p.slot).shown)) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
+      if (this.peek && p.low > 0.98) { /* until it comes out, each stands behind its own door */ const X = p.x, Y = p.y, R = p.r; if (p.st === 'hangar' && sp.lifts[0].door === undefined) { if (this.rows > 1) { const i = bay++; p.x = sp.lifts[0].x + Math.floor(i / this.rows) * h.step; p.y = ((i % this.rows) - (this.rows - 1) / 2) * 3.9; } } else if (sp.lifts[0].door !== undefined) { const k = d.planes.indexOf(p), i = p.lift >= 0 ? p.lift : k; if (i >= sp.lifts.length || (p.lift < 0 && d.planes.some((o) => o !== p && o.lift === i && o.low > 0.02))) continue; const q = seat(sp, i, p.type), b = foot(p.type, true).b, a = SHEDS[this.c.id].door! + 0.4 - Math.min(...b.map(([x, k]) => x - k)); p.x = Math.max(q.x, a); p.y = q.y; p.r = q.r; } this.one(p, h.z + 0.02, dt); p.x = X; p.y = Y; p.r = R; continue; }
       const w = this.wells[p.lift]; if (p.low > 0.98 && !(this.stocked && this.hall?.visible ? p.st !== 'hangar' || (slotAt(h, p.slot).shown && !sp.lifts.some((l) => meets(foot(p.type, true), p.x, p.y, p.r, box(l.l / 2, l.w / 2), l.x, l.y, 0, 0.3)) && this.wells.some((o) => Math.abs((o.cut[0].x + o.cut[1].x) / 2 - p.x) < 17)) : w && (w.open > 0.02 || overSide(sp, sp.lifts[p.lift])) && (p.st !== 'hangar' || !w.plate) && Math.abs((w.cut[0].x + w.cut[1].x) / 2 - p.x) < 22)) continue; this.one(p, sp.z + 0.02 - dipAt(sp, p.x) - p.low * (w?.depth ?? sp.z - h.z), dt);
     }
     if (!this.hangar) this.gear(d, sp.z + 0.02, dt); if (this.steam) this.steam.done(); if (this.flame) { this.flame.count = this.burn; this.flame.visible = this.burn > 0; this.flame.instanceMatrix.needsUpdate = true; } if (this.rotor.size > d.planes.length + 8) for (const k of this.rotor.keys()) if (!d.planes.some((p) => p.id === k)) this.rotor.delete(k);
