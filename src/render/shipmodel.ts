@@ -4,6 +4,7 @@ import type { HullModel } from './hulls.ts';
 import { mountModel } from './mounts.ts';
 import { coarse, coarseBarrel } from './coarse.ts';
 import type { MountModel } from './mounts.ts';
+import { Flags } from './flagcloth.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { DEG } from '../sim/math.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
@@ -23,7 +24,7 @@ float h2(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fr
 float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.03+7.1)*.27+vn(p*4.1+3.7)*.15+vn(p*8.3)*.08;}`;
 
-export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; /** scorched places: x, y, radius, how black */ uBurn: { value: THREE.Vector4[] }; uBurns: { value: number }; uSnow: { value: number }; /** 1 while she floats: nothing above her own waterline is ever drawn as under water */ uDry: { value: number }; /** boxes cut out of the ship while a lift is down or a hangar door is up */ uCutA: { value: THREE.Vector3[] }; uCutB: { value: THREE.Vector3[] }; uCuts: { value: number } }
+export interface ShipUniforms { uAO: { value: THREE.Texture | null }; uAORect: { value: THREE.Vector4 }; uWater: { value: THREE.Color }; uWaterFx: { value: number }; uLit: { value: number }; uWet: { value: number }; uChar: { value: number }; /** scorched places: x, y, radius, how black */ uBurn: { value: THREE.Vector4[] }; uBurns: { value: number }; uSnow: { value: number }; /** water run in over the bow: how far aft it reaches (x), the height it stands to, how much, and its clock */ uWash: { value: THREE.Vector4 }; /** 1 while she floats: nothing above her own waterline is ever drawn as under water */ uDry: { value: number }; /** boxes cut out of the ship while a lift is down or a hangar door is up */ uCutA: { value: THREE.Vector3[] }; uCutB: { value: THREE.Vector3[] }; uCuts: { value: number } }
 
 /** Standard PBR lighting plus planking, plating, weathering, baked AO and the look of anything under water. */
 export function shipMaterial(u: ShipUniforms) {
@@ -32,7 +33,7 @@ export function shipMaterial(u: ShipUniforms) {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;uniform float uDry;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vO=position;vON=normal;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;if(uDry>.5&&lp.z>0.)vWZ=max(vWZ,.01);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uWash;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[4],uCutB[4];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       for(int i=0;i<4;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
       int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));
@@ -57,6 +58,8 @@ export function shipMaterial(u: ShipUniforms) {
       #endif
       c*=1.-.35*uWet*up;float ch=smoothstep(1.-uChar*.75,1.25-uChar*.6,fbm(vL.xy*.12+3.)+.12*fine);ch*=step(.01,uChar);if(uBurns>0){float rag=fbm(vL.xy*.33+vL.z*.2)*.9+.25*fine;for(int i=0;i<16;i++){if(i>=uBurns)break;vec4 b=uBurn[i];ch=max(ch,smoothstep(1.25,.45,length((vL.xy-b.xy)*vec2(.8,1.))/b.z+rag-.5)*b.w*.93);}}c=mix(c,vec3(.025,.023,.022),ch);
       c=mix(c,vec3(.8,.84,.88),uSnow*up*smoothstep(.25,.6,big+fine*.4)*ao);
+      if(uWash.z>.01&&vL.z>0.){float h=uWash.y-vL.z,j=vn(vec2(vL.x*.35+uWash.w*2.4,vL.y*.5))*.6+vn(vec2(vL.x*1.1+uWash.w*4.4,vL.y*1.4))*.4,e=smoothstep(uWash.x-2.,uWash.x+7.,vL.x+(j-.5)*9.-abs(vL.y)*.35),w=e*smoothstep(-.25,.35,h+(j-.5)*.9)*uWash.z;
+        float f=smoothstep(.42,.72,j+.35*(1.-smoothstep(uWash.x+1.,uWash.x+14.,vL.x))-.12*min(h,1.5));c=mix(c,mix(vec3(.05,.13,.135),vec3(.80,.86,.87),f),clamp(w*(.72+.28*f),0.,.97));}
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,uWet*up);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit*vec3(1.,.97,.88);`)
@@ -68,7 +71,7 @@ export function shipMaterial(u: ShipUniforms) {
 /** Uniforms for a part shown on its own, away from any ship. */
 export function loneUniforms(): ShipUniforms {
   const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; const v = () => [0, 1, 2, 3].map(() => new THREE.Vector3());
-  return { uAO: { value: t }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 0 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: v() }, uCutB: { value: v() }, uCuts: { value: 0 } };
+  return { uAO: { value: t }, uAORect: { value: new THREE.Vector4(0, 0, 1, 1) }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 0 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uWash: { value: new THREE.Vector4() }, uDry: { value: 1 }, uCutA: { value: v() }, uCutB: { value: v() }, uCuts: { value: 0 } };
 }
 
 const aoWidth = (c: ShipClass) => Math.max(c.B, (c.deckBeam ?? 0) * 2) + 6;
@@ -125,12 +128,12 @@ export const riding = (c: ShipClass, i: number) => { const m = c.mounts[i], s = 
 
 /** Everything drawn for one ship. Mounts of a type share two instanced meshes. */
 export class ShipModel {
-  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number }[] = []; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null;
+  root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number }[] = []; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null; flags: Flags;
   private carry: number[]; private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
     this.c = c; const a = (this.assets = classAssets(r, c));
-    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uDry: { value: 1 }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCutB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCuts: { value: 0 } };
-    this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body);
+    this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uWash: { value: new THREE.Vector4() }, uDry: { value: 1 }, uCutA: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCutB: { value: [0, 1, 2, 3].map(() => new THREE.Vector3()) }, uCuts: { value: 0 } };
+    this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body); this.flags = new Flags(a.hull.flags, c.year); this.body.add(this.flags.root); this.flags.blow(0, -5, 1);
     this.carry = c.mounts.map((m, i) => riding(c, i)); this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
     const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
     for (const [w, idx] of by) {
@@ -175,5 +178,5 @@ export class ShipModel {
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
     }
   }
-  dispose() { this.mat.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) q.im.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
+  dispose() { this.mat.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); for (const q of this.spins) q.im.dispose(); for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); } }
 }
