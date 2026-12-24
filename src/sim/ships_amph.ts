@@ -112,7 +112,7 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
   ocean: build({
     id: 'ocean', name: 'HMS Ocean', cls: 'Ocean', role: 'Helicopter assault ship', nation: 'Britain', era: 'Modern', type: 'CV', year: 1998,
     blurb: 'A flat deck for a commando group at the price of a frigate, built largely to merchant rules. Four landing craft hang in alcoves cut into her sides.',
-    L: 203.4, B: 28.5, T: 6.6, std: 17000, full: 21578, speed: 18, power: '18,360 bhp, 2 diesels, 2 shafts', crew: 285, range: '8,000 nm at 15 kts', air: [['seaking', 12]],
+    L: 203.4, B: 28.5, T: 6.6, std: 17000, full: 21578, speed: 18, power: '18,360 bhp, 2 diesels, 2 shafts', crew: 285, range: '8,000 nm at 15 kts', air: [['seaking', 12], ['lynx', 6]],
     ...none, tds: 0.05, hull: form({ bow: 0.36, run: 0.16, stern: 0.9, swl: 0.74, z: [13.2, 13.2, 14.6], full: 3, flare: 0.5 }), citadel: [-40, 40], superstr: [-95, 90, 13, 20], eye: 27, top: 42, turn: 700, accel: 0.05, deckBeam: 15.6,
     radar: [r('Type 1007 navigation', 42, 32)], airR: 220, ecm: 0.35, chaff: 48, decoys: 6, defense: 2, noise: 0.95, smoke: false,
     mounts: [at('phalanx', 98, 0, 15.2, 0, 145, 'ciws'), at('phalanx', -97.5, 9.8, 13.9, -150, 125, 'ciws'), at('phalanx', -97.5, -9.8, 13.9, 150, 125, 'ciws'), ...pair('uk30', 58, 15.4, 13.6, 80, 'g30'), ...pair('uk30', -72, 15.4, 13.6, 80, 'g30')],
@@ -133,7 +133,7 @@ export const AMPH_DECKS: Record<string, DeckSpec> = {
   tarawa: {
     z: 19, lane: 7.5, edge: sym([[-127, 9.4], [-125, 10.4], [-109, 10.4], [-106, 13.4], [-104, 17.6], [99.5, 17.6], [99.5, 15.6], [109, 10.5], [125, 10.5], [127, 9.4]]), sto: true, lanes: [4, 10, 1, 13], walls: [{ x: -2, y: -9.6, l: 80, w: 12.2 }], pads: pads([31, -4, -42, -79], 9.6, 'av8b'),
     launch: [{ x: -57, y: 9.6, r: 0, run: 152 }], land: { x: -100, y: 9.6, r: 0, run: 60 }, lifts: [{ x: -58.5, y: 23, l: 15.2, w: 10.4 }, { x: -109.5, y: 0, l: 18.6, w: 10.8 }],
-    helo: [{ x: 91, y: -9.4, r: 0, t: 'sh60' }, { x: 113, y: -1.6, r: 0, t: 'sh60' }], park: [...[47, 57.2, 67.4, 77.6].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' })), ...[-59, -69.5, -80, -90.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' }))],
+    helo: [{ x: 92.6, y: -9.2, r: 0, t: 'sh60' }, { x: 113, y: -1.6, r: 0, t: 'sh60' }], park: [...[45.2, 55.4, 65.6, 75.8].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' })), ...[-59, -69.5, -80, -90.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' }))],
     hangar: { z: 10.6, x0: -100, x1: 0, half: 12, rows: [-7, 7], lane: 0, step: 14.4, r: 0 },
   },
   wasp: {
@@ -144,7 +144,7 @@ export const AMPH_DECKS: Record<string, DeckSpec> = {
   },
   ocean: {
     z: 16.6, lane: 6, edge: sym([[-101.4, 12.6], [-99, 14.6], [66, 14.6], [84, 12], [97, 7.4], [100, 5]]), lanes: [4, 8, 1, 10], walls: [{ x: 6, y: -11.2, l: 62, w: 6.6 }], launch: [{ x: -60, y: 5, r: 0, run: 120 }], land: { x: -90, y: 5, r: 0, run: 60 }, lifts: [{ x: 50, y: -8.6, l: 16.8, w: 9.8 }, { x: -46, y: -8.6, l: 16.8, w: 9.8 }],
-    helo: pads([72, 46, 20, -6, -32, -58, -84], 4.4, 'seaking'), park: [], hangar: { z: 9.4, x0: -78, x1: 60, half: 10.4, rows: [-5.4, 5.4], lane: 0, step: 17, r: 0 },
+    helo: [...pads([72, 46], 4.4, 'lynx'), ...pads([20, -6, -32, -58, -84], 4.4, 'seaking')], park: [], hangar: { z: 9.4, x0: -78, x1: 60, half: 10.4, rows: [-5.4, 5.4], lane: 0, step: 17, r: 0 },
   },
 };
 /** Landing spots and hangars of the dock ships. */
