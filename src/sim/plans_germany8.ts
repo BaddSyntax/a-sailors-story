@@ -63,6 +63,6 @@ export const PLANS_GERMANY8: Plan[] = [
     blurb: 'Meant as a fifth Sachsen until the money ran short, she came out as a floating block with eight guns in two storeys. The crews called her the Flatiron, and by 1900 she was a guard ship.',
     hull: { z: [0, 5.9, 80, 6, 100, 6.6], rake: -1, bow: 'ram', stern: 'round', sd: 0.44, ports: 1, plank: true, full: 2.2 },
     parts: [['h', 46, 76.6, 0.96, 2.7, { ch: 3 }], ['h', 48, 53, 0.3, 1.2], ['h', 63, 69, 0.3, 1.2], ['f', 50.6, 16.6, 2.8, 2.8, { cap: 'flat' }], ['f', 66.4, 16.6, 2.8, 2.8, { cap: 'flat' }], ['b', 71, 75.6, 0.44, 'open', 1, { top: 12.2 }], ['m', 59.6, 42, 'fight', { at: 31, r: 1.6, yards: [27, 6] }], ['h', 27, 33, 0.34, 2], ['o', [12, 22], 0.9, 9, 1], ['o', [48], 0.8, 8, 0.8], ['v', [54, 63.6], 0.24, 0.6]],
-    guns: [['de240pc', [77, 64.4, 49.6], 0, -2.2, { b: 'main' }], ['jp24_35', 61, 0.84, 0.1, { b: 'main', arc: 70 }], ['kr15_35', [87, 8], 0.36, 0.1, { b: 'sec' }], ['de87_24', 38, 0.8, 0.1]], labels: { main: '24 cm battery', sec: '15 cm guns', light: '8.7 cm guns' },
+    guns: [['de240pc', [77, 64.4, 49.6], 0, -1.2, { b: 'main' }], ['jp24_35', 61, 0.84, 0.1, { b: 'main', arc: 70 }], ['kr15_35', [87, 8], 0.36, 0.1, { b: 'sec' }], ['de87_24', 38, 0.8, 0.1]], labels: { main: '24 cm battery', sec: '15 cm guns', light: '8.7 cm guns' },
   },
 ];

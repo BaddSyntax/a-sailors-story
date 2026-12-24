@@ -93,3 +93,4 @@ gun('se120_45', '12 cm/45 Bofors, single', { cal: 120, len: 45, mass: 21, v0: 73
 gun('de240pc', '24 cm/30 Krupp, broadside', { cal: 238, len: 30, mass: 160, v0: 530, maxElev: 13, maxRange: 7400, rof: 0.5, barrels: 1, rounds: 66, size: 2.9, armor: 203, train: 2 });
 gun('de36pc', '36 pdr smooth-bore, broadside', { cal: 174, len: 17, mass: 17.6, v0: 470, maxElev: 12, maxRange: 2600, rof: 1.2, barrels: 1, rounds: 100, size: 1.9, armor: 0, ap: false });
 gun('de50_40', '5 cm SK L/40', { cal: 50, len: 40, mass: 1.75, v0: 656, maxElev: 20, maxRange: 6200, rof: 10, barrels: 1, rounds: 250, size: 1.1 });
+gun('ah190_42c', '19 cm/42 Skoda casemate', { cal: 190, len: 42, mass: 97, v0: 800, maxElev: 15, maxRange: 14000, rof: 3, barrels: 1, rounds: 100, size: 3, armor: 130 });

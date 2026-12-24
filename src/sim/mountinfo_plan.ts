@@ -145,7 +145,7 @@ de50_40|Germany|1892|Light quick-firer against torpedo boats.
 ah48pc ah30pc|Austria-Hungary|1860|Smooth-bore gun firing round shot. At Lissa hardly any of them hurt an armored side.
 ah15pc|Austria-Hungary|1863|Bronze or iron rifle loaded from behind, with a wedge that closed the breech.
 ah305_35|Austria-Hungary|1889|Krupp barrel on an Armstrong carriage, standing in the open above a ring of armor.
-ah240_40s ah190_42s ah150_40c|Austria-Hungary|1900|Guns of the last armored cruisers of the monarchy, most of them made by Skoda at Pilsen.
+ah240_40s ah190_42s ah190_42c ah150_40c|Austria-Hungary|1900|Guns of the last armored cruisers of the monarchy, most of them made by Skoda at Pilsen.
 uk11mlt|Britain|1870|Two muzzle-loaders in a round turret, pulled back inside and tipped down to be loaded.
 nl28_22t nl28_22|Netherlands|1877|Short Krupp guns in the low turret of a river or harbor monitor.
 nl21_35|Netherlands|1890|Krupp gun behind a curved shield on the bow of the small Dutch armored ships.
