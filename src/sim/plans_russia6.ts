@@ -13,7 +13,7 @@ export const PLANS_RUSSIA6: Plan[] = [
     id: 'gromky', name: 'Bespokoiny', cls: 'Bespokoiny class', nation: 'Russia', type: 'DD', year: 1914, dim: [98, 9.3, 3.2], t: [1100, 1460], kts: 32.7, power: '25,500 shp, 2 shafts', crew: 125, range: '1,800 nm at 21 kts',
     blurb: 'Novik\'s half-sisters for the Black Sea, with ten torpedo tubes. They scoured the Turkish coal coast, and two were raised by the Soviets and served until 1941.',
     hull: { z: [0, 2.3, 77, 2.4, 78.4, 4.6, 100, 4.8], rake: 0.5, bow: 'plumb', stern: 'cruiser', ports: 1 },
-    parts: [['h', 20, 29, 0.5, 2.8], ['h', 42, 60, 0.4, 2.2], ['b', 78.6, 83.4, 0.66, 'fly', 1, { top: 9.2 }], ['f', 43, 10.6, 2.8, 2.2, { rake: 0.2 }], ['f', 55.4, 10.6, 3.2, 2.4, { rake: 0.2 }], ['f', 68.4, 10.6, 2.6, 2.2, { rake: 0.2 }], ['m', 27, 29.4, 'pole', { rake: 1.6, gaff: 1 }], ['m', 77.4, 28.6, 'pole', { rake: 1.6, at: 20, r: 0.6 }], ['l', [49.4], 0, 0.4], ['o', [45, 55], 0.74, 6.5, 2.4], ['v', [64], 0.4, 0.4]],
+    parts: [['h', 19.4, 27.4, 0.5, 2.8], ['h', 42, 60, 0.4, 2.2], ['b', 78.6, 83.4, 0.66, 'fly', 1, { top: 9.2 }], ['f', 43, 10.6, 2.8, 2.2, { rake: 0.2 }], ['f', 55.4, 10.6, 3.2, 2.4, { rake: 0.2 }], ['f', 68.4, 10.6, 2.6, 2.2, { rake: 0.2 }], ['m', 26.4, 29.4, 'pole', { rake: 1.6, gaff: 1 }], ['m', 77.4, 28.6, 'pole', { rake: 1.6, at: 20, r: 0.6 }], ['l', [49.4], 0, 0.4], ['o', [45, 55], 0.74, 6.5, 2.4], ['v', [64], 0.4, 0.4]],
     guns: [['ru102_60', [88, 9], 0, 0.05], ['ru102_60', 22.8, 0, 0.05], ['ru450t', [74.2, 64.2, 37.6, 31.1, 16], 0, 0.05], ['uk47mm', [47, 80], 0.6, 0.05], ['rurail', 3, 0.5]],
   },
   {
