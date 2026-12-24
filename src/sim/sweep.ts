@@ -34,13 +34,13 @@ function hits(m: MountDef, b: Body, s: Solid, bs: Turn[]) { if (!overlaps(m, b, 
 const turning = (ms: MountDef[]) => ms.filter((m) => !isHull(m) && !cased(m.w));
 /** Cuts houses back from the mounts that turn beside them. Returns true when anything was changed. */
 export function settle(l: Layout, mounts: MountDef[]): boolean {
-  let did = false; const ms = turning(mounts), p = l.p, L = p.dim[0], B = p.dim[1] / 2, X = (v: number) => (v / 100 - 0.5) * L;
+  let did = false; const ms = turning(mounts), L = l.p.dim[0], X = (v: number) => (v / 100 - 0.5) * L;
   // Whatever stands on a roof keeps the roof under it.
-  const props: [number, number, number, string][] = p.parts.flatMap((q): [number, number, number, string][] => { const f = (xs: number | number[], y: number, r: number) => [xs].flat().flatMap((x): [number, number, number, string][] => (y ? [1, -1] : [0]).map((s) => [X(x), s * y * B, r, `${q[0] === 'g' ? q[1] : KIND[q[0]] ?? q[0]} at ${x.toFixed(1)}%`])); return q[0] === 'g' ? f(q[2], q[3] ?? 0, 0.8) : q[0] === 'm' ? f(q[1], q[4]?.y ?? 0, 0.6) : q[0] === 'f' ? [-0.5, -0.25, 0, 0.25, 0.5].flatMap((u) => f(q[1] + (u * q[3] * 100) / L, q[5]?.y ?? 0, q[4] / 2)) : q[0] === 'k' ? f(q[1], q[2], 0.6) : []; });
+  const props: [number, number, number, string][] = l.items.flatMap(({ q, U, oy }): [number, number, number, string][] => { const f = (xs: number | number[], y: number, r: number) => [xs].flat().flatMap((x): [number, number, number, string][] => (y ? [1, -1] : [0]).map((s) => [X(x), oy + s * y * U, r, `${q[0] === 'g' ? q[1] : KIND[q[0]] ?? q[0]} at ${x.toFixed(1)}%`])); return q[0] === 'g' ? f(q[2], q[3] ?? 0, 0.8) : q[0] === 'm' ? f(q[1], q[4]?.y ?? 0, 0.6) : q[0] === 'f' ? [-0.5, -0.25, 0, 0.25, 0.5].flatMap((u) => f(q[1] + (u * Math.max(0, q[3] - q[4]) * 100) / L, q[5]?.y ?? 0, q[4] / 2)) : q[0] === 'k' ? f(q[1], q[2], 0.6) : []; });
   for (const m of ms) { const k = bodyOf(m.w), r = Math.max(0.6, Math.min(WEAPONS[m.w].size * 0.5, k.r * 0.6)); props.push([m.x, m.y, r, `${m.w} at ${((m.x / L) * 100 + 50).toFixed(1)}%`]); }
   for (const m of ms) {
     const b = bodyOf(m.w), bs = bearings(m); for (const s of l.solids) {
-      if (s.thin || !hits(m, b, s, bs)) continue; const len = s.x1 - s.x0, cx = (s.x0 + s.x1) / 2, fore = m.x > cx, on = props.filter(([x, y, r]) => (x !== m.x || y !== m.y) && x > s.x0 - r && x < s.x1 + r && Math.abs(y - s.y) < Math.max(s.h0, s.h1) && Math.abs(l.top(x, y) - s.z1) < 0.05);
+      if (s.thin || s.fd || !hits(m, b, s, bs)) continue; const len = s.x1 - s.x0, cx = (s.x0 + s.x1) / 2, fore = m.x > cx, on = props.filter(([x, y, r]) => (x !== m.x || y !== m.y) && x > s.x0 - r && x < s.x1 + r && Math.abs(y - s.y) < Math.max(s.h0, s.h1) && Math.abs(l.top(x, y) - s.z1) < 0.05);
       if (s.round && Math.abs(m.y - s.y) < 0.5) continue; const wide = Math.max(s.h0, s.h1), inside = Math.abs(m.y - s.y) < wide * 0.9 && (fore ? m.x > s.x1 - len * 0.35 : m.x < s.x0 + len * 0.35);
       const recess = () => { // A hollow in the side wall.
         const side = Math.sign(m.y - s.y); let r = 0; for (const [c, n] of bs) for (const a of [-1, 1]) for (const u of [-b.back, b.fore]) { const v = a * Math.min(b.half, Math.sqrt(Math.max(0, b.r * b.r - u * u))), y = -u * n + v * c; if (-side * y > 0.2) r = Math.max(r, Math.hypot(u, v)); } r = Math.min(b.r, Math.max(r, b.half)) + GAP;
@@ -61,7 +61,7 @@ const lite = (w: string) => WEAPONS[w].kind === 'dc', DIP = 0.15;
 export function trouble(l: Layout, m: MountDef, ms: MountDef[]): Clash[] {
   const out: Clash[] = [], L = l.p.dim[0], pc = (x: number) => `${((x / L) * 100 + 50).toFixed(1)}%`, tag = (o: MountDef) => `${o.w} at ${pc(o.x)}${o.y ? (o.y > 0 ? ' port' : ' starboard') : ''}`, b = bodyOf(m.w), bs = bearings(m);
   const deep = (P: [number, number][]) => { let g = 0; for (const [x, y] of P) while (g < 8 && swept({ ...b, back: b.back - g, fore: b.fore - g, half: b.half - g, r: b.r - g }, m, x, y, bs)) g += 0.05; return g; };
-  for (const s of l.solids) if (hits(m, b, s, bs)) { const g = deep(outline(s, 0.3).map(([x, y]) => [x - m.x, y - m.y])); if (g > DIP) out.push([g, `the ${KIND[l.p.parts[s.part][0]] ?? 'house'} from ${pc(s.x0)} to ${pc(s.x1)}, ${s.z0.toFixed(1)} to ${s.z1.toFixed(1)} m up${l.held.has(`${s.part}:${m.w}`) ? `, which cannot be cut back for ${l.held.get(`${s.part}:${m.w}`)}` : ''}`]); }
+  for (const s of l.solids) if (hits(m, b, s, bs)) { const g = deep(outline(s, 0.3).map(([x, y]) => [x - m.x, y - m.y])); if (g > DIP) out.push([g, `the ${s.fd ? 'flight deck' : KIND[l.items[s.part].q[0]] ?? 'house'} from ${pc(s.x0)} to ${pc(s.x1)}, ${s.z0.toFixed(1)} to ${s.z1.toFixed(1)} m up${l.held.has(`${s.part}:${m.w}`) ? `, which cannot be cut back for ${l.held.get(`${s.part}:${m.w}`)}` : ''}`]); }
   for (const o of ms) {
     if (o === m) continue; const e = bodyOf(o.w), d = Math.hypot(o.x - m.x, o.y - m.y); if (d > b.r + e.r + 1 || (d < 1.6 && Math.abs(o.z - m.z) > 1.5)) continue;
     // The barbette or stand of a higher mount.

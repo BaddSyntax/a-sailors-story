@@ -4,7 +4,7 @@ import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { gearModel } from './gearkit.ts';
 import { GLASS, openRail, pipe, platform } from './fittings.ts';
-import { rect, tower4 } from './hulls_escort.ts';
+import { middles, rect, tower4 } from './hulls_escort.ts';
 import { DK, WHITE, two } from './kit.ts';
 import type { Yard } from './yard.ts';
 
@@ -24,9 +24,9 @@ export function patch(y: Yard, x0: number, x1: number, z0: number, z1: number, s
 }
 /** Hull number on both bows that lies on the plating. `x` is the middle of the number. */
 export function hullNo(y: Yard, text: string, x: number, z: number, h: number, flare: number, nose = false, ink: V3 = INK) {
-  const seg: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' }, w = h * 0.58, t = h * 0.17;
-  const put = (d: number, dz: number, col: V3, out: number) => two((s) => [...text].forEach((ch, i) => { const cx = x - s * ((i - (text.length - 1) / 2) * (w + h * 0.28) + d), bar = (u: number, v: number, l: number, k: number) => patch(y, cx - s * u - l / 2, cx - s * u + l / 2, z + v + dz - k / 2, z + v + dz + k / 2, s, flare, col, { nose, out });
-    for (const q of seg[ch]) { if (q === 'a') bar(0, h / 2 - t / 2, w, t); else if (q === 'd') bar(0, -h / 2 + t / 2, w, t); else if (q === 'g') bar(0, 0, w, t); else bar((q === 'b' || q === 'c' ? 1 : -1) * (w / 2 - t / 2), (q === 'b' || q === 'f' ? 1 : -1) * h / 4, t, h / 2); } }));
+  const seg: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' }, w = h * 0.58, t = h * 0.17, at = middles(text, w, t, h * 0.28);
+  const put = (d: number, dz: number, col: V3, out: number) => two((s) => [...text].forEach((ch, i) => { const cx = x - s * (at[i] + d), bar = (u: number, v: number, l: number, k: number) => patch(y, cx - s * u - l / 2, cx - s * u + l / 2, z + v + dz - k / 2, z + v + dz + k / 2, s, flare, col, { nose, out });
+    for (const q of seg[ch]) { if (q === 'a') bar(0, h / 2 - t / 2, w, t); else if (q === 'd') bar(0, -h / 2 + t / 2, w, t); else if (q === 'g') bar(0, 0, w, t); else bar(ch === '1' ? 0 : (q === 'b' || q === 'c' ? 1 : -1) * (w / 2 - t / 2), (q === 'b' || q === 'f' ? 1 : -1) * h / 4, t, h / 2); } }));
   put(h * 0.1, -h * 0.07, hex(0x24282b), 0.05); put(0, 0, ink, 0.09);
 }
 /** Row of round ports along the plating. */

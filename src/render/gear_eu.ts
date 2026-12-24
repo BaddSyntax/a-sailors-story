@@ -129,6 +129,7 @@ export const EU: Record<string, GearMaker> = {
   drbv51: search(3.6, 1.5, { n: 2.4, d: 0.7, dv: 0.3, ph: 0.75, pr: 0.42, kind: K.STEEL, col: DOME, ribs: 5, feed: 1.4, fz: -0.05, fw: 0.6, iff: 1.3, gimbal: true }),
   drbv11: search(4.4, 1.6, { n: 6, cut: 0.35, ph: 0.9, pr: 0.45, kind: K.BARS, feed: 1.5, fz: 0 }),
   drbi10: M((b, t) => { b.ped(1, 0.8); t.yoke(2.3, 1.9, 0.9, 0.24); const at = t.dish({ x: 0.45, w: 3.9, h: 4.1, z: 2.5, d: 0.75, dv: 0.75, t: 0.12, n: 2.4, N: 12, M: 10, kind: K.WIRE, ribs: 5, bars: 4, rim: 0.07 }); t.drum([-0.6, 0, 1.9], [0.35, 0, 2.2], 0.5, { seg: 14 }); t.rod([-0.3, 0, 2], at(0, 0.4, -0.05), 0.1); t.path([[0.2, 0, 0.35], [2.3, 0, 0.5], [2.6, 0, 1.6]], 0.11); t.g.prism([[2.45, -0.75], [2.75, -0.75], [2.75, 0.75], [2.45, 0.75]], 1.4, 2.3, t.s, t.l); return 1; }),
+  aws6r: M((b) => { b.cyl(0, 0.6, 1); b.cyl(0.6, 0.75, 1.5); b.ball(2.6, 2.2, { col: DOME, seg: 24, n: 14 }); }),
   drbv13: M((b) => { b.cyl(0, 0.5, 2.6); b.cyl(0.5, 2.6, 2.88, { col: DOME, seg: 28 }); b.ball(2.55, 2.88, { col: DOME, cut: 0.5, seg: 28, n: 10 }); b.path(ring(2.9, 28, 2.55), 0.03, b.m, true, 3); }),
   drbi23: M((b) => { b.cyl(0, 0.8, 3.4); b.ball(6, 5.8, { col: DOME, cut: 0.1, seg: 30, n: 12 }); for (const a of [-0.5, 0, 0.5]) b.path(ring(5.82 * Math.cos(a), 30, 6 + 5.82 * Math.sin(a)), 0.03, b.m, true, 3); }),
   drbj11: slabby(5, 2.6, 0.3, DOME, { th: 0.4, ph: 1.1, pr: 0.7 }),
