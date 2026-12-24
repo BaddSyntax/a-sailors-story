@@ -30,7 +30,7 @@ export class StreamLayer {
       for (let i = 0; i < N; i++) {
         const f = i / (N - 1), far = f * len, body = kind === 'array' ? f > 0.72 : f > 0.975, wd = Math.max(kind === 'fish' && body ? 0.9 : body ? 0.3 : 0.1, v.mpp * (body ? 1.1 : 0.6)), a = Math.max(0.16, 0.85 - far / (kind === 'fish' ? 340 : 700)) * (body ? 1.15 : 1);
         e.pos.set([px - v.x - dy * wd, py - v.y + dx * wd, 0.4, px - v.x + dy * wd, py - v.y - dx * wd, 0.4], i * 6); const c = body ? (kind === 'fish' ? [0.85, 0.78, 0.6] : [0.34, 0.4, 0.42]) : [0.05, 0.07, 0.08]; e.col.set([c[0], c[1], c[2], a, c[0], c[1], c[2], a], i * 8);
-        let left = step; while (left > 0 && j < t.length) { const d = Math.hypot(t[j][0] - px, t[j][1] - py); if (d < 0.01 || (t[j][0] - px) * dx + (t[j][1] - py) * dy < 0 && j < 2) { j++; continue; } const k = Math.min(1, left / d); dx = (t[j][0] - px) / d; dy = (t[j][1] - py) / d; px += dx * d * k; py += dy * d * k; left -= d * k; if (k >= 1) j++; }
+        let left = step; while (left > 1e-3 && j < t.length) { const d = Math.hypot(t[j][0] - px, t[j][1] - py); if (d < 0.01 || (t[j][0] - px) * dx + (t[j][1] - py) * dy < 0 && j < 2) { j++; continue; } const k = Math.min(1, left / d); dx = (t[j][0] - px) / d; dy = (t[j][1] - py) / d; px += dx * d * k; py += dy * d * k; left -= d * k; if (k >= 1) j++; }
       }
       e.m.geometry.attributes.position.needsUpdate = e.m.geometry.attributes.color.needsUpdate = true;
       if (simDt > 0 && s.depth < 3 && v.mpp < 1 && Math.random() < 0.3 && s.spd > 1) P.add(PK.FOAM, X - sn * 14, Y - cs * 14, 0.4, 1.6, 2.5, [0.8, 0.88, 0.9], 0.5);
