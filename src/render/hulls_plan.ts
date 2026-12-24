@@ -7,6 +7,7 @@ import { platform } from './fittings.ts';
 import { Yard } from './yard.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { PLANS, at, deckZ, isCase, layoutOf, linesOf, stepsOf } from '../sim/shipplan.ts';
+import { hullNumber } from './hullnum.ts';
 import type { FunnelOpt, MastOpt, MastStyle, Plan, Solid } from '../sim/shipplan.ts';
 import './mounts_plan.ts';
 import './mounts_plan_usa.ts';
@@ -66,7 +67,7 @@ class PlanYard extends Yard {
     if (p.year < 1952) { const gap = L > 150 ? 3.6 : 2.9; for (let r = 0; r < o.ports; r++) for (let x = -L * 0.455 + r * 1.3; x < L * 0.45; x += gap) { const z = this.z(x) - 1.35 - r * 2.5; if (z < 1.3 || c.mounts.some((m) => isCase(m.w) && Math.abs(m.x - x) < 3.4 && Math.abs(m.z + 1 - z) < 2.4)) continue; if (r && Math.abs(x) < L * 0.16 && c.type !== 'DD') continue; const [y, xx] = skinY(x, z), [y2] = skinY(x + 0.4, z), a = Math.atan2(y - y2, 0.4); two((s) => { const t = s * a, n: V3 = [Math.sin(a), s * Math.cos(a), 0]; void t; g.tube([xx - n[0] * 0.05, s * y - n[1] * 0.05, z], [xx + n[0] * 0.025, s * y + n[1] * 0.025, z], 0.21, 0.21, DK, 6, K.DARK); }); } }
     // Armour belt edge of the old ships, and a gilded scroll where the paint is Victorian.
     if (p.paint === 'victorian' || p.paint === 'white') for (let x = -L * 0.44; x < L * 0.44; x += 3) { const z = Math.max(1.2, this.z(x) - 0.75), [a, xa] = skinY(x, z), [b, xb] = skinY(x + 3, z); two((s) => g.tube([xa, s * (a + 0.01), z], [xb, s * (b + 0.01), z], 0.09, 0.09, p.paint === 'white' ? hex(0xb9924e) : hex(0xc2c0b6), 4, K.STEEL, false)); }
-    this.tackle(o, skinY);
+    this.tackle(o, skinY); hullNumber(g, p, skinY, (x) => this.z(x));
   }
   stemX = 0; skinY: (x: number, z: number) => [number, number] = () => [0, 0];
   /** Cables, capstans, hawsepipes with their anchors, jackstaff. */
