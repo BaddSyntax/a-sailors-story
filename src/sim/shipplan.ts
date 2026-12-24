@@ -43,6 +43,7 @@ export type Part =
   | ['w', number, number?] // breakwater: position, height
   | ['p', number, number?] // helicopter deck: middle of the circle, radius m
   | ['x', number, number, number, number] // paddle wheels: position, radius m, distance of the outer side from the middle line m, length of the guard deck m
+  | ['d', number, number, number, number, number[]?] // opening in the ship's side: from, to, foot and top above water, boats in it at these positions
   | ['n', number, number]; // torpedo net booms, from, to
 export interface MOpt { /** height above water, m */ z?: number; face?: number; arc?: number; b?: string; /** one side only: 1 port, -1 starboard */ side?: 1 | -1; stow?: number; rounds?: number; /** both sides fire as one battery */ one?: 1 }
 /** weapon, position or positions, side (0 on the centre line, otherwise a pair), height of its stand, extras */
@@ -50,7 +51,7 @@ export type MountPlan = [string, number | number[], number?, (number | number[])
 /** Flight deck of an aircraft carrier. Positions in % from the stern; everything sideways in METRES from the centre line, port positive; heights above water. */
 export interface FlightDeck {
   z: number; /** edge of the deck from its after to its forward end: position, metres out, position, metres out ... `star` when the starboard side differs */ port: number[]; star?: number[];
-  /** from, to, half width, height of its floor */ hangar: [number, number, number, number]; /** open: roller doors on the main deck. shut: plated, with small openings. hull: the ship's side itself reaches up to the flight deck */ sides?: 'open' | 'shut' | 'hull';
+  /** from, to, half width, height of its floor */ hangar: [number, number, number, number]; /** open: roller doors on the main deck. shut: plated, with small openings. hull: the ship's side itself reaches up to the flight deck. frame: no walls, only trestles and braces */ sides?: 'open' | 'shut' | 'hull' | 'frame';
   /** middle, metres to port, length, width. One that lies beyond the edge is a deck-edge lift */ lifts: [number, number, number, number][];
   /** metres to port of the middle line of the island (starboard is negative), and its parts: as those of a hull, but half widths and sideways distances in metres from that line */ isle?: [number, Part[]];
   /** angled deck: middle of the landing area where aircraft cross the stern, metres to port there, and its angle in degrees */ angle?: [number, number, number]; /** wires on an angled deck (4), or drawn across a straight one at these positions */ wires?: number; ropes?: number[];
@@ -181,13 +182,13 @@ export function mountsOf(l: Layout): MountDef[] {
     for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
       let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, (e.z - 2.55 + u) / e.z)); const inb = p.flush && k.kind === 'gun' && k.cal > 100 ? 1.45 : 0.95; Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - inb : e.hb - inb); }
       // On a carrier 1 means in the gallery at this place.
-      if (p.fd && y === 1) { const r = l.solids.find((q) => q.fd && q.z1 < p.fd!.z - 0.1 && q.y * s > 0 && x >= q.x0 - 0.1 && x <= q.x1 + 0.1); if (r) Y = r.y + s * 0.2; }
+      let floor = NaN; if (p.fd && y === 1) { const r = l.solids.find((q) => q.fd && q.z1 < p.fd!.z - 0.1 && q.y * s > 0 && x >= q.x0 - 0.1 && x <= q.x1 + 0.1); if (r) { Y = r.y + s * 0.2; floor = r.z1; } }
       // Light mounts step aside when a house takes up their place: outboard along the deck, else inboard onto the roof.
       if (s && !hull && !c && !p.fd && o.z === undefined) {
         const lim = Math.max(0.6, e.hb - Math.min(1, k.size * 0.45)), r = k.size * 0.5, bad = (v: number) => { const [lo, hi] = l.foot(x, s * v, r, 999); return hi - lo > 0.6 && hi > l.top(x, s * v) + 0.4; }, v0 = Math.min(Math.abs(Y), k.kind === 'gun' && k.cal > 100 ? 99 : lim); let v = v0;
         if (bad(v)) { while (v < lim && bad(v)) v += 0.25; if (bad(v) || v > lim) { v = v0; while (v > 0.5 && bad(v)) v -= 0.25; if (bad(v)) v = v0; } } Y = s * v;
       }
-      const z = o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : l.top(x, Y) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03)));
+      const z = o.z ?? (hull ? -p.dim[2] * 0.4 : c ? e.z - 2.55 + u : (Number.isNaN(floor) ? l.top(x, Y) : floor) + (u || (k.kind === 'gun' && k.cal > 120 && k.barrels > 1 && k.size > 3.4 ? 0.5 : 0.03)));
       const self = new Set(l.solids.filter((q) => (c && inside(q, x, Y, 1.4)) || (q.z0 < z - 0.6 && q.z1 <= z + 0.05))); let face = o.face ?? NaN, arc = o.arc ?? NaN, boxed = false, wait = 0;
       const clear = (b: number, lim: number) => { let n = 0; while (n < lim && !blocked(l, x, Y, z, w, b + n + 5, self) && !blocked(l, x, Y, z, w, b - n - 5, self)) n += 5; return n; };
       if (o.face !== undefined) face = s ? s * -Math.abs(o.face) : o.face;
