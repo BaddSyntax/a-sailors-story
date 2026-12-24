@@ -1,4 +1,5 @@
-import { both, build, form, on } from './shape.ts';
+import { both, build, form, lines, on } from './shape.ts';
+import { pair } from './shipdef.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 
 const US = { main: 'Main battery', sec: '5" guns', aa40: '40 mm Bofors', aa20: '20 mm Oerlikon', torp: '21" torpedoes', dc: 'Depth charges', hh: 'Hedgehog' };
@@ -9,14 +10,18 @@ const JP = { main: 'Main battery', sec: 'Secondary guns', ha: '12.7 cm high-angl
 const sides = (w: string, b: string, at: [number, number, number][], arc = 80, lean = 0.6): MountDef[] => at.flatMap(([x, y, up]) => both(w, x, y, up, 90 - Math.max(-35, Math.min(35, x * lean)), arc, b));
 const mid = (w: string, x: number, up: number, b: string, stow = 180): MountDef => ({ ...on(w, x, 0, up, 90, 180, b), stow });
 const E = 'WW2', search = (name: string, range: number, h: number, fc = false) => ({ name, range, h, fc });
+const one = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z, face, arc, b });
 export const FLEET_WW2B: Record<string, ShipClass> = {
   washington: build({
     id: 'washington', name: 'USS Washington', cls: 'North Carolina class', nation: 'USA', era: E, type: 'BB', year: 1944,
     blurb: 'The only American battleship to sink an enemy battleship in single combat: Kirishima, at night, by radar, off Savo Island.',
     L: 222.1, B: 33, T: 10, std: 37484, full: 44377, speed: 28, power: '121,000 shp, 4 shafts', crew: 2339, range: '17,450 nm at 15 kts', air: [['kingfisher', 3]], belt: 305, deck: 140, turret: 406, tds: 0.45,
-    hull: form({ bow: 0.44, run: 0.3, stern: 0.35, swl: 0.12, z: [6.6, 7.6, 10.8], full: 2.2 }), citadel: [-74, 66], superstr: [-36, 30, 9.5, 20], eye: 38, top: 47, turn: 620, accel: 0.045, radar: [search('SG surface search', 41, 36), search('Mk 8 fire control', 37, 33, true)], searchlights: 4, smoke: true,
-    mounts: [on('us16_45', 58, 0, 0.7, 0, 148, 'main'), on('us16_45', 39.5, 0, 3.9, 0, 148, 'main'), on('us16_45', -61, 0, 0.7, 180, 148, 'main'), ...sides('us5_38t', 'sec', [[20, 11.6, 2.6], [11, 9.8, 5.2], [1, 11.9, 2.6], [-9, 9.8, 5.2], [-19, 11.6, 2.6]]),
-      ...sides('us40q', 'aa40', [[29, 6.4, 7.6], [5, 6.4, 8.4], [-3, 6.4, 8.4], [-29, 6, 6.4], [-37, 7.4, 1.4]]), on('us40q', -100, 0, 0.5, 180, 140, 'aa40.S'), on('us40q', 39.5, 0, 8.4, 0, 150, 'aa40.P'), ...sides('us20', 'aa20', [[74, 4.6, 0.2], [70, 5.4, 0.2], [30, 11.4, 0.2], [26, 12, 0.2], [-26, 13, 0.2], [-30, 12.8, 0.2], [-78, 7, 0.2], [-82, 6.6, 0.2], [-86, 6, 0.2]])],
+    hull: lines(222.1, 33, { d: [[-109, 5], [-102, 7.6], [-92, 10.4], [-76, 13.4], [-58, 15.5], [-40, 16.4], [-20, 16.5], [5, 16.5], [20, 15.9], [40, 13.8], [60, 10.8], [78, 7.7], [93, 4.9], [103, 2.9], [108.5, 1.7]],
+      w: [[-111, 0], [-100, 5], [-84, 10.6], [-66, 14.8], [-46, 16.4], [0, 16.5], [18, 15], [38, 11.8], [58, 8], [78, 4], [95, 1.4], [111, 0]], z: [[-111, 6.2], [-40, 6.5], [20, 6.6], [50, 7], [80, 8.2], [111, 9.8]] }), citadel: [-74, 66], superstr: [-36, 30, 9.5, 20], eye: 38, top: 47, turn: 620, accel: 0.045, radar: [search('SG surface search', 41, 36), search('Mk 8 fire control', 37, 33, true)], searchlights: 4, smoke: true,
+    mounts: [one('us16_45', 51, 0, 7.5, 0, 148, 'main'), one('us16_45', 32, 0, 10.6, 0, 148, 'main'), one('us16_45', -60, 0, 7, 180, 148, 'main'),
+      ...[-23.4, -7.2].flatMap((x) => pair('us5_38t', x, 13.6, 7.2, 90, 82, 'sec')), ...[-31, -15.6, 0.8].flatMap((x) => pair('us5_38t', x, 9.4, 9.9, 90, 80, 'sec')),
+      ...pair('us40q', -42.2, 12.2, 7, 110, 90, 'aa40'), ...pair('us40q', -41, 6.3, 12.8, 110, 90, 'aa40'), ...pair('us40q', -19.4, 5.6, 14.6, 90, 85, 'aa40'), ...pair('us40q', -0.8, 5.2, 15.4, 90, 85, 'aa40'), ...pair('us40q', 12.6, 9.2, 10.6, 75, 90, 'aa40'), ...pair('us40q', 30.6, 11, 7.2, 65, 90, 'aa40'), ...pair('us40q', -103, 4.6, 6.8, 145, 100, 'aa40'), one('us40q', -54, 0, 11.2, 180, 150, 'aa40.S'),
+      ...[-34.8, -32.4, -30].flatMap((x) => pair('us20', x, 14.3, 6.6, 90, 85, 'aa20')), ...[10, 13, 16, 19, 22].flatMap((x) => pair('us20', x, 14.2, 6.7, 85, 85, 'aa20')), ...[-52.6, -50.2, -47.8].flatMap((x) => pair('us20', x, 9.6, 6.6, 100, 85, 'aa20')), ...[72, 76, 80, 84].flatMap((x) => pair('us20', x, 3.2, 8.2, 45, 95, 'aa20'))],
   }, US),
   baltimore: build({
     id: 'baltimore', name: 'USS Baltimore', cls: 'Baltimore class', nation: 'USA', era: E, type: 'CA', year: 1944,

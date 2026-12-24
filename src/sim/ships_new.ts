@@ -1,4 +1,4 @@
-import { both, build, form, on } from './shape.ts';
+import { both, build, form, lines, on } from './shape.ts';
 import { pair } from './shipdef.ts';
 import { battery, gun, hullOf } from './ships_ww1.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
@@ -14,6 +14,7 @@ const L1 = { main: 'Main battery', sec: 'Secondary guns', aa: 'High-angle guns',
 const L2 = { ...L1, sec: '5" guns', ha: '4" guns', pom: 'Pom-poms', aa40: '40 mm Bofors', aa28: '1.1" guns', aa20: '20 mm guns', aa25: '25 mm guns', aa37: '3.7 cm flak', flak: '8.8 cm flak', dc: 'Depth charges', hh: 'Hedgehog', squid: 'Squid', t5: 'Homing torpedoes' };
 const W1 = 'WW1', W2 = 'WW2';
 
+const one = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z, face, arc, b });
 export const FLEET_NEW: Record<string, ShipClass> = {
   barham: build({
     id: 'barham', name: 'HMS Barham', cls: 'Queen Elizabeth class', nation: 'Britain', era: W1, type: 'BB', year: 1916,
@@ -73,8 +74,12 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     id: 'southdakota', name: 'USS South Dakota', cls: 'South Dakota class', nation: 'USA', era: W2, type: 'BB', year: 1942,
     blurb: 'Short, thick and armored against her own guns. A lucky night off Guadalcanal: 26 hits, no power, and still afloat because Washington was behind her.',
     L: 207.3, B: 33, T: 10.7, std: 35412, full: 44519, speed: 27.5, power: '130,000 shp, 4 shafts', crew: 1793, range: '15,000 nm at 15 kts', air: [['kingfisher', 3]], belt: 310, deck: 146, turret: 457, tds: 0.5,
-    hull: form({ bow: 0.44, run: 0.3, stern: 0.42, swl: 0.22, z: [6.2, 7, 10.6], full: 2.1 }), citadel: [-52, 54], superstr: [-30, 28, 9, 18], eye: 36, top: 46, turn: 640, accel: 0.05, radar: [search('SG surface search', 35, 34), search('Mk 3 fire control', 36, 31, true)], searchlights: 4, smoke: true,
-    mounts: [on('us16_45', 56, 0, 0.8, 0, 148, 'main'), on('us16_45', 37, 0, 4, 0, 145, 'main'), on('us16_45', -44, 0, 0.8, 180, 148, 'main'), ...row('us5_38t', [21, 5, -11], 12.4, 0.8, (x) => 90 - x * 0.6, 82, 'sec'), ...row('us5_38t', [13, -3], 9.6, 3.4, () => 90, 80, 'sec'), ...both('us40q', 24, 7, 6.6, 70, 90, 'aa40'), ...both('us40q', -21, 6.6, 6.4, 100, 90, 'aa40'), ...both('us40q', -66, 7, 0.3, 160, 100, 'aa40'), ...both('us20', 66, 6, 0.2, 45, 95, 'aa20'), ...both('us20', -26, 11, 0.2, 110, 85, 'aa20'), ...both('us20', 28, 11, 0.2, 60, 85, 'aa20')],
+    hull: lines(207.3, 33, { d: [[-102, 5.6], [-96, 8.6], [-86, 11.4], [-70, 14.4], [-50, 16.1], [-30, 16.5], [10, 16.5], [22, 15.9], [40, 13.7], [58, 10.8], [75, 7.8], [88, 5.2], [97, 3.2], [101, 1.9]],
+      w: [[-103.6, 0], [-92, 6], [-78, 11], [-60, 15.2], [-40, 16.5], [5, 16.5], [20, 15.2], [40, 11.6], [60, 7.4], [80, 3.4], [92, 1.3], [103.6, 0]], z: [[-103.6, 6.4], [-40, 6.4], [20, 6.5], [50, 6.9], [80, 8.2], [103.6, 9.6]] }), citadel: [-52, 54], superstr: [-30, 28, 9, 18], eye: 36, top: 46, turn: 640, accel: 0.05, radar: [search('SG surface search', 35, 34), search('Mk 3 fire control', 36, 31, true)], searchlights: 4, smoke: true,
+    mounts: [one('us16_45', 47, 0, 7.4, 0, 148, 'main'), one('us16_45', 28.6, 0, 10.4, 0, 145, 'main'), one('us16_45', -47.6, 0, 7.1, 180, 148, 'main'),
+      ...[-17, -4].flatMap((x) => pair('us5_38t', x, 12.7, 9.5, 90, 82, 'sec')), ...[-23.4, 2.6].flatMap((x) => pair('us5_38t', x, 9, 12.3, 90, 80, 'sec')),
+      ...pair('us40q', 13.4, 12.6, 10.2, 75, 90, 'aa40'), ...pair('us40q', -29.4, 5.4, 13.4, 110, 90, 'aa40'), ...pair('us40q', 4.4, 4.7, 18.4, 85, 90, 'aa40'), ...pair('us40q', -33.4, 12.6, 7, 105, 90, 'aa40'), ...pair('us40q', -68, 9.4, 6.9, 150, 100, 'aa40'),
+      ...[27.4, 29.6, 32].flatMap((x) => pair('us20', x, 12.2 - (x - 27.4) * 0.62, 6.7, 55, 85, 'aa20')), ...[-13.6, -11.4, -9.2].flatMap((x) => pair('us20', x, 7.8, 15.2, 90, 85, 'aa20')), ...[66, 69].flatMap((x) => pair('us20', x, 5.4, 7.7, 45, 95, 'aa20'))],
   }, L2),
   rodney: build({
     id: 'rodney', name: 'HMS Rodney', cls: 'Nelson class', nation: 'Britain', era: W2, type: 'BB', year: 1941,
