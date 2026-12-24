@@ -30,7 +30,8 @@ gun('fr138_21c', '138.6 mm/21 Mle 1870, broadside', { cal: 138.6, len: 21, mass:
 gun('fr138_30', '138.6 mm/30 Mle 1881 to 1884 single', { cal: 138.6, len: 30, mass: 30, v0: 590, maxElev: 20, maxRange: 7900, rof: 2.5, rounds: 120, size: 2.2, armor: 20 });
 gun('fr138_45o', '138.6 mm/45 Mle 1891 single, shielded', { cal: 138.6, len: 45, mass: 30, v0: 770, maxElev: 20, maxRange: 10000, rof: 5, rounds: 150, size: 2.3, armor: 50 });
 gun('fr100_26', '100 mm/26 Mle 1881 single', { cal: 100, len: 26, mass: 12, v0: 520, maxElev: 20, maxRange: 6800, rof: 4, rounds: 150, size: 1.8 });
+gun('fr100_45c', '100 mm/45 Mle 1891 in a ship\'s side', { cal: 100, len: 45, mass: 14, v0: 740, maxElev: 18, maxRange: 9500, rof: 8, rounds: 200, size: 2, armor: 30 });
 gun('fr90_24', '90 mm/24 Mle 1881 single', { cal: 90, len: 24, mass: 8, v0: 455, maxElev: 20, maxRange: 5600, rof: 4, rounds: 150, size: 1.6 });
 gun('fr65_50', '65 mm/50 Mle 1891 single', { cal: 65, len: 50, mass: 4, v0: 715, maxElev: 20, maxRange: 6500, rof: 10, rounds: 250, size: 1.4 });
-like('fr38s', 'uk18s', { name: '380 mm single deck tube', nation: 'France', speed: 27, range: 800, warhead: 75, engage: 600, rounds: 2, tubes: 1 } as Partial<Weapon>);
-like('fr45s', 'uk18s', { name: '450 mm single deck tube', nation: 'France', speed: 30, range: 1500, warhead: 100, engage: 1100, rounds: 2, tubes: 1 } as Partial<Weapon>);
+like('fr38t', 'uk18b', { name: '380 mm tube in the hull', nation: 'France', speed: 27, range: 800, warhead: 75, engage: 600, rounds: 2, tubes: 1 } as Partial<Weapon>);
+like('fr45t', 'uk18b', { name: '450 mm tube in the hull', nation: 'France', speed: 30, range: 1500, warhead: 100, engage: 1100, rounds: 2, tubes: 1 } as Partial<Weapon>);
