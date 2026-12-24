@@ -3,6 +3,7 @@ import type { V3 } from './geo.ts';
 import { BLACK, GLASS, GREY, M, RUST, WHITE, dome } from './gearparts.ts';
 import type { GearMaker, Kit } from './gearparts.ts';
 import { bar, face, oct } from './gear_us.ts';
+import { wasp } from './gear_ussr.ts';
 
 const PI = Math.PI, DOME = shade(WHITE, 1.02), GUM = hex(0x3a3d40);
 const ped2 = (b: Kit, z: number, r: number) => { b.cyl(0, z - 0.12, r); b.cyl(z - 0.12, z, r * 1.1); };
@@ -114,7 +115,7 @@ export const AXIS: Record<string, GearMaker> = {
   t347: M((b, t) => { b.cyl(0, 0.1, 0.36); b.cyl(0.1, 0.45, 0.24); t.cyl(0, 0.35, 0.26); t.box(-0.25, 0, 0.3, 1.1, 0.75, 0.7); t.box(-0.85, 0, 0.35, 0.18, 0.6, 0.4, t.m); t.drum([0.25, 0, 0.75], [0.5, 0, 0.75], 0.28, { seg: 12 }); t.bowl(0.5, 0, 0.8, 0.76, { d: 0.14, back: 0.05, feed: 0.5 }); t.rod([0.3, 0, 0.5], [0.55, 0, 0.2], 0.06); return 0.45; }),
   t347g: cnHead(0.55, 0.42, 1, 0.45, { slant: true, cover: true, cam: true }),
   t348: cnHead(0.55, 0.12, 1.1, 0.5, { cam: true }),
-  t343: M((b, t) => { b.cyl(0, 0.12, 0.95); b.cyl(0.12, 0.45, 0.8, { k: 0.75 }); b.cyl(0.45, 0.65, 0.6, { k: 1.4 }); t.cyl(0, 0.15, 0.85); t.turn([[1.1, 0.1], [1.5, 0.35], [1.62, 0.8], [1.5, 1.35], [1.15, 1.75], [0.6, 1.95]], t.s, { x: -0.25, ry: 0.82, seg: 24 }); t.cyl(0.82, 0.9, 1.64, { x: -0.25, ry: 1.35, col: t.m }); t.turn([[0.6, 1.7], [0.6, 2.15], [0.42, 2.42]], t.s, { x: -0.65, seg: 16 }); t.box(-0.12, 0, 1.85, 0.2, 0.55, 0.35, t.d, 0, K.GLASS); for (const s of [1, -1]) t.drum([-0.5, s * 1, 1.3], [-0.5, s * 1.42, 1.3], 0.2, { seg: 10, face: GLASS }); t.drum([1.1, 0, 0.95], [1.65, 0, 1], 0.42, { r2: 0.35, seg: 14 }); t.box(1.55, 0, 0.75, 0.35, 0.7, 0.5, t.m); t.bowl(1.75, 0, 1, 0.72, { d: 0.42, back: 0.1, feed: 0.95 }); t.rod([1.3, 0, 1.3], [2.5, 0, 1.65], 0.05); return 0.65; }),
+  t343: wasp(true),
   t349: cnHead(0.47, 0.34, 1.05, 0.42, { cover: true, cam: true, col: 0.5 }),
   t726: still(M((b, t) => { b.cyl(0, 0.12, 0.72); b.cyl(0.12, 0.35, 0.55); t.cyl(0, 0.15, 0.6); t.box(0, 0, 0.1, 1.1, 1.95, 0.5); for (const s of [1, -1]) t.box(0, s * 0.93, 0.5, 0.85, 0.09, 0.7); for (let j = 0; j < 3; j++) for (let i = 0; i < 6; i++) { const y = (i - 2.5) * 0.28, q = (l: number): V3 => [-0.55 + j * 0.16 + l * 0.819, y, 0.95 - j * 0.23 + l * 0.574 - 0.05]; t.drum(q(0), q(1.05), 0.115, { seg: 8, face: BLACK }); } return 0.35; })),
   t984ew: M((b) => { b.box(-0.35, 0, 0, 0.14, 1.4, 1.5); b.box(0, 0, 0.1, 0.65, 1.3, 1.25); for (const y of [0.33, -0.33]) { b.slab(0.34, y, 0.95, 0.06, 0.5, 0.45, 0, GREY); b.drum([0.3, y, 0.4], [0.42, y, 0.4], 0.2, { seg: 12, nose: 0.14, face: DOME }); } }),
