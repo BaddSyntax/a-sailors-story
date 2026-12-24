@@ -33,7 +33,7 @@ export interface House { /** deck laid on top: planks, steel or a colour */ top?
 export interface Stack { x: number; z0: number; z1: number; /** half length and half width */ l: number; w: number; rake?: number; /** the top slopes up toward the bow by this much per metre */ tilt?: number; taper?: number; cap?: 'flat' | 'cowl' | 'hood' | 'dome'; capH?: number; pipes?: number; bands?: number[]; square?: number; y?: number; col?: V3 }
 
 export class Slip extends Yard {
-  floors: { p: P2[]; z: number }[] = []; dy = 0; o!: Shell; wood: V3; woodKind = K.TEAK as number;
+  override exact = true; floors: { p: P2[]; z: number }[] = []; dy = 0; o!: Shell; wood: V3; woodKind = K.TEAK as number;
   constructor(c: ShipClass, paint: string, o: { deck?: V3; kind?: number; wood?: V3 } = {}) { super(c, PAINT[paint], o.deck ?? shade(PAINT[paint].roof, 0.85), o.kind ?? K.DECK); this.wood = o.wood ?? this.deck; if (o.wood) { this.deck = o.wood; this.deckKind = K.TEAK; } else this.woodKind = this.deckKind; }
 
   // ---- Hull ---------------------------------------------------------------------------------

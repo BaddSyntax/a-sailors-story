@@ -14,6 +14,7 @@ export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' 
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
+  /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
   g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
   z(x: number) { return hullAt(this.c, x).z; }

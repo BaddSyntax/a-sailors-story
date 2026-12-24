@@ -59,7 +59,7 @@ export function runningGear(y: Yard) {
 const AT: Record<string, [number, number, number]> = {};
 /** Give radar ships a turning aerial at the masthead if the builder left them without. */
 export function aerials(y: Yard) {
-  const c = y.c; if (c.year < 1939 || y.spins.some((s) => s.kind === 'search') || (!c.airR && !c.radar.some((r) => !r.fc))) return; const p = y.g.p, sub = c.type === 'SS'; let X = 0, Y = 0, Z = -1;
+  const c = y.c; if (y.exact || c.year < 1939 || y.spins.some((s) => s.kind === 'search') || (!c.airR && !c.radar.some((r) => !r.fc))) return; const p = y.g.p, sub = c.type === 'SS'; let X = 0, Y = 0, Z = -1;
   for (let i = 0; i < p.length; i += 3) if (p[i + 2] > Z && (Math.abs(p[i + 1]) < 1.2 || c.type === 'CV')) { X = p[i]; Y = p[i + 1]; Z = p[i + 2]; } const o = AT[c.id]; if (o) [X, Y, Z] = o;
   const col = shade(y.p.steel, 0.7), big = c.std > 9000;
   if (c.year >= 1950) { const w = sub ? 1 : big ? 3 : 2.4, s = shade(y.p.steel, 1.2); y.turn('search', X, Y, Z, 1, () => { y.g.cyl(X, Y, Z - 0.3, Z + 0.35, 0.24, 0.2, y.p.steel, y.p.roof); y.g.box(X, Y, Z + 0.35, 0.28, w, 0.3, s, shade(s, 1.1), K.CANVAS); }); return; }

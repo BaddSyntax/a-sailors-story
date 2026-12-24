@@ -2,7 +2,7 @@
 export interface Gear { /** middle of the beam, height of the rails, length, angle at rest */ cats: { x: number; y: number; z: number; l: number; rot: number }[]; /** foot of the boom, its reach, how far the tip is above the foot, angle at rest */ cranes: { x: number; y: number; z: number; l: number; up: number; rot: number }[] }
 export const GEAR: Record<string, Gear> = {
   iowa: { cats: [{ x: -113, y: 9.2, z: 8.03, l: 20.7, rot: 0.25 }, { x: -113, y: -9.2, z: 8.03, l: 20.7, rot: -0.25 }], cranes: [{ x: -132.8, y: 0, z: 9.92, l: 11.2, up: 4.88, rot: 0 }] },
-  bismarck: { cats: [{ x: -13, y: 0, z: 10.43, l: 32, rot: 1.57 }], cranes: [{ x: -10.8, y: 11.4, z: 13, l: 9.87, up: 3, rot: -2.96 }, { x: -10.8, y: -11.4, z: 13, l: 9.87, up: 3, rot: 2.96 }] },
+  bismarck: { cats: [{ x: -13, y: 0, z: 9.83, l: 32, rot: 1.57 }], cranes: [{ x: -5, y: 12.4, z: 11.25, l: 11.03, up: 8.35, rot: -0.073 }, { x: -5, y: -12.4, z: 11.25, l: 11.03, up: 8.35, rot: 0.073 }] },
   grafspee: { cats: [{ x: 11.5, y: 0, z: 14.03, l: 13, rot: 0.42 }], cranes: [{ x: 9.2, y: 6.9, z: 13.7, l: 11.22, up: 4.3, rot: 3.08 }, { x: 9.2, y: -6.9, z: 13.7, l: 11.22, up: 4.3, rot: -3.08 }] },
   princewales: { cats: [{ x: -10.5, y: 0, z: 11.33, l: 27, rot: 1.57 }], cranes: [{ x: -4.8, y: 9.2, z: 15.2, l: 10.32, up: 3.8, rot: 2.99 }, { x: -4.8, y: -9.2, z: 15.2, l: 10.32, up: 3.8, rot: -2.99 }] },
   washington: { cats: [{ x: -96, y: 8.4, z: 8.94, l: 18, rot: 0.08 }, { x: -96, y: -8.4, z: 8.94, l: 18, rot: -0.08 }], cranes: [{ x: -107, y: 0, z: 11.61, l: 8.54, up: 4.2, rot: 2.78 }] },
@@ -14,5 +14,5 @@ export const GEAR: Record<string, Gear> = {
   southdakota: { cats: [{ x: -92, y: 7.4, z: 8.47, l: 18, rot: 0.08 }, { x: -92, y: -7.4, z: 8.47, l: 18, rot: -0.08 }], cranes: [{ x: -100, y: 0, z: 11.04, l: 7.62, up: 4.2, rot: 0.4 }] },
   rodney: { cats: [], cranes: [{ x: -13, y: 6.6, z: 15.21, l: 7.4, up: 4.4, rot: 2.81 }] },
   brooklyn: { cats: [{ x: -77.87, y: 4.95, z: 9.18, l: 18, rot: 0.08 }, { x: -77.87, y: -4.95, z: 9.18, l: 18, rot: -0.08 }], cranes: [{ x: -87.14, y: 0, z: 11.85, l: 8.54, up: 4.2, rot: 2.78 }] },
-  tirpitz: { cats: [{ x: -13, y: 0, z: 10.43, l: 32, rot: 1.57 }], cranes: [{ x: -10.8, y: 11.4, z: 13, l: 9.87, up: 3, rot: -2.96 }, { x: -10.8, y: -11.4, z: 13, l: 9.87, up: 3, rot: 2.96 }] },
+  tirpitz: { cats: [{ x: -13, y: 0, z: 9.83, l: 32, rot: 1.57 }], cranes: [{ x: -5, y: 12.4, z: 11.25, l: 11.03, up: 8.35, rot: -0.073 }, { x: -5, y: -12.4, z: 11.25, l: 11.03, up: 8.35, rot: 0.073 }] },
 };
