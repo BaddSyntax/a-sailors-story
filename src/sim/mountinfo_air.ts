@@ -136,15 +136,15 @@ it500|Italy|1937|Heaviest bomb in common use on the S.79.
 fr50|France|1930|Small French bomb of the 1930s.
 fr225|France|1932|Medium French bomb carried by bombers and naval aircraft.
 fr500|France|1937|French bomb with a thick nose for decks.
-fr250j|France|1960|Low-drag bomb of French jets.
+fr250j|France|1960|Low-drag bomb of French jets since the Mirage III.
 fab100|USSR|1932|Light bomb of the Second World War, used by almost every Soviet type.
 fab500|USSR|1932|Half-tonne high-explosive bomb, made in many shapes since the 1930s.
 fab1500|USSR|1954|Large thick-cased bomb for the Tu-16 and Su-24.
 fab3000|USSR|1954|Very large bomb for heavy bombers, meant for ships and factories.
-kab500|USSR|1975|Laser-guided bomb of half a tonne.
+kab500|USSR|1975|Laser-guided bomb of half a tonne for the Su-24 and later types.
 kab1500|USSR|1984|Laser-guided bomb of one and a half tonnes for bridges and bunkers.
 ls500|China|2003|Chinese laser guidance kit on a 500 kg bomb.
 cn250|China|1970|Chinese low-drag bomb for fighters.
 cn500|China|1970|Chinese low-drag bomb for strike aircraft.
-mk81|USA|1954|Smallest of the Mark 80 bombs.
+mk81|USA|1954|Smallest of the slim Mark 80 series of bombs.
 `;
