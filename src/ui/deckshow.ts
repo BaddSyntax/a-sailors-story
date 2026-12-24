@@ -13,13 +13,18 @@ import { DT, World } from '../sim/world.ts';
 
 /** Flying stations in the encyclopedia: a ship alone at sea, working her aircraft by the same rules as in a battle. */
 export class DeckShow {
-  w: World; m: ShipModel; root = new THREE.Group(); private pool = new Map<number, { g: THREE.Group; mv: Movers }>(); private geo = new Map<string, THREE.BufferGeometry>(); private mat = planeMaterial(); private acc = 0; private turn = 0; private up = -1; private near = new Set<number>();
+  w: World; m: ShipModel; root = new THREE.Group(); private pool = new Map<number, { g: THREE.Group; mv: Movers }>(); private geo = new Map<string, THREE.BufferGeometry>(); private mat = planeMaterial(); private acc = 0; private turn = 0; private up = -1; private near = new Set<number>(); /** since when nothing has moved */ private still = 0;
   static fits(id: string) { return !!SHIPS[id].air?.length && (!!specOf(id) || id in GEAR); }
   constructor(m: ShipModel) {
     this.m = m; const c = m.c; this.w = new World({ title: '', seed: 7, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: c.id in AMPH ? 2.4 : specOf(c.id) ? c.speed * 0.9 : c.speed * 0.4 }] }); const d = this.w.ships[0].deck; if (d && !d.spec.small) d.rota = d.tugs.length ? 40 : 55;
   }
   get speed() { return this.w.ships[0].spd; }
   private send(type: string, n: number) { const w = this.w, s = w.ships[0], p = PLANES[type], l = p.loads.find((q) => q.role === 'cap') ?? p.loads[0]; if (!launch(w, s, type, l.id, n, { x: s.x + 5000, y: s.y + 4000 })) w.flights[w.flights.length - 1].prep = 3; }
+  /** When nothing has moved for a while, an aircraft changes places with one in the hangar. */
+  private liven() {
+    const w = this.w, s = w.ships[0], d = s.deck; if (!d) { this.still = w.t; return; } const busy = d.planes.some((p) => (p.plan && p.low < 0.99) || p.st === 'spread' || (p.st === 'ready' && w.t - p.until < 6) || p.st === 'lift') || d.tugs.some((t) => t.plan) || w.planes.some((p) => !p.dead && Math.hypot(p.x - s.x, p.y - s.y) < 900);
+    if (busy) this.still = w.t; else if (!d.spec.small && w.t - this.still > 8) { d.nextRota = 0; for (const p of d.planes) if (p.away >= 0 && w.t - p.away > 90) p.away = -1; }
+  }
   /** Send up the next flight once the last is down. */
   private order() {
     const w = this.w, s = w.ships[0]; if (w.flights.length) { if (this.up < 0 && w.flights.every((f) => f.left === 0) && w.flights.some((f) => f.phase !== 'home')) this.up = w.t; if (this.up >= 0 && w.t - this.up > 6) { for (const q of w.flights) recall(w, q); this.up = -1; } return; }
@@ -27,10 +32,11 @@ export class DeckShow {
     for (const g of s.air) g.turn = g.turn.map((q) => Math.min(q, w.t + 40)); for (const p of s.deck?.planes ?? []) p.busy = Math.min(p.busy, w.t + 40);
     const t = s.air.filter((g) => g.ready > 0), k = this.turn++; this.up = -1; if (!t.length) return; const big = s.deck && !s.deck.spec.small, helo = t.filter((g) => PLANES[g.type].kind === 'helo'), fixed = t.filter((g) => PLANES[g.type].kind !== 'helo');
     if (!big) { this.send(t[k % t.length].type, 1); return; } if (k === 0 && s.deck!.spec.launch.length) { /* those parked at the front can go at once */ const x = s.deck!.spec.launch[0].x, q = s.deck!.planes.filter((p) => p.st === 'spot' && fixed.some((g) => g.type === p.type)).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (q) fixed.unshift(...fixed.splice(fixed.findIndex((g) => g.type === q.type), 1)); }
+    const early = k === 0 && s.deck!.spec.wires ? fixed.find((g) => PLANES[g.type].kind === 'prop') : undefined; if (early) this.send(early.type, 1);
     if (fixed.length) this.send(fixed[k % fixed.length].type, s.deck!.spec.pads ? 4 : 3); if (helo.length && (k % 2 === 0 || !fixed.length)) this.send(helo[(k >> 1) % helo.length].type, 1);
   }
   step(dt: number) {
-    const w = this.w, s = w.ships[0]; this.acc = Math.min(this.acc + dt * 2, 0.6); while (this.acc >= DT) { this.acc -= DT; w.over = -1; w.step(); w.events.length = 0; s.fuel = Math.max(s.fuel, 1); if (w.tick % 10 === 0) this.order(); }
+    const w = this.w, s = w.ships[0]; /* time runs faster while there is nothing to see, up to the moment something moves */ const quick = w.t - this.still > 9 ? 6 : 1; this.acc = Math.min(this.acc + dt * 2 * quick, 0.6 * quick); while (this.acc >= DT) { this.acc -= DT; w.over = -1; w.step(); if (quick > 1 && w.t - this.still < 2) this.acc = 0; w.events.length = 0; s.fuel = Math.max(s.fuel, 1); if (w.tick % 10 === 0) { this.order(); this.liven(); } }
     if (s.deck) this.m.deck?.pose(s.deck, dt * 2); if (s.floats) this.m.floats?.pose(s.floats, dt * 2); const seen = new Set<number>(), ch = Math.cos(s.hdg), sh = Math.sin(s.hdg), floor = s.floats ? 2 : (s.deck?.spec.z ?? 10) + 2.4;
     for (const p of w.planes) {
       const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy); if (p.dead || p.bolt !== undefined) continue;
