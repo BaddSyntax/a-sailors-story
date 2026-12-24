@@ -5,7 +5,7 @@ import { antrim, leander } from './hulls_nato.ts';
 import { kashin, kronstadt } from './hulls_rus2.ts';
 import { grisha } from './hulls_rus3.ts';
 import { dome } from './mounts_mod.ts';
-import { crt, digits, dish, heliDeck, lattice, panel, whip, windows } from './hulls_mod.ts';
+import { crt, digits, dish, heliDeck, lattice, panel, whip } from './hulls_mod.ts';
 import { DK, GLASS, WHITE, boats, bridge, finish, lay, two, vents } from './kit.ts';
 import type { Entry } from './kit.ts';
 import { hangar, stackGT } from './hulls_cw.ts';
