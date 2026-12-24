@@ -21,7 +21,7 @@ export const PLANS_SOUTH: Plan[] = [
   {
     ...SAAR, id: 'saar3', name: 'INS Hanit', cls: "Sa'ar 3 class", role: 'Missile boat', year: 1973, crew: 40, num: '342', batch: ['saar1', "Sa'ar 3", 'A 76 mm gun forward and two triple launchers for Gabriel aft; the bridge has small wings.'],
     blurb: 'One of the last five of the Cherbourg boats, slipped out of harbour on Christmas Eve 1969 in spite of the French embargo. At Latakia the 76 mm guns of her group finished what the missiles had begun.',
-    parts: [['h', 7.8, 12.8, 0.36, 1.1], ['h', 27, 31.6, 0.46, 1], ['h', 43.4, 47, 0.5, 1.9], ['h', 47.6, 66.6, 0.7, 1.9], ['h', 49.6, 55.4, 0.72, 1.3], ['b', 54.4, 62.8, 0.54, 'late', 1, { top: 6.4 }], ['m', 50.6, 11.2, 'lattice', { at: 10.9, r: 0.75, arms: [8.4, 1.8] }], ['g', 'neptune', 53, 0, 8.4], ['m', 59, 13.4, 'pole', { yards: [] }], ['g', 'rtn10', 57, 0, 0.1]],
+    parts: [['h', 7.8, 12.8, 0.36, 1.1], ['h', 27, 31.6, 0.46, 1], ['h', 43.4, 47, 0.5, 1.9], ['h', 47.6, 66.6, 0.7, 1.9], ['h', 49.6, 55.4, 0.72, 1.3], ['b', 54.4, 62.8, 0.54, 'late', 1, { top: 6.4 }], ['m', 50.6, 11.2, 'lattice', { at: 10.9, r: 0.75, arms: [8.8, 1.8] }], ['g', 'neptune', 53, 0, 8.8], ['m', 59, 13.4, 'pole', { yards: [] }], ['g', 'rtn10', 57, 0, 0.1]],
     guns: [['us76_62', 72.8, 0, 0.1], ['gabriel3', [37, 20.4], 0, 0.1, { face: 0 }], ['us50s', 57, 0.48, 0.1]],
   },
   {
