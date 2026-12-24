@@ -9,8 +9,8 @@ import { SUB_FISH } from '../sim/weapons_subs.ts';
 export type RoundKind = 'Shell' | 'Complete round' | 'Powder charge' | 'Missile' | 'Rocket' | 'Torpedo' | 'Depth charge' | 'Mine' | 'Bomb';
 export interface Round { name: string; kind: RoundKind; /** kg */ mass: number; model: Geo }
 
-const WHITE = hex(0xd9dad5), GREY = hex(0x9aa09f), LG = hex(0xb6bbb8), GREEN = hex(0x59664f), OD = hex(0x4b5139), DK = hex(0x1b1d1f), RED = hex(0x9b3a2e), YEL = hex(0xc9a93a), STEEL = hex(0x70767a), BRASS = hex(0xb08d3f), COPPER = hex(0xa6643a), SILK = hex(0xcfc6ab), BLACK = hex(0x232527), ORANGE = hex(0xc2682c);
-type Nose = 'ogive' | 'cone' | 'round' | 'blunt' | 'seeker' | 'flat' | /** open intake with a spike in it */ 'inlet';
+const WHITE = hex(0xd9dad5), GREY = hex(0x9aa09f), GREEN = hex(0x59664f), OD = hex(0x4b5139), DK = hex(0x1b1d1f), RED = hex(0x9b3a2e), YEL = hex(0xc9a93a), STEEL = hex(0x70767a), BRASS = hex(0xb08d3f), COPPER = hex(0xa6643a), SILK = hex(0xcfc6ab), BLACK = hex(0x232527);
+type Nose = 'ogive' | 'cone' | 'round' | 'blunt' | 'seeker' | 'flat';
 /** Fins: root front edge as a fraction of the length from the nose, root and tip chord, reach out from the skin, sweep of the front edge, m. */
 interface Fin { x: number; c: number; t: number; s: number; w: number; n?: number; /** turned 45 degrees */ d?: boolean; col?: V3; /** flat pair only, at this height */ flat?: number; thick?: number }
 interface Spec { l: number; d: number; nose?: Nose; nl?: number; col?: V3; ncol?: V3; bands?: [number, number, V3][]; fins?: Fin[]; tail?: number }
@@ -20,7 +20,6 @@ const disc = (g: Geo, x: number, r: number, col: V3, back = false, seg = 14, kin
 /** Nose from x0 (radius r) to x1 (tip). */
 function noseOf(g: Geo, x0: number, x1: number, r: number, k: Nose, col: V3, seg = 14) {
   const n = k === 'cone' ? 1 : 6, L = x1 - x0; if (k === 'flat') { disc(g, x0, r, col, false, seg); return; }
-  if (k === 'inlet') { const m = x0 + L * 0.55; ring(g, x0, m, r, r * 0.9, col, seg); disc(g, m - 0.02, r * 0.88, DK, false, seg, K.DARK); g.tube([m - 0.02, 0, 0], [x1, 0, 0], r * 0.6, 0.01, shade(col, 0.8), seg, K.CANVAS, true); return; }
   const f = (t: number) => (k === 'cone' ? 1 - t * 0.97 : k === 'round' ? Math.sqrt(Math.max(0, 1 - t * t)) : k === 'blunt' || k === 'seeker' ? Math.pow(Math.max(0, 1 - t * t), 0.42) : Math.sqrt(Math.max(0, (1 + 2.2) ** 2 - (t * Math.sqrt((1 + 2.2) ** 2 - 2.2 ** 2)) ** 2)) - 2.2);
   for (let i = 0; i < n; i++) { const u = (i: number) => (k === 'ogive' || k === 'cone' ? i / n : Math.sin((i / n) * Math.PI / 2)), a = u(i), b = u(i + 1); g.tube([x0 + L * a, 0, 0], [x0 + L * b, 0, 0], r * f(a), Math.max(0.002, r * f(b)), k === 'seeker' && b > 0.6 ? DK : col, seg, K.CANVAS, i === n - 1); }
 }

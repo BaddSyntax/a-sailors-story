@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { Geo, K, hex } from './geo.ts';
+import { Geo } from './geo.ts';
 import { HEAVY } from './planes_heavy.ts';
 import { JETS, jet } from './planes_jets.ts';
 export type { Jet } from './planes_jets.ts';

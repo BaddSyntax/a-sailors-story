@@ -17,7 +17,7 @@ interface Shape { kg: number; b: St[]; /** body that is not round, in place of b
 export type Stage = /** all of it, wings out */ 'whole' | /** as launched, wings folded */ 'boost' | /** booster gone */ 'cruise';
 
 const fin = (at: number[], x: number, c: number, t: number, R: number, w: number, o: Partial<Fin> = {}): Fin => ({ at, x, c, t, R, w, ...o });
-const pop = { pop: true }, off = { drop: true };
+const pop = { pop: true };
 // ---- Noses, from the tip to the full body.
 /** Tangent ogive, the tip rounded off at this share of the full radius; from 0.2 up, a blunt nose. */
 const og = (l: number, r: number, c = 'W', tip = 0.1): St[] => { if (tip >= 0.2) return [0, 0.02, 0.09, 0.25, 0.5, 0.75, 1].map((t): St => [l * t, r * (1 - (1 - t) ** 1.8) ** 0.62, c]); const b = r * tip, L = l - b, R = r - b, q = (R * R + L * L) / (2 * R); return [[0, 0, c], ...(b > 0.02 ? ([[b * 0.13, b * 0.5, c], [b * 0.5, b * 0.87, c]] as St[]) : []), [b, b, c], ...[0.14, 0.34, 0.62, 1].map((t): St => [b + L * t, b + Math.sqrt(q * q - (L - L * t) ** 2) + R - q, c])]; };
