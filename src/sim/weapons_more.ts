@@ -294,7 +294,7 @@ auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, m
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
 small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 45, maxRange: 22200, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });
-msl('yj12', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 7, dia: 0.6, rcs: 0.5 });
+msl('yj12s', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 7, dia: 0.6, rcs: 0.5 });
 msl('rb08', 'RB 08A', { role: 'ssm', speed: 280, range: 70000, min: 5000, warhead: 250, alt: 60, term: 12, seek: 12000, tubes: 2, size: 2.4, len: 5.7, dia: 0.66, rcs: 0.6 });
 msl('seakiller', 'Sea Killer Mk 2, five canisters', { role: 'ssm', speed: 300, range: 25000, min: 1500, warhead: 70, alt: 4, term: 4, seek: 8000, tubes: 5, size: 2, len: 4.7, dia: 0.21 });
 msl('tetral', 'Mistral, Tetral launcher', { ...SAM, active: true, speed: 800, range: 6000, min: 500, warhead: 3, ceil: 3000, tubes: 4, rounds: 8, reload: 120, gap: 1.5, train: 90, size: 1, pk: 0.62, len: 1.86, dia: 0.09 });

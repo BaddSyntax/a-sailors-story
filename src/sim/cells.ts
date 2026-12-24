@@ -11,6 +11,8 @@ const deal = (c: [number, number][]) => { const n = c.length, step = n > 40 ? 13
 /** Cells given up to the crane, counted from place `at` in the list. */
 const craned = (c: [number, number][], at: number) => c.filter((_, i) => i < at || i > at + 2);
 const m41 = deal(craned(fill(modules(4, 2)), 53)), m29 = deal(craned(fill(modules(2, 2)), 13)), three = fill(modules(2, 2).slice(0, 3));
+/** Cells in a circle, as in the revolving launchers of Soviet descent. */
+const ring = (n: number, r: number) => Array.from({ length: n }, (_, k): [number, number] => [Math.cos((k * 2 * Math.PI) / n) * r, Math.sin((k * 2 * Math.PI) / n) * r]);
 const at = (ys: number[], n: number, px: number) => ys.flatMap((y) => Array.from({ length: n }, (_, i): [number, number] => [(i - (n - 1) / 2) * px, y]));
 export const CELLS: Record<string, [number, number][]> = {
   sm2vls: m41.slice(0, 45), tasm16: m41.slice(45), sm2b: m29.slice(0, 21), vlasroc8: m29.slice(21), san6s: grid(4, 2, 5, 5),
@@ -19,5 +21,6 @@ export const CELLS: Record<string, [number, number][]> = {
   aster30: deal(at([1.87, 0.43, -0.43, -1.87], 8, 0.65)), aster15: at([0.72, -0.72], 8, 0.65), redut: deal(grid(8, 4, 0.95, 0.95, 0.2)), kalibr: grid(4, 2, 1.1, 1.1), tsirkon: grid(4, 2, 1.1, 1.1), oniks: grid(6, 4, 1.7, 1.2), hhq9: deal(grid(8, 6, 1.15, 1.05, 0.3)), yj18: deal(grid(8, 4, 1.15, 1.05)), yj21: grid(8, 1, 1.15, 1), granit24: grid(12, 2, 3.4, 11.6),
   tasmcap: grid(6, 2, 1.35, 1.7), ssn7: grid(4, 1, 3.3, 1), ssn19: grid(5, 4, 4.15, 3.55), san6: grid(4, 3, 3.7, 4.5), san9: grid(2, 2, 2.9, 2.9),
   essm56: grid(2, 6, 1.3, 0.42), mk48vls: grid(8, 2, 0.95, 1.5), mk57: grid(4, 1, 1.02, 1), mk57sm2: grid(4, 1, 1.02, 1), mk57mst: grid(4, 1, 1.02, 1), mk57asr: grid(4, 1, 1.02, 1), seaceptor: grid(8, 4, 0.62, 0.62), seawolfvl: grid(8, 4, 0.62, 0.62), aster15q: at([0.72, -0.72], 4, 0.65), uksk: grid(4, 2, 1.1, 1.1, 0.1), shtilvl: grid(6, 2, 0.95, 0.95), hhq16: deal(grid(8, 4, 0.95, 0.95, 0.2)), barak1: grid(4, 2, 0.6, 0.6), barak8: grid(4, 2, 0.8, 0.8), brahmos: grid(4, 2, 1.1, 1.1, 0.1),
+  hhq9r: ring(6, 0.82), rifm: ring(8, 1.02), hhq9u: deal(grid(4, 4, 1.15, 1.05)), yj18u: grid(4, 4, 1.15, 1.05), haegung: grid(4, 2, 0.8, 0.8), redshark: grid(4, 2, 0.8, 0.8),
 };
 export const cellOf = (id: string, k: number): [number, number] => { const c = CELLS[id]; return c ? c[k % c.length] : [0, 0]; };

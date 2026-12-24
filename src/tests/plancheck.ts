@@ -26,7 +26,7 @@ function gearFaults(fit: { id: string; x: number; y: number; z: number }[], l: L
   });
 }
 /** Tonnes the drawn underwater body displaces. */
-export function drawnTonnes(p: Plan) { const h = layoutOf(p.id).hull, [L, B, T] = p.dim; let v = 0; for (let i = 1; i < h.length; i++) { const t = (h[i][0] + h[i - 1][0]) / 2, w = ((h[i][2] + h[i - 1][2]) / 2) * B, u = Math.max(0, Math.min(1, (0.2 - t) / 0.2)), d = T * (1 - 0.74 * Math.pow(u, 1.5)), full = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 4)), 0.8); v += (h[i][0] - h[i - 1][0]) * L * w * d * (0.45 * (full * 0.55 + 0.45) + 0.5 * (full * 0.7 + 0.2) + 0.05); } return v * 1.025; }
+export function drawnTonnes(p: Plan) { const h = layoutOf(p.id).hull, b = p.hull.bilge, belly = b === undefined ? 1 : Math.min(1, 0.72 + 0.35 * b), [L, B, T] = p.dim; let v = 0; for (let i = 1; i < h.length; i++) { const t = (h[i][0] + h[i - 1][0]) / 2, w = ((h[i][2] + h[i - 1][2]) / 2) * B, u = Math.max(0, Math.min(1, (0.2 - t) / 0.2)), d = T * (1 - 0.74 * Math.pow(u, 1.5)), full = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 4)), 0.8); v += (h[i][0] - h[i - 1][0]) * L * w * d * (b === undefined ? 0.45 * (full * 0.55 + 0.45) + 0.5 * (full * 0.7 + 0.2) + 0.05 : 0.25 + 0.485 * (full * 0.55 + 0.45) * belly + 0.25 * full * b); } return v * 1.025; }
 export interface Fault { id: string; what: string; hard: boolean }
 export function check(id: string, draw = true): { faults: Fault[]; tris: number; bytes: number; tonnes: number } {
   const p = PLANS[id], c = SHIPS[id], l = layoutOf(id), faults: Fault[] = [], bad = (what: string, hard = true) => faults.push({ id, what, hard }); let tris = 0;

@@ -72,4 +72,15 @@ like('jp12_45t', 'jp12_45h', { name: '12 cm/45 10th Year high-angle twin', barre
 like('ru450tr', 'it450t', { name: '450 mm triple tubes', tubes: 3, rounds: 3, size: 1.9 } as Partial<Weapon>);
 like('ru450t', 'it450t', { name: '450 mm twin tubes' } as Partial<Weapon>);
 like('jpmine', 'minekb', { name: 'Type 93 contact mine', charge: 100, rounds: 12 } as Partial<Weapon>);
+like('ru305_30', 'ru305_30t', { name: '12"/30 Obukhov single', barrels: 1, rounds: 60, size: 4.4, icon: 'single' } as Partial<Weapon>);
+like('ru6_28', 'ru6_35', { name: '6"/28 Obukhov single', len: 28, v0: 542, maxRange: 7300, engage: 4700 } as Partial<Weapon>);
+// Missiles of the modern Chinese and Korean ships.
+like('yj62', 'yj83', { name: 'YJ-62, quad canisters', speed: 300, range: 280000, warhead: 300, seek: 25000, len: 7, dia: 0.54, size: 2.6 } as Partial<Weapon>);
+like('hhq9r', 'hhq9', { name: 'HHQ-9, six-cell launcher', range: 120000, tubes: 6, rounds: 6, gap: 3, size: 2.6 } as Partial<Weapon>);
+like('hhq9u', 'hhq9', { name: 'HHQ-9B, sixteen universal cells', tubes: 16, rounds: 16, size: 3 } as Partial<Weapon>);
+like('yj18u', 'yj18', { name: 'YJ-18, sixteen universal cells', tubes: 16, rounds: 16, size: 3 } as Partial<Weapon>);
+like('rifm', 'san6s', { name: 'S-300FM Rif-M, eight-cell drum', range: 150000, tubes: 8, rounds: 8, gap: 3, size: 3 } as Partial<Weapon>);
+like('haeseong', 'harpoon', { name: 'SSM-700K Haeseong', range: 150000, len: 5.5, dia: 0.34 } as Partial<Weapon>);
+like('haegung', 'barak8', { name: 'K-SAAM Haegung, eight K-VLS cells', range: 20000, warhead: 15 } as Partial<Weapon>);
+like('redshark', 'asrocm', { name: 'K-ASROC Red Shark, eight K-VLS cells', range: 19000, size: 2 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
