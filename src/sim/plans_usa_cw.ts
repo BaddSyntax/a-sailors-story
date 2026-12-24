@@ -52,7 +52,7 @@ export const PLANS_USA_CW: Plan[] = [
     guns: [['us5_54rf', 82.4, 0, 0.1], ['terrier', 13, 0, 0.1], ['asroc', 75.6, 0, 0.1], ['us3_50t', [49.4, 37], 0.7, 0.1], ['mk32', 42, 0.74]],
   },
   {
-    id: 'bainbridge', name: 'USS Bainbridge', cls: 'Bainbridge', nation: 'USA', type: 'CG', year: 1962, dim: [172.3, 17, 5.9], t: [7250, 7982], kts: 30, power: '60,000 shp, 2 shafts, nuclear', crew: 459, range: '90,000 nm at 20 kts',
+    id: 'bainbridge', name: 'USS Bainbridge', cls: 'Bainbridge', nation: 'USA', type: 'CG', year: 1962, dim: [172.3, 17, 5.9], t: [7250, 7982], kts: 30, power: '60,000 shp, 2 reactors, 2 shafts', crew: 459, range: 'Unlimited by fuel',
     blurb: 'The first nuclear ship of destroyer type, in effect a Leahy with two reactors and no funnels. In 1964 she went round the world with Enterprise and Long Beach without taking on fuel.',
     hull: { z: [0, 5.4, 19.8, 4.6, 19.8, 7.3, 60, 7.2, 76, 8, 100, 9.8], stern: 'transom', rake: 6, sd: 0.7, sw: 0.5, ports: 1 },
     parts: [['h', 25, 34.6, 0.5, 2.4], ['g', 'spg55', 25.4, 0, 0.2], ['h', 27.4, 29.6, 0.2, 4], ['g', 'spg55', 28.4, 0, 0.2], ['m', 32, 24, 'lattice', { at: 19, r: 2.6, k: 0.6, yards: [21, 2.4] }], ['g', 'urn20', 32, 0, 24], ['h', 35, 41, 0.44, 8.2], ['h', 41, 46, 0.6, 2.4], ['h', 46, 61.4, 0.62, 5], ['b', 49, 61.2, 0.52, 'late', 1, { top: 15.4 }], ['m', 48.4, 27.8, 'lattice', { at: 27.4, r: 2, k: 0.8, yards: [] }], ['m', 47, 41, 'pole', { yards: [35, 3.4] }], ['g', 'sps37a', 48.4, 0, 27.8], ['g', 'sps39', 49.8, 0, 21.6], ['g', 'spg55', 54.4, 0, 1.6], ['g', 'spg55', 57.8, 0, 0.2], ['o', [38], 0.72, 8, 0.5], ['w', 73.6, 2]],
@@ -66,14 +66,14 @@ export const PLANS_USA_CW: Plan[] = [
     guns: [['us5_54rf', 12.6, 0, 0.1], ['terrier', 81.8, 0, 0.1], ['us3_50rf', 46.4, 0.64, 0.1], ['mk32', 47, 0.3]],
   },
   {
-    id: 'truxtun', name: 'USS Truxtun', cls: 'Truxtun', nation: 'USA', type: 'CG', year: 1980, dim: [172, 17.6, 6], t: [8149, 8927], kts: 30, power: '60,000 shp, 2 shafts, nuclear', crew: 490, range: '90,000 nm at 20 kts',
+    id: 'truxtun', name: 'USS Truxtun', cls: 'Truxtun', nation: 'USA', type: 'CG', year: 1980, dim: [172, 17.6, 6], t: [8149, 8927], kts: 30, power: '60,000 shp, 2 reactors, 2 shafts', crew: 490, range: 'Unlimited by fuel',
     blurb: 'A Belknap turned end for end and given reactors, with two square lattice towers in place of funnels. She was the fourth nuclear surface warship and the only one of her kind.',
     hull: { z: [0, 5.4, 16.4, 4.8, 16.4, 7.4, 64, 7.2, 78, 8.6, 100, 10.2], stern: 'transom', rake: 6, sd: 0.7, sw: 0.5, ports: 1 },
     parts: [['h', 28, 40.6, 0.62, 8], ['g', 'spg55', 29.2, 0, 0.8], ['h', 31.4, 33.8, 0.24, 2.6], ['g', 'spg55', 32.6, 0, 0.2], ['m', 38, 33.3, 'lattice', { at: 33, r: 3.2, k: 0.85, yards: [] }], ['m', 39.4, 47, 'pole', { yards: [40, 3] }], ['g', 'sps40', 36.8, 0, 33.3], ['h', 40.6, 45, 0.5, 4.4], ['h', 45, 61, 0.64, 7.8], ['b', 51, 61, 0.52, 'late', 1, { top: 17.8 }], ['m', 47.8, 33.3, 'lattice', { at: 33, r: 3.4, k: 0.7, yards: [30, 4] }], ['m', 46.4, 45, 'pole', { yards: [38, 3] }], ['g', 'sps48', 49, 0, 33.4], ['g', 'spg53', 56.4, 0, 0.6], ['h', 66, 71, 0.44, 2.6], ['o', [34], 0.8, 8, 0.5], ['p', 21.8, 5.6], ['l', [52], 0.4, 1]],
     guns: [['us5_54rf', 74.8, 0, 0.1], ['sm1er', 13.4, 0, 0.1], ['harpoon', 43, 0.5, 0.2], ['mk32', 63.6, 0.76]],
   },
   {
-    id: 'california', name: 'USS California', cls: 'California class', nation: 'USA', type: 'CG', year: 1977, dim: [181.7, 18.6, 6.3], t: [9561, 10150], kts: 30, power: '60,000 shp, 2 shafts, nuclear', crew: 533, range: '150,000 nm at 20 kts',
+    id: 'california', name: 'USS California', cls: 'California class', nation: 'USA', type: 'CG', year: 1977, dim: [181.7, 18.6, 6.3], t: [9561, 10150], kts: 30, power: '60,000 shp, 2 reactors, 2 shafts', crew: 533, range: 'Unlimited by fuel',
     blurb: 'Nuclear escorts for the nuclear carriers, with a single-arm missile launcher and a light 5-inch gun at each end. California and South Carolina served for a quarter of a century.',
     hull: { z: [0, 8.4, 30, 7.6, 62, 7.8, 100, 10.2], stern: 'transom', rake: 6, sd: 0.76, sw: 0.56, ports: 1 },
     parts: [['h', 22.8, 30.6, 0.5, 2.8], ['h', 28.4, 43.6, 0.62, 8], ['g', 'spg51', 28.6, 0, 0.3], ['h', 30.4, 33, 0.3, 3.6], ['g', 'spg51', 31.6, 0, 0.2], ['h', 35, 40.4, 0.4, 3.2], ['m', 38.8, 30, 'tower', { at: 30, r: 3, yards: [] }], ['m', 40.2, 41, 'pole', { yards: [37, 2.6] }], ['g', 'sps40', 38, 0, 30.4], ['h', 43.6, 47, 0.5, 3], ['h', 47, 61.6, 0.64, 8], ['b', 48.4, 60, 0.54, 'late', 1, { top: 19 }], ['m', 48.8, 31.4, 'tower', { at: 31.4, r: 3.2, yards: [30, 4] }], ['m', 47.3, 48, 'pole', { yards: [38, 3.2] }], ['g', 'sps48', 49.6, 0, 31.8], ['h', 53.4, 56.2, 0.3, 4.4], ['g', 'spg51', 54.8, 0, 0.2], ['g', 'spg51', 58, 0, 0.3], ['g', 'spg60', 51.8, 0, 0.3], ['h', 67.6, 71.6, 0.44, 3.4], ['o', [35.6], 0.84, 9, 0.5], ['g', 'urn20', 40.2, 0, 41]],

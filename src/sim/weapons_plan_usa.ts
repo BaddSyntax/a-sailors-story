@@ -32,7 +32,7 @@ gun('us9dc', '9" Dahlgren smooth-bore, broadside', { cal: 229, len: 12, mass: 33
 gun('us8rmlc', '8" converted rifle, broadside', { cal: 203, len: 15, mass: 81.6, v0: 442, maxElev: 14, maxRange: 5000, rof: 0.6, barrels: 1, rounds: 90, size: 2.1, armor: 0, train: 2 });
 gun('us11p', '11" Dahlgren smooth-bore, pivot', { cal: 279, len: 12, mass: 75, v0: 340, maxElev: 14, maxRange: 3000, rof: 0.5, barrels: 1, rounds: 80, size: 2.2, ap: false, train: 2 });
 gun('us64p', '6.4" Parrott rifle, pivot', { cal: 163, len: 20, mass: 45, v0: 340, maxElev: 20, maxRange: 5500, rof: 0.7, barrels: 1, rounds: 90, size: 2, train: 3 });
-gun('us15z', '15" pneumatic dynamite guns, three fixed tubes', { cal: 381, len: 43, mass: 444, v0: 200, maxElev: 16, maxRange: 1600, rof: 0.5, barrels: 3, rounds: 30, size: 3, ap: false, train: 0 });
+gun('us15z', '15" pneumatic dynamite guns, three fixed tubes', { cal: 381, len: 43, mass: 444, v0: 200, maxElev: 16, maxRange: 1785, rof: 0.5, barrels: 3, rounds: 30, size: 3, ap: false, train: 0 });
 like('us18tt', 'uk21t', { name: '18" twin deck tubes', range: 3700, speed: 30, warhead: 75, tubes: 2, rounds: 4, engage: 1800, size: 1.6 });
 like('us18td', 'uk21t', { name: '18" single deck tube', range: 1500, speed: 26, warhead: 55, tubes: 1, rounds: 2, engage: 1000, size: 1.5 });
 like('usmk6m', 'minexvii', { name: 'Mk 6 antenna mine' });

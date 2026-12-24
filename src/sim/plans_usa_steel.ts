@@ -85,7 +85,7 @@ export const PLANS_USA_STEEL: Plan[] = [
     blurb: 'First turbine ship of the US Navy, raced against two sisters with other engines to see which drove best. After these three scouts the navy built no more cruisers for ten years.',
     hull: { z: [0, 4.6, 72.4, 5.1, 72.4, 7.4, 100, 8.1], bow: 'plumb', stern: 'cruiser', ports: 2, sd: 0.4, form: 'cr' },
     parts: [['h', 47, 72, 0.5, 2.5, { deck: 1 }], ['h', 19, 22, 0.36, 3.2], ['b', 75.6, 80, 0.5, 'open', 1, { top: 11.4 }], ['h', 76, 78, 0.24, 1.6], ['f', 48.3, 15, 2.5, 2.4, { base: 0.6 }], ['f', 54.8, 15, 2.5, 2.4, { base: 0.6 }], ['f', 61.6, 15, 2.5, 2.4, { base: 0.6 }], ['f', 68, 15, 2.5, 2.4, { base: 0.6 }], ['m', 29.5, 36, 'pole', { at: 20, r: 1, yards: [28, 3.4], gaff: 6 }], ['m', 74.6, 36, 'pole', { at: 21, r: 1, yards: [27.8, 3.8] }], ['o', [32.6, 42.4], 0.6, 9.5, 1], ['o', [57], 0.78, 8, 1.2], ['v', [51.6, 58.4, 65], 0.2, 0.6], ['l', [20.5], 0, 0.1]],
-    guns: [['us5_50', [10.4, 87.6], 0, 0.1], ['us3_50', [49.6, 70.6], 0.82, 0.1], ['us3_50c', [82.6], 0, -1.2], ['ukt1b', 88, 0.6]],
+    guns: [['us5_50', [10.4, 87.6], 0, 0.1], ['us3_50', [49.6, 70.6], 0.82, 0.1], ['us3_50c', [82.6], 0, -1.2], ['ukt1b', 80, 0.5]],
   },
   {
     id: 'katahdin', name: 'USS Katahdin', cls: 'Katahdin', nation: 'USA', type: 'PG', role: 'Armoured ram', year: 1897, dim: [76.4, 13.2, 4.6], t: [2155, 2383], kts: 16, power: '5,068 ihp, 2 shafts, triple expansion', crew: 97, arm: [152, 51, 0],
@@ -140,7 +140,7 @@ export const PLANS_USA_STEEL: Plan[] = [
     id: 'helena97', name: 'USS Helena', cls: 'Wilmington class', nation: 'USA', type: 'PG', role: 'River gunboat', year: 1897, paint: 'white', dim: [76.4, 12.5, 2.7], t: [1397, 1689], kts: 15, power: '1,900 ihp, 2 shafts, triple expansion', crew: 183, arm: [25, 10, 0],
     blurb: 'Drawn for the rivers of China, with a funnel as high as her masts and a fighting top to see over the banks. Helena stayed on the Asiatic Station until 1932.',
     hull: { z: [0, 3, 28.4, 2.9, 28.4, 5.1, 100, 5.6], bow: 'plumb', stern: 'round', ports: 2, sd: 0.44, form: 'cr' },
-    parts: [['h', 33.6, 56, 0.44, 1.7], ['h', 59.4, 68.6, 0.46, 2], ['b', 61.6, 68.6, 0.52, 'open', 1, { top: 10.6 }], ['f', 51.5, 22.3, 2.1, 2.1, { base: 0.8 }], ['m', 61.6, 27, 'fight', { at: 20, r: 1.7, yards: [24.6, 3] }], ['o', [23, 37, 52, 85], 0.78, 7, 1.8], ['v', [46.6, 55], 0.26, 0.45]],
+    parts: [['h', 33.6, 56, 0.44, 1.7], ['h', 59.4, 68.6, 0.46, 2], ['b', 61.6, 68.6, 0.52, 'open', 2, { top: 10.6 }], ['f', 51.5, 22.3, 2.1, 2.1, { base: 0.8 }], ['m', 61.6, 27, 'fight', { at: 20, r: 1.7, yards: [24.6, 3] }], ['o', [23, 37, 52, 85], 0.78, 7, 1.8], ['v', [46.6, 55], 0.26, 0.45]],
     guns: [['us4_40', [14, 80.6], 0, 0.1], ['us4_40c', [33.4, 46.2, 57.6], 0, -0.6], ['us57_45', [73, 90], 0.4, 0.1]],
   },
 ];

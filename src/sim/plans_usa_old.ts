@@ -53,7 +53,7 @@ export const PLANS_USA_OLD: Plan[] = [
     guns: [['us12_40t', [25, 73.6], 0, 0.4], ['us8_45t', [25.7, 73], 0, 0, { z: 9.8 }], ['us8_45t', [59.5], 0.7, 0.4], ['us6_50c', [34.5, 39.6, 46, 52, 64, 70]], ['us3_50', [38, 42, 46, 50], 0.84, 0.1], ['us3_50c', [10, 88]], ['uk18t', [82], 0.6]],
   },
   {
-    id: 'connecticut', name: 'USS Connecticut', cls: 'Connecticut class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1906, paint: 'white', dim: [139.1, 23.4, 7.5], t: [16000, 17666], kts: 18, power: '16,500 ihp, 2 shafts, triple expansion', crew: 827, range: '5,000 nm at 10 kts', arm: [279, 76, 305],
+    id: 'connecticut', name: 'USS Connecticut', cls: 'Connecticut class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1906, paint: 'white', dim: [139.1, 23.4, 7.5], t: [16000, 17666], kts: 18, power: '16,500 ihp, 2 shafts, triple expansion', crew: 827, arm: [279, 76, 305],
     blurb: 'Flagship of the Great White Fleet that Theodore Roosevelt sent round the world. The best American battleships before the dreadnought made them all old in a day.',
     hull: { z: [0, 6.5, 50, 6.3, 100, 7.6], bow: 'ram', rake: 2.6, stern: 'round', ports: 1, sd: 0.28 },
     parts: [['h', 31, 69, 0.46, 2.6, { deck: 1 }], ['b', 31, 35, 0.3, 'open', 1, { top: 13.5 }], ['b', 62.8, 69, 0.34, 'open', 2, { top: 15 }], ['f', 44.5, 24, 3.1, 3.1, { base: 1 }], ['f', 52, 24, 3.1, 3.1, { base: 1 }], ['f', 59.5, 24, 3.1, 3.1, { base: 1 }], ['m', 33, 42, 'fight', { at: 24, r: 1.8, yards: [32.7, 4] }], ['m', 66.4, 42, 'fight', { at: 24, r: 1.8, yards: [32.7, 4] }], ['k', 48, 0.56, 10, 5, 0.4], ['o', [40, 48.4, 55.6], 0.34, 10, 0.8], ['v', [48.4, 55.6], 0.12, 0.6]],
