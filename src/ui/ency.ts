@@ -16,7 +16,7 @@ export const classLine = (c: ShipClass) => className(c) + (/ship|tanker|refit|\(
 /** The catalogue item a sensor named on a ship's data sheet stands for, if there is one. */
 export function gearNamed(text: string, nation: string): Gear | undefined {
   const flat = (s: string) => ` ${s.toLowerCase().replace(/an\//g, '').replace(/[^a-z0-9]+/g, ' ').replace(/(\d)([a-z])\b/g, '$1').trim()} `, t = flat(text), own = nation === 'Russia' ? 'USSR' : nation;
-  const names = (g: Gear) => { const [a, b] = g.name.replace(/^AN\//, '').split(' ('), o = [flat(a.split(/ with | \/ |\//)[0])]; for (const q of (b ?? '').replace(')', '').split(',')) if (q.trim().length > 2) o.push(flat(q)); for (const q of a.split(/ with | \/ /).slice(1)) if (/[a-z]/i.test(q)) o.push(flat(q)); return o.filter((x) => x.trim().length > 1); };
+  const names = (g: Gear) => { const [a, b] = g.name.replace(/^AN\/| CAS$/g, '').split(' ('), o = [flat(a.split(/ with | \/ |\//)[0])]; for (const q of (b ?? '').replace(')', '').split(',')) if (q.trim().length > 2) o.push(flat(q)); for (const q of a.split(/ with | \/ /).slice(1)) if (/[a-z]/i.test(q)) o.push(flat(q)); return o.filter((x) => x.trim().length > 1); };
   let best: Gear | undefined, n = 0; for (const g of Object.values(GEARS)) for (const q of names(g)) { if (!t.includes(q) || (g.nation !== own && !/\d/.test(q))) continue; if (/^ (type|mk) \d+ $/.test(q) && g.nation !== own) continue; if (q.length > n) { n = q.length; best = g; } } return best;
 }
 

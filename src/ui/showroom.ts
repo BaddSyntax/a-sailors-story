@@ -12,7 +12,7 @@ import { PLANES } from '../sim/planedefs.ts';
 import { DeckShow } from './deckshow.ts';
 import { plane, planeMaterial } from '../render/planes.ts';
 import { Movers } from '../render/movers.ts';
-import { Pool, eye, wet } from './pool.ts';
+import { Pool, above, eye, wet } from './pool.ts';
 import { extent, infoOf, roundsOf, standOf } from './arms.ts';
 
 export type Look = 'orbit' | 'top' | 'side' | 'below';
@@ -91,6 +91,7 @@ export class Showroom {
   /** Set lights, sky and water for where the camera is. `clear` keeps the plain look for contact sheets. */
   tint(clear = false) {
     const sea = !!this.m, D = this.cam.position.distanceTo(this.at), u = sea && !clear ? THREE.MathUtils.smoothstep(-this.cam.position.z / D, -0.02, 0.05) : 0; this.pool.clear = clear; const line = sea && !clear ? Math.max(-9, Math.min(9, -this.cam.position.z / D / 0.022)) : -9; this.pool.line = eye.line.value = line; this.pool.under = u; eye.on.value = sea && !clear ? 1 : 0; eye.t.value = this.t; this.scene.background = this.paper;
+    if (this.m) for (const o of [this.m.root, this.air?.root]) if (o) above(o, this.cam.position.z < 0);
     this.hemi.intensity = 1.35 + u * 1.7; this.hemi.color.setHex(0xdfeaf2).lerp(new THREE.Color(0xbfeeee), u); this.hemi.groundColor.setHex(0x4a5862).lerp(new THREE.Color(0x7fb4b2), u); this.sun.intensity = 3.4 - u * 1.6;
   }
   render(dt: number, left: number, right: number, bottom: number, top = 0) {
