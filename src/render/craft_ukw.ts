@@ -1,12 +1,15 @@
 import { bubble, crown, hood, register, tip } from './airframe.ts';
 import type { Craft, Fin } from './airframe.ts';
 import type { Sec } from './planes_base.ts';
+import { lay } from './airmarks.ts';
 
 /** Wing or tail from ribs [leading edge, trailing edge, y]: height at the first rib, dihedral in degrees, thickness at root and end, then a rounded tip out to y1. */
 export const plan = (z: number, deg: number, t0: number, t1: number, l: [number, number, number][], y1 = 0, a = 0.5): Sec[] => {
   const y0 = l[0][2], e = l[l.length - 1], k = Math.tan((deg * Math.PI) / 180), at = (y: number) => z + (y - y0) * k, q = l.map(([le, te, y]): Sec => [le, te, y, at(y), t0 + ((t1 - t0) * (y - y0)) / Math.max(0.01, e[2] - y0)]);
   return y1 ? [...q.slice(0, -1), ...tip(e[0], e[1], e[2], at(e[2]), t1, y1, a, at(y1))] : q;
 };
+/** Side badges laid in finer pieces, so that they keep to the skin of a round body. */
+export const fineSide = (t: Record<string, Craft>): Record<string, Craft> => Object.fromEntries(Object.entries(t).map(([id, o]) => { const m = o.markSide ?? o.mark, q = o.side; if (!q || m === 'none') return [id, o]; const [x, z, r] = q; return [id, { ...o, markSide: 'none', extra: (g, c, st) => { for (const s of [1, -1]) lay(g, m, r, [0, s, 0], (u, v, h) => c.P(x + s * v, s * (c.side(x + s * v, z + u) + h + 0.012), z + u), 0.42); o.extra?.(g, c, st); } } satisfies Craft]; }));
 /** Fin flash in three upright stripes, front to back. */
 export const stripes = (x: number, w: number, z0: number, z1: number, c: [number, number, number]): NonNullable<Craft['flash']> => c.map((v, i) => [x + (w * i) / 3, x + (w * (i + 1)) / 3, z0, z1, v]);
 const flashUK = (x: number, w: number, z0: number, z1: number) => stripes(x, w, z0, z1, [0xa8262a, 0xdcdcd4, 0x2a3a62]);
