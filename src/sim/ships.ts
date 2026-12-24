@@ -1,3 +1,4 @@
+import { WEAPONS } from './weapons.ts';
 import { cls, pair } from './shipdef.ts';
 import { lines } from './shape.ts';
 import type { ShipClass } from './shipdef.ts';
@@ -90,3 +91,5 @@ export const SHIPS: Record<string, ShipClass> = {
     mounts: [...b.mounts, ...add('g7a4', -13.4, 15.2, 5.75, 90, 60, 'torp'), ...add('de20', 62, 9, 6.1, 60, 90, 'aa20'), ...add('de20', -66, 10, 6, 120, 90, 'aa20')],
   }, { ...L, torp: 'Torpedoes' });
 }
+// Tubes that train lie fore and aft until there is something to shoot at. Ships built from plans get this from the layout.
+for (const id of ['iowa', 'fletcher', 'bismarck', 'tirpitz', ...[FLEET2, FLEET_IJN, FLEET3, FLEET_WW2B, FLEET_CW, FLEET_CV, FLEET_WW1, FLEET_NEW, FLEET_LATE, FLEET_AMPH].flatMap((f) => Object.keys(f))]) for (const m of SHIPS[id]?.mounts ?? []) { const w = WEAPONS[m.w]; if (w.kind === 'torp' && w.train && m.z > 0 && m.stow === undefined) m.stow = m.x >= 0 ? 0 : 180; }

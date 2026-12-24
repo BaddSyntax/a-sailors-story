@@ -8,13 +8,14 @@ import { GEARS } from '../sim/gear.ts';
 import type { Geo } from '../render/geo.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { DEG } from '../sim/math.ts';
+import { elevLimits } from '../sim/elevation.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { DeckShow } from './deckshow.ts';
 import { LandShow } from './landshow.ts';
 import { plane, planeMaterial } from '../render/planes.ts';
 import { Movers } from '../render/movers.ts';
 import { Pool, above, eye, wet } from './pool.ts';
-import { extent, infoOf, roundsOf, standOf } from './arms.ts';
+import { extent, roundsOf, standOf } from './arms.ts';
 
 export type Look = 'orbit' | 'top' | 'side' | 'below';
 type Part = [Geo, number, number, number, number];
@@ -61,7 +62,7 @@ export class Showroom {
     const row = rs.length > 1 && long < 2 && !!m, n0 = parts.length, tot = box.reduce((a, e) => a + e.b[0] - e.a[0], 0) + long * 0.35 * (rs.length - 1); let x = mx - tot / 2; const spots: Spot[] = [];
     rs.forEach((r, i) => { const e = box[i], l = e.b[0] - e.a[0], px = row ? x - e.a[0] : mx - (e.a[0] + e.b[0]) / 2; if (!row) y -= e.b[1]; const py = row ? y - wide / 2 : y; parts.push([r.model, px, py, low - e.a[2], 0]); spots.push({ i, name: r.name, at: new THREE.Vector3(px + (e.a[0] + e.b[0]) / 2, py + (m ? e.a[1] : 0), low + (m ? 0 : e.b[2] - e.a[2])) }); if (row) x += l + long * 0.35; else y += e.a[1] - room; });
     const ms = this.stage(key, parts); this.spots = spots; if (!m) return;
-    const guns = ms.filter((_, i) => i < n0 && own[i].is === 'gun'), lids = ms.filter((_, i) => i < n0 && own[i].is === 'lid'), q = WEAPONS[id], hi = Math.min(q.kind === 'gun' ? infoOf(id).elevation?.[1] ?? q.maxElev : q.kind === 'msl' && q.launcher === 'arm' ? 55 : 30, 80) * DEG;
+    const guns = ms.filter((_, i) => i < n0 && own[i].is === 'gun'), lids = ms.filter((_, i) => i < n0 && own[i].is === 'lid'), q = WEAPONS[id], hi = elevLimits(id)[1] * DEG;
     this.work = (t) => { const e = (0.5 - 0.5 * Math.cos(t * 0.45)) * hi; for (const g of guns) g.rotation.y = -e; if (lids.length) { const T = 2.6, k = Math.floor(t / T) % lids.length, f = (t / T) % 1; lids.forEach((l, i) => { l.rotation.y = i === k ? 1.75 * Math.max(0, Math.min(1, Math.min(f * 4, (1 - f) * 4))) : 0; }); } }; this.work(this.t);
   }
   /** A page for a radar or director: aerials go round, directors look slowly from side to side. */

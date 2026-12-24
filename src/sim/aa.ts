@@ -6,6 +6,7 @@ import { approach, bearing, clamp, DEG, wrap } from './math.ts';
 import { hurtAir } from './missiles.ts';
 import type { AirObj } from './missiles.ts';
 import { mayShoot } from './score.ts';
+import { holdElev } from './elevation.ts';
 
 /** Effective anti-aircraft range in metres and expected kills per round against an aircraft at half that range. */
 const AA: Record<string, [number, number]> = {
@@ -29,7 +30,7 @@ export function assignAA(w: World, s: Ship) {
 export function fireAA(w: World, s: Ship, mi: number, g: Gun): boolean {
   const m = s.mounts[mi]; if (m.air < 0) return false; const o = w.air(m.air); if (!o || o.dead) { m.air = -1; return false; }
   const md = s.cls.mounts[mi], a = AA[g.id], p = w.toWorld(s, md.x, md.y), d0 = Math.hypot(o.x - p.x, o.y - p.y), slant = Math.hypot(d0, o.z), tof = slant / (g.v0 * 0.75), ax = o.x + Math.sin(o.hdg) * o.v * tof, ay = o.y + Math.cos(o.hdg) * o.v * tof;
-  const face = md.face * DEG, off = clamp(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, Math.max(20, g.train) * DEG * DT); m.brg = wrap(face + cur); const el = Math.min(80, Math.atan2(o.z, d0) / DEG + 1); m.elev = approach(m.elev, el, 40 * DT);
+  const face = md.face * DEG, off = clamp(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, Math.max(20, g.train) * DEG * DT); m.brg = wrap(face + cur); const el = Math.min(80, Math.atan2(o.z, d0) / DEG + 1); m.elev = approach(m.elev, holdElev(g.id, el), 40 * DT);
   const bears = Math.abs(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - m.brg)) < 0.08 && Math.abs(m.elev - el) < 6; m.onTarget = bears && slant < a[0]; if (!m.onTarget || m.load > 0 || m.ammo <= 0) return true;
   // A laser has to dwell on the target; rain, fog and speed all cost it time.
   if (g.beam) { const air = 1 - clamp(w.weather.rain + w.weather.snow + w.weather.fog, 0, 1); m.load = 0.3; m.recoil = 0; if (air < 0.3) return true; w.tracers.push({ x0: p.x, y0: p.y, x1: o.x, y1: o.y, t0: w.t, t1: w.t + 0.35, cal: 1 }); if (w.rng.chance(a[1] * air * clamp(1.6 * (1 - slant / a[0]), 0.1, 1.4) * (o.v > 450 ? 0.2 : 1) * (o.kind === 'plane' ? 0.7 : 1))) hurtAir(w, o, w.rng.range(0.4, 1.2), s.id); return true; }
