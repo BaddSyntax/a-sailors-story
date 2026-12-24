@@ -1,4 +1,5 @@
 import type { SubPlan } from './subplan.ts';
+import { from } from './plans_subs_flights.ts';
 
 /* More boats of 1907 to 1940 that the first lists left out: Britain, the United States, Austria-Hungary, Italy, Japan and the smaller navies. Positions measured from the side views and broadside photographs in Conway. */
 export const SUBS_GB6: SubPlan[] = [
@@ -111,6 +112,10 @@ export const SUBS_JP6: SubPlan[] = [
     form: 'old', deck: [0, 0.5, 16, 0.8, 25, 2, 48, 2.1, 56, 1.9, 85, 2, 100, 2.4], cas: [14, 98, 1, 0.75], tower: [45, 54.2, 0.95, 5.6], lv: [[40.6, 45.4, 0.9, 4.2]], up: [[49.6, 10], [51, 10]], poles: [[43, 11], [85.4, 11]], bp: [91, 0.5], torp: [['t89s', 4, 0, 0, 8]], guns: [['jp12s', 58.4]] },
 ];
 export const SUBS_NEUTRAL6: SubPlan[] = [
+  from(SUBS_IT6, 'rm_f7', { id: 'nrp_foca', name: 'NRP Foca', cls: 'Foca class', nation: 'Portugal', year: 1918, batch: ['rm_f7', 'Foca class for Portugal', 'Weaker engines and more fuel, and no gun.'], dim: [45, 4.2, 3.1], t: [260, 389], kts: [14.2, 8.2], power: '550 hp diesel, 400 hp electric, 2 shafts', crew: 21, range: '3,500 nm at 8.5 kts', batt: 100,
+    blurb: 'Foca, Golfinho and Hidra came from La Spezia in 1917 to join Espadarte, the first Portuguese submarine. They watched the mouth of the Tagus and were worn out by the middle of the 1930s.', guns: [] }),
+  from(SUBS_IT6, 'rm_f7', { id: 'spn_a2', name: 'Cosme García', cls: 'A class', nation: 'Spain', year: 1918, batch: ['rm_f7', 'A class for Spain', 'As the Italian boats, delivered without the gun.'], t: [260, 382], kts: [13, 8.5], power: '600 hp diesel, 450 hp electric, 2 shafts', crew: 18, batt: 85,
+    blurb: 'Three Fiat boats that reached Spain in 1917, a few months after Isaac Peral. She bears the name of a mechanic from Logroño who tried out a submarine of his own at Alicante in 1860.', guns: [] }),
   { id: 'hnlms_k3', name: 'Hr.Ms. K III', cls: 'K III class', nation: 'Netherlands', year: 1920, dim: [64, 5.6, 3.6], t: [574, 710], kts: [14.5, 8], power: '1,200 hp diesel, 630 hp electric, 2 shafts', crew: 29, range: '3,500 nm at 11 kts', depth: 40, batt: 45,
     blurb: 'K stands for Koloniën: boats for the Indies were paid for by the colonial ministry. K III went out by way of Panama in 1920 with only a tender for company, and stayed until 1934.',
     form: 'old', deck: [0, 0.6, 3, 1.4, 6, 2.2, 60, 2.3, 92, 2.3, 100, 2.2], cas: [3, 98, 1, 0.75], tower: [51, 61.4, 0.9, 5.7], lv: [[37, 51.6, 0.85, 3.3, 38, 51.6, undefined, 0]], up: [[54, 9.8], [56, 9.6]], poles: [[29.6, 5.4]], bp: [90, 0.7], torp: [['it45s', 2, 2, 2, 12]], guns: [['se75s', 72]] },
@@ -152,8 +157,8 @@ export const SUBS_NEUTRAL6: SubPlan[] = [
     form: 'old', deck: [0, 0.4, 5, 0.9, 20, 1.2, 55, 1.4, 75, 1.9, 90, 2.4, 96, 2, 100, 1.4], cas: [4, 98, 1, 0.6], tower: [37.6, 46.8, 0.95, 5], lv: [[33.6, 38.2, 0.85, 3], [46.4, 48.4, 0.8, 2.3, 46.4, 48.2, undefined, 0]], up: [[41, 8.6], [43, 8.4]], cutter: 1, bp: [90, 0.4], mines: { w: 'minefr', n: 20, shafts: [[32, 44, 5, 2.5, 0.4]] }, torp: [['g45s', 4, 0, 0, 8]], guns: [['se75s', 51.4], ['se25s', 35.6]] },
   { id: 'hswms_delfinen34', name: 'HSwMS Delfinen (1934)', cls: 'Delfinen class (1934)', role: 'Minelaying submarine', nation: 'Sweden', year: 1940, dim: [63.1, 6.4, 3.4], t: [540, 720], kts: [15, 9], power: '1,200 hp diesel, 800 hp electric, 2 shafts', crew: 34, range: '4,000 nm at 10 kts', depth: 60, batt: 60,
     blurb: 'Coastal minelayers with their twenty mines in wells in the saddle tanks. Nordkaparen and Springaren were her sisters; all three patrolled the edge of a neutral sea through six years of war.',
-    form: 'old', deck: [0, 0.8, 5, 1.3, 15, 1.7, 60, 1.8, 92, 1.9, 100, 1.5], cas: [3, 98, 1, 0.65], tower: [34, 47.2, 0.95, 4.9, 34.4, 47], up: [[40, 8.8], [42, 8.6]], cutter: 1, bp: [89, 0.5], mines: { w: 'minefr', n: 20, shafts: [[31, 45, 5, 2.3, 0.4]] }, torp: [['se53s', 3, 1, 0, 8]], guns: [['se57s', 51], ['se25s', 31.6]] },
+    form: 'old', deck: [0, 0.8, 5, 1.3, 15, 1.7, 60, 1.8, 92, 1.9, 100, 1.5], cas: [3, 98, 1, 0.65], tower: [34, 47.2, 0.95, 5.3, 34.4, 47], up: [[40, 8.8], [42, 8.6]], cutter: 1, bp: [89, 0.5], mines: { w: 'minefr', n: 20, shafts: [[31, 45, 5, 2.3, 0.4]] }, torp: [['se53s', 3, 1, 0, 8]], guns: [['se57s', 51], ['se25s', 31.6]] },
   { id: 'hswms_u1', name: 'HSwMS U 4', cls: 'U 1 class', nation: 'Sweden', year: 1944, dim: [49.6, 4.7, 3.8], t: [367, 450], kts: [13.8, 7.5], power: '1,350 hp diesel, 800 hp electric, 1 shaft', crew: 23, range: '2,800 nm at 10 kts', depth: 60, batt: 60,
     blurb: 'Nine small welded boats built in a hurry to fill out the neutrality watch. U 1 to U 3 went to the breakers about 1960, the rest were rebuilt with snorkels as the Abborren class.',
-    form: 'old', deck: [0, 1.6, 5, 1.9, 24, 2, 32, 1.9, 70, 1.9, 92, 1.9, 100, 1.6], cas: [2, 98, 0.9, 0.7], tower: [33, 43, 0.85, 4.9, 33.4, 42.8], lv: [[29, 33.6, 0.75, 2.7, 29, 33.6, undefined, 0]], up: [[37, 8.8], [39, 8.4]], poles: [[12, 5]], cutter: 1, bp: [89, 0.5], torp: [['se53s', 3, 1, 0, 5]], guns: [['de20sub', 31.2]] },
+    form: 'old', deck: [0, 2, 5, 2.2, 20, 2.3, 26, 1.9, 70, 1.9, 92, 2, 100, 1.8], cas: [2, 98, 0.9, 0.7], tower: [25, 34.8, 0.85, 5.1, 25.4, 34.6], lv: [[20.8, 25.6, 0.75, 3.2, 20.8, 25.6, undefined, 0]], up: [[29, 8.8], [31, 8.4]], poles: [[9.6, 5]], cutter: 1, bp: [89, 0.5], torp: [['se53s', 3, 1, 0, 5]], guns: [['de20sub', 22.8]] },
 ];
