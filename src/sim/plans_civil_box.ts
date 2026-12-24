@@ -19,14 +19,14 @@ export const PLANS_CIVIL_BOX: Plan[] = [
   },
   {
     id: 'sealandmclean', name: 'SS Sea-Land McLean', cls: 'SL-7', nation: 'USA', type: 'AK', role: 'Container ship', year: 1972, paint: 'merchant', side: 0x24272a, coat: RED_DECK, dim: [288.4, 32.2, 10.7], t: [25400, 51815], kts: 33, power: '120,000 shp geared turbines, 2 shafts', crew: 42, range: '12,200 nm at 27 kts',
-    blurb: 'Designed before the oil crisis to cross the Atlantic at thirty-three knots with a thousand boxes: no faster cargo ships were ever built. They burned five hundred tons of oil a day, and the Navy bought all eight for a song.',
+    blurb: 'Designed before the oil crisis to cross the Atlantic at thirty-three knots with a thousand boxes: no faster cargo ships were ever built. They burned five hundred tons of oil a day, and the Navy bought all eight.',
     hull: { form: 'box', z: [0, 9.4, 88, 9.4, 100, 13], bow: 'bulb', rake: 13, stern: 'transom', over: 5, ent: 0.5, run: 0.4, full: 1.8, flare: 0.6, sd: 0.7 },
     parts: [['q', 'house', 22, 29, { w: 0.86, n: 3, h: 2.8 }], ['f', 25, 30, 8, 5, { y: 0.4, cap: 'slant', col: 0x7a362c }], ['q', 'house', 82, 86.6, { w: 0.78, n: 4, h: 2.8, wing: 1 }], ['m', 84, 36, 'pole', { yards: [33, 3] }], ['g', 'sps53', 85.4, 0, 1.6], ['q', 'stack', 2, 21, { w: 0.86, n: 2, l: 10.7 }], ['q', 'stack', 30, 80.6, { w: 0.98, n: 3, l: 10.7, rough: 1 }], ['q', 'boats', 23, 28, { n: 1, y: 0.94, l: 8.5 }], ['w', 90, 2.4], ['m', 95, 26, 'pole', { yards: [] }]],
     guns: [],
   },
   {
     id: 'amnewyork', name: 'SS American New York', cls: 'Econship', nation: 'USA', type: 'AK', role: 'Container ship', year: 1984, paint: 'merchant', side: 0x2f4a64, coat: RED_DECK, dim: [289.5, 32.2, 11.7], t: [20800, 78500], kts: 18, power: '28,000 bhp diesel, 1 shaft', crew: 21, range: '30,000 nm at 18 kts',
-    blurb: 'As wide as the Panama Canal would let her be and twice the size of anything before, built to go slowly round the world on cheap fuel. Then oil prices fell, and she and her eleven sisters sank the oldest shipping line in America.',
+    blurb: 'As wide as the Panama Canal would let her be and twice the size of anything before, built to go slowly round the world on cheap fuel. Then oil prices fell, and she and her eleven sisters ruined the line that had ordered them.',
     hull: { form: 'box', z: [0, 9.6, 92, 9.6, 100, 12], bow: 'bulb', rake: 7, stern: 'transom', over: 4, ent: 0.25, run: 0.26, sd: 0.92 },
     parts: [['q', 'house', 15, 20, { w: 0.86, n: 7, h: 2.8, wing: 1 }], ['f', 13, 32, 7, 6, { cap: 'slant', col: 0x84392e, base: 8 }], ['m', 18, 44, 'pole', { yards: [41, 3] }], ['g', 'sps64', 19, 0, 1.4], ['q', 'stack', 2, 11, { w: 0.94, n: 4 }], ['q', 'stack', 21.6, 91, { w: 0.94, n: 4, rough: 1 }], ['q', 'boats', 15.4, 19.4, { n: 1, y: 0.95, l: 8, shut: 1 }], ['w', 92.6, 2.4], ['m', 95, 26, 'pole', { yards: [] }]],
     guns: [],

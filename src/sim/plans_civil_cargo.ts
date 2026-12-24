@@ -82,14 +82,14 @@ export const PLANS_CIVIL_CARGO: Plan[] = [
   },
   {
     id: 'bluemarlin', name: 'MV Blue Marlin', cls: 'Marlin class', nation: 'Norway', type: 'AK', role: 'Heavy-lift ship', year: 2000, paint: 'merchant', side: 0x9b4a22, coat: [0x4c5450, 0x6a3029], smooth: 1, dim: [217, 42, 10.3], t: [19000, 76000], kts: 14.5, power: '17,160 bhp diesel, 1 shaft', crew: 24, range: '25,000 nm at 13 kts',
-    blurb: 'She floods her tanks until the deck is sixteen metres under, lets the cargo float over it, and rises. In 2000 she carried the holed destroyer Cole home from Aden on her back.',
+    blurb: 'She floods her tanks until the deck is well under water, lets the cargo float over it, and rises. In 2000 she carried the holed destroyer Cole home from Aden on her back.',
     hull: { form: 'box', z: [0, 3, 84, 3, 84, 9.6, 100, 11], bow: 'bulb', rake: 6, stern: 'transom', over: 2, ent: 0.17, run: 0.2, sd: 0.95 },
     parts: [['q', 'house', 85.4, 92, { w: 0.86, n: 4, h: 2.8, wing: 1 }], ['m', 88, 34, 'pole', { yards: [31, 3] }], ['g', 'sps73', 90.6, 0, 1.4], ['q', 'house', 0.8, 5.6, { w: 0.16, y: 0.84, n: 5, h: 3, look: 'bare' }], ['f', 3, 22, 3.4, 2.4, { y: 0.84, cap: 'box' }], ['q', 'boats', 86, 90, { n: 1, y: 0.92, l: 7.5, shut: 1 }], ['q', 'band', 10, 82, { z: [2.2, 2.5], col: 0xb8b4a6 }], ['q', 'crane', 83, 83, { y: 0.8, side: 1, top: 16, to: [-12] }]],
     guns: [],
   },
   {
     id: 'ditlev', name: 'MV Ditlev Lauritzen', cls: 'Family class', nation: 'Denmark', type: 'AK', role: 'Refrigerated cargo ship', year: 1990, paint: 'merchant', side: 0xc4c4bd, coat: GREEN_DECK, dim: [164.3, 24, 9.6], t: [8600, 24600], kts: 20.5, power: '15,500 bhp diesel, 1 shaft', crew: 9, range: '14,000 nm at 20 kts',
-    blurb: 'Bananas will not wait, so the ship that carries them is white against the sun, finely shaped and quick. The largest refrigerated ship of her day could be run by six people.',
+    blurb: 'Bananas will not wait, so the ship that carries them is white against the sun, finely shaped and quick. The largest refrigerated ship of her day could be run by a handful of people.',
     hull: { form: 'box', z: [0, 7.4, 90, 7.4, 90, 9.8, 100, 11], bow: 'bulb', rake: 8, stern: 'transom', over: 4, ent: 0.4, run: 0.34 },
     parts: [['q', 'house', 12, 20.6, { w: 0.74, n: 5, h: 2.7, wing: 1 }], ['q', 'house', 5.6, 11, { w: 0.56, n: 3, h: 2.8 }], ['f', 8.4, 27, 6.4, 5, { cap: 'box', col: 0x7a362c }], ['m', 18, 32, 'pole', { yards: [29, 2.6] }], ['g', 'sps64', 19, 0, 1.4], ['q', 'stack', 24.6, 34.4, { w: 0.8, n: 2 }], ['q', 'stack', 39.4, 49.2, { w: 0.8, n: 2 }], ['q', 'stack', 54.2, 64, { w: 0.8, n: 2 }], ['q', 'stack', 69, 78.8, { w: 0.7, n: 1 }], ['q', 'hatch', 82.6, 89, { w: 0.4 }], ['q', 'crane', 22.6, 22.6, { top: 22, to: [14] }], ['q', 'crane', 37, 37, { top: 22, to: [16] }], ['q', 'crane', 51.8, 51.8, { top: 22, to: [16] }], ['q', 'crane', 66.6, 66.6, { top: 22, to: [16] }], ['q', 'crane', 80.8, 80.8, { top: 22, to: [-16] }], ['q', 'boats', 13, 19, { n: 1, y: 0.86, l: 7, shut: 1 }]],
     guns: [],

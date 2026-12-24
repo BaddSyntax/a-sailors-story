@@ -12,7 +12,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'kaiser187', name: 'USNS Henry J. Kaiser', cls: 'Henry J. Kaiser class', nation: 'USA', type: 'AK', role: 'Fleet replenishment oiler', year: 1986, num: '187', dim: [206.5, 29.7, 10.7], t: [9500, 41353], kts: 20, power: '32,540 bhp diesels, 2 shafts', crew: 117, range: '6,000 nm at 18 kts',
-    blurb: 'The oilers that have kept the American fleet at sea for forty years, civilian-manned, passing fuel to two ships at once. Eighteen were ordered; two were scrapped at ninety per cent finished.',
+    blurb: 'The oilers that have kept the American fleet at sea for forty years, civilian-manned, passing fuel to two ships at once. Eighteen were ordered; two were never finished.',
     hull: { form: 'box', z: [0, 9.4, 30, 9.4, 30, 6.4, 84, 6.8, 84, 9.6, 100, 11.4], bow: 'bulb', rake: 8, stern: 'transom', over: 3, ent: 0.34, run: 0.32, sd: 0.88 },
     parts: [['h', 13.6, 29, 0.94, 3], ['h', 14.4, 28.6, 0.8, 5.4], ['b', 20.6, 28.8, 0.86, 'mod', 2, { top: 26.4 }], ['f', 16.8, 28, 7, 4.4, { y: 0.5, cap: 'box', band: 0xa58a3a }], ['m', 24.6, 37, 'lattice', { at: 32, r: 1.6, yards: [33, 3] }], ['g', 'sps64', 24.6, 0, 32.2], ['q', 'ras', 38, 38, { y: 0.56, top: 24, d: 2.4, to: [-6, 6] }], ['q', 'ras', 49, 49, { y: 0.56, top: 24, d: 2.4, kind: 'steel' }], ['q', 'ras', 60, 60, { y: 0.56, top: 24, d: 2.4, to: [-6, 6] }], ['q', 'ras', 71, 71, { y: 0.56, top: 24, d: 2.4, to: [-6, 6] }], ['q', 'tank', 31, 82, { n: 5 }], ['h', 45, 53, 0.4, 3], ['q', 'band', 31, 83, { z: [3, 5.6], col: 0x363d42 }], ['p', 6.6, 9.4], ['q', 'boats', 15, 20, { n: 1, y: 0.92, l: 8, shut: 1 }], ['m', 88, 20, 'pole', { yards: [] }]],
     guns: [],
@@ -34,7 +34,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'fortvictoria', name: 'RFA Fort Victoria', cls: 'Fort Victoria class', nation: 'Britain', type: 'AK', role: 'Replenishment oiler and stores ship', year: 1994, num: 'A387', dim: [203.5, 30.4, 9.7], t: [16000, 33675], kts: 20, power: '25,100 bhp diesels, 2 shafts', crew: 288, range: '10,000 nm at 15 kts',
-    blurb: 'One ship to give a frigate everything it needs, from fuel to torpedoes, with a hangar for Merlins. She caught pirates off Somalia and has supplied every British carrier group since.',
+    blurb: 'One ship to give a frigate everything it needs, from fuel to torpedoes, with a hangar for Merlins. She caught pirates off Somalia and went with Queen Elizabeth to the Pacific in 2021.',
     hull: { form: 'box', z: [0, 8, 18, 8, 18, 9.4, 86, 9.6, 100, 13], rake: 9, bow: 'bulb', stern: 'transom', over: 2, ent: 0.44, run: 0.32, sd: 0.92, flare: 0.65 },
     air: [['merlin', 3]],
     parts: [['h', 18.4, 34, 0.92, 7], ['h', 21, 34, 0.76, 5], ['f', 27.6, 32, 9, 7, { cap: 'box' }], ['m', 32.4, 36, 'tower', { r: 1.6, at: 32, yards: [33, 3] }], ['g', 't996', 32.4, 0, 32.2], ['b', 71, 83, 0.94, 'mod', 4, { top: 25 }], ['m', 76, 42, 'lattice', { at: 35, r: 1.8, yards: [36, 4] }], ['g', 't1007', 76, 0, 35.2], ['g', 'scot', 73, 0.5, 1], ['q', 'ras', 42, 42, { y: 0.5, top: 27, d: 3, to: [-7, 7] }], ['q', 'ras', 51, 51, { y: 0.5, top: 27, d: 3, kind: 'steel' }], ['q', 'ras', 61, 61, { y: 0.5, top: 27, d: 3, to: [-7, 7] }], ['h', 36, 40, 0.5, 3], ['h', 45, 49, 0.4, 3], ['h', 54, 58, 0.4, 3], ['q', 'crane', 67.6, 67.6, { y: 0.6, top: 22, to: [-12] }], ['p', 9, 10], ['q', 'boats', 73, 80, { n: 1, y: 0.97, l: 8, shut: 1, z: 13 }]],
@@ -74,7 +74,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'poolster', name: 'HNLMS Poolster', cls: 'Poolster', nation: 'Netherlands', type: 'AK', role: 'Fast combat support ship', year: 1964, num: 'A835', dim: [168.4, 20.3, 8.2], t: [6800, 16800], kts: 21, power: '22,500 shp geared turbine, 1 shaft', crew: 200, range: '9,000 nm at 18 kts',
-    blurb: 'Fuelled the Dutch anti-submarine groups and hunted submarines herself, with sonar, depth charges and five helicopters. Pakistan bought her in 1994 and sailed her for another decade as Moawin.',
+    blurb: 'Fuelled the Dutch anti-submarine groups and hunted submarines herself, with sonar, depth charges and helicopters. Pakistan bought her in 1994 and sailed her for another decade as Moawin.',
     hull: { form: 'box', z: [0, 8.5, 38, 8.5, 38, 6, 87, 6.4, 87, 9, 100, 10.6], rake: 7, stern: 'transom', ent: 0.42, run: 0.36, sd: 0.8 },
     air: [['wasp', 3]],
     parts: [['h', 19, 37, 0.88, 4], ['h', 23, 36.6, 0.66, 2.4], ['f', 29, 23, 6.6, 4.4, { rake: 0.8, cap: 'slant' }], ['m', 33, 29, 'pole', { yards: [26, 2.4] }], ['q', 'ras', 39.6, 39.6, { y: 0.44, top: 25, to: [7] }], ['q', 'ras', 53.6, 53.6, { y: 0.44, top: 22, to: [-7] }], ['q', 'crane', 48, 48, { y: 0.5, top: 16, to: [-10] }], ['h', 42, 52, 0.4, 2.4], ['h', 55.4, 66.6, 0.9, 5], ['b', 56, 66.4, 0.84, 'late', 2, { top: 16.6 }], ['m', 62, 31, 'lattice', { at: 26, r: 1.4, yards: [27, 3] }], ['g', 'zw06', 62, 0, 26.2], ['q', 'derrick', 77.5, 77.5, { top: 15, to: [-10, 8] }], ['q', 'hatch', 69, 75, { w: 0.4 }], ['q', 'hatch', 80, 85.6, { w: 0.36 }], ['o', [26], 0.9, 8, 0.8], ['o', [59], 0.92, 7, 0.4], ['p', 9.6, 9]],
@@ -97,7 +97,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'berezina', name: 'Berezina', cls: 'Berezina (Project 1833)', nation: 'USSR', type: 'AK', role: 'Fast combat support ship', year: 1978, dim: [212, 26, 10], t: [15000, 36000], kts: 21, power: '54,000 shp geared turbines, 2 shafts', crew: 600, range: '12,000 nm at 18 kts',
-    blurb: 'The largest and only armed fleet supply ship the Soviet Navy built, meant to keep the Kiev carriers going in distant seas. She made a few long voyages and was laid up for want of money.',
+    blurb: 'The largest supply ship the Soviet Navy built, with missiles and guns of her own, meant to keep the Kiev carriers going in distant seas. She made a few long voyages and was laid up for want of money.',
     hull: { form: 'box', z: [0, 9.5, 40, 9.2, 70, 9.2, 100, 12.4], rake: 11, stern: 'transom', over: 4, ent: 0.42, run: 0.36, sd: 0.86, flare: 0.65 },
     air: [['ka25', 2]],
     parts: [['h', 11, 35, 0.92, 4.4], ['h', 14, 31, 0.72, 3.4], ['h', 17, 30, 0.6, 3], ['f', 26, 28, 9, 4.4, { y: 0.27, cap: 'slant', base: 1 }], ['m', 32.4, 40, 'lattice', { at: 32, r: 1.6, yards: [33, 3] }], ['q', 'ras', 40, 40, { y: 0.56, top: 25, tm: 32, d: 2.4, to: [-8, 8] }], ['q', 'ras', 53, 53, { y: 0.4, top: 28, tm: 35, kind: 'steel' }], ['q', 'ras', 66, 66, { y: 0.56, top: 25, tm: 40, d: 2.4, to: [-8, 6] }], ['q', 'crane', 45, 45, { y: 0.5, top: 20, to: [-12] }], ['q', 'crane', 61, 61, { y: 0.5, top: 20, to: [-12] }], ['h', 47, 50.6, 0.6, 5], ['h', 68.6, 84, 0.92, 4.6], ['h', 70, 83.4, 0.8, 4], ['b', 72, 80, 0.86, 'late', 1, { top: 22.4 }], ['m', 76.6, 37, 'lattice', { at: 31, r: 1.8, yards: [32, 3.4] }], ['g', 'strutcurve', 76.6, 0, 31.2], ['g', 'muffcob', 70.8, 0, 0.6], ['g', 'popgroup', 82, 0, 0.6], ['g', 'don2', 78.8, 0, 1], ['q', 'band', 1, 34, { z: [5.6, 8.4], col: 0x3a4348 }], ['o', [72.4], 0.95, 8.6, 1], ['p', 5, 9], ['w', 92.6, 1.2]],
@@ -112,7 +112,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'type901', name: 'Hulunhu', cls: 'Type 901', nation: 'China', type: 'AK', role: 'Fast combat support ship', year: 2017, num: '965', smooth: 1, dim: [241, 32, 10.8], t: [21000, 48000], kts: 25, power: '150,000 shp gas turbines, 2 shafts', crew: 200, range: '10,000 nm at 20 kts',
-    blurb: 'Built to run with Liaoning and Shandong at carrier speed and fill their aircraft with fuel. Only the American Supply class is her equal, and the likeness is not an accident.',
+    blurb: 'Built to run with Liaoning and Shandong at carrier speed and fill their aircraft with fuel. Only the American Supply class is her equal.',
     hull: { form: 'box', z: [0, 9.2, 15, 9.2, 15, 11, 82, 11, 100, 14.6], bow: 'bulb', rake: 10, stern: 'transom', over: 3, ent: 0.44, run: 0.34, sd: 0.94, flare: 0.62 },
     air: [['z8', 2]],
     parts: [['h', 15.4, 32, 0.92, 7], ['h', 21, 32, 0.8, 4], ['f', 26, 34, 9, 5.6, { y: 0.42, cap: 'box' }], ['m', 30, 38, 'tower', { r: 1.6, at: 35, yards: [] }], ['b', 71, 82, 0.94, 'mod', 5, { top: 29 }], ['m', 76, 46, 'tower', { r: 2.2, at: 41, yards: [42, 4] }], ['g', 't364', 76, 0, 46.2], ['g', 't347', 78, 0.4, 0.6], ['q', 'ras', 39, 39, { y: 0.52, top: 30, d: 3, to: [-8, 8] }], ['q', 'ras', 48, 48, { y: 0.52, top: 30, d: 3, kind: 'steel' }], ['q', 'ras', 57, 57, { y: 0.52, top: 30, d: 3, to: [-8, 8] }], ['q', 'ras', 66, 66, { y: 0.52, top: 30, d: 3, to: [-7, 7] }], ['h', 41.6, 45.6, 0.4, 3], ['h', 50.6, 54.6, 0.4, 3], ['h', 59.6, 63.6, 0.4, 3], ['p', 7.4, 11], ['q', 'boats', 73, 80, { n: 1, y: 0.98, l: 8.5, z: 13, shut: 1 }]],
@@ -121,7 +121,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'type903', name: 'Qiandaohu', cls: 'Type 903', nation: 'China', type: 'AK', role: 'Replenishment ship', year: 2004, num: '886', dim: [178.5, 24.8, 8.7], t: [11000, 22800], kts: 20, power: '24,000 bhp diesels, 2 shafts', crew: 130, range: '10,000 nm at 14 kts',
-    blurb: 'The ships that took the Chinese navy out of coastal waters: since 2008 one of them has always been with the escort force off Somalia, some for half a year at a stretch.',
+    blurb: 'The ships that took the Chinese navy out of coastal waters: since 2008 one of them has nearly always been with the escort force off Somalia, some for half a year at a stretch.',
     hull: { form: 'box', z: [0, 7.4, 34, 7.4, 34, 6.6, 66, 6.6, 66, 8, 100, 11.4], bow: 'bulb', rake: 8, stern: 'transom', over: 2, ent: 0.4, run: 0.32, sd: 0.9, flare: 0.65 },
     air: [['z8', 1]],
     parts: [['h', 17, 33.6, 0.9, 6.4], ['h', 21, 33, 0.72, 4], ['f', 25, 28.6, 8, 6, { cap: 'slant' }], ['m', 31, 30, 'lattice', { at: 26, r: 1.4, yards: [] }], ['b', 67, 80, 0.94, 'mod', 4, { top: 23 }], ['m', 72.4, 38, 'lattice', { at: 32, r: 1.8, yards: [33, 4] }], ['g', 't360', 72.4, 0, 32.2], ['g', 't347', 77.4, 0.4, 0.6], ['q', 'ras', 41, 41, { y: 0.5, top: 25, d: 3, to: [-7, 7] }], ['q', 'ras', 58, 58, { y: 0.5, top: 25, d: 3, to: [-7, 7] }], ['h', 45, 54, 0.5, 3.4], ['q', 'crane', 50, 50, { y: 0.8, top: 18, to: [10] }], ['q', 'tank', 34.6, 65, { n: 4 }], ['p', 8.4, 10], ['q', 'boats', 68, 76, { n: 1, y: 0.97, l: 8, shut: 1, z: 11 }]],
@@ -129,7 +129,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'towada', name: 'JS Towada', cls: 'Towada class', nation: 'Japan', type: 'AK', role: 'Replenishment ship', year: 1987, num: '422', dim: [167, 22, 8.2], t: [8100, 15850], kts: 22, power: '26,000 bhp diesels, 2 shafts', crew: 140, range: '10,500 nm at 20 kts',
-    blurb: 'From 2001 this class pumped fuel to eleven navies in the Indian Ocean, the first Japanese warships sent to support a war since 1945. The voters argued about it for eight years.',
+    blurb: 'Between 2001 and 2010 the class pumped fuel to allied warships in the Indian Ocean, a task that was argued over at home for as long as it lasted.',
     hull: { form: 'box', z: [0, 7.2, 22, 7.2, 22, 6.4, 100, 10.4], rake: 8, stern: 'transom', over: 3, ent: 0.44, run: 0.34, sd: 0.88 },
     parts: [['h', 23, 45, 0.86, 5.2], ['h', 24, 44, 0.7, 2.6], ['b', 35, 44.6, 0.86, 'mod', 2, { top: 21 }], ['f', 28, 24, 8, 5.4, { cap: 'slant' }], ['m', 36.4, 35, 'lattice', { at: 29, r: 1.8, yards: [30, 3.6] }], ['g', 'ops18', 36.4, 0, 29.2], ['q', 'ras', 50, 50, { y: 0.5, top: 23, tm: 27, to: [7] }], ['q', 'ras', 62, 62, { y: 0.5, top: 23, tm: 27, to: [-7, 7] }], ['q', 'ras', 74, 74, { y: 0.5, top: 23, tm: 27, to: [-7] }], ['h', 53, 59, 0.5, 2.6], ['h', 65, 71, 0.5, 2.6], ['h', 77, 82, 0.4, 2], ['p', 10, 10], ['o', [27.6], 0.9, 8, 1]],
     guns: [],
@@ -144,7 +144,7 @@ export const PLANS_REPLEN: Plan[] = [
   },
   {
     id: 'asterix', name: 'MV Asterix', cls: 'Asterix', nation: 'Canada', type: 'AK', role: 'Replenishment oiler', year: 2018, paint: 'rn80', smooth: 1, dim: [182.5, 25.2, 8.5], t: [14000, 26000], kts: 20.5, power: '22,340 bhp diesel, 1 shaft', crew: 150, range: '14,000 nm at 15 kts',
-    blurb: 'With both her old supply ships worn out, Canada had a container ship stripped to the hull at Lévis and rebuilt as a tanker within two years. A row over how the contract was let ended an admiral\'s career.',
+    blurb: 'With both her old supply ships worn out, Canada had a container ship stripped to the hull at Lévis and rebuilt as a tanker within two years.',
     hull: { form: 'box', z: [0, 10.4, 20, 10.4, 20, 9, 84, 9, 84, 11, 100, 13], bow: 'bulb', rake: 8, stern: 'transom', over: 3, ent: 0.36, run: 0.32, sd: 0.92, flare: 0.7 },
     air: [['cyclone', 2]],
     parts: [['h', 18, 34, 0.96, 7.4], ['q', 'house', 73, 81, { w: 0.94, n: 6, h: 2.8, wing: 1 }], ['q', 'house', 26, 33.6, { w: 0.7, n: 1, h: 2.8 }], ['f', 29, 30, 7, 6, { cap: 'box' }], ['m', 77, 40, 'pole', { yards: [37, 3] }], ['g', 'sps73', 80, 0, 1.4], ['q', 'ras', 45, 45, { y: 0.52, top: 28, d: 3, to: [-7, 7] }], ['q', 'ras', 61, 61, { y: 0.52, top: 28, d: 3, to: [-7, 7] }], ['q', 'crane', 53, 53, { y: 0.7, top: 23, to: [-12] }], ['q', 'stack', 48, 58, { w: 0.5, n: 1 }], ['q', 'tank', 36, 72, { n: 4 }], ['p', 8.6, 10], ['q', 'boats', 74, 80, { n: 1, y: 0.98, l: 8, shut: 1, z: 13 }]],

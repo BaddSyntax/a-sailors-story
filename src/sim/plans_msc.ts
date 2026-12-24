@@ -46,8 +46,8 @@ export const PLANS_MSC: Plan[] = [
     guns: [],
   },
   {
-    id: 'capedecision', name: 'MV Cape Decision', cls: 'Cape D class', nation: 'USA', type: 'AK', role: 'Ready reserve ro-ro sealift ship', year: 1985, coat: GREY, dim: [207.4, 29.6, 9.4], t: [13200, 34617], kts: 19, power: '27,000 bhp diesel, 1 shaft', crew: 27, range: '20,000 nm at 18 kts',
-    blurb: 'A French-built ro-ro bought from the trade and kept at five days\' notice with a skeleton crew. The great angled ramp on her quarter lets lorries and tanks drive off onto any ordinary quay.',
+    id: 'capedecision', name: 'MV Cape Decision', cls: 'Cape D class', nation: 'USA', type: 'AK', role: 'Ready reserve ro-ro sealift ship', year: 1985, coat: GREY, dim: [207.4, 29.6, 9.4], t: [13200, 34617], kts: 17, power: '10,777 bhp diesel, 1 shaft', crew: 27, range: '20,000 nm at 18 kts',
+    blurb: 'A ro-ro of 1973, bought from the trade and kept at five days\' notice with a skeleton crew. The great angled ramp on her quarter lets lorries and tanks drive off onto any ordinary quay.',
     hull: { form: 'box', z: [0, 13.6, 90, 13.6, 100, 15], bow: 'bulb', rake: 9, stern: 'transom', over: 3, ent: 0.38, run: 0.3, sd: 0.97, flare: 0.65 },
     parts: [['q', 'house', 10, 19, { w: 0.82, n: 5, h: 2.7, wing: 1 }], ['f', 7, 29, 8, 6, { cap: 'slant', base: 4, band: 0xa58a3a }], ['m', 16.6, 37, 'pole', { yards: [34, 3] }], ['g', 'sps64', 18, 0, 1.6], ['q', 'stack', 24, 48, { w: 0.86, n: 2 }], ['q', 'stack', 52, 82, { w: 0.86, n: 1 }], ['q', 'vents', 22, 86, { n: 7, y: 0.93, h: 2.4 }], ['q', 'ramp', 0, 2, { y: 0.45, side: -1, w: 0.44, z: [3.4, 13], top: 21 }], ['q', 'boats', 11, 17, { n: 1, y: 0.92, l: 8, shut: 1 }], ['m', 94, 26, 'pole', { yards: [] }]],
     guns: [],
