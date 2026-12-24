@@ -42,7 +42,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'First of the super-dreadnoughts, with ten 13.5-inch guns all on the centre line. Orion herself hit Lutzow at Jutland, while Thunderer went on to train cadets.',
     hull: { z: [0, 5, 34.6, 4.9, 34.6, 7.1, 100, 8], rake: 0.4, sd: 0.26 },
     parts: [['h', 23, 34.6, 0.44, 3.7, { deck: 1 }], ['h', 29.4, 33.8, 0.3, 2.8], ['h', 47, 54, 0.4, 3.6], ['h', 54, 69.6, 0.42, 2.6, { deck: 1 }], ['h', 57, 65.6, 0.36, 3.6], ['b', 60, 65, 0.32, 'step', 1, { top: 19 }], ['f', 48.2, 21.6, 6, 4.4, { cap: 'clinker', base: 0.8 }], ['f', 59.6, 21.6, 4.6, 4.2, { cap: 'clinker', base: 0.8 }], ['m', 56.2, 51, 'tripod', { at: 28.8, r: 2.8, legs: -3.2, yards: [30.6, 5] }], ['m', 34, 20.6, 'pole'], ['g', 'brrange9', 30.8, 0, 0.6], ['g', 'brrange9', 63.4, 0, 0.8], ['o', [50.6], 0.5, 12, 0.5], ['o', [38], 0.84, 9, 1], ['l', [58, 64], 0.34, 0.6], ['l', [29.8], 0.26, 0.6], ['v', [46.4, 53.4], 0.24, 0.5], ['n', 7, 88], ['w', 90, 1]],
-    guns: [['uk135_45', [76.6, 69.2, 43.8, 25.2, 17.4], 0, [0.8, 1.6, 0.8, 0.5, 0.8]], ['uk4_50', [56.6, 60, 63.4], 0.6, 0.1], ['uk4_50', [57.4, 61], 0.46, 0.1], ['uk4_50', [28, 31.4], 0.6, 0.1], ['uk4_50', [30, 33], 0.34, 0.1], ['uk47mm', [66], 0.36], ['ukt1b', 82, 0.6]],
+    guns: [['uk135_45', [76.6, 69.2, 42.3, 25.2, 17.4], 0, [0.8, 1.6, 0.8, 0.8, 0.8]], ['uk4_50', [56.6, 60, 63.4], 0.6, 0.1], ['uk4_50', [57.4, 61], 0.46, 0.1], ['uk4_50', [28, 31.4], 0.6, 0.1], ['uk4_50', [30, 33], 0.34, 0.1], ['uk47mm', [66], 0.36], ['ukt1b', 82, 0.6]],
   },
   {
     id: 'centurion', name: 'HMS Centurion', cls: 'King George V class', nation: 'Britain', type: 'BB', year: 1918, dim: [182.1, 27.1, 8.7], t: [23000, 25700], kts: 21, power: '31,000 shp, 4 shafts', crew: 782, range: '6,730 nm at 10 kts', arm: [305, 102, 279, 0.2],
@@ -77,14 +77,14 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'Fourteen 12-inch guns in seven turrets, named after the days of the week. Begun for Brazil, sold to Turkey and seized by Britain, she fired full broadsides at Jutland.',
     hull: { z: [0, 5.1, 34.4, 5, 34.4, 7, 100, 7.8], rake: -0.8, sd: 0.28 },
     parts: [['h', 20.6, 25.8, 0.34, 3.6, { deck: 1 }], ['h', 34.6, 42.8, 0.46, 4], ['h', 34.6, 42.8, 0.4, 3], ['h', 50.8, 53.4, 0.24, 4], ['h', 62, 77.6, 0.44, 2.4, { deck: 1 }], ['h', 62, 72.6, 0.4, 3.2], ['h', 66, 71.6, 0.34, 2, { r: 1 }], ['b', 65.6, 70.6, 0.32, 'step', 1, { top: 20.4 }], ['f', 40.9, 23.4, 5.6, 4.6, { cap: 'clinker' }], ['f', 63.6, 23.4, 5.6, 4.6, { cap: 'clinker' }], ['m', 52.1, 41, 'pole', { at: 16, r: 1.6, yards: [33, 3] }], ['m', 67.8, 41, 'tripod', { at: 32, r: 3.2, legs: 3, yards: [32.4, 5] }], ['g', 'brrange9', 35.8, 0, 0.8], ['g', 'brrange9', 70.6, 0, 0.4], ['t', 38.4, 0.24, 1.3, 5], ['l', [38.4], 0.24, 0.2], ['o', [44.6, 58.6], 0.84, 11, 0.8], ['k', 51.6, 0, 9, -7], ['v', [37, 73.6], 0.26, 0.5], ['w', 90, 1]],
-    guns: [['uk12_45', [80.6, 75.4, 56.4, 48.4, 28, 23, 17.4], 0, [0.8, 1, 0.8, 0.8, 0.8, 0.9, 0.8], {}], ['uk6_45c', [36.6, 41, 45, 49, 53, 57, 61, 65, 69, 73], 0, 0], ['uk12pdr', [4, 6.4], 0, 0.1], ['uk12pdr', [36, 66], 0.4], ['ukt1b', 84, 0.6]],
+    guns: [['uk12_45', [80.6, 75.4, 56.4, 48.4, 28.6, 22.9, 17.2], 0, [0.8, 1, 0.8, 0.8, 0.8, 0.9, 0.8], {}], ['uk6_45c', [36.6, 41, 45, 49, 53, 57, 61, 65, 69, 73], 0, 0], ['uk12pdr', [4, 6.4], 0, 0.1], ['uk12pdr', [36, 66], 0.4], ['ukt1b', 84, 0.6]],
   },
   {
     id: 'glorious', name: 'HMS Glorious', cls: 'Courageous class', nation: 'Britain', type: 'BB', role: 'Large light cruiser', year: 1918, dim: [239.7, 24.7, 7.8], t: [19230, 22690], kts: 32, power: '90,000 shp, 4 shafts', crew: 842, range: '6,000 nm at 20 kts', arm: [76, 38, 330, 0.1],
     blurb: 'Fisher\'s shallow-draught giants for the Baltic, with four 15-inch guns and a light cruiser\'s armour. Both sisters fought off Heligoland in 1917 and later became aircraft carriers.',
     hull: { form: 'cr', z: [0, 5.4, 27.8, 5, 27.8, 7, 100, 8.8], rake: 0.4, sd: 0.3, plank: true },
     parts: [['h', 28, 71.4, 0.44, 2.8, { deck: 1 }], ['h', 28.4, 31, 0.3, 2.2], ['h', 45.4, 55, 0.36, 2.6], ['h', 56, 66, 0.42, 2.4], ['h', 56.4, 62, 0.34, 2.6], ['h', 61, 65.6, 0.28, 3, { r: 1 }], ['b', 56.6, 61, 0.3, 'step', 1, { top: 19 }], ['f', 52, 25.2, 8.4, 5.4, { cap: 'clinker', base: 0.8 }], ['m', 59, 44, 'tripod', { at: 35.4, r: 3, legs: 3, yards: [35.4, 5] }], ['g', 'crow', 59.4, 0, 38.2], ['m', 36.6, 45, 'tripod', { at: 20, r: 2.6, legs: 3, yards: [31, 4.4] }], ['g', 'brrange9', 63.4, 0, 0.5], ['g', 'brrange9', 29.6, 0, 0.5], ['l', [49.8, 53.8], 0.3, 1.6], ['o', [38.4, 43.4], 0.36, 13, 0.6], ['o', [47], 0.84, 9, 1], ['v', [48], 0.24, 0.55], ['w', 81, 1.1]],
-    guns: [['uk15_42', [70, 23.4], 0, [0.6, 0.9]], ['uk4_44t', [32.4], 0, 0.1], ['uk4_44t', [64, 34.6], 0.6, 0.1], ['uk4_44t', 47, 0, 0.1], ['uk4_40', [33.6], 0.36, 0.1], ['ukt2', [30, 41], 0.74], ['ukt2', [66, 44], 0.74], ['ukt1b', 82, 0.6]],
+    guns: [['uk15_42', [70, 23.4], 0, [0.6, 0.9]], ['uk4_44t', [32.4], 0, 0.1], ['uk4_44t', [62.8, 34.6], 0.6, 0.1], ['uk4_44t', 47, 0, 0.1], ['uk4_40', [31.8], 0.5, 0.1], ['ukt2', [30, 41], 0.74], ['ukt2', [66.4, 44], 0.74], ['ukt1b', 82, 0.6]],
   },
   {
     id: 'humber', name: 'HMS Humber', cls: 'Humber class', nation: 'Britain', type: 'BB', role: 'River monitor', year: 1914, dim: [81.3, 14.9, 1.7], t: [1260, 1520], kts: 9.5, power: '1,450 ihp, 2 shafts, triple expansion', crew: 140, range: '1,600 nm at 8 kts', arm: [76, 19, 102],
@@ -167,8 +167,8 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     id: 'caroline', name: 'HMS Caroline', cls: 'Caroline class', nation: 'Britain', type: 'CL', role: 'Light cruiser', year: 1914, dim: [135.9, 12.6, 4.9], t: [4219, 4733], kts: 28.5, power: '40,000 shp, 4 shafts', crew: 301, range: '5,900 nm at 10 kts', arm: [76, 25, 25],
     blurb: 'First of the long line of C class cruisers, with both 6-inch guns aft to fight while running. Caroline is the last ship of Jutland still afloat, at Belfast.',
     hull: { z: [0, 3.3, 66.6, 3.3, 66.6, 5.7, 100, 6.7], rake: 0.6, stern: 'round', ports: 1, plank: true },
-    parts: [['h', 14.6, 42.6, 0.52, 2.6, { deck: 1, rail: 2 }], ['h', 48, 66, 0.36, 2.3, { rail: 2 }], ['t', [39, 43.6], 0, 1.3, 2.6], ['h', 71, 76.6, 0.36, 1.8], ['b', 71, 74.6, 0.6, 'open', 2, { top: 12 }], ['h', 76.8, 78.6, 0.24, 2, { r: 1 }], ['f', 51.6, 14, 2.7, 2.3, { rake: 1.2 }], ['f', 58.8, 14, 3.7, 2.7, { rake: 1.2 }], ['f', 66.2, 14, 2.6, 2.3, { rake: 1.2 }], ['m', 70.8, 41, 'pole', { rake: 3.6, at: 13.8, r: 1.1, yards: [20.4, 2.6, 31, 3] }], ['m', 32, 20.8, 'pole', { rake: 2.4, yards: [19, 2] }], ['l', [39, 43.6], 0, 0.3], ['o', [46, 55.4], 0.74, 8.5, 2.2], ['v', [55, 62.6], 0.2, 0.45], ['w', 88, 0.8]],
-    guns: [['uk6_45', [26.8, 11.6], 0, 0.1], ['uk4_40', 81, 0.4, 0.1], ['uk4_40', [71.4, 63.4, 45.4], 0.84, 0.1], ['uk12pdr', 35, 0, 0.1], ['ukt2', 57.6, 0.76]],
+    parts: [['h', 14.6, 42.6, 0.52, 2.6, { deck: 1, rail: 2 }], ['h', 48, 66, 0.23, 2.3, { rail: 2 }], ['t', [39, 43.6], 0, 1.3, 2.6], ['h', 71, 76.6, 0.36, 1.8], ['b', 71, 74.6, 0.6, 'open', 2, { top: 12 }], ['h', 76.8, 78.6, 0.24, 2, { r: 1 }], ['f', 51.6, 14, 2.7, 2.3, { rake: 1.2 }], ['f', 58.8, 14, 3.7, 2.7, { rake: 1.2 }], ['f', 66.2, 14, 2.6, 2.3, { rake: 1.2 }], ['m', 70.8, 41, 'pole', { rake: 3.6, at: 13.8, r: 1.1, yards: [20.4, 2.6, 31, 3] }], ['m', 32, 20.8, 'pole', { rake: 2.4, yards: [19, 2] }], ['l', [39, 43.6], 0, 0.3], ['o', [46, 55.4], 0.74, 8.5, 2.2], ['v', [55, 62.6], 0.2, 0.45], ['w', 88, 0.8]],
+    guns: [['uk6_45', [26.8, 11.6], 0, 0.1], ['uk4_40', 81, 0.4, 0.1], ['uk4_40', [71.4, 63.4, 45.4], 0.84, 0.1], ['uk12pdr', 35, 0, 0.1], ['ukt2', 57.6, 0.88]],
   },
   {
     id: 'castor', name: 'HMS Castor', cls: 'Cambrian class', nation: 'Britain', type: 'CL', role: 'Light cruiser', year: 1916, dim: [135.9, 12.6, 4.5], t: [4320, 4799], kts: 28.5, power: '40,000 shp, 4 shafts', crew: 368, range: '5,900 nm at 10 kts', arm: [76, 25, 25],
@@ -195,8 +195,8 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     id: 'capetown', name: 'HMS Capetown', cls: 'Ceres and Capetown classes', nation: 'Britain', type: 'CL', role: 'Light cruiser', year: 1922, dim: [137.6, 13.3, 4.4], t: [4290, 5250], kts: 29, power: '40,000 shp, 2 shafts', crew: 432, range: '5,900 nm at 10 kts', arm: [76, 25, 25],
     blurb: 'Last of the C class, with a second gun raised above the first and a flared trawler bow to keep it dry. Several were rebuilt with 4-inch guns to protect Second World War convoys.',
     hull: { z: [0, 4.2, 65, 4.1, 65, 6.8, 82, 6.8, 100, 9.2], rake: 1.6, stern: 'round', ports: 1, plank: true },
-    parts: [['h', 15.8, 28.6, 0.5, 2.4, { deck: 1, rail: 2 }], ['h', 33, 39.4, 0.4, 4.6], ['h', 34, 38.4, 0.32, 3], ['h', 42.6, 65, 0.34, 2.8, { rail: 2 }], ['h', 65.6, 81, 0.44, 2, { r: 1, rail: 2 }], ['b', 65.8, 70.6, 0.52, 'open', 2, { top: 13.4 }], ['f', 50.4, 14.6, 2.8, 2.5, { rake: 1.2 }], ['f', 57.6, 14.6, 4.6, 3, { rake: 1.2 }], ['m', 65.4, 42, 'tripod', { rake: 3.6, at: 21, r: 1.5, legs: -3, yards: [32, 3] }], ['m', 30.6, 18.8, 'pole', { rake: 1.6, yards: [] }], ['l', [35, 37.4], 0.14, 0.3], ['l', [61.6], 0.24, 0.4], ['o', [53.6], 0.78, 9, 2.4], ['v', [47.6, 54], 0.18, 0.45], ['w', 88, 0.8]],
-    guns: [['uk6_45', [83.6, 73.4, 45.6, 25.6, 12.8], 0, 0.1], ['uk4_45h', 31.6, 0, 0.1], ['uk4_45h', 62.8, 0.2], ['ukt2', [41, 58], 0.76]],
+    parts: [['h', 15.8, 28.6, 0.5, 2.4, { deck: 1, rail: 2 }], ['h', 33, 39.4, 0.4, 4.6], ['h', 34, 38.4, 0.32, 3], ['h', 42.6, 65, 0.24, 2.8, { rail: 2 }], ['h', 65.6, 81, 0.44, 2, { r: 1, rail: 2 }], ['b', 65.8, 70.6, 0.52, 'open', 2, { top: 13.4 }], ['f', 50.4, 14.6, 2.8, 2.5, { rake: 1.2 }], ['f', 57.6, 14.6, 4.6, 3, { rake: 1.2 }], ['m', 65.4, 42, 'tripod', { rake: 3.6, at: 21, r: 1.5, legs: -3, yards: [32, 3] }], ['m', 30.6, 18.8, 'pole', { rake: 1.6, yards: [] }], ['l', [35, 37.4], 0.14, 0.3], ['l', [61.6], 0.14, 0.4], ['o', [53.6], 0.78, 9, 2.4], ['v', [47.6, 54], 0.18, 0.45], ['w', 88, 0.8]],
+    guns: [['uk6_45', [83.6, 73.4, 45.6, 25.6, 12.8], 0, 0.1], ['uk4_45h', 31.6, 0, 0.1], ['uk4_45h', 62.8, 0.2], ['ukt2', [41, 58], 0.86]],
   },
   {
     id: 'delhi', name: 'HMS Delhi', cls: 'Danae class', nation: 'Britain', type: 'CL', role: 'Light cruiser', year: 1922, dim: [143.6, 14.2, 4.4], t: [4970, 5870], kts: 29, power: '40,000 shp, 2 shafts', crew: 450, range: '6,700 nm at 10 kts', arm: [76, 25, 25],
@@ -216,7 +216,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     id: 'swift07', name: 'HMS Swift', cls: 'Swift', nation: 'Britain', type: 'DD', role: 'Flotilla leader', year: 1910, dim: [107.8, 10.4, 3.2], t: [2170, 2390], kts: 35, power: '30,000 shp, 4 shafts', crew: 126, range: '2,335 nm at 15 kts',
     blurb: 'Fisher\'s 36-knot ocean destroyer, twice the size of any before her and never quite fast enough. In 1917 she and Broke fought six German destroyers in the Dover Straits.',
     hull: { z: [0, 3.8, 76, 3.8, 76, 5.6, 100, 6], rake: -0.6, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 14.6, 19, 0.3, 1.2], ['h', 76.6, 80.8, 0.4, 2.2], ['b', 76.8, 81, 0.6, 'fly', 2, { top: 9.6 }], ['f', 50.4, 12.8, 3.8, 2.4, { rake: 0.8, base: 1 }], ['f', 61.4, 12.8, 3.8, 2.4, { rake: 0.8, base: 1 }], ['f', 71.6, 12.8, 3.8, 2.4, { rake: 0.8, base: 1 }], ['m', 24, 26.6, 'pole', { rake: 2.4, yards: [20, 2.4] }], ['m', 75.4, 21.6, 'pole', { rake: 1.4, yards: [17, 2.2] }], ['o', [45.6, 57, 68], 0.72, 7.5, 1.8], ['v', [31, 35, 55.6, 66.4], 0.2, 0.7], ['w', 86, 0.6]],
+    parts: [['h', 13.2, 16.6, 0.3, 1.2], ['h', 76.6, 80.8, 0.4, 2.2], ['b', 76.8, 81, 0.6, 'fly', 2, { top: 9.6 }], ['f', 50.4, 12.8, 3.8, 2.4, { rake: 0.8, base: 1 }], ['f', 61.4, 12.8, 3.8, 2.4, { rake: 0.8, base: 1 }], ['f', 71.6, 12.8, 3.8, 2.4, { rake: 0.8, base: 1 }], ['m', 24, 26.6, 'pole', { rake: 2.4, yards: [20, 2.4] }], ['m', 75.4, 21.6, 'pole', { rake: 1.4, yards: [17, 2.2] }], ['o', [45.6, 57, 68], 0.72, 7.5, 1.8], ['v', [31, 35, 55.6, 66.4], 0.2, 0.7], ['w', 86, 0.6]],
     guns: [['uk4_40', 83.6, 0.36, 0.1], ['uk4_40', [27.4, 10.8], 0, 0.6], ['uk18s', [38.4, 20.6], 0, 0.2], ['uk47mm', 42, 0.6]],
   },
   {
@@ -230,7 +230,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     id: 'acheron11', name: 'HMS Acheron', cls: 'Acorn and Acheron classes', nation: 'Britain', type: 'DD', year: 1911, dim: [75, 7.8, 2.7], t: [778, 990], kts: 28, power: '13,500 shp, 3 shafts', crew: 70, range: '1,540 nm at 15 kts',
     blurb: 'Oil-fired destroyers of the first uniform Admiralty design. The Australian River class were half-sisters, and all were hard worked from 1914.',
     hull: { z: [0, 2.6, 74.4, 2.6, 74.4, 4.4, 100, 4.7], rake: 0, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 70, 75, 0.44, 2.2], ['b', 70, 76, 0.6, 'fly', 2, { top: 7.8 }], ['f', 49.6, 6.9, 2.1, 1.8, { rake: 0.3, base: 0.6 }], ['f', 64.2, 6.9, 2.4, 1.8, { rake: 0.3, base: 0.6 }], ['m', 69, 20.2, 'pole', { rake: 2, yards: [14, 2] }], ['m', 24, 10, 'pole', { yards: [] }], ['t', 36.6, 0, 0.9, 2.4], ['l', [36.6], 0, 0.2], ['o', [53.4, 60.6], 0.74, 6.5, 1.4], ['v', [47, 57, 66.6], 0.24, 0.35], ['w', 91, 0.5]],
+    parts: [['h', 70, 75, 0.44, 2.2], ['b', 70, 76, 0.6, 'fly', 2, { top: 7.8 }], ['f', 49.6, 6.9, 2.1, 1.8, { rake: 0.3, base: 0.6 }], ['f', 64.2, 6.9, 2.4, 1.8, { rake: 0.3, base: 0.6 }], ['m', 69, 20.2, 'pole', { rake: 2, yards: [14, 2] }], ['m', 24, 10, 'pole', { yards: [] }], ['t', 34.9, 0, 0.9, 2.4], ['l', [34.9], 0, 0.2], ['o', [53.4, 60.6], 0.74, 6.5, 1.4], ['v', [47, 57, 66.6], 0.24, 0.35], ['w', 91, 0.5]],
     guns: [['uk4_40', [84, 16], 0, [0.3, 0.6]], ['uk12pdr', 66.4, 0.72, 0.1], ['uk21s', [41.4, 28.4], 0, 0.2]],
   },
   {
@@ -238,14 +238,14 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'Three 4-inch guns made this the pattern for wartime destroyers. Four were lost at Jutland, among them Shark, whose captain Loftus Jones won the Victoria Cross.',
     hull: { z: [0, 2.4, 75.4, 2.4, 75.4, 4.3, 100, 4.7], rake: 0, stern: 'round', ports: 1, plank: false },
     parts: [['h', 74.6, 79, 0.44, 2.2], ['b', 74.6, 79.6, 0.6, 'fly', 2, { top: 8.2 }], ['f', 46.6, 6.6, 2.2, 1.9, { rake: 0.2, base: 0.6 }], ['f', 60.8, 6.6, 3, 1.9, { rake: 0.2, base: 0.6 }], ['f', 71.4, 8.2, 1.7, 1.8, { rake: 0.2, base: 0.6 }], ['m', 74.4, 19, 'pole', { rake: 1.4, yards: [14, 2] }], ['m', 21, 9.8, 'pole', { yards: [] }], ['t', 43.4, 0, 0.9, 2.4], ['l', [43.4], 0, 0.2], ['o', [58, 63.6], 0.74, 6.5, 1.6], ['v', [51, 55, 67], 0.24, 0.35], ['w', 91, 0.5]],
-    guns: [['uk4_40', [84, 28, 12.6], 0, [0.3, 0.2, 0.2]], ['uk21s', [36.6, 17], 0, 0.2]],
+    guns: [['uk4_40', [84, 28, 11.6], 0, [0.3, 0.2, 0.2]], ['uk21s', [36.6, 18], 0, 0.2]],
   },
   {
     id: 'lochinvar', name: 'HMS Lochinvar', cls: 'Laforey class', nation: 'Britain', type: 'DD', year: 1915, dim: [81.9, 8.4, 2.9], t: [1000, 1200], kts: 29, power: '24,500 shp, 2 shafts', crew: 73, range: '1,720 nm at 15 kts',
     blurb: 'Destroyers of the Harwich Force, with twin torpedo tubes for the first time. Lance of this class fired the first British shot of the war on 5 August 1914.',
     hull: { z: [0, 2.5, 75.4, 2.5, 75.4, 4.5, 100, 5], rake: 0.6, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 73.6, 78.4, 0.44, 2.4], ['b', 73.6, 79, 0.6, 'fly', 2, { top: 8.6 }], ['f', 44.8, 8.8, 2.2, 1.9, { rake: 0.4, base: 0.8 }], ['f', 59.4, 8.8, 3, 1.9, { rake: 0.4, base: 0.8 }], ['f', 70.4, 8.8, 1.7, 1.8, { rake: 0.4, base: 0.8 }], ['m', 73.2, 19.6, 'pole', { rake: 1.4, yards: [15, 2] }], ['m', 20.2, 10, 'pole', { yards: [] }], ['t', 32.8, 0, 0.9, 2.4], ['l', [32.8], 0, 0.2], ['h', 51.4, 54.6, 0.4, 1.6], ['o', [65.4], 0.74, 6.5, 1.6], ['v', [48.6, 56, 67.8], 0.24, 0.35], ['w', 91, 0.5]],
-    guns: [['uk4_40', [83.4, 53, 11], 0, [0.2, 0.1, 0.3]], ['ukt2', [38.4, 26.2], 0, 0.3], ['uk47mm', 16, 0, 0.1]],
+    parts: [['h', 73.6, 78.4, 0.44, 2.4], ['b', 73.6, 79, 0.6, 'fly', 2, { top: 8.6 }], ['f', 44.8, 8.8, 2.2, 1.9, { rake: 0.4, base: 0.8 }], ['f', 59.4, 8.8, 3, 1.9, { rake: 0.4, base: 0.8 }], ['f', 70.4, 8.8, 1.7, 1.8, { rake: 0.4, base: 0.8 }], ['m', 73.2, 19.6, 'pole', { rake: 1.4, yards: [15, 2] }], ['m', 20.2, 10, 'pole', { yards: [] }], ['t', 31.6, 0, 0.8, 2.4], ['l', [31.6], 0, 0.2], ['h', 51.4, 54.6, 0.4, 1.6], ['o', [65.4], 0.74, 6.5, 1.6], ['v', [48.6, 56, 67.8], 0.24, 0.35], ['w', 91, 0.5]],
+    guns: [['uk4_40', [83.4, 53, 11], 0, [0.2, 0.1, 0.3]], ['ukt2', [38, 25.4], 0, 0.3], ['uk47mm', 16, 0, 0.1]],
   },
   {
     id: 'mansfield', name: 'HMS Mansfield', cls: 'M class', nation: 'Britain', type: 'DD', year: 1915, dim: [82.8, 8.2, 3], t: [1055, 1200], kts: 35, power: '27,000 shp, 3 shafts', crew: 76, range: '2,100 nm at 15 kts',
@@ -259,7 +259,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'Four funnels and a big bridge gave the captain of a flotilla room for his staff. Marksman was with the 12th Flotilla, which torpedoed the battleship Pommern at Jutland.',
     hull: { z: [0, 2.6, 72.6, 2.6, 72.6, 4.9, 100, 5.3], rake: 0, stern: 'round', ports: 1, plank: false },
     parts: [['h', 13.6, 25.8, 0.42, 2.5, { rail: 2 }], ['h', 73, 79, 0.44, 2.2], ['b', 73, 79.4, 0.6, 'open', 2, { top: 9.2 }], ['f', 46.9, 9, 2, 1.9, { rake: 0.7 }], ['f', 54.7, 9, 2, 1.9, { rake: 0.7 }], ['f', 61.1, 9, 2, 1.9, { rake: 0.7 }], ['f', 68.9, 9, 2, 1.9, { rake: 0.7 }], ['m', 72.4, 28.4, 'pole', { rake: 2.8, yards: [21, 2.4] }], ['m', 20.4, 13, 'pole', { yards: [] }], ['l', [23], 0, 0.8], ['h', 49.2, 52.4, 0.4, 1.5], ['h', 56.4, 59.2, 0.4, 1.5], ['o', [64.6], 0.74, 8, 1.6], ['o', [40.6], 0.74, 7, 1.2], ['v', [44.6, 66.6], 0.24, 0.4], ['w', 90, 0.6]],
-    guns: [['uk4_40', [84.6, 57.8, 50.8, 10], 0, [0.2, 0.1, 0.1, 0.3]], ['ukpom1', 17, 0, 0.1], ['ukt2', [35.4], 0, 0.3], ['ukt2', 41.6, 0, 0.3]],
+    guns: [['uk4_40', [84.6, 57.8, 50.8, 10], 0, [0.2, 0.1, 0.1, 0.3]], ['ukpom1', 17, 0, 0.1], ['ukt2', [32.8, 40.8], 0, 0.3]],
   },
   {
     id: 'abdiel16', name: 'HMS Abdiel', cls: 'Lightfoot class, minelayer', nation: 'Britain', type: 'DD', role: 'Fast minelayer', year: 1916, dim: [99, 9.7, 3.7], t: [1440, 1700], kts: 34, power: '36,000 shp, 3 shafts', crew: 110, range: '4,290 nm at 15 kts',
@@ -279,8 +279,8 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     id: 'rosalind', name: 'HMS Rosalind', cls: 'R class', nation: 'Britain', type: 'DD', year: 1917, dim: [83.6, 8.4, 3], t: [1035, 1220], kts: 36, power: '29,000 shp, 2 shafts', crew: 82, range: '3,450 nm at 15 kts',
     blurb: 'Geared turbines saved the R class so much fuel that every later British destroyer had them. Rosalind was one of five built by Thornycroft, broader and faster than the standard boats.',
     hull: { z: [0, 2.4, 73, 2.4, 73, 4.8, 100, 5.1], rake: 0.2, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 7.6, 13, 0.4, 1.2], ['h', 15.4, 20, 0.36, 1.8], ['h', 73, 78.6, 0.44, 2.4], ['b', 73.2, 79, 0.6, 'open', 2, { top: 9 }], ['f', 46.8, 9, 2, 2, { rake: 0.6, base: 0.6 }], ['f', 59.4, 9, 3, 2.1, { rake: 0.6, base: 0.6 }], ['f', 69.8, 9, 2, 2, { rake: 0.6, base: 0.6 }], ['m', 72.8, 21.8, 'pole', { rake: 1.8, yards: [16, 2] }], ['m', 31.4, 14.6, 'pole', { rake: 1.4, yards: [] }], ['t', 21.8, 0, 1.2, 3], ['l', [21.8], 0, 0.2], ['h', 32, 34, 0.4, 2.4], ['h', 50, 55.8, 0.4, 1.8], ['o', [65], 0.74, 7, 1.6], ['v', [44.2, 67.6], 0.24, 0.4], ['w', 90, 0.6]],
-    guns: [['uk4_40', [83.8, 53, 10.2], 0, [0.2, 0.1, 0.1]], ['ukt2', [39.8, 27], 0, 0.3], ['ukpom1', 33, 0, 0.1]],
+    parts: [['h', 7.6, 13, 0.4, 1.2], ['h', 15.4, 20, 0.36, 1.8], ['h', 73, 78.6, 0.44, 2.4], ['b', 73.2, 79, 0.6, 'open', 2, { top: 9 }], ['f', 46.8, 9, 2, 2, { rake: 0.6, base: 0.6 }], ['f', 59.4, 9, 3, 2.1, { rake: 0.6, base: 0.6 }], ['f', 69.8, 9, 2, 2, { rake: 0.6, base: 0.6 }], ['m', 72.8, 21.8, 'pole', { rake: 1.8, yards: [16, 2] }], ['m', 31.4, 14.6, 'pole', { rake: 1.4, yards: [] }], ['t', 21, 0, 1.2, 3], ['l', [21], 0, 0.2], ['h', 32.8, 34.4, 0.4, 2.4], ['h', 50, 55.8, 0.4, 1.8], ['o', [65], 0.74, 7, 1.6], ['v', [44.2, 67.6], 0.24, 0.4], ['w', 90, 0.6]],
+    guns: [['uk4_40', [83.8, 53, 10.2], 0, [0.2, 0.1, 0.1]], ['ukt2', [39.8, 27], 0, 0.3], ['ukpom1', 33.6, 0, 0.1]],
   },
   {
     id: 'ulster17', name: 'HMS Ulster', cls: 'Modified R class', nation: 'Britain', type: 'DD', year: 1917, dim: [84.1, 8.1, 3.1], t: [1085, 1250], kts: 36, power: '27,000 shp, 2 shafts', crew: 82, range: '3,450 nm at 15 kts',
@@ -300,8 +300,8 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     id: 'sardonyx', name: 'HMS Sardonyx', cls: 'S class', nation: 'Britain', type: 'DD', year: 1919, dim: [84.1, 8.1, 3.1], t: [1075, 1221], kts: 36, power: '27,000 shp, 2 shafts', crew: 90, range: '2,750 nm at 15 kts',
     blurb: 'Smaller and cheaper than the V and W, for a war that ended as they arrived. Eleven still served in 1939, and Sardonyx escorted convoys through the next one.',
     hull: { z: [0, 2.6, 72, 2.6, 72, 4.3, 100, 5.1], rake: 0.4, stern: 'round', ports: 1, plank: false },
-    parts: [['h', 8, 14, 0.4, 1.2], ['h', 20.4, 28.4, 0.42, 2.6, { rail: 2 }], ['h', 64.8, 72.4, 0.56, 3.4], ['b', 65.6, 72.4, 0.6, 'open', 2, { top: 8.6 }], ['f', 45.4, 9.2, 2.3, 2, { rake: 0.4, base: 0.8 }], ['f', 61.6, 9.9, 2.9, 2.2, { rake: 0.5, base: 0.6 }], ['m', 65, 22, 'pole', { rake: 1.2, yards: [16, 2.2] }], ['m', 18.6, 10.8, 'pole', { yards: [] }], ['l', [26.8], 0, 0.6], ['h', 49.6, 57.6, 0.4, 2.2], ['o', [43.2], 0.76, 7, 2], ['v', [48, 58.8], 0.24, 0.4], ['r', [68], 0.7], ['w', 90, 0.6]],
-    guns: [['uk4_45s', [76.6, 53.6, 11.4], 0, [0.4, 0.1, 0.1]], ['ukt2', [37.4, 17.4], 0, 0.3], ['ukpom1', 22.6, 0, 0.1]],
+    parts: [['h', 8, 14, 0.4, 1.2], ['h', 21.8, 28.4, 0.42, 2.6, { rail: 2 }], ['h', 64.8, 72.4, 0.56, 3.4], ['b', 65.6, 72.4, 0.6, 'open', 2, { top: 8.6 }], ['f', 45.4, 9.2, 2.3, 2, { rake: 0.4, base: 0.8 }], ['f', 61.6, 9.9, 2.9, 2.2, { rake: 0.5, base: 0.6 }], ['m', 65, 22, 'pole', { rake: 1.2, yards: [16, 2.2] }], ['m', 18.6, 10.8, 'pole', { yards: [] }], ['l', [26.8], 0, 0.6], ['h', 49.6, 57.6, 0.4, 2.2], ['o', [43.2], 0.76, 7, 2], ['v', [48, 58.8], 0.24, 0.4], ['r', [68], 0.7], ['w', 90, 0.6]],
+    guns: [['uk4_45s', [76.6, 53.6, 11.4], 0, [0.4, 0.1, 0.1]], ['ukt2', [37.4, 16.6], 0, 0.3], ['ukpom1', 23.6, 0, 0.1]],
   },
   {
     id: 'primrose', name: 'HMS Primrose', cls: 'Acacia class', nation: 'Britain', type: 'DD', role: 'Sloop', year: 1917, dim: [80, 10.1, 3.4], t: [1200, 1330], kts: 16.5, power: '1,800 ihp, 1 shaft, triple expansion', crew: 90, range: '2,000 nm at 15 kts',
@@ -337,7 +337,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'Moving the bridge aft made room for a second gun to fire ahead over the first. Her sister Cardiff led the High Seas Fleet into the Firth of Forth in November 1918.',
     hull: { z: [0, 4.2, 65, 4.1, 65, 6.7, 100, 7.6], rake: 0.8, stern: 'round', ports: 1, plank: true },
     parts: [['h', 15.8, 28.6, 0.5, 2.4, { deck: 1, rail: 2 }], ['h', 33, 39.4, 0.4, 4.6], ['h', 34, 38.4, 0.32, 3], ['h', 42.6, 65, 0.34, 2.8, { rail: 2 }], ['h', 65.6, 81, 0.44, 2, { r: 1, rail: 2 }], ['b', 65.8, 70.6, 0.52, 'open', 2, { top: 13.4 }], ['f', 50.4, 14.6, 2.8, 2.5, { rake: 1.2 }], ['f', 57.6, 14.6, 4.6, 3, { rake: 1.2 }], ['m', 65.4, 42, 'tripod', { rake: 3.6, at: 21, r: 1.5, legs: -3, yards: [32, 3] }], ['m', 30.6, 18.8, 'pole', { rake: 1.6, yards: [] }], ['l', [35, 37.4], 0.14, 0.3], ['l', [61.6], 0.24, 0.4], ['o', [53.6], 0.78, 9, 2.4], ['v', [47.6, 54], 0.18, 0.45], ['w', 88, 0.8]],
-    guns: [['uk6_45', [83.6, 73.4, 45.6, 25.6, 12.8], 0, 0.1], ['uk3ha', 62.8, 0.2, 0.1], ['ukpom1', 48.4, 0.7, 0.1], ['uk21t', [41, 58], 0.76]],
+    guns: [['uk6_45', [83.6, 73.4, 45.6, 25.6, 12.8], 0, 0.1], ['uk3ha', 62.8, 0.2, 0.1], ['ukpom1', 48.4, 0.7, 0.1], ['uk21t', [41, 58], 0.88]],
   },
   {
     id: 'coreopsis', name: 'HMS Coreopsis', cls: 'Anchusa class', nation: 'Britain', type: 'DD', role: 'Decoy sloop', year: 1917, dim: [80, 10.7, 3.5], t: [1290, 1290], kts: 16, power: '2,500 ihp, 1 shaft, triple expansion', crew: 92,

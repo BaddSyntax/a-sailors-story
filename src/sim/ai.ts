@@ -5,6 +5,7 @@ import { obey } from './command.ts';
 import { knows } from './ew.ts';
 import { mineCourse } from './undersea.ts';
 import { beachhead } from './landing.ts';
+import { aiSnort } from './subs.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -133,6 +134,7 @@ function flee(w: World, s: Ship) {
 }
 
 function submarine(w: World, s: Ship, t: Contact | null) {
+  if (aiSnort(w, s, t)) return patrol(w, s, 0.3);
   const hunter = [...w.contacts[s.side].values()].filter((c) => w.ships[c.id].cls.type === 'DD' && !w.ships[c.id].sunk && w.t - c.t < 60).map((c) => ({ c, d: Math.hypot(c.x - s.x, c.y - s.y) })).sort((a, b) => a.d - b.d)[0];
   const attacked = w.charges.some((c) => Math.hypot(c.x - s.x, c.y - s.y) < 700), m = s.mind;
   if (attacked || (m.mode === 'evade' && w.t < m.until) || (hunter && hunter.d < 1300 && w.ships[hunter.c.id].spd > 4)) {
@@ -173,6 +175,7 @@ function modernSub(w: World, s: Ship, t: Contact | null) {
   const m = s.mind, c = s.cls, p = w.torps.find((q) => w.ships[q.from].side !== s.side && q.aliveT > 0 && Math.hypot(q.x - s.x, q.y - s.y) < 5000);
   // Answer a torpedo straight down the bearing it came from, then run.
   if (p && m.mode !== 'snap') { m.mode = 'snap'; for (const [i, d] of c.mounts.entries()) { const q = WEAPONS[d.w], st = s.mounts[i]; if (q.kind !== 'torp' || !q.asw || st.ammo < 1 || st.hp <= 0) continue; const n = Math.min(2, st.ammo), b = bearing(s.x, s.y, p.x, p.y); st.ammo -= n; for (let k = 0; k < n; k++) w.torps.push({ w: q, from: s.id, x: s.x + Math.sin(s.hdg) * c.L * 0.55, y: s.y + Math.cos(s.hdg) * c.L * 0.55, hdg: b + (k - 0.5) * 0.12, run: 0, aliveT: 5, depth: s.depth, tgt: -1, spin: 0 }); w.msg(s.side, `${s.name}: snapshot down the bearing`, 1); break; } }
+  if (!p && aiSnort(w, s, t)) return patrol(w, s, 0.3);
   if (p) { s.orderDepth = c.maxDepth! * 0.85; return steer(s, Math.atan2(s.x - p.x, s.y - p.y) + 0.35 * (s.id % 2 ? 1 : -1), 1); }
   // Missiles breaking the surface give the position away, so get well clear of it before listening again.
   const shot = s.bats.reduce((a, b, i) => (WEAPONS[c.mounts[c.batteries[i].mounts[0]].w].kind === 'msl' ? Math.max(a, b.lastFire) : a), -999);

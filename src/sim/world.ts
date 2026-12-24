@@ -38,6 +38,7 @@ import { groundHit, newGround } from './ashore.ts';
 import type { Ground } from './ashore.ts';
 import { craftHit, landLimit, landingStep, newLanding, newZone, shelve, shootCraft } from './landing.ts';
 import type { Craft, Landing, Zone, ZoneDef } from './landing.ts';
+import { subLimit, subStep } from './subs.ts';
 
 export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number }
 export interface BatteryState {
@@ -47,7 +48,7 @@ export interface BatteryState {
 export interface Hole { x: number; side: number; /** sections per second */ rate: number; /** sections still to fill */ left: number }
 export interface Ship {
   id: number; cls: ShipClass; name: string; side: number; ai: boolean; /** practice target: no captain, guns, decoys or aircraft */ target: boolean; x: number; y: number; hdg: number; spd: number; rudder: number;
-  throttle: number; orderHdg: number | null; waypoint: { x: number; y: number } | null; helm: number | null; depth: number; orderDepth: number; energy: number; /** tonnes in the bunkers */ fuel: number; avn: Aviation | null; fuelSaid: number;
+  throttle: number; orderHdg: number | null; waypoint: { x: number; y: number } | null; helm: number | null; depth: number; orderDepth: number; energy: number; /** air left in a boat, 0 to 1 */ breath: number; /** snorkel ordered up */ snort: boolean; /** tonnes in the bunkers */ fuel: number; avn: Aviation | null; fuelSaid: number;
   hp: number; maxHp: number; flood: number[]; holes: Hole[]; list: number; /** water to port (+) or starboard (-), as a share of the hull */ moment: number; trim: number; /** all the fires together, 0 to 10 */ fire: number; fires: Fire[]; scorch: Scorch[]; /** last word about the fires */ fireSaid: number; /** aircraft burned since last told */ burnt: number; lostSaid: number; /** ordnance going over the side, and how much of it has gone */ dump: boolean; jet: number; /** upper works destroyed: afloat but finished */ out: boolean; outT: number; /** side she rolled over to, or 0 */ capsized: number; cfT: number;
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
@@ -90,7 +91,7 @@ export class World {
   clouds: Cloud[] = []; support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
   uid = 1; missiles: MslRun[] = []; planes: Plane[] = []; flights: Flight[] = []; buoys: Buoy[] = []; tracers: Tracer[] = []; airTracks: Map<number, AirTrack>[] = [new Map(), new Map()];
   /** latest hits on every ship */ strikes: Strike[] = []; blows = 0; /** ship whose shot is being scored */ scoring = -1;
-  mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; survive: Setup['survive'];
+  mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; /** targets keep their names to themselves until seen */ veiled = false; survive: Setup['survive'];
   /** the fight for an island */ ground: Ground | null = null; craft: Craft[] = []; zones: Zone[] = []; /** men ashore, lost, and taken off sinking ships, by side */ landed = [0, 0]; drowned = [0, 0]; saved = [0, 0]; landGoal: { side: number; need: number; minutes?: number } | null = null;
 
   constructor(s: Setup) {
@@ -99,7 +100,7 @@ export class World {
       const c = SHIPS[d.cls], maxHp = hullPoints(c.std);
       this.ships.push({
         id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, target: !!d.target, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
-        throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1, fuel: plant(c).bunkers * (d.fuel ?? 0.85), avn: aviation(c), fuelSaid: 1,
+        throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1, breath: 1, snort: false, fuel: plant(c).bunkers * (d.fuel ?? 0.85), avn: aviation(c), fuelSaid: 1,
         hp: maxHp, maxHp, flood: Array(10).fill(0), holes: [], list: 0, moment: 0, trim: 0, fire: 0, fires: [], scorch: [], fireSaid: -999, burnt: 0, lostSaid: -999, dump: false, jet: 0, out: false, outT: 0, capsized: 0, cfT: 0, engine: 1, steering: 1, director: 1, radarOk: c.radar.length > 0, radarOn: true, dc: 'auto', magFlooded: false,
         sunk: false, sinkT: 0, smokeOn: false, lightOn: false, lastFired: -999, targetId: -1,
         mounts: c.mounts.map((m) => ({ brg: (m.stow ?? m.face) * DEG, elev: 0, load: this.rng.next() * 2, hp: 1, ammo: m.rounds ?? WEAPONS[m.w].rounds, recoil: 0, onTarget: false, air: -1, cell: -1 })),
@@ -154,7 +155,7 @@ export class World {
     let v = under ? c.subSpeed! * (s.energy > 0.02 ? 1 : 0.2) : c.speed * (1 - Math.max(0, this.weather.wind - 4) * (c.full > 20000 ? 0.012 : c.full < 200 ? 0.09 : 0.035));
     if (!under && s.fuel <= 0 && plant(c).bunkers) v = c.battery ? 3 : 0;
     v *= Math.sqrt(clamp(s.engine, 0, 1)) * (1 - 0.7 * flooded);
-    return Math.min(v, towLimit(s), landLimit(s)) * KTS;
+    return Math.min(v, towLimit(s), landLimit(s), subLimit(s)) * KTS;
   }
 
   private move(s: Ship) {
@@ -174,7 +175,7 @@ export class World {
       s.orderDepth = clamp(s.orderDepth, 0, Math.min(c.maxDepth, this.bottom(s.x, s.y) - 8));
       const rate = (s.depth < 12 ? 0.42 : 0.5 + s.spd * 0.12) * DT;
       s.depth = approach(s.depth, s.orderDepth, rate);
-      if (s.depth > 3) { const f = s.spd / (c.subSpeed! * KTS); s.energy = Math.max(0, s.energy - (s.spd * DT / c.battery!) * (0.6 + 9 * f * f * f)); } else s.energy = Math.min(1, s.energy + DT / 14400);
+      subStep(this, s);
     }
     for (const o of this.ships) if (o.id > s.id && !o.sunk && Math.abs(o.depth - s.depth) < 12) this.collide(s, o);
   }
@@ -262,7 +263,7 @@ export class World {
       if (!knows(s, c) || (!s.ai && c.id !== s.targetId)) continue;
       const o = this.ships[c.id];
       if (o.sunk || !o.cls.maxDepth || (c.src === 'visual' && o.depth < 4) || this.t - c.t > 40) continue;
-      if (dw.fwd) { const d = Math.hypot(c.x - s.x, c.y - s.y); if (o.depth > 2 && d < dw.engage && d > (dw.near ?? 250) && (!dw.near || s.cls.batteries[bi].mounts.some((m) => Math.abs(wrap(bearing(s.x, s.y, c.x, c.y) - s.hdg - s.cls.mounts[m].face * DEG)) < s.cls.mounts[m].arc * DEG))) { b.dcDepth = clamp(o.depth + this.rng.gauss() * 12, 15, 400); b.salvo = 1; b.targetId = o.id; b.aim = null; return; } continue; }
+      if (dw.fwd) { const d = Math.hypot(c.x - s.x, c.y - s.y); if (o.depth > 2 && d < dw.engage && d > (dw.near ?? (dw.engage < 300 ? 60 : 250)) && (!dw.near || s.cls.batteries[bi].mounts.some((m) => Math.abs(wrap(bearing(s.x, s.y, c.x, c.y) - s.hdg - s.cls.mounts[m].face * DEG)) < s.cls.mounts[m].arc * DEG))) { b.dcDepth = clamp(o.depth + this.rng.gauss() * 12, 15, 400); b.salvo = 1; b.targetId = o.id; b.aim = null; return; } continue; }
       const dt = this.t - c.t + o.depth / 2.6, l = this.local(s, c.x + c.vx * dt, c.y + c.vy * dt);
       if (l.x < 10 && l.x > -110 && Math.abs(l.y) < 90) { b.dcDepth = clamp(o.depth + this.rng.gauss() * 14, 15, 200); b.salvo = 1; b.targetId = o.id; return; }
     }

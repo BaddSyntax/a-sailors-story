@@ -4,6 +4,7 @@ import type { Load, PlaneType } from './planedefs.ts';
 import { BOMBS, PLANES } from './planedefs.ts';
 import { WEAPONS } from './weapons.ts';
 import { KTS } from './math.ts';
+import { snorting } from './subs.ts';
 
 /* Fuel follows the propeller law: power goes with the cube of speed, and each kind of engine turns oil into
    power with its own efficiency, falling off in its own way at part load. Bunkers are sized so that the ship
@@ -26,7 +27,7 @@ export function plant(c: ShipClass): Plant {
   const bunkers = kind === 'nuclear' || !m ? 0 : (burnAt(c, q, +m[2]) * num(m[1])) / +m[2]; p = { ...q, bunkers, reach: c.range }; plants.set(c.id, p); return p;
 }
 /** Tonnes an hour right now. */
-export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery ? 0 : burnAt(s.cls, plant(s.cls), s.spd / KTS) * (s.depth <= 3 && s.cls.battery && s.energy < 0.98 ? 1.6 : 1));
+export const burn = (s: Ship) => (s.depth > 3 && s.cls.battery && !snorting(s) ? 0 : burnAt(s.cls, plant(s.cls), s.spd / KTS) * (s.cls.battery && s.energy < 0.98 ? 1.6 : 1));
 /** Distance left at this speed, nautical miles. */
 export const reach = (s: Ship) => { const b = burn(s); return b > 0 ? (s.fuel / b) * (Math.abs(s.spd) / KTS) : Infinity; };
 

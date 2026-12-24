@@ -1,5 +1,6 @@
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import { className } from '../sim/classnames.ts';
+import { byName, listName } from '../sim/listing.ts';
 import { PLANES, type PlaneType } from '../sim/planedefs.ts';
 import { GEARS, type Gear } from '../sim/gear.ts';
 import { ARMS, armType, infoOf } from './arms.ts';
@@ -14,12 +15,14 @@ export const KINDS: Record<string, [string, string]> = { Ships: ['class', 'class
 export const gearSection = (g: Gear) => g.kind === 'radar' ? 'Radars' : g.kind === 'director' ? 'Fire control' : 'Electronics';
 export const gearType = (g: Gear) => g.kind === 'radar' ? (/three|phased|volume/i.test(g.job) ? 'Three-dimensional and phased array' : /height/i.test(g.job) ? 'Height finding' : /air/i.test(g.job) && !/^surface/i.test(g.job) ? 'Air search' : /surface|boat|horizon/i.test(g.job) ? 'Surface search' : 'Target finding') : g.kind === 'director' ? (/gun|battery|anti-aircraft|mm/i.test(g.job) ? 'Gun director' : 'Missile guidance') : { sonar: 'Sonar', ew: 'Electronic warfare and decoys', nav: 'Navigation and homing', comms: 'Communications' }[g.kind];
 export const ENTRIES: Entry[] = [
-  ...Object.values(SHIPS).map((s) => ({ id: s.id, name: className(s), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: TYPE_NAME[s.type], find: `${className(s)} ${s.name} ${s.cls} ${s.role ?? ''}` })),
+  ...Object.values(SHIPS).map((s) => ({ id: s.id, name: listName(s), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: TYPE_NAME[s.type], find: `${listName(s)} ${className(s)} ${s.name} ${s.cls} ${s.role ?? ''}` })),
   ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: p.name, kind: 'Aircraft', era: p.year ? eraOf(p.year) : p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[2] : ERAS[3], nation: p.nation, type: planeType(p), find: `${p.name} ${p.job}` })),
   ...Object.values(ARMS).map((w) => { const i = infoOf(w.id), type = armType(w); return { id: 'w:' + w.id, name: w.name, kind: 'Weapons', era: eraOf(i.year), nation: i.nation, type, find: `${w.name} ${i.designation} ${type}` }; }),
   ...Object.values(GEARS).map((g) => ({ id: 'g:' + g.id, name: g.name, kind: gearSection(g), era: eraOf(g.year), nation: g.nation, type: gearType(g), find: `${g.name} ${g.job} ${gearType(g)}` })),
 ].map((e) => ({ ...e, find: e.find.toLowerCase() }));
 
+/** Ships by name, American ones by hull number; everything else by name. */
+const order = (a: Entry, b: Entry) => a.kind === 'Ships' && b.kind === 'Ships' ? byName(SHIPS[a.id], SHIPS[b.id]) : a.name.localeCompare(b.name);
 type Key = 'kind' | 'era' | 'nation' | 'type';
 const LABEL: Record<Exclude<Key, 'kind'>, string> = { era: 'All eras', nation: 'All nations', type: 'All types' };
 /** Choices last while the game is open, so leaving an entry does not lose your place. */
@@ -40,9 +43,9 @@ export function filterBar(el: HTMLElement, id: string, open: (id: string) => voi
     el.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === pick.kind));
     el.querySelectorAll<HTMLSelectElement>('[data-f]').forEach((s) => { const k = s.dataset.f as 'era' | 'nation' | 'type', n = new Map<string, number>(); for (const e of matches(pick, k)) n.set(e[k], (n.get(e[k]) ?? 0) + 1); const vals = [...n.keys()]; vals.sort((a, b) => k === 'era' ? ERAS.indexOf(a) - ERAS.indexOf(b) : a.localeCompare(b)); s.replaceChildren(opt('', LABEL[k], !pick[k]), ...vals.map((v) => opt(v, `${v} (${n.get(v)})`, pick[k] === v))); if (pick[k] && !n.has(pick[k])) s.append(opt(pick[k], `${pick[k]} (0)`, true)); s.classList.toggle('set', !!pick[k]); });
     names.replaceChildren(...(here ? [] : [opt('', hits.length ? 'Choose…' : 'Nothing matches', true)])); const groups = new Map<string, HTMLOptGroupElement>();
-    for (const e of [...hits].sort((a, b) => a.name.localeCompare(b.name))) { let g = groups.get(e.type); if (!g) { g = document.createElement('optgroup'); g.label = e.type; groups.set(e.type, g); } g.append(opt(e.id, e.name, e.id === id)); } names.append(...[...groups.keys()].sort().map((k) => groups.get(k)!));
+    for (const e of [...hits].sort(order)) { let g = groups.get(e.type); if (!g) { g = document.createElement('optgroup'); g.label = e.type; groups.set(e.type, g); } g.append(opt(e.id, e.name, e.id === id)); } names.append(...[...groups.keys()].sort().map((k) => groups.get(k)!));
     $('.cnt').textContent = `${hits.length} ${KINDS[pick.kind][hits.length === 1 ? 0 : 1]}`;
-    $('.hits').replaceChildren(...(hits.length <= 12 ? hits : []).map((e) => { const b = document.createElement('button'); b.textContent = b.title = e.name; b.classList.toggle('on', e.id === id); b.addEventListener('click', () => open(e.id)); return b; }));
+    $('.hits').replaceChildren(...(hits.length <= 12 ? [...hits].sort(order) : []).map((e) => { const b = document.createElement('button'); b.textContent = b.title = e.name; b.classList.toggle('on', e.id === id); b.addEventListener('click', () => open(e.id)); return b; }));
     return hits;
   };
   const changed = () => { const hits = draw(); if (hits.length && !hits.some((e) => e.id === id)) open(names.options[1].value); };
