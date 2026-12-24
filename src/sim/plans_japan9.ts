@@ -1,0 +1,105 @@
+import type { Plan } from './shipplan.ts';
+
+/* Japanese carriers, seaplane carriers, minelayers and early ships from Conway. */
+export const PLANS_JAPAN9: Plan[] = [
+  {
+    id: 'shinyo', name: 'Shinyo', cls: 'Shinyo', nation: 'Japan', type: 'CV', role: 'Escort carrier', year: 1944, dim: [198.3, 25.6, 8.2], t: [17500, 20586], kts: 22, power: '26,000 shp, 2 shafts, geared turbines', crew: 942, range: '8,000 nm at 18 kts',
+    blurb: 'The German liner Scharnhorst was caught in Kobe by the war and bought by the Japanese navy, which made her a carrier with bulges and new boilers. On her first run with a convoy in November 1944 the submarine Spadefish sank her with most of her crew.',
+    air: [['a6m5', 9], ['kate', 14]],
+    hull: { z: [0, 7.4, 12, 7, 60, 7, 84, 8, 100, 10.6], rake: 5, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.76, sw: 0.36, form: 'cr' },
+    fd: {
+      z: 15.4, port: [1, 9, 5, 11.4, 12, 12.2, 82, 12.2, 90, 10.4, 92, 9.6], hangar: [9, 80, 9.6, 7.4], sides: 'shut', lifts: [[70, 0, 13, 13], [25, 0, 13, 13]], ropes: [5, 8, 11, 14, 17, 20, 33], park: 12,
+      gal: [[13.6, 21.4, 0, 5, 3.2], [62.6, 70.4, 0, 5, 3.2], [30, 44, 0, 3.4, 1.8], [50, 60, 0, 3.4, 1.8]],
+    },
+    parts: [['f', 50, 13.4, 8, 4, { y: 1.42, side: -1, down: 9, rake: 0.4 }], ['b', 79, 84, 0.7, 'ijn', 1, { top: 13 }], ['o', [7], 0.8, 8, 0.6]],
+    guns: [['jp127hl', [17.4, 66.6], 1], ['jp25tr', [32, 37, 42, 53, 58], 1]],
+  },
+  {
+    id: 'kaiyo', name: 'Kaiyo', cls: 'Kaiyo', nation: 'Japan', type: 'CV', role: 'Escort carrier', year: 1943, dim: [166.6, 21.9, 8], t: [13600, 16483], kts: 23, power: '52,000 shp, 2 shafts, geared turbines', crew: 829, range: '7,000 nm at 18 kts',
+    blurb: 'She was the liner Argentina Maru, half of a pair built for the run to South America, and got a destroyer\'s turbines in place of her diesels. She ferried aircraft, taught pilots, and was beached and bombed in Beppu Bay in the last weeks of the war.',
+    air: [['zero', 18], ['kate', 6]],
+    hull: { z: [0, 7, 12, 6.6, 60, 6.6, 80, 7.6, 100, 10], rake: 5.6, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.76, sw: 0.34, form: 'cr' },
+    fd: {
+      z: 14.4, port: [1, 8.6, 5, 10.6, 12, 11.5, 84, 11.5, 93, 9.8, 97, 9], hangar: [12, 80, 9, 7], sides: 'shut', lifts: [[70, 0, 12, 12], [26, 0, 12, 12]], ropes: [5, 8, 11, 14, 17, 20, 33], park: 11,
+      gal: [[14, 22.8, 0, 5, 3], [62, 70.8, 0, 5, 3], [29, 45, 0, 3.4, 1.8]],
+    },
+    parts: [['f', 53.4, 12.6, 7, 3.6, { y: 1.46, side: -1, down: 8.4, rake: 0.4 }], ['b', 79, 84.6, 0.7, 'ijn', 1, { top: 12.2 }], ['o', [7], 0.8, 8, 0.6]],
+    guns: [['jp127hl', [18.4, 66.4], 1], ['jp25tr', [31, 36.6, 42.2], 1], ['jp25tr', 95, 0.4, 0, { z: 10 }]],
+  },
+  {
+    id: 'ibuki43', name: 'Ibuki (1943)', cls: 'Ibuki (1943)', nation: 'Japan', type: 'CV', role: 'Light carrier', year: 1945, dim: [205, 21.2, 6.3], t: [12500, 14570], kts: 29, power: '72,000 shp, 2 shafts, geared turbines', crew: 1015, range: '7,500 nm at 18 kts',
+    blurb: 'Laid down as a heavy cruiser, launched, and then turned into a carrier because the fleet was short of flight decks. Work stopped in March 1945 with four fifths of it done, so she is shown here as she would have gone to sea.',
+    air: [['a6m5', 15], ['b6n', 12]],
+    hull: { z: [0, 5.2, 70, 5.4, 84, 6.6, 100, 7.8], rake: 4, bow: 'raked', stern: 'cruiser', ports: 1, form: 'cr', sw: 0.24 },
+    fd: {
+      z: 11.6, port: [0.6, 8, 4, 10.4, 12, 11.5, 84, 11.5, 94, 8.8, 99, 7], hangar: [12, 78, 8.4, 5.6], sides: 'shut', lifts: [[66, 0, 14, 12], [27, 0, 13, 12]], ropes: [5, 8, 11, 14, 17, 20, 33], park: 12, gal: [[20, 38, 0, 3.6, 1.8], [45, 57, 0, 3.6, 1.8], [74.6, 83.4, 0, 5, 2.6]],
+      isle: [-12.8, [['h', 59, 69, 1.7, 2.4], ['b', 63, 68, 1.8, 'ijn', 2, { top: 19 }], ['g', 'jprange3', 64.4, 0, 0.6], ['g', 't21', 67, 0, 1], ['m', 60.6, 30, 'pole', { yards: [24, 2.4] }], ['g', 't13', 60.6, 0, 27]]],
+    },
+    parts: [['f', 52, 10.8, 6, 4, { y: 1.5, side: -1, down: 7.4, rake: 0.4 }], ['o', [6], 0.7, 8, 0.6]],
+    guns: [['jp8_60', [77.4, 80.4], 1], ['jp25tr', [22, 26, 30, 34.6, 47.4, 54.6], 1], ['jprocket', [41.6, 43.8], 1]],
+  },
+  {
+    id: 'chitose38', name: 'Chitose (1938)', cls: 'Chitose class', nation: 'Japan', type: 'AK', role: 'Seaplane carrier', year: 1938, dim: [192.5, 18.8, 7.2], t: [11023, 12350], kts: 29, power: '56,800 hp, 2 shafts, steam and diesel', crew: 699, range: '8,000 nm at 16 kts',
+    batch: ['chitose', 'Seaplane carrier', 'As built, with cranes, catapults and seaplanes on an open deck and no flight deck.'],
+    blurb: 'Two dozen floatplanes stood on her long low afterdeck, and the great table amidships hid diesel exhausts in its legs. It could also cover midget submarines. She covered the landings of 1941 and 1942 in this shape, before she was made into a carrier.',
+    hull: { z: [0, 5, 52, 5.4, 54, 6.8, 80, 7.4, 100, 9.4], rake: 4.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.3, form: 'cr' },
+    parts: [['h', 29.4, 31.6, 0.2, 8.2, { y: 0.74 }], ['h', 47, 49.2, 0.2, 8.2, { y: 0.74 }], ['h', 38, 40.4, 0.12, 8.2, { y: 0.84 }], ['h', 29, 49.6, 1, 1.4, { z: 13.4, rail: 0 }], ['m', 30.4, 28, 'tripod', { legs: 1.6, yards: [24.4, 2.6] }], ['k', 30.4, 0.66, 7, 6], ['k', 48, 0.66, 6, -5], ['h', 55, 74, 0.6, 2.6], ['h', 63, 73.4, 0.56, 2.6, { r: 1 }], ['b', 65, 72, 0.6, 'ijn', 2, { top: 19.4 }], ['g', 't94', 67, 0, 0.8], ['f', 58, 21, 6, 4.4, { rake: 1.6 }], ['m', 62.6, 33, 'tripod', { legs: 2, yards: [26, 4] }], ['c', 25, 0.86, 18, 0], ['c', 11, 0.62, 18, 0], ['o', [52, 56.4], 0.86, 9, 1], ['v', [55.6, 61], 0.4, 0.6]],
+    guns: [['jp127hl', 78, 0, 1.2], ['jp127hl', 83, 0, 0.1], ['jp25t', [60, 72.4], 0.6, 1.6], ['jp25t', 34, 0.6, 0]],
+  },
+  {
+    id: 'nisshin39', name: 'Nisshin (1942)', cls: 'Nisshin (1939)', nation: 'Japan', type: 'AK', role: 'Seaplane carrier', year: 1942, dim: [192.5, 19.7, 7], t: [11317, 12500], kts: 28, power: '47,000 bhp, 2 shafts, diesel', crew: 789, range: '11,000 nm at 18 kts',
+    blurb: 'Half cruiser and half floatplane base, with six guns ahead of the bridge and room for twenty aircraft, seven hundred mines or a dozen midget submarines. Fast and roomy, she ran tanks and guns to Guadalcanal, and bombers sank her off Bougainville in July 1943.',
+    hull: { z: [0, 5.2, 46, 5.4, 48, 7, 80, 7.4, 100, 9.4], rake: 4.6, bow: 'raked', stern: 'transom', ports: 1, sd: 0.74, sw: 0.3, form: 'cr' },
+    parts: [['h', 34.6, 51.4, 0.8, 5.4, { rail: 0 }], ['h', 36.4, 50, 0.44, 0.8], ['h', 53, 76, 0.56, 2.5], ['h', 64.6, 75, 0.54, 2.5, { r: 1 }], ['b', 67, 74.4, 0.6, 'ijn', 2, { top: 20.4 }], ['g', 'jprange6', 69.4, 0, 0.8], ['f', 53.6, 18, 4, 3, { rake: 0.8 }], ['m', 63.4, 33, 'tripod', { legs: 2, yards: [26, 4] }], ['g', 't21', 63.4, 0, 24], ['m', 33, 24, 'tripod', { legs: 1.6, yards: [20, 2.4] }], ['k', 32.6, 0.7, 9, -9], ['c', 24.6, 0.86, 19, 0], ['o', [57.6, 74.6], 0.86, 9, 1], ['v', [56, 58.4], 0.4, 0.6]],
+    guns: [['jp14_50t', [91, 86.2, 81], 0, [0.7, 0.4, 2.4]], ['jp25tr', [61.6], 0.86, 0.6], ['jp25tr', [49, 38], 0.6, 0], ['jp25t', [20], 0.8, 0.4], ['jpmine', [3.4], 0.5]], labels: { mine: 'Mine rails' },
+  },
+  {
+    id: 'okinoshima', name: 'Okinoshima', cls: 'Okinoshima', nation: 'Japan', type: 'PG', role: 'Minelayer', year: 1936, dim: [124.5, 15.7, 5.5], t: [4400, 5000], kts: 20, power: '9,000 shp, 2 shafts, geared turbines', crew: 445, range: '9,000 nm at 10 kts',
+    blurb: 'The first big minelayer the Japanese drew for work far from home, a cruiser in miniature with 500 mines and a floatplane. She was the flagship at the landing on Tulagi, and the American submarine S-42 sank her a week later.',
+    hull: { z: [0, 4.4, 30, 4, 60, 4, 62, 6, 88, 6.2, 100, 7], rake: 2, bow: 'raked', stern: 'round', sd: 0.5, ports: 2, form: 'cr' },
+    parts: [['h', 13, 27, 0.5, 2.5], ['h', 42, 62, 0.56, 2.5], ['h', 62, 74, 0.6, 2.4], ['b', 63.6, 71.6, 0.6, 'ijn', 1, { top: 13.6 }], ['g', 'jprange3', 66, 0, 0.7], ['f', 48.4, 14.4, 4, 3.2], ['m', 60.6, 28, 'tripod', { legs: 1.6, yards: [21, 2.8] }], ['m', 23.6, 27.6, 'tripod', { legs: 2.2, yards: [21, 3] }], ['k', 25.4, 0, 12, 12.4], ['t', 32, 0, 1.6, 2.6], ['c', 33.6, 0, 19, 0], ['o', [58, 45.4], 0.8, 9, 0.6], ['l', [44, 53.4], 0, 1], ['v', [51.6, 56], 0.36, 0.45]],
+    guns: [['jp14_50t', [79, 16.8], 0, 0.1], ['jp8_40', [54.4], 0.8, 0.2], ['jp13t', [69, 40.4], 0.6], ['jpmine', [3.72, 7], 0.5]], labels: { mine: 'Mine rails' },
+  },
+  {
+    id: 'seta', name: 'Seta', cls: 'Seta class', nation: 'Japan', type: 'PG', role: 'River gunboat', year: 1923, dim: [56.1, 8.2, 1.2], t: [338, 400], kts: 16, power: '2,100 ihp, 2 shafts, triple expansion', crew: 62, range: '1,750 nm at 10 kts',
+    blurb: 'Four of these were sent to Shanghai in pieces for the Yangtze patrol. Seta was on the river when it was a battlefield in 1937 and in 1944, and China took her over in 1945.',
+    hull: { z: [0, 1.4, 78, 1.4, 80, 2.2, 100, 2.9], form: 'tub', ent: 0.26, rake: 0.6, bow: 'raked', stern: 'transom', ports: 0, plank: true },
+    parts: [['h', 6, 80, 0.9, 2.4, { deck: 1 }], ['h', 26, 60, 0.8, 2.4, { deck: 1 }], ['b', 61, 72, 0.7, 'fly', 1, { top: 9.6 }], ['f', 48.6, 12.2, 1.4, 1.3], ['f', 54, 12.2, 1.4, 1.3], ['m', 60, 25, 'pole', { yards: [16.6, 2.4] }], ['m', 28, 18, 'pole', { yards: [16.6, 1] }], ['l', [40.6], 0, 0.9], ['o', [43], 1.02, 6.5, 0.1], ['v', [51.4, 45], 0.24, 0.35]],
+    guns: [['jp8_40', [76.4, 19.4], 0, 0.05], ['uk47mm', [57, 33], 0.7, 0.05]],
+  },
+  {
+    id: 'akatsuki02', name: 'Kasumi (1902)', cls: 'Akatsuki class', nation: 'Japan', type: 'DD', role: 'Destroyer', year: 1902, dim: [69.1, 6.3, 1.7], t: [363, 415], kts: 31, power: '6,500 ihp, 2 shafts, triple expansion', crew: 59, range: '1,200 nm at 15 kts',
+    blurb: 'The last two destroyers Japan bought from Yarrow. In the attack on Port Arthur that opened the war of 1904 both went in. Akatsuki struck a mine that May, and the Russian Reshitelny took her name so that the loss could be hidden.',
+    hull: { z: [0, 2, 70, 2.2, 82, 2.9, 92, 3.2, 100, 3], rake: 0.4, form: 'dd', bow: 'plumb', stern: 'round', ports: 1 },
+    parts: [['h', 64, 77, 0.56, 1.7, { r: 1 }], ['b', 66, 72.4, 0.62, 'fly', 1, { top: 6.8 }], ['f', 35, 6.8, 1.6, 1.5], ['f', 42.6, 7.2, 1.6, 1.5], ['f', 47.4, 7.2, 1.6, 1.5], ['f', 58, 7.6, 1.6, 1.5], ['m', 62.6, 17, 'pole', { yards: [12.6, 1.6] }], ['o', [38.8], 0.7, 6, 0.6], ['v', [53, 60.8, 31], 0.3, 0.4]],
+    guns: [['uk12pdr', 74.4, 0, 0.1], ['uk12pdr', 7, 0, 0.05], ['us57_45', [55, 37.6], 0.76, 0.05], ['it450t', [26, 15.4], 0, 0.05]],
+  },
+  {
+    id: 'ikazuchi98', name: 'Ikazuchi (1899)', cls: 'Ikazuchi class (1898)', nation: 'Japan', type: 'DD', role: 'Torpedo boat destroyer', year: 1899, dim: [68.4, 6.2, 1.6], t: [305, 410], kts: 31, power: '6,000 ihp, 2 shafts, triple expansion', crew: 55, range: '1,000 nm at 14 kts',
+    blurb: 'One of the first destroyers of the Japanese navy, built on the Thames by Yarrow. The six of the class were at Port Arthur and at Tsushima, where Sazanami found a Russian destroyer with Admiral Rozhestvensky aboard and took it in tow.',
+    hull: { z: [0, 1.8, 68, 2, 80, 2.8, 92, 3, 100, 2.7], rake: 0.3, form: 'dd', bow: 'plumb', stern: 'round', ports: 1 },
+    parts: [['h', 67, 75, 0.56, 1.7, { r: 1 }], ['b', 67.4, 72, 0.6, 'fly', 1, { top: 6.4 }], ['f', 37, 6.6, 1.3, 1.2], ['f', 46, 6.6, 1.3, 1.2], ['f', 50.6, 6.6, 1.3, 1.2], ['f', 61.4, 6.8, 1.3, 1.2], ['m', 65, 14, 'pole', { yards: [11, 1.4] }], ['o', [54.6], 0.72, 6, 0.4], ['v', [42, 57, 33], 0.3, 0.35]],
+    guns: [['uk12pdr', 73.6, 0, 0.1], ['us57_45', [66], 0.76, 0.05], ['us57_45', [42.4], 0.76, 0.05], ['us57_45', 6, 0, 0.05], ['it450t', [28, 17.6], 0, 0.05]],
+  },
+  {
+    id: 'kongo77', name: 'Kongo (1878)', cls: 'Kongo class (1877)', nation: 'Japan', type: 'CA', role: 'Armored corvette', year: 1878, paint: 'victorian', dim: [73, 12.4, 5.3], t: [2200, 2250], kts: 14, power: '2,500 ihp, 1 shaft, horizontal compound', crew: 308, range: '3,100 nm at 10 kts', arm: [114, 0, 0],
+    blurb: 'Built on the Humber to the plans of Edward Reed. Her sister Hiei was caught among the Chinese battleships at the Yalu and came through on fire. In 1890 the two had taken home to Turkey the last survivors of the lost frigate Ertugrul.',
+    flush: 1, hull: { z: [0, 5.4, 40, 4.8, 76, 5, 100, 6.4], rake: 3.8, bow: 'clipper', stern: 'counter', over: 3, form: 'cr', ports: 0, plank: true },
+    parts: [['m', 18, 34, 'rig', { r: 4, gaff: 9 }], ['m', 38.6, 43, 'rig', { r: 9.4 }], ['m', 76.6, 43, 'rig', { r: 9.4, sprit: 14 }], ['f', 58.6, 13.4, 3.4, 3], ['h', 55, 62.6, 0.3, 0.9], ['h', 24, 32, 0.34, 0.9], ['b', 64, 67, 0.8, 'fly', 1, { top: 8.6 }], ['o', [13, 29, 47.4], 0.94, 8.5, 1.4], ['v', [54, 69], 0.3, 0.5]],
+    guns: [['kr15_35', [84.4], 0.44, 0.05], ['kr15_35', 7, 0, 0.05], ['kr15_35c', [66, 52, 40], 0, -0.3], ['ru37s', [90, 23], 0.72, 0.05]], labels: { sec: 'Main battery' },
+  },
+  {
+    id: 'nisshin69', name: 'Nisshin (1870)', cls: 'Nisshin (1869)', nation: 'Japan', type: 'PG', role: 'Screw corvette', year: 1870, paint: 'victorian', dim: [64.6, 8.8, 4.2], t: [1490, 1490], kts: 11, power: '710 ihp, 1 shaft', crew: 145, range: '1,500 nm at 9 kts',
+    blurb: 'A wooden corvette from Dordrecht, ordered by the Saga clan and handed over to the Emperor\'s young navy. She was in the expedition to Formosa in 1874 and was among the ships that shut the rebels in at Kagoshima in 1877.',
+    hull: { z: [0, 3.6, 60, 3.3, 100, 4.6], rake: 4.6, bow: 'clipper', stern: 'counter', over: 2.6, form: 'cr', ports: 0, plank: true, full: 2.4 },
+    parts: [['m', 16.6, 27, 'rig', { r: 3, gaff: 8 }], ['m', 41, 35.6, 'rig', { r: 8, gaff: 8 }], ['m', 77.4, 33.6, 'rig', { r: 7.6, gaff: 8, sprit: 9 }], ['f', 53, 11, 1.7, 1.7], ['h', 48, 59, 0.44, 1.8], ['h', 30, 37, 0.34, 0.8], ['o', [28], 0.94, 7, 1.4], ['v', [50.4, 56.6], 0.28, 0.4]],
+    guns: [['uk7ml', 86.4, 0, 0.05], ['uk5ml', [72, 65], 0.86, 0.05], ['uk5ml', 9.4, 0.5, 0.05]], labels: { main: 'Pivot gun', sec: '30 pounder guns' },
+  },
+  {
+    id: 'miura', name: 'Miura', num: '4151', cls: 'Miura class', nation: 'Japan', type: 'AK', role: 'Tank landing ship', year: 1975, dim: [98, 14, 3], t: [2000, 3200], kts: 14, power: '4,400 bhp, 2 shafts, diesel', crew: 118, range: '4,300 nm at 12 kts',
+    blurb: 'The first landing ships that postwar Japan drew for itself to any size. Each put 180 soldiers, ten tanks and two landing craft on a beach, and in practice they mostly carried relief stores and engineers to the islands.',
+    hull: { z: [0, 5, 18, 4.8, 64, 4.8, 80, 6.6, 100, 8.2], rake: 6, bow: 'raked', stern: 'transom', form: 'mod', ports: 1, sd: 0.86, full: 2.6 },
+    parts: [['h', 16, 48, 0.66, 2.5], ['h', 22, 46, 0.6, 2.4], ['b', 38, 47.4, 0.7, 'late', 1, { top: 14.6 }], ['f', 27, 15, 6, 3, { rake: 0.6 }], ['m', 37, 27, 'lattice', { yards: [21, 3] }], ['g', 'ops16', 37, 0, 22], ['o', [30], 0.88, 11, 2.4], ['k', 60, 0.8, 6, 6], ['h', 52, 74, 0.5, 0.4], ['v', [20], 0.3, 0.4]],
+    guns: [['us3_50t', 91, 0, 0.1], ['us40t', 8.6, 0, 0.1]],
+  },
+];

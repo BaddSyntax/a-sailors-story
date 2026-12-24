@@ -124,6 +124,9 @@ gun('ru203_22c', '8"/22 Obukhov, broadside', { cal: 203, len: 22, mass: 79, v0: 
 gun('ru6_23', '6"/23 Obukhov single', { cal: 152.4, len: 23, mass: 37, v0: 430, maxElev: 14, maxRange: 5000, rof: 1, barrels: 1, rounds: 100, size: 2.1 });
 gun('ru6_23c', '6"/23 Obukhov, broadside', { cal: 152.4, len: 23, mass: 37, v0: 430, maxElev: 12, maxRange: 4800, rof: 1, barrels: 1, rounds: 100, size: 1.9, train: 2 });
 gun('ru280_20', '11"/20 Obukhov, barbette', { cal: 280, len: 20, mass: 222, v0: 392, maxElev: 14, maxRange: 5300, rof: 0.1, barrels: 1, rounds: 60, size: 3, armor: 229, train: 1.5 });
+gun('ru6_50r', '6"/50 single in a river monitor turret', { cal: 152.4, len: 50, mass: 49, v0: 792, maxElev: 18, maxRange: 14000, rof: 5, barrels: 1, rounds: 120, size: 3.6, armor: 114 });
+gun('ru120_50r', '120 mm/50 twin in a river monitor turret', { cal: 120, len: 50, mass: 29, v0: 792, maxElev: 18, maxRange: 13500, rof: 8, barrels: 2, rounds: 240, size: 3.6, armor: 114 });
+gun('ru120_45r', '120 mm/45 single in a river gunboat turret', { cal: 120, len: 45, mass: 20.5, v0: 823, maxElev: 18, maxRange: 11000, rof: 8, barrels: 1, rounds: 150, size: 3 , armor: 25 });
 gun('ru305_20', '12"/20 Obukhov, barbette', { cal: 305, len: 20, mass: 306, v0: 443, maxElev: 14, maxRange: 5900, rof: 0.1, barrels: 1, rounds: 50, size: 3.2, armor: 406, train: 1.5 });
 gun('ru229_20e', '9"/20 Obukhov, Ericsson turret', { cal: 229, len: 20, mass: 122, v0: 400, maxElev: 9, maxRange: 4000, rof: 0.3, barrels: 2, rounds: 120, size: 3.9, armor: 279, train: 2 });
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
