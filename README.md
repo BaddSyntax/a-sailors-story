@@ -25,7 +25,9 @@ Open `game/index.html` in a browser. The whole game is in that one file.
 | Action | Touch / mouse | Key |
 |---|---|---|
 | Set course | Tap the sea | |
-| Rudder, throttle | Sliders | A D, W S |
+| Course | Tap a heading on the compass | |
+| Speed | Tap an engine order, − and + for one knot | W S |
+| Rudder | Slider under the compass | A D |
 | Steady on this heading | Steady | X |
 | Pick a target | Tap an enemy, or its edge marker | |
 | Select a battery | Tap its card | 1 to 9 |
