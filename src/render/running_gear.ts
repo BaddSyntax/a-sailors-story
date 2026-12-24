@@ -37,6 +37,7 @@ export function runningGear(y: Yard) {
     return;
   }
   const sub = c.type === 'SS', ak = c.type === 'AK', late = c.year >= 1955, fast = c.type === 'PG' || c.type === 'PT', k = (x: number) => y.keel(x);
+  let aft = 0; for (let i = 0; i < g.p.length; i += 3) if (g.p[i + 2] < -0.2 && g.p[i] < aft) aft = g.p[i]; // the sternpost as drawn
   if (n) {
     const D = T * (n === 1 ? (ak ? 0.66 : 1) : n === 2 ? (sub ? 0.36 : c.type === 'BB' ? 0.52 : 0.68) : n === 3 ? (fast || c.type === 'DD' ? 0.5 : 0.46) : c.type === 'CV' || c.type === 'BB' ? 0.5 : 0.58), r = D / 2, b = n === 1 && !ak ? 5 : c.type === 'CV' && late ? 5 : late && !fast ? 5 : c.std > 9000 ? 4 : 3;
     const at: [number, number][] = n === 1 ? [[ak ? -0.468 : -0.45, 0]] : n === 2 ? [[-0.446, 0.5], [-0.446, -0.5]] : n === 3 ? [[-0.45, 0], [-0.43, 0.58], [-0.43, -0.58]] : [[-0.448, 0.34], [-0.448, -0.34], [-0.405, 0.68], [-0.405, -0.68]];
@@ -49,7 +50,7 @@ export function runningGear(y: Yard) {
       spin(x, yy, z, r, b, w < 0 ? -1 : 1, late ? 0.45 : 0.12);
     }
     const pair = (late && n >= 2 && !fast) || (n >= 3 && c.year > 1925 && c.std > 20000), x = xr, zb = -T * (ak ? 0.96 : 0.88);
-    if (y.twinY) two((s) => rudder(y, x, s * y.twinY, zb, -0.2, l, STEEL)); else if (pair) two((s) => rudder(y, x, s * Math.max(y.wl(-0.446 * L) * 0.36, 1), zb, -0.2, l, STEEL)); else rudder(y, x, 0, zb, -0.2, l, STEEL);
+    if (y.twinY) two((s) => rudder(y, x, s * y.twinY, zb, -0.2, l, STEEL)); else if (pair) two((s) => rudder(y, x, s * Math.max(y.wl(-0.446 * L) * 0.36, 1), zb, -0.2, l, STEEL)); else { /* under a long counter it hangs on the sternpost, between the screws */ const X = n === 2 && !sub && x + l * 0.42 < aft ? aft - l * 0.25 : x; rudder(y, X, 0, zb, -0.2, l, STEEL); }
   }
   // Bilge keels at the turn of the bilge, and stabiliser fins on later escorts.
   if (y.twinY) return;
