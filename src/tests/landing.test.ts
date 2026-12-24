@@ -41,3 +41,7 @@ test('a computer-commanded landing ship goes in by herself', () => { const w = a
 test('troops ashore win the battle, and a sunken landing force loses it', () => {
   const g = { ...BEACH, need: 300, minutes: 300 }, w = alone('whidbey', g), s = w.ships[0]; landTroops(w, s, 0, 5000); for (let i = 0; i < 36000 && w.over < 0; i++) { w.step(); w.events.length = 0; } assert.equal(w.over, 0); assert.ok(w.landed[0] >= 300); const v = alone('whidbey', g); v.ships[0].sunk = true; for (let i = 0; i < 30; i++) v.step(); assert.equal(v.over, 1);
 });
+test('Newport runs her bow ramp out in the exercise and close to a beach when stopped, and takes it in again', () => {
+  const w = new World({ title: '', seed: 3, hour: 12, moon: 0.5, weather: makeWeather('clear', 2, 1), depth: 200, ships: [{ cls: 'newport', side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 0 }] }), l = w.ships[0].landing!, run = (n: number) => { for (let i = 0; i < n; i++) { w.over = -1; w.step(); w.events.length = 0; } };
+  run(600); assert.equal(l.ramp, 0); l.show = true; l.st = 'open'; run(600); assert.ok(l.ramp > 0.9); l.st = 'close'; run(700); assert.equal(l.ramp, 0);
+});

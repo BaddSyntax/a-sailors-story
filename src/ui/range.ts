@@ -8,7 +8,7 @@ import { clamp, DEG, wrap } from '../sim/math.ts';
 import { elevLimits, holdElev } from '../sim/elevation.ts';
 import { gapOf, ripple } from '../sim/salvo.ts';
 import { BURN, isRocket } from '../render/salvolayer.ts';
-import { WEAPONS, type DepthCharge, Gun, type Missile, type Weapon } from '../sim/weapons.ts';
+import { WEAPONS, type DepthCharge, type Gun, type Missile, type Weapon } from '../sim/weapons.ts';
 import { exitOf, hatOf, hatsOf, type Exit } from '../sim/hatches.ts';
 import { World, type Ship } from '../sim/world.ts';
 import { makeWeather } from '../sim/weather.ts';

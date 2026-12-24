@@ -9,13 +9,13 @@ export class LandShow {
   w: World; m: ShipModel; set = new CraftSet(); private acc = 0; private wait = 12; auto = true;
   static fits(id: string) { return id in AMPH; }
   /** Way a ship keeps on while she works her boats. */ static readonly SPEED = 2.4;
-  constructor(m: ShipModel) { this.m = m; this.w = new World({ title: '', seed: 11, hour: 12, moon: 0.5, weather: makeWeather('clear', 2, Math.PI), depth: 400, ships: [{ cls: m.c.id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: LandShow.SPEED }] }); this.set.u.uWaterFx.value = 0; }
+  constructor(m: ShipModel) { this.m = m; this.w = new World({ title: '', seed: 11, hour: 12, moon: 0.5, weather: makeWeather('clear', 2, Math.PI), depth: 400, ships: [{ cls: m.c.id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: LandShow.SPEED }] }); this.set.u.uWaterFx.value = 0; this.w.ships[0].landing!.show = true; }
   launch() { this.auto = false; this.go(); }
   recover() { this.auto = false; recallCraft(this.w, this.w.ships[0]); }
   private go() { const s = this.w.ships[0], l = s.landing!; if (l.st !== 'idle') return; for (const q of l.stock) q.next = 0; l.davitNext.fill(0); drill(s); this.wait = 26; }
   get root() { return this.set.root; }
   /** Craft are out or about to go, so she has to creep along. */
-  get busy() { const l = this.w.ships[0].landing!; return l.st !== 'idle' || this.w.craft.length > 0 || (this.auto && this.wait < 5); }
+  get busy() { const l = this.w.ships[0].landing!; return l.st !== 'idle' || l.ramp > 0 || this.w.craft.length > 0 || (this.auto && this.wait < 5); }
   get speed() { return this.w.ships[0].spd; }
   step(dt: number) {
     const w = this.w, s = w.ships[0], l = s.landing!; this.acc = Math.min(this.acc + dt * 2, 0.6); s.throttle = LandShow.SPEED / s.cls.speed;

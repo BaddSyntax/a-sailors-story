@@ -21,7 +21,7 @@ export const CRAFT: Record<string, CraftDef> = Object.fromEntries([
 /** The opening the craft use. Metres, ship-local: `x` is the sill, `z` its height with the ship at her normal draft. */
 export interface Dock { at: 'stern' | 'bow'; x: number; half: number; z: number; top: number; deep: number; /** bow doors that swing outward, not a gate */ doors?: boolean }
 export interface Davit { craft: string; x: number; y: number; z: number }
-export interface Amph { dock?: Dock; /** carried inside */ stock: [string, number][]; davits: Davit[]; troops: number; /** m she sinks herself to float the dock */ sink: number }
+export interface Amph { dock?: Dock; /** carried inside */ stock: [string, number][]; davits: Davit[]; troops: number; /** m she sinks herself to float the dock */ sink: number; /** long ramp on the foredeck that goes out over the bow: where its foot lies, its length, and how far below the stem its lip comes down */ ramp?: { x: number; l: number; w: number; drop: number } }
 const dv = (craft: string, xs: number[], y: number, z: number): Davit[] => xs.flatMap((x) => [{ craft, x, y, z }, { craft, x, y: -y, z }]);
 export const AMPH: Record<string, Amph> = {
   tarawa: { dock: { at: 'stern', x: -125, half: 11.4, z: 0.4, top: 9.6, deep: 60 }, stock: [['lvtp7', 12], ['lcac', 1], ['lcu', 2]], davits: [], troops: 1903, sink: 2.4 },
@@ -30,7 +30,7 @@ export const AMPH: Record<string, Amph> = {
   whidbey: { dock: { at: 'stern', x: -91, half: 7.7, z: 0.3, top: 9.6, deep: 100 }, stock: [['lvtp7', 8], ['lcac', 4]], davits: [], troops: 440, sink: 1.9 },
   austin: { dock: { at: 'stern', x: -85, half: 7.6, z: 0.4, top: 8.6, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 930, sink: 2.2 },
   sanantonio: { dock: { at: 'stern', x: -102, half: 7.8, z: 0.4, top: 9.8, deep: 57 }, stock: [['lvtp7', 14], ['lcac', 2]], davits: [], troops: 800, sink: 2 },
-  newport: { dock: { at: 'stern', x: -78, half: 2.7, z: 1.1, top: 6.2, deep: 110 }, stock: [['lvtp7', 14]], davits: dv('lcvp', [-15.5, -3.6], 9.4, 9.6), troops: 430, sink: 0.9 },
+  newport: { dock: { at: 'stern', x: -78, half: 2.7, z: 1.1, top: 6.2, deep: 110 }, stock: [['lvtp7', 14]], davits: dv('lcvp', [-15.5, -3.6], 9.4, 9.6), troops: 430, sink: 0.9, ramp: { x: 37.5, l: 34, w: 4.9, drop: 11.6 } },
   lst2: { dock: { at: 'bow', x: 47.5, half: 2.3, z: 0.7, top: 5.2, deep: 44, doors: true }, stock: [['lvt4', 12]], davits: dv('lcvp', [-40, -27.5], 6.9, 7.2), troops: 163, sink: 0.5 },
   haskell: { stock: [], davits: [...dv('lcvp', [-31, -18.5, 9, 20.5], 9.1, 10.6), ...dv('lcvp', [-47, 34.5], 6.6, 9.4), ...dv('lcm3', [48.5], 4.6, 9.4)], troops: 1561, sink: 0 },
   rogov: { dock: { at: 'stern', x: -77, half: 6.6, z: 0.3, top: 7.6, deep: 68 }, stock: [['btr60', 10], ['lebed', 3]], davits: [], troops: 550, sink: 2 },
@@ -69,7 +69,7 @@ export interface Craft {
   /** ship-local place while alongside or inside; z above the water */ lx: number; ly: number; z: number; davit: number; /** where it is steering */ tx: number; ty: number; /** each side has it in sight */ seen: [boolean, boolean];
 }
 export interface Landing {
-  spec: Amph; st: 'idle' | 'open' | 'work' | 'close'; /** gate, 0 shut */ gate: number; /** m ballasted down */ low: number; /** how far down she should be now: less for craft that drive off the gate than for those that float out */ trim: number; /** craft inside, by type */ stock: { type: string; n: number; next: number }[]; /** davits with a boat in them */ davit: boolean[]; davitNext: number[]; /** men still aboard the ship */ hold: number;
+  spec: Amph; /** bow ramp, 0 on deck, 1 down ahead of the bow */ ramp: number; /** put it out wherever she is */ show?: boolean; st: 'idle' | 'open' | 'work' | 'close'; /** gate, 0 shut */ gate: number; /** m ballasted down */ low: number; /** how far down she should be now: less for craft that drive off the gate than for those that float out */ trim: number; /** craft inside, by type */ stock: { type: string; n: number; next: number }[]; /** davits with a boat in them */ davit: boolean[]; davitNext: number[]; /** men still aboard the ship */ hold: number;
   goal: { x: number; y: number; hdg: number } | null; /** practice: swim out, circle, come back */ drill: boolean; home: boolean; lane: number; wave: number; waveN: number; type: string; /** the only kind of craft to use, or '' for all */ only: string; formT: number; next: number; done: boolean; said: number;
 }
 /** A stretch of shore. (x, y) is the middle of the waterline and `hdg` points inland. */
@@ -78,7 +78,7 @@ export interface ZoneDef { x: number; y: number; hdg: number; w?: number; name?:
 
 export function newLanding(id: string): Landing | null {
   const spec = AMPH[id]; if (!spec) return null;
-  return { spec, st: 'idle', gate: 0, low: 0, trim: spec.sink, stock: spec.stock.map(([type, n]) => ({ type, n, next: 0 })), davit: spec.davits.map(() => true), davitNext: spec.davits.map(() => 0), hold: spec.troops, goal: null, drill: false, home: false, lane: -1, wave: 0, waveN: 0, type: '', only: '', formT: 0, next: 0, done: false, said: 0 };
+  return { spec, ramp: 0, st: 'idle', gate: 0, low: 0, trim: spec.sink, stock: spec.stock.map(([type, n]) => ({ type, n, next: 0 })), davit: spec.davits.map(() => true), davitNext: spec.davits.map(() => 0), hold: spec.troops, goal: null, drill: false, home: false, lane: -1, wave: 0, waveN: 0, type: '', only: '', formT: 0, next: 0, done: false, said: 0 };
 }
 export const newZone = (d: ZoneDef): Zone => ({ x: d.x, y: d.y, hdg: d.hdg, w: d.w ?? 5200, name: d.name ?? 'Landing zone', side: d.side, ashore: [0, 0], deep: d.isle ?? LAND, isle: !!d.isle });
 
@@ -253,7 +253,8 @@ function lose(w: World, c: Craft, saved = false) { const l = w.ships[c.home]?.la
 export function landingStep(w: World, dt: number) {
   groundStep(w, dt);
   if (w.tick % 10 === 0) { for (const s of w.ships) if (s.landing && !s.sunk && !s.out) shipSecond(w, s); if (w.zones.length) shoals(w); if (w.craft.length) look(w); objective(w); }
-  for (const s of w.ships) { const l = s.landing; if (!l) continue; if (s.sunk || s.out) { if (l.hold > 0 && s.sunk) { w.drowned[s.side] += Math.round(l.hold * 0.4); w.saved[s.side] += l.hold - Math.round(l.hold * 0.4); l.hold = 0; } continue; } const open = l.st === 'open' || l.st === 'work'; if (open && l.st === 'open' && s.spd > 5 * KTS) continue; if (l.st === 'open') { const k = l.stock.find((q) => q.n > 0 && q.next <= w.t && fit(w, l, q.type)); if (k) l.trim = trimFor(l.spec, CRAFT[k.type]); } l.low = approach(l.low, open ? l.trim : 0, (dt * l.spec.sink) / 45); l.gate = approach(l.gate, open && (l.gate > 0 || l.low >= l.trim * 0.6) ? 1 : l.st === 'close' || !open ? 0 : l.gate, dt / 25); if (!l.spec.dock) l.gate = open ? 1 : 0; }
+  for (const s of w.ships) { const l = s.landing; if (!l) continue; if (s.sunk || s.out) { if (l.hold > 0 && s.sunk) { w.drowned[s.side] += Math.round(l.hold * 0.4); w.saved[s.side] += l.hold - Math.round(l.hold * 0.4); l.hold = 0; } continue; } const open = l.st === 'open' || l.st === 'work'; if (open && l.st === 'open' && s.spd > 5 * KTS) continue; if (l.st === 'open') { const k = l.stock.find((q) => q.n > 0 && q.next <= w.t && fit(w, l, q.type)); if (k) l.trim = trimFor(l.spec, CRAFT[k.type]); } l.low = approach(l.low, open ? l.trim : 0, (dt * l.spec.sink) / 45); l.gate = approach(l.gate, open && (l.gate > 0 || l.low >= l.trim * 0.6) ? 1 : l.st === 'close' || !open ? 0 : l.gate, dt / 25); if (!l.spec.dock) l.gate = open ? 1 : 0;
+    if (l.spec.ramp) { const bx = s.x + Math.sin(s.hdg) * s.cls.L * 0.5, by = s.y + Math.cos(s.hdg) * s.cls.L * 0.5, out = l.show ? open : s.spd < 1.5 * KTS && w.zones.some((z) => clearOf(z, bx, by) < 300); if (out && !l.show && l.ramp === 0) w.msg(s.side, `${s.name}: bow ramp going out`, 0); l.ramp = approach(l.ramp, out ? 1 : 0, dt / 45); } }
   for (const c of w.craft.slice()) move(w, c, dt);
   // Keep them out of each other's way.
   const q = w.craft; for (let i = 0; i < q.length; i++) { const a = q[i]; if (a.st !== 'form' && a.st !== 'run' && a.st !== 'back') continue; for (let j = i + 1; j < q.length; j++) { const b = q[j]; if (b.st !== 'form' && b.st !== 'run' && b.st !== 'back') continue; const dx = b.x - a.x, dy = b.y - a.y, r = (a.def.len + b.def.len) * 0.62 + 2, d2 = dx * dx + dy * dy; if (d2 > r * r) continue; const d = Math.sqrt(d2) || 1, e = Math.min(0.12, (r - d) * 0.1); a.x -= (dx / d) * e; a.y -= (dy / d) * e; b.x += (dx / d) * e; b.y += (dy / d) * e; } }

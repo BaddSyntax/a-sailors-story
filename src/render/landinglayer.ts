@@ -9,7 +9,7 @@ import type { View } from './view.ts';
 import { IslandLayer, isleGround } from './islandlayer.ts';
 import { MERDC, abrams, hmmwv, lvtp7 } from './tracks.ts';
 import { AMPH, CRAFT, GATE, LAND, berthOf, fromShore, shoreAt, wade } from '../sim/landing.ts';
-import type { Craft, Landing, Zone } from '../sim/landing.ts';
+import type { Amph, Craft, Landing, Zone } from '../sim/landing.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import type { World } from '../sim/world.ts';
@@ -149,10 +149,17 @@ function stowed(id: string, kind: number) { const k = id + kind + '#'; let q = g
 const MUD = hex(0x3a4246), LAMP = hex(0xd8d2b4);
 /** The well inside a landing ship, her gate or bow doors, and the boats at her davits. */
 export class WellLayer {
-  root = new THREE.Group(); private room = new THREE.Group(); private gate: THREE.Mesh | null = null; private doors: THREE.Mesh[] = []; private tilt = 0; private boats: THREE.Mesh[]; private queue: THREE.Mesh[] = []; private kind = ''; private u: ShipUniforms; private own: ShipUniforms; private cut: [THREE.Vector3, THREE.Vector3] | null = null; private mat: THREE.MeshStandardMaterial;
+  root = new THREE.Group(); private room = new THREE.Group(); private gate: THREE.Mesh | null = null; private doors: THREE.Mesh[] = []; private tilt = 0; private boats: THREE.Mesh[]; private queue: THREE.Mesh[] = []; private kind = ''; private u: ShipUniforms; private own: ShipUniforms; private cut: [THREE.Vector3, THREE.Vector3] | null = null; private mat: THREE.MeshStandardMaterial; private ramp: THREE.Mesh | null = null; private falls: THREE.Mesh[] = []; private c: ShipClass;
   constructor(c: ShipClass, u: ShipUniforms) {
+    this.c = c;
     this.u = u; const lone = loneUniforms(); this.own = { ...u, uAO: lone.uAO, uAORect: lone.uAORect, uCutA: lone.uCutA, uCutB: lone.uCutB, uCuts: lone.uCuts }; const mat = (this.mat = shipMaterial(this.own)), spec = AMPH[c.id], d = spec.dock, mesh = (g: Geo, to: THREE.Object3D) => { const m = new THREE.Mesh(g.build(), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
-    this.boats = spec.davits.map((v) => { const b = craftModel(v.craft), g = new Geo(); g.add(b.hull); const r = b.ramp; if (r) { const t = new Geo(); t.add(r.g); g.add(t, r.x, 0, r.z); } const m = mesh(g, this.root); m.position.set(v.x, v.y, v.z); return m; }); this.root.add(this.room); this.room.visible = false; if (!d) return;
+    this.boats = spec.davits.map((v) => { const b = craftModel(v.craft), g = new Geo(); g.add(b.hull); const r = b.ramp; if (r) { const t = new Geo(); t.add(r.g); g.add(t, r.x, 0, r.z); } const m = mesh(g, this.root); m.position.set(v.x, v.y, v.z); return m; }); this.root.add(this.room); this.room.visible = false;
+    if (spec.ramp) {
+      // The long ramp: two girders with a grating on them, a lip at the far end.
+      const { l, w: b } = spec.ramp, g = new Geo(), A = hex(0x6a7276), T = hex(0x4a5154); g.box(l / 2, 0, 0.42, l, b, 0.16, A, T, K.GRATE); for (const s of [1, -1]) { g.box(l / 2, s * (b / 2 - 0.2), 0, l, 0.35, 0.95, A, shade(A, 1.1)); g.box(l / 2, s * b * 0.17, 0.05, l, 0.2, 0.38, shade(A, 0.8), A); } for (let x = 1; x < l; x += 2.2) g.box(x, 0, 0.12, 0.18, b - 0.6, 0.3, shade(A, 0.8), A); g.box(l + 0.6, 0, 0.3, 1.3, b, 0.14, A, T, K.GRATE); this.ramp = mesh(g, this.root);
+      for (const s of [1, -1]) { const f = new Geo(); f.tube([0, 0, 0], [0, 0, -1], 0.07, 0.07, hex(0x1a1e20), 5); const m = mesh(f, this.root); m.position.set(c.L / 2 + 9, s * 2.3, 19.1); m.visible = false; this.falls.push(m); }
+    }
+    if (!d) return;
     const g = new Geo(), steel = MUD, q = d.at === 'stern' ? 1 : -1, L = c.L / 2, end = d.x + q * d.deep, H = d.top, w = d.half - 0.03, z0 = d.z, face = shade(steel, 1.5);
     if (d.at === 'stern') {
       const zd = hullAt(c, -L * 0.9998).z, rake = d.x + L, X = (z: number) => -L + rake * (1 - Math.max(0, z) / zd) + 0.03; for (const s of [1, -1]) { g.quad([X(z0), s * w, z0], [end, s * w, z0], [end, s * w, H], [X(H), s * w, H], face, K.STEEL); for (let x = d.x + 3; x < end; x += 4) g.box(x, s * (w - 0.12), z0, 0.25, 0.2, H - z0, shade(face, 0.8)); g.box((d.x + end) / 2, s * (w - 0.35), z0 + (H - z0) * 0.55, d.deep - 2, 0.7, 0.14, face, face, K.GRATE); for (let x = d.x + 6; x < end; x += 9) g.box(x, s * (w - 0.2), H - 1.2, 1.4, 0.2, 0.3, LAMP, LAMP, K.CANVAS); }
@@ -175,7 +182,13 @@ export class WellLayer {
     /* with the dock flooded they are on the vehicle deck forward */ if (q && d && (dry || !d.swims)) for (let i = 0; i < q.n; i++) { const b = berthOf(l.spec, q.type, i, all); if (!b.shown) continue; let m = this.queue[n]; if (!m) { m = new THREE.Mesh(undefined, this.mat); m.castShadow = m.receiveShadow = true; this.room.add(m); this.queue.push(m); } n++; m.visible = true; m.geometry = stowed(q.type, (((all - 1 - i) % 4) + 4) % 4); m.position.set(b.x, b.y, d.swims ? z0 + d.low! : Math.max(z0 + (d.air ? 0 : craftModel(q.type).dry), l.low)); m.rotation.z = l.spec.dock!.at === 'stern' && (d.swims || d.air) ? Math.PI : 0; }
     for (; n < this.queue.length; n++) this.queue[n].visible = false;
   }
+  /** The bow ramp on its way: along the deck until its foot is at the stem, then down on the falls. */
+  private slide(r: number, o: NonNullable<Amph['ramp']>) {
+    const c = this.c, tip = c.L / 2 - 0.4, D = (x: number) => hullAt(c, x).z + 0.12, ease = (f: number) => { f = Math.min(1, Math.max(0, f)); return f * f * (3 - 2 * f); }, a = o.x + (tip - o.x) * ease(r / 0.6), za = D(a), far = Math.min(tip, a + o.l), flat = far - a > 2 ? Math.atan2(D(far) - za, far - a) : 0, k = ease((r - 0.6) / 0.4), t = flat + (-Math.asin(Math.min(0.9, o.drop / o.l)) - flat) * k;
+    this.ramp!.position.set(a, 0, za); this.ramp!.rotation.y = -t; for (const f of this.falls) { const u = f.position.x - a, z = za + u * Math.tan(t) + 0.8; f.visible = r > 0.5 && u < o.l; f.scale.z = Math.max(0.1, f.position.z - z); }
+  }
   pose(l: Landing) {
+    if (this.ramp) this.slide(l.ramp, l.spec.ramp!);
     this.boats.forEach((b, i) => { b.visible = l.davit[i]; }); const u = this.u, c = this.cut; this.own.uWater = u.uWater; if (!c) return; let n = u.uCuts.value; if (n > 0 && u.uCutA.value[n - 1].equals(c[0])) n--; const open = l.gate > 0.002; this.room.visible = open; if (open && n < CUTS) { u.uCutA.value[n].copy(c[0]); u.uCutB.value[n].copy(c[1]); n++; } u.uCuts.value = n; if (!open) return; this.line(l);
     if (this.doors.length) { const a = Math.min(1, l.gate / 0.55), r = Math.max(0, (l.gate - 0.5) / 0.5); this.doors.forEach((d, i) => { d.rotation.z = (i ? -1 : 1) * a * 1.95; }); this.gate!.rotation.y = r * 1.72; } else this.gate!.rotation.y = this.tilt + (-Math.PI / 2 - GATE - this.tilt) * l.gate;
   }
