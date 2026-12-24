@@ -54,7 +54,7 @@ export interface FlightDeck {
   /** angled deck: middle of the landing area where aircraft cross the stern, metres to port there, and its angle in degrees */ angle?: [number, number, number]; /** wires on an angled deck (4), or drawn across a straight one at these positions */ wires?: number; ropes?: number[];
   /** steam catapults: shuttle at the start, metres to port, degrees to port. On a straight deck they are only drawn */ cats?: [number, number, number][];
   /** platforms for guns outboard of the edge: from, to, side (0 both), width, how far below the deck */ gal?: [number, number, 1 | -1 | 0, number, number?][];
-  /** where the take-off run starts on a straight deck */ go?: number; /** most aircraft parked on an angled deck (24) */ park?: number; /** height at which plating begins to spread out to an overhanging edge */ flare?: number;
+  /** where the take-off run starts on a straight deck */ go?: number; /** most aircraft parked on deck (angled 24, straight 20) */ park?: number; /** height at which plating begins to spread out to an overhanging edge */ flare?: number;
   /** colour of the deck, and what it is made of */ col?: number; stuff?: 'wood' | 'steel' | 'teak'; /** number painted on it */ num?: string; marks?: 'usa' | 'usa50' | 'britain' | 'japan' | 'plain';
   /** anything the rules of sim/deck.ts get wrong */ spec?: Partial<DeckSpec>;
 }
