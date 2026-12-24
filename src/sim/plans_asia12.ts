@@ -27,7 +27,7 @@ export const PLANS_ASIA12: Plan[] = [
     id: 'muravey', name: 'P-108', cls: 'Muravey class, Project 133', nation: 'USSR', type: 'PG', role: 'Patrol hydrofoil', year: 1983, dim: [40.5, 7.6, 1.9], t: [180, 230], kts: 40, power: '22,600 shp gas turbine, 2 shafts', crew: 34, range: '410 nm at 12 kts',
     blurb: 'A border guard boat that rises on foils and chases at the speed of a motor car. Two gas turbines from the aviation works drink her tanks dry within a night.',
     num: '108', hull: { z: [0, 2.6, 62, 2.6, 100, 3.6], rake: 3.6, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.18, run: 0.46, ent: 0.6, bilge: 0.2 },
-    parts: [['h', 18.6, 68, 0.6, 2.2, { r: 1 }], ['h', 29, 37.6, 0.36, 1.6, { ch: 0.5 }], ['b', 52, 67.6, 0.56, 'late', 1, { top: 7.4 }], ['m', 43, 11.4, 'lattice', { at: 11, r: 0.9, legs: 0.8 }], ['m', 39, 15.4, 'pole', { yards: [13.6, 0.7] }], ['g', 'peelcone', 43, 0, 11.2], ['g', 'basstilt', 49.4, 0, 0.2]],
+    parts: [['h', 18.6, 68, 0.6, 2.2, { r: 1 }], ['h', 29, 37.6, 0.36, 1.6, { ch: 0.5 }], ['b', 52, 67.6, 0.56, 'late', 1, { top: 7.4 }], ['m', 43, 11.4, 'lattice', { at: 11, r: 0.9, legs: 0.8 }], ['m', 39, 15.4, 'pole', { yards: [13.6, 0.7] }], ['g', 'peelcone', 43, 0, 11.2], ['g', 'basstilt', 58, 0, 0.2]],
     guns: [['ru76_59', 74.6, 0, 0.05], ['ak630', 8.4, 0, 0.05], ['ru400t', 24, 0.78, 0.05]],
   },
   {
