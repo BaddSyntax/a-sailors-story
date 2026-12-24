@@ -13,6 +13,7 @@ import { GLASS, around, house, ladder, openRail, platform, sym } from './fitting
 import { ball, canisters, net } from './hulls_cw.ts';
 import { doorsAft, glaze, sideNo, slab } from './hulls_escort.ts';
 import type { Yard } from './yard.ts';
+import { stand } from './kit_us.ts';
 
 const PALE = hex(0xd6d9d6), BLK = hex(0x1b1e20), ARR = hex(0x596267);
 
@@ -116,7 +117,7 @@ export function nanchang(c: ShipClass) {
   two((s) => { const v = (x: number, z: number) => { const q = (z - z0) / (z1 - z0); return s * (9 + ((x - 33.4) / -16.4) * 0.4 + (6.95 - 9.2) * q); }; for (const x of [21, 24, 27, 30]) for (const z of [10.4, 13]) g.box(x, v(x, z), z, 0.42, 0.2, 0.42, DK, DK, K.GLASS); g.box(19.4, v(19.4, 9), 7.9, 0.9, 0.5, 2, shade(S, 0.82), S); });
   // Closed mast: a broad pyramid, arrays on each face, a short pole.
   const M = 22.6; g.prism(quad(M, 0, 6.6, 5), z1 - 0.1, 23, S, T, K.STEEL, quad(M, 0, 5.4, 4.1)); g.prism(oct(M, 4.4, 4), 22.9, 31.4, S, T, K.STEEL, oct(M, 2.1)); g.prism(oct(M, 2.1), 31.3, 34.4, shade(S, 0.92), T, K.STEEL, oct(M, 1.5)); four((rot, a, b) => { const r = 3.75, sl = (4.4 - 2.1) / 8.4; face(y, M + a * r, b * r * 0.95, 25.8, rot, 1.35, 4, ARR, sl); face(y, M + a * (r - 1), b * (r - 1), 29.2, rot, 0.95, 4, ARR, sl); }); pole(y, M, 34.3, 41, [[36.2, 2.4], [38.2, 1.5]]); two((s) => { g.tube([M, s * 2.4, 29.8], [M, s * 5.4, 30.4], 0.18, 0.14, S, 6); platform(y, M, s * 5.6, 30.4, 1.3, 1.3); y.fit('t984ew', M, s * 5.6, 30.6, (s * Math.PI) / 2); });
-  g.prism(slab(28.6, 31.4, 1.2, 1, 0.3), z1 - 0.1, 21.4, S, T); y.fit('dts', 30, 0, 21.4, 0);
+  g.prism(slab(28.6, 31.4, 1.2, 1, 0.3), z1 - 0.1, 21.4, S, T); y.fit('dts', 30, 0, 21.4, 0); for (const [x, z] of [[33, z1], [-43, 14.7]]) stand(y, 't760', x, 0, z);
   // Funnels with the deckhouse between them; boat doors, torpedo doors and domes.
   for (const [x, z] of [[4, 20.2], [-12.4, 19.4]]) { g.prism(slab(x - 5.2, x + 5, 4.4, 4.4, 1), R - 0.1, z - 1.2, S, BLK, K.DARK, slab(x - 4.6, x + 3.2, 3.5, 3.5, 0.8)); g.prism(slab(x - 4.7, x + 3.3, 3.6, 3.6, 0.8), z - 1.35, z, BLK, PIT, K.DARK, slab(x - 4.5, x + 3, 3.4, 3.4, 0.8)); for (const q of [-2.6, 1.2]) for (const v of [-1.7, 1.7]) g.cyl(x + q, v, z - 0.05, z + 0.5, 1.05, 1.05, BLK, PIT, K.DARK, 0.85, 16); two((s) => { const v = (zz: number) => s * (4.4 - (0.9 * (zz - R)) / (z - 1.2 - R)); g.quad(...([[x - 3.4, v(14) + s * 0.05, 14], [x + 3, v(14) + s * 0.05, 14], [x + 2.4, v(17) + s * 0.05, 17], [x - 3.2, v(17) + s * 0.05, 17]].slice() as [V3, V3, V3, V3]).sort(() => 0).map((q, i, a) => (s > 0 ? a[3 - i] : q)) as unknown as [V3, V3, V3, V3], shade(S, 0.55), K.SLAT); }); }
   house(y, slab(-7.4, -1.2, 3, 3, 0.4), R - 0.1, 14.8, { ports: false, rail: 'none', roof: T }); for (const x of [-4, 6.4]) inset(y, x, 8.6, 8, 2.8, y.hb(x) - 0.42, shade(S, 0.66), K.CANVAS); inset(y, -14.4, 8.6, 5, 2, y.hb(-14) - 0.4, shade(S, 0.72), K.CANVAS);

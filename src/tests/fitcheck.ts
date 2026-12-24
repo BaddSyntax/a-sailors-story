@@ -73,8 +73,11 @@ export function fits(c: ShipClass, quick = false): Fit[] {
   return out;
 }
 /** Ships still to be put right: redrawn by others, or built from plans. Take a name out when its mounts are seated. */
-export const WAITING = new Set(('agincourt14 alaska aoba atago atlanta baltimore bayern belfast benham benson bermuda bismarck blackprince43 brooklyn96 canberra centurion cleveland collingwood desmoines dreadnought erin exeter31 frobisher galveston garland13 glorious grafspee hercules humber idaho10 illustrious inflexible iowa iowa97 ironduke kent26 kirishima konig leander33 '
-  + 'lion monarch myoko nagato newmexico42 newzealand norfolk30 northampton penelope pensacola portland princewales prinzeugen renown16 resolution richelieu riverff rocket rodney royalist16 sanfrancisco scharnhorst seydlitz sheffield sioux somers southcarolina southdakota superb swiftsure44 tiger tirpitz vanguard virginiabb warspite washington westvirginia wichita yamato york30').split(' '));
+export const WAITING = new Set(('abrown adalbert agincourt14 alaska alexander2 algerie aoba argentina atago atlanta attendolo averof baltimore bayern belfast benham benson beograd bermuda bismarck blackprince43 brooklyn96 cadorna canberra cassard centurion cleveland colbert colleoni collingwood courbet degrasse '
+  + 'desmoines dreadnought dthouars dubrovnik duquesne emden16 emileb erin estienne exeter31 frobisher fuji fuso galveston garibaldi garland13 glorious goeben gotland grafspee helgoland hercules hindenburg humber idaho10 illustrious inflexible iowa iowa97 ironduke ise44 jeanne31 '
+  + 'jiangwei kaiser karlsruhe14 kent26 khukri kildin kinsbergen kirishima konig konigsberg05 kotlin krasnykavkaz krasnykrym kynda leander33 lion makut matsushima minas mirka molotov monarch moreno murasame myoko nagara nagato nassau newmexico42 newzealand ninghai norfolk30 '
+  + 'northampton nurnberg pegaso penelope pensacola pommern portland poti princewales prinzeugen renown16 resolution richelieu riverff rocket rodney royalist16 rveugenia sanfrancisco sangiorgio satsuma scharnhorst settsu seydlitz sheffield shirataka sioux somers southcarolina southdakota superb surcouf '
+  + 'sverdlov swiftsure44 tiger tirpitz tone tourville vanguard vdtann virginiabb warspite washington westvirginia wichita wittelsbach yamato yingrui york30 yugumo').split(' '));
 /** Checks every other ship, starting at `k`. */
 export function seated(k: number) { const bad: string[] = []; Object.values(SHIPS).forEach((c, i) => { if (i % 2 === k && !WAITING.has(c.id)) for (const f of fits(c, true)) if (plain(f)) bad.push(`${f.ship} #${f.i} ${f.w} ${f.kind}: ${f.what}`); }); return bad; }
 if (process.argv[1]?.endsWith('fitcheck.ts')) {

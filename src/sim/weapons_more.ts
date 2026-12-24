@@ -315,12 +315,12 @@ small('jp10_50', '10 cm/50 Type 88', { cal: 100, len: 50, mass: 13, v0: 885, max
 heavy('se152_55t', '152 mm/55 Bofors 1930 twin', { cal: 152.4, len: 55, mass: 46, v0: 900, maxElev: 45, maxRange: 24400, rof: 6, barrels: 2, train: 8, rounds: 300, size: 3.6, armor: 50 });
 small('se152_55c', '152 mm/55 Bofors 1930 casemate', { cal: 152.4, len: 55, mass: 46, v0: 900, maxElev: 30, maxRange: 20700, rof: 6, barrels: 1, rounds: 150, size: 2.5, armor: 25, casing: false });
 auto('se40t', '40 mm/60 Bofors 1936 twin', 3500, { cal: 40, len: 60, mass: 0.9, v0: 850, maxElev: 45, maxRange: 10000, rof: 120, barrels: 2, train: 30, rounds: 3000, size: 1.8 });
-auto('se25t', '25 mm/64 Bofors 1932 twin', 2000, { cal: 25, len: 64, mass: 0.25, v0: 850, maxElev: 45, maxRange: 6100, rof: 150, barrels: 2, train: 50, rounds: 3000, size: 1.2 });
+auto('se25t', '25 mm/64 Bofors 1932 twin', 2000, { cal: 25, len: 64, mass: 0.25, v0: 850, maxElev: 40, maxRange: 6000, rof: 150, barrels: 2, train: 50, rounds: 3000, size: 1.2 });
 torp('se53q5', '53 cm M/30 quintuple', 5, 40, 8000, 250, 2.6);
 auto('us25m2', '25 mm Mk 38 Mod 2, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 180, barrels: 1, train: 60, rounds: 700, size: 1.1 });
-auto('il25', '25 mm Typhoon, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 45, maxRange: 6800, rof: 200, barrels: 1, train: 60, rounds: 600, size: 1.1 });
+auto('il25', '25 mm Typhoon, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 200, barrels: 1, train: 60, rounds: 600, size: 1.1 });
 auto('oe35d', '35 mm Denel Dual Purpose Gun twin', 4000, { cal: 35, len: 90, mass: 0.75, v0: 1050, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 115, rounds: 1000, size: 1.8, ap: true });
-auto('seazenith', '25 mm Sea Zenith quadruple', 2000, { cal: 25, len: 92, mass: 0.23, v0: 1335, maxElev: 45, maxRange: 5000, rof: 800, barrels: 4, train: 110, rounds: 1660, size: 1.4, ap: true });
+auto('seazenith', '25 mm Sea Zenith quadruple', 2000, { cal: 25, len: 92, mass: 0.23, v0: 1335, maxElev: 35, maxRange: 5000, rof: 800, barrels: 4, train: 110, rounds: 1660, size: 1.4, ap: true });
 msl('hhq10s', 'HHQ-10, eight-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 8, gap: 1.5, train: 90, size: 1.4, pk: 0.65, len: 2, dia: 0.13 });
 msl('hhq10e', 'HHQ-10, eighteen-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 18, gap: 1.5, train: 90, size: 1.6, pk: 0.65, len: 2, dia: 0.13 });
 msl('rifm', 'S-300FM Rif-M (SA-N-20)', { role: 'sam', launcher: 'vls', speed: 1900, range: 150000, min: 5000, warhead: 145, ceil: 27000, tubes: 48, gap: 3, size: 4, channels: 6, pk: 0.75, len: 7.5, dia: 0.52 });

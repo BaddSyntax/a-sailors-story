@@ -1,4 +1,5 @@
 import { aerials, runningGear } from './running_gear.ts';
+import { hullSonar } from './sonars.ts';
 import { HULLS_BIG } from './hulls_big.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
@@ -68,4 +69,4 @@ const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels:
   typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_US,
   ...REFIT,
 };
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id)!; const y = b.f(c); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); aerials(y); return { fitted: y.fitted, spins: y.spins, sail: y.sail, geo: y.g, paint: b.paint, funnels: b.funnels }; };

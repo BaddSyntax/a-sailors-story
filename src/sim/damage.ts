@@ -1,6 +1,7 @@
 import type { Shell, Ship, World } from './world.ts';
 import type { DepthCharge, Missile, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
+import { BOMBS } from './planedefs.ts';
 import { penetration } from './ballistics.ts';
 import { clamp } from './math.ts';
 
@@ -25,7 +26,7 @@ const flooded = (s: Ship) => s.flood.reduce((a, b) => a + b, 0) / 10;
 
 export function shellHit(w: World, s: Ship, p: Shell, x: number, y: number, h: number, superstructure: boolean, side: boolean, rel: number) {
   const g = p.gun, c = s.cls, R = w.rng, sizeRef = Math.pow(3000 / c.full, 0.3);
-  const light = g.cal < 60 && !p.bomb, lb = light ? 0.53 * OLD * Math.pow(g.mass, 0.6) : 0, pts = light ? { burst: lb, through: lb, stopped: lb * 0.1 } : p.bomb && g.id !== 'hvar' ? bombPoints(g.mass / 1.5, p.ap) : shellPoints(g.mass, p.ap);
+  const light = g.cal < 60 && !p.bomb, lb = light ? 0.53 * OLD * Math.pow(g.mass, 0.6) : 0, pts = light ? { burst: lb, through: lb, stopped: lb * 0.1 } : p.bomb && !BOMBS[g.id]?.rocket ? bombPoints(g.mass / 1.5, p.ap) : shellPoints(g.mass, p.ap);
   // A fuze needs something to set it off: armor-piercing shells mostly go straight through thin plate.
   const roll = () => R.range(0.75, 1.25), inside = (armor: number, got: number) => (R.chance(armor < 13 ? (p.ap ? 0.2 : 0.9) : got > armor * 2 ? (p.ap ? 0.3 : 0.8) : 1) ? pts.burst : pts.through) * roll();
   const cit = x > c.citadel[0] && x < c.citadel[1], pen = penetration(g, p.shot.v) * (p.ap ? 1 : 0.25);
