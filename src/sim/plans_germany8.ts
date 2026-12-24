@@ -44,4 +44,25 @@ export const PLANS_GERMANY8: Plan[] = [
     parts: [['h', 40, 45, 0.3, 0.9], ['h', 59, 65, 0.3, 0.9], ['f', 42.4, 12.4, 3, 3], ['f', 62.8, 12.4, 3, 3], ['b', 66, 69, 0.7, 'fly', 1, { top: 10.2 }], ['h', 26, 29, 0.24, 2], ['m', 20.6, 46, 'rig', { r: 8, gaff: 10 }], ['m', 49, 55.4, 'rig', { gaff: 10 }], ['m', 79.4, 52, 'rig', { gaff: 10, sprit: 11 }], ['o', [21, 34], 0.94, 9.5, 1.3], ['v', [54, 60], 0.26, 0.5]],
     guns: [['de26pc', [55, 61.4, 70, 77], 0, -1.6, { b: 'main' }], ['de21_19', 5, 0, 0.05, { b: 'sec' }], ['de87_24', [90, 14], 0.8, 0.05, { b: 'light' }]], labels: { main: '26 cm battery', sec: '21 cm stern gun', light: '8.7 cm guns' },
   },
+  {
+    id: 'arminius65', name: 'SMS Arminius', cls: 'Arminius', nation: 'Germany', type: 'BB', role: 'Turret ship', year: 1865, paint: 'victorian', dim: [63.2, 10.9, 4.6], t: [1653, 1887], kts: 11, power: '1,440 ihp, 1 shaft, single expansion', crew: 132, range: '2,000 nm at 8 kts', arm: [114, 0, 114],
+    blurb: 'A turret ship built on speculation in London and bought by Prussian public subscription. In 1870 she sailed from the Elbe more than forty times to look for the French blockaders, and later she broke ice at Kiel.',
+    hull: { z: [0, 1.9, 100, 2], rake: -1.4, bow: 'ram', stern: 'round', sd: 0.4, ports: 0, plank: true, full: 1.8 },
+    parts: [['h', 45, 58, 0.3, 1.2], ['f', 53, 11, 2.6, 2.2], ['b', 60, 64, 0.8, 'fly', 1, { top: 6.8 }], ['m', 17.6, 33, 'pole', { r: 0.4, gaff: 8, yards: [] }], ['m', 82, 33, 'rig', { r: 8.4, gaff: 6, sprit: 7 }], ['o', [40], 0.86, 7, 1.2], ['v', [47, 59.4], 0.2, 0.4]],
+    guns: [['de21_19t', [71, 26], 0, 0.1]], labels: { main: '21 cm turrets' },
+  },
+  {
+    id: 'padalbert65', name: 'SMS Prinz Adalbert (1865)', cls: 'Prinz Adalbert (1865)', nation: 'Germany', type: 'BB', role: 'Ironclad ram', year: 1865, paint: 'victorian', dim: [56.9, 9.9, 5], t: [1440, 1560], kts: 10, power: '1,200 ihp, 2 shafts, single expansion', crew: 130, range: '1,200 nm at 8 kts', arm: [127, 0, 114],
+    blurb: 'Ordered at Bordeaux for the Confederate navy as Cheops, sister of the Stonewall that became the Japanese Azuma. Her timbers rotted under the armour and Prussia was rid of her after thirteen years.',
+    hull: { z: [0, 3.5, 20, 3.3, 20, 3, 74, 3, 74, 3.7, 86, 3.5, 86, 1.9, 100, 1.8], rake: -2.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 0, plank: true, full: 1.7 },
+    parts: [['h', 31, 36, 0.4, 1.8], ['f', 55, 11.6, 2.4, 2], ['h', 50, 60, 0.3, 0.7], ['h', 64, 67, 0.3, 1.4], ['m', 18, 33, 'pole', { r: 0.4, gaff: 8, yards: [] }], ['m', 73.6, 30, 'rig', { r: 7.4, gaff: 6, sprit: 8 }], ['o', [44], 0.9, 6.5, 1], ['v', [48, 62], 0.2, 0.4]],
+    guns: [['de21_19', 89.4, 0, 0.05, { b: 'main' }], ['de17_25', 26, 0.5, 0.05, { b: 'sec' }]], labels: { main: '21 cm bow gun', sec: '17 cm guns' },
+  },
+  {
+    id: 'oldenburg86', name: 'SMS Oldenburg (1886)', cls: 'Oldenburg (1886)', nation: 'Germany', type: 'BB', role: 'Central battery ironclad', year: 1886, paint: 'victorian', dim: [79.8, 18, 6.3], t: [5249, 5743], kts: 13.8, power: '3,942 ihp, 2 shafts, horizontal compound', crew: 389, range: '1,770 nm at 9 kts', arm: [300, 30, 200],
+    blurb: 'Meant as a fifth Sachsen until the money ran short, she came out as a floating block with eight guns in two storeys. The crews called her the Flatiron, and by 1900 she was a guard ship.',
+    hull: { z: [0, 5.9, 80, 6, 100, 6.6], rake: -1, bow: 'ram', stern: 'round', sd: 0.44, ports: 1, plank: true, full: 2.2 },
+    parts: [['h', 46, 76.6, 0.96, 2.7, { ch: 3 }], ['h', 48, 53, 0.3, 1.2], ['h', 63, 69, 0.3, 1.2], ['f', 50.6, 16.6, 2.8, 2.8, { cap: 'flat' }], ['f', 66.4, 16.6, 2.8, 2.8, { cap: 'flat' }], ['b', 71, 75.6, 0.44, 'open', 1, { top: 12.2 }], ['m', 59.6, 42, 'fight', { at: 31, r: 1.6, yards: [27, 6] }], ['h', 27, 33, 0.34, 2], ['o', [12, 22], 0.9, 9, 1], ['o', [48], 0.8, 8, 0.8], ['v', [54, 63.6], 0.24, 0.6]],
+    guns: [['de240pc', [77, 64.4, 49.6], 0, -2.2, { b: 'main' }], ['jp24_35', 61, 0.84, 0.1, { b: 'main', arc: 70 }], ['kr15_35', [87, 8], 0.36, 0.1, { b: 'sec' }], ['de87_24', 38, 0.8, 0.1]], labels: { main: '24 cm battery', sec: '15 cm guns', light: '8.7 cm guns' },
+  },
 ];

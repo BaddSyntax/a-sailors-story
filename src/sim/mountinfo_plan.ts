@@ -131,7 +131,7 @@ us64p|USA|1862|Cast-iron rifle with a wrought-iron band round the breech. Cheap 
 us15z|USA|1888|Three long fixed tubes that threw a dynamite shell with compressed air. The ship herself had to be pointed at the target.
 us18tt us18td|USA|1902|Deck tubes on a turntable, turned by hand.
 usmk6m|USA|1917|Moored mine with a long copper wire above it. A steel hull touching the wire set it off, so one mine guarded a great depth.
-de26pc de24pc de21pc de17pc de15pc|Germany|1870|Krupp breech-loader on a sliding carriage behind a port in the ship's side. It loaded from the back, years before the British navy went that way for good.
+de26pc de240pc de24pc de21pc de17pc de15pc|Germany|1870|Krupp breech-loader on a sliding carriage behind a port in the ship's side. It loaded from the back, years before the British navy went that way for good.
 de26_22t|Germany|1876|Two Krupp guns in a round turret turned by steam, the only turrets of the masted German fleet.
 de21_19 de17_25 de15_22 ah150_26 ah150_26c de87_24|Germany|1872|Short Krupp breech-loader on a pivot, standing in the open for the crew to walk around.
 de21_19t|Germany|1870|Two guns in a turret of Captain Coles's type, turned by a crew working cranks below.
@@ -140,6 +140,8 @@ de305_22 dk35_25|Germany|1876|A huge short gun that pointed almost straight ahea
 de35_45t|Germany|1917|Made for the battlecruisers of the Mackensen class, which were never finished. Some of the guns went to the army on railway wagons.
 de17_40s|Germany|1904|The heaviest shell that men could still load by hand, in a turret for one gun at each corner of the upper deck.
 de24_40s|Germany|1902|Main gun of the older German armored ships, here alone in its turret at bow and stern.
+de36pc|Germany|1859|Smooth-bore of the wooden screw ships, a row of them to each side.
+de50_40|Germany|1892|Light quick-firer against torpedo boats.
 ah48pc ah30pc|Austria-Hungary|1860|Smooth-bore gun firing round shot. At Lissa hardly any of them hurt an armored side.
 ah15pc|Austria-Hungary|1863|Bronze or iron rifle loaded from behind, with a wedge that closed the breech.
 ah305_35|Austria-Hungary|1889|Krupp barrel on an Armstrong carriage, standing in the open above a ring of armor.

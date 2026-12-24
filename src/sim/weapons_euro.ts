@@ -90,3 +90,6 @@ gun('se152_53tr', '152 mm/53 Bofors 1942 triple', { cal: 152, len: 53, mass: 45.
 gun('se25_42', '25 cm/42 Canet single turret', { cal: 254, len: 42, mass: 204, v0: 720, maxElev: 15, maxRange: 11500, rof: 0.8, barrels: 1, rounds: 60, size: 4.2, armor: 200 });
 gun('se24_19t', '24 cm/19 Finspong twin', { cal: 240, len: 19, mass: 144, v0: 400, maxElev: 11, maxRange: 3900, rof: 0.3, barrels: 2, rounds: 100, size: 4, armor: 380 });
 gun('se120_45', '12 cm/45 Bofors, single', { cal: 120, len: 45, mass: 21, v0: 730, maxElev: 20, maxRange: 10500, rof: 7, barrels: 1, rounds: 200, size: 2.1, armor: 5 });
+gun('de240pc', '24 cm/30 Krupp, broadside', { cal: 238, len: 30, mass: 160, v0: 530, maxElev: 13, maxRange: 7400, rof: 0.5, barrels: 1, rounds: 66, size: 2.9, armor: 203, train: 2 });
+gun('de36pc', '36 pdr smooth-bore, broadside', { cal: 174, len: 17, mass: 17.6, v0: 470, maxElev: 12, maxRange: 2600, rof: 1.2, barrels: 1, rounds: 100, size: 1.9, armor: 0, ap: false });
+gun('de50_40', '5 cm SK L/40', { cal: 50, len: 40, mass: 1.75, v0: 656, maxElev: 20, maxRange: 6200, rof: 10, barrels: 1, rounds: 250, size: 1.1 });
