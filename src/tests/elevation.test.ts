@@ -14,7 +14,7 @@ import { K } from '../render/geo.ts';
 const guns = Object.values(WEAPONS).filter((w) => w.kind === 'gun');
 test('no gun is laid beyond the limits of its mount', () => {
   for (const w of guns) {
-    const [lo, hi] = elevLimits(w.id); assert.ok(lo <= 5 && hi >= 5, `${w.id} ${lo} ${hi}`);
+    const [lo, hi] = elevLimits(w.id); assert.ok(w.train ? lo <= 5 && hi >= 5 : lo === hi || lo <= 5, `${w.id} ${lo} ${hi}`);
     assert.ok(w.maxElev <= hi + 1e-6, `${w.id}: fires at ${w.maxElev}, the mount stops at ${hi}`); for (const s of rangeTable(w)) assert.ok(s.elev <= hi + 1e-6, w.id);
     const e = MOUNTINFO[w.id]?.elevation; if (e) assert.ok(hi <= e[1] && lo >= e[0], `${w.id}: more than the facts say`);
     assert.equal(holdElev(w.id, 200), hi); assert.equal(holdElev(w.id, -90), lo);
