@@ -412,7 +412,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'rupert74', name: 'HMS Rupert', cls: 'Rupert', nation: 'Britain', type: 'BB', role: 'Turret ram', year: 1874, paint: 'victorian', dim: [80.5, 16.2, 6.9], t: [5440, 5440], kts: 13.6, power: '4,630 ihp, 2 shafts, single expansion', crew: 217, arm: [279, 76, 356],
     blurb: 'An enlarged Hotspur whose gun house could at last turn, though her engines never pleased anyone. She rammed nobody, and ended her days guarding Bermuda with modern guns.',
     hull: { z: [0, 4.6, 28.4, 4.5, 28.4, 2.7, 100, 3], rake: 1.4, stern: 'round', sd: 0.36, ports: 1 },
-    parts: [['h', 29, 56, 0.44, 3.4], ['h', 27.6, 59.4, 0.62, 1.4, { deck: 1, z: 6.1 }], ['f', 52, 14.4, 4.4, 3, { base: 0.6 }], ['m', 72.8, 37, 'pole', { at: 24, r: 1, yards: [], gaff: 9 }], ['m', 29.6, 37, 'pole', { at: 24, r: 1, yards: [], gaff: 9 }], ['b', 56, 58.4, 0.44, 'open', 1, { top: 9.6 }], ['o', [7.6, 18], 0.86, 8.5, 1.2], ['o', [38], 0.5, 9, 0.6], ['v', [48.4, 55], 0.24, 0.5]],
+    parts: [['h', 29, 56, 0.44, 3.4], ['h', 28.6, 59.4, 0.62, 1.4, { deck: 1, z: 6.1 }], ['f', 52, 14.4, 4.4, 3, { base: 0.6 }], ['m', 72.8, 37, 'pole', { at: 24, r: 1, yards: [], gaff: 9 }], ['m', 29.6, 37, 'pole', { at: 24, r: 1, yards: [], gaff: 9 }], ['b', 56, 58.4, 0.44, 'open', 1, { top: 9.6 }], ['o', [7.6, 18], 0.86, 8.5, 1.2], ['o', [38], 0.5, 9, 0.6], ['v', [48.4, 55], 0.24, 0.5]],
     guns: [['uk10mlt', 65, 0, 0.1], ['uk64c', 10.4, 0, 0]],
   },
   {
