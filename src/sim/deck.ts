@@ -377,7 +377,7 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
   }
   if (!d.spec.fwd || d.mode === 'aft') for (const f of open) {
     const helo = PLANES[f.type].kind === 'helo', jump = jumps(d, f.type), most = jump ? d.spec.pads!.length + 1 : d.spec.launch.length * 2 + 2; let n = d.planes.filter((p) => p.flight === f.id).length; if (!helo && d.planes.filter((p) => p.flight >= 0 && !isHelo(p)).length >= most) break;
-    if (n >= Math.min(f.left, helo ? 2 : 6) || (!helo && !settled && d.spec.fwd)) continue; const can = d.planes.filter((p) => p.type === f.type && p.flight < 0 && p.busy <= w.t), L = jump ? d.spec.pads![0] : d.spec.launch[0];
+    if (n >= Math.min(f.left, helo ? /* assault ships work several spots at once */ (d.spec.helo.length > 6 ? 4 : 2) : 6) || (!helo && !settled && d.spec.fwd)) continue; const can = d.planes.filter((p) => p.type === f.type && p.flight < 0 && p.busy <= w.t), L = jump ? d.spec.pads![0] : d.spec.launch[0];
     const up = can.filter((p) => p.st === 'spot' && p.spot >= 0 && p.away < 0).sort((a, b) => Number(b.alert) - Number(a.alert) || Math.abs(a.x - L.x) - Math.abs(b.x - L.x)); let sent = false;
     for (const p of up.filter((q) => w.t >= q.retry).slice(0, d.tugs.length ? 1 : 3)) if (!toLaunch(w, d, p, landing, f)) p.retry = w.t + 4; else { sent = true; break; } if (sent) continue;
     const below = can.find((q) => q.st === 'hangar'); if (d.spec.small && d.planes.some((q) => onDeck(q))) continue; /* or those on deck are boxed in behind others */ if (below && (up.length < 2 || up.slice(0, 3).every((p) => p.retry > w.t)) && w.t >= below.retry) { below.retry = w.t + 3; /* the run is only in use while somebody is on it or on the way to it */ toLift(w, d, below, d.planes.some((q) => q !== below && !isHelo(q) && q.goal === 'launch' && q.low < 0.5), landing && !d.spec.fwd, f); }
@@ -434,7 +434,7 @@ export function deckStep(w: World, s: Ship, held: (type: string) => boolean, fly
       const f = w.flights.find((q) => q.id === p.flight), up = !rolling(d, p); if (!f || w.t < s.nextLaunch - (p.full ? 0 : d.spec.launch[p.track]?.cat ? 3.5 : 0) || held(p.type) || (p.track >= 0 && !up && d.spec.launch[p.track % 100].waist && (d.hot || d.planes.some((q) => q.st === 'trap')))) { p.full = false; continue; }
       // Jets on a steam catapult wait for the deflector, then stand at full power for a moment.
       if (p.track >= 0 && p.track < 100 && d.spec.launch[p.track]?.cat && !p.full) { if (PLANES[p.type].kind === 'jet' && d.jbd[p.track] < 1) continue; p.full = true; p.until = w.t + 3.5; continue; } if (w.t < p.until) continue; const k = up ? [1, -1].map((q) => rise(d, p, w.t, q)).find((q) => !clash(d, p, q)) : run(d, p, w.t); if (!k || (!up && clash(d, p, k))) continue;
-      s.nextLaunch = w.t + (isHelo(p) ? 25 : PLANES[p.type].kind === 'prop' ? 14 : 11); p.plan = k; p.st = 'roll'; if (d.spec.launch[p.track]?.cat) d.shot[p.track] = w.t; continue;
+      s.nextLaunch = w.t + (isHelo(p) ? (d.spec.helo.length > 6 ? 10 : 25) : PLANES[p.type].kind === 'prop' ? 14 : 11); p.plan = k; p.st = 'roll'; if (d.spec.launch[p.track]?.cat) d.shot[p.track] = w.t; continue;
     }
     if (p.st === 'trap') { if (w.t < p.until) continue; p.wire = p.touch = -1; p.running = d.tugs.length > 0 && !isHelo(p); p.folded = true; p.track = -1; if (isHelo(p) && p.spot >= 0) { p.st = p.goal = 'spot'; p.since = w.t; } else { p.spot = -1; hold(w, p, 'spot'); if (!toSpot(w, d, p)) p.since = w.t; } }
   }
