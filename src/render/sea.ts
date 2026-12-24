@@ -17,6 +17,11 @@ export function seaTexture(n = 512) {
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
   return t;
 }
+/** Everything that lies on the water is drawn straight after the sea and before any ship or aircraft. It blends, but it is not
+ *  marked transparent: three draws solid things (aircraft on a deck) before transparent ones, and foam drawn after them shows on their wings. */
+export const LAID = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: false } as const;
+/** For boats: water that also runs over the parts of her that are under, and is hidden by the parts that are not. */
+export const OVER = { transparent: true, blending: THREE.NormalBlending, depthWrite: false, depthTest: true } as const;
 const TILES = [38, 131, 467, 1900, 9400];
 
 export class Sea {

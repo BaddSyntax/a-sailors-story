@@ -30,7 +30,7 @@ function gate(y: Yard, rake: number, high = 0) {
 /** Seams of the bow doors. */
 function doors(y: Yard) { const d = AMPH[y.c.id].dock!, g = y.g, c = shade(y.p.steel, 0.45); two((s) => { const p = (x: number, z: number): V3 => { const a = y.hb(x), b = y.wl(x), zd = y.z(x); return [x, s * (b + (a - b) * Math.min(1, Math.max(0, z / zd)) + 0.07), z]; }; const xa = d.x - 7; g.tube(p(xa, 0.4), p(xa, d.top), 0.08, 0.08, c, 4); g.tube(p(xa, d.top), p(d.x - 1.4, d.top + 0.5), 0.08, 0.08, c, 4); for (const z of [1.3, d.top - 0.7]) g.box(xa + 0.2, p(xa, z)[1], z, 1, 0.3, 0.3, y.p.steel); }); }
 /** Boat davits: two curved arms over each station. The boats themselves come and go with the landing craft. */
-function falls(y: Yard, deck: (x: number) => number) { const g = y.g, S = y.p.steel; for (const d of AMPH[y.c.id].davits) { const s = Math.sign(d.y), yy = Math.abs(d.y), l = d.craft === 'lcm3' ? 5.4 : 3.7, z0 = deck(d.x), i = yy - 2.3; if (d.craft === 'lcm3') { for (const k of [1, -1]) g.box(d.x + k * 4, d.y, z0, 0.4, 3.6, d.z - z0, S, shade(S, 1.1)); continue; } for (const k of [1, -1]) { g.box(d.x + k * l, s * (i + 0.2), z0, 0.5, 1, d.z - z0 + 1, S, shade(S, 1.1)); g.tube([d.x + k * l, s * i, d.z + 0.8], [d.x + k * l, s * i, d.z + 4.2], 0.24, 0.2, S, 6); g.tube([d.x + k * l, s * i, d.z + 4.2], [d.x + k * l, s * (yy + 0.1), d.z + 4.9], 0.2, 0.17, S, 6); g.tube([d.x + k * l, s * (yy + 0.05), d.z + 4.85], [d.x + k * l, s * (yy + 0.05), d.z + 2.4], 0.05, 0.05, DK, 4); g.box(d.x + k * l, s * (yy - 0.3), d.z - 0.32, 0.4, 2.6, 0.3, S); } } }
+function falls(y: Yard, deck: (x: number) => number) { const g = y.g, S = y.p.steel; for (const d of AMPH[y.c.id].davits) { const s = Math.sign(d.y), yy = Math.abs(d.y), l = d.craft === 'lcm3' ? 5.4 : 3.7, z0 = deck(d.x), i = yy - 2.3; if (d.craft === 'lcm3') { for (const k of [1, -1]) g.box(d.x + k * 4, d.y, z0, 0.4, 3.6, d.z - z0, S, shade(S, 1.1)); continue; } for (const k of [1, -1]) { g.box(d.x + k * l, s * (i + 0.2), z0, 0.5, 1, d.z - z0 + 1, S, shade(S, 1.1)); g.tube([d.x + k * l, s * i, d.z + 0.8], [d.x + k * l, s * i, d.z + 4.2], 0.24, 0.2, S, 6); g.tube([d.x + k * l, s * i, d.z + 4.2], [d.x + k * l, s * (yy + 0.1), d.z + 4.9], 0.2, 0.17, S, 6); g.tube([d.x + k * l, s * (yy + 0.05), d.z + 4.85], [d.x + k * l, s * (yy + 0.05), d.z + 2.4], 0.05, 0.05, DK, 4); g.box(d.x + k * l, s * (yy - 0.3), d.z - 1, 0.4, 2.6, 0.32, S); } } }
 const spotMark = (y: Yard, x: number, yy: number, z: number, r = 5.2) => { circle(y.g, x, yy, z, r, 0.32); line(y.g, [x - r * 0.5, yy], [x + r * 0.5, yy], z, 0.3); line(y.g, [x, yy - r * 0.5], [x, yy + r * 0.5], z, 0.3); };
 const raise = (y: Yard, x: number, yy: number, z: number, l: number, w: number, h: number) => { y.g.box(x, yy, z, l, w, h, y.p.steel, shade(y.p.steel, 1.12)); };
 
@@ -68,7 +68,7 @@ function tarawa(c: ShipClass) {
     y.fit('spg60', 17, 0, Z + 15); two((s) => { y.fit('slq32', 4, s * 6.4, Z + 12.1, s * 1.5708); y.fit('wsc3', -2, s * 4.4, Z + 15, 0); y.fit('srboc', -36, s * 3.6, Z + 3.4, s * 0.8); }); y.fit('sps64', 19, 3.6, Z + 15); g.box(18.4, 0, Z + 15, 0.3, 9, 0.2, S);
     y.crane(-47, 0, Z, 5.6, -62.6, 0, Z + 5.4); raise(y, -47, 0, Z, 3, 3, 1.1); for (const x of [-36, -39]) y.raft(x, 0, Z + 3.4); y.flag('USA', -31.6, Z + 26, 2.8);
   });
-  y.anchors(111.4, 120, 1.6, 2.6, 0.9); two((s) => g.box(118.6, s * 4.2, 8.2, 1.8, 1, 2.2, hex(0x3a3330))); return y;
+  y.anchors(111.4, 120, 1.6, 2.6, 0.9); return y;
 }
 function wasp(c: ShipClass) {
   const { y, g, p, Z } = big(c, 'usn80', USN, [11, 2]), S = p.steel;
@@ -85,7 +85,7 @@ function wasp(c: ShipClass) {
     tower4(y, [9, 12.4, 1.7], Z + 14.2, [9.8, 11.4, 0.8], Z + 24, 4); y.mast(10.6, Z + 24, Z + 33, [[Z + 26.4, 4.6], [Z + 29, 3]]); platform(y, 12.4, 0, Z + 21, 3.6, 3.4); y.fit('sps67', 13, 0, Z + 21.2); y.fit('urn20', 10.6, 0, Z + 33);
     tower4(y, [-17.6, -13, 1.9], Z + 11.8, [-16.6, -14, 1.1], Z + 21, 4); g.box(-15.3, 0, Z + 21, 4, 4, 0.25, S, p.roof, K.GRATE); y.fit('sps48', -15.3, 0, Z + 21.25); g.cyl(-38, 0, Z + 5.2, Z + 12, 1.1, 0.8, S, p.roof, K.STEEL, 0.9); y.fit('sps49', -38, 0, Z + 12);
     y.fit('mk23tas', -7, 0, Z + 14.4); g.cyl(-7, 0, Z + 11.8, Z + 14.4, 0.7, 0.6, S, p.roof); y.fit('mk95', 14.6, 0, Z + 14.2); y.fit('mk95', -31.6, 0, Z + 11.8, Math.PI); two((s) => { y.fit('slq32', 4, s * 4.4, Z + 11.9, s * 1.5708); y.fit('srboc', -41, s * 2.4, Z + 5.2, s * 0.8); }); y.fit('sps64', 18.4, 2, Z + 11.8); y.fit('wsc6', -21.4, 0, Z + 11.8);
-    y.crane(-52, 0, Z, 5, -66, 0, Z + 5.4); raise(y, -52, 0, Z, 3, 3, 1); y.flag('USA', -14.4, Z + 24, 2.8);
+    y.crane(-52, 0, Z, 5, -66, 0, Z + 5.4); raise(y, -52, 0, Z, 3, 3, 1); y.flag('USA', 8.6, Z + 26, 2.8);
   });
   y.anchors(110, 119, 1.6, 2.4, 0.9); return y;
 }

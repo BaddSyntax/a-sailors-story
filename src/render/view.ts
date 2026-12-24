@@ -7,6 +7,7 @@ import { clamp, DEG, lerp, smooth } from '../sim/math.ts';
 import { sun, windMs } from '../sim/weather.ts';
 import { mountModel } from './mounts.ts';
 import { AirLayer } from './airlayer.ts';
+import { LandingLayer } from './landinglayer.ts';
 import type { AirObj } from '../sim/missiles.ts';
 import { plane } from './planes.ts';
 
@@ -22,7 +23,7 @@ interface Vis { m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Me
 export class View {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600); x = 0; y = 0; mpp = 1; q: Quality;
   sea = new Sea(); parts: Particles; hemi = new THREE.HemisphereLight(0xffffff, 0x203040, 1); sunL = new THREE.DirectionalLight(0xffffff, 3); vis = new Map<number, Vis>(); w = 1; h = 1;
-  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; air = new AirLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
+  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; air = new AirLayer(this); land = new LandingLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
   constructor(canvas: HTMLCanvasElement, q: Quality) {
     this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
@@ -53,7 +54,7 @@ export class View {
     this.resize();
   }
   resize() { this.w = innerWidth; this.h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.pixel)); this.r.setSize(this.w, this.h, false); }
-  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
+  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.land.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
   private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); }
   sx(x: number) { return this.w / 2 + (x - this.x) / this.mpp; }
   sy(y: number) { return this.h / 2 - (y - this.y) / this.mpp; }
@@ -108,13 +109,14 @@ export class View {
       rt.rotation.z = Math.PI / 2 - s.hdg;
       v.m.body.rotation.set(-clamp(Math.sin((w.t / T) * 6.28 + s.id) * amp * (dive > 5 ? 0.1 : 1) + s.list * 0.6 + s.rudder * s.spd * 0.0035 + (sk ? (s.capsized ? Math.min(2.5, sk * 0.07) : Math.min(0.5, sk * 0.008)) * (s.list >= 0 ? 1 : -1) : 0), s.capsized ? -3.1 : -1.2, s.capsized ? 3.1 : 1.2), clamp(-Math.sin((w.t / T) * 4.1) * amp * 0.3 - s.trim * 0.25 + (sk ? Math.min(0.22, sk * 0.003) * (s.id % 2 ? 1 : -1) : 0), -0.4, 0.4), 0);
       v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : this.aims(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) q.im.scale.setScalar(open ? 0 : 1); for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5; if (D.root.visible) D.pose(s.deck, simDt); } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.85; u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
+      if (v.m.well && s.landing) { rt.position.z -= s.landing.low; v.m.well.root.visible = this.mpp < 3; v.m.well.pose(s.landing); }
       const k = clamp(1 - dive / 6, 0, 1) * (s.sunk ? clamp(1 - sk / 30, 0, 1) : 1), vs = Math.abs(s.spd), wk = this.q.wakes && px > 14; v.kel.visible = wk && k > 0 && vs > 2.5; v.skirt.visible = k > 0 && px > 30;
       if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
       if (v.skirt.visible) { const m = (v.skirt.material as THREE.ShaderMaterial).uniforms; m.v.value = vs; m.B.value = s.cls.B; m.time.value = w.t % 4000; m.light.value.copy(this.lightC); m.k.value = k; m.sea.value = clamp(sea / 9, 0, 1); v.skirt.position.set(rt.position.x, rt.position.y, 0); v.skirt.rotation.z = rt.rotation.z; }
       v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, dive > 4 || s.sunk);
       if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
-    this.air.update(w, seenAir, simDt); this.falling(simDt);
+    this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);
     const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
     o.bolt.value *= Math.exp(-dt * 9); if (w.weather.kind === 'storm' && Math.random() < dt * 0.05) o.bolt.value = 0.8;
     this.glare *= Math.exp(-dt * 0.9); if (this.glare > 0.02) o.bolt.value = Math.max(o.bolt.value, this.glare);
@@ -158,6 +160,8 @@ export class View {
     } else if (e.k === 'splash') {
       if (!this.onScreen(e.x, e.y)) return; const k = e.cal / 100, r = 1.1 + k * 3.4; if (e.cal < 60 && (this.mpp > 1.5 || R() < 0.4)) return;
       P.add(PK.FOAM, e.x, e.y, r * 0.8, r * 2.1, 9 + k * 4, [0.72, 0.8, 0.82], 0.85); P.add(PK.SPLASH, e.x, e.y, r * 0.25, r * 1.25, 1.5 + k * 0.7, [0.95, 0.98, 1], 1); if (k > 1) { P.add(PK.SPLASH, e.x, e.y, r * 0.15, r * 0.8, 2.2 + k * 0.8, [1, 1, 1], 1); P.add(PK.RING, e.x, e.y, r * 0.5, r * 3.4, 2.4 + k * 0.4, [0.5, 0.62, 0.66], 0.22); }
+    } else if (e.k === 'craft') {
+      if (!this.onScreen(e.x, e.y)) return; P.add(PK.FLASH, e.x, e.y, 5, 9, 0.18, [1, 0.6, 0.25], 0.9); for (let i = 0; i < (e.dead ? 9 : 3); i++) { const a = R() * 6.28, q = R() * 7; P.add(PK.FIRE, e.x, e.y, 1, 3 + R() * 3, 0.4 + R() * 0.4, [1, 1, 1], 1, { vx: Math.cos(a) * q, vy: Math.sin(a) * q }); P.add(PK.SMOKE, e.x, e.y, 2, 6 + R() * 6, 6 + R() * 6, [0.09, 0.085, 0.08], 0.7, { vx: Math.cos(a) * q * 0.5, vy: Math.sin(a) * q * 0.5, drag: 1 }); } P.add(PK.FOAM, e.x, e.y, e.len * 0.4, e.len, e.dead ? 45 : 12, [0.7, 0.78, 0.8], 0.85);
     } else if (e.k === 'hit') {
       if (!this.onScreen(e.x, e.y)) return; const k = e.cal / 100, s = w.ships[e.ship], vx = Math.sin(s.hdg) * s.spd, vy = Math.cos(s.hdg) * s.spd; P.add(PK.FLASH, e.x, e.y, 3 + k * 8, 4 + k * 11, 0.16 + k * 0.04, [1, 0.6, 0.25], 0.9);
       for (let i = 0; i < 1 + k * 3; i++) { const a = R() * 6.28, q = R() * 14 * Math.sqrt(k); P.add(PK.FIRE, e.x, e.y, k * 0.6, k * (1.4 + R() * 1.7), 0.25 + k * 0.1 + R() * 0.2, [1, 1, 1], 1, { vx: vx + Math.cos(a) * q, vy: vy + Math.sin(a) * q }); if (e.cal > 60) P.add(PK.SMOKE, e.x, e.y, k, k * (4 + R() * 4), 5 + k * 2 + R() * 4, [0.09, 0.085, 0.08], 0.7, { vx: vx + Math.cos(a) * q * 0.6, vy: vy + Math.sin(a) * q * 0.6, drag: 1.2 }); }

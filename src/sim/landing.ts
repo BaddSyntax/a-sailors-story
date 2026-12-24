@@ -125,13 +125,13 @@ function shipSecond(w: World, s: Ship) {
   if (l.st === 'open') { if (s.spd < 3.4 * KTS && l.gate >= 1 && l.low >= l.spec.sink - 0.01) { l.st = 'work'; l.next = R; l.type = ''; } return; }
   if (l.st === 'close') { if (l.gate <= 0 && l.low <= 0.01) { l.st = 'idle'; l.home = false; l.goal = null; } return; }
   // One kind of craft at a time makes a wave: they form up together and go in together.
-  const left = l.drill ? !l.done : l.hold > 0, go = !l.home && left, forming = own.filter((c) => c.wave === l.wave && (c.st === 'out' || c.st === 'lower' || c.st === 'form'));
+  const left = l.drill ? !l.done : l.hold > 0, go = !l.home && left;
   if (go && l.lane < 0 && R >= l.next) {
     if (!l.type) { const k = l.stock.find((q) => q.n > 0 && q.next <= R); if (k) { l.type = k.type; l.wave++; l.waveN = 0; l.formT = R; } else if (l.davit.some((q, i) => q && l.davitNext[i] <= R)) { l.type = 'davit'; l.wave++; l.waveN = 0; l.formT = R; l.davit.forEach((q, i) => { if (q && l.davitNext[i] <= R && (l.drill || l.hold > 0)) { spawn(w, s, l.spec.davits[i].craft, i); l.davit[i] = false; } }); l.waveN = l.spec.davits.length; } }
     else if (l.type !== 'davit') { const k = l.stock.find((q) => q.type === l.type)!; if (k.n > 0 && k.next <= R && d) { k.n--; l.lane = spawn(w, s, k.type, -1).uid; l.next = R + 2; } }
   }
   if (l.type) {
-    const k = l.stock.find((q) => q.type === l.type), more = go && !!k && k.n > 0 && k.next <= R; if (more) l.formT = R;
+    const forming = mine(w, s).filter((c) => c.wave === l.wave && (c.st === 'out' || c.st === 'lower' || c.st === 'form')), k = l.stock.find((q) => q.type === l.type), more = go && !!k && k.n > 0 && k.next <= R; if (more) l.formT = R;
     else if (!forming.length) l.type = '';
     else if (forming.every((c) => c.st === 'form') && R - l.formT > (l.drill ? 45 : 20)) { for (const c of forming) { set(w, c, l.goal && !l.home ? 'run' : 'back'); } l.type = ''; if (l.drill && !l.stock.some((q) => q.n > 0 && q.next <= R) && !l.davit.some((q, i) => q && l.davitNext[i] <= R)) l.done = true; if (l.goal && !l.home && !l.drill) w.msg(s.side, `${s.name}: wave ${l.wave}, ${forming.length} ${forming[0].def.name} heading in`, 0); }
   }
