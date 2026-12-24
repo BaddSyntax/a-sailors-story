@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { CRAFTS } from '../render/crafts.ts';
+import { CRAFTS, SETS } from '../render/crafts.ts';
 import { plane } from '../render/planes.ts';
 import { AIR_FLEET } from '../sim/planes_all.ts';
 import { BOMBS, PLANES } from '../sim/planedefs.ts';
@@ -14,4 +14,5 @@ test('every table-built aircraft has data and a model of the right size', () => 
     if (Math.abs(hi[0] + lo[0]) > t.len * 0.25) bad.push(`${id}: not centred, x from ${lo[0].toFixed(1)} to ${hi[0].toFixed(1)}`); if (tris > (t.span > 24 || t.len > 24 ? 11000 : 8000)) bad.push(`${id}: ${tris} triangles`); if (t.kind !== 'jet' && !g.movers.length) bad.push(`${id}: nothing turns`);
   } assert.deepEqual(bad, []);
 });
+test('no two tables use the same id', () => { const n = Object.values(SETS).flatMap((q) => Object.keys(q)); assert.deepEqual(n.filter((x, i) => n.indexOf(x) !== i), []); });
 test('aircraft carry weapons that exist', () => { for (const t of Object.values(PLANES)) { assert.ok(t.loads.length, t.id); for (const l of t.loads) for (const s of l.stores) assert.ok(WEAPONS[s.w] || BOMBS[s.w], `${t.id}: ${s.w}`); } });

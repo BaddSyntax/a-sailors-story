@@ -35,7 +35,7 @@ const auto = new Map<string, MountInfo>();
 export function infoOf(id: string): MountInfo {
   let m = auto.get(id); if (!m) {
     const q = ARMS[id], s = shipsWith(id).map((x) => x[0]).sort((a, b) => a.year - b.year), p = planesWith(id), jet = p.some((x) => x.kind !== 'prop');
-    m = { designation: q.name, nation: FROM[id] ?? PRE.find((x) => x[0].test(id))?.[1] ?? s[0]?.nation ?? p[0]?.nation ?? 'USA', year: s[0]?.year ?? (jet || /^(captor|mineamd|ut40)/.test(id) ? 1975 : 1942), elevation: q.kind === 'gun' ? [0, q.maxElev] : undefined, train: q.kind !== 'bomb' && q.train ? q.train : undefined, rate: q.kind === 'gun' ? q.rof : undefined };
+    m = { designation: q.name, nation: FROM[id] ?? PRE.find((x) => x[0].test(id))?.[1] ?? s[0]?.nation ?? p[0]?.nation ?? 'USA', year: s[0]?.year ?? (p.length && p.every((x) => x.year) ? Math.min(...p.map((x) => x.year!)) : undefined) ?? (jet || /^(captor|mineamd|ut40)/.test(id) ? 1975 : 1942), elevation: q.kind === 'gun' ? [0, q.maxElev] : undefined, train: q.kind !== 'bomb' && q.train ? q.train : undefined, rate: q.kind === 'gun' ? q.rof : undefined };
     for (const [k, v] of Object.entries(INFO?.(id) ?? {})) if (v !== undefined) (m as unknown as Record<string, unknown>)[k] = v; auto.set(id, m);
   }
   return m;
@@ -43,7 +43,7 @@ export function infoOf(id: string): MountInfo {
 export function armType(q: Arm): string {
   if (q.kind === 'gun') return q.cal >= 200 ? 'Heavy gun' : q.cal >= 100 ? 'Medium gun' : 'Light and anti-aircraft gun';
   if (q.kind === 'torp') return shipsWith(q.id).length ? shipsWith(q.id).some(([c]) => c.mounts.some((m) => m.w === q.id && m.z > 0)) ? 'Torpedo tubes' : 'Submerged torpedo tubes' : 'Air-dropped torpedo';
-  if (q.kind === 'dc') return q.mine ? 'Mine' : 'Depth charge or mortar'; if (q.kind === 'bomb') return q.id === 'hvar' ? 'Rocket' : 'Bomb';
+  if (q.kind === 'dc') return q.mine ? 'Mine' : 'Depth charge or mortar'; if (q.kind === 'bomb') return q.rocket ? 'Rocket' : 'Bomb';
   return { ssm: 'Anti-ship missile', sam: 'Anti-aircraft missile', asw: 'Anti-submarine missile', aam: 'Air-to-air missile', arm: 'Anti-radar missile' }[q.role];
 }
 

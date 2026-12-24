@@ -155,8 +155,8 @@ const cache = new Map<string, Round[]>();
 /** Everything the weapon can fire or drop. The first is the usual one. */
 export function roundsOf(id: string): Round[] {
   const old = cache.get(id); if (old) return old; let out: Round[] = []; const w = WEAPONS[id], b = BOMBS[id];
-  if (b) out = [{ name: b.name, kind: b.id === 'hvar' ? 'Rocket' : 'Bomb', mass: b.mass, model: (BMB[id] ?? (() => airBomb((b.cal / 1000) * 5.5, b.cal / 1000, OD, { ring: true })))() }];
-  else if (w?.kind === 'msl') { const [k, name, kg] = MIS[id] ?? ['', w.name, 0]; out = [{ name, kind: 'Missile', mass: kg, model: body(S[k] ?? { l: w.len, d: w.dia, fins: [{ x: 0.5, c: 0.5, t: 0.2, s: w.dia, w: 0.3, d: true }, { x: 0.9, c: 0.3, t: 0.2, s: w.dia * 0.8, w: 0.1, d: true }] }) }]; if (w.payload && WEAPONS[w.payload]) out.push(...roundsOf(w.payload)); }
+  if (b) out = [{ name: b.name, kind: b.rocket ? 'Rocket' : 'Bomb', mass: b.mass, model: (BMB[id] ?? (() => b.rocket ? body({ l: Math.min(3, b.cal * 0.014), d: b.cal / 1000, fins: [{ x: 0.92, c: 0.08, t: 0.05, s: b.cal / 1000, w: 0.03, d: true }] }) : airBomb((b.cal / 1000) * 5.5, b.cal / 1000, OD, { ring: true })))() }];
+  else if (w?.kind === 'msl') { const [k, name, kg] = MIS[id] ?? ['', w.name, 0]; out = [{ name, kind: 'Missile', mass: kg || Math.round(w.len * w.dia * w.dia * 1180), model: body(S[k] ?? { l: w.len, d: w.dia, fins: [{ x: 0.5, c: 0.5, t: 0.2, s: w.dia, w: 0.3, d: true }, { x: 0.9, c: 0.3, t: 0.2, s: w.dia * 0.8, w: 0.1, d: true }] }) }]; if (w.payload && WEAPONS[w.payload]) out.push(...roundsOf(w.payload)); }
   else if (w?.kind === 'torp') { const t = TOR[id] ?? [w.name, 7, 0.533, 1500, 'us' as TLook]; out = [{ name: t[0], kind: 'Torpedo', mass: t[3], model: torpedo(t[1], t[2], t[4]) }]; }
   else if (w?.kind === 'dc') { const t = DCS[id]; out = t ? [{ name: t[0], kind: t[1], mass: t[2], model: t[3]() }] : [{ name: w.name, kind: 'Depth charge', mass: Math.round(w.charge * 1.3), model: drum(0.7, 0.23, GREY) }]; }
   else if (w?.kind === 'gun' && !w.beam) {
