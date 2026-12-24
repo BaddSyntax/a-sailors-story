@@ -10,6 +10,7 @@ import { FLEET_WW2B } from './ships_ww2b.ts';
 import { FLEET_WW1 } from './ships_ww1.ts';
 import { FLEET_NEW } from './ships_new.ts';
 import { FLEET_LATE } from './ships_late.ts';
+import { FLEET_DESIGN } from './ships_design.ts';
 import { FLEET_PLAN } from './plans.ts';
 import { FLEET_SUBS } from './plans_subs.ts';
 import { FLEET_AMPH } from './ships_amph.ts';
@@ -80,7 +81,7 @@ export const SHIPS: Record<string, ShipClass> = {
       { w: 'de88s', x: 8.6, y: 0, z: 1.75, face: 0, arc: 140, b: 'gun' }, { w: 'de20', x: -2.6, y: 0, z: 3.75, face: 180, arc: 150, b: 'aa20' },
     ],
   }, { bow: 'Bow torpedoes', stern: 'Stern torpedo', gun: '8.8 cm deck gun', aa20: '2 cm flak' }),
-  ...FLEET2, ...FLEET_IJN, ...FLEET3, ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE, ...FLEET_AMPH, ...FLEET_PLAN, ...FLEET_SUBS,
+  ...FLEET2, ...FLEET_IJN, ...FLEET3, ...FLEET_WW2B, ...FLEET_CW, ...FLEET_CV, ...FLEET_WW1, ...FLEET_NEW, ...FLEET_LATE, ...FLEET_AMPH, ...FLEET_DESIGN, ...FLEET_PLAN, ...FLEET_SUBS,
 };
 // Bismarck's sister, by 1944 with quadruple torpedo tubes, better radar and many more light guns.
 {

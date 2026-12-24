@@ -12,7 +12,7 @@ dealey DE-1014 claudjones DE-1034 bronstein DE-1038 garcia DE-1047 brooke DEG-1 
 newyork ACR-2 olympia C-6 puritan BM-1 arkansas02 BM-7 newark C-1 charleston C-2 baltimore90 C-3 raleigh C-8 columbia94 C-12 denver04 C-14 chester08 CS-1 bainbridge02 DD-1 truxtun02 DD-14 dolphin PG-24 yorktown89 PG-4 petrel PG-2 helena97 PG-9 rboat SS-91 uss_s38 SS-143 tarpon SS-175
 sargo SS-197 marlin SS-205 balao SS-311 tench SS-423 guppy SS-406 k1sub SSK-1 tang51 SS-564 nautilus SSN-571 seawolf57 SSN-575 skate SSN-578 barbel SS-581 skipjack SSN-585 tullibee SSN-597 thresher SSN-594 sturgeon SSN-637 growler SSG-577 halibut SSGN-587 ssbn598 SSBN-598
 ethanallen SSBN-608 ssbn616 SSBN-616 ohio SSBN-726 sailfish SSR-572 triton SSRN-586 seawolf97 SSN-21 carpenter DDK-825 cassin DD-43 evarts DE-5 farragut34 DD-348 fletcherdde DDE-449 obrien DD-51 porter DD-356 sims DD-409 smith09 DD-17 tacoma PF-13 tucker16 DD-61 virginia78 CGN-38
-uss_albacore AGSS-569 uss_grayback SSG-574 uss_narwhal SS-167 uss_trout SS-202`.split(/\s+/);
+uss_albacore AGSS-569 uss_grayback SSG-574 uss_narwhal SS-167 uss_trout SS-202 montana BB-67 montana84 BB-67`.split(/\s+/);
 const NO: Record<string, string> = {}; for (let i = 0; i < HULL.length; i += 2) NO[HULL[i]] = HULL[i + 1];
 export const hullNo = (c: Pick<ShipClass, 'id'>): string | undefined => NO[c.id];
 
