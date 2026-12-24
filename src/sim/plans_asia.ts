@@ -98,7 +98,7 @@ export const PLANS_ASIA: Plan[] = [
     blurb: 'An Indian enlargement of the British Leander with two Sea Kings, Soviet missiles forward and Italian and Indian electronics to tie them together. Nobody in Britain or Russia thought it would work, and it did.',
     num: 'F20', hull: { z: [0, 2.8, 4, 2.8, 4.8, 5.4, 18.6, 5.4, 19, 7.2, 64, 7.2, 68, 5.6, 82, 5.6, 100, 7], rake: 3, bow: 'raked', stern: 'transom', ports: 1 },
     parts: [['p', 11.4, 5.6], ['h', 19, 33.4, 0.88, 4.2], ['h', 32, 34.8, 0.4, 4.8], ['h', 37, 48, 0.6, 2], ['h', 49, 63.4, 0.62, 5.6], ['h', 49.6, 53.6, 0.4, 5], ['h', 66, 70.6, 0.44, 3.6], ['b', 57, 63.4, 0.6, 'late', 1, { top: 14.6 }], ['g', 'drumtilt', 58.6, 0.3, 0.5], ['g', 'muffcob', 61.4, 0, 0.4], ['f', 45.6, 16.8, 5.6, 4.4, { cap: 'flat' }], ['m', 51.4, 32.4, 'lattice', { at: 26, r: 1.4, yards: [24.4, 3] }], ['g', 'headnetc', 51.4, 0, 26.4], ['g', 'zw06', 53.3, 0, 21.4], ['m', 33, 22, 'pole', { r: 0.4 }], ['g', 'lw08', 33, 0, 22], ['g', 'popgroup', 68, 0, 0.3], ['o', [41], 0.88, 8, 1], ['v', [36], 0.4, 0.4]],
-    guns: [['ru57_80', 84.4, 0, 0.05], ['ssn2c', 75, 0.5, 0.05], ['san4', 72.6, 0, 0.05], ['ru30t', [22, 27], 0.6], ['mk32', 39.6, 0.86]],
+    guns: [['ru57_80', 84.4, 0, 0.05], ['ssn2c', 75, 0.5, 0.05, { face: 2 }], ['san4', 72.6, 0, 0.05], ['ru30t', [22, 27], 0.6], ['mk32', 39.6, 0.86]],
   },
   {
     id: 'khukri', name: 'INS Khukri', cls: 'Khukri class, Project 25', nation: 'India', type: 'DD', role: 'Missile corvette', year: 1989, dim: [91, 10.5, 2.5], t: [1200, 1350], kts: 25, power: '14,400 shp diesel, 2 shafts', crew: 79, range: '4,000 nm at 16 kts',
@@ -119,7 +119,7 @@ export const PLANS_ASIA: Plan[] = [
     blurb: 'The first big warship designed and built in South Korea, packed with guns to deal with swarms of fast boats. Nine were built, and the last has only lately gone.',
     num: '951', smooth: 1, hull: { z: [0, 3.9, 53, 4, 54.6, 7, 76, 7.4, 79, 5.4, 100, 7.4], rake: 3.6, bow: 'raked', stern: 'transom', ports: 1 },
     parts: [['h', 17.8, 52.6, 0.6, 2.8], ['h', 38.6, 46, 0.56, 2.2], ['h', 46, 51, 0.46, 3.4], ['h', 60.6, 73, 0.62, 3], ['h', 81, 84.6, 0.4, 2.4], ['b', 64, 73, 0.6, 'late', 1, { top: 14 }], ['f', 42.6, 14.2, 5.8, 4.4, { cap: 'box' }], ['m', 53.4, 18, 'pole', { r: 0.35 }], ['g', 'da05', 53.4, 0, 17], ['m', 64.8, 24, 'tower', { at: 22, r: 1.4, yards: [21, 3] }], ['g', 'wm25', 64.8, 0, 23.8], ['g', 'zw06', 66.4, 0, 21.4], ['m', 62.6, 29, 'pole'], ['g', 'srboc', 36, 0.6, 0.1], ['o', [50.4], 0.88, 7, 1], ['v', [55.8], 0.4, 0.4]],
-    guns: [['us76_62', [82, 12], 0, 0.05], ['it40t', 76, 0, 0.05], ['it40t', 58, 0, 0.05], ['it40t', [28.2, 20.8], 0, 0.05], ['harpoon', 34.6, 0, 0.1], ['mk32', 30.6, 0.84], ['jprail', 2.6, 0]],
+    guns: [['us76_62', [82, 12], 0, 0.05], ['it40t', 76, 0, 0.05], ['it40t', 58, 0, 0.05], ['it40t', [28.2, 20.8], 0, 0.05], ['harpoon', 33.2, 0.2, 0.1, { side: 1, face: 90 }], ['harpoon', 36, 0.2, 0.1, { side: -1, face: 90 }], ['mk32', 30.6, 0.84], ['jprail', 2.6, 0]],
   },
   {
     id: 'najin', name: 'Najin', cls: 'Najin class', nation: 'North Korea', type: 'DD', role: 'Frigate', year: 1973, dim: [100, 10, 2.7], t: [1200, 1500], kts: 26, power: '15,000 shp diesel, 2 shafts', crew: 180, range: '4,000 nm at 14 kts',
@@ -140,6 +140,6 @@ export const PLANS_ASIA: Plan[] = [
     blurb: 'A Chinese hull with American guns, missiles and engines, bought at a friendly price and fitted out in Thailand. She is one of the few ships anywhere to mix the two nations so thoroughly.',
     num: '421', smooth: 1, hull: { z: [0, 5.4, 60, 5.3, 78, 5.7, 100, 7.6], rake: 6.4, bow: 'raked', stern: 'transom', ports: 1 },
     parts: [['p', 9, 5.6], ['h', 20, 33, 0.84, 5.6], ['h', 30, 32.6, 0.4, 2.6], ['h', 33, 50, 0.56, 2.4], ['h', 48.4, 53.4, 0.5, 7], ['h', 53.4, 60, 0.4, 2.4], ['h', 60, 73, 0.74, 7], ['b', 67.6, 73, 0.72, 'late', 1, { top: 14 }], ['g', 'stir', 31.4, 0, 0.3], ['g', 'stir', 66, 0, 1.4], ['g', 't347g', 24.4, 0, 0.4], ['f', 42.4, 14.8, 7, 5, { cap: 'box' }], ['m', 52, 17.4, 'pole', { r: 0.4 }], ['g', 'lw08', 52, 0, 17], ['m', 63.4, 28, 'lattice', { at: 21.6, r: 1.8, yards: [21, 3] }], ['g', 't360', 63.4, 0, 22], ['g', 'srboc', 46.6, 0.6, 0.1], ['o', [44.6], 0.9, 8, 2.4], ['v', [36], 0.4, 0.4]],
-    guns: [['us5_54', 82, 0, 0.05], ['mk48vls', 77.4, 0, 0.05], ['harpoon', 56, 0, 0.1], ['cn37a', 57.4, 0.74, 0.05], ['cn37a', 21.8, 0.6], ['mk32', 35.4, 0.84]],
+    guns: [['us5_54', 82, 0, 0.05], ['mk48vls', 77.4, 0, 0.05], ['harpoon', 54.6, 0.2, 0.1, { side: 1, face: 90 }], ['harpoon', 57.2, 0.2, 0.1, { side: -1, face: 90 }], ['cn37a', 57.4, 0.74, 0.05], ['cn37a', 21.8, 0.6], ['mk32', 35.4, 0.84]],
   },
 ];

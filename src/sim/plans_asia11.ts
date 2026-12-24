@@ -132,7 +132,7 @@ export const PLANS_ASIA11: Plan[] = [
     id: 'sukanya', name: 'INS Sukanya', cls: 'Sukanya class', nation: 'India', type: 'PG', role: 'Offshore patrol vessel', year: 1989, dim: [103, 11.5, 3.4], t: [1650, 1890], kts: 21, power: '12,800 shp diesel, 2 shafts', crew: 145, range: '7,000 nm at 17 kts',
     blurb: 'A long, lightly armed ship from Korea with room for a helicopter and a lot of fuel. One sister carried an odd load for some years: a short ballistic missile, launched from the flight deck.',
     num: 'P50', hull: { z: [0, 3.6, 28, 3.6, 30, 6, 72, 6.2, 100, 7.4], rake: 5, bow: 'raked', stern: 'transom', ports: 1 },
-    parts: [['h', 9, 29, 0.84, 2.4, { rail: 0 }], ['p', 19, 5.6], ['h', 30, 41, 0.8, 5], ['f', 45, 15, 5, 3.6, { cap: 'box' }], ['h', 50, 70, 0.78, 2.6], ['b', 60, 69, 0.72, 'late', 1, { top: 13 }], ['m', 53.6, 24, 'lattice', { at: 23, r: 1.6, legs: 1.6 }], ['g', 'ran10', 53.6, 0, 24], ['g', 't1007', 63, 0, 0.3], ['o', [45.6], 0.9, 7, 0.6], ['v', [56], 0.4, 0.4]],
+    parts: [['h', 9, 29, 0.84, 2.4, { rail: 0 }], ['p', 19, 5.6], ['h', 30, 41, 0.8, 5], ['f', 45, 15, 5, 3.6, { cap: 'box' }], ['h', 50, 70, 0.78, 2.6], ['b', 60, 69, 0.72, 'late', 1, { top: 13 }], ['m', 53.6, 24, 'lattice', { at: 23, r: 1.6, legs: 1.6 }], ['g', 'ran10', 53.6, 0, 23.1], ['g', 't1007', 63, 0, 0.3], ['o', [45.6], 0.9, 7, 0.6], ['v', [56], 0.4, 0.4]],
     guns: [['se40_70', 80, 0, 0.1], ['us20', 55, 0.86, 0.05]],
   },
   {
