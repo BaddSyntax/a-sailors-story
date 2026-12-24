@@ -9,6 +9,7 @@ import type { ShipClass } from '../sim/ships.ts';
 import { PLANS, at, deckZ, isCase, layoutOf, linesOf, stepsOf } from '../sim/shipplan.ts';
 import type { FunnelOpt, MastOpt, MastStyle, Plan, Solid } from '../sim/shipplan.ts';
 import './mounts_plan.ts';
+import './mounts_euro.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 
 /* Draws a ship from its plan in sim/shipplan.ts: hull, houses, bridge, funnels, masts and fittings. */

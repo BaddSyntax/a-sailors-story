@@ -3,6 +3,7 @@ import { cls, hullAt } from './shipdef.ts';
 import { WEAPONS } from './weapons.ts';
 import { GEARS } from './gear.ts';
 import './weapons_plan.ts';
+import './weapons_euro.ts';
 
 /* Ships as short plans. A plan says where things are, read off a drawing; the class data and the drawn
    ship both come from it. Positions along the ship are percent of the length from the stern (0) to the

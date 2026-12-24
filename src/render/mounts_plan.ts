@@ -8,7 +8,7 @@ import { TURRETS } from './mounts_turret.ts';
 /* Mounts of the ironclad and pre-dreadnought years. Their weapon data is in sim/weapons_plan.ts. */
 interface Round { f: number; b: number; w: number; h: number; cal: number; l: number; gap: number; n?: number; /** how square the plan is: 2 is an ellipse */ q?: number; hoods?: P2[] }
 /** Gunhouse with one curved wall and a nearly flat roof. */
-function round(p: Paint, o: Round): MountModel {
+export function round(p: Paint, o: Round): MountModel {
   const g = new Geo(), S = p.steel, q = o.q ?? 2.3, tz = o.h * 0.5, at = (k: number) => mir(oval(o.f * k, o.b * k, o.w * k, q, 12)), n = o.n ?? 2; stack(g, [[0, at(1)], [o.h * 0.86, at(0.985)], [o.h, at(0.93)]], S, shade(p.roof, 1.02)); g.cyl(0, 0, -0.25, 0.02, o.w * 0.98, o.w * 0.98, shade(S, 0.8), null, K.STEEL, 1, 26);
   const ys = n > 1 ? rowOf(n, o.gap) : [0]; for (const y of ys) { const e = o.f * Math.pow(Math.max(0.05, 1 - Math.pow(Math.abs(y) / o.w, q)), 1 / q); g.box(e - 0.16, y, tz - o.cal * 1.7, 0.5, o.cal * 3.6, o.cal * 4.6, shade(S, 0.92), S); g.box(e + 0.08, y, tz - o.cal * 1.3, 0.05, o.cal * 2.6, o.cal * 3.8, DK, DK, K.DARK); }
   for (const [x, y] of o.hoods ?? [[o.f * 0.15, 0], [o.f * 0.1, o.w * 0.55], [o.f * 0.1, -o.w * 0.55]]) hood(g, p, x, y, o.h, o.w * 0.28, o.w * 0.24, 0.45);
