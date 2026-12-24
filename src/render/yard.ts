@@ -19,6 +19,7 @@ export class Yard {
   /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
   g = new Geo(); r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
+  /** half breadth of the drawn bottom at a height below the water, where the hull was not drawn to the common form */ bilgeY?: (x: number, z: number) => number;
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }

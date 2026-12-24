@@ -8,7 +8,7 @@ import { Yard, mountsBase } from './yard.ts';
 
 /* Shared parts for ships drawn from the kit: the same hull, turret and fitting code as the hand-built ones,
    with the repeated work (barbettes, chains, breakwater, deck fittings, colours) done from the class data. */
-export type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
+export type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[]; /** paint of the guns let into the side, where it differs */ side?: string };
 export const BOOT = hex(0x1b1d1f), RED = hex(0x6a3029), WHITE = hex(0xc3c7c5), DK = hex(0x17191b), GLASS = hex(0x27343b), TEAK = hex(0x8f7f69), GREY = hex(0x6d767a), LINO = hex(0x5a4338);
 export const two = (f: (s: number) => void) => { f(1); f(-1); };
 export interface Lay { paint: string; /** hull side */ side: V3; deck?: V3; kind?: number; boot?: V3; red?: V3; margin?: number; rake?: [number, number]; flare?: number }

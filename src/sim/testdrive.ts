@@ -5,8 +5,11 @@ import type { Setup } from './world.ts';
 import { DEG, clamp } from './math.ts';
 import { Rng } from './math.ts';
 import { makeWeather } from './weather.ts';
+import { PLANES } from './planedefs.ts';
+import type { PlaneType } from './planedefs.ts';
+import type { Drone } from './drones.ts';
 
-/* A test drive: the chosen ship on a clear day among ships and submarines of her own time that lie still and never shoot back. */
+/* A test drive: the chosen ship on a clear day among ships and submarines of her own time that lie still and shoot only at the weapons coming at them, with a few aircraft circling. */
 
 /** What to put out there, nearest first. Whatever the period lacks is made up with something close to it. */
 const MIX: ShipClass['type'][][] = [['PG', 'PT'], ['SS'], ['AK'], ['DD'], ['SS'], ['CL', 'CG'], ['PG', 'DD'], ['AK', 'PG'], ['SS'], ['CA', 'CG', 'CL'], ['DD'], ['CG', 'CL', 'CA'], ['CV', 'BB'], ['BB', 'CA', 'CG']];
@@ -17,9 +20,18 @@ function reach(c: ShipClass) {
   for (const m of c.mounts) { const w = WEAPONS[m.w]; if (w.kind === 'gun' && w.cal >= 37) near = Math.max(near, w.engage); else if (w.kind === 'torp') near = Math.max(near, w.range * 0.6); else if (w.kind === 'msl' && w.role === 'ssm') far = Math.max(far, w.range); }
   return { near: near || 6000, far };
 }
+/** Fighters, bombers and patrol aircraft of the time, going round in circles out of reach and in it. */
+function planes(me: ShipClass, rng: Rng, near: number): Drone[] {
+  if (me.year < 1914) return []; const all = Object.values(PLANES).filter((p) => !p.float), was = (p: PlaneType) => p.year ?? (p.kind === 'prop' ? 1942 : 1975), sam = Math.max(0, ...me.mounts.map((m) => { const q = WEAPONS[m.w]; return q.kind === 'msl' && q.role === 'sam' ? q.range : 0; })), used = new Set<string>(), out: Drone[] = [];
+  const kinds: [(p: PlaneType) => boolean, number, number][] = [[(p) => p.guns > 0 && p.hp <= 1.4 && p.kind !== 'helo', 3, 2500], [(p) => p.kind === 'helo', 1, 300], [(p) => !!p.heavy, 1, 4200], [(p) => p.loads.some((l) => l.role === 'strike') && p.kind !== 'helo' && !p.heavy, 3, 1200], [(p) => p.loads.some((l) => l.role === 'asw' || l.role === 'scout') && p.kind !== 'helo', 1, 700]];
+  kinds.forEach(([ok, n, z], i) => {
+    for (const span of [5, 10, 20]) { const l = all.filter((p) => ok(p) && !used.has(p.id) && Math.abs(was(p) - me.year) <= span), o = l.filter((p) => (p.nation as string) !== me.nation), q = o.length ? o : l; if (!q.length) continue; const p = q[Math.floor(rng.next() * q.length)], a = rng.next() * 6.283, d = i < 3 ? 3000 + i * 1800 : Math.max(9000, Math.min(sam * 0.6, 45000), near * 0.5); used.add(p.id); out.push({ type: p.id, n, x: Math.sin(a) * d, y: Math.cos(a) * d, r: p.kind === 'jet' ? 2600 : p.kind === 'helo' ? 500 : 1300, z }); return; }
+  });
+  return out;
+}
 export function testDrive(id: string, seed: number): Setup {
   const me = SHIPS[id], rng = new Rng(seed), sub = me.type === 'SS', { near, far } = reach(me), lo = sub ? 2200 : clamp(near * 0.2, 1500, 4000), hi = sub ? 9000 : clamp(near * 0.85, 5000, 24000);
-  const all = Object.values(SHIPS), used = new Set([id]), ships: Setup['ships'] = [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, speed: Math.min(me.speed * 0.5, 12), ai: false, fuel: 1 }];
+  const all = Object.values(SHIPS), used = new Set([id]), ships: Setup['ships'] = [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, speed: 0, ai: false, fuel: 1 }];
   const find = (types: ShipClass['type'][]) => {
     for (const span of [8, 16, 30, 60]) for (const t of types) { const ok = all.filter((c) => c.type === t && !used.has(c.id) && Math.abs(c.year - me.year) <= span), other = ok.filter((c) => c.nation !== me.nation), l = other.length ? other : ok; if (l.length) return l[Math.floor(rng.next() * l.length)]; }
     return null;
@@ -31,5 +43,5 @@ export function testDrive(id: string, seed: number): Setup {
     const wet = c.type === 'SS', f = i / (MIX.length - 1), d = far > hi * 1.3 && i >= MIX.length - 3 ? Math.min(far * 0.7, 34000 + (i - MIX.length + 3) * 9000) : wet ? 2500 + subs * 2300 : lo + (hi - lo) * f, a = (start + i * 137.5) * DEG;
     ships.push({ cls: c.id, side: 1, x: Math.sin(a) * d, y: Math.cos(a) * d, hdg: rng.next() * 360 * DEG, speed: 0, target: true, depth: wet ? [0, 25, Math.min(80, (c.maxDepth ?? 80) * 0.5)][subs++ % 3] : 0 });
   });
-  return { title: `Test drive: ${me.name}`, seed, hour: 11, moon: 0.6, weather: makeWeather('clear', 2, rng.next() * 6), depth: 1800, ships };
+  return { title: `Test drive: ${me.name}`, seed, hour: 11, moon: 0.6, weather: makeWeather('clear', 2, rng.next() * 6), depth: 1800, ships, drones: planes(me, rng, near) };
 }

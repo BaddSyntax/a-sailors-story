@@ -6,7 +6,7 @@ import type { Gun, Weapon } from './weapons.ts';
 type G = Partial<Gun> & Pick<Gun, 'cal' | 'len' | 'mass' | 'v0' | 'maxElev' | 'maxRange' | 'rof' | 'barrels' | 'rounds' | 'size'>;
 const W: Record<string, Weapon> = {};
 const gun = (id: string, name: string, g: G) => { W[id] = { kind: 'gun', id, name, train: g.cal > 200 ? 3 : g.cal > 100 ? 7 : 15, casing: g.cal < 130, ap: g.cal > 70, engage: Math.round(g.maxRange * 0.65), icon: g.barrels > 1 ? (g.cal > 200 ? 'turret2' : 'dual') : 'single', armor: 0, ...g } as Weapon; };
-const like = (id: string, of: string, o: Partial<Weapon>) => { W[id] = { ...WEAPONS[of], ...o, id } as Weapon; };
+const like = (id: string, of: string, o: Partial<Weapon>) => { W[id] = { ...(W[of] ?? WEAPONS[of]), ...o, id } as Weapon; };
 gun('uk12_35t', '12"/35 Mk VIII twin', { cal: 305, len: 35, mass: 386, v0: 721, maxElev: 13, maxRange: 12000, rof: 0.7, barrels: 2, rounds: 160, size: 5.6, armor: 254 });
 gun('uk12_40t', '12"/40 Elswick twin', { cal: 305, len: 40, mass: 386, v0: 732, maxElev: 14, maxRange: 13700, rof: 0.75, barrels: 2, rounds: 160, size: 5.8, armor: 254 });
 gun('uk6_40', '6"/40 QF single', { cal: 152.4, len: 40, mass: 45.4, v0: 671, maxElev: 15, maxRange: 9140, rof: 5, barrels: 1, rounds: 200, size: 2.3 });
@@ -100,5 +100,8 @@ like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partia
 like('jp12_45t', 'jp12_45h', { name: '12 cm/45 10th Year high-angle twin', barrels: 2, rounds: 400, size: 2.6, icon: 'dual' } as Partial<Weapon>);
 like('ru450tr', 'it450t', { name: '450 mm triple tubes', tubes: 3, rounds: 3, size: 1.9 } as Partial<Weapon>);
 like('ru450t', 'it450t', { name: '450 mm twin tubes' } as Partial<Weapon>);
+like('jp20_50c', 'jp20_50a', { name: '20 cm/50 3rd Year No. 1 in a casemate' } as Partial<Weapon>);
 like('jpmine', 'minekb', { name: 'Type 93 contact mine', charge: 100, rounds: 12 } as Partial<Weapon>);
+like('ru305_30', 'ru305_30t', { name: '12"/30 Obukhov single', barrels: 1, rounds: 60, size: 4.4, icon: 'single' } as Partial<Weapon>);
+like('ru6_28', 'ru6_35', { name: '6"/28 Obukhov single', len: 28, v0: 542, maxRange: 7300, engage: 4700 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;

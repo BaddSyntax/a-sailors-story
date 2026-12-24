@@ -76,7 +76,7 @@ export const PLANS_EUROPE4: Plan[] = [
     id: 'coutinho', name: 'João Coutinho', cls: 'João Coutinho class', nation: 'Portugal', type: 'PG', role: 'Colonial corvette', year: 1971, num: 'F475', dim: [84.6, 10.3, 3.3], t: [1252, 1401], kts: 24.4, power: '10,560 bhp, 2 shafts, diesel', crew: 93, range: '5,000 nm at 18 kts',
     blurb: 'Six simple corvettes drawn up by the Portuguese engineer Rogério d\'Oliveira for the wars in Africa, with room for a party of marines. The design was the starting point for Spanish, Argentine and German export corvettes.',
     hull: { z: [0, 3.6, 48, 3.8, 53, 6.4, 67, 6.4, 69, 4.4, 80, 4.8, 84, 6, 100, 6.8], rake: 3, stern: 'transom', ports: 1, sd: 0.6 },
-    parts: [['p', 20, 4.6], ['h', 29, 48, 0.6, 3.6], ['h', 34, 40, 0.4, 1.4], ['f', 44.6, 13, 4.4, 3.4, { cap: 'slant' }], ['h', 51.4, 66.4, 0.72, 3], ['m', 54.4, 20, 'lattice', { at: 19.6, r: 1.8, yards: [16, 2.4] }], ['g', 'sps6', 54.4, 0, 20], ['m', 51.8, 25.6, 'pole', { yards: [] }], ['b', 57.6, 66, 0.6, 'late', 1, { top: 11.8 }], ['g', 'mk63', 61, 0, 0.4]],
+    parts: [['p', 20, 4.6], ['h', 29, 48, 0.6, 3.6], ['h', 34, 40, 0.4, 1.4], ['f', 44.6, 13, 4.4, 3.4, { cap: 'slant' }], ['h', 51.4, 66.4, 0.72, 3], ['m', 54.4, 20, 'lattice', { at: 19.6, r: 1.8, yards: [16, 2.4] }], ['g', 'sps6', 55.1, 0, 20.4], ['m', 51.8, 25.6, 'pole', { yards: [] }], ['b', 57.6, 66, 0.6, 'late', 1, { top: 11.8 }], ['g', 'mk63', 61, 0, 0.4]],
     guns: [['us3_50t', 77, 0, 0.1], ['us40t', 36.8, 0, 0.1], ['hedgehog', 70.6, 0, 0.1], ['kgun', 6, 0.7], ['dcrail', 2, 0.4]],
   },
   {
@@ -90,7 +90,7 @@ export const PLANS_EUROPE4: Plan[] = [
     id: 'yavuz', name: 'Yavuz', cls: 'Yavuz class, MEKO 200', nation: 'Turkey', type: 'DD', role: 'Frigate', year: 1988, num: 'F240', dim: [110.5, 14.2, 4.1], t: [2414, 2994], kts: 27, power: '40,000 bhp, 2 shafts, diesel', crew: 180, range: '4,000 nm at 20 kts',
     blurb: 'Four frigates of the German MEKO kind, in which guns, launchers and electronics come as sealed boxes dropped into the hull. Two were built in Germany and two at Gölcük, and the class carries on the name of the old battlecruiser.',
     hull: { z: [0, 5, 60, 5.6, 100, 7], rake: 6, stern: 'transom', sd: 0.55, sw: 0.4 },
-    parts: [['p', 10, 6.6], ['h', 20, 38, 0.78, 5.2, { rail: 1 }], ['f', 38, 15, 6, 4.8, { cap: 'cowl' }], ['h', 34.6, 48.8, 0.7, 5.2], ['h', 42, 48.4, 0.5, 3.4], ['g', 'stir', 42.4, 0, 0.6], ['m', 46.8, 18, 'tower', { at: 17.6, r: 1.2, yards: [] }], ['g', 'da08', 46.8, 0, 18], ['h', 52, 77, 0.78, 2.6], ['h', 52, 70, 0.7, 2.8], ['m', 57.4, 24, 'tower', { at: 23.6, r: 1.6, yards: [22, 3.4] }], ['g', 'aws6', 57.4, 0, 24], ['h', 59, 69, 0.5, 2.2], ['b', 61, 69.6, 0.66, 'late', 1, { top: 14.8 }], ['g', 'wm25', 62.4, 0, 0.8]],
+    parts: [['p', 10, 6.6], ['h', 20, 38, 0.78, 5.2, { rail: 1 }], ['f', 38, 15, 6, 4.8, { cap: 'cowl' }], ['h', 34.6, 48.8, 0.7, 5.2], ['h', 42, 48.4, 0.5, 3.4], ['g', 'stir', 42.6, 0, 0.6], ['m', 46.8, 18, 'tower', { at: 17.6, r: 1.2, yards: [] }], ['g', 'da08', 46.8, 0, 18], ['h', 52, 77, 0.78, 2.6], ['h', 52, 70, 0.7, 2.8], ['m', 57.4, 24, 'tower', { at: 23.6, r: 1.6, yards: [22, 3.4] }], ['g', 'aws6', 57.4, 0, 24], ['h', 59, 69, 0.5, 2.2], ['b', 61, 69.6, 0.66, 'late', 1, { top: 14.8 }], ['g', 'wm25', 62.4, 0, 0.8]],
     guns: [['us5_54', 83, 0, 0.1], ['aspide', 29.4, 0, 0.1], ['harpoon', 53.8, 0, 0.1], ['meroka', [74, 23], 0, 0.1], ['mk32', 50.4, 0.88, 0.1]],
   },
   {
@@ -104,7 +104,7 @@ export const PLANS_EUROPE4: Plan[] = [
     id: 'split', name: 'Split', cls: 'Split', nation: 'Yugoslavia', type: 'DD', year: 1960, num: '11', dim: [120, 12, 3.7], t: [2400, 3000], kts: 31.5, power: '50,000 shp, 2 shafts', crew: 240,
     blurb: 'Laid down in July 1939 to a French design and seized unfinished by the Italians, she was completed only in 1958 with American guns. She was the largest warship Tito\'s navy ever had, and was sold for scrap in the early 1980s.',
     hull: { z: [0, 3.2, 58, 3, 60, 6, 100, 6.6], rake: 3, stern: 'round', ports: 2, sd: 0.55 },
-    parts: [['h', 18.6, 47.6, 0.54, 2.6, { rail: 1 }], ['h', 38.4, 41.6, 0.34, 3], ['m', 42.6, 17, 'pole', { yards: [13.6, 2] }], ['f', 50.8, 14.6, 6.4, 4.2, { cap: 'slant' }], ['h', 59.4, 79, 0.66, 2.6], ['h', 60, 71, 0.56, 2.4], ['b', 61, 71, 0.52, 'late', 1, { top: 13 }], ['m', 58.6, 23, 'tripod', { at: 22.6, legs: -4.4, r: 1, yards: [22.8, 3.6] }], ['g', 'sps6', 58.8, 0, 23], ['g', 'mk37_25', 63.6, 0, 0.4], ['g', 'mk51', 40, 0, 0.3], ['o', [54.6], 0.76, 7, 0.4]],
+    parts: [['h', 18.6, 47.6, 0.54, 2.6, { rail: 1 }], ['h', 38.4, 41.6, 0.34, 3], ['m', 42.6, 17, 'pole', { yards: [13.6, 2] }], ['f', 50.8, 14.6, 6.4, 4.2, { cap: 'slant' }], ['h', 59.4, 79, 0.66, 2.6], ['h', 60, 71, 0.56, 2.4], ['b', 61, 71, 0.52, 'late', 1, { top: 13 }], ['m', 58.6, 23, 'tripod', { at: 22.6, legs: -4.4, r: 1, yards: [22.8, 3.6] }], ['g', 'sps6', 59, 0, 24.2], ['g', 'mk37_25', 63.6, 0, 0.4], ['g', 'mk51', 40, 0, 0.3], ['o', [54.6], 0.76, 7, 0.4]],
     guns: [['us5_38s', [82.4, 75.4, 23.6, 15.6], 0, 0.1], ['us40q', 28.6, 0, 0.1], ['us40t', [45, 66], 0.62, 0.1], ['ukt5', 35, 0, 0.1], ['hedgehog', 72.6, 0.62, 0.1], ['kgun', [5, 8.4], 0.7], ['dcrail', 2, 0.4]],
   },
   {

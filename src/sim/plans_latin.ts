@@ -20,7 +20,7 @@ export const PLANS_LATIN: Plan[] = [
     id: 'bahia', name: 'Bahia', cls: 'Bahia class', nation: 'Brazil', type: 'CL', year: 1910, dim: [122.4, 11.9, 4.3], t: [3100, 3300], kts: 26.5, power: '18,000 shp, 3 shafts', crew: 350, range: '6,600 nm at 10 kts', arm: [0, 19, 0],
     blurb: 'Scout cruisers from Armstrong for the new Brazilian fleet, and in 1910 the fastest cruisers in the world. Bahia patrolled off Africa in 1918 and escorted convoys in the second war; in July 1945 a gun drill set off her depth charges and killed most of her crew.',
     hull: { z: [0, 6, 21, 5.8, 21, 4.9, 68, 4.9, 72, 5.9, 100, 6.4], rake: 1.4, stern: 'round', sd: 0.36, ports: 2, plank: true },
-    parts: [['h', 45.8, 52.6, 0.3, 1.2], ['f', 48.8, 13.2, 3.5, 3, { cap: 'flat' }], ['h', 58.8, 64, 0.3, 1.2], ['f', 61.6, 13.2, 3.4, 3, { cap: 'flat' }], ['b', 72.4, 76.6, 0.44, 'open', 1, { top: 9.6 }], ['m', 71, 35, 'pole', { rake: 1.6, r: 0.35, yards: [27, 3] }], ['g', 'brrange9', 74.6, 0, 0.5], ['m', 21.8, 13, 'pole'], ['o', [32.4, 43, 55, 66.6], 0.72, 8, 1], ['l', [75.4], 0, 0.6], ['v', [54.6, 57.6, 65.6, 46], 0.24, 0.7]],
+    parts: [['h', 45.8, 52.6, 0.3, 1.2], ['f', 48.8, 13.2, 3.5, 3, { cap: 'flat' }], ['h', 58.8, 64, 0.3, 1.2], ['f', 61.6, 13.2, 3.4, 3, { cap: 'flat' }], ['b', 72.4, 76.6, 0.44, 'open', 1, { top: 9.6 }], ['m', 71, 35, 'pole', { rake: 1.6, r: 0.35, yards: [27, 3] }], ['g', 'brrange9', 74.6, 0, 1.3], ['m', 21.8, 13, 'pole'], ['o', [32.4, 43, 55, 66.6], 0.72, 8, 1], ['l', [75.4], 0, 0.6], ['v', [54.6, 57.6, 65.6, 46], 0.24, 0.7]],
     guns: [['it120_50', [79.8, 17.6], 0.4], ['it120_50', [63.4, 47, 27], 0.86], ['us57_45', [69.6, 37.4, 24], 0.86], ['it450t', 37.4, 0.4]],
   },
   {
@@ -62,14 +62,14 @@ export const PLANS_LATIN: Plan[] = [
     id: 'mdias', name: 'Marcílio Dias', cls: 'Marcílio Dias class', nation: 'Brazil', type: 'DD', year: 1943, dim: [108.8, 10.6, 3], t: [1500, 2200], kts: 36.5, power: '42,800 shp, 2 shafts', crew: 190, range: '6,000 nm at 15 kts',
     blurb: 'Three destroyers of the American Mahan type built on the Ilha das Cobras at Rio, the first modern warships made in Brazil. They were ready in time to escort troops and convoys to Italy in 1944.',
     hull: { z: [0, 2.7, 61, 2.8, 64.6, 5.1, 100, 5.8], rake: 1.4, stern: 'round', sd: 0.44, sw: 0.26, ports: 1 },
-    parts: [['h', 17, 27, 0.46, 2.1], ['h', 29.6, 36, 0.4, 2.1], ['h', 42.6, 62, 0.42, 1.8], ['m', 39.8, 13, 'pole'], ['f', 47.3, 15.2, 3.2, 2.7, { cap: 'flat', rake: 0.5 }], ['f', 58.8, 15.8, 3.2, 2.7, { cap: 'flat', rake: 0.5 }], ['h', 64.6, 79.6, 0.5, 2.2, { r: 1 }], ['b', 65, 71.8, 0.56, 'usdd', 2, { top: 13 }], ['m', 63.2, 30, 'tripod', { r: 0.4, rake: 1, yards: [23, 3] }], ['g', 'mk33', 67, 0, 0.3], ['g', 'sc2', 63.2, 0, 26], ['o', [55], 0.74, 7, 0.4], ['l', [44], 0, 1]],
+    parts: [['h', 17, 27, 0.46, 2.1], ['h', 29.6, 36, 0.4, 2.1], ['h', 42.6, 62, 0.42, 1.8], ['m', 39.8, 13, 'pole'], ['f', 47.3, 15.2, 3.2, 2.7, { cap: 'flat', rake: 0.5 }], ['f', 58.8, 15.8, 3.2, 2.7, { cap: 'flat', rake: 0.5 }], ['h', 64.6, 79.6, 0.5, 2.2, { r: 1 }], ['b', 65, 71.8, 0.56, 'usdd', 2, { top: 13 }], ['m', 63.2, 30, 'tripod', { r: 0.4, rake: 1, yards: [23, 3] }], ['g', 'mk33', 67, 0, 0.3], ['g', 'sc2', 64.3, 0, 26], ['o', [55], 0.74, 7, 0.4], ['l', [44], 0, 1]],
     guns: [['us5_38o', [83.6, 76.8, 23, 13.4], 0, 0.1], ['us40t', [32.8], 0], ['us20', [73, 52, 25.6], 0.7], ['mk15q', 53, 0.0, 0.2], ['dcrail', 2.4, 0.4]],
   },
   {
     id: 'acre', name: 'Acre', cls: 'Acre class', nation: 'Brazil', type: 'DD', year: 1951, dim: [98.5, 10.7, 2.6], t: [1340, 1800], kts: 35.5, power: '34,000 shp, 2 shafts', crew: 150, range: '4,000 nm at 15 kts',
     blurb: 'Britain took over the six H-class destroyers Brazil had on order in 1939, so the Brazilians built six more themselves with American guns and engines. Steel was scarce, and the last was not finished until 1960.',
     hull: { z: [0, 2.8, 60, 2.9, 62.4, 5.4, 100, 5.9], rake: 1.4, stern: 'round', sd: 0.44, sw: 0.26, ports: 1 },
-    parts: [['h', 15, 34, 0.46, 2.1], ['m', 34.8, 11, 'pole'], ['h', 41, 46, 0.4, 2.6], ['h', 48, 61.4, 0.44, 1.8], ['f', 54.8, 13.4, 5, 3, { cap: 'cowl', rake: 0.6 }], ['h', 62.4, 79, 0.5, 2.2, { r: 1 }], ['b', 63, 70.4, 0.56, 'usdd', 2, { top: 12.4 }], ['m', 60.6, 28, 'tripod', { r: 0.4, rake: 1, yards: [21, 3] }], ['g', 'mk37', 66.4, 0, 0.3], ['g', 'sc2', 60.6, 0, 24], ['o', [51], 0.74, 7, 0.4]],
+    parts: [['h', 15, 34, 0.46, 2.1], ['m', 34.8, 11, 'pole'], ['h', 41, 46, 0.4, 2.6], ['h', 48, 61.4, 0.44, 1.8], ['f', 54.8, 13.4, 5, 3, { cap: 'cowl', rake: 0.6 }], ['h', 62.4, 79, 0.5, 2.2, { r: 1 }], ['b', 63, 70.4, 0.56, 'usdd', 2, { top: 12.4 }], ['m', 60.6, 28, 'tripod', { r: 0.4, rake: 1, yards: [21, 3] }], ['g', 'mk37', 66.4, 0, 1.1], ['g', 'sc2', 61.9, 0, 24], ['o', [51], 0.74, 7, 0.4]],
     guns: [['us5_38o', [84.4, 75.6, 18.4, 10.8], 0, 0.1], ['us40t', 29.6, 0], ['us20', [72.4, 57, 44], 0.66], ['dcrail', 2.4, 0.4]],
   },
 ];
