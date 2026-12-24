@@ -53,7 +53,7 @@ try { Object.assign(opts, JSON.parse(localStorage.getItem('sailor.opts') ?? '{}'
 const quality = (): Quality => ({ ...QUALITY[opts.preset] ?? QUALITY.high, brightness: opts.brightness, weatherFx: opts.weatherFx, wakes: opts.wakes && QUALITY[opts.preset]?.wakes !== false });
 document.documentElement.style.setProperty('--s', String(opts.scale));
 
-const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r);
+const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r, view.sea.tex);
 snd.vol = opts.volume;
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
 let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null, stp: StoresPanel | null = null, flt: FleetPanel | null = null;
@@ -241,9 +241,9 @@ const onOwn = (s: Ship, px: number, py: number) => { if (s.cls.L / view.mpp < 60
 const gl = $('#gl') as HTMLCanvasElement, ptr = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, slide = false, midX = 0, midY = 0; const start = { t: 0, x: 0, y: 0, vx: 0, vy: 0, follow: true, chase: -1 };
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
 const zoomAt = (f: number, px: number, py: number) => { const a = view.worldAt(px, py); targetMpp = view.mpp = clamp(view.mpp * f, 0.035, 160); if (!follow) { const b = view.worldAt(px, py); view.x += a.x - b.x; view.y += a.y - b.y; } };
-gl.addEventListener('pointerdown', (e) => { snd.start(); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
+gl.addEventListener('pointerdown', (e) => { snd.start(); if (mode === 'ency') room.aimAt(e.clientX, e.clientY); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
 gl.addEventListener('pointermove', (e) => {
-  const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
+  if (mode === 'ency') room.aimAt(e.clientX, e.clientY); const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (mode === 'ency') { const X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2; room.pan(X - midX, Y - midY); room.zoomBy(d / (pinch || d), X, Y); midX = X; midY = Y; } else zoomAt((pinch || d) / d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch = d; }
   else if (moved > 8) { if (mode === 'ency') { if (slide) room.pan(dx, dy); else room.swipe(dx, dy); } else if (mode !== 'menu') { follow = false; chase = -1; view.x -= dx * view.mpp; view.y += dy * view.mpp; } }
 });
