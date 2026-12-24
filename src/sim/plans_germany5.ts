@@ -67,7 +67,7 @@ export const PLANS_GERMANY5: Plan[] = [
   },
   // merchant raiders
   {
-    id: 'atlantis40', name: 'Atlantis', cls: 'Atlantis class raider', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3a3b3d, dim: [155, 18.7, 8.7], t: [7862, 17600], kts: 16, power: '7,600 bhp, 1 shaft, diesel', crew: 351, range: '60,000 nm at 10 kts', air: [['ar196', 1]],
+    id: 'atlantis40', name: 'Atlantis', cls: 'Atlantis class raider', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3a3b3d, dim: [155, 18.7, 8.7], t: [7862, 17600], kts: 16, power: '7,600 bhp, 1 shaft, diesel', crew: 351, range: '60,000 nm at 10 kts',
     blurb: 'A freighter with old battleship guns behind hinged plates, false funnels and a wardrobe of flags. In 622 days at sea she took twenty-two ships, until Devonshire caught her fuelling a submarine in November 1941. Pinguin was her sister.',
     hull: { form: 'tub', z: [0, 8, 18.6, 7.6, 18.6, 5.9, 50, 5.9, 78, 6.6, 92, 7.6, 92, 9.2, 100, 10], bow: 'raked', rake: 4, stern: 'cruiser', ports: 0, plank: true },
     parts: [
@@ -79,7 +79,7 @@ export const PLANS_GERMANY5: Plan[] = [
     guns: [['de15_45', 89.6, 0.42, 0.1], ['de15_45', 73.6, 0.74, 0.1], ['de15_45', 26, 0, 0.1], ['de15_45', 6, 0, 0.1], ['de37', 96, 0, 0.1], ['de20t', [66, 14], 0.4, 0.1], ['det2', 35, 0.8, 0.1], ['mineemc', 6.4, 0.4]], labels: { mine: 'Mine rails' },
   },
   {
-    id: 'kormoran', name: 'Kormoran', cls: 'Kormoran', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1941, side: 0x3c4044, dim: [164, 20.2, 8.5], t: [8736, 19900], kts: 18, power: '16,000 bhp, 2 shafts, diesel-electric', crew: 400, range: '70,000 nm at 10 kts', air: [['ar196', 2]],
+    id: 'kormoran', name: 'Kormoran', cls: 'Kormoran', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1941, side: 0x3c4044, dim: [164, 20.2, 8.5], t: [8736, 19900], kts: 18, power: '16,000 bhp, 2 shafts, diesel-electric', crew: 400, range: '70,000 nm at 10 kts',
     blurb: 'The largest of the raiders. On 19 November 1941 the cruiser Sydney came close alongside to question a Dutch freighter, and both ships were sunk; nobody from Sydney lived to tell of it.',
     hull: { form: 'tub', z: [0, 9.2, 9, 9.2, 9, 6.3, 30.4, 6.1, 30.4, 8.2, 59.4, 8.2, 59.4, 6, 88, 6.8, 88, 9.3, 100, 10.8], bow: 'raked', rake: 4, stern: 'cruiser', ports: 1, plank: true },
     parts: [
@@ -91,7 +91,7 @@ export const PLANS_GERMANY5: Plan[] = [
     guns: [['de15_45', 90.6, 0.44, 0.1], ['de15_45', 62.4, 0, 0.1], ['de15_45', 38, 0, 1.1], ['de15_45', 5, 0.52, 0.1], ['de37', 95, 0, 0.1], ['de20', [57, 34.6], 0.6, 0.1], ['de20', 2, 0, 0.1], ['det2', 64.6, 0.84, 0.1], ['mineemc', 10.6, 0.6]], labels: { mine: 'Mine rails' },
   },
   {
-    id: 'thor40', name: 'Thor', cls: 'Thor', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3f4346, dim: [122, 16.7, 7.1], t: [3862, 9200], kts: 18, power: '6,500 shp, 1 shaft', crew: 345, range: '40,000 nm at 10 kts', air: [['ar196', 1]],
+    id: 'thor40', name: 'Thor', cls: 'Thor', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3f4346, dim: [122, 16.7, 7.1], t: [3862, 9200], kts: 18, power: '6,500 shp, 1 shaft', crew: 345, range: '40,000 nm at 10 kts',
     blurb: 'A small banana carrier that fought three British armed liners and beat every one: Alcantara and Carnarvon Castle limped away, Voltaire sank. She burnt out at Yokohama in 1942 when the tanker beside her blew up.',
     hull: { form: 'tub', z: [0, 5.2, 24.6, 4.8, 24.6, 6.2, 60, 6.2, 90, 7.4, 90, 8.8, 100, 9.8], bow: 'raked', rake: 2.4, stern: 'cruiser', ports: 1, plank: true },
     parts: [
@@ -102,7 +102,7 @@ export const PLANS_GERMANY5: Plan[] = [
     guns: [['de15_45', 92, 0.4, 0.1], ['de15_45', 74.6, 0.62, 0.1], ['de15_45', 17.6, 0, 0.1], ['de15_45', 5, 0, 0.1], ['de37', 11.6, 0, 0.1], ['de20t', [57, 34], 0.5, 0.1], ['det2', 64, 0.8, 0.1]],
   },
   {
-    id: 'orion39', name: 'Orion', cls: 'Orion', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3a3c3e, dim: [148, 18.6, 8.2], t: [7021, 15700], kts: 13.5, power: '6,200 shp, 1 shaft', crew: 376, range: '18,000 nm at 10 kts', air: [['ar196', 1]],
+    id: 'orion39', name: 'Orion', cls: 'Orion', nation: 'Germany', type: 'PG', role: 'Auxiliary cruiser', year: 1940, side: 0x3a3c3e, dim: [148, 18.6, 8.2], t: [7021, 15700], kts: 13.5, power: '6,200 shp, 1 shaft', crew: 376, range: '18,000 nm at 10 kts',
     blurb: 'An old steamer with tired engines that laid the mines off Auckland which sank the liner Niagara and her gold. She crossed every ocean in 511 days, often towing or being nursed by her consorts.',
     hull: { form: 'tub', z: [0, 6.2, 36, 6.2, 60, 6.2, 90, 7.4, 90, 8.8, 100, 9.6], bow: 'plumb', rake: 1.4, stern: 'counter', ports: 1, plank: true },
     parts: [

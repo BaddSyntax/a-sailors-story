@@ -7,14 +7,14 @@ export const PLANS_GERMANY6: Plan[] = [
     blurb: 'The last of the big coal-burning boats before the Fleet asked for something smaller. The guns took second place to the torpedo in every German boat of the time.',
     hull: { z: [0, 1.8, 74, 1.9, 82, 3.9, 100, 4], rake: 0, bow: 'plumb', stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
     parts: [['h', 16.4, 19.6, 0.42, 2.4], ['l', [17.4], 0, 0.3], ['m', 33.6, 21, 'pole', { rake: -0.6, yards: [16, 1.6] }], ['h', 43.6, 50.4, 0.34, 1], ['f', 46.4, 7.6, 2.4, 2, { cap: 'flat' }], ['h', 62.4, 66, 0.4, 1.7], ['f', 68.2, 7.8, 2.4, 2, { cap: 'flat' }], ['b', 70.4, 75, 0.5, 'open', 1, { top: 6 }], ['m', 72, 19, 'pole', { yards: [14, 1.4] }], ['l', [74.2], 0, 0.6], ['o', [46], 0.8, 6, 0.3], ['v', [39.6, 60], 0.2, 0.4]],
-    guns: [['de88tb', 82.6, 0, 0.1], ['de88tb', 12.6, 0, 0.1], ['det1', [24.6, 54.4], 0, 0.1], ['det1', 78, 0.66, 0, { face: 75, arc: 50 }]],
+    guns: [['de88tb', 82.6, 0, 0.1], ['de88tb', 12.6, 0, 0.1], ['det1', [24.6, 54.4], 0, 0.1], ['det1', 79.8, 0.7, 0, { face: 70, arc: 32, side: 1 }], ['det1', 77.4, 0.7, 0, { face: 70, arc: 32, side: -1 }]],
   },
   {
     id: 'v1', name: 'V 1', cls: 'V 1 class', nation: 'Germany', type: 'DD', role: 'Torpedo boat', year: 1912, dim: [71.1, 7.6, 3.1], t: [569, 697], kts: 32, power: '17,000 shp, 2 shafts', crew: 74, range: '1,190 nm at 17 kts',
     blurb: 'Made smaller to turn inside the battle line, and disliked at once: the men called them cripples, because they were wet and rolled badly. The next groups went back to the old size.',
     hull: { z: [0, 2, 76, 2, 83, 3.7, 100, 3.4], rake: 0, bow: 'plumb', stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
     parts: [['h', 18.4, 21.2, 0.42, 2.4], ['l', [19.4], 0, 0.3], ['m', 33.6, 18.4, 'pole', { rake: -0.8, yards: [14, 1.6] }], ['h', 50.6, 54.8, 0.34, 0.9], ['f', 52.8, 7.4, 2.5, 2, { cap: 'flat' }], ['h', 62.4, 65.2, 0.4, 1.5], ['f', 67, 7.4, 2.5, 2, { cap: 'flat' }], ['b', 68.8, 73, 0.5, 'open', 1, { top: 5.8 }], ['m', 69.6, 16, 'pole', { yards: [12, 1.4] }], ['l', [71.8], 0, 0.6], ['o', [35.4], 0.78, 6, 0.3], ['v', [39.2, 59.6], 0.2, 0.4]],
-    guns: [['de88tb', 85, 0, 0.1], ['de88tb', 11.6, 0, 0.1], ['det1', [27, 46], 0, 0.1], ['det1', 77.6, 0.68, 0, { face: 75, arc: 50 }]],
+    guns: [['de88tb', 85, 0, 0.1], ['de88tb', 11.6, 0, 0.1], ['det1', [27, 46], 0, 0.1], ['det1', 78.9, 0.7, 0, { face: 70, arc: 32, side: 1 }], ['det1', 76.5, 0.7, 0, { face: 70, arc: 32, side: -1 }]],
   },
   {
     id: 's49', name: 'S 49', cls: 'S 49 class', nation: 'Germany', type: 'DD', role: 'Torpedo boat', batch: ['v29', 'Mobilisation type', 'Bigger bridge and forward funnel, and three 10.5 cm guns in place of the 8.8 cm.'], year: 1917, dim: [79.6, 8.4, 2.8], t: [802, 1074], kts: 34, power: '24,000 shp, 2 shafts', crew: 85, range: '1,605 nm at 17 kts',
@@ -35,7 +35,7 @@ export const PLANS_GERMANY6: Plan[] = [
     blurb: 'Built round turbines ordered by Russia for her Novik type and seized in August 1914. B 98 carried the mail to the interned fleet at Scapa Flow and was seized there herself the day the others were scuttled.',
     hull: { z: [0, 2.3, 76, 2.4, 82, 4.3, 100, 4.6], rake: 0, bow: 'plumb', stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
     parts: [['h', 15.6, 19.4, 0.42, 2.6, { r: 1 }], ['l', [17.6], 0, 0.6], ['m', 22, 24, 'pole', { rake: -0.8, yards: [18, 2] }], ['h', 30.6, 32.4, 0.24, 2.4], ['h', 40.6, 47, 0.36, 0.9], ['f', 43.6, 9.2, 2.6, 2.2, { cap: 'flat' }], ['h', 55, 59.4, 0.4, 1.2], ['f', 57.4, 9.2, 3.2, 2.2, { cap: 'flat' }], ['h', 63.6, 69, 0.42, 1.9], ['f', 71, 9.2, 2.6, 2.2, { cap: 'flat' }], ['b', 73, 77.2, 0.52, 'open', 1, { top: 7.6 }], ['m', 74, 21, 'pole', { yards: [16, 2] }], ['l', [76.6], 0, 0.6], ['o', [64.6], 0.8, 6.5, 0.3], ['v', [51.6, 61], 0.24, 0.4]],
-    guns: [['de105_45', [86, 49.4, 13], 0, [0.1, 0.1, 0.1]], ['de105_45', 53.2, 0, 0.1], ['det2', [26.4, 36.4], 0, 0.1], ['det1', 80, 0.66, 0, { face: 75, arc: 50 }], ['minexvii', 5, 0.6]], labels: { mine: 'Mine rails' },
+    guns: [['de105_45', [86, 49.4, 13], 0, [0.1, 0.1, 0.1]], ['de105_45', 53.2, 0, 0.1], ['det2', [26.4, 36.4], 0, 0.1], ['det1', 80.8, 0.7, 0, { face: 70, arc: 32, side: 1 }], ['det1', 79, 0.7, 0, { face: 70, arc: 32, side: -1 }], ['minexvii', 5, 0.6]], labels: { mine: 'Mine rails' },
   },
   {
     id: 'albatross07', name: 'SMS Albatross', cls: 'Nautilus class, second ship', nation: 'Germany', type: 'PG', role: 'Minelayer', year: 1908, dim: [100.9, 11.2, 4.4], t: [2208, 2506], kts: 20, power: '6,600 ihp, 2 shafts, triple expansion', crew: 208, range: '3,680 nm at 9 kts',
