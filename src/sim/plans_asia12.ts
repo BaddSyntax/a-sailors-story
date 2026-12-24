@@ -7,7 +7,7 @@ export const PLANS_ASIA12: Plan[] = [
     blurb: 'The first missile boat in the world, a wooden torpedo boat with two hangars bolted to her deck. In October 1967 Egyptian boats of this type sank the destroyer Eilat, the first ship ever lost to missiles from another vessel.',
     num: '21', hull: { z: [0, 1.7, 50, 1.9, 100, 2.5], rake: 1, bow: 'raked', stern: 'transom', form: 'dd', ports: 0, sw: 0.11, run: 0.5, ent: 0.64, flare: 0.61, full: 1.75, bilge: 0.2 },
     parts: [['h', 38, 60, 0.44, 1.9, { ch: 0.6 }], ['b', 44, 55, 0.42, 'open', 1, { top: 5.2 }], ['m', 40, 9.4, 'lattice', { at: 8.8, r: 0.7, legs: 0.7 }], ['g', 'squaretie', 40, 0, 9.2]],
-    guns: [['ru25t', 74, 0, 0.05], ['ssn2', 19.6, 0.72, 0.05, { z: 1.85, face: 2, arc: 2 }]],
+    guns: [['ru25t', 74, 0, 0.05], ['ssn2', 19.6, 0.72, 0.05, { z: 1.85, face: 2 }]],
   },
   {
     id: 'kron122', name: 'BO-270', cls: 'Kronshtadt class, Project 122bis', nation: 'USSR', type: 'PG', role: 'Submarine chaser', year: 1947, dim: [52, 6.5, 2.2], t: [300, 330], kts: 18, power: '3,300 bhp diesel, 3 shafts', crew: 40, range: '3,500 nm at 14 kts',

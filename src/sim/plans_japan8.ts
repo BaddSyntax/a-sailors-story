@@ -70,13 +70,13 @@ export const PLANS_JAPAN8: Plan[] = [
     blurb: 'Ninety people run her from one round control room, half the crew of an older ship of the size. Australia chose an enlarged version for its own fleet in 2025.',
     num: ['1', { ink: 'grey', shadow: 0 }], smooth: 1, hull: { z: [0, 5.4, 50, 5.6, 72, 6, 76, 7, 100, 8.4], rake: 7, bow: 'raked', stern: 'transom', ports: 0, bilge: 0.55 },
     parts: [['p', 11, 7], ['h', 23, 40, 0.97, 6.8, { lean: 1.3 }], ['h', 40, 50, 0.97, 4.4, { lean: 0.9 }], ['h', 50, 69, 0.97, 6.6, { lean: 1.3, ch: 3 }], ['b', 59, 68, 0.76, 'mod', 1, { top: 15.4 }], ['h', 53, 59, 0.56, 5.4, { ch: 1.8, lean: 1.2 }], ['g', 'opy2', 59.4, 0.24, 3.2, 45], ['g', 'opy2', 52.4, 0.26, 1.6, 135], ['f', 44.8, 16, 7.4, 6, { cap: 'box' }], ['m', 56, 32, 'tower', { r: 1.1, at: 30, yards: [] }], ['g', 'cnsat', 63.4, 0.36, 0.2], ['g', 'ops20', 65.6, 0, 0.4], ['g', 'srboc', 71, 0.6, 0.1]],
-    guns: [['us5_62', 84, 0, 0.05], ['searam', 36.6, 0, 0.1], ['ssm1b', 48.4, 0.26, 0.05, { side: 1, face: 90 }], ['mk32', 42, 0.9, 0.05]],
+    guns: [['us5_62', 84, 0, 0.05], ['searam', 36.6, 0, 0.1], ['ssm1b', 48.4, 0.26, 0.05, { side: 1, face: 90 }], ['ssm1b', 50.6, 0.26, 0.05, { side: -1, face: 90 }], ['mk32', 42, 0.9, 0.05]],
   },
   {
     id: 'hayabusa02', name: 'Hayabusa (2002)', cls: 'Hayabusa class (2001)', nation: 'Japan', type: 'PG', role: 'Missile boat', year: 2002, dim: [50.1, 8.4, 1.5], t: [200, 240], kts: 46, power: '16,200 shp gas turbine, 3 water jets, 3 shafts', crew: 21, range: '700 nm at 36 kts',
     blurb: 'Built after two unknown trawlers outran the Japanese navy in the Sea of Japan in March 1999. Three water jets drive her at forty-six knots, with four missiles aft and a Super Rapid gun forward.',
     num: '824', smooth: 1, hull: { z: [0, 2.6, 60, 2.8, 100, 4.2], rake: 3.6, bow: 'raked', stern: 'transom', ports: 0, sw: 0.24, run: 0.38, ent: 0.6, flare: 0.54, bilge: 0.2 },
     parts: [['h', 26, 60, 0.7, 2.3, { lean: 0.4 }], ['b', 46, 59, 0.62, 'mod', 1, { top: 7.4 }], ['h', 29, 38, 0.46, 1.2], ['m', 43.4, 14, 'tower', { r: 1.3, yards: [11.4, 1.8] }], ['g', 'ops18', 43.4, 0, 14.2], ['g', 'mirador', 51.4, 0, 0.3], ['g', 'srboc', 21, 0.6, 0.1]],
-    guns: [['it76sr', 73.4, 0, 0.05], ['ssm1b', 11.4, 0, 0.05, { face: 160 }]],
+    guns: [['it76sr', 73.4, 0, 0.05], ['ssm1b', 11.4, 0, 0.05]],
   },
 ];
