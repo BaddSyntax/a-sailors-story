@@ -231,7 +231,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'First cruiser in the world driven by turbines, built alongside three piston-engined sisters to settle the argument. She won it above fourteen knots, and later ran the guns at the Narrows of the Dardanelles.',
     hull: { z: [0, 4.2, 21, 4, 21, 3, 71, 3.2, 71, 4.7, 100, 5.7], rake: 1, stern: 'round', ports: 2, sd: 0.26, ent: 0.5, plank: false },
     parts: [['h', 22, 70, 0.4, 1.5, { deck: 1 }], ['h', 15, 16.6, 0.3, 1.8], ['b', 74.2, 78.4, 0.46, 'open', 2, { top: 11.2 }], ['f', 45.6, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['f', 55, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['f', 63.6, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['m', 73.4, 33.6, 'pole', { rake: 3, yards: [18, 6, 27, 4.4] }], ['m', 21, 34, 'pole', { rake: 2.4, yards: [17.6, 6, 26.8, 4.6] }], ['o', [34, 40.4], 0.8, 8.5, 1.3], ['o', [59.3, 66], 0.8, 7.5, 1.3], ['v', [26.6, 48.8, 58.4, 67.6], 0.2, 0.5], ['l', [15.8], 0, 0.3]],
-    guns: [['uk4_40', [84, 12], 0, 0.2], ['uk4_40', [25, 36.8, 46.4, 56, 70], 0.64, [0.1, -0.7, 0.1, 0.1, 0.1]], ['uk47mm', [31, 51, 62], 0.8, 0.1], ['uk47mm', 90, 0.4, 0.1], ['uk18s', [41.6], 0.74, 0.1]],
+    guns: [['uk4_40', [84, 12], 0, 0.2], ['uk4_40', [25, 36.8, 46.4, 56, 70], 0.64, [0.1, -0.5, 0.1, 0.1, 0.1]], ['uk47mm', [31, 51, 62], 0.8, 0.1], ['uk47mm', 90, 0.4, 0.1], ['uk18s', [41.6], 0.74, 0.1]],
   },
   {
     id: 'patrol06', name: 'HMS Patrol', cls: 'Pathfinder class', nation: 'Britain', type: 'CL', role: 'Scout cruiser', year: 1906, dim: [115.5, 11.8, 4.2], t: [2900, 3000], kts: 25, power: '16,500 ihp, 2 shafts, triple expansion', crew: 268, arm: [51, 38, 0],

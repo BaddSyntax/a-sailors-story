@@ -50,7 +50,7 @@ export const PLANS_USA_OLD: Plan[] = [
     blurb: 'The second and last try at stacking 8-inch turrets on the 12-inch, with two more of them on the beam. Two of the class were sunk by Army bombers in the tests of 1923.',
     hull: { z: [0, 6.2, 50, 6.2, 100, 7.6], bow: 'ram', rake: 2.6, stern: 'round', ports: 1, sd: 0.28 },
     parts: [['h', 30.4, 68.4, 0.46, 2.6, { deck: 1 }], ['b', 30.6, 34.4, 0.3, 'open', 1, { top: 13 }], ['b', 62.8, 68.4, 0.34, 'open', 2, { top: 15 }], ['f', 44, 23.2, 3.1, 3.1, { base: 1 }], ['f', 51.7, 23.2, 3.1, 3.1, { base: 1 }], ['f', 59.4, 23.2, 3.1, 3.1, { base: 1 }], ['m', 32.4, 41.5, 'fight', { at: 23, r: 1.8, yards: [32, 4] }], ['m', 66.4, 41.5, 'fight', { at: 23, r: 1.8, yards: [32, 4] }], ['k', 45.4, 0.56, 10, 5, 0.4], ['o', [39.6, 48, 55], 0.34, 10, 0.8], ['v', [47.8, 55.6], 0.12, 0.6]],
-    guns: [['us12_40t', [25, 73.6], 0, [-0.8, -0.8]], ['us8_45t', 25.7, 0, 0, { z: 9.8 }], ['us8_45t', 73, 0, 0, { z: 10.3 }], ['us8_45t', [59.5], 0.7, 0.4], ['us6_50c', [34.5, 39.6, 46, 52, 64, 70]], ['us3_50', [38, 42, 46, 50], 0.84, 0.1], ['us3_50c', [10, 88]], ['uk18t', [82], 0.6]],
+    guns: [['us12_40t', [25, 73.6], 0, [-0.5, -0.4]], ['us8_45t', 25.7, 0, 0, { z: 9.3 }], ['us8_45t', 73, 0, 0, { z: 9.9 }], ['us8_45t', [59.5], 0.7, 0.4], ['us6_50c', [34.5, 39.6, 46, 52, 64, 70]], ['us3_50', [38, 42, 46, 50], 0.84, 0.1], ['us3_50c', [10, 88]], ['uk18t', [82], 0.6]],
   },
   {
     id: 'connecticut', name: 'USS Connecticut', cls: 'Connecticut class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1906, paint: 'white', dim: [139.1, 23.4, 7.5], t: [16000, 17666], kts: 18, power: '16,500 ihp, 2 shafts, triple expansion', crew: 827, arm: [279, 76, 305],

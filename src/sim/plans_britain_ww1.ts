@@ -210,7 +210,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     blurb: 'Built to hunt commerce raiders across empty oceans with seven 7.5-inch guns. Their size and calibre set the limits for cruisers in the Washington Treaty of 1922.',
     hull: { z: [0, 5.3, 28.4, 5.2, 28.4, 7.6, 100, 7.9], rake: 1, stern: 'round', ports: 2, plank: true, tumble: 0.06 },
     parts: [['h', 23.6, 28.4, 0.3, 2.3], ['h', 30, 66, 0.4, 1.4, { deck: 1 }], ['h', 45, 48.4, 0.3, 2.6], ['h', 66, 81, 0.44, 2.4, { deck: 1, r: 1 }], ['h', 67.4, 72.4, 0.44, 2.6], ['b', 67.6, 72.2, 0.44, 'open', 2, { top: 16.4 }], ['f', 53.4, 20.6, 5.4, 4, { rake: 1.4, base: 1, cap: 'clinker' }], ['f', 63.2, 20.6, 6.6, 4.2, { rake: 1.4, base: 1, cap: 'clinker' }], ['m', 68.6, 44.4, 'tripod', { rake: 3.4, at: 24, r: 1.9, legs: 3, yards: [34, 4] }], ['m', 40.6, 39.4, 'pole', { rake: 3.6, yards: [31, 3] }], ['k', 41.6, 0, 9, -8], ['l', [46.6], 0, 0.4], ['t', [52, 54.6], 0.24, 1, 5], ['l', [52, 54.6], 0.24, 0.2], ['g', 'brrange9', 70.8, 0, 0.5], ['o', [36, 43.6], 0.5, 11, 0.6], ['o', [57.6, 65], 0.8, 9, 1], ['v', [50, 59], 0.24, 0.5], ['w', 90, 0.9]],
-    guns: [['uk75_45', [83.6, 74.8, 31.6, 13.6], 0, [0.2, 0.2, 0.1, 0.2]], ['uk75_45', [21], 0, 0.2], ['uk75_45', 58.6, 0.78, -0.7], ['uk4_45h', [47.6, 34], 0.5], ['ukt1b', [79, 39], 0.6]],
+    guns: [['uk75_45', [83.6, 74.8, 31.6, 13.6], 0, [0.2, 0.2, 0.1, 0.2]], ['uk75_45', [21], 0, 0.2], ['uk75_45', 58.6, 0.78, 0.3], ['uk4_45h', [47.6, 34], 0.5], ['ukt1b', [79, 39], 0.6]],
   },
   {
     id: 'swift07', name: 'HMS Swift', cls: 'Swift', nation: 'Britain', type: 'DD', role: 'Flotilla leader', year: 1910, dim: [107.8, 10.4, 3.2], t: [2170, 2390], kts: 35, power: '30,000 shp, 4 shafts', crew: 126, range: '2,335 nm at 15 kts',

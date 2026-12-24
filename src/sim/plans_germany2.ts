@@ -85,7 +85,7 @@ export const PLANS_GERMANY2: Plan[] = [
     blurb: 'Raiding off Brazil she took seventeen ships in three months and outran every cruiser sent after her. On 4 November 1914 she blew up without warning; the survivors sailed home in a captured steamer and told nobody else.',
     hull: { z: [0, 3.9, 31, 4, 31, 5.2, 66, 5.4, 78, 6.6, 100, 8], rake: 1, stern: 'round', sd: 0.36, ports: 2, plank: true },
     parts: [['h', 15.4, 30.6, 0.62, 2.2, { deck: 1 }], ['h', 21, 26.4, 0.36, 2], ['m', 28.4, 42, 'pole', { yards: [29.4, 4] }], ['h', 33, 68, 0.36, 1.6, { deck: 1 }], ['f', 42.2, 17.3, 3.6, 3, { cap: 'flat', base: 0.6 }], ['f', 49.7, 17.3, 3.6, 3, { cap: 'flat', base: 0.6 }], ['f', 57.2, 17.3, 3.6, 3, { cap: 'flat', base: 0.6 }], ['f', 64.7, 17.3, 3.6, 3, { cap: 'flat', base: 0.6 }], ['h', 68.4, 77.6, 0.44, 3, { r: 1 }], ['b', 68.8, 75, 0.46, 'open', 1, { top: 12.4 }], ['m', 69.6, 42, 'pole', { yards: [29.4, 4] }], ['g', 'derange4', 76.4, 0, 0.4], ['o', [34.6, 53.6, 61], 0.62, 9, 0.8], ['l', [29.6], 0, 1], ['l', [71.4], 0, 0.8], ['v', [32, 40, 46], 0.3, 0.5]],
-    guns: [['de105_45', [84.6, 17.8], 0.3], ['de105_45', [66, 51.6, 44, 29], 0.97], ['det1b', 60, 0.6]],
+    guns: [['de105_45', [84.6, 17.8], 0.3], ['de105_45', 66, 0.92], ['de105_45', [51.6, 44, 29], 0.97], ['det1b', 60, 0.6]],
   },
   {
     id: 'graudenz', name: 'SMS Graudenz', cls: 'Graudenz class', nation: 'Germany', type: 'CL', year: 1917, dim: [142.7, 13.8, 5.8], t: [4912, 6382], kts: 28, power: '29,000 shp, 2 shafts', crew: 385, range: '5,500 nm at 12 kts', arm: [60, 50, 50],
