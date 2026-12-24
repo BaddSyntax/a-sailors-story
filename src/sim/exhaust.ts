@@ -13,7 +13,7 @@ export function exhaust(c: ShipClass): Exhaust | null {
   if (k === 'nuclear') e = null; else if (k === 'gas turbine') e = { col: [0.34, 0.3, 0.25], dens: 0.055, steam: 0, surge: 0.05 }; else if (k === 'petrol') e = { col: [0.36, 0.38, 0.42], dens: 0.06, steam: 0, surge: 0.08 };
   else if (k === 'diesel') e = { col: h ? [0.1, 0.1, 0.105] : [0.23, 0.245, 0.27], dens: h ? 0.2 : 0.12, steam: 0, surge: 0.25 };
   else if (k === 'reciprocating' || y < 1919) e = { col: [0.115, 0.1, 0.085], dens: y < 1919 ? 0.3 : 0.24, steam: y < 1890 ? 0.62 : y < 1919 ? 0.52 : 0.4, surge: 0.35 };
-  else if (h) e = { col: [0.06, 0.055, 0.05], dens: 0.38 + 0.2 * h, steam: 0.04, surge: 0.3 }; else if (y < 1956) e = { col: [0.17, 0.16, 0.15], dens: 0.17, steam: 0.2, surge: 0.35 };
+  else if (h) e = { col: [0.06, 0.055, 0.05], dens: 0.45 + 0.35 * h, steam: 0.04, surge: 0.3 }; else if (y < 1956) e = { col: [0.17, 0.16, 0.15], dens: 0.17, steam: 0.2, surge: 0.35 };
   else e = { col: [0.27, 0.255, 0.24], dens: 0.11, steam: 0.08, surge: 0.2 };
   known.set(c.id, e); return e;
 }

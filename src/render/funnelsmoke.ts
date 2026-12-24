@@ -11,9 +11,9 @@ export function funnelSmoke(P: Particles, c: ShipClass, funnels: number[][], at:
   acc += dt * clamp(d.over / (s * 1.5), 1.5, 7) * far * d.rich; let n = Math.min(4, Math.floor(acc)); acc %= 1;
   for (; n > 0; n--) for (const f of funnels) {
     const p = at(f[0] + (R() - 0.5) * s, f[1] + (R() - 0.5) * s), o = () => ({ z: f[2] ?? 0, vx: d.vx + (R() - 0.5) * 1.2, vy: d.vy + (R() - 0.5) * 1.2, vz: 2.2 + R() * 1.8, drag: 0.75, spin: (R() - 0.5) * 0.5 }), k = 0.75 + R() * 0.5;
-    if (smoke > 0.012) P.add(PK.SMOKE, p.x, p.y, s * 0.8 * grow, s * (4.5 + smoke * 7) * k * grow, 5 + smoke * 16 + R() * 5, e.col.map((q) => q * (0.85 + R() * 0.3)) as [number, number, number], smoke * k, o());
+    if (smoke > 0.012) P.add(PK.SMOKE, p.x, p.y, s * 0.8 * grow, s * (4.5 + smoke * 11) * k * grow, 5 + smoke * 24 + R() * 5, e.col.map((q) => q * (0.85 + R() * 0.3)) as [number, number, number], smoke * k, o());
     // Steam is thick as it leaves and gone within a few lengths of the funnel.
-    if (steam > 0.02) P.add(PK.SMOKE, p.x, p.y, s * 0.7 * grow, s * 4.2 * k * grow, 2.6 + steam * 4 + R() * 1.6, [0.78, 0.79, 0.8], steam * k, o());
+    if (steam > 0.02) P.add(PK.SMOKE, p.x, p.y, s * 0.7 * grow, s * 4.2 * k * grow, 2.6 + steam * 4 + R() * 1.6, [0.56, 0.57, 0.585], steam * 0.8 * k, o());
   }
   return acc;
 }
