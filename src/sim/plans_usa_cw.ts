@@ -21,7 +21,7 @@ export const PLANS_USA_CW: Plan[] = [
     blurb: 'A Cleveland class light cruiser with a Talos battery built over her stern and her forward guns left alone. Sisters fitted as flagships gave up two of those turrets for a bigger bridge.',
     hull: { z: [0, 7.6, 30, 6.9, 68, 6.8, 100, 9], stern: 'transom', sd: 0.6, sw: 0.4, rake: 2.6, ports: 1, plank: false },
     parts: [['h', 19.4, 46, 0.6, 5.2], ['h', 46, 71.6, 0.6, 3.6], ['h', 25.6, 34, 0.4, 3.2], ['g', 'spg49', 23.6, 0, 0.6], ['h', 25.8, 28, 0.2, 3], ['g', 'spg49', 26.9, 0, 0.2], ['m', 33, 26, 'tower', { at: 25, r: 2.2, yards: [] }], ['g', 'sps30', 33, 0, 26.2], ['m', 42.6, 39, 'lattice', { at: 38.6, r: 3.4, k: 0.55, yards: [] }], ['m', 45, 46, 'pole', { yards: [41, 3] }], ['g', 'sps37a', 41.4, 0, 39], ['f', 46.4, 24, 5, 4, { rake: 0.7, cap: 'slant' }], ['f', 54, 24.6, 5, 4, { rake: -0.4, cap: 'slant' }], ['h', 54.2, 67, 0.5, 3.2], ['b', 56, 66, 0.42, 'us', 2, { top: 18.8 }], ['g', 'mk37_25', 59.6, 0, 1.6], ['g', 'mk34_13', 64, 0, 0.4], ['m', 56.6, 40, 'lattice', { at: 33.4, r: 2.6, k: 0.6, yards: [35, 3.6] }], ['g', 'sps10', 57.6, 0, 33.8], ['o', [50, 42], 0.82, 9, 0.6], ['w', 88, 1]],
-    guns: [['us6_47', [82.4, 76], 0, [0.6, 3.6]], ['talos', 14.8, 0, 0.1], ['us5_38t', 70.2, 0, 0.3], ['us5_38t', 61, 0.78, 0.3]],
+    guns: [['us6_47', [82.4, 76], 0, [0.6, 3.6]], ['talos', 14.8, 0, 0.1], ['us5_38t', 70.2, 0, 0.3], ['us5_38t', 61, 0.82, 0.3]],
   },
   {
     id: 'northampton61', name: 'USS Northampton', num: '1', cls: 'Northampton', nation: 'USA', type: 'CL', role: 'Command cruiser', year: 1961, dim: [206.5, 21.3, 7.3], t: [12429, 17049], kts: 32.8, power: '120,000 shp, 4 shafts', crew: 1635, range: '7,000 nm at 20 kts', arm: [152, 64, 25],

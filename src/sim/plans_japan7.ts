@@ -35,7 +35,7 @@ export const PLANS_JAPAN7: Plan[] = [
     blurb: 'Built to lay anti-submarine nets as well as mines, with a long derrick over the working deck. She spent the war escorting convoys, and a submarine sank her on the last day of August 1944.',
     hull: { z: [0, 4.3, 20, 3.8, 60, 3.8, 70, 5, 100, 5.9], rake: 2.4, bow: 'raked', stern: 'cruiser', ports: 2 },
     parts: [['h', 29, 48, 0.5, 1.4], ['h', 48, 60, 0.6, 1.6], ['h', 63, 71, 0.6, 1.8, { r: 1 }], ['b', 63.4, 70.6, 0.62, 'ijn', 1, { top: 10.2 }], ['g', 'jprange3', 65.2, 0, 0.6], ['f', 54.8, 12.4, 3, 2.4, { rake: 0.6 }], ['m', 21.4, 17.6, 'pole', { rake: 0.8 }], ['k', 21, 0, 4, 10, 0.4], ['m', 61.6, 23.4, 'tripod', { legs: 1.4, yards: [17, 2.6] }], ['l', [49.4], 0, 2.6], ['o', [35, 45], 0.84, 7, 1], ['v', [51.6, 58], 0.4, 0.35]],
-    guns: [['jp12_45', 81.6, 0, 0.05], ['jp12_45', [39.4, 31], 0, 0.05], ['jp13t', 74.4, 0, 0.5], ['jpmine', [5, 11], 0.6], ['jprail', 1.8, 0.3]], labels: { mine: 'Mine rails' },
+    guns: [['jp12_45', 81.6, 0, 0.05], ['jp12_45', [39.4, 31], 0, 0.05], ['jp13t', 74.4, 0, 0.5], ['jpmine', [5, 11], 0.6], ['jprail', 3, 0.3]], labels: { mine: 'Mine rails' },
   },
   {
     id: 'kamome', name: 'Tsubame', cls: 'Tsubame class', nation: 'Japan', type: 'PG', role: 'Light minelayer', year: 1929, dim: [65.5, 7.2, 2.1], t: [450, 502], kts: 19, power: '2,500 ihp, 2 shafts, triple expansion', crew: 56, range: '1,500 nm at 10 kts',

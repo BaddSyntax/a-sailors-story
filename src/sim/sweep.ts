@@ -5,13 +5,15 @@ import { SWEEPS } from './sweeps.ts';
 
 /* Room for training mounts on ships built from plans. A turret may sweep into nothing: houses are cut back
    from it where the plan allows, and what cannot be cut is reported by plancheck. */
-interface Body { back: number; fore: number; half: number; lo: number; hi: number; r: number; known: boolean }
+interface Body { back: number; fore: number; half: number; lo: number; hi: number; r: number; /** radius of the ring it stands on */ foot: number; known: boolean }
 const table = new Map<string, Body>();
 export function bodyOf(w: string): Body {
-  if (!table.size) for (const l of SWEEPS.trim().split('\n')) { const [id, ...v] = l.split(' '), [back, fore, half, lo, hi] = v.map(Number); table.set(id, { back, fore, half, lo, hi, r: Math.max(Math.hypot(Math.max(back, fore), half * 0.55), half), known: true }); }
-  let b = table.get(w); if (!b) { const s = WEAPONS[w].size; table.set(w, (b = { back: s * 0.8, fore: s * 0.7, half: s * 0.5, lo: 0.3, hi: Math.max(1.6, s * 0.4), r: s * 0.85, known: false })); } return b;
+  if (!table.size) for (const l of SWEEPS.trim().split('\n')) { const [id, ...v] = l.split(' '), [back, fore, half, lo, hi, foot] = v.map(Number); table.set(id, { back, fore, half, lo, hi, foot, r: Math.max(Math.hypot(Math.max(back, fore), half * 0.55), half), known: true }); }
+  let b = table.get(w); if (!b) { const s = WEAPONS[w].size; table.set(w, (b = { back: s * 0.8, fore: s * 0.7, half: s * 0.5, lo: 0.3, hi: Math.max(1.6, s * 0.4), r: s * 0.85, foot: s * 0.5, known: false })); } return b;
 }
-const DEG = Math.PI / 180, GAP = 0.12, isHull = (m: MountDef) => { const k = WEAPONS[m.w]; return m.z < 0 || (k.kind === 'torp' && k.size < 1); }, cased = (w: string) => /\d[a-z]*c$/.test(w) && WEAPONS[w].kind === 'gun';
+/** Radius of the barbette or stand under a big gun: a hand wider than the ring of the mount. */
+export const barbette = (w: string) => { const k = WEAPONS[w], b = bodyOf(w), rule = k.size * (k.kind === 'gun' && k.cal > 200 ? 0.6 : 0.52); return b.known ? Math.max(rule * 0.8, Math.min(b.foot + 0.1, b.half + 0.1)) : rule; };
+const DEG = Math.PI / 180, GAP = 0.25, isHull = (m: MountDef) => { const k = WEAPONS[m.w]; return m.z < 0 || (k.kind === 'torp' && k.size < 1); }, cased = (w: string) => /\d[a-z]*c$/.test(w) && WEAPONS[w].kind === 'gun';
 /** Does the mount turn at all? Launchers in fixed racks, rails and throwers do not. */
 export const trains = (w: string) => { const q = WEAPONS[w]; return q.kind === 'gun' || !!q.train; };
 /** Bearings a mount passes through, at rest first. */
@@ -44,7 +46,7 @@ export function settle(l: Layout, mounts: MountDef[]): boolean {
       if (s.round && Math.abs(m.y - s.y) < 0.5) continue; const wide = Math.max(s.h0, s.h1), inside = Math.abs(m.y - s.y) < wide * 0.9 && (fore ? m.x > s.x1 - len * 0.35 : m.x < s.x0 + len * 0.35);
       const recess = () => { // A hollow in the side wall.
         const side = Math.sign(m.y - s.y); let r = 0; for (const [c, n] of bs) for (const a of [-1, 1]) for (const u of [-b.back, b.fore]) { const v = a * Math.min(b.half, Math.sqrt(Math.max(0, b.r * b.r - u * u))), y = -u * n + v * c; if (-side * y > 0.2) r = Math.max(r, Math.hypot(u, v)); } r = Math.min(b.r, Math.max(r, b.half)) + GAP;
-        const deep = r - (Math.abs(m.y - s.y) - wide); if (deep > wide - 0.3 || on.some(([x, y, q]) => Math.hypot(x - m.x, y - m.y) < r + q)) return false; const bites = [...(s.bites ?? []), [m.x, m.y, r] as [number, number, number]]; if (hits(m, b, { ...s, bites }, bs)) return false; s.bites = bites; return true;
+        const deep = r - (Math.abs(m.y - s.y) - wide); if (deep > wide - 0.2 || on.some(([x, y, q]) => Math.hypot(x - m.x, y - m.y) < r + q)) return false; const bites = [...(s.bites ?? []), [m.x, m.y, r] as [number, number, number]]; if (hits(m, b, { ...s, bites }, bs)) return false; s.bites = bites; return true;
       };
       const shorten = () => { // The end wall moves back.
         const most = Math.min(5, len * 0.45), keep = fore ? Math.max(s.x1 - most, ...on.map(([x, , r]) => Math.min(s.x1, x + r))) : Math.min(s.x0 + most, ...on.map(([x, , r]) => Math.max(s.x0, x - r))), t = { ...s }, w = (s.h1 - s.h0) / len;
@@ -55,9 +57,13 @@ export function settle(l: Layout, mounts: MountDef[]): boolean {
   }
   return did;
 }
-/** Tells whether a turret or a set of tubes passes through a point at this height: no rails there. */
+/** Tells whether a turret or a set of tubes passes through a point at this height, or a light mount lies there at rest: no rails there. */
 export function sweeper(mounts: MountDef[]): (x: number, y: number, z: number) => boolean {
-  const ms = turning(mounts).map((m) => ({ m, b: bodyOf(m.w), bs: bearings(m) })).filter((q) => q.b.r > 2.2 && trains(q.m.w)); return (x, y, z) => ms.some(({ m, b, bs }) => Math.hypot(x - m.x, y - m.y) < b.r + 0.2 && z + 1.05 > m.z + b.lo - 0.05 && z < m.z + b.hi && swept(b, m, x - m.x, y - m.y, bs, 0.2));
+  const ms = turning(mounts).map((m) => ({ m, b: bodyOf(m.w), bs: bodyOf(m.w).r > 2.2 && trains(m.w) ? bearings(m) : bearings(m).slice(0, 1) })); return (x, y, z) => ms.some(({ m, b, bs }) => Math.hypot(x - m.x, y - m.y) < b.r + 0.2 && z + 1.05 > m.z + b.lo - 0.05 && z < m.z + b.hi && swept(b, m, x - m.x, y - m.y, bs, 0.2));
+}
+/** Tells whether something of radius `r` between two heights would stand in the way of any mount. */
+export function crosser(mounts: MountDef[]): (x: number, y: number, z0: number, z1: number, r: number) => boolean {
+  const ms = turning(mounts).map((m) => ({ m, b: bodyOf(m.w), bs: bearings(m, 15) })); return (x, y, z0, z1, r) => ms.some(({ m, b, bs }) => z1 > m.z + 0.1 && z0 < m.z + b.hi && Math.hypot(x - m.x, y - m.y) < b.r + r && (z1 > m.z + b.lo + 0.1 ? swept(b, m, x - m.x, y - m.y, bs, r) : Math.hypot(x - m.x, y - m.y) < b.foot + r));
 }
 type Clash = [number, string, MountDef?];
 const lite = (w: string) => WEAPONS[w].kind === 'dc', DIP = 0.15;
@@ -69,7 +75,7 @@ export function trouble(l: Layout, m: MountDef, ms: MountDef[]): Clash[] {
   for (const o of ms) {
     if (o === m) continue; const e = bodyOf(o.w), d = Math.hypot(o.x - m.x, o.y - m.y); if (d > b.r + e.r + 1 || (d < 1.6 && Math.abs(o.z - m.z) > 1.5)) continue;
     // The barbette or stand of a higher mount.
-    const kw = WEAPONS[o.w], big = kw.kind === 'gun' && kw.cal > 100 && kw.size > 2.9, R = big ? kw.size * (kw.cal > 200 ? 0.6 : 0.52) : 0.5, foot = l.foot(o.x, o.y, R, o.z + 0.2)[0];
+    const kw = WEAPONS[o.w], big = kw.kind === 'gun' && kw.cal > 100 && kw.size >= 2.9, R = big ? barbette(o.w) : 0.5, foot = l.foot(o.x, o.y, R, o.z + 0.2)[0];
     if (o.z - foot > 0.9 && overlaps(m, b, foot, o.z) && d < b.r + R) { const P: [number, number][] = []; for (let i = 0; i < 24; i++) P.push([o.x - m.x + Math.cos(i * 0.2618) * R, o.y - m.y + Math.sin(i * 0.2618) * R]); const g = deep(P); if (g > DIP) out.push([g, `the barbette of ${tag(o)}, ${d.toFixed(1)} m off`, o]); }
     if (d > b.r + e.r || m.z + b.lo + 0.2 > o.z + e.hi || o.z + e.lo + 0.2 > m.z + b.hi) continue; const t = o.stow ?? o.face, c = Math.cos(t * DEG), n = Math.sin(t * DEG), P: [number, number][] = [];
     for (let i = 0; i <= 8; i++) for (const [u, v] of [[-e.back + ((e.back + e.fore) * i) / 8, e.half], [-e.back + ((e.back + e.fore) * i) / 8, -e.half], [-e.back, (e.half * (i - 4)) / 4], [e.fore, (e.half * (i - 4)) / 4], [0, 0]]) if (Math.hypot(u, v) <= e.r + 0.05) P.push([o.x - m.x + u * c + v * n, o.y - m.y - u * n + v * c]);
