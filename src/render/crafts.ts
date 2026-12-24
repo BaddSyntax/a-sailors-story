@@ -28,7 +28,8 @@ import { EAST_THIRD } from './craft_su3.ts';
 import { WEST_THIRD } from './craft_eu3.ts';
 import { GREAT_WAR_TWO } from './craft_ww3.ts';
 import { NEAR } from './craft_near.ts';
+import { NEAR2 } from './craft_near2.ts';
 
 /** Every aircraft built from a table by airframe.ts. */
-export const SETS: Record<string, Craft>[] = [US_WW2, US_JET, US_HELO, US_AF, UK_JET, UK_WW2, FRANCE_WW2, NATO, AXIS, JAPAN, ITALY, SOVIET, CHINA, US_MORE, COMMON, JAPAN_MORE, GERMAN_MORE, ITALY_MORE, FRANCE_MORE, EAST_MORE, GREAT_WAR, SOUTH, US_THIRD, UK_THIRD, AXIS_THIRD, EAST_THIRD, WEST_THIRD, GREAT_WAR_TWO, NEAR];
+export const SETS: Record<string, Craft>[] = [US_WW2, US_JET, US_HELO, US_AF, UK_JET, UK_WW2, FRANCE_WW2, NATO, AXIS, JAPAN, ITALY, SOVIET, CHINA, US_MORE, COMMON, JAPAN_MORE, GERMAN_MORE, ITALY_MORE, FRANCE_MORE, EAST_MORE, GREAT_WAR, SOUTH, US_THIRD, UK_THIRD, AXIS_THIRD, EAST_THIRD, WEST_THIRD, GREAT_WAR_TWO, NEAR, NEAR2];
 export const CRAFTS: Record<string, Craft> = Object.assign({}, ...SETS);

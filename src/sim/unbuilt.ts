@@ -7,9 +7,9 @@ const LIST: Record<'ships' | 'planes', Record<Fate, string>> = {
     'prototype only': '',
   },
   planes: {
-    'never built': 'b1r',
-    'never finished': '',
-    'prototype only': 'tsr2 cf105 yak41 p6m ar197 f111b yf12 xb70 yf23 rah66 ah56',
+    'never built': 'b1r st21 f6d xf108 yak44',
+    'never finished': 'a12 p1154',
+    'prototype only': 'tsr2 cf105 yak41 p6m ar195 ar197 a7m j7w g8n tu91 a40 x47b f111b yf12 xb70 yf23 rah66 ah56 yf17 x32b f20 f8u3 f5d xfy1 xf5u su47 me264 ho229',
   },
 };
 const flip = (k: 'ships' | 'planes') => new Map(Object.entries(LIST[k]).flatMap(([f, ids]) => ids.split(/\s+/).filter(Boolean).map((id): [string, Fate] => [id, f as Fate]))), S = flip('ships'), P = flip('planes');

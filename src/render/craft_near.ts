@@ -1,10 +1,9 @@
-import { crown, register, tip } from './airframe.ts';
+import { register, tip } from './airframe.ts';
 import type { Craft, Ctx } from './airframe.ts';
 import { US_AF } from './craft_usa.ts';
 import { K, hex } from './geo.ts';
 import type { Geo, V3 } from './geo.ts';
 import type { Sec, St } from './planes_base.ts';
-import { mirror } from './planes_base.ts';
 import { BIG, cockpit } from './planes_big.ts';
 import { lettering } from './planes_jets.ts';
 import type { Jet } from './planes_jets.ts';
@@ -15,11 +14,11 @@ type Shot = NonNullable<Craft['stores']>[number];
 type Q = [number, number, number];
 const aim120 = (x: number, y: number, z: number): Shot => [x, y, z, 3.66, 0.09, 0xb9bdbb], aim54 = (x: number, y: number, z: number): Shot => [x, y, z, 4.0, 0.19, WHITE];
 /** Letters on the outer faces of a fin: x and z of the middle, height, colour, distance from the centre line, lean outward per metre of height. */
-const code = (g: Geo, c: Ctx, t: string, x: number, z: number, h: number, col: number, y = 0.1, k = 0) => lettering(g, t, c.X(x), (_, q) => y + (q - z) * k, z, h, hex(col));
+export const code = (g: Geo, c: Ctx, t: string, x: number, z: number, h: number, col: number, y = 0.1, k = 0) => lettering(g, t, c.X(x), (_, q) => y + (q - z) * k, z, h, hex(col));
 /** Flat four-sided patch on both sides, seen from both faces. */
-const patch = (g: Geo, c: Ctx, l: Q[], col: number, kind: number = K.CANVAS) => { const v = hex(col); for (const s of [1, -1]) { const p = l.map((a) => c.P(a[0], s * a[1], a[2])); g.quad(p[0], p[1], p[2], p[3], v, kind); g.quad(p[3], p[2], p[1], p[0], v, kind); } };
+export const patch = (g: Geo, c: Ctx, l: Q[], col: number, kind: number = K.CANVAS) => { const v = hex(col); for (const s of [1, -1]) { const p = l.map((a) => c.P(a[0], s * a[1], a[2])); g.quad(p[0], p[1], p[2], p[3], v, kind); g.quad(p[3], p[2], p[1], p[0], v, kind); } };
 /** Square two-dimensional jet pipe with its two flaps: x0, x1, inner and outer y, z, half height. */
-const flatPipe = (g: Geo, c: Ctx, x0: number, x1: number, y0: number, y1: number, z: number, h: number) => {
+export const flatPipe = (g: Geo, c: Ctx, x0: number, x1: number, y0: number, y1: number, z: number, h: number) => {
   patch(g, c, [[x0, y0, z + h], [x1, y0, z + h * 0.45], [x1, y1, z + h * 0.45], [x0, y1, z + h]], STEEL); patch(g, c, [[x0, y0, z - h], [x1, y0, z - h * 0.45], [x1, y1, z - h * 0.45], [x0, y1, z - h]], STEEL);
   for (const y of [y0, y1]) patch(g, c, [[x0, y, z + h], [x1 - 0.1, y, z + h * 0.48], [x1 - 0.1, y, z - h * 0.48], [x0, y, z - h]], 0x4b4d4c); patch(g, c, [[x1 - 0.55, y0, z + h * 0.55], [x1 - 0.55, y1, z + h * 0.55], [x1 - 0.55, y1, z - h * 0.55], [x1 - 0.55, y0, z - h * 0.55]], 0x0e0c0b, K.DARK);
 };
@@ -29,15 +28,15 @@ const ring = (g: Geo, c: Ctx, x: number, z: number, R: number, d: number, n: num
   for (let i = 0; i < n; i++) { const a = (i / n) * 6.2832 + 0.2; c.tube([x + Math.cos(a) * 0.12, d * 0.75, z + Math.sin(a) * 0.12], [x + Math.cos(a) * R, d * 0.75, z + Math.sin(a) * R], 0.045, 0.04, 0x8b9194, true); } c.tube([x, d * 0.5, z], [x, d * 1.05, z], 0.17, 0.13, 0x5d6467, true);
 };
 /** Moves every station of a table-built aircraft along the body, to make a longer or shorter relative. */
-const stretch = (o: Craft, f: (x: number) => number): Craft => {
+export const stretch = (o: Craft, f: (x: number) => number): Craft => {
   const S = (l: St[]) => l.map(([x, ...r]) => [f(x), ...r] as St), W = (l?: Sec[]) => l?.map(([a, b, ...r]) => [f(a), f(b), ...r] as Sec), at = <T extends [number, ...unknown[]]>(l?: T[]) => l?.map(([x, ...r]) => [f(x), ...r] as unknown as T);
   return { ...o, body: S(o.body), more: o.more?.map((m) => ({ ...m, st: S(m.st) })), canopy: o.canopy?.map((c) => ({ ...c, st: S(c.st), frames: c.frames?.map(f), solid: c.solid?.map(([a, b]) => [f(a), f(b)] as [number, number]), seats: at(c.seats) })), wing: W(o.wing)!, swept: W(o.swept), tail: W(o.tail), fins: o.fins?.map((q) => ({ ...q, pts: q.pts.map(([z, a, b, t]) => [z, f(a), f(b), t] as [number, number, number, number?]) })), duct: o.duct?.map((d) => ({ ...d, st: S(d.st) })), noz: o.noz?.map(([a, b, ...r]) => [f(a), f(b), ...r] as NonNullable<Craft['noz']>[number]), stores: at(o.stores), side: o.side && [f(o.side[0]), o.side[1], o.side[2]], gear: o.gear && { ...o.gear, nose: o.gear.nose && [f(o.gear.nose[0]), ...o.gear.nose.slice(1)] as [number, number, number?], main: [f(o.gear.main[0]), ...o.gear.main.slice(1)] as unknown as NonNullable<Craft['gear']>['main'] },
     extra: o.extra && ((g, c, st) => o.extra!(g, { ...c, X: (d) => c.X(f(d)), hull: (q, a, b) => c.hull(S(q), a, b), box: (x, ...r) => c.box(f(x), ...r), tube: (a, b, ...r) => c.tube([f(a[0]), a[1], a[2]], [f(b[0]), b[1], b[2]], ...r), surf: (q, a, b) => c.surf(W(q)!, a, b) }, st)) };
 };
 /** The parts of a jet built the older way, turned into a table (x aft of the middle, so n is 0). */
-const fromJet = (j: Jet): Pick<Craft, 'n' | 'body' | 'wing' | 'swept' | 'tail' | 'fins' | 'duct'> => {
+export const fromJet = (j: Jet): Pick<Craft, 'n' | 'body' | 'wing' | 'swept' | 'tail' | 'fins' | 'duct'> => {
   const S = (l: St[]) => l.map(([x, ...r]) => [-x, ...r] as St), W = (l: Sec[]) => l.map(([a, b, ...r]) => [-a, -b, ...r] as Sec);
-  return { n: 0, body: S(j.body), wing: W(j.wing), swept: j.swept && W(j.swept), tail: W(j.tail), fins: j.fins.filter((f) => f.pts).map((f) => ({ y: f.y || undefined, cant: f.cant, pts: f.pts!.map(([a, b, z], i, l) => [z, -a, -b, (f.t ?? 0.3) * (1 - 0.6 * (i / (l.length - 1)))] as [number, number, number, number]) })), duct: j.pods?.map((p) => ({ rake: p.rake, wall: p.wall, st: S(p.st) })) };
+  return { n: 0, body: S(j.body), wing: W(j.wing), swept: j.swept && W(j.swept), tail: W(j.tail), fins: j.fins.map((f) => ({ y: f.y || undefined, cant: f.cant, pts: (f.pts ?? [f.root!, f.tip!]).map(([a, b, z], i, l) => [z, -a, -b, (f.t ?? 0.3) * (1 - 0.6 * (i / (l.length - 1)))] as [number, number, number, number]) })), duct: j.pods?.map((p) => ({ rake: p.rake, wall: p.wall, st: S(p.st) })) };
 };
 
 const LANCER = BIG.b1, bone = fromJet(LANCER);
@@ -132,4 +131,3 @@ export const NEAR = register({
       c.box(6.6, 1.9, -0.62, 0.8, 0.09, 0.3, 0x3a3f33, true); c.box(6.7, 3.0, -0.5, 0.8, 0.09, 0.3, 0x3a3f33, true); c.box(6.2, 3.0, -0.96, 1.5, 0.44, 0.46, 0x474c37, true); for (const y of [2.89, 3.11]) for (const z of [-0.62, -0.84]) c.tube([6.17, y, z], [6.23, y, z], 0.085, 0.085, 0x15181a, true); c.tube([6.0, 1.9, -0.86], [7.6, 1.9, -0.86], 0.2, 0.2, 0x5b6048, true); c.tube([5.98, 1.9, -0.86], [6.02, 1.9, -0.86], 0.17, 0.17, 0x1a1c1a, true); c.hull([[6.3, 0.05, 1.5, 1.3, 2, 0.42], [6.5, 0.22, 1.62, 1.1, 2.2, 0.42], [7.8, 0.22, 1.5, 0.9, 2.2, 0.4]], undefined, true); },
   },
 });
-void crown; void mirror;
