@@ -1,4 +1,5 @@
 import { NEW_BRIEFS } from './scenarios_new.ts';
+import { LANDINGS } from './scenarios_amph.ts';
 import type { Setup } from './world.ts';
 import { DEG, Rng } from './math.ts';
 import { makeWeather, WEATHER_KINDS } from './weather.ts';
@@ -31,7 +32,7 @@ const WW2: Brief[] = [
   { id: 'yamato', title: 'The Last Gun Duel', player: 'iowa', text: 'What if Halsey had left the battleships behind at San Bernardino Strait? Yamato outranges you and shrugs off hits. You have radar, speed and the better fire control. Dawn is an hour away.', make: (n) => base('The Last Gun Duel', n, 5, 'partly', 3, 1500, [{ cls: 'iowa', side: 0, x: 0, y: 0, hdg: 40 * DEG, ai: false, speed: 27 }, { cls: 'fletcher', side: 0, x: 1500, y: 1700, hdg: 40 * DEG, speed: 27 }, { cls: 'yamato', side: 1, x: 6000, y: 30000, hdg: 170 * DEG, speed: 24 }, { cls: 'fubuki', name: 'Isonami', side: 1, x: 4200, y: 27800, hdg: 170 * DEG, speed: 24 }], 0.4) },
 ];
 const ERAS = ['Second World War', 'First World War', 'Cold War', 'Modern'];
-export const BRIEFS: Brief[] = [...WW2, ...WW2_MORE, ...GREAT_WAR, ...MODERN, ...COLD_WAR_MORE, ...NEW_BRIEFS].map((b, i) => ({ b, k: ERAS.indexOf(b.era ?? ERAS[0]) * 1000 + i })).sort((x, y) => x.k - y.k).map((q) => q.b);
+export const BRIEFS: Brief[] = [...WW2, ...WW2_MORE, ...GREAT_WAR, ...MODERN, ...COLD_WAR_MORE, ...NEW_BRIEFS, ...LANDINGS].map((b, i) => ({ b, k: ERAS.indexOf(b.era ?? ERAS[0]) * 1000 + i })).sort((x, y) => x.k - y.k).map((q) => q.b);
 
 /** A random AI-only battle for Watch mode. */
 export function watchBattle(seed: number): Setup {
