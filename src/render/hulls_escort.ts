@@ -14,7 +14,7 @@ export const rect = (x0: number, x1: number, y0: number, y1: number): P2[] => [[
 /** Straight-sided block with clipped corners, half-width `a` aft and `b` forward. */
 export const slab = (x0: number, x1: number, a: number, b = a, ch = 0.5): P2[] => sym([[x1, Math.max(0.2, b - ch)], [x1 - ch, b], [x0 + ch * 0.6, a], [x0, Math.max(0.2, a - ch)]]);
 /** Square bridge windows round the front of an outline, back as far as `from`. */
-export const glaze = (y: Yard, pts: P2[], z: number, from: number, h = 0.8, step = 1.2) => around(pts, step, (x, yy, a) => { if (x > from && Math.cos(a) > -0.3) y.g.box(x + Math.cos(a) * 0.03, yy + Math.sin(a) * 0.03, z, 0.09, step * 0.78, h, GLASS, GLASS, K.GLASS, a); });
+export const glaze = (y: Yard, pts: P2[], z: number, from: number, h = 0.8, step = 1.2) => around(pts, step, (x, yy, a) => { if (x > from && Math.cos(a) > -0.3) y.g.box(x + Math.cos(a) * 0.03, yy + Math.sin(a) * 0.03, z, 0.09, step * 0.78, Math.min(h, 0.9), GLASS, GLASS, K.GLASS, a); });
 /** Lattice tower between two rectangles, [after x, forward x, half-width], with its legs, girts and diagonals. */
 export function tower4(y: Yard, b: [number, number, number], z0: number, t: [number, number, number], z1: number, n = 5, r = 0.17, yy = 0) {
   const g = y.g, col = shade(y.p.steel, 0.92), C: [number, number][] = [[1, 1], [0, 1], [0, -1], [1, -1]], at = (k: number, j: number): V3 => { const [f, s] = C[j % 4], q = (i: number) => b[i] + (t[i] - b[i]) * k; return [f ? q(1) : q(0), yy + s * q(2), z0 + (z1 - z0) * k]; };

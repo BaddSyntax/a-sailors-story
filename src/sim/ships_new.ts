@@ -1,3 +1,4 @@
+import { PLANES } from './planedefs.ts';
 import { both, build, form, lines, on } from './shape.ts';
 import { pair } from './shipdef.ts';
 import { battery, gun, hullOf } from './ships_ww1.ts';
@@ -123,7 +124,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     L: 127.4, B: 12.2, T: 4.5, std: 2650, full: 4000, speed: 39.75, power: '72,000 shp, 2 shafts', crew: 242, range: '5,500 nm at 15 kts', ...none, deck: 6, turret: 6,
     hull: lines(127.4, 12.2, { d: [[-61.8, 3.07], [-57.3, 4.27], [-49.7, 5.18], [-38.2, 5.67], [-25.5, 6.04], [-9.6, 6.1], [6.4, 6.1], [15.9, 5.89], [25.5, 5.25], [35, 4.21], [44.6, 2.99], [52.2, 1.89], [58.6, 0.91], [62.1, 0.34]],
       w: [[-63.7, 0.73], [-57.3, 3.07], [-48.4, 4.65], [-36.9, 5.67], [-22.3, 6.1], [1.3, 6.04], [12.7, 5.37], [24.2, 4.03], [35, 2.62], [45.9, 1.34], [55.4, 0.46], [63.7, 0]], z: [[-63.7, 5.1], [0, 5.1], [30, 5.4], [63.7, 6.7]] }), citadel: [-26, 26], superstr: [-26, 34, 3.8, 9], eye: 22, top: 31, turn: 700, accel: 0.15, radar: [search('Type 286 search', 12, 27), search('Type 285 fire control', 14, 17, true)], sonar: { active: 2300, passive: 3000 }, searchlights: 2, smoke: true,
-    mounts: [one('uk4', 45.6, 0, 6.2, 0, 145, 'main'), one('uk4', 37.4, 0, 8.4, 0, 145, 'main'), one('uk4', -44.6, 0, 5.4, 180, 145, 'main'), one('ukpom4', -23.6, 0, 8.5, 180, 140, 'pom'), ...pair('us20', 29, 4.3, 5.6, 70, 90, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...pair('us20', -7, 4.4, 5.3, 90, 85, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...pair('minexvii', -59.4, 2.2, 3.1, 180, 10, 'mine').map((m) => ({ ...m, b: 'mine' }))],
+    mounts: [one('uk4', 45.6, 0, 6.2, 0, 145, 'main'), one('uk4', 37.4, 0, 8.4, 0, 145, 'main'), one('uk4', -44.6, 0, 5.4, 180, 145, 'main'), one('ukpom4', -23.6, 0, 8.5, 180, 140, 'pom'), ...pair('us20', 29, 4.3, 5.6, 70, 90, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...pair('us20', -7, 4.4, 5.3, 90, 85, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...pair('minexvii', -58, 2.2, 3.1, 180, 10, 'mine').map((m) => ({ ...m, b: 'mine' }))],
   }, { ...L2, main: '4" guns' }),
   algerine: build({
     id: 'algerine', name: 'HMS Algerine', cls: 'Algerine class', role: 'Fleet minesweeper', nation: 'Britain', era: W2, type: 'DD', year: 1942,
@@ -176,7 +177,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
   i19: build({
     id: 'i19', name: 'I-19', cls: 'Type B1', nation: 'Japan', era: W2, type: 'SS', year: 1942,
     blurb: 'Fired the most destructive salvo of the war: six torpedoes on 15 September 1942 that sank the carrier Wasp and hit North Carolina and O\'Brien ten kilometres beyond.',
-    L: 108.7, B: 9.3, T: 5.1, std: 2198, full: 3654, speed: 23.5, subSpeed: 8, power: '12,400 hp diesel / 2,000 hp electric', crew: 94, range: '14,000 nm at 16 kts', ...none,
+    L: 108.7, B: 9.3, T: 5.1, std: 2198, full: 3654, speed: 23.5, subSpeed: 8, power: '12,400 hp diesel / 2,000 hp electric', crew: 94, range: '14,000 nm at 16 kts', ...none, ...(PLANES.e14y ? { air: [['e14y', 1]] as [string, number][] } : {}),
     hull: form({ bow: 0.36, run: 0.46, stern: 0.08, swl: 0.05, z: [1.4, 2.4, 3.8], full: 2.2 }), citadel: [0, 0], superstr: [-6, 24, 1.8, 7], eye: 9, top: 12, turn: 480, accel: 0.06, radar: [], sonar: { active: 1500, passive: 12000 }, maxDepth: 100, battery: 96 * 1852, searchlights: 0, smoke: false,
     mounts: [bow('t95', 48), on('jp14_40', -20, 0, 0.6, 180, 150, 'gun'), under({ ...on('jp25t', -6, 0, 0, 180, 130, 'aa25') }, 4.9)],
   }, L2),

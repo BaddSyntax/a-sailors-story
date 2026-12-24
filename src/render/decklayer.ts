@@ -16,6 +16,7 @@ import { JBD, TUG, hitch, hook, newDeck, overSide, slotAt } from '../sim/deck.ts
 import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
+import { dipAt } from '../sim/flightdeck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
 const ZED = new THREE.Vector3(0, 0, 1), WYE = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), BQ = new THREE.Quaternion(), V = new THREE.Vector3(), FLAT = { a: 0, x: 0, z: 0 };
@@ -57,7 +58,7 @@ export class DeckLayer {
     const look = deckLook(hull, sp.z); if (!sp.small) { hallMat ??= hallMaterial(); const b = (this.bay = bayOf(c, sp, hull)), k = (this.hall = new THREE.Group()), a = new THREE.Mesh(b.hall.build(), hallMat), e = new THREE.Mesh(b.steel.build(), this.skin); e.castShadow = e.receiveShadow = true; k.add(a, e); this.root.add(k); }
     this.wells = sp.lifts.map((l) => {
       const g = new THREE.Group(); g.visible = false; this.root.add(g); const box = (x: number, y: number, z0: number, z1: number, lx: number, ly: number) => { const m = new THREE.Mesh(new THREE.BoxGeometry(lx, ly, z1 - z0), dark); m.position.set(x, y, (z0 + z1) / 2); m.receiveShadow = true; g.add(m); };
-      if (l.door !== undefined) { const s = SHEDS[c.id], w = s.w! / 2, h = s.h!; box(l.door + 7.6, l.y, sp.z - 0.04, sp.z + h + 0.1, 16.2, w * 2 + 0.2); return { cut: [V(l.door - 1.1, l.y - w, sp.z), V(l.door + 15.6, l.y + w, sp.z + h)], in: g, plate: null, depth: 0, open: 0 }; }
+      if (l.door !== undefined) { const s = SHEDS[c.id], w = s.w! / 2, h = s.h!, D = s.deep ?? 15.6; box(l.door + D / 2 - 0.2, l.y, sp.z - 0.04, sp.z + h + 0.1, D + 0.6, w * 2 + 0.2); return { cut: [V(l.door - 1.1, l.y - w, sp.z), V(l.door + D, l.y + w, sp.z + h)], in: g, plate: null, depth: 0, open: 0 }; }
       const depth = sp.z - sp.hangar.z, side = overSide(sp, l), pg = plateGeo(l, look).build(), m = new THREE.Mesh(pg, this.skin); m.receiveShadow = m.castShadow = true; m.position.z = sp.z; (side ? this.root : g).add(m);
       if (sp.small) box(l.x, l.y, sp.hangar.z - 0.5, sp.z - 0.02, l.l + 0.1, l.w + 0.1); return { cut: [V(l.x - l.l / 2, l.y - l.w / 2, sp.hangar.z - 0.4), V(l.x + l.l / 2, l.y + l.w / 2, sp.z + 0.3)], in: g, plate: m, depth, open: 0 };
     }); if (sp.launch.some((l) => l.cat)) { this.steam = new Puffs(260); this.flame = new THREE.InstancedMesh(flameGeo(), flameMat(), 24); this.flame.frustumCulled = false; this.flame.renderOrder = 5; this.root.add(this.steam.mesh, this.flame); } this.pose(this.first, 0);
@@ -122,7 +123,7 @@ export class DeckLayer {
     if (this.hall) { const on = !this.hangar && (sp.lifts.some((l) => overSide(sp, l)) || this.wells.some((w) => w.in.visible)); this.hall.visible = on; if (on) for (const [a, b] of this.bay!.cuts) if (n < CUTS) { u.uCutA.value[n].set(...a); u.uCutB.value[n++].set(...b); } } u.uCuts.value = n;
     for (const p of d.planes) {
       if (this.hangar) { if (p.low < 0.02 || (p.st === 'hangar' && !slotAt(h, p.slot).shown)) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
-      const w = this.wells[p.lift]; if (p.low > 0.98 && !(this.stocked && this.hall?.visible ? p.st !== 'hangar' || (slotAt(h, p.slot).shown && !sp.lifts.some((l) => meets(foot(p.type, true), p.x, p.y, p.r, box(l.l / 2, l.w / 2), l.x, l.y, 0, 0.3)) && this.wells.some((o) => Math.abs((o.cut[0].x + o.cut[1].x) / 2 - p.x) < 17)) : w && (w.open > 0.02 || overSide(sp, sp.lifts[p.lift])) && (p.st !== 'hangar' || !w.plate) && Math.abs((w.cut[0].x + w.cut[1].x) / 2 - p.x) < 22)) continue; this.one(p, sp.z + 0.02 - p.low * (w?.depth ?? sp.z - h.z), dt);
+      const w = this.wells[p.lift]; if (p.low > 0.98 && !(this.stocked && this.hall?.visible ? p.st !== 'hangar' || (slotAt(h, p.slot).shown && !sp.lifts.some((l) => meets(foot(p.type, true), p.x, p.y, p.r, box(l.l / 2, l.w / 2), l.x, l.y, 0, 0.3)) && this.wells.some((o) => Math.abs((o.cut[0].x + o.cut[1].x) / 2 - p.x) < 17)) : w && (w.open > 0.02 || overSide(sp, sp.lifts[p.lift])) && (p.st !== 'hangar' || !w.plate) && Math.abs((w.cut[0].x + w.cut[1].x) / 2 - p.x) < 22)) continue; this.one(p, sp.z + 0.02 - dipAt(sp, p.x) - p.low * (w?.depth ?? sp.z - h.z), dt);
     }
     if (!this.hangar) this.gear(d, sp.z + 0.02, dt); if (this.steam) this.steam.done(); if (this.flame) { this.flame.count = this.burn; this.flame.visible = this.burn > 0; this.flame.instanceMatrix.needsUpdate = true; } if (this.rotor.size > d.planes.length + 8) for (const k of this.rotor.keys()) if (!d.planes.some((p) => p.id === k)) this.rotor.delete(k);
     for (const b of this.batches.values()) { b.m.count = b.n; b.m.visible = b.n > 0; b.m.instanceMatrix.needsUpdate = true; b.m.instanceColor!.needsUpdate = true; }

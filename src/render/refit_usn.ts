@@ -8,12 +8,25 @@ import type { Yard } from './yard.ts';
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 const two = (f: (s: number) => void) => { f(1); f(-1); };
 const NAVY = hex(0x5e6c79), BLUE = hex(0x55626f), STAIN = hex(0x5f6a72), BOTTOM = hex(0x6e322b), TEAKB = hex(0x85776080 >> 8);
-const ARMS: Parameters<Slip['arm']>[0] = { us16_50: ['bar', 5.7], us16_45: ['bar', 6.05], us8_55: ['bar', 3.5], us6_47: ['bar', 3.3], us5_38t: ['bar', 2.2], us5_38s: ['bar', 1.9], us5_38o: ['ring', 1.8], us5_25: ['ring', 1.5], us3_50: ['ring', 1.2], us40q: ['tub', 3], us40t: ['tub', 2.1], us11q: ['tub', 2.3], us20: ['ring', 0.45], mk15: ['bar', 1.7], mk15q: ['bar', 1.5], mk15t: ['bar', 1.5], hedgehog: ['ring', 1.7] };
+export const ARMS: Parameters<Slip['arm']>[0] = { us16_50: ['bar', 5.7], us16_45: ['bar', 6.05], us8_55: ['bar', 3.85], us12_50tr: ['bar', 4.7], us6_47: ['bar', 3.3], us5_38t: ['bar', 2.2], us5_38s: ['bar', 1.9], us5_38o: ['ring', 1.8], us5_25: ['ring', 1.5], us3_50: ['ring', 1.2], us40q: ['tub', 3], us40t: ['tub', 2.1], us11q: ['tub', 2.3], us20: ['ring', 0.45], mk15: ['bar', 1.7], mk15q: ['bar', 1.5], mk15t: ['bar', 1.5], hedgehog: ['ring', 1.7] };
 /** Splinter shield round a group of 20 mm guns standing on a deck. */
-const nest = (y: Slip, pts: P2[], z: number) => { y.rail(pts, z, 1.15); };
+export const nest = (y: Slip, pts: P2[], z: number) => { y.rail(pts, z, 1.15); };
 const side = (p: P2[], s: number): P2[] => p.map(([a, b]): P2 => [a, b * s]);
 const box = (x0: number, x1: number, y0: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
+/** Conning tower, pilot house, fire control tower and foremast of the last fast battleships, d metres ahead of where they stand in Iowa. */
+export function tower(y: Slip, d: number, o = { air: 'sk', main: 'mk38', sec: 'mk37' }) {
+  const { g, p } = y;
+  // Bridge: the tall armoured conning tower with the narrow pilot house wrapped round it.
+  y.house(oval(5 + d, 25.4 + d, 5.4, 4.4, 5), 13, 15.4, { win: [[1.3, 75]] }); y.house(oval(5.4 + d, 29 + d, 4.2, 3.9, 4.6), 15.4, 17.9, { win: [[1.2, 125]], over: 0 } as object); g.cyl(24.4 + d, 0, 10.9, 19.2, 3.5, 2.8, p.steel, p.roof, K.STEEL, 1, 26); y.mark(disc(24.4 + d, 0, 3.4, 2.7), 19.2); for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) y.pane(24.4 + d + Math.cos(a) * 3.53, Math.sin(a) * 2.83, 18.3, 0.7, 0.18, a, DK); g.cyl(26 + d, 0, 19.2, 20.3, 0.35, 0.3, p.steel, p.roof); g.cyl(23.2 + d, 0, 19.2, 20, 0.8, 0.8, p.steel, p.roof);
+  y.plat(oct(-7.4 + d, 9.2 + d, 6.4, 5.6, 2.2), 17.2, { rail: 'open' }); y.seat(o.sec, 18.4 + d, 0, 19.3, 1.7);
+  two((s) => { g.cyl(-1.2 + d, s * 6.2, 13, 19, 1.6, 1.6, p.steel, p.roof, K.DECK, 1, 18); y.fit(o.sec, -1.2 + d, s * 6.2, 19, -s * Math.PI / 2); y.lamp(-6.6 + d, s * 4.6, 18.4, 0.6); y.lamp(5.4 + d, s * 4.4, 18.2, 0.6); });
+  // Fire control tower.
+  g.prism(oval(2.6 + d, 10.1 + d, 2.3, 2.9, 2.9), 13, 32.4, p.steel, p.roof, K.DECK, oval(4.4 + d, 9.9 + d, 1.7, 2.3, 2.3)); y.mark(oval(4.4 + d, 9.9 + d, 1.7, 2.3, 2.3), 32.4); y.plat(oval(2 + d, 13.2 + d, 3.4, 3.2, 3.2), 24.8, { rail: 'solid' }); y.house(oval(6.4 + d, 12.6 + d, 2.9, 2.9, 2.9), 24.8, 24.9, { rail: 'none', plain: true }); y.plat(oval(2.6 + d, 13.2 + d, 2.8, 2.9, 2.9), 29.2, { rail: 'open' }); y.plat(oval(3.8 + d, 12.6 + d, 3.3, 3.1, 3.1), 32.4, { rail: 'none' });
+  for (const zz of [20.8, 26.9, 30.4]) for (const a of [-0.7, 0, 0.7]) y.pane(7.3 + d + Math.cos(a) * 2.75, Math.sin(a) * 2.78, zz, 0.7, 0.5, a, DK); y.fit(o.main, 8 + d, 0, 32.4);
+  // Foremast stepped on the back of the tower, topmast abaft it; mainmast on the after funnel.
+  y.pole(2.8 + d, 0, 24.8, 38.4, 0.42, 0.34); two((s) => g.tube([4.6 + d, s * 1.4, 30], [2.8 + d, s * 0.2, 36.4], 0.16, 0.14, p.steel, 6)); y.plat(oct(-2.2 + d, 5.4 + d, 1.5, 1.5, 0.8), 38.5, { rail: 'open', prop: [[2.8 + d, 0.2, 36], [2.8 + d, -0.2, 36]] }); y.seat(o.air, 3.6 + d, 0, 38.9, 0.5); y.pole(-1.2 + d, 0, 38.5, 48.8, 0.16, 0.07); y.yard(-1.2 + d, 47, 1.1); y.yard(2.6 + d, 34.4, 5.6, 0.12); two((s) => g.tube([2.6 + d, s * 5, 34.4], [2.7 + d, s * 0.3, 31.6], 0.07, 0.07, p.steel, 4));
+}
 function iowa(c: ShipClass) {
   const y = new Slip(c, 'USA', { wood: STAIN }), g = y.g, p = y.p; y.deckAt = (x) => (x > 104 ? [shade(p.roof, 0.95), K.DECK] : [STAIN, K.TEAK]);
   y.shell({ side: NAVY, bottom: BOTTOM, margin: 0.8, flare: 2, full: 8, stem: [[-11, 7.4], [-7, 5.4], [0, 5.6], [3, 5.2], [4.6, 4.2], [6.2, 2.5], [8.6, 0.5], [11, 0]], stern: [[-11, 15], [-3, 7], [0, 2.1], [3.6, 0.4], [6.4, 0]] });
@@ -25,15 +38,7 @@ function iowa(c: ShipClass) {
   y.house(oct(-22.5, -16.4, 5, 5, 1), 13.9, 15.8, { rail: 'none' }); y.house(oct(-46.2, -35, 3.2, 3.2, 1), 13, 13.9, { rail: 'none', plain: true });
   // After control: the conical tower with its director and the secondary director behind.
   g.cyl(-43.4, 0, 13, 20.4, 3.4, 3, p.steel, p.roof, K.STEEL, 0.56, 24, 0); y.plat(disc(-43.4, 0, 3, 2.7), 17, { rail: 'solid', wall: 0.9 }); g.cyl(-43.4, 0, 19.8, 20.4, 2.3, 2.3, p.steel, p.roof, K.DECK, 1, 22); y.seat('mk38', -43.4, 0, 20.6, 1.6, Math.PI); y.house(oct(-53.6, -49, 2.3, 2.3, 0.9), z2, 13.2, { rail: 'none' }); y.seat('mk37', -51.3, 0, 14.4, 1.5, Math.PI);
-  // Bridge: the tall armoured conning tower with the narrow pilot house wrapped round it.
-  y.house(oval(5, 25.4, 5.4, 4.4, 5), 13, 15.4, { win: [[1.3, 75]] }); y.house(oval(5.4, 29, 4.2, 3.9, 4.6), 15.4, 17.9, { win: [[1.2, 125]], over: 0 } as object); g.cyl(24.4, 0, 10.9, 19.2, 3.5, 2.8, p.steel, p.roof, K.STEEL, 1, 26); y.mark(disc(24.4, 0, 3.4, 2.7), 19.2); for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) y.pane(24.4 + Math.cos(a) * 3.53, Math.sin(a) * 2.83, 18.3, 0.7, 0.18, a, DK); g.cyl(26, 0, 19.2, 20.3, 0.35, 0.3, p.steel, p.roof); g.cyl(23.2, 0, 19.2, 20, 0.8, 0.8, p.steel, p.roof);
-  y.plat(oct(-7.4, 9.2, 6.4, 5.6, 2.2), 17.2, { rail: 'open' }); y.seat('mk37', 18.4, 0, 19.3, 1.7);
-  two((s) => { g.cyl(-1.2, s * 6.2, 13, 19, 1.6, 1.6, p.steel, p.roof, K.DECK, 1, 18); y.fit('mk37', -1.2, s * 6.2, 19, -s * Math.PI / 2); y.lamp(-6.6, s * 4.6, 18.4, 0.6); y.lamp(5.4, s * 4.4, 18.2, 0.6); });
-  // Fire control tower.
-  g.prism(oval(2.6, 10.1, 2.3, 2.9, 2.9), 13, 32.4, p.steel, p.roof, K.DECK, oval(4.4, 9.9, 1.7, 2.3, 2.3)); y.mark(oval(4.4, 9.9, 1.7, 2.3, 2.3), 32.4); y.plat(oval(2, 13.2, 3.4, 3.2, 3.2), 24.8, { rail: 'solid' }); y.house(oval(6.4, 12.6, 2.9, 2.9, 2.9), 24.8, 24.9, { rail: 'none', plain: true }); y.plat(oval(2.6, 13.2, 2.8, 2.9, 2.9), 29.2, { rail: 'open' }); y.plat(oval(3.8, 12.6, 3.3, 3.1, 3.1), 32.4, { rail: 'none' });
-  for (const zz of [20.8, 26.9, 30.4]) for (const a of [-0.7, 0, 0.7]) y.pane(7.3 + Math.cos(a) * 2.75, Math.sin(a) * 2.78, zz, 0.7, 0.5, a, DK); y.fit('mk38', 8, 0, 32.4);
-  // Foremast stepped on the back of the tower, topmast abaft it; mainmast on the after funnel.
-  y.pole(2.8, 0, 24.8, 38.4, 0.42, 0.34); two((s) => g.tube([4.6, s * 1.4, 30], [2.8, s * 0.2, 36.4], 0.16, 0.14, p.steel, 6)); y.plat(oct(-2.2, 5.4, 1.5, 1.5, 0.8), 38.5, { rail: 'open', prop: [[2.8, 0.2, 36], [2.8, -0.2, 36]] }); y.seat('sk', 3.6, 0, 38.9, 0.5); y.pole(-1.2, 0, 38.5, 48.8, 0.16, 0.07); y.yard(-1.2, 47, 1.1); y.yard(2.6, 34.4, 5.6, 0.12); two((s) => g.tube([2.6, s * 5, 34.4], [2.7, s * 0.3, 31.6], 0.07, 0.07, p.steel, 4));
+  tower(y, 0);
   y.stack({ x: -2.4, z0: 13, z1: 27.6, l: 4.3, w: 2.45, cap: 'cowl', capH: 3.2, bands: [0.42] }); y.stack({ x: -28.7, z0: 13, z1: 26.4, l: 4.3, w: 2.45, cap: 'cowl', capH: 3, bands: [0.42] }); y.plat(oct(-34, -23.6, 3.4, 3.4, 1.6), 23.6, { rail: 'open', grate: true }); two((s) => { y.lamp(-24.6, s * 2.6, 24.2, 0.5); y.plat(at(disc(0, 0, 1.3, 1.3, 12), -31, s * 3.1), 17, { rail: 'solid', wall: 0.9 }); y.light(-31, s * 3.1, 17); });
   y.pole(-33.6, 0, 22, 36.6, 0.36, 0.14); y.legs(-33.6, 29, 3, 1.6, 23.6, 0.16); y.yard(-33.6, 33.4, 3.6); y.plat(oct(-37, -33, 0.8, 0.8, 0.3), 33.6, { rail: 'open' }); y.fit('sg', -33.6, 0, 36.6); y.aerial(-1.6, 46, 0.9, -33.6, 33.4, 3.2);
   y.arm(ARMS); two((s) => { for (const [x, yy, z] of [[-39.6, 2.2, 13.9], [-22, 6.9, 13.9], [-9.4, 4.4, 17.2], [14.6, 4.9, 17.9], [78, 4, y.z(78)], [-122.5, 2.6, y.z(-122)]] as const) y.seat('mk51', x, s * yy, z + 0.3, 0.7); });
@@ -90,6 +95,15 @@ function baltimore(c: ShipClass) {
     f: [[2.4, 11.8, 24, 2.9, 2.1, 1.4], [-16.4, 11.8, 22.8, 2.9, 2.1, 1.4]], d: [['mk34', 13.2, 0, 21.6, 1.6, 0], ['mk37', 20, 0, 20.4, 1.5, 0], ['mk34', -29, 0, 18.8, 1.5, EN], ['mk37', -36.6, 0, 15.8, 1.5, EN], ['mk51', 8.6, 3.6, 12.6, 0.5, 0], ['mk51', 8.6, -3.6, 12.6, 0.5, 0], ['mk51', -22.6, 4, 12.6, 0.5, EN], ['mk51', -22.6, -4, 12.6, 0.5, EN]],
     m: [[7, 11.8, 34, 3, [[30, 3.6], [25, 2]]], [-23.6, 11.8, 31, 2.8, [[27, 3], [23, 2]]]], a: [['sg', 7, 0, 34], ['sk', -23.6, 0, 31]], b: [[-1, 8.6, 9.6, 8]], chain: [80, 93], anchor: [92, 7], ensign: [-23.6, 24] }); fantail(y, -78, 6.6, 6.7, -95.4, 6.4, [-88, -68]); y.dress(-96, 78, 34, [[-78, 0, 12]]); return y;
 }
+function alaska(c: ShipClass) {
+  const y = fit(c, { stem: [[-9.7, 7], [-6, 4.6], [0, 4], [3, 3.4], [6, 1.8], [10.8, 0]], stern: [[-9.7, 13], [-3, 6], [0, 2], [3.4, 0.5], [7.2, 0]], full: 9, ports: [[66, 112, 5.6], [-116, -66, 4.8]],
+    h: [[sym([[35, 2.6], [30, 6.4], [24, 8.6], [2, 8.6], [1.4, 6], [-10.4, 6], [-11, 8], [-24, 8], [-44, 8], [-52.6, 3]]), 6.9, 9.9], [sym([[25.4, 2.6], [21, 6.4], [2, 6.4]]), 9.9, 12.6], [oct(-22.4, -9, 4.6, 4.6, 1.4), 9.9, 12.6], [sym([[-28.4, 5], [-41, 5], [-45.4, 2]]), 9.9, 12.6], [oval(3, 23.6, 5, 4.4, 4.4), 12.6, 15.2], [oval(8, 22.8, 4.6, 4.1, 4.1), 15.2, 17.8, 1.2], [oct(9.4, 18.6, 3.3, 3.1, 1), 17.8, 20]],
+    f: [[-15.8, 12.6, 28.6, 4.4, 2.6, 0.3]], d: [['mk37', 15.4, 0, 21.2, 1.6, 0], ['mk37', -42.4, 0, 14, 1.5, EN], ['mk51', 22.4, 4.6, 13.2, 0.5, 0], ['mk51', 22.4, -4.6, 13.2, 0.5, 0], ['mk51', -31, 4, 13.2, 0.5, EN], ['mk51', -31, -4, 13.2, 0.5, EN]],
+    m: [[1.6, 20, 40, 0, [[35, 5], [31, 3]]], [-26, 9.8, 37, -2.6, [[32, 3.4], [28, 2]]]], a: [['sk2', 1.6, 0, 40], ['sg', -26, 0, 37]], b: [[-18.4, 11, 8.6, 8]], lamps: [[-38, 4.2, 12.6]], chain: [94, 114], anchor: [112, 7.6], ensign: [-26, 26] }), g = y.g, p = y.p;
+  // Round tower with its lookout galleries, the main director on top; a shorter one aft.
+  for (const [x, z0, z1, r, r1, gal, f] of [[5.6, 12.6, 33.4, 3, 2.3, [21.4, 26.4, 30.4], 0], [-37.4, 12.5, 19.6, 2.8, 2.3, [16.4], EN]] as const) { g.cyl(x, 0, z0, z1, r, r1, p.steel, p.roof, K.STEEL, 1, 24); y.mark(disc(x, 0, r1), z1); for (const q of gal) y.plat(disc(x, 0, r + 1.5, r + 1.1), q, { rail: 'solid', wall: 1 }); y.fit('mk38', x, 0, z1, f); for (const q of gal) for (const a of [-0.8, 0, 0.8]) { const R = r + ((r1 - r) * (q + 1.6 - z0)) / (z1 - z0); y.pane(x + Math.cos(a + f) * R, Math.sin(a + f) * R, q + 1.3, 0.6, 0.45, a + f, DK); } }
+  for (const q of [22, 31]) g.tube([3.4, 0, q], [1.6, 0, q], 0.16, 0.16, p.steel, 5); two((s) => { y.catapult(-2.4, s * 11.1, 8.2, 19, s * 0.02); y.crane(-23, s * 5.4, 9.9, 7, -9.6, s * 8, 20.4); y.rafts([30, -48], 5.4, 9.9); }); y.breakwater(96, 5, 1.2); y.dress(-118, 90, 50, [[-2.4, 11, 11], [-2.4, -11, 11]]); return y;
+}
 function cleveland(c: ShipClass) {
   const y = fit(c, { stem: CLIP, stern: CRST, ports: [[60, 86, 5], [-88, -60, 4.4]],
     h: [[sym([[39, 2.4], [28, 6.6], [22, 8.2], [-22, 8.2], [-28, 6], [-37, 3]]), 6, 8.8], [sym([[35, 2.2], [28, 5.6], [9, 5.6]]), 8.8, 11.4], [oct(-12, 9, 4.2, 4.2, 1.2), 8.8, 11.2], [oct(-33.4, -12, 3, 4.6, 1.2), 8.8, 11.4], [oval(11, 28, 4.4, 3.8, 3.8), 11.4, 13.8], [oval(11.4, 26.6, 4, 3.4, 3.4), 13.8, 16.2, 1.2], [oct(12, 21.6, 2.8, 2.8, 0.9), 16.2, 18.6], [oct(-26, -12, 2.8, 3, 0.9), 11.4, 14]],
@@ -136,6 +150,6 @@ const e = (f: Entry['f'], funnels: V3[], paint = 'USA'): Entry => ({ f, paint, f
 export const REFIT_USN: Record<string, Entry> = {
   iowa: e(iowa, [[-2.6, 0, 28.5], [-28.9, 0, 27.4]]),
   southdakota: e(southdakota, [[-11.6, 0, 28.6]]), washington: e(washington, [[-16.4, 0, 28.6], [-28.6, 0, 27.2]]),
-  baltimore: e(baltimore, [[1, 0, 24], [-17.8, 0, 22.8]]), cleveland: e(cleveland, [[5.4, 0, 22.6], [-7.8, 0, 22.6]]), brooklyn: e(brooklyn, [[3.8, 0, 22.4], [-9.2, 0, 21.6]]), sanfrancisco: e(sanfrancisco, [[12.6, 0, 22.4], [-4.4, 0, 21.4]]), atlanta: e(atlanta, [[8.8, 0, 19.4], [-8, 0, 19.2]]),
+  alaska: e(alaska, [[-16, 0, 29.4]]), baltimore: e(baltimore, [[1, 0, 24], [-17.8, 0, 22.8]]), cleveland: e(cleveland, [[5.4, 0, 22.6], [-7.8, 0, 22.6]]), brooklyn: e(brooklyn, [[3.8, 0, 22.4], [-9.2, 0, 21.6]]), sanfrancisco: e(sanfrancisco, [[12.6, 0, 22.4], [-4.4, 0, 21.4]]), atlanta: e(atlanta, [[8.8, 0, 19.4], [-8, 0, 19.2]]),
   fletcher: e(fletcher, [[7.6, 0, 14.8], [-6.2, 0, 14.4]]), sumner: e(sumner, [[8, 0, 14.8], [-7.8, 0, 14.4]]), buckley: e(buckley, [[2.8, 0, 13]]),
 };

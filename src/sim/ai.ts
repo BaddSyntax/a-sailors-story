@@ -6,6 +6,7 @@ import { knows } from './ew.ts';
 import { mineCourse } from './undersea.ts';
 import { beachhead } from './landing.ts';
 import { aiSnort } from './subs.ts';
+import { scoutUp } from './air.ts';
 import { bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 /** One decision a second for an AI captain. It only knows what its side's sensors report. */
@@ -143,6 +144,7 @@ function submarine(w: World, s: Ship, t: Contact | null) {
     s.orderDepth = 150 + 40 * Math.sin(w.t / 100); return steer(s, m.x, attacked || (hunter && hunter.d < 400) ? 0.95 : 0.4);
   }
   if (m.mode === 'evade') { m.mode = 'patrol'; m.until = 0; }
+  if (s.air.length && scoutUp(w, s)) { s.orderDepth = 0; return patrol(w, s, 0.4); }
   if (!t) { s.orderDepth = w.light > 0.5 ? 12 : 0; return patrol(w, s, s.depth > 3 ? 0.5 : 0.7); }
   const d = Math.hypot(t.x - s.x, t.y - s.y);
   if (s.depth < 2 && w.contact(1 - s.side, s.id)?.live) m.mode = 'spotted' + w.t;
