@@ -336,5 +336,6 @@ msl('rifm', 'S-300FM Rif-M (SA-N-20)', { role: 'sam', launcher: 'vls', speed: 19
 msl('cdome', 'C-Dome, ten-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 40000, min: 500, warhead: 11, ceil: 10000, tubes: 10, gap: 1.5, size: 1.4, pk: 0.8, len: 3, dia: 0.16 });
 msl('umkhonto', 'Umkhonto-IR, eight cells', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 12000, min: 500, warhead: 23, ceil: 8000, tubes: 8, gap: 2, size: 1.5, pk: 0.68, len: 3.32, dia: 0.18 });
 msl('gabriel5', 'Gabriel 5, quad canisters', { role: 'ssm', speed: 290, range: 200000, warhead: 150, alt: 15, term: 4, seek: 20000, tubes: 4, size: 2.2, len: 5.5, dia: 0.36 });
+small('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 62.8, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.7, armor: 160, train: 7, casing: false, engage: 9425 });
 msl('hf3', 'Hsiung Feng III, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 130000, warhead: 225, alt: 20, term: 5, seek: 25000, tubes: 2, size: 2.6, len: 6.1, dia: 0.46, rcs: 0.4 });
 msl('hf2', 'Hsiung Feng II, twin box', { role: 'ssm', speed: 290, range: 160000, warhead: 180, alt: 15, term: 5, seek: 15000, tubes: 2, size: 2.2, len: 4.8, dia: 0.34 });
