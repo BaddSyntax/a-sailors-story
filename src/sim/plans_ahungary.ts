@@ -39,7 +39,7 @@ export const PLANS_AHUNGARY: Plan[] = [
   },
   {
     id: 'rudolf', name: 'SMS Kronprinz Erzherzog Rudolf', cls: 'Kronprinz Erzherzog Rudolf', nation: 'Austria-Hungary', type: 'BB', role: 'Barbette ship', year: 1889, dim: [97.6, 19.3, 7.4], t: [6829, 6829], kts: 15.5, power: '6,000 ihp, 2 shafts, triple expansion', crew: 450, range: '2,500 nm at 10 kts', arm: [305, 70, 254, 0.06],
-    blurb: 'A barbette ship in the French manner, two guns side by side at the front and one behind, obsolete a year or two after she was finished. The mutineers at Cattaro fired on her in 1918 when she would not raise the red flag.',
+    blurb: 'A barbette ship in the French manner, two guns side by side at the front and one behind, obsolete a year or two after she was finished. As guard ship at Cattaro she joined the mutiny of February 1918 and was hit by the shore batteries.',
     hull: { z: [0, 5.2, 62, 5.2, 62, 6.8, 100, 6.8], rake: -2, bow: 'ram', stern: 'round', sd: 0.4, ports: 2, plank: true, full: 1.9 },
     parts: [['h', 29, 38, 0.3, 2], ['l', [33], 0, 0.4], ['h', 46.6, 61.6, 0.42, 2.6, { deck: 1 }], ['f', 51.6, 17.4, 3.2, 3.2, { cap: 'flat' }], ['f', 58.8, 17.4, 3.2, 3.2, { cap: 'flat' }], ['m', 44.6, 40, 'fight', { at: 28, r: 0.9, yards: [26, 5.4] }], ['h', 63.4, 72.6, 0.3, 2], ['b', 64, 70.6, 0.4, 'open', 1, { top: 11.8 }], ['o', [40, 55.4], 0.6, 9, 0.8], ['v', [43, 48.4, 74.4], 0.2, 0.6], ['n', 14, 84]],
     guns: [['ru305_30', 69.4, 0.68, 0.3], ['ru305_30', 24.8, 0, 0.8], ['kr12_35', [57, 44], 0.88, 0], ['kr12_35', 82, 0.62, 0.1], ['uk47mm', [34, 16], 0.8, 0.1]], labels: { main: '30.5 cm guns', light: '47 mm guns' },
@@ -55,7 +55,7 @@ export const PLANS_AHUNGARY: Plan[] = [
     id: 'tatra', name: 'SMS Balaton', cls: 'Tátra class', nation: 'Austria-Hungary', type: 'DD', batch: ['tatra', 'Tátra class, 1913', 'Six ships with two 10 cm guns and two pairs of torpedo tubes.'], year: 1913, dim: [83.5, 7.8, 3], t: [850, 1000], kts: 32.6, power: '20,640 shp, 2 shafts', crew: 105, range: '1,600 nm at 12 kts',
     blurb: 'Hungarian-built turbine destroyers that raced out of Cattaro with the Novaras. Balaton and Csepel fought Allied cruisers off Durazzo in December 1915, when two sisters ran on mines.',
     hull: { z: [0, 2.5, 74.5, 2.6, 74.5, 4.6, 100, 5.2], rake: 0, bow: 'plumb', stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
-    parts: [['t', 22, 0, 1.6, 2.2], ['l', [22], 0, 0.1], ['h', 37, 41.6, 0.3, 1.9], ['l', [38.6], 0, 0.3], ['h', 41.6, 73.6, 0.26, 0.8], ['f', 43.4, 9.6, 2.6, 2, { cap: 'flat', rake: 0.4 }], ['f', 51.2, 9.6, 3.4, 2, { cap: 'flat', rake: 0.4 }], ['f', 62.4, 9.6, 3.4, 2, { cap: 'flat', rake: 0.4 }], ['f', 70.8, 9.6, 2.6, 2, { cap: 'flat', rake: 0.4 }], ['b', 75.4, 80, 0.5, 'open', 1, { top: 9 }], ['m', 74.6, 23, 'pole', { rake: 1, yards: [16, 2] }], ['m', 24.4, 15, 'pole', { rake: 0.8 }], ['o', [54.8, 73], 0.76, 5, 0.3], ['v', [47.4, 57, 66.6], 0.24, 0.4]],
+    parts: [['t', 22, 0, 1.6, 2.2], ['l', [22], 0, 0.1], ['h', 37, 41.6, 0.3, 1.9], ['l', [38.6], 0, 0.3], ['h', 41.6, 73.6, 0.26, 0.8], ['f', 43.4, 9.6, 2.6, 2, { cap: 'flat', rake: 0.4 }], ['f', 51.2, 9.6, 3.4, 2, { cap: 'flat', rake: 0.4 }], ['f', 62.4, 9.6, 3.4, 2, { cap: 'flat', rake: 0.4 }], ['f', 70.8, 9.6, 2.6, 2, { cap: 'flat', rake: 0.4 }], ['b', 75.4, 80.6, 0.66, 'fly', 1, { top: 8 }], ['m', 74.6, 23, 'pole', { rake: 1, yards: [16, 2] }], ['m', 24.4, 15, 'pole', { rake: 0.8 }], ['o', [54.8, 73], 0.76, 5, 0.3], ['v', [47.4, 57, 66.6], 0.24, 0.4]],
     guns: [['ah100_50', 87, 0, 0.1], ['ah100_50', 10.6, 0, 0.1], ['ah66_50', [59, 45, 26], 0.8, 0.1], ['it450t', [31, 16.6], 0, 0.2]],
   },
 ];
@@ -67,12 +67,17 @@ PLANS_AHUNGARY.push({
   id: 'huszar', name: 'SMS Ulan', cls: 'Huszár class', nation: 'Austria-Hungary', type: 'DD', batch: ['huszar', 'Huszár class', 'Twelve ships with single torpedo tubes and mostly 47 mm guns at first.'], year: 1906, dim: [68.4, 6.3, 1.9], t: [389, 414], kts: 28.4, power: '6,000 ihp, 2 shafts, triple expansion', crew: 70, range: '500 nm at 28 kts',
   blurb: 'Yarrow boats built at home from bought plans. On 16 August 1914 the whole French fleet caught Ulan and the cruiser Zenta blockading Montenegro; Zenta turned to fight and Ulan got away.',
   hull: { z: [0, 1.7, 40, 1.9, 77, 2, 81, 3.2, 100, 2.9], rake: 0, bow: 'plumb', stern: 'round', sd: 0.42, sw: 0.24, ports: 1 },
-  parts: [['h', 42, 64, 0.34, 1.1], ['f', 43.6, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['f', 53.6, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['f', 58.8, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['f', 62, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['b', 67.6, 73.6, 0.5, 'open', 1, { top: 5.6 }], ['m', 67, 20.6, 'pole', { rake: 1.4, yards: [12, 1.4] }], ['h', 82.6, 86.6, 0.4, 1.1, { r: 2 }], ['o', [48.8], 0.72, 5, 0.3], ['v', [47, 56.2, 65.4], 0.24, 0.35]],
+  parts: [['h', 42, 64, 0.34, 1.1], ['f', 43.6, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['f', 53.6, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['f', 58.8, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['f', 62, 8, 1.5, 1.4, { cap: 'flat', rake: 0.1 }], ['b', 67.6, 73.6, 0.62, 'fly', 1, { top: 5.4 }], ['m', 67, 20.6, 'pole', { rake: 1.4, yards: [12, 1.4] }], ['h', 82.6, 86.6, 0.4, 1.1, { r: 2 }], ['o', [48.8], 0.72, 5, 0.3], ['v', [47, 56.2, 65.4], 0.24, 0.35]],
   guns: [['ah66_50', 84.6, 0, 0.1], ['ah66_50', [56, 40], 0.8, 0.1], ['ah66_50', 16.6, 0, 0.1], ['ah66_50', 23.6, 0, 0.1], ['uk18s', [33, 77], 0, 0.1]],
 }, {
   id: 'kaiman', name: 'Tb 52 T', cls: 'Kaiman class', nation: 'Austria-Hungary', type: 'PT', role: 'Torpedo boat', year: 1907, dim: [56.9, 5.4, 1.5], t: [200, 210], kts: 26.2, power: '3,000 ihp, 1 shaft, triple expansion', crew: 38, range: '500 nm at 20 kts',
   blurb: 'Two dozen seagoing torpedo boats to a Yarrow design, known by names of beasts until 1914 and by numbers afterwards. They swept, escorted and patrolled the length of Dalmatia for four years.',
   hull: { z: [0, 1.6, 70, 1.8, 80, 2.4, 100, 2.2], rake: 0, bow: 'plumb', stern: 'round', sd: 0.44, sw: 0.24, ports: 1 },
-  parts: [['h', 43.6, 67.6, 0.44, 0.9], ['f', 53.4, 5.8, 1.3, 1.3, { cap: 'flat' }], ['f', 58, 5.8, 1.3, 1.3, { cap: 'flat' }], ['b', 78, 83, 0.5, 'open', 1, { top: 5 }], ['m', 30.4, 14, 'pole', { rake: 0.8, yards: [8.6, 1] }], ['o', [37], 0.6, 5, 0.3], ['v', [47, 62], 0.2, 0.35]],
+  parts: [['h', 43.6, 67.6, 0.44, 0.9], ['f', 53.4, 5.8, 1.3, 1.3, { cap: 'flat' }], ['f', 58, 5.8, 1.3, 1.3, { cap: 'flat' }], ['b', 78, 83, 0.6, 'fly', 1, { top: 4.8 }], ['m', 30.4, 14, 'pole', { rake: 0.8, yards: [8.6, 1] }], ['o', [37], 0.6, 5, 0.3], ['v', [47, 62], 0.2, 0.35]],
   guns: [['uk47mm', [74, 46, 26], 0.76, 0.1], ['uk18s', [16, 70.4], 0, 0.1]], labels: { main: '47 mm guns', light: '47 mm guns' },
+});
+PLANS_AHUNGARY.push({
+  ...PLANS_AHUNGARY.find((p) => p.id === 'huszar')!, id: 'warasdiner', name: 'SMS Warasdiner', cls: 'Warasdiner', batch: ['huszar', 'Warasdiner, 1914', 'Built for China, with stronger engines and paired torpedo tubes.'], year: 1914, kts: 30, crew: 75,
+  blurb: 'The Chinese navy ordered her as Lung Tuan and the war kept her at home. She served beside the Huszárs in the Adriatic until 1918.',
+  guns: [['ah66_50', 84.6, 0, 0.1], ['ah66_50', [56, 40], 0.8, 0.1], ['ah66_50', 14.6, 0, 0.1], ['it450t', [31, 22.6], 0, 0.1]],
 });
