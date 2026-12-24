@@ -2,9 +2,10 @@ import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { PLANES } from './planedefs.ts';
 import { SHEDS } from './sheds.ts';
+import type { Shed } from './sheds.ts';
 import { AMPH_DECKS } from './ships_amph.ts';
 import './plans.ts';
-import { PLANS, deckOf } from './shipplan.ts';
+import { PLANS, deckOf, shedOf } from './shipplan.ts';
 import type { Flight, Plane } from './air.ts';
 import { box, foot, meets, nose, work } from './footprint.ts';
 import type { Foot } from './footprint.ts';
@@ -89,7 +90,7 @@ export const DECKS: Record<string, DeckSpec> = {
   },
 };
 // Flight decks of ships built from plans, worked out when somebody asks for them.
-for (const p of Object.values(PLANS)) if (p.fd) { let d: DeckSpec | undefined; Object.defineProperty(DECKS, p.id, { enumerable: true, configurable: true, get: () => (d ??= deckOf(p.id)) }); }
+for (const p of Object.values(PLANS)) if (p.fd) { let d: DeckSpec | undefined; Object.defineProperty(DECKS, p.id, { enumerable: true, configurable: true, get: () => (d ??= deckOf(p.id)) }); } else if (p.air && p.parts.some((q) => q[0] === 'p') && PLANES[p.air[0][0].split('|')[0]]?.kind === 'helo') { let s: Shed | undefined; Object.defineProperty(SHEDS, p.id, { enumerable: true, configurable: true, get: () => (s ??= shedOf(p.id)) }); }
 
 const isHelo = (p: { type: string }) => PLANES[p.type].kind === 'helo';
 /** Distance behind an aircraft on the catapult to the hinge of its blast deflector, and the size of the deflector. */
@@ -383,6 +384,7 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
     if (n >= Math.min(f.left, helo ? /* assault ships work several spots at once */ (d.spec.helo.length > 6 ? 4 : 2) : 6) || (!helo && !settled && d.spec.fwd)) continue; const can = d.planes.filter((p) => p.type === f.type && p.flight < 0 && p.busy <= w.t), L = jump ? d.spec.pads![0] : d.spec.launch[0];
     const up = can.filter((p) => p.st === 'spot' && p.spot >= 0 && p.away < 0).sort((a, b) => Number(b.alert) - Number(a.alert) || Math.abs(a.x - L.x) - Math.abs(b.x - L.x)); let sent = false;
     for (const p of up.filter((q) => w.t >= q.retry).slice(0, d.tugs.length ? 1 : 3)) if (!toLaunch(w, d, p, landing, f)) p.retry = w.t + 4; else { sent = true; break; } if (sent) continue;
+    /* a helicopter comes up only when a spot is free for it; one of another kind that stands there idle goes below first */ if (helo && !d.spec.small) { const top = d.planes.filter((q) => isHelo(q) && (q.st !== 'hangar' && !(q.low > 0.5 && q.goal === 'hangar') && !(q.st === 'roll'))); if (top.length >= Math.max(1, d.spec.helo.length)) { const q = top.find((o) => o.st === 'spot' && o.flight < 0 && o.away < 0 && o.type !== f.type && w.t - o.since > 20); if (q && !top.some((o) => o.type === f.type || o.away >= 0 || o.goal === 'hangar' || o.goal === 'lift')) q.away = q.retry = w.t; continue; } }
     const below = can.find((q) => q.st === 'hangar'); if (d.spec.small && d.planes.some((q) => onDeck(q))) continue; /* or those on deck are boxed in behind others */ if (below && (up.length < 2 || up.slice(0, 3).every((p) => p.retry > w.t)) && w.t >= below.retry) { below.retry = w.t + 3; /* the run is only in use while somebody is on it or on the way to it */ toLift(w, d, below, d.planes.some((q) => q !== below && !isHelo(q) && q.goal === 'launch' && q.low < 0.5), landing && !d.spec.fwd, f); }
   }
   // On an escort the helicopter goes back under cover when it is not wanted, or when another needs the spot.
@@ -393,8 +395,10 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
   const al = d.planes.filter((p) => p.alert); if (al.length > s.std.alert) al[0].alert = false; else if (al.length < s.std.alert) { const p = d.planes.filter((q) => q.st === 'spot' && q.flight < 0 && !q.alert && q.busy <= w.t && PLANES[q.type].loads.some((l) => l.role === 'cap')).sort((a, b) => b.x - a.x)[0]; if (p) p.alert = true; }
   // Quiet moments: bring aircraft up to fill the gaps left by those that flew, keeping room for the ones still up.
   const rota = d.rota || d.spec.rota || 0; if (rota && (!landing || (d.rota > 0 && d.tugs.length > 0)) && settled && (d.tugs.length || !flown.length) && d.mode === 'aft' && w.t >= d.nextRota) {
-    d.nextRota = w.t + rota; const far = (p: DeckPlane) => Math.min(...d.spec.lifts.map((q) => Math.hypot(q.x - p.x, q.y - p.y))), l = d.planes.filter((p) => p.st === 'spot' && p.flight < 0 && !p.alert && p.away < 0 && (p.spot < 1000 || d.rota > 0) && p.busy <= w.t && (/* on show, one goes below and comes back even if the whole air group fits on deck */ d.rota > 0 || d.planes.some((q) => q.st === 'hangar' && q.type === p.type))).sort((a, b) => a.since - b.since || far(a) - far(b)); if (l.length) l[0].away = l[0].retry = w.t;
+    d.nextRota = w.t + rota; const far = (p: DeckPlane) => Math.min(...d.spec.lifts.map((q) => Math.hypot(q.x - p.x, q.y - p.y))), l = d.planes.filter((p) => p.st === 'spot' && p.flight < 0 && !p.alert && p.away < 0 && !(isHelo(p) && open.some((f) => f.type === p.type)) && (p.spot < 1000 || d.rota > 0) && p.busy <= w.t && (/* on show, one goes below and comes back even if the whole air group fits on deck */ d.rota > 0 || d.planes.some((q) => q.st === 'hangar' && q.type === p.type))).sort((a, b) => a.since - b.since || far(a) - far(b)); if (l.length) l[0].away = l[0].retry = w.t;
   }
+  // A helicopter wants to come home and every spot is taken: one that stands there idle goes below.
+  if (!d.spec.small && d.spec.helo.length && w.planes.some((q) => !q.dead && q.mode === 'land' && q.flight.home === s.id && q.type.kind === 'helo') && !d.planes.some((q) => isHelo(q) && (q.away >= 0 || q.goal === 'lift' || q.st === 'trap' || q.goal === 'launch'))) { const l = d.planes.filter(isHelo), q = l.find((o) => o.st === 'spot' && o.flight < 0 && w.t - o.since > 20); if (q && d.spec.helo.every((_, i) => l.some((o) => o.spot === 1000 + i))) q.away = q.retry = w.t; }
   for (const p of d.planes) if (p.away >= 0) { if (p.st !== 'spot' || p.flight >= 0 || w.t - p.away > 160) { p.away = -1; if (p.st === 'spot') free(d, p); } else if (w.t >= p.retry) { p.retry = w.t + 2; toLift(w, d, p, fixed.length > 0, landing); } }
   if (d.rota && settled && w.tick % 40 === 20) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind === 'helo').length, n = d.planes.filter((p) => p.low < 1 && isHelo(p)).length, p = d.planes.filter((q) => q.st === 'hangar' && isHelo(q)).sort((a, b) => a.since - b.since)[0]; if (p && !d.spec.small && n + up < d.spec.helo.length) toLift(w, d, p, fixed.length > 0, landing); }
   if ((!flown.length || (rota && d.tugs.length)) && (!landing || (d.rota > 0 && d.tugs.length > 0)) && settled && d.mode === 'aft' && w.tick % 40 === 0) { const up = w.planes.filter((p) => p.flight.home === s.id && p.type.kind !== 'helo').length, n = d.planes.filter((p) => p.low < 1 && !isHelo(p)).length; if (n + up < d.spec.park.length) { const used = new Set(d.planes.map((p) => p.spot)), i = d.spec.park.findIndex((q, k) => !used.has(k) && d.planes.some((p) => p.st === 'hangar' && p.type === q.t)), p = i < 0 ? undefined : d.planes.find((q) => q.st === 'hangar' && q.type === d.spec.park[i].t); if (p) toLift(w, d, p, false, false); } }
