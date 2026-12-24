@@ -12,6 +12,8 @@ import { makeWeather } from '../sim/weather.ts';
 import { ignite, vent } from '../sim/fires.ts';
 import { flow, shellHit, sink, torpedoHit } from '../sim/damage.ts';
 
+/** Something to be heard: `size` is the bore in mm of a gun or a splash, the length in m of a missile, or how big a blast is. */
+export type Noise = 'gun' | 'splash' | 'missile' | 'blast' | 'torpedo';
 export type Trial = 'hit' | 'fire' | 'flood' | 'capsize' | 'burn';
 export interface Pose { brg: number; elev: number; recoil: number; hp: number; cell?: number }
 /** What the range needs of a ship: a ShipModel, or a mount standing alone. */
@@ -29,6 +31,7 @@ export class TestRange {
   constructor(m: Rig, tex: THREE.Texture) {
     this.m = m; this.mat = shipMaterial(loneUniforms()); this.parts = new Particles(tex, 2600); this.parts.mat.uniforms.tall.value = 1; this.root.add(this.parts.mesh); this.ps = m.c.mounts.map((d) => ({ brg: (d.stow ?? d.face) * DEG, elev: 0, recoil: 0, hp: 1 }));
   }
+  /** told of everything that makes a noise */ ear: ((k: Noise, size: number) => void) | null = null;
   /** Kinds of weapon aboard, for the buttons. */
   static sorts(m: Rig) { return [...new Set(m.c.mounts.map((d) => sortOf(WEAPONS[d.w])))]; }
   /** Points the weapons along a ray from the camera: at the sea seen from above, or up beside the ship seen from the side. */
@@ -68,14 +71,14 @@ export class TestRange {
     else if (k === 'burn') { for (let i = 0; i < 3; i++) { const x = (i - 1) * c.L * 0.18 + (R() - 0.5) * 6; ignite(w, s, x, (R() - 0.5) * c.B * 0.3, 2.6, i % 2 ? 'inside' : 'open'); this.blast(x, 0, 3); } this.rate = 14; }
     else { this.strike(side); this.rate = 14; }
   }
-  private strike(side: number, x = (Math.random() - 0.4) * this.m.c.L * 0.5) { const t = Object.values(WEAPONS).find((q) => q.kind === 'torp' && q.warhead > 200 && !q.homing)!; if (t.kind === 'torp') torpedoHit(this.w!, this.s!, t, x, side); const y = (side * this.m.c.B) / 2; this.parts.add(PK.SPLASH, x, y, 2, 13, 2.8, [0.95, 0.98, 1], 1, { z: 5, vz: 12 }); this.parts.add(PK.SPLASH, x, y, 1, 8, 3.4, [1, 1, 1], 1, { z: 12, vz: 17 }); this.parts.add(PK.FLASH, x, y, 9, 16, 0.3, [1, 0.6, 0.3], 0.8, { z: 1 }); }
+  private strike(side: number, x = (Math.random() - 0.4) * this.m.c.L * 0.5) { this.ear?.('blast', 4); const t = Object.values(WEAPONS).find((q) => q.kind === 'torp' && q.warhead > 200 && !q.homing)!; if (t.kind === 'torp') torpedoHit(this.w!, this.s!, t, x, side); const y = (side * this.m.c.B) / 2; this.parts.add(PK.SPLASH, x, y, 2, 13, 2.8, [0.95, 0.98, 1], 1, { z: 5, vz: 12 }); this.parts.add(PK.SPLASH, x, y, 1, 8, 3.4, [1, 1, 1], 1, { z: 12, vz: 17 }); this.parts.add(PK.FLASH, x, y, 9, 16, 0.3, [1, 0.6, 0.3], 0.8, { z: 1 }); }
   /** Height of whatever is uppermost at a place on the ship. */
   private top(x: number, y: number) {
     const k = `${Math.round(x)},${Math.round(y)}`, h = this.heights.get(k); if (h !== undefined) return h; const b = this.m.body, r = b.rotation.clone(), z = this.m.root.position.z; b.rotation.set(0, 0, 0); this.m.root.position.z = 0; this.m.root.updateMatrixWorld(true); this.ray.set(V(x, y, 200), V(0, 0, -1)); const q = this.ray.intersectObject(this.m.hull, false)[0]?.point.z ?? 5; b.rotation.copy(r); this.m.root.position.z = z; this.m.root.updateMatrixWorld(true); this.heights.set(k, q); return q;
   }
   /** A place on the ship as she lies now, listing and settling. */
   private place(x: number, y: number, z: number) { return this.m.body.localToWorld(V(x, y, z)); }
-  private blast(x: number, y: number, k: number) { const p = this.place(x, y, this.top(x, y)), P = this.parts, R = Math.random; P.add(PK.FLASH, p.x, p.y, 3 + k * 4, 4 + k * 6, 0.22, [1, 0.6, 0.25], 0.9, { z: p.z + 1 }); for (let i = 0; i < 3 + k * 3; i++) { const a = R() * 6.28, q = R() * 9; P.add(PK.FIRE, p.x, p.y, 0.6, k * (1.2 + R() * 1.5), 0.3 + R() * 0.4, [1, 1, 1], 1, { z: p.z + 1, vx: Math.cos(a) * q, vy: Math.sin(a) * q, vz: 3 + R() * 9, drag: 1 }); P.add(PK.SMOKE, p.x, p.y, 1, k * (2.5 + R() * 3), 4 + R() * 4, [0.09, 0.085, 0.08], 0.7, { z: p.z + 1, vx: Math.cos(a) * q * 0.5, vy: Math.sin(a) * q * 0.5, vz: 3 + R() * 5, drag: 0.8 }); } }
+  private blast(x: number, y: number, k: number) { this.ear?.('blast', k); const p = this.place(x, y, this.top(x, y)), P = this.parts, R = Math.random; P.add(PK.FLASH, p.x, p.y, 3 + k * 4, 4 + k * 6, 0.22, [1, 0.6, 0.25], 0.9, { z: p.z + 1 }); for (let i = 0; i < 3 + k * 3; i++) { const a = R() * 6.28, q = R() * 9; P.add(PK.FIRE, p.x, p.y, 0.6, k * (1.2 + R() * 1.5), 0.3 + R() * 0.4, [1, 1, 1], 1, { z: p.z + 1, vx: Math.cos(a) * q, vy: Math.sin(a) * q, vz: 3 + R() * 9, drag: 1 }); P.add(PK.SMOKE, p.x, p.y, 1, k * (2.5 + R() * 3), 4 + R() * 4, [0.09, 0.085, 0.08], 0.7, { z: p.z + 1, vx: Math.cos(a) * q * 0.5, vy: Math.sin(a) * q * 0.5, vz: 3 + R() * 5, drag: 0.8 }); } }
   /** One line for the page: how she is doing. */
   get state(): string {
     const s = this.s; if (!s) return ''; const w = this.w!, fl = s.flood.reduce((a, b) => a + b, 0), li = Math.abs(s.list) / DEG; if (s.sunk) return `${s.capsized ? 'Capsized' : 'Sinking'} after ${Math.max(1, Math.round((w.t - s.sinkT) / 60))} minutes`;
@@ -85,7 +88,7 @@ export class TestRange {
   /** Still floating on her marks. */
   get upright() { return Math.abs(this.roll) < 0.04 && Math.abs(this.pitch) < 0.006 && this.low < 0.4; }
   private launch(i: number, k: number) {
-    const c = this.m.c, d = c.mounts[i], w = WEAPONS[d.w], p = this.ps[i], g: { tx: number; tz: number; ys: number[]; muzzle: number; cells?: [number, number][] } = this.m.groups.find((q) => q.idx.includes(i))?.model ?? /* tubes below the waterline are not drawn */ { tx: 0, tz: 0, ys: [0], muzzle: 0 }, P = this.parts, R = Math.random, e = p.elev * DEG, sn = -Math.sin(p.brg), cs = Math.cos(p.brg), by = g.ys[k % Math.max(1, g.ys.length)] ?? 0, reach = g.tx + g.muzzle * Math.cos(e), at = this.place(d.x + cs * reach - sn * by, d.y + sn * reach + cs * by, d.z + g.tz + g.muzzle * Math.sin(e)), turn = this.m.body.quaternion, dir = V(cs * Math.cos(e), sn * Math.cos(e), Math.sin(e)).applyQuaternion(turn); p.recoil = 1;
+    const c = this.m.c, d = c.mounts[i], w = WEAPONS[d.w], p = this.ps[i], g: { tx: number; tz: number; ys: number[]; muzzle: number; cells?: [number, number][] } = this.m.groups.find((q) => q.idx.includes(i))?.model ?? /* tubes below the waterline are not drawn */ { tx: 0, tz: 0, ys: [0], muzzle: 0 }, P = this.parts, R = Math.random, e = p.elev * DEG, sn = -Math.sin(p.brg), cs = Math.cos(p.brg), by = g.ys[k % Math.max(1, g.ys.length)] ?? 0, reach = g.tx + g.muzzle * Math.cos(e), at = this.place(d.x + cs * reach - sn * by, d.y + sn * reach + cs * by, d.z + g.tz + g.muzzle * Math.sin(e)), turn = this.m.body.quaternion, dir = V(cs * Math.cos(e), sn * Math.cos(e), Math.sin(e)).applyQuaternion(turn); p.recoil = 1; if (w.kind === 'gun') { if (!w.beam) this.ear?.('gun', w.cal); } else if (w.kind === 'msl') this.ear?.('missile', w.len ?? 5); else this.ear?.('torpedo', 1);
     if (w.kind === 'gun') {
       const q = w.cal / 100; if (w.beam) { P.add(PK.FLASH, at.x, at.y, 1.5, 2, 0.6, [1, 0.35, 0.2], 1, { z: at.z }); return; } P.add(PK.FLASH, at.x, at.y, 1 + q * 5, 2 + q * 7, 0.09 + q * 0.03, [1, 0.55, 0.2], 0.9, { z: at.z }); for (let j = 0; j < (w.cal > 100 ? 5 : 1); j++) P.add(PK.FIRE, at.x + dir.x * j * q * 1.3, at.y + dir.y * j * q * 1.3, q * 0.8, q * (2 - j * 0.2), 0.1 + q * 0.04, [1, 1, 1], 1, { z: at.z + dir.z * j * q * 1.3, vx: dir.x * q * 14, vy: dir.y * q * 14, vz: dir.z * q * 14 });
       if (w.cal > 30) for (let j = 0; j < 1 + q * 2.5; j++) { const sp = (8 + R() * 26) * Math.sqrt(q), sd = (R() - 0.5) * 8 * Math.sqrt(q); P.add(PK.SMOKE, at.x, at.y, q * 0.7, q * (3 + R() * 3), 2 + q * 1.4 + R() * 2, [0.36, 0.31, 0.26], 0.5, { z: at.z, vx: dir.x * sp - sn * sd, vy: dir.y * sp + cs * sd, vz: dir.z * sp + R() * 2, drag: 1.7 }); }
@@ -101,10 +104,10 @@ export class TestRange {
     const P = this.parts, R = Math.random, X = V(1, 0, 0); let j = 0; for (const q of this.shots) {
       q.t += dt; let gone = q.t > (this.m.floor === undefined ? q.life : Math.min(q.life, 3)); const sp = q.v.length();
       if (q.kind === 'missile') { const aim = (this.aim ?? V(1e4, 0, 0)).clone().setZ(0).normalize().setZ(0.12).normalize(), n = clamp(sp + 60 * dt, 0, 210); q.v.normalize(); if (q.t > q.up) q.v.lerp(aim, 1 - Math.exp(-dt * 2.2)).normalize(); q.v.multiplyScalar(n); q.puff += dt * 45; while (q.puff > 1) { q.puff--; P.add(PK.SMOKE, q.at.x - q.v.x * dt * R(), q.at.y - q.v.y * dt * R(), 0.5, 2.4 + R() * 1.6, 2.4 + R() * 2, [0.6, 0.6, 0.59], 0.4, { z: q.at.z - q.v.z * dt * R(), drag: 1 }); } P.add(PK.FIRE, q.at.x, q.at.y, 0.7, 0.3, 0.08, [1, 1, 1], 1, { z: q.at.z }); }
-      else if (q.kind === 'torpedo') { const h = this.sea(q.at.x, q.at.y); if (q.at.z > h - 1.2) { q.v.z -= G * dt; if (q.at.z > h && q.at.z + q.v.z * dt <= h) this.splash(q.at, 1.3); } else { q.v.z = 0; q.puff += dt * 9; if (q.puff > 1) { q.puff = 0; P.add(PK.FOAM, q.at.x, q.at.y, 0.5, 1.8, 5, [0.75, 0.85, 0.88], 0.6); } } }
+      else if (q.kind === 'torpedo') { const h = this.sea(q.at.x, q.at.y); if (q.at.z > h - 1.2) { q.v.z -= G * dt; if (q.at.z > h && q.at.z + q.v.z * dt <= h) { this.splash(q.at, 1.3); this.ear?.('splash', 200); } } else { q.v.z = 0; q.puff += dt * 9; if (q.puff > 1) { q.puff = 0; P.add(PK.FOAM, q.at.x, q.at.y, 0.5, 1.8, 5, [0.75, 0.85, 0.88], 0.6); } } }
       else q.v.z -= G * dt; const z = q.at.z; q.at.addScaledVector(q.v, dt); if (q.kind === 'torpedo' && z < 0) q.at.x -= this.run * dt;
       if (q.kind === 'shell') P.add(PK.FLASH, q.at.x, q.at.y, 0.3 + q.cal / 260, 0.2, 0.06, [1, 0.75, 0.4], 0.9, { z: q.at.z });
-      if ((q.kind === 'shell' || q.kind === 'bomb') && z > q.low && q.at.z <= (q.low = this.sea(q.at.x, q.at.y))) { this.splash(q.at, q.kind === 'shell' ? 0.6 + q.cal / 90 : 1.6); gone = true; }
+      if ((q.kind === 'shell' || q.kind === 'bomb') && z > q.low && q.at.z <= (q.low = this.sea(q.at.x, q.at.y))) { this.splash(q.at, q.kind === 'shell' ? 0.6 + q.cal / 90 : 1.6); if (q.cal > 60) this.ear?.('splash', q.cal); gone = true; }
       if (q.mesh) { q.mesh.position.copy(q.at); q.mesh.quaternion.setFromUnitVectors(X, q.v.clone().normalize()); if (gone) this.root.remove(q.mesh); } if (!gone) this.shots[j++] = q;
     } this.shots.length = j;
   }

@@ -9,7 +9,7 @@ const montanaHull = lines(281.94, 36.88, { d: [[-136, 5.2], [-127, 8.6], [-118, 
   w: [[-135.5, 0], [-126, 4.6], [-114, 9], [-98, 13.4], [-78, 16.8], [-56, 18.2], [-30, 18.44], [8, 18.44], [28, 17.2], [48, 14.4], [68, 10.6], [88, 6.4], [106, 3], [122, 1], [136, 0]], z: [[-140.97, 6.6], [-60, 6], [20, 6], [50, 6.4], [80, 7.6], [112, 9.4], [140.97, 11.4]] });
 const h44Hull = lines(345, 51.5, { d: [[-166, 9.6], [-154, 14.2], [-134, 19.4], [-108, 23.4], [-78, 25.3], [-40, 25.75], [22, 25.75], [55, 24.6], [84, 21.4], [112, 16.2], [137, 10.6], [153, 6.6], [166, 3.2]],
   w: [[-172.5, 0], [-157, 6.8], [-138, 12.6], [-110, 19.8], [-76, 24.6], [-42, 25.75], [15, 25.75], [48, 23.8], [76, 19.6], [103, 13.6], [130, 7.2], [151, 2.8], [172.5, 0]], z: [[-172.5, 7.9], [-120, 6.9], [-55, 6.5], [55, 6.5], [98, 7.1], [138, 8.8], [172.5, 10.8]] });
-const US = { main: '16" main battery', sec: '5"/54 secondary', aa40: '40 mm Bofors', aa20: '20 mm Oerlikon', tlam: 'Tomahawk', ssm: 'Harpoon', ciws: 'Phalanx' };
+const US = { main: '16" main battery', sec: '5"/54 secondary', aa40: '40 mm Bofors', aa20: '20 mm Oerlikon', vls: 'Tomahawk, vertical launchers', tlam: 'Tomahawk, armored boxes', ssm: 'Harpoon', ciws: 'Phalanx' };
 const main16 = [one('us16_50', 70.4, 0, 7.5, 0, 150, 'main'), one('us16_50', 49, 0, 10.6, 0, 148, 'main'), one('us16_50', -48.2, 0, 10.2, 180, 148, 'main'), one('us16_50', -69.6, 0, 6.9, 180, 150, 'main')];
 const two = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef[] => [one(w, x, y, z, -face, arc, b), one(w, x, -y, z, face, arc, b)];
 
@@ -25,14 +25,14 @@ export const FLEET_DESIGN: Record<string, ShipClass> = {
       ...[89.6, 86.6].flatMap((x) => pair('us20', x, 8.2, 8, 50, 95, 'aa20')), ...[38.6, 35.8].flatMap((x) => pair('us20', x, 9.8, 8.7, 65, 85, 'aa20')), ...[20, 22.4, -9, -11.4, -14, -17].flatMap((x) => pair('us20', x, 17, 6.1, 90, 85, 'aa20')), ...[-41, -43.4].flatMap((x) => pair('us20', x, 11, 8.7, 105, 85, 'aa20')), ...[-80, -83, -86, -89].flatMap((x) => pair('us20', x, 13.4, 6.4, 100, 85, 'aa20'))],
   }, US),
   montana84: cls({
-    id: 'montana84', name: 'USS Montana (1985)', cls: 'Montana class, modernized', nation: 'USA', era: 'Cold War', type: 'BB', year: 1985,
-    blurb: 'What might have been: Montana finished after the war, laid up, then brought back beside the Iowas with the same refit. Twelve 16-inch guns, 32 Tomahawks, 16 Harpoons and four Phalanx.',
+    id: 'montana84', name: 'USS Montana (1988)', cls: 'Montana class, modernized', nation: 'USA', era: 'Cold War', type: 'BB', year: 1988,
+    blurb: 'What might have been: Montana finished after the war, laid up, then brought back beside the Iowas with a deeper refit. Vertical launchers fill the space between her funnels, and Harpoons stand where four of her 5-inch mounts were. Twelve 16-inch guns, 138 Tomahawks, 32 Harpoons and four Phalanx.',
     L: 281.94, B: 36.88, T: 11.3, std: 62000, full: 72300, speed: 28, power: '172,000 shp, 4 shafts', crew: 1800, range: '15,000 nm at 15 kts',
     belt: 409, deck: 187, turret: 572, tds: 0.65, hull: montanaHull, citadel: [-84, 86], superstr: [-38, 41, 10, 21], eye: 40, top: 52, turn: 800, accel: 0.045,
     radar: [search('SPS-67 surface search', 50, 42), search('Mk 13 fire control', 41, 35, true)], airR: 330, ecm: 0.42, chaff: 40, decoys: 4, defense: 1.5, searchlights: 2, smoke: false,
     mounts: [...main16, ...[29.2, 1.2, -26.2].flatMap((x) => pair('us5_54t', x, 14.6, 6.4, 90, 82, 'sec')),
-      ...[2.2, -2.8].flatMap((x) => two('tasm', x, 5.4, 11.3, 90, 180, 'tlam')), ...[-30.4, -35.4].flatMap((x) => two('tasm', x, 7.4, 11.3, 90, 180, 'tlam')),
-      ...[-15.6, -20].flatMap((x) => two('harpoon', x, 8.4, 11.3, 90, 180, 'ssm')), ...pair('phalanx', 23.4, 7.4, 17.6, 60, 120, 'ciws'), ...pair('phalanx', -24.4, 7.6, 15.6, 115, 110, 'ciws')],
+      ...[3.3, -3.3].flatMap((y) => [one('tasm61', -1.6, y, 11.14, 0, 180, 'vls'), one('tasm16', -1.6, y, 11.15, 0, 180, 'vls')]), ...[-30.4, -35.4].flatMap((x) => two('tasm', x, 7.4, 11.3, 90, 180, 'tlam')),
+      ...[17.1, 13.5, -10.8, -14.4].flatMap((x) => two('harpoon', x, 11.4, 8.7, 90, 180, 'ssm')), ...pair('phalanx', 23.4, 7.4, 17.6, 60, 120, 'ciws'), ...pair('phalanx', -24.4, 7.6, 15.6, 115, 110, 'ciws')],
   }, US),
   h44: cls({
     id: 'h44', name: 'H-44 study', cls: 'H-44 study', nation: 'Germany', era: 'WW2', type: 'BB', year: 1944,

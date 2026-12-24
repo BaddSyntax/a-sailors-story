@@ -60,6 +60,8 @@ const keepOpts = () => { try { localStorage.setItem('sailor.opts', JSON.stringif
 const SEAS = ['Calm', 'Light air', 'Light breeze', 'Gentle breeze', 'Moderate breeze', 'Fresh breeze', 'Strong breeze', 'Near gale', 'Gale', 'Severe gale'], wave = (f: number) => seaway(f, 0).hs.toFixed(1);
 if (!SEAS[opts.encySea]) opts.encySea = 0; const encySea = () => room.sea(opts.encySea || null, 35); encySea(); room.onSea = (f) => { opts.encySea = f; keepOpts(); };
 snd.vol = opts.volume;
+// The encyclopedia is heard from close by, with no wait for the sound to arrive.
+room.ear = (k, size) => { if (k === 'gun') snd.gun(size, 120, true); else if (k === 'splash') snd.splash(size, 500); else if (k === 'missile') snd.missile(size, 120, true); else if (k === 'blast') snd.boom(size, 120, true); else snd.tube(); };
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
 let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null, stp: StoresPanel | null = null, flt: FleetPanel | null = null;
 let world: World = new World(watchBattle(4)), me: Ship | null = null, mode: 'menu' | 'play' | 'watch' | 'ency' = 'menu', paused = false, speed = 0, follow = true, sel = -1, scope: 'radar' | 'sonar' = 'radar', acc = 0, focus = 0, focusT = 0, ended = false, lastSetup: { make: (seed: number) => Setup } | null = null, targetMpp = 0.6, endedAt = 0, nukes = 0, chase = -1;
