@@ -1,4 +1,5 @@
 import type { Ship, World } from './world.ts';
+import { flight, throwSalvo } from './salvo.ts';
 import type { DepthCharge, Gun, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { flow, hullPoints, torpedoHit, torpedoPoints, wreck } from './damage.ts';
@@ -76,7 +77,7 @@ export function torpedoDefense(w: World, s: Ship) {
     if (p.aliveT < 0 || p.run > p.w.range || w.ships[p.from].side === s.side) continue; const dx = s.x - p.x, dy = s.y - p.y, d = Math.hypot(dx, dy); if (d > 1800 || (p.tgt !== s.id && Math.abs(wrap(Math.atan2(dx, dy) - p.hdg)) > 0.25)) continue;
     for (const [i, m] of s.cls.mounts.entries()) {
       const h = HARD[m.w], st = s.mounts[i]; if (!h || st.hp <= 0 || st.ammo < h[2] || d > h[0] || d < 150) continue; st.ammo -= h[2]; s.hardT = w.t + h[3];
-      w.events.push({ k: 'mlaunch', x: s.x, y: s.y, dir: Math.atan2(-dx, -dy), len: 1.8, ship: s.id, vls: false, sub: false }, { k: 'under', x: p.x, y: p.y, depth: 8, charge: 40 }); const hit = w.rng.chance(h[1] * (p.w.speed > 100 ? 0.15 : 1)); if (hit) { p.run = 1e9; s.torpKills++; } w.msg(s.side, `${s.name}: ${hit ? 'incoming torpedo destroyed' : 'defensive salvo missed the torpedo'}`, hit ? 1 : 2); return;
+      const dw = WEAPONS[m.w]; if (dw.kind === 'dc') { const T = flight(d), v = p.w.speed * 0.5144 * T; st.brg = wrap(Math.atan2(-dx, -dy) - s.hdg); throwSalvo(w, s, i, dw, h[2], p.x + Math.sin(p.hdg) * v, p.y + Math.cos(p.hdg) * v, 8, 22, true); } else w.events.push({ k: 'mlaunch', x: s.x, y: s.y, dir: Math.atan2(-dx, -dy), len: 1.8, ship: s.id, vls: false, sub: false }, { k: 'under', x: p.x, y: p.y, depth: 8, charge: 40 }); const hit = w.rng.chance(h[1] * (p.w.speed > 100 ? 0.15 : 1)); if (hit) { p.run = 1e9; s.torpKills++; } w.msg(s.side, `${s.name}: ${hit ? 'incoming torpedo destroyed' : 'defensive salvo missed the torpedo'}`, hit ? 1 : 2); return;
     }
   }
 }

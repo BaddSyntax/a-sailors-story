@@ -95,7 +95,9 @@ const FORM_OF: Partial<Record<ShipType, keyof typeof FORMS>> = { BB: 'bb', CV: '
 export function linesOf(p: Plan) {
   const h = p.hull, f = h.form ?? (p.year < 1906 && p.type !== 'DD' ? 'pre' : p.year > 1955 && p.type !== 'CV' ? 'mod' : FORM_OF[p.type] ?? 'cr'), old = p.year < 1906;
   const bow = h.bow ?? (old && p.type !== 'DD' ? 'ram' : p.year < 1922 ? 'plumb' : 'raked'), stern = h.stern ?? (f === 'mod' || (f === 'dd' && p.year > 1935) ? 'transom' : old ? 'counter' : 'cruiser');
-  return { ...FORMS[f], tumble: 0, plank: p.type === 'BB' || p.type === 'CA' || (old && p.type !== 'DD'), ports: p.dim[0] > 120 ? 2 : 1, ...h, form: f, bow, stern, rake: h.rake ?? p.dim[0] * (bow === 'plumb' ? 0.004 : bow === 'ram' ? 0.022 : bow === 'clipper' ? 0.045 : 0.028), over: h.over ?? p.dim[0] * (stern === 'transom' ? 0.008 : stern === 'round' ? 0.012 : 0.022) };
+  // A square stern carries most of its width down to the water, and a cruiser stern on a full hull a good part of it; only a counter hangs far out over the sea.
+  const F = FORMS[f], sd = h.sd ?? F.sd, sw = Math.max(F.sw, stern === 'transom' ? sd * 0.72 : stern === 'cruiser' && f === 'box' ? sd * 0.42 : 0);
+  return { ...F, sw, tumble: 0, plank: p.type === 'BB' || p.type === 'CA' || (old && p.type !== 'DD'), ports: p.dim[0] > 120 ? 2 : 1, ...h, ...(stern === 'transom' && p.year > 1955 && h.sw !== undefined ? { sw: Math.max(h.sw, sd * 0.6) } : {}), form: f, bow, stern, rake: h.rake ?? p.dim[0] * (bow === 'plumb' ? 0.004 : bow === 'ram' ? 0.022 : bow === 'clipper' ? 0.045 : 0.028), over: h.over ?? p.dim[0] * (stern === 'transom' ? 0.008 : stern === 'round' ? 0.012 : 0.022) };
 }
 /** Deck height at a share of the length. Fair curves between the given points, crisp at steps. `side` picks the fore (1) or after side of a step. */
 export function deckZ(z: number[], t: number, side = 1) {

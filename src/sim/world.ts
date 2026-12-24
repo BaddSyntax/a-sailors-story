@@ -7,6 +7,7 @@ import { SHIPS, hullAt } from './ships.ts';
 import type { ShipClass } from './ships.ts';
 import { WEAPONS } from './weapons.ts';
 import type { DepthCharge, Gun, Torpedo } from './weapons.ts';
+import { flight, fly, lay, throwSalvo } from './salvo.ts';
 import { solve } from './ballistics.ts';
 import type { Shot } from './ballistics.ts';
 import { ambient, windMs } from './weather.ts';
@@ -45,7 +46,7 @@ import { subLimit, subStep } from './subs.ts';
 export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number; /** how far the hatch over that cell is open, 0 to 1 */ open: number }
 export interface BatteryState {
   auto: boolean; targetId: number; /** an area aim point */ aim: { x: number; y: number } | null; salvo: number; ammo: 'AP' | 'HE' | 'N'; airId: number; wait: number;
-  /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; /** last launch announced */ saidT: number; nextSpot: number; spread: number; dcDepth: number; /** guns ordered to fire at the chosen aircraft until */ burst: number;
+  /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; /** depth-charge salvo waiting for its launcher to turn: given up at this time */ due?: number; /** last launch announced */ saidT: number; nextSpot: number; spread: number; dcDepth: number; /** guns ordered to fire at the chosen aircraft until */ burst: number;
 }
 export interface Hole { x: number; side: number; /** sections per second */ rate: number; /** sections still to fill */ left: number }
 export interface Ship {
@@ -60,13 +61,13 @@ export interface Ship {
 export interface Shell { gun: Gun; from: number; ap: boolean; x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; shot: Shot; bat: number; seen: boolean; bomb?: boolean; /** ship it was meant for */ tgt?: number }
 export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; cal: number }
 export interface TorpRun { w: Torpedo; from: number; x: number; y: number; hdg: number; run: number; aliveT: number; depth: number; tgt: number; spin: number; nuke?: boolean; /** missile that carried it */ as?: string }
-export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx: number; vy: number; air: number; depth: number; set: number }
+export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx: number; vy: number; air: number; depth: number; set: number; /** whole time of flight, s */ T?: number; /** seconds until it leaves its tube, and which round of how many from which mount */ wait?: number; mi?: number; k?: number; n?: number; /** where it will come down */ tx?: number; ty?: number; /** harms nothing: its effect is worked out elsewhere */ dud?: boolean }
 export interface Smoke { x: number; y: number; r: number; age: number; life: number; op: number }
 export interface Contact { id: number; x: number; y: number; vx: number; vy: number; err: number; t: number; src: 'visual' | 'radar' | 'sonar' | 'esm'; live: boolean; firstT: number; /** ships holding it on their own sensors */ own: number[]; /** when each ship last saw it herself or had it on her gun radar */ eyes: Record<number, number>; /** at least one of those can pass it on */ linked: boolean }
 export type Ev =
   | { k: 'muzzle'; x: number; y: number; z: number; dir: number; gun: Gun; ship: number; mount: number; barrel: number; elev: number }
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
-  | { k: 'explode'; x: number; y: number; size: number; ship: number; /** on deck: no water thrown up */ dry?: boolean } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number } | { k: 'buoy'; x: number; y: number }
+  | { k: 'explode'; x: number; y: number; size: number; ship: number; /** on deck: no water thrown up */ dry?: boolean } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number } | { k: 'rocket'; x: number; y: number; dir: number; ship: number; /** not the first of its salvo */ small: boolean } | { k: 'plop'; x: number; y: number; r: number } | { k: 'buoy'; x: number; y: number }
   | { k: 'mlaunch'; x: number; y: number; dir: number; len: number; ship: number; vls: boolean; sub: boolean } | { k: 'breach'; x: number; y: number; len: number } | { k: 'flak'; x: number; y: number; z: number; size: number } | { k: 'chaff'; x: number; y: number; ship: number }
   | { k: 'airkill'; x: number; y: number; z: number; hdg: number; v: number; plane: boolean; type: string } | { k: 'takeoff'; x: number; y: number; jet: boolean } | { k: 'landed'; uid: number } | { k: 'nuke'; x: number; y: number; z: number; kt: number }
   | { k: 'dirt'; x: number; y: number; cal: number } | { k: 'craft'; x: number; y: number; len: number; dead: boolean } | { k: 'sunk'; ship: number } | { k: 'msg'; side: number; text: string; level: 0 | 1 | 2 } | { k: 'ping'; x: number; y: number; ship: number };
@@ -378,26 +379,31 @@ export class World {
     this.msg(s.side, `${s.name}: ${n} torpedo${n > 1 ? 'es' : ''} away${nk ? ', NUCLEAR' : ''}`, nk ? 2 : 1);
   }
 
+  /** Rocket launchers follow the target while they wait for the word. */
+  private followTarget(s: Ship, bi: number) {
+    const b = s.bats[bi], own = b.targetId < 0 && !b.aim ? { ...b, targetId: s.targetId } : b, a = this.aimPoint(s, own), sub = !!a && (a.id < 0 || !!this.ships[a.id].cls.maxDepth);
+    for (const mi of s.cls.batteries[bi].mounts) { const md = s.cls.mounts[mi], q = WEAPONS[md.w] as DepthCharge; if (s.mounts[mi].hp <= 0 || !q.fwd) continue; const p = this.toWorld(s, md.x, md.y), rest = (md.stow ?? md.face) * DEG, to = a && sub && Math.hypot(a.x - p.x, a.y - p.y) < q.fwd * 1.3 ? wrap(bearing(p.x, p.y, a.x, a.y) - s.hdg) : rest; lay(s, mi, q, q.near && Math.abs(wrap(to - md.face * DEG)) > md.arc * DEG ? rest : to, DT); }
+  }
   private dropCharges(s: Ship, bi: number, w: DepthCharge) {
     const b = s.bats[bi];
-    for (const mi of s.cls.batteries[bi].mounts) s.mounts[mi].load = Math.max(0, s.mounts[mi].load - DT);
-    if (b.salvo <= 0) return;
-    b.salvo = 0;
-    let any = false;
+    for (const mi of s.cls.batteries[bi].mounts) { const m = s.mounts[mi]; m.load = Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 2.5); }
+    if (b.salvo <= 0) { b.due = undefined; if (w.fwd && w.train) this.followTarget(s, bi); return; }
+    b.salvo = 0; b.due ??= this.t + 12;
+    let any = false, late = false, why = '';
     for (const mi of s.cls.batteries[bi].mounts) {
       const m = s.mounts[mi], md = s.cls.mounts[mi], mw = WEAPONS[md.w] as DepthCharge;
-      if (m.hp <= 0 || m.ammo <= 0 || m.load > 0) continue;
+      if (m.hp <= 0 || m.ammo <= 0 || m.load > 0) { why ||= m.hp <= 0 ? 'the launcher is out of action' : m.ammo <= 0 ? 'no rounds left' : `loading, ${Math.ceil(m.load)} s`; continue; }
       const p = this.toWorld(s, md.x, md.y), side = Math.sign(md.y) || 1, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), air = mw.throw ? 2.8 : 0, v = mw.throw / 2.8;
       if (mw.mine) { this.mines.push(newMine(mw, s.id, s.side, p.x, p.y, this.t + 90)); this.events.push({ k: 'launch', x: p.x, y: p.y }); m.ammo--; m.load = mw.reload * this.rng.range(0.9, 1.2); if (this.t - b.saidT > 60) { b.saidT = this.t; this.msg(s.side, `${s.name}: laying mines`, 0); } continue; }
       if (mw.fwd) {
-        const a = this.aimPoint(s, b); if (!a) continue; const t0 = Math.hypot(a.x - s.x, a.y - s.y) / 260 + 4, lead = t0 + b.dcDepth / mw.sink, ax = a.x + a.vx * lead, ay = a.y + a.vy * lead; if (Math.hypot(ax - s.x, ay - s.y) > mw.fwd || (mw.near && (Math.hypot(ax - s.x, ay - s.y) < mw.near * 0.8 || Math.abs(wrap(bearing(p.x, p.y, ax, ay) - s.hdg - md.face * DEG)) > md.arc * DEG))) continue;
-        m.brg = wrap(bearing(p.x, p.y, ax, ay) - s.hdg); const n = Math.min(mw.tubes, m.ammo); for (let k = 0; k < n; k++) { const sc = mw.scatter ?? 38, x = ax + this.rng.gauss() * sc, y = ay + this.rng.gauss() * sc, air = t0 + k * 0.4; this.charges.push({ w: mw, from: s.id, x: p.x, y: p.y, vx: (x - p.x) / air, vy: (y - p.y) / air, air, depth: 0, set: b.dcDepth + this.rng.gauss() * 6 }); }
-        this.events.push({ k: 'mlaunch', x: p.x, y: p.y, dir: m.brg + s.hdg, len: 1.8, ship: s.id, vls: false, sub: false }); m.ammo -= n; m.load = mw.reload; any = true; fired(s, mw.id, b.targetId, n); continue;
+        const a = this.aimPoint(s, b); if (!a) { why = 'no target, or the contact is lost'; continue; } const t0 = flight(Math.hypot(a.x - s.x, a.y - s.y)), lead = t0 + b.dcDepth / mw.sink, ax = a.x + a.vx * lead, ay = a.y + a.vy * lead; const far = Math.hypot(ax - s.x, ay - s.y), to = wrap(bearing(p.x, p.y, ax, ay) - s.hdg); why = far > mw.fwd ? `out of range, ${(far / 1000).toFixed(1)} km off and they reach ${(mw.fwd / 1000).toFixed(1)} km` : mw.near && far < mw.near * 0.8 ? `too close, they need ${mw.near} m` : mw.near && Math.abs(wrap(to - md.face * DEG)) > md.arc * DEG ? 'the launcher does not bear, turn the ship' : ''; if (why) continue;
+        if (!lay(s, mi, mw, to, DT)) { late = true; continue; } const n = Math.min(mw.tubes, m.ammo); throwSalvo(this, s, mi, mw, n, ax, ay, b.dcDepth, mw.scatter ?? 38); m.ammo -= n; m.load = mw.reload; any = true; fired(s, mw.id, b.targetId, n); continue;
       }
-      this.charges.push({ w: mw, from: s.id, x: p.x, y: p.y, vx: -cs * side * v + (air ? sn * s.spd * 0.6 : 0), vy: sn * side * v + (air ? cs * s.spd * 0.6 : 0), air, depth: 0, set: b.dcDepth + this.rng.gauss() * 4 });
+      this.charges.push({ w: mw, from: s.id, x: p.x, y: p.y, vx: -cs * side * v + (air ? sn * s.spd * 0.6 : 0), vy: sn * side * v + (air ? cs * s.spd * 0.6 : 0), air, T: air, depth: 0, set: b.dcDepth + this.rng.gauss() * 4 }); if (!air) this.events.push({ k: 'plop', x: p.x, y: p.y, r: Math.sqrt(mw.charge) });
       m.ammo--; m.load = mw.reload; any = true; fired(s, mw.id, b.targetId);
     }
-    if (any) { b.lastFire = this.t; this.msg(s.side, `${s.name}: depth charges, set ${Math.round(b.dcDepth)} m`, 0); }
+    if (late && this.t < b.due) b.salvo = 1; else b.due = undefined;
+    if (any) { b.lastFire = this.t; this.msg(s.side, `${s.name}: ${w.fwd ? `${w.name}, salvo away` : 'depth charges'}, set ${Math.round(b.dcDepth)} m`, 0); } else if (!late && why && !b.auto && !w.mine) this.msg(s.side, `${w.name}: ${why}`, 1);
     void w;
   }
 
@@ -422,11 +428,11 @@ export class World {
     }
     this.torps = this.torps.filter((p) => p.run < p.w.range);
     for (const c of this.charges) {
-      if (c.air > 0) { c.air -= DT; c.x += c.vx * DT; c.y += c.vy * DT; continue; }
+      if (fly(this, c, DT)) continue;
       c.depth += c.w.sink * DT;
       if (c.depth < c.set && c.depth < this.bottom(c.x, c.y)) continue;
       this.events.push({ k: 'under', x: c.x, y: c.y, depth: c.depth, charge: c.w.charge });
-      for (const s of this.ships) {
+      if (!c.dud) for (const s of this.ships) {
         if (s.sunk || (s.depth < 1 && !s.cls.maxDepth)) continue;
         const l = this.local(s, c.x, c.y), ox = Math.max(0, Math.abs(l.x) - s.cls.L * 0.42), oy = Math.max(0, Math.abs(l.y) - s.cls.B / 2), d = Math.hypot(ox, oy, c.depth - s.depth);
         if (d < 60) this.credit(c.from, s, () => depthChargeHit(this, s, c.w, d, l.x), c.w.id);
