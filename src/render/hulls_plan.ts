@@ -21,6 +21,7 @@ import './mounts_plan_usa.ts';
 import './mounts_euro.ts';
 import './mounts_france.ts';
 import { roomOf } from './slip.ts';
+import { bulb, drawCargo } from './merch_kit.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { barbette, bitten, bodyOf, crosser, sweeper } from '../sim/sweep.ts';
 
@@ -42,13 +43,14 @@ class PlanYard extends Yard {
   /** Does a turret or a set of tubes pass here? */ swept!: (x: number, y: number, z: number) => boolean;
   constructor(c: ShipClass, p: Plan) {
     const o = linesOf(p), pal = PAINT[paintOf(p)], late = p.year > 1950, deck = o.plank && !late ? TEAK : STEEL_DECK[p.nation] && !late ? hex(STEEL_DECK[p.nation]) : shade(pal.roof, 0.86);
-    super(c, pal, deck, o.plank && !late ? K.TEAK : K.DECK); this.plan = p; this.swept = sweeper(c.mounts); this.draw(o);
+    super(c, pal, p.coat ? hex(p.coat[0]) : deck, o.plank && !late ? K.TEAK : K.DECK); this.plan = p; this.swept = sweeper(c.mounts); this.draw(o);
   }
   private draw(o: ReturnType<typeof linesOf>) {
     const { c, g, plan: p } = this, L = c.L, T = c.T, side = p.side !== undefined ? hex(p.side) : OLD[p.paint ?? ''] ? hex(OLD[p.paint!].side) : p.year > 1955 ? shade(this.p.steel, 0.92) : hex(SIDE[p.nation] ?? 0x7a8488), old = p.year < 1906; this.sideCol = side;
     const F = formOf(p), { st, cuts } = F, E = 0.0004, zb = deckZ(o.z, 1), X = (s: { x: number }, z: number) => F.X(s, z), X0 = (s: { x: number; z: number }) => F.X(s, s.z), ring = (s: Station, q: number): V3[] => F.ring(s, q), hollow = o.bow === 'clipper' || o.bow === 'raked' ? 1.5 : 1; this.rakeB = o.bow === 'ram' ? 0 : o.rake; this.stemX = L / 2 - F.stem(zb); if (o.twin) this.twinY = F.ty; this.tailX = X({ x: -L / 2 }, -0.4); this.turnOf = (x) => F.bilge(x); this.skinHalf = (x, z) => F.half(x, z);
-    const bottom = old ? hex(0x5d2f26) : RED, boot = p.paint === 'victorian' || p.paint === 'white' ? bottom : BOOT, segs: (typeof st)[] = []; let cur: typeof st = []; for (const s of st) { cur.push(s); if (cuts.some((q) => Math.abs(s.t - (q - E)) < 1e-6)) { segs.push(cur); cur = []; } } segs.push(cur);
+    const bottom = p.coat?.[2] !== undefined ? hex(p.coat[2]) : old ? hex(0x5d2f26) : RED, boot = p.coat?.[1] !== undefined ? hex(p.coat[1]) : p.paint === 'victorian' || p.paint === 'white' ? bottom : BOOT, segs: (typeof st)[] = []; let cur: typeof st = []; for (const s of st) { cur.push(s); if (cuts.some((q) => Math.abs(s.t - (q - E)) < 1e-6)) { segs.push(cur); cur = []; } } segs.push(cur);
     for (const q of segs) for (const s of [1, -1]) g.skin(q.map((a) => ring(a, s)), (_, k) => (k < 7 ? bottom : k === 7 ? boot : side), K.HULL, false);
+    if (o.form === 'box' && o.bow === 'bulb') bulb(this, F, bottom);
     const tw = o.twin; if (tw) for (const q of segs) for (const s of [1, -1]) { // inner sides, and the underside of the deck between the hulls
       const rows = q.map((a): V3[] => F.inner(a, s)), dk = shade(side, 0.6); g.skin(rows, (_, k) => (k < 7 ? bottom : k === 7 ? boot : shade(side, 0.8)), K.HULL, true);
       for (let i = 0; i < rows.length - 1; i++) { const a = rows[i][rows[i].length - 1], b = rows[i + 1][rows[i + 1].length - 1], a0: V3 = [a[0], 0, a[2]], b0: V3 = [b[0], 0, b[2]]; if (s > 0) g.quad(b, a, a0, b0, dk, K.HULL); else g.quad(a, b, b0, a0, dk, K.HULL); }
@@ -307,6 +309,7 @@ export function planHull(c: ShipClass): Yard {
       case '+': { const [, a, h, size] = q, red = hex(0xb3202a); two((s) => { for (const [w, t] of [[size, size * 0.3], [size * 0.3, size]]) for (let i = 0; i < 4; i++) { const u = X(a) - w / 2 + (w * i) / 4, v = u + w / 4, P = (x: number, z: number): V3 => { const [e, xx] = y.skinY(x, z); return [xx, s * (e + 0.06), z]; }, A = P(u, h - t / 2), C = P(v, h - t / 2), D = P(v, h + t / 2), E = P(u, h + t / 2); if (s < 0) g.quad(A, C, D, E, red, K.HULL); else g.quad(C, A, E, D, red, K.HULL); } }); break; }
       // An opening in the ship's side with boats at their davits inside, on a ledge that stands out a little.
       case 'd': { const [, a, b, z0, z1, xs = []] = q, x0 = X(a), x1 = X(b), n = Math.max(2, Math.round((x1 - x0) / 6)), len = xs.length ? Math.min(11, ((x1 - x0) / xs.length) * 0.86) : 0; two((s) => { const P = (x: number, z: number, o: number): V3 => { const [e, xx] = y.skinY(x, z); return [xx, s * (e + o), z]; }; for (let i = 0; i < n; i++) { const u = x0 + ((x1 - x0) * i) / n, v = x0 + ((x1 - x0) * (i + 1)) / n, f = [P(u, z0, 0.06), P(v, z0, 0.06), P(v, z1, 0.06), P(u, z1, 0.06)]; if (s > 0) g.quad(f[1], f[0], f[3], f[2], DK, K.DARK); else g.quad(f[0], f[1], f[2], f[3], DK, K.DARK); for (const z of [z0 - 0.3, z1]) { const h = (y.skinY(u, z)[0] + y.skinY(v, z)[0]) / 2; g.prism([[u, s * (h - 0.4)], [v, s * (h - 0.4)], [v, s * (h + 1.5)], [u, s * (h + 1.5)]], z, z + 0.3, y.p.steel, y.p.roof, K.DECK); } } for (const u of xs) { const x = X(u), e = y.skinY(x, (z0 + z1) / 2)[0]; y.boat(x, s * (e + 0.2), z0 + 0.5, len, len * 0.27); for (const d of [-0.36, 0.36]) g.tube([x + d * len, s * (e + 0.1), z1], [x + d * len, s * (e + 0.2), z0 + 1.4], 0.12, 0.12, y.p.steel, 5); } }); break; }
+      case 'q': drawCargo(y, q, mine, X, B, top, p); break;
       case 'n': for (let a = q[1]; a < q[2]; a += Math.max(3, 700 / L)) two((s) => { const x = X(a), z = Math.min(2.2, y.z(x) * 0.35), [e, xx] = y.skinY(x, z), z2 = y.z(x) - 0.4, x2 = x - Math.min(8, L * 0.05), [e2, xx2] = y.skinY(x2, z2); if (c.mounts.some((m) => isCase(m.w) && Math.abs(m.x - x2) < 2.6)) return; g.tube([xx, s * (e + 0.1), z], [xx2, s * (e2 + 0.12), z2], 0.09, 0.07, shade(y.p.steel, 0.8), 4); }); break;
     }
   };
