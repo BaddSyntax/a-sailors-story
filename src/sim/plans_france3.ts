@@ -143,7 +143,7 @@ export const PLANS_FRANCE3: Plan[] = [
     guns: [['fr127_54t', [81.6, 19.6, 11.8], 0, [0.1, 0.1, 0.1]], ['fr57_60t', [76, 35.6], 0, 0.1], ['fr57_60t', 62, 0.72, 0.1], ['bofors375q', 26.4, 0, 0.1], ['fr55tr', 32, 0.72], ['fr20', 70, 0.5]],
   },
   {
-    id: 'lealsacien', name: 'L\'Alsacien', cls: 'Le Normand class, E 52 B', nation: 'France', type: 'DD', role: 'Fast escort', year: 1960, num: 'F776', dim: [99.8, 10.3, 4.3], t: [1250, 1702], kts: 28, power: '20,000 shp, 2 shafts', crew: 175, range: '4,500 nm at 15 kts',
+    id: 'lealsacien', name: 'L\'Alsacien', cls: 'Le Normand class, E 52 B', nation: 'France', type: 'DD', role: 'Fast escort', year: 1960, num: 'F776', dim: [99.8, 10.3, 4.2], t: [1250, 1702], kts: 28, power: '20,000 shp, 2 shafts', crew: 175, range: '4,500 nm at 15 kts',
     blurb: 'The last three of fourteen repeat Le Corse escorts, with the torpedo tubes moved to the upper deck and a big four-barrelled mortar aft that could also shell the shore. The tall domed funnel tells them from their sisters.',
     hull: { z: [0, 4.1, 54, 3.8, 75, 4.4, 100, 6.4], rake: 2.6, stern: 'transom', ports: 1, sd: 0.5 },
     parts: [['h', 16.4, 53, 0.5, 2.4], ['h', 29.6, 34.4, 0.38, 3.2], ['g', 'drbc31', 32, 0, 0.2], ['m', 40.8, 17.4, 'pole', { yards: [13.6, 2.4, 17, 2] }], ['f', 50.6, 14, 4.6, 3.2, { cap: 'hood' }], ['h', 54.4, 70, 0.62, 5.6], ['h', 70, 83, 0.56, 2.2], ['m', 55.6, 18.4, 'lattice', { at: 18, r: 1.5, yards: [18.2, 3.4], arms: [18.4, 2.4] }], ['g', 'drbv22', 58, 0, 18.4], ['m', 54, 25, 'pole', { yards: [22.6, 3] }], ['b', 61, 69.6, 0.52, 'late', 1, { top: 12 }], ['g', 'drbc31', 63.4, 0, 0.4], ['o', [26], 0.74, 8, 0.4], ['w', 90, 0.6]],

@@ -1,5 +1,6 @@
 /* Checks on ships built from plans. Used by plans.test.ts and tools/plan.mjs. */
 import { PLANS, isCase, layoutOf, shp } from '../sim/shipplan.ts';
+import { formOf } from '../sim/hullform.ts';
 import type { Plan } from '../sim/shipplan.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { hullAt } from '../sim/shipdef.ts';
@@ -26,11 +27,11 @@ function gearFaults(fit: { id: string; x: number; y: number; z: number }[], l: L
   });
 }
 /** Tonnes the drawn underwater body displaces. */
-export function drawnTonnes(p: Plan) { const h = layoutOf(p.id).hull, [L, B, T] = p.dim; let v = 0; for (let i = 1; i < h.length; i++) { const t = (h[i][0] + h[i - 1][0]) / 2, w = ((h[i][2] + h[i - 1][2]) / 2) * B, u = Math.max(0, Math.min(1, (0.2 - t) / 0.2)), d = T * (1 - 0.74 * Math.pow(u, 1.5)), full = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(t * 2 - 1), 4)), 0.8); v += (h[i][0] - h[i - 1][0]) * L * w * d * (0.45 * (full * 0.55 + 0.45) + 0.5 * (full * 0.7 + 0.2) + 0.05); } return v * 1.025; }
+export const drawnTonnes = (p: Plan) => formOf(p).tonnes();
 export interface Fault { id: string; what: string; hard: boolean }
 export function check(id: string, draw = true): { faults: Fault[]; tris: number; bytes: number; tonnes: number } {
   const p = PLANS[id], c = SHIPS[id], l = layoutOf(id), faults: Fault[] = [], bad = (what: string, hard = true) => faults.push({ id, what, hard }); let tris = 0;
-  const [L, B, T] = p.dim, cb = p.t[1] / 1.025 / (L * B * T), tonnes = drawnTonnes(p); if (cb < 0.33 || cb > 0.78) bad(`displacement ${p.t[1]} t does not fit ${L} x ${B} x ${T} m (block ${cb.toFixed(2)})`); if (L / B < 3 || L / B > 13) bad('length to beam ' + (L / B).toFixed(1)); if (tonnes / p.t[1] < 0.7 || tonnes / p.t[1] > 1.45) bad(`drawn hull displaces ${Math.round(tonnes)} t against ${p.t[1]}`, false);
+  const [L, B, T] = p.dim, cb = p.t[1] / 1.025 / (L * B * T), tonnes = drawnTonnes(p); if (cb < 0.33 || cb > 0.78) bad(`displacement ${p.t[1]} t does not fit ${L} x ${B} x ${T} m (block ${cb.toFixed(2)})`); if (L / B < 3 || L / B > 13) bad('length to beam ' + (L / B).toFixed(1)); if (Math.abs(tonnes / p.t[1] - 1) > 0.03) bad(`drawn hull displaces ${Math.round(tonnes)} t against ${p.t[1]}: look at length, beam and draught`, Math.abs(tonnes / p.t[1] - 1) > 0.1);
   if (p.t[1] < p.t[0]) bad('full displacement below standard'); const hp = shp(p); if (hp / p.t[1] < 0.15 || hp / p.t[1] > 120) bad('power ' + p.power, false);
   for (const { q } of l.items) for (const v of [q[0] === 'g' ? q[2] : q[1]].flat()) if (typeof v === 'number' && (v < 0 || v > 100)) bad(`${q[0]} at ${v}%`);
   // Nothing may hang in the air: houses need something under them, aerials a roof or a mast.

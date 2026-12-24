@@ -1,4 +1,5 @@
 import type { DeckSpec } from './deck.ts';
+import { formOf } from './hullform.ts';
 import { airOf, rimAt, specFrom } from './flightdeck.ts';
 import type { MountDef, RadarDef, ShipClass, ShipType } from './shipdef.ts';
 import { cls, hullAt } from './shipdef.ts';
@@ -88,13 +89,17 @@ export function deckZ(z: number[], t: number, side = 1) {
   const lim = (m: number) => (m * sl <= 0 ? 0 : Math.sign(sl) * Math.min(Math.abs(m), Math.abs(sl) * 2.6)), q = f * f, c = q * f; return (2 * c - 3 * q + 1) * Y(i) + (c - 2 * q + f) * d * lim(m0) + (3 * q - 2 * c) * Y(i + 1) + (c - q) * d * lim(m1);
 }
 export const stepsOf = (z: number[]) => { const r: number[] = []; for (let i = 2; i < z.length; i += 2) if (z[i] === z[i - 2]) r.push(z[i] / 100); return r; };
-export function stations(p: Plan): number[][] {
+/** Deck and waterline of the ship as she floats at her book tonnage. */
+export const stations = (p: Plan) => stationsAt(p, formOf(p).s);
+/** The same for a given fullness, -1 to 1: ends of the waterline drawn in on a fine hull, filled out on a full one. */
+export function stationsAt(p: Plan, full: number): number[][] {
   const o = linesOf(p), ts = [0, 0.004, 0.012, 0.025, 0.045, 0.07, 0.1, 0.14, 0.18, 0.23, 0.28, 0.34, 0.4, 0.46, 0.52, 0.58, 0.63, 0.68, 0.73, 0.775, 0.815, 0.85, 0.88, 0.91, 0.935, 0.955, 0.972, 0.985, 0.994, 1], E = 0.0004, st = stepsOf(o.z);
   const all = [...ts.filter((t) => !st.some((s) => Math.abs(s - t) < 0.004)).map((t): [number, number] => [t, 1]), ...st.flatMap((s): [number, number][] => [[s - E, -1], [s + E, 1]])].sort((a, b) => a[0] - b[0]);
   return all.map(([t, k]) => {
     const s = st.find((q) => Math.abs(q - t) < E * 1.5), aft = t < o.run ? Math.pow(Math.sin((t / o.run) * Math.PI / 2), o.sd > 0.5 ? 1.1 : 0.85) : 1, u = t > 1 - o.ent ? (t - 1 + o.ent) / o.ent : 0, end = o.stern === 'transom' ? 1 : Math.min(1, Math.sqrt(Math.max(0, 1 - Math.pow(1 - Math.min(1, t / 0.035), 2))) + 0.03);
     const mid = 1 - o.tumble * Math.min(1, Math.sin(Math.PI * Math.min(1, Math.max(0, (t - 0.04) / 0.92))) * 1.6), d = (o.sd + (1 - o.sd) * aft) * (1 - Math.pow(u, o.full)) * mid * end, w = (o.sw + (1 - o.sw) * aft) * (1 - Math.pow(u, o.full * o.flare)) * (o.stern === 'transom' ? 1 : Math.min(1, t / 0.03));
-    return [t, Math.max(0.012, d), Math.max(0, w), deckZ(o.z, s ?? t, k)];
+    const W = Math.pow(Math.max(0, w), 1 / (1 + (full > 0 ? 0.8 : 0.42) * full));
+    return [t, Math.max(0.012, d), full > 0 ? Math.max(0, w, Math.min(W, d)) : W, deckZ(o.z, s ?? t, k)];
   });
 }
 

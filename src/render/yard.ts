@@ -22,6 +22,7 @@ export class Yard {
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
+  /** Turn of the bilge at x, half breadth and height, where the builder knows it. */ turnOf?: (x: number) => [number, number]; /** half breadth at a height below water, likewise */ skinHalf?: (x: number, z: number) => number;
   /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
   keel(x: number) { const c = this.c, ak = c.type === 'AK', u = Math.max(0, Math.min(1, (-x / c.L - (ak ? 0.44 : 0.3)) / (ak ? 0.06 : 0.2))); return c.T * (1 - 0.74 * Math.pow(u, 1.5)); }

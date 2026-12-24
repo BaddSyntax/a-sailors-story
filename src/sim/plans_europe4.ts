@@ -24,7 +24,7 @@ export const PLANS_EUROPE4: Plan[] = [
     guns: [['nl120_50t', [80.6, 14.4], 0, 0.1], ['ukt5', 32.6, 0, 0.1], ['seacat', 20.4, 0, 0.1], ['squid', 7.6, 0, 0.1], ['se40_70', [50.2, 72.4, 37.4], 0, 0.1], ['se40_70', 53.6, 0.7, 0.1]],
   },
   {
-    id: 'oslo', name: 'Trondheim', cls: 'Oslo class', nation: 'Norway', type: 'DD', role: 'Frigate', year: 1988, num: 'F302', dim: [96.6, 11.2, 4.4], t: [1450, 1760], kts: 25, power: '20,000 shp, 1 shaft', crew: 150, range: '4,500 nm at 15 kts',
+    id: 'oslo', name: 'Trondheim', cls: 'Oslo class', nation: 'Norway', type: 'DD', role: 'Frigate', year: 1988, num: 'F302', dim: [96.6, 11.2, 4.1], t: [1450, 1760], kts: 25, power: '20,000 shp, 1 shaft', crew: 150, range: '4,500 nm at 15 kts',
     blurb: 'Five frigates based on the American Dealey class, with a higher bow for the Norwegian Sea and Norway\'s own Penguin and Terne weapons. Oslo herself was wrecked in January 1994 when her engine failed in a storm.',
     hull: { z: [0, 3.2, 50, 3.5, 75, 4.8, 100, 7.4], rake: 3.6, stern: 'transom', ports: 1, sd: 0.6 },
     parts: [['h', 20, 47.6, 0.66, 2.4, { rail: 1 }], ['h', 28.6, 38, 0.4, 2.6], ['h', 32.4, 36, 0.24, 2.4], ['m', 34, 13.4, 'tower', { at: 13, r: 1.2, yards: [] }], ['g', 'drbv50', 34, 0, 13.4], ['h', 47.6, 63.4, 0.72, 5.6], ['f', 46.6, 13.4, 3, 2.8, { cap: 'cowl' }], ['h', 50, 60, 0.4, 2.2], ['m', 51.4, 17.4, 'tower', { at: 17, r: 1.4, yards: [17.6, 2.4] }], ['g', 'drbv22', 51.4, 0, 17.4], ['m', 48.4, 22.4, 'pole', { yards: [] }], ['b', 55, 63, 0.6, 'late', 1, { top: 12.8 }], ['g', 'wm25', 56.4, 0, 0.6], ['o', [42.6], 0.84, 7, 0.4], ['w', 90, 0.5]],
@@ -45,7 +45,7 @@ export const PLANS_EUROPE4: Plan[] = [
     guns: [['us5_38t', 81.6, 0, 0.1], ['harpoon', 74, 0, 0.1], ['ssparrow', 5, 0, 0.1], ['se40_70', [43, 14.6], 0.4, 0.1], ['mk32', 63, 0.88, 0.1]],
   },
   {
-    id: 'thetis91', name: 'Thetis', cls: 'Thetis class', nation: 'Denmark', type: 'PG', role: 'Arctic patrol frigate', year: 1991, num: 'F357', dim: [112.5, 14.4, 6], t: [2600, 3500], kts: 21.5, power: '12,000 bhp, 1 shaft, diesel', crew: 61, range: '8,500 nm at 15.5 kts',
+    id: 'thetis91', name: 'Thetis', cls: 'Thetis class', nation: 'Denmark', type: 'PG', role: 'Arctic patrol frigate', year: 1991, num: 'F357', dim: [112.5, 14.4, 5.6], t: [2600, 3500], kts: 21.5, power: '12,000 bhp, 1 shaft, diesel', crew: 61, range: '8,500 nm at 15.5 kts',
     blurb: 'Four patrol frigates for Greenland and the Faroes, able to push through ice almost a metre thick. The air search radar turns inside the great white ball on top of the mast to keep the ice off.',
     hull: { z: [0, 5, 40, 5, 42, 8, 74, 7.4, 100, 7.8], rake: 5, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['p', 12, 6.8], ['h', 25.4, 40.6, 0.74, 5.2], ['h', 41, 49.6, 0.7, 6], ['h', 49.6, 57.6, 0.6, 1.6], ['h', 57.4, 73, 0.84, 5.4], ['m', 60, 24.6, 'tower', { at: 24.2, r: 2, yards: [21.6, 3] }], ['g', 'aws6r', 60, 0, 24.6], ['g', 'nlv200', 65, 0, 0.8], ['b', 67, 73, 0.8, 'late', 1, { top: 15.4 }], ['o', [46.6], 0.88, 7, 1]],
@@ -108,7 +108,7 @@ export const PLANS_EUROPE4: Plan[] = [
     guns: [['us5_38s', [82.4, 75.4, 23.6, 15.6], 0, 0.1], ['us40q', 28.6, 0, 0.1], ['us40t', [45, 66], 0.62, 0.1], ['ukt5', 35, 0, 0.1], ['hedgehog', 72.6, 0.62, 0.1], ['kgun', [5, 8.4], 0.7], ['dcrail', 2, 0.4]],
   },
   {
-    id: 'kotor', name: 'Kotor', cls: 'Kotor class', nation: 'Yugoslavia', type: 'DD', role: 'Frigate', year: 1988, num: '33', dim: [96.7, 12.8, 4.2], t: [1700, 1900], kts: 27, power: '18,000 shp, 3 shafts', crew: 110, range: '1,800 nm at 14 kts',
+    id: 'kotor', name: 'Kotor', cls: 'Kotor class', nation: 'Yugoslavia', type: 'DD', role: 'Frigate', year: 1988, num: '33', dim: [96.7, 12.8, 4], t: [1700, 1900], kts: 27, power: '18,000 shp, 3 shafts', crew: 110, range: '1,800 nm at 14 kts',
     blurb: 'Two frigates built at home on the pattern of the Soviet Koni class, with the anti-ship missiles turned to fire forward past the bridge. They passed to the small navy of Montenegro in 2006.',
     hull: { z: [0, 4, 60, 4, 75, 4.8, 100, 7.4], rake: 4, stern: 'transom', sd: 0.6, sw: 0.4 },
     parts: [['h', 9.6, 48, 0.72, 2.2, { rail: 1 }], ['h', 48, 60, 0.44, 2.2], ['h', 17, 21.4, 0.36, 2.4], ['g', 'drumtilt', 19, 0, 0.3], ['h', 31.6, 38.6, 0.5, 2.4], ['f', 35.6, 10.8, 6, 4, { cap: 'flat' }], ['h', 38.6, 48, 0.62, 5], ['h', 48, 61.4, 0.46, 5], ['m', 47.6, 18.6, 'lattice', { at: 18.2, r: 1.9, yards: [18.6, 3] }], ['g', 'strutcurve', 47.6, 0, 18.6], ['m', 44.8, 23, 'pole', { yards: [] }], ['b', 53, 61.2, 0.56, 'late', 1, { top: 12.4 }], ['g', 'nlv200', 57, 0, 0.6]],

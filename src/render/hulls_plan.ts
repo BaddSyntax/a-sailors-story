@@ -9,6 +9,8 @@ import type { ShipClass } from '../sim/ships.ts';
 import { PLANS, at, deckZ, isCase, layoutOf, linesOf, stepsOf } from '../sim/shipplan.ts';
 import { hullNumber } from './hullnum.ts';
 import { flightDeck } from './flatdeck.ts';
+import { formOf } from '../sim/hullform.ts';
+import type { Station } from '../sim/hullform.ts';
 import type { FunnelOpt, MastOpt, MastStyle, Plan, Solid } from '../sim/shipplan.ts';
 import { gearModel } from './gearkit.ts';
 import './mounts_plan.ts';
@@ -36,35 +38,16 @@ class PlanYard extends Yard {
   }
   private draw(o: ReturnType<typeof linesOf>) {
     const { c, g, plan: p } = this, L = c.L, T = c.T, side = p.side !== undefined ? hex(p.side) : OLD[p.paint ?? ''] ? hex(OLD[p.paint!].side) : p.year > 1955 ? shade(this.p.steel, 0.92) : hex(SIDE[p.nation] ?? 0x7a8488), old = p.year < 1906; this.sideCol = side;
-    const st: { t: number; x: number; d: number; w: number; z: number }[] = [], cuts = stepsOf(o.z), N = 84, E = 0.0004, ts: [number, number][] = [];
-    for (let i = 0; i <= N; i++) { const u = i / N, t = 0.5 - 0.5 * Math.cos(Math.PI * u) * (0.72 + 0.28 * Math.cos(Math.PI * u) ** 2); if (!cuts.some((s) => Math.abs(s - t) < 0.004)) ts.push([t, 1]); } for (const s of cuts) ts.push([s - E, -1], [s + E, 1]); ts.sort((a, b) => a[0] - b[0]);
-    for (const [t, k] of ts) { const x = (Math.min(0.99999, Math.max(0.00001, t)) - 0.5) * L, a = this.c.hull, near = cuts.find((q) => Math.abs(q - t) < E * 1.5); let i = 1; while (i < a.length - 1 && a[i][0] < t) i++; const A = a[i - 1], B = a[i], f = Math.max(0, Math.min(1, (t - A[0]) / (B[0] - A[0] || 1))), q = (j: number) => ((A[j] + (B[j] - A[j]) * f) * c.B) / 2; st.push({ t, x, d: Math.max(0.03, q(1)), w: Math.max(0.0, q(2)), z: deckZ(o.z, near ?? t, k) }); }
-    // Fair the widths; heights keep their steps.
-    for (let k = 0; k < 4; k++) for (const f of ['d', 'w'] as const) { const v = st.map((s) => s[f]); for (let i = 1; i < st.length - 1; i++) st[i][f] = (v[i - 1] + 2 * v[i] + v[i + 1]) / 4; }
-    const zb = deckZ(o.z, 1), zs = deckZ(o.z, 0), rk = o.rake, ov = o.over; this.rakeB = o.bow === 'ram' ? 0 : rk;
-    /** Shift of the stem (towards the stern) and of the stern (towards the bow) at a height, m. */
-    const stem = (z: number) => {
-      const h = Math.max(0, Math.min(1, z / zb)), u = -z / T; if (o.bow === 'ram') return z >= 0 ? rk * (0.55 + 0.45 * h) : u < 0.5 ? rk * 0.55 * Math.pow(1 - u / 0.5, 1.6) : rk * 1.4 * Math.pow((u - 0.5) / 0.5, 1.7);
-      if (o.bow === 'plumb') return z >= 0 ? rk * (1 - h) : rk * (1 + 0.5 * u); if (o.bow === 'clipper') return z >= 0 ? rk * Math.pow(1 - h, 0.55) : rk * (1 + 0.45 * u); if (o.bow === 'spoon') return z >= 0 ? rk * (1 - Math.pow(h, 1.4)) : rk * (1 + 1.4 * u);
-      return z >= 0 ? rk * (1 - h) : rk * (1 + (o.bow === 'bulb' ? -0.1 : 0.5) * u);
-    };
-    const tail = (z: number) => { const h = Math.max(0, Math.min(1, z / zs)), u = -z / T; if (o.stern === 'transom') return z >= 0 ? ov * (1 - h) : ov * (1 + 2 * u); if (o.stern === 'counter') return z >= 0 ? ov * Math.pow(1 - h, 0.7) : ov * (1 + 1.4 * u); if (o.stern === 'cruiser') return z >= 0 ? ov * 0.45 * (h > 0.35 ? Math.pow((h - 0.35) / 0.65, 1.5) : 0) + ov * 0.12 : ov * (0.12 + 1.6 * u); return z >= 0 ? ov * 0.4 : ov * (0.4 + 1.6 * u); };
-    const X = (s: { x: number }, z: number) => { const u = Math.max(0, (s.x / L) * 2 - 0.7) / 0.3, v = Math.max(0, (-s.x / L) * 2 - 0.76) / 0.24; return s.x - stem(z) * u * u + tail(z) * v * v; }, X0 = (s: { x: number; z: number }) => X(s, s.z);
-    this.stemX = L / 2 - stem(zb);
-    const keel = (x: number) => { const u = Math.max(0, Math.min(1, (-x / L - 0.3) / 0.2)); return T * (1 - 0.74 * Math.pow(u, 1.5)); }, bulk = c.type === 'BB' || c.type === 'CV' ? 0.9 : 0.8;
-    const hollow = o.bow === 'clipper' || o.bow === 'raked' ? 1.5 : 1, ring = (s: typeof st[0], q: number): V3[] => {
-      const full = s.w * Math.pow(Math.max(0, 1 - Math.pow(Math.abs((s.x / L) * 2), 4)), 0.8), D = Math.max(0.5, keel(s.x)), fl = 1 + (hollow - 1) * Math.min(1, Math.max(0, (s.x / L - 0.1) / 0.2)), P = (y: number, z: number): V3 => [X(s, z), y, z], up = (h: number) => { const z = 0.5 + (s.z - 0.5) * h; return P(q * (s.w + (s.d - s.w) * Math.pow(h, fl)), z); };
-      return [P(0, -D), P(q * full * bulk, -D * 0.97), P(q * (full * 0.55 + s.w * 0.45), -D * 0.5), P(q * s.w, -0.4), up(0), up(0.2), up(0.4), up(0.6), up(0.8), up(1)];
-    };
+    const F = formOf(p), { st, cuts } = F, E = 0.0004, zb = deckZ(o.z, 1), X = (s: { x: number }, z: number) => F.X(s, z), X0 = (s: { x: number; z: number }) => F.X(s, s.z), ring = (s: Station, q: number): V3[] => F.ring(s, q), hollow = o.bow === 'clipper' || o.bow === 'raked' ? 1.5 : 1; this.rakeB = o.bow === 'ram' ? 0 : o.rake; this.stemX = L / 2 - F.stem(zb); this.turnOf = (x) => F.bilge(x); this.skinHalf = (x, z) => F.half(x, z);
     const bottom = old ? hex(0x5d2f26) : RED, boot = p.paint === 'victorian' || p.paint === 'white' ? bottom : BOOT, segs: (typeof st)[] = []; let cur: typeof st = []; for (const s of st) { cur.push(s); if (cuts.some((q) => Math.abs(s.t - (q - E)) < 1e-6)) { segs.push(cur); cur = []; } } segs.push(cur);
-    for (const q of segs) for (const s of [1, -1]) g.skin(q.map((a) => ring(a, s)), (_, k) => (k < 3 ? bottom : k === 3 ? boot : side), K.HULL, false);
+    for (const q of segs) for (const s of [1, -1]) g.skin(q.map((a) => ring(a, s)), (_, k) => (k < 7 ? bottom : k === 7 ? boot : side), K.HULL, false);
     // Bulkheads where the deck steps.
     for (let i = 0; i < segs.length - 1; i++) { const a = segs[i][segs[i].length - 1], b = segs[i + 1][0], lo = Math.min(a.z, b.z), hi = Math.max(a.z, b.z), x = X(a, lo), d = a.d; for (let j = -4; j < 4; j++) { const u = (j / 4) * d, v = ((j + 1) / 4) * d, P = (y: number, z: number): V3 => [x, y, z]; if (a.z < b.z) g.quad(P(v, lo - 0.1), P(u, lo - 0.1), P(u, hi), P(v, hi), this.p.steel, K.STEEL); else g.quad(P(u, lo - 0.1), P(v, lo - 0.1), P(v, hi), P(u, hi), this.p.steel, K.STEEL); } two((s) => { g.box(x + (a.z < b.z ? -0.05 : 0.05), s * d * 0.45, lo, 0.12, 0.9, Math.min(1.85, hi - lo - 0.2), shade(this.p.steel, 0.7)); }); }
     // Deck, waterway and rails, following the drawn edge.
     const wd = 0.0025 * L + 0.2, lite = shade(this.p.steel, 1.16); for (const q of segs) for (let i = 0; i < q.length - 1; i++) { const a = q[i], b = q[i + 1], ax = X0(a), bx = X0(b), ma = Math.max(0, a.d - wd), mb = Math.max(0, b.d - wd); two((s) => { const f = (A: V3, B: V3, C: V3, D: V3, col: V3, k: number) => (s > 0 ? g.quad(A, B, C, D, col, k) : g.quad(D, C, B, A, col, k)); f([ax, 0, a.z], [bx, 0, b.z], [bx, s * mb, b.z], [ax, s * ma, a.z], this.deck, this.deckKind); f([ax, s * ma, a.z], [bx, s * mb, b.z], [bx, s * b.d, b.z], [ax, s * a.d, a.z], shade(this.p.roof, 0.85), K.DECK); g.tube([ax, s * (a.d - 0.05), a.z + 0.03], [bx, s * (b.d - 0.05), b.z + 0.03], 0.07, 0.07, shade(side, 1.2), 4, K.STEEL, false); }); }
     const step = L > 150 ? 2.6 : L > 90 ? 2.1 : 1.8; for (const q of segs) { let last: [V3, number] | null = null; for (let x = q[0].x + 0.3; x <= q[q.length - 1].x - 0.05; x += step) { let i = 1; while (i < q.length - 1 && q[i].x < x) i++; const a = q[i - 1], b = q[i], f = (x - a.x) / (b.x - a.x || 1), d = a.d + (b.d - a.d) * f, z = a.z + (b.z - a.z) * f, xx = X0(a) + (X0(b) - X0(a)) * f, now: V3 = [xx, Math.max(0, d - 0.15), z]; if (!p.fd || z < p.fd.z - 4) two((s) => { g.tube([xx, s * now[1], z], [xx, s * now[1], z + 1.05], 0.04, 0.04, lite, 4, K.STEEL, false); if (last) for (const h of [0.55, 1.05]) g.tube([last[0][0], s * last[0][1], last[0][2] + h], [xx, s * now[1], z + h], 0.03, 0.03, lite, 3, K.STEEL, false); }); last = [now, 0]; } }
     // Flat of a transom.
-    if (o.stern === 'transom') { const r = ring(st[0], 1), l = ring(st[0], -1); for (let k = 0; k < r.length - 1; k++) g.quad(l[k], l[k + 1], r[k + 1], r[k], k < 3 ? bottom : k === 3 ? boot : side, K.HULL); }
+    if (o.stern === 'transom') { const r = ring(st[0], 1), l = ring(st[0], -1); for (let k = 0; k < r.length - 1; k++) g.quad(l[k], l[k + 1], r[k + 1], r[k], k < 7 ? bottom : k === 7 ? boot : side, K.HULL); }
     // Scuttles along the side, in rows a deck apart.
     const skinY = (x: number, z: number): [number, number] => { let i = 1; while (i < st.length - 1 && st[i].x < x) i++; const a = st[i - 1], b = st[i], f = (x - a.x) / (b.x - a.x || 1), w = a.w + (b.w - a.w) * f, d = a.d + (b.d - a.d) * f, Z = a.z + (b.z - a.z) * f, h = Math.max(0, Math.min(1, (z - 0.5) / (Z - 0.5))), fl = 1 + (hollow - 1) * Math.min(1, Math.max(0, (x / L - 0.1) / 0.2)); return [w + (d - w) * Math.pow(h, fl), X({ x }, z)]; }; this.skinY = skinY;
     if (p.year < 1952) { const gap = L > 150 ? 3.6 : 2.9; for (let r = 0; r < o.ports; r++) for (let x = -L * 0.455 + r * 1.3; x < L * 0.45; x += gap) { const z = this.z(x) - 1.35 - r * 2.5; if (z < 1.3 || c.mounts.some((m) => isCase(m.w) && Math.abs(m.x - x) < 3.4 && Math.abs(m.z + 1 - z) < 2.4)) continue; if (r && Math.abs(x) < L * 0.16 && c.type !== 'DD') continue; const [y, xx] = skinY(x, z), [y2] = skinY(x + 0.4, z), a = Math.atan2(y - y2, 0.4); two((s) => { const t = s * a, n: V3 = [Math.sin(a), s * Math.cos(a), 0]; void t; g.tube([xx - n[0] * 0.05, s * y - n[1] * 0.05, z], [xx + n[0] * 0.025, s * y + n[1] * 0.025, z], 0.21, 0.21, DK, 6, K.DARK); }); } }
