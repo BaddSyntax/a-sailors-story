@@ -26,7 +26,7 @@ export interface SubPlan {
   tower: Tower; /** open bridge on top, or a closed sail */ open?: 0 | 1; /** periscope standards on the tower */ shear?: Tower; /** gun platforms and steps; the seventh number is the height of the underside when it overhangs, the eighth picks bare 0, rail 1 or bulwark 2 */ lv?: [number, number, number, number, number?, number?, number?, (0 | 1 | 2)?][];
   /** domes and fairings on the deck: position, length m, half width m, height above the deck */ dome?: [number, number, number, number][];
   /** periscopes, masts and aerials: position, top, sort. p periscope, s snorkel, e warning receiver, w whip, c housed, or a gear id */ up: [number, number, string?][];
-  /** missile containers that tilt up out of the deck, one each side: from, to, percent */ cont?: [number, number][];
+  /** missile containers that tilt up out of the deck, one each side: from, to, percent. The missiles themselves are entered under guns. */ cont?: [number, number][];
   /** windows in the front of the sail */ glass?: 1; /** wireless masts on the casing: position, top */ poles?: [number, number][]; /** no jumping wire */ nowire?: 1; cutter?: 1;
   /** bow planes: position, height */ bp?: [number, number]; /** planes on the sail: position, height, half span */ sp?: [number, number, number]; /** upper rudder: height above the water */ fin?: number; /** X-shaped tail */ cross?: 1; /** torpedo tubes angled out amidships, so none show on the bow */ mid?: 1;
   /** torpedoes: weapon, bow tubes, stern tubes, beam or deck tubes, how many carried */ torp: [string, number, number?, number?, number?][];
