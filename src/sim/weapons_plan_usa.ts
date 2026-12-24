@@ -11,7 +11,7 @@ gun('us12_35t', '12"/35 Mk 2 twin', { cal: 304.8, len: 35, mass: 394.6, v0: 640,
 gun('us12_40t', '12"/40 Mk 3 twin', { cal: 304.8, len: 40, mass: 394.6, v0: 792, maxElev: 15, maxRange: 16000, rof: 0.7, barrels: 2, rounds: 120, size: 6, armor: 305 });
 gun('us10_40t', '10"/40 Mk 3 twin', { cal: 254, len: 40, mass: 231, v0: 823, maxElev: 14, maxRange: 16000, rof: 1.5, barrels: 2, rounds: 120, size: 5.4, armor: 229 });
 gun('us8_35t', '8"/35 Mk 3 twin', { cal: 203.2, len: 35, mass: 113.4, v0: 640, maxElev: 13, maxRange: 9000, rof: 0.8, barrels: 2, rounds: 250, size: 4.2, armor: 140 });
-gun('us8_35', '8"/35 Mk 3 single', { cal: 203.2, len: 35, mass: 113.4, v0: 640, maxElev: 13, maxRange: 9000, rof: 0.8, barrels: 1, rounds: 125, size: 3, armor: 50 });
+gun('us8_35', '8"/35 Mk 3 single', { cal: 203.2, len: 35, mass: 113.4, v0: 640, maxElev: 20, maxRange: 11400, rof: 0.8, barrels: 1, rounds: 125, size: 3, armor: 50 });
 gun('us7_45c', '7"/45 Mk 2 casemate', { cal: 177.8, len: 45, mass: 74.8, v0: 823, maxElev: 15, maxRange: 15000, rof: 4, barrels: 1, rounds: 100, size: 2.8, armor: 178, train: 5 });
 gun('us6_50', '6"/50 Mk 6 single', { cal: 152.4, len: 50, mass: 47.6, v0: 853, maxElev: 15, maxRange: 13700, rof: 6, barrels: 1, rounds: 180, size: 2.6 });
 gun('us6_50c', '6"/50 Mk 6 casemate', { cal: 152.4, len: 50, mass: 47.6, v0: 853, maxElev: 15, maxRange: 13700, rof: 6, barrels: 1, rounds: 180, size: 2.6, armor: 127 });

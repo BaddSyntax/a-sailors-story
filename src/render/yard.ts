@@ -1,6 +1,6 @@
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
-import { openRail, trim } from './fittings.ts';
+import { decksIn, openRail, trim } from './fittings.ts';
 import { PAINT } from './mounts.ts';
 import { headOf } from './directors.ts';
 import type { Head } from './directors.ts';
@@ -21,10 +21,10 @@ export class Yard {
   /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
   g = new Geo(); flags: FlagSpot[] = []; r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;
   constructor(c: ShipClass, p: Paint, deck: V3, deckKind: number) { this.c = c; this.p = p; this.deck = deck; this.deckKind = deckKind; this.r = new Rng(c.L * 1000); this.paint = Object.keys(PAINT).find((k) => PAINT[k] === p) ?? 'USA'; }
-  /** half breadth of the drawn bottom at a height below the water, where the hull was not drawn to the common form */ bilgeY?: (x: number, z: number) => number;
   z(x: number) { return hullAt(this.c, x).z; }
   hb(x: number) { return hullAt(this.c, x).hb; }
   /** half-beam at the waterline */ wl(x: number) { return hullAt(this.c, x, true).hb; }
+  /** Turn of the bilge at x, half breadth and height, where the builder knows it. */ turnOf?: (x: number) => [number, number]; /** half breadth at a height below water, likewise */ skinHalf?: (x: number, z: number) => number;
   /** how far the stem slopes back, m */ rakeB = 4; /** shape of a stem with a rounded nose: 1 is straight, more is hollow */ stem = 2.4;
   /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
   /** distance of the two hulls of a catamaran from the middle line, m */ twinY = 0;
@@ -80,7 +80,7 @@ export class Yard {
       if (o.rail !== false && z1 - z0 > 1.5) { if (late) openRail(this, pts, z1); else this.coam(pts, z1, 0.75); }
       if (z1 - z0 > 1.9) trim(this, pts, z0, z1, { ports: late, step: late ? 2.7 : 4.6 }); if (late) continue;
       // Portholes and doors along the sides.
-      for (let x = x0 + 1.6; x < x1 - 1.4; x += 2.3) { const f = (x - x0) / (x1 - x0), h = h0 + (h1 - h0) * f; for (const q of [1, -1]) this.g.box(x, s * y + q * (h + 0.01), z0 + (z1 - z0) * 0.55, 0.35, 0.04, 0.35, this.p.dark, this.p.dark, K.DARK); }
+      for (let x = x0 + 1.6; x < x1 - 1.4; x += 2.3) { const f = (x - x0) / (x1 - x0), h = h0 + (h1 - h0) * f; const D = decksIn(z1 - z0), dh = (z1 - z0) / D; for (const q of [1, -1]) for (let d = 0; d < D; d++) this.g.box(x, s * y + q * (h + 0.01), z0 + d * dh + Math.min(1.5, dh * 0.55), 0.35, 0.04, 0.35, this.p.dark, this.p.dark, K.DARK); }
     }
   }
   /** Bulwark round a deck edge. */
