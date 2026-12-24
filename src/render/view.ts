@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Particles, PK } from './particles.ts';
 import { LAID, OVER, Sea, WakeRibbon, kelvinMaterial, sailMaterial, skirtMaterial } from './sea.ts';
 import { breaks } from './boatwaves.ts';
+import { bubbles } from '../sim/subs.ts';
 import { ShipModel } from './shipmodel.ts';
 import type { World, Ev, Ship } from '../sim/world.ts';
 import { clamp, DEG, lerp, smooth } from '../sim/math.ts';
@@ -26,7 +27,7 @@ export const QUALITY: Record<string, Quality> = {
 };
 /** The sea about a submarine's sail: foam, waves, narrow wake, and the periscope pushed up through the surface. */
 interface Boat { foam: THREE.Mesh; kel: THREE.Mesh; wake: WakeRibbon; scope: THREE.Mesh; run: number }
-interface Vis { boat: Boat | null; m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number; stem: BowSea; /** height of the deck at the stem */ free: number; wash: number }
+interface Vis { boat: Boat | null; m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number; stem: BowSea; /** height of the deck at the stem */ free: number; wash: number; /** metres run since the last bubbles */ cavAcc: number }
 
 const LAY = new THREE.PlaneGeometry(1, 1), TUBE = new THREE.CylinderGeometry(0.11, 0.15, 1, 10).rotateX(Math.PI / 2).translate(0, 0, 0.5);
 
@@ -82,7 +83,7 @@ export class View {
     // Kelvin quad: x runs from the bow (0) astern (-1), y is -1..1.
     (kel.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
     kel.frustumCulled = skirt.frustumCulled = false; kel.renderOrder = -7; skirt.renderOrder = -5; const wake = new WakeRibbon(this.sea.tex);
-    this.scene.add(m.root, wake.mesh, kel, skirt); v = { m, wake, kel, skirt, boat: null, smokeAcc: 0, stem: new BowSea(), free: Math.max(0.6, hullAt(s.cls, s.cls.L * 0.46).z), wash: 0 }; this.vis.set(s.id, v);
+    this.scene.add(m.root, wake.mesh, kel, skirt); v = { m, wake, kel, skirt, boat: null, smokeAcc: 0, stem: new BowSea(), free: Math.max(0.6, hullAt(s.cls, s.cls.L * 0.46).z), wash: 0, cavAcc: 0 }; this.vis.set(s.id, v);
     const sail = m.assets.hull.sail; if (sail) {
       const b: Boat = (v.boat = { foam: new THREE.Mesh(LAY, sailMaterial(this.sea.tex)), kel: new THREE.Mesh(kel.geometry, kelvinMaterial(this.sea.tex)), wake: new WakeRibbon(this.sea.tex), scope: new THREE.Mesh(TUBE, new THREE.MeshStandardMaterial({ color: 0x565d60, roughness: 0.6 })), run: 0 });
       for (const o of [wake.mesh, kel, skirt, b.wake.mesh, b.kel, b.foam]) { Object.assign(o.material as THREE.Material, OVER); (o.material as THREE.Material).side = THREE.DoubleSide; o.frustumCulled = false; }
@@ -140,7 +141,7 @@ export class View {
       if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
       this.weather(v, s, mo.bow, simDt, px, k, foils);
       const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
-      if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
+      if (simDt > 0) this.screws(v, s, simDt, px); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.falling(simDt);
     const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
@@ -174,6 +175,11 @@ export class View {
     b.wake.mat.uniforms.light.value.copy(this.lightC); b.wake.update(s.x + sn * s.spd * this.lag, s.y + cs * s.spd * this.lag, s.hdg, vs * 1.6, t, q.b * 2, Math.max(c, 7), this.x, this.y, s.sunk ? 0 : q.k, q.x - c);
   }
 
+  /** Bubbles streaming from each propeller that cavitates. The deeper it turns, the less of them is seen from above. */
+  private screws(v: Vis, s: Ship, dt: number, px: number) {
+    const k = bubbles(s), m = this.near(s.x, s.y); if (k <= 0 || m > 1.6 || px < 40 || !this.q.wakes && m > 0.8) return; const step = (1.3 + 2.2 * m + s.cls.B * 0.08) / Math.max(0.35, this.q.particles / 4500); v.cavAcc += Math.abs(s.spd) * dt; if (v.cavAcc < step) return; const n = Math.min(3, Math.floor(v.cavAcc / step)); v.cavAcc %= step;
+    const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), R = Math.random; for (const { s: q } of v.m.spins) if (q.kind === 'prop') { const seen = 0.85 * Math.exp(-Math.max(0, s.depth - q.z - 2) / 15) * k; if (seen < 0.04) continue; const r = 0.6 + s.cls.B * 0.035; for (let i = 0; i < n; i++) { const x = q.x - 1 - i * step - R() * step, y = q.y + (R() - 0.5) * r; this.parts.add(PK.BUBBLE, s.x + x * sn - y * cs, s.y + x * cs + y * sn, r * 0.8, r * (1.9 + k * 2.2), 3 + k * 7, [0.72, 0.88, 0.9], seen, { spin: (R() - 0.5) * 0.4 }); } }
+  }
   private shipSmoke(v: Vis, s: Ship, dt: number, wx: number, wy: number, dive: number) {
     if (dive > 2) return; const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), at = (lx: number, ly: number) => ({ x: s.x + lx * sn - ly * cs, y: s.y + lx * cs + ly * sn }), big = s.cls.B * 0.16, rate = Math.min(1.6 / Math.max(0.2, this.mpp * 1.2), 7);
     v.smokeAcc += dt * rate * (0.25 + 0.75 * Math.abs(s.throttle)); const n = Math.min(4, Math.floor(v.smokeAcc)); v.smokeAcc -= Math.floor(v.smokeAcc);
@@ -252,6 +258,7 @@ export class View {
     else if (e.k === 'sunk') { const s = w.ships[e.ship]; if (seen(s, this)) for (let i = 0; i < 24; i++) { const a = R() * 6.28, d = R() * s.cls.L * 0.4; P.add(PK.FOAM, s.x + Math.cos(a) * d, s.y + Math.sin(a) * d, 5, 14 + R() * 20, 60 + R() * 60, [0.6, 0.68, 0.7], 0.7); } }
     void wx; void wy;
   }
-  torpedoTrack(x: number, y: number, wake: boolean) { if (this.near(x, y) < 6 && this.onScreen(x, y)) this.parts.add(PK.FOAM, x, y, wake ? 0.9 : 0.4, wake ? 2.6 : 1, wake ? 34 : 7, [0.75, 0.85, 0.88], wake ? 0.75 : 0.25); }
+  /** `trail`: 0 for a battery, 1 for a thin line of bubbles, 2 for a wake that everybody sees. */
+  torpedoTrack(x: number, y: number, trail: number) { const wake = trail > 1; if (!trail) return; if (!wake) { if (this.near(x, y) < 2 && this.onScreen(x, y)) this.parts.add(PK.BUBBLE, x, y, 0.35, 1.1, 9, [0.75, 0.88, 0.9], 0.45); return; } if (this.near(x, y) < 6 && this.onScreen(x, y)) this.parts.add(PK.FOAM, x, y, wake ? 0.9 : 0.4, wake ? 2.6 : 1, wake ? 34 : 7, [0.75, 0.85, 0.88], wake ? 0.75 : 0.25); }
 }
 const seen = (s: Ship, v: View) => v.onScreen(s.x, s.y);

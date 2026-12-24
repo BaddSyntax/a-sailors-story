@@ -21,6 +21,7 @@ import { BowSea, felt, motion, seaway } from '../sim/seaway.ts';
 import type { Seaway } from '../sim/seaway.ts';
 import { windMs } from '../sim/weather.ts';
 import { hullAt } from '../sim/shipdef.ts';
+import { ScrewFoam } from '../render/screwfoam.ts';
 import { extent, infoOf, roundsOf, standOf } from './arms.ts';
 
 export type Look = 'orbit' | 'top' | 'side' | 'below';
@@ -71,14 +72,16 @@ export class Showroom {
   /** Buttons that make sense for what is shown: [order, label]. */
   get orders(): [string, string][] {
     const r = this.range, o: [string, string][] = []; if (!r) return o; if (!this.m) return [['fire:', 'Fire']]; const k = TestRange.sorts(this.m); for (const s of k) o.push(['fire:' + s, s]); if (k.length > 1) o.push(['fire:', 'Everything']);
-    if (this.air) o.push(['air:up', 'Launch aircraft'], ['air:down', 'Recover aircraft']); if (this.land) o.push(['land:out', 'Launch craft'], ['land:in', 'Recover craft']); o.push(['hurt:hit', 'Shell hit'], ['hurt:fire', 'Fire on deck'], ['hurt:flood', 'Sink by flooding'], ['hurt:capsize', 'Capsize'], ['hurt:burn', 'Burn out'], ['mend', 'Repair']); return o;
+    if (this.air) o.push(['air:up', 'Launch aircraft'], ['air:down', 'Recover aircraft']); if (this.land) o.push(['land:out', 'Launch craft'], ['land:in', 'Recover craft']); for (const [f, n] of this.land ? [] : ([['', 'Calm'], ['3', 'Force 3'], ['6', 'Force 6'], ['9', 'Force 9']] as const)) o.push(['sea:' + f, n]); o.push(['hurt:hit', 'Shell hit'], ['hurt:fire', 'Fire on deck'], ['hurt:flood', 'Sink by flooding'], ['hurt:capsize', 'Capsize'], ['hurt:burn', 'Burn out'], ['mend', 'Repair']); return o;
   }
   order(o: string) {
     const [a, b] = o.split(':'); if (a === 'fire') { this.seen = this.t; this.range?.fire(b); } else if (a === 'air') { if (b === 'up') this.air?.launch(); else this.air?.recover(); } else if (a === 'land') { if (b === 'out') this.land?.launch(); else this.land?.recover(); }
+    else if (a === 'sea') this.sea(b ? +b : null, 35);
     else if (a === 'mend') { const id = this.id, keep = { az: this.az, el: this.el, zoom: this.zoom, at: this.at.clone(), mode: this.mode }; this.id = ''; this.show(id); this.az = keep.az; this.el = keep.el; this.zoom = keep.zoom; this.at.copy(keep.at); this.mode = keep.mode; } else if (a === 'hurt') { if (this.air) this.air.root.visible = false; if (this.land) { this.land.root.visible = false; } this.range?.start(b as Trial); }
   }
   private drop() { if (this.range) { this.range.dispose(); this.range = null; } }
-  private wipe() { this.drop(); this.gaze = null; this.spots = []; this.grid = 0; this.work = null; this.goal = null; this.floor.visible = false; this.size = null; this.base.set(0, 0, 0); if (this.land) { this.scene.remove(this.land.root); this.land.dispose(); this.land = null; } if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
+  private wipe() { this.drop(); this.gaze = null; if (this.cav) { this.scene.remove(this.cav.mesh); this.cav.dispose(); this.cav = null; } this.spots = []; this.grid = 0; this.work = null; this.goal = null; this.floor.visible = false; this.size = null; this.base.set(0, 0, 0); if (this.land) { this.scene.remove(this.land.root); this.land.dispose(); this.land = null; } if (this.air) { this.scene.remove(this.air.root); this.air.dispose(); this.air = null; } if (this.m) { this.scene.remove(this.m.root); this.m.dispose(); this.m = null; } if (this.p) { this.scene.remove(this.p); this.p.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.p = null; } this.rot = null; }
+  private cav: ScrewFoam | null = null;
   showPlane(id: string, state: 'flying' | 'parked' | 'folded' | 'run' = 'flying') {
     const key = `p:${id}:${state}`; if (this.id === key) return; this.wipe(); this.id = key; const t = PLANES[id], g = (this.p = new THREE.Group()), mat = planeMaterial(), m = new THREE.Mesh(plane(id, state).build(), mat); m.castShadow = m.receiveShadow = true; g.add(m); this.rot = state === 'flying' || state === 'run' ? new Movers(id, g, mat) : null; this.pool.m.visible = false; this.scene.add(g); this.dim = { L: Math.max(t.len, t.span * 0.9), B: t.span, top: 2.5 }; this.light(this.dim.L * 1.3); this.zoom = 1;
   }
@@ -115,7 +118,7 @@ export class Showroom {
     };
   }
   private light(L: number) { const c = this.sun.shadow.camera; c.left = c.bottom = -L * 0.56; c.right = c.top = L * 0.56; c.near = L * 0.05; c.far = L * 4; c.updateProjectionMatrix(); this.sun.shadow.normalBias = Math.min(0.06, L * 0.004); this.sun.position.set(this.base.x + L * 0.45, this.base.y - L * 0.8, this.base.z + L * 1.05); this.sun.target.position.copy(this.base); }
-  show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); this.stem = new BowSea(); this.rough(); }
+  show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); const sc = this.m.spins.filter((q) => q.s.kind === 'prop').map((q): [number, number, number, number] => { let r = 0; for (let i = 0; i < q.s.g.p.length; i += 3) r = Math.max(r, Math.hypot(q.s.g.p[i + 1], q.s.g.p[i + 2])); return [q.s.x, q.s.y, q.s.z, r]; }); if (sc.length) { this.cav = new ScrewFoam(sc, SHIPS[id].L); this.scene.add(this.cav.mesh); } if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); this.stem = new BowSea(); this.rough(); }
   /** Metres on the model for one pixel on screen. */
   /** metres to a pixel when a picture is drawn with another camera */ fine: number | null = null;
   private get wpp() { return (2 * this.dist * Math.tan(6 * DEG)) / innerHeight / this.zoom; }
@@ -151,6 +154,8 @@ export class Showroom {
     const tz = this.m || this.id.startsWith('p:') ? c.top * 0.28 * Math.cos(this.el) * (this.el < 0 ? Math.max(0, 1 + this.el * 8) : 1) : 0, X = a.x + b.x, Y = a.y + b.y, Z = a.z + b.z; this.cam.position.set(X + Math.cos(this.az) * Math.cos(this.el) * D, Y + Math.sin(this.az) * Math.cos(this.el) * D, Z + Math.sin(this.el) * D + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = D * (this.m ? 0.02 : 0.3); this.cam.far = D * (this.m ? 60 : 2.5); this.cam.lookAt(X, Y, Z + tz);
     this.cam.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
     this.work?.(this.t); const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); this.land?.step(dt); } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); const slow = ((this.land ?? this.air)?.speed ?? 6) * 0.7, v = hurt ? 0 : m0 && this.way && !this.land ? (this.kts >= 0 ? this.kts : m0.c.speed * 0.6) * 0.5144 : slow; this.pool.step(dt, v); if (m0) { m0.point = this.range?.look ?? null; m0.turn(dt, !hurt, [], 0.05, hurt ? 0 : 0.7); } this.range?.step(dt, this.fine ?? this.wpp); if (m0) this.ride(dt, v, hurt); // Weapons and directors follow the pointer; left alone they go back to rest.
+    // She speeds up and slows down again, so that the bubbles come and go.
+    this.cav?.step(dt, !hurt && this.cam.position.z < 0 ? Math.max(0, Math.min(1, 0.55 + 0.9 * Math.sin(this.t * 0.35))) : 0);
     this.pool.edge = this.range?.upright ?? true; this.tint(); this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; this.r.render(this.scene, this.cam);
   }
 }
