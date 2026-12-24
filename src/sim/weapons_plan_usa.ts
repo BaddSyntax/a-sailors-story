@@ -23,6 +23,7 @@ gun('us5_40c', '5"/40 Mk 3 casemate', { cal: 127, len: 40, mass: 22.7, v0: 701, 
 gun('us5_50', '5"/50 Mk 5 single', { cal: 127, len: 50, mass: 22.7, v0: 914, maxElev: 15, maxRange: 12000, rof: 8, barrels: 1, rounds: 200, size: 2.2 });
 gun('us5_50c', '5"/50 Mk 5 casemate', { cal: 127, len: 50, mass: 22.7, v0: 914, maxElev: 15, maxRange: 12000, rof: 8, barrels: 1, rounds: 200, size: 2.4, armor: 51 });
 gun('us4_40', '4"/40 Mk 1 single', { cal: 101.6, len: 40, mass: 15, v0: 610, maxElev: 20, maxRange: 8000, rof: 9, barrels: 1, rounds: 200, size: 1.8 });
+like('us4_40c', 'us4_40', { name: '4"/40 Mk 1 casemate', size: 1.9, armor: 102 });
 gun('us3_50c', '3"/50 Mk 2 casemate', { cal: 76.2, len: 50, mass: 5.9, v0: 823, maxElev: 15, maxRange: 7900, rof: 15, barrels: 1, rounds: 300, size: 1.6, armor: 51 });
 gun('us15dt', '15" Dahlgren smooth-bore, Ericsson turret', { cal: 381, len: 9, mass: 200, v0: 340, maxElev: 7, maxRange: 2000, rof: 0.12, barrels: 2, rounds: 60, size: 4.2, armor: 279, ap: false, train: 2 });
 gun('us11dt', '11" Dahlgren smooth-bore, Ericsson turret', { cal: 279, len: 12, mass: 75, v0: 340, maxElev: 7, maxRange: 1900, rof: 0.2, barrels: 2, rounds: 80, size: 4, armor: 203, ap: false, train: 2 });
