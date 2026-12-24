@@ -34,6 +34,13 @@ gun('fr164_45', '164 mm/45 Mle 1893 single', { cal: 164.7, len: 45, mass: 52, v0
 gun('fr164_45c', '164 mm/45 Mle 1893 casemate', { cal: 164.7, len: 45, mass: 52, v0: 800, maxElev: 15, maxRange: 10000, rof: 4, barrels: 1, rounds: 150, size: 2.6, armor: 120 });
 gun('fr164_45t', '164 mm/45 Mle 1893 twin', { cal: 164.7, len: 45, mass: 52, v0: 865, maxElev: 15, maxRange: 10800, rof: 3, barrels: 2, rounds: 300, size: 3.4, armor: 140 });
 gun('fr138_45', '138.6 mm/45 Mle 1891 single turret', { cal: 138.6, len: 45, mass: 35, v0: 730, maxElev: 20, maxRange: 10000, rof: 4, barrels: 1, rounds: 200, size: 2.6, armor: 100 });
+gun('it164c', '164 mm muzzle-loading rifle, broadside', { cal: 164, len: 18, mass: 47, v0: 370, maxElev: 12, maxRange: 3700, rof: 1.2, barrels: 1, rounds: 90, size: 2, armor: 114, ap: false, train: 2 });
+gun('it164', '164 mm muzzle-loading rifle on a slide', { cal: 164, len: 18, mass: 47, v0: 370, maxElev: 13, maxRange: 3900, rof: 1.2, barrels: 1, rounds: 80, size: 2.4, armor: 0, ap: false });
+gun('it220', '220 mm muzzle-loading rifle on a slide', { cal: 220, len: 14, mass: 113, v0: 420, maxElev: 12, maxRange: 4600, rof: 0.7, barrels: 1, rounds: 60, size: 3, armor: 0 });
+gun('it229s', '228 mm Armstrong 300-pounder, single turret', { cal: 228, len: 14, mass: 136, v0: 390, maxElev: 10, maxRange: 4000, rof: 0.4, barrels: 1, rounds: 60, size: 4, armor: 127, train: 1.5 });
+gun('it254_40t', '254 mm/40 Armstrong twin', { cal: 254, len: 40, mass: 204, v0: 700, maxElev: 20, maxRange: 15000, rof: 0.8, barrels: 2, rounds: 140, size: 5, armor: 249 });
+gun('it254_40', '254 mm/40 Armstrong single turret', { cal: 254, len: 40, mass: 204, v0: 700, maxElev: 20, maxRange: 15000, rof: 0.8, barrels: 1, rounds: 70, size: 4, armor: 122 });
+gun('it305_40', '305 mm/40 Armstrong single turret', { cal: 305, len: 40, mass: 386, v0: 780, maxElev: 20, maxRange: 18000, rof: 1, barrels: 1, rounds: 80, size: 4.8, armor: 203 });
 gun('it203_45t', '203 mm/45 Armstrong twin', { cal: 203.2, len: 45, mass: 116, v0: 760, maxElev: 25, maxRange: 15000, rof: 1.5, barrels: 2, rounds: 200, size: 4.2, armor: 150 });
 gun('fr75_65c', '75 mm/65 Mle 1908 in a gunport', { cal: 75, len: 65, mass: 6.4, v0: 850, maxElev: 15, maxRange: 8000, rof: 12, barrels: 1, rounds: 300, size: 1.5 });
 gun('it254_45t', '254 mm/45 Armstrong 1908 twin', { cal: 254, len: 45, mass: 221, v0: 864, maxElev: 20, maxRange: 20000, rof: 2, barrels: 2, rounds: 160, size: 5.2, armor: 200 });

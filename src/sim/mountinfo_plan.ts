@@ -98,6 +98,11 @@ fr305_40t|France|1902|Twin turret with which French battleships went over to fou
 fr194_40 fr194_40t|France|1896|Main gun of the French armored cruisers and second battery of the last battleships with mixed guns.
 fr164_45 fr164_45c fr164_45t|France|1896|Common French medium gun, behind shields, in the ship's side and in small turrets.
 fr138_45|France|1893|Quick-firing gun in small turrets along the sides of French battleships.
+it164c it164|Italy|1862|Cast-iron rifled gun with hoops, the common broadside piece of the Italian fleet at Lissa in 1866.
+it220|Italy|1870|Armstrong muzzle-loader that Italy fitted in the 1870s in place of a row of lighter guns.
+it229s|Britain|1865|Armstrong muzzle-loader firing a 300-pound shell. Affondatore carried one in each of her two turrets.
+it254_40t it254_40|Britain|1893|Armstrong gun of the light Italian battleships and of the first Garibaldi class cruisers.
+it305_40|Britain|1903|Armstrong gun in a single turret at each end of a fast battleship, trained and loaded by electric power.
 it203_45t|Britain|1906|Twin turrets with this gun stood along the sides of fast Italian battleships.
 fr75_65c|France|1911|Gun against torpedo boats set in a port in the ship's side.
 it254_45t it190_45t|Italy|1908|Guns of the last Italian armored cruisers, the larger kind fore and aft and the smaller along the sides.
