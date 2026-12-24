@@ -395,6 +395,11 @@ export function deckTick(w: World, s: Ship, held: (type: string) => boolean) {
     if (p.goal === 'launch') { if (d.spec.fwd && d.mode === 'fwd') { p.flight = -1; hold(w, p, 'spot'); } else if (toLaunch(w, d, p, landing) || w.t - p.since < 60) continue; else { p.flight = -1; hold(w, p, 'spot'); } }
     if (toSpot(w, d, p)) continue; if (lifted >= 0) { if (w.t - p.since > (d.tugs.length ? 110 : 45) || !freeSpots(d, p).length) { p.goal = 'hangar'; p.st = 'lift'; p.spot = -1; } } else if (!freeSpots(d, p).length || w.t - p.since > (p.running && foul(p) ? 15 : 90)) toLift(w, d, p, false, false);
   }
+  // Straight decks: arrivals stand in front of a park that has closed itself off, with empty places behind it. One of those in front moves further back.
+  if (d.spec.fwd && w.tick % 80 === 40 && !d.planes.some((p) => p.plan) && d.planes.some((p) => p.st === 'wait' && p.goal === 'spot' && p.low < 0.5 && w.t - p.since > 15)) {
+    const L = layout(d), used = new Set(d.planes.map((p) => (p.st === 'wait' ? -1 : p.spot))), back = (x: number, y: number) => (x - y) * way > 4, q = d.planes.filter((p) => p.st === 'spot' && !isHelo(p) && p.low < 0.5 && L.some((k, i) => !used.has(i) && back(k.x, p.x) && !overhangs(d, p.type, k))).sort((x, y) => x.since - y.since || (y.x - x.x) * -way)[0];
+    if (q) { free(d, q); q.spot = -1; q.flight = -1; hold(w, q, 'spot'); }
+  }
   if (!d.spec.fwd || d.mode === 'aft') for (const f of open) {
     const helo = PLANES[f.type].kind === 'helo', jump = jumps(d, f.type), most = jump ? d.spec.pads!.length + 1 : d.spec.launch.length * 2 + 2; let n = d.planes.filter((p) => p.flight === f.id).length; if (!helo && d.planes.filter((p) => p.flight >= 0 && !isHelo(p)).length >= most) break;
     if (n >= Math.min(f.left, helo ? /* assault ships work several spots at once */ (d.spec.helo.length > 6 ? 4 : 2) : 6) || (!helo && !settled && d.spec.fwd)) continue; const can = d.planes.filter((p) => p.type === f.type && p.flight < 0 && p.busy <= w.t), L = jump ? d.spec.pads![0] : d.spec.launch[0];
