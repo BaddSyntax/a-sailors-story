@@ -1,4 +1,5 @@
 import { Ency, classLine } from './ui/ency.ts';
+import { testDrive } from './sim/testdrive.ts';
 import { View, QUALITY } from './render/view.ts';
 import type { Quality } from './render/view.ts';
 import { World, DT } from './sim/world.ts';
@@ -90,7 +91,7 @@ function options() {
   p.addEventListener('input', () => { opts.preset = ($('#preset', p) as HTMLSelectElement).value; opts.wakes = ($('#wakes', p) as HTMLSelectElement).value === '1'; opts.weatherFx = ($('#fx', p) as HTMLSelectElement).value === '1'; opts.brightness = +($('#br', p) as HTMLInputElement).value; opts.volume = +($('#vol', p) as HTMLInputElement).value; opts.scale = +($('#sc', p) as HTMLInputElement).value; snd.setVol(opts.volume); document.documentElement.style.setProperty('--s', String(opts.scale)); view.setQuality(quality()); try { localStorage.setItem('sailor.opts', JSON.stringify(opts)); } catch { /* not persisted */ } });
   click(p, '#back', menu); show(p);
 }
-const ency = new Ency(room, { menu, tick: () => { snd.start(); snd.click(); }, show: (e) => show(e) });
+const ency = new Ency(room, { menu, tick: () => { snd.start(); snd.click(); }, show: (e) => show(e), drive: (id) => drive(id) });
 
 // ---- Battles -----------------------------------------------------------------------------
 function load(s: Setup) { view.clear(); view.hangarOf = -1; amap = null; world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, get ency() { return ency; }, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
@@ -99,6 +100,10 @@ function play(b: Pick<Brief, 'id' | 'title' | 'text' | 'player' | 'make'>) {
   lastSetup = b; load(b.make(seedNow())); mode = 'play'; paused = false; speed = 0; sel = -1; me = world.ships.find((s) => !s.ai) ?? world.ships[0]; view.x = me.x; view.y = me.y; targetMpp = view.mpp = Math.max(0.035, (me.cls.L * 2.2) / innerWidth);
   nukes = 0; hud.zoom.radar = hud.zoom.sonar = 0; scope = openScope(me.cls) ?? 'radar'; scoped = -1; me.bats.forEach((q, i) => { q.auto = ['aa', 'sam'].includes(WEAPONS[me!.cls.mounts[me!.cls.batteries[i].mounts[0]].w].icon); }); gameUi(); addLog(b.title, 1);
 }
+/** Take the ship on show out among targets that do not fight back. Leaving goes back to her page. */
+const DRIVE = 'drive', driven = () => ((lastSetup as Brief | null)?.id === DRIVE ? (lastSetup as Brief).player : '');
+function drive(id: string) { play({ id: DRIVE, title: `Test drive: ${SHIPS[id].name}`, text: '', player: id, make: (n) => testDrive(id, n) }); }
+function leave() { const id = driven(); if (!id) return menu(); me = null; sel = -1; paused = false; speed = 0; mode = 'ency'; ency.open(id); }
 function watch() { mode = 'watch'; me = null; sel = -1; paused = false; speed = 1; load(watchBattle(seedNow())); targetMpp = view.mpp = 0.5; watchUi(); }
 
 const log: { t: number; text: string; level: number }[] = [];
@@ -115,7 +120,7 @@ const flying = () => { const s = viewer(); return s && senp ? senp.aircraft(s.si
 function gameUi() {
   const s = me!, sub = !!s.cls.maxDepth, tmp = document.createElement('div');
   tmp.innerHTML = `<div class="tl panel"><b>${s.name}</b><div class="n"><div><em>Heading</em><span id="hd"></span></div><div><em>Speed</em><span id="sp"></span></div>${sub ? '<div><em>Depth</em><span id="dpt"></span></div>' : ''}${sub && s.cls.battery! < 1e9 ? '<div><em>Battery</em><span id="en"></span></div>' : ''}</div><div class="hp" title="Upper works"><i id="hp"></i></div><div class="hp bu" title="Buoyancy"><i id="hpb"></i></div><div class="stat" id="stat"></div><div class="ord" id="ord"></div>${s.landing ? '<div class="ord" id="lnt" style="white-space:nowrap;max-width:none"></div>' : ''}</div>${timeBar()}
-  <div class="tr panel">${scopesOf(s.cls).length ? '<canvas id="scope" width="340" height="340"></canvas>' : ''}<div class="tabs">${s.cls.radar.length ? '<button id="rad">Radar</button>' : ''}${s.cls.sonar ? '<button id="son">Sonar</button>' : ''}<button id="mapb">Map</button><button id="quit">Menu</button></div><button class="tgt" id="tgt" title="Tap for the next target"></button></div>
+  <div class="tr panel">${scopesOf(s.cls).length ? '<canvas id="scope" width="340" height="340"></canvas>' : ''}<div class="tabs">${s.cls.radar.length ? '<button id="rad">Radar</button>' : ''}${s.cls.sonar ? '<button id="son">Sonar</button>' : ''}<button id="mapb">Map</button><button id="quit">${driven() ? 'Leave' : 'Menu'}</button></div><button class="tgt" id="tgt" title="Tap for the next target"></button></div>
   <div class="log" id="log"></div>
   <div class="bl panel"><div class="col"><span id="thl">Engine</span><input id="th" class="v" type="range" min="-0.3" max="1" step="0.05" aria-label="Engine throttle"></div>${sub ? '<div class="col"><span id="dl">Depth</span><input id="dep" class="v" type="range" min="-200" max="0" step="1" aria-label="Ordered depth"></div>' : ''}<div class="col helm"><span id="rl">Rudder</span><input id="ru" type="range" min="-1" max="1" step="0.1" value="0" aria-label="Rudder"><div><button id="mid" title="Hold this heading">Steady</button><button id="ctr" title="Centre the view on your ship">Centre</button></div></div></div>
   <div class="bats" id="bats"></div><div class="hint panel" id="hint" hidden></div>
@@ -140,7 +145,7 @@ function gameUi() {
   const th = $('#th') as HTMLInputElement; th.value = String(s.throttle); th.addEventListener('input', () => (s.throttle = +th.value));
   const ru = $('#ru') as HTMLInputElement; ru.addEventListener('input', () => { s.waypoint = null; s.orderHdg = null; s.helm = +ru.value; });
   const dp = $('#dep') as HTMLInputElement | null; if (dp) { dp.min = String(-(s.cls.maxDepth ?? 200)); dp.value = String(-s.orderDepth); dp.addEventListener('input', () => (s.orderDepth = -dp.value)); }
-  click(ui, '#mid', steady); click(ui, '#ctr', () => { follow = true; chase = -1; }); click(ui, '#tgt', () => { const l = [...world.contacts[s.side].values()].filter((c) => !world.ships[c.id].sunk && knows(s, c)).map((c) => c.id); if (l.length) setTarget(l[(l.indexOf(s.targetId) + 1) % l.length]); }); click(ui, '#fire', fire); click(ui, '#quit', menu);
+  click(ui, '#mid', steady); click(ui, '#ctr', () => { follow = true; chase = -1; }); click(ui, '#tgt', () => { const l = [...world.contacts[s.side].values()].filter((c) => !world.ships[c.id].sunk && knows(s, c)).map((c) => c.id); if (l.length) setTarget(l[(l.indexOf(s.targetId) + 1) % l.length]); }); click(ui, '#fire', fire); click(ui, '#quit', leave);
   click(ui, '#auto', () => { const all = s.bats.every((b) => b.auto); s.bats.forEach((b) => { b.auto = !all; b.salvo = 0; }); });
   if ($('#ammo')) click(ui, '#ammo', () => { const t = s.bats[0].ammo === 'AP' ? 'HE' : 'AP'; s.bats.forEach((b) => (b.ammo = t)); });
   if ($('#lite')) click(ui, '#lite', () => (s.lightOn = !s.lightOn)); if ($('#smk')) click(ui, '#smk', () => (s.smokeOn = !s.smokeOn));
@@ -210,8 +215,8 @@ addEventListener('resize', () => { view.resize(); hud.resize(); }); document.add
 // ---- Frame -------------------------------------------------------------------------------
 function endCard() {
   const won = me ? world.over === me.side : false, s = me!, pct = s.shots ? ((100 * s.hits) / s.shots).toFixed(1) : '0';
-  const e = h(`<div class="end panel"><h2>${(me!.sunk || me!.out) && !won ? 'Ship lost' : won ? 'Victory' : 'Defeat'}</h2><div>${s.name}: ${s.kills} sunk, ${s.shots} rounds fired, ${s.hits} hits (${pct}%)</div><div>Action lasted ${Math.round(world.t / 60)} minutes</div>${world.why ? `<div>${world.why}</div>` : ''}${world.duty.done + world.duty.failed ? `<div>Orders carried out: ${world.duty.done}. Disregarded: ${world.duty.failed}</div>` : ''}<div class="row"><button id="ag" class="on">Fight again</button><button id="mn">Menu</button></div></div>`);
-  ui.append(e); click(e, '#ag', () => play(lastSetup as Brief)); click(e, '#mn', menu);
+  const e = h(`<div class="end panel"><h2>${(me!.sunk || me!.out) && !won ? 'Ship lost' : won ? 'Victory' : 'Defeat'}</h2><div>${s.name}: ${s.kills} sunk, ${s.shots} rounds fired, ${s.hits} hits (${pct}%)</div><div>Action lasted ${Math.round(world.t / 60)} minutes</div>${world.why ? `<div>${world.why}</div>` : ''}${world.duty.done + world.duty.failed ? `<div>Orders carried out: ${world.duty.done}. Disregarded: ${world.duty.failed}</div>` : ''}<div class="row"><button id="ag" class="on">${driven() ? 'Drive again' : 'Fight again'}</button><button id="mn">${driven() ? 'Encyclopedia' : 'Menu'}</button></div></div>`);
+  ui.append(e); click(e, '#ag', () => play(lastSetup as Brief)); click(e, '#mn', leave);
 }
 function drain(simDt: number) {
   const near = (x: number, y: number) => Math.hypot(x - view.x, y - view.y) + view.mpp * 250, fast = SPEEDS[speed] > 2, audible = mode !== 'menu';
