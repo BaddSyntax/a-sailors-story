@@ -40,7 +40,7 @@ export const SUBS_FR: SubPlan[] = [
     form: 'tube', deck: 1.6, nose: 13, run: 36, tower: [59.6, 74, 1.1, 7, 60, 73.8], sp: [71.6, 5, 3.6], fin: 1.8, dome: [[91, 1.2, 0.5, 0.8]], up: [[66, 12.6], [68, 12.4], [64, 11.6, 's'], [70, 10.4, 'e'], [62, 9.6, 'w']], torp: [['f17', 4, 0, 0, 10], ['sm39', 4, 0, 0, 4]] },
   { id: 'snle_triomphant', name: 'Le Triomphant', cls: 'Le Triomphant class', role: 'Ballistic missile submarine', nation: 'France', year: 1997, dim: [138, 12.5, 12], t: [12640, 14335], kts: [18, 25], power: 'nuclear reactor, 41,500 hp, pump jet', crew: 111, range: 'limited by food', depth: 400,
     blurb: 'Four of these keep the French deterrent at sea. In February 2009 Le Triomphant and the British Vanguard, each too quiet for the other to hear, bumped together in the Atlantic.',
-    form: 'tube', deck: 2.6, nose: 13, run: 32, hump: [[18, 84, 3.2, 1.2, 8, 5]], hat: [[41, 65.4, 8, 1.3, 1.1]], tower: [68, 79.6, 1.45, 12.6, 68.6, 79.2], sp: [75.6, 10, 5.4], fin: 4.6, up: [[73, 14], [75, 14], [71, 13.8, 'e']], torp: [['f17', 4, 0, 0, 10], ['sm39', 4, 0, 0, 8]] },
+    form: 'tube', deck: 2.6, nose: 13, run: 32, hump: [[18, 84, 3.2, 1.2, 8, 5]], hat: [[41, 65.4, 8, 1.3, 1.1]], tower: [68, 79.6, 1.45, 12.1, 68.6, 79.2], sp: [75.6, 10, 5.4], fin: 4.6, up: [[73, 14], [75, 14], [71, 13.8, 'e']], torp: [['f17', 4, 0, 0, 10], ['sm39', 4, 0, 0, 8]] },
 ];
 export const SUBS_EUR: SubPlan[] = [
   { id: 'orp_orzel', name: 'ORP Orzeł', cls: 'Orzeł class', nation: 'Poland', year: 1939, dim: [84, 6.7, 4.2], t: [1100, 1473], kts: [19.4, 9], power: '4,740 hp diesel, 1,100 hp electric, 2 shafts', crew: 60, range: '7,000 nm at 10 kts', depth: 80, batt: 100,
