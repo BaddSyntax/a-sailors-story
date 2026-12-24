@@ -88,7 +88,7 @@ export class World {
   clouds: Cloud[] = []; support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
   uid = 1; missiles: MslRun[] = []; planes: Plane[] = []; flights: Flight[] = []; buoys: Buoy[] = []; tracers: Tracer[] = []; airTracks: Map<number, AirTrack>[] = [new Map(), new Map()];
   /** latest hits on every ship */ strikes: Strike[] = []; blows = 0; /** ship whose shot is being scored */ scoring = -1;
-  mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; survive: Setup['survive'];
+  mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; /** targets keep their names to themselves until seen */ veiled = false; survive: Setup['survive'];
   craft: Craft[] = []; zones: Zone[] = []; /** men ashore, lost, and taken off sinking ships, by side */ landed = [0, 0]; drowned = [0, 0]; saved = [0, 0]; landGoal: { side: number; need: number; minutes?: number } | null = null;
 
   constructor(s: Setup) {

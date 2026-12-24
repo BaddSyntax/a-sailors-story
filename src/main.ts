@@ -78,7 +78,7 @@ let tut: Tutor | null = null;
 function lessons() { show(lessonList((l) => { snd.start(); snd.click(); teach(l); }, menu)); }
 /** A lesson is a battle with a card of instructions beside it. */
 function teach(l: Lesson) {
-  play({ id: 'lesson', title: l.title, text: '', player: l.ship, make: l.make });
+  play({ id: 'lesson', title: l.title, text: '', player: l.ship, make: l.make }); world.veiled = true;
   tut = new Tutor(l, ui, world, me!, view, { screen: () => ({ mpp: view.mpp, sel, paused, follow, panel: panel && !panel.el.hidden ? 'air' : dcp && !dcp.el.hidden ? 'damage' : '' }), slow: () => { speed = 0; }, click: () => { snd.start(); snd.click(); }, start: teach, leave });
 }
 /** A player-made mission as something the battle screen can start. */
