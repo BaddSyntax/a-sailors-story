@@ -149,6 +149,8 @@ cn500|China|1970|Chinese low-drag bomb for strike aircraft.
 mk81|USA|1954|Smallest of the slim Mark 80 series of bombs.
 aim7a|USA|1956|First Sparrow in service. It rode the radar beam of the fighter, which had to keep pointing at the target until it hit.
 aim26|USA|1961|Large Falcon for the F-102 with a proximity fuse. The first version had a small nuclear charge; Sweden used this one as the Rb 27.
+aim47|USA|1963|Very large Falcon for the F-108 and F-12 interceptors, faster than Mach 4. It was fired from YF-12A test aircraft and never entered service. Its radar and seeker led to the Phoenix.
+aamn10|USA|1963|The Navy's Eagle, a two-stage missile for the slow Missileer fighter. It was canceled in 1960 or 1961 before a full round had flown; figures are those that were planned.
 air2|USA|1957|Unguided rocket with a 1.5 kiloton warhead for breaking up bomber formations. The game treats it as a very large blast against aircraft only.
 stormshadow|Britain|2002|Stealthy cruise missile with a warhead in two stages for hardened targets. It hit the submarine and landing ship in dock at Sevastopol in 2023.
 jassm|USA|2003|Stealthy cruise missile for bombers and fighters, and the base of the LRASM.
