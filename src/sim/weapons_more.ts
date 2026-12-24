@@ -284,13 +284,13 @@ small('uk47s', '4.7"/45 BL Mk I single', { cal: 119.4, len: 45, mass: 22.7, v0: 
 small('uk3ha', '3"/45 QF 20 cwt high-angle', { cal: 76.2, len: 45, mass: 7.3, v0: 762, maxElev: 45, maxRange: 10740, rof: 13, barrels: 1, rounds: 250, size: 1.4, armor: 0 });
 auto('uk40staag', '40 mm Bofors twin, STAAG Mk 2', 4500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 2, train: 35, rounds: 3000, size: 2 });
 auto('uk40bof', '40 mm Bofors single, Boffin', 3500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 1, train: 40, rounds: 1500, size: 1.2 });
-auto('ukup', '7" UP rocket launcher', 1000, { cal: 177.8, len: 10, mass: 16, v0: 150, maxElev: 45, maxRange: 900, rof: 3, barrels: 20, train: 20, rounds: 200, size: 1.6, casing: false });
+auto('ukup', '7" UP rocket launcher', 1000, { cal: 177.8, len: 10, mass: 16, v0: 150, maxElev: 45, maxRange: 990, rof: 3, barrels: 20, train: 20, rounds: 200, size: 1.6, casing: false });
 msl('seacat3', 'Sea Cat, triple launcher', { ...SAM, speed: 300, range: 5500, min: 500, warhead: 14, ceil: 1500, tubes: 3, rounds: 15, reload: 60, gap: 2, train: 60, size: 1.3, channels: 1, pk: 0.22, len: 1.5, dia: 0.22 });
 small('de105u', '10.5 cm SK C/32 on U-boats', { cal: 105, len: 45, mass: 15.1, v0: 785, maxElev: 30, maxRange: 15175, rof: 15, barrels: 1, rounds: 180, size: 1.6, armor: 0 });
 torp('det3', '50 cm G7 triple', 3, 37, 4000, 195, 2);
 small('jp127a', '12.7 cm/50 3rd Year twin, Model A', { cal: 127, len: 50, mass: 23, v0: 915, maxElev: 40, maxRange: 18380, rof: 8, barrels: 2, train: 6, rounds: 360, size: 2.9, armor: 3 });
 torp('t93q5', '61 cm Type 93 quintuple', 5, 48, 20000, 490, 2.7, { engage: 11000, train: 8 });
-auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 200, maxElev: 45, maxRange: 4800, rof: 3, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
+auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 219, maxElev: 45, maxRange: 4800, rof: 3, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
 small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 45, maxRange: 22200, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });
