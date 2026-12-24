@@ -34,4 +34,7 @@ fish('tp42', { name: 'Tp 42 torpedo', speed: 25, range: 10000, warhead: 45, homi
 fish('yu4', { name: 'Yu-4 torpedo', speed: 30, range: 15000, warhead: 309, homing: 'passive', acq: 1200 }, ['Yu-4', 7.75, 0.533, 1775, 'rumod'], 'China', 1984, 'Electric homing torpedo for use against ships.', 'Ming and Han classes');
 WEAPONS.sm39 = { ...WEAPONS.exocet, id: 'sm39', name: 'SM39 Exocet, torpedo tubes', range: 50000, launcher: 'tube', tubes: 2, rounds: 4, reload: 180, size: 0.4 } as Weapon;
 rows.push('sm39|SM39 Exocet in a torpedo tube capsule|France|1985||||||0|A powered capsule carries the missile up and clear of the water before its motor lights.|Agosta, Rubis and later French submarines');
+WEAPONS.ssn3s = { ...WEAPONS.ssn3, id: 'ssn3s', name: 'P-6 (SS-N-3A), raised containers', launcher: 'tube', train: 0, tubes: 4, rounds: 4, size: 0.4, reload: 0, gap: 8 } as unknown as Weapon; WEAPONS.ssn9s = { ...WEAPONS.ssn9, id: 'ssn9s', name: 'P-70 and P-120 in bow containers', launcher: 'tube', train: 0, tubes: 5, rounds: 10, size: 0.4 } as unknown as Weapon;
+rows.push('ssn3s|P-6 (SS-N-3A Shaddock) in raised containers|USSR|1963||||||0|The boat had to surface, tilt the containers and stay up while an officer watched the missile\'s own radar picture and chose the target.|Echo II and Juliett classes');
+rows.push('ssn9s|Ametist and Malakhit cruise missiles in bow containers|USSR|1969||||||0|Fired from under water, so the target had only a minute or two of warning.|Papa class');
 export const SUB_ARMS = rows.join('\n');

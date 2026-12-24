@@ -1,5 +1,5 @@
 /* Checks on submarines built from plans. Used by subs_plan.test.ts and tools/subplan.mjs. */
-import { SUBPLANS, X, isOpen, nuclear, subLines, subTop } from '../sim/subplan.ts';
+import { SUBPLANS, X, isBoat, isOpen, nuclear, subLines, subTop } from '../sim/subplan.ts';
 import type { SubPlan } from '../sim/subplan.ts';
 import { SHIPS } from '../sim/ships.ts';
 import { WEAPONS } from '../sim/weapons.ts';
@@ -7,8 +7,8 @@ import { buildHull } from '../render/hulls.ts';
 import type { HullModel } from '../render/hulls.ts';
 import { subPaint } from '../render/subs_plan.ts';
 
-/** Volume of the solid hull, in tonnes of sea water. The deck casing floods, and so does part of the space under a streamlined deck, so they are left out. */
-export function drawnTonnes(p: SubPlan) { const l = subLines(p), L = p.dim[0], n = 200; let v = 0; for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n) * 100, h = Math.max(0, l.deck(u) - l.cas(u) - (p.form === 'snort' ? Math.max(0, l.deck(u)) * 0.35 : 0) + l.keel(u)); v += (Math.PI / 4) * 1.04 * h * l.hb(u) * 2 * (L / n); } return v * 1.025; }
+/** Volume of the solid hull, in tonnes of sea water. The deck casing floods, and so does part of the space under the deck of a boat, so they are left out. */
+export function drawnTonnes(p: SubPlan) { const l = subLines(p), L = p.dim[0], n = 200; let v = 0; for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n) * 100, h = Math.max(0, l.deck(u) - l.cas(u) - (isBoat(p) ? Math.max(0, l.deck(u)) * 0.35 : 0) + l.keel(u)); v += (Math.PI / 4) * 1.04 * h * l.hb(u) * 2 * (L / n); } return v * 1.025; }
 /** Pieces of the model that touch nothing else. The surface is filled with points and points in neighbouring cells belong together. */
 export function loose(h: HullModel, cell = 0.22) {
   const P = h.geo.p, id = new Map<number, number>(), par: number[] = [], find = (i: number) => { while (par[i] !== i) i = par[i] = par[par[i]]; return i; }, mid: [number, number, number][] = [], n = P.length / 9, N = 4096, key = (x: number, y: number, z: number) => ((x + 2048) * N + y + 2048) * N + z + 2048;
