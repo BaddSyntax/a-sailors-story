@@ -70,8 +70,72 @@ function washington(c: ShipClass) {
   y.arm(ARMS); two((s) => { nest(y, side(box(-37, -28, 12.9, 15.4), s), y.z(-32)); nest(y, side(box(8, 24, 13, 15.3), s), y.z(16)); nest(y, side(box(-54.6, -45.8, 8.3, 10.8), s), y.z(-50)); y.rafts([-20, -14, -2], 12.4, y.z(-10)); y.cowl(38, s * 9, 1.3, 0.5); for (const [x, yy, z] of [[7.6, 6.8, 12.5], [-45, 5.6, 12.5]] as const) y.seat('mk51', x, s * yy, z + 0.8, 0.6); });
   ends(y, -88, 8.4, 6.8, [-108, 6.2], 74); y.dress(-104, 72, 46, [[-88, 8, 10], [-88, -8, 10]]); return y;
 }
-const e = (f: Entry['f'], funnels: V3[], paint = 'USA'): Entry => ({ f, paint, funnels }); void BLUE; void TEAKB;
+/** Cruisers and destroyers share their fittings; each has its own measured houses, funnels, masts and directors. */
+interface Cut { deck?: V3; stem: P2[]; stern: P2[]; /** superstructure: outline, bottom, top, window row height */ h: [P2[], number, number, number?][]; /** funnels: x, foot, top, half length, half width, rake */ f: [number, number, number, number, number, number][]; /** directors: id, x, y, z, foot radius, facing */ d: [string, number, number, number, number, number][]; /** masts: x, foot, truck, leg spread, yards */ m: [number, number, number, number, [number, number][]][]; /** aerials: id, x, y, z */ a: [string, number, number, number][]; /** boats: x, y, z, length */ b: [number, number, number, number][]; lamps?: [number, number, number][]; chain: [number, number]; anchor: [number, number]; ensign: [number, number]; full?: number; ports?: [number, number, number][] }
+function fit(c: ShipClass, o: Cut) {
+  const y = new Slip(c, 'USA', { deck: o.deck ?? BLUE }), g = y.g, p = y.p, L = c.L, k = L > 130 ? 1 : 0.7; y.shell({ side: NAVY, bottom: BOTTOM, margin: 0.3, flare: 1.7, full: o.full ?? 7, stem: o.stem, stern: o.stern }); y.rails(-L / 2 + 1.5, L / 2 - 2, 2.2); for (const [a, b, z] of o.ports ?? []) y.scuttles(a, b, z, 2.8);
+  for (const [q, a, b, w] of o.h) y.house(q, a, b, { ports: 2.6, win: w === undefined ? [] : [[w, 105]], rail: w !== undefined && b - a < 2.6 ? 'solid' : 'open' });
+  for (const [x, a, b, l, w, r] of o.f) { y.stack({ x, z0: a, z1: b, l, w, rake: r, cap: 'flat', capH: 0.9 * k, bands: [0.55, 0.82], pipes: 1 }); if (L > 130) { const X = x - r * 0.5; y.plat(oct(X - l - 0.6, X + l + 0.9, w + 1.2, w + 1.2, 1), (a + b) / 2, { rail: 'open', grate: true }); two((s) => y.lamp(X + 0.4, s * (w + 0.6), (a + b) / 2 + 0.5, 0.4)); } }
+  for (const [x, a, b, spread, ys] of o.m) { y.pole(x, 0, a, b, 0.34 * k, 0.12 * k); if (spread) y.legs(x, a + (b - a) * 0.72, -spread, spread * 0.7, a, 0.2 * k); for (const [z, w] of ys) y.yard(x, z, w, 0.09 * k); }
+  for (const [id, x, yy, z] of o.a) { if (!o.m.some((m) => Math.abs(m[0] - x) < 0.05 && Math.abs(m[2] - z) < 0.05)) { const m = [...o.m].sort((a, b) => Math.abs(a[0] - x) - Math.abs(b[0] - x))[0]; y.plat(oct(Math.min(m[0], x) - 0.7, Math.max(m[0], x) + 0.8, 0.8, 0.8, 0.3), z, { rail: 'none' }); } y.fit(id, x, yy, z); }
+  for (const [id, x, yy, z, r, f] of o.d) y.seat(id, x, yy, z, r, f);
+  y.arm(ARMS); for (const [x, yy, z, l] of o.b) two((s) => y.davit(x, s * yy, z, l, s, 'whaler')); for (const [x, yy, z] of o.lamps ?? []) two((s) => y.lamp(x, s * yy, z, 0.45)); y.cables(o.chain[0], o.chain[1], 0.9 * k, 1 * k, 0.65 * k); y.anchor(o.anchor[0], o.anchor[1], true, 0.95 * k); if (o.m.length > 1) y.aerial(o.m[0][0], o.m[0][4][0][0], o.m[0][4][0][1] * 0.8, o.m[1][0], o.m[1][4][0][0], o.m[1][4][0][1] * 0.8); y.ensign(o.ensign[0], o.ensign[1], 2 * k + 0.4, 2); return y;
+}
+const EN = Math.PI, CLIP: P2[] = [[-7.4, 4], [-4, 1.6], [0, 1.5], [9.6, 0]], CRST: P2[] = [[-7.4, 12], [-2, 3.4], [0, 1.4], [6.4, 0]], DCLIP: P2[] = [[-4.4, 3.4], [-2, 1.4], [0, 1.4], [6.5, 0]], DST: P2[] = [[-4.4, 9], [-1.5, 2], [0, 0.8], [3.1, 0]];
+/** Hangar hatch, catapults, crane and rails on the quarterdeck. */
+const fantail = (y: Slip, cx: number, cy: number, z: number, xc: number, zc: number, hatch: [number, number]) => { two((s) => y.catapult(cx, s * cy, z, 18, s * 0.02)); y.crane(xc, 0, zc, 4.2, xc + 9.6, 0, zc + 8.1); y.g.box((hatch[0] + hatch[1]) / 2, 0, y.z(cx) - 0.05, hatch[1] - hatch[0], 6.4, 0.3, y.p.steel, shade(y.p.roof, 1.1), K.DECK); };
+function baltimore(c: ShipClass) {
+  const y = fit(c, { stem: CLIP, stern: CRST, ports: [[60, 96, 5.4], [-98, -62, 4.6]],
+    h: [[sym([[37, 4], [30, 7.4], [24, 8.6], [-34, 8.6], [-42, 7.6], [-47, 3]]), 6.3, 9.1], [sym([[33, 2.6], [27.4, 6], [9.6, 6]]), 9.1, 11.6], [oct(-13, 6, 4.6, 4.6, 1.4), 9.1, 11.8], [oct(-41, -14, 4.6, 5, 1.4), 9.1, 11.8], [oval(10.4, 26, 4.6, 4, 4), 11.6, 14.2], [oval(10.8, 25, 4.2, 3.6, 3.6), 14.2, 16.8, 1.2], [oct(11, 22.6, 3.2, 3, 1), 16.8, 19.4], [oct(-39.4, -26, 3.2, 3.4, 1), 11.8, 14.6], [oct(-31.4, -26.6, 2, 2, 0.8), 14.6, 17.8]],
+    f: [[2.4, 11.8, 24, 2.9, 2.1, 1.4], [-16.4, 11.8, 22.8, 2.9, 2.1, 1.4]], d: [['mk34', 13.2, 0, 21.6, 1.6, 0], ['mk37', 20, 0, 20.4, 1.5, 0], ['mk34', -29, 0, 18.8, 1.5, EN], ['mk37', -36.6, 0, 15.8, 1.5, EN], ['mk51', 8.6, 3.6, 12.6, 0.5, 0], ['mk51', 8.6, -3.6, 12.6, 0.5, 0], ['mk51', -22.6, 4, 12.6, 0.5, EN], ['mk51', -22.6, -4, 12.6, 0.5, EN]],
+    m: [[7, 11.8, 34, 3, [[30, 3.6], [25, 2]]], [-23.6, 11.8, 31, 2.8, [[27, 3], [23, 2]]]], a: [['sg', 7, 0, 34], ['sk', -23.6, 0, 31]], b: [[-1, 8.6, 9.6, 8]], chain: [80, 93], anchor: [92, 7], ensign: [-23.6, 24] }); fantail(y, -78, 6.6, 6.7, -95.4, 6.4, [-88, -68]); y.dress(-96, 78, 34, [[-78, 0, 12]]); return y;
+}
+function cleveland(c: ShipClass) {
+  const y = fit(c, { stem: CLIP, stern: CRST, ports: [[60, 86, 5], [-88, -60, 4.4]],
+    h: [[sym([[39, 2.4], [28, 6.6], [22, 8.2], [-22, 8.2], [-28, 6], [-37, 3]]), 6, 8.8], [sym([[35, 2.2], [28, 5.6], [9, 5.6]]), 8.8, 11.4], [oct(-12, 9, 4.2, 4.2, 1.2), 8.8, 11.2], [oct(-33.4, -12, 3, 4.6, 1.2), 8.8, 11.4], [oval(11, 28, 4.4, 3.8, 3.8), 11.4, 13.8], [oval(11.4, 26.6, 4, 3.4, 3.4), 13.8, 16.2, 1.2], [oct(12, 21.6, 2.8, 2.8, 0.9), 16.2, 18.6], [oct(-26, -12, 2.8, 3, 0.9), 11.4, 14]],
+    f: [[6.2, 11.2, 22.6, 2.4, 2, 0.9], [-7, 11.2, 22.6, 2.4, 2, 0.9]], d: [['mk34', 15, 0, 20.6, 1.5, 0], ['mk37', 23, 0, 18.8, 1.5, 0], ['mk34', -16.4, 0, 17, 1.5, EN], ['mk37', -23.4, 0, 15.4, 1.5, EN], ['mk51', 10.4, 2.6, 12.2, 0.5, 0], ['mk51', 10.4, -2.6, 12.2, 0.5, 0]],
+    m: [[10.6, 11.4, 33, 0, [[29, 3.6], [24, 2]]], [-12.8, 11.4, 30, 2.4, [[26, 3], [22, 2]]]], a: [['sg', 10.6, 0, 33], ['sk', -12.8, 0, 30]], b: [[-0.4, 8.6, 9.2, 8]], chain: [72, 85], anchor: [83, 6.6], ensign: [-12.8, 23] }); fantail(y, -72, 6.2, 6.4, -88.6, 6.2, [-82, -62]); y.dress(-88, 72, 30, [[-72, 0, 12]]); return y;
+}
+function brooklyn(c: ShipClass) {
+  const y = fit(c, { stem: CLIP, stern: CRST, ports: [[-86, 88, 5.4]],
+    h: [[sym([[25, 3], [20, 7], [12, 7.6], [-22, 6.4], [-32, 5], [-38, 2.4]]), 6.8, 9.6], [oval(10, 24, 4.8, 4.2, 4.2), 9.6, 12.2], [oval(10.4, 23, 4.8, 4, 4), 12.2, 14.7, 1.2], [oct(11, 18.6, 2.8, 2.6, 0.9), 14.7, 17], [oct(-14, 9, 3.6, 3.6, 1.2), 9.6, 11.4], [oct(-34.6, -23, 3.4, 3.8, 1), 9.6, 12.2], [oct(-33.6, -29.4, 2, 2, 0.8), 12.2, 14]],
+    f: [[4.6, 11.4, 22.4, 2.3, 1.9, 0.9], [-8.4, 11.4, 21.6, 2.3, 1.9, 0.9]], d: [['mk34', 13.6, 0, 18.4, 1.5, 0], ['mk34', -31.4, 0, 15, 1.4, EN], ['mk33', 19.6, 0, 15.6, 1.2, 0]],
+    m: [[10, 11.4, 33, 0, [[27, 3.6], [22, 2]]], [-14.6, 9.6, 30, 0, [[24, 3]]]], a: [['sc2', 10, 0, 33], ['sg', -14.6, 0, 30]], b: [[-20, 8, 9.8, 8], [-32, 7.6, 9.8, 7.6]], lamps: [[-1.8, 2.4, 13.4]], chain: [68, 82], anchor: [83, 7], ensign: [-14.6, 21] }); fantail(y, -73, 6.2, 7.2, -88.4, 7, [-85, -64]); y.dress(-88, 68, 32, [[-73, 0, 12]]); return y;
+}
+function sanfrancisco(c: ShipClass) {
+  const y = fit(c, { stem: CLIP, stern: CRST, ports: [[-2, 84, 5.4], [-86, -36, 3]],
+    h: [[sym([[43, 3.4], [36, 7], [28, 8.4], [-10, 8.4]]), 6.6, 9.4], [sym([[-32.4, 8], [-41, 8], [-47.6, 5], [-51, 2]]), 4.1, 10.4], [oct(20, 34, 4.6, 4, 1.4), 9.4, 12.2], [oval(20.4, 33, 4, 3.6, 3.6), 12.2, 14.8, 1.2], [oct(21, 31.4, 3.4, 3.2, 1.1), 14.8, 17.4, 1.2], [oct(22, 28, 2.4, 2.4, 0.9), 17.4, 21], [oct(-8, 16, 3.6, 3.6, 1.2), 9.4, 11.2], [oct(3, 9.4, 2.6, 2.6, 0.8), 11.2, 13.6], [oct(-49, -38, 3.2, 3.4, 1), 10.4, 13], [oct(-47.6, -42.6, 2.2, 2.2, 0.8), 13, 15.6]],
+    f: [[13.6, 11.2, 22.4, 2.4, 1.9, 1.1], [-3.4, 11.2, 21.4, 2.5, 1.9, 1.1]], d: [['mk34', 25, 0, 22.4, 1.4, 0], ['mk34', -45.4, 0, 16.6, 1.4, EN]],
+    m: [[19.4, 9.4, 32, 0, [[27, 3.6], [22, 2]]], [-38.8, 13, 32, 2.2, [[27, 3], [22, 2]]]], a: [['sc2', 19.4, 0, 32], ['sg', -38.8, 0, 32]], b: [[-10, 9.2, 8, 8]], lamps: [[6.2, 1.5, 14.2]], chain: [65, 80], anchor: [80, 6.8], ensign: [-38.8, 24] }), g = y.g, p = y.p;
+  // Hangar doors open on the well where the catapults stand on their towers.
+  y.pane(-32.36, 0, 4.7, 11, 5, 0, shade(p.steel, 0.6), 0, K.STEEL); two((s) => { g.cyl(-20, s * 6.6, 4.3, 9.8, 1.7, 1.5, p.steel, p.roof, K.STEEL, 1, 18); y.catapult(-20, s * 6.6, 10.2, 17, s * 0.02); }); y.crane(-34.4, 0, 10.4, 4.6, -21, 0, 19.8); g.box(-20, 0, 4.3, 18, 5, 0.25, p.steel, shade(p.roof, 1.1)); y.dress(-86, 64, 26, [[-20, 0, 12]]); return y;
+}
+function atlanta(c: ShipClass) {
+  const y = fit(c, { stem: [[-6.3, 3.6], [-3, 1.4], [0, 1.6], [8.2, 0]], stern: [[-6.3, 11], [-2, 3], [0, 1.2], [4.6, 0]], ports: [[20, 76, 4.2], [-78, -30, 3]],
+    h: [[sym([[47, 2.2], [40, 4.6], [20, 5.6], [-24, 3.6], [-45, 2.4]]), 4, 6.7], [sym([[38.6, 2.2], [28, 4.6], [10, 4.8]]), 6.7, 9.2], [oct(6, 18, 4, 4.4, 1.2), 9.2, 10.2], [oct(-37, -11, 2.2, 3.4, 1), 6.7, 8.7], [oval(15.4, 28, 4, 3.4, 3.4), 9.2, 11.8], [oval(15.8, 27, 3.8, 3.2, 3.2), 11.8, 14.2, 1.1], [oct(16.4, 21.4, 2.2, 2.2, 0.8), 14.2, 15.4], [oct(-28, -14, 2.4, 2.6, 0.9), 8.7, 10.8], [oct(-13, -4, 3.2, 3.2, 1.1), 6.7, 13.6]],
+    f: [[9.4, 10.2, 19.4, 1.9, 1.5, 0.6], [-7.6, 13.6, 19.2, 1.9, 1.5, 0.5]], d: [['mk37fd', 18.8, 0, 16.4, 1.5, 0], ['mk37fd', -19.4, 0, 12.8, 1.5, EN], ['mk51', 24.6, 0, 15, 0.5, 0]],
+    m: [[13.4, 10.2, 33, 0, [[28, 3.2], [24, 1.8]]], [-10.8, 13.6, 28.6, 0, [[25, 2.4]]]], a: [['sc2', 13.4, 0, 33], ['sg', -10.8, 0, 28.6]], b: [[4, 6.8, 6, 8], [-3.4, 6.8, 6, 8]], chain: [58, 73], anchor: [73.6, 5.8], ensign: [-10.8, 21.4] }); y.dress(-76, 60, 28); return y;
+}
+function fletcher(c: ShipClass) {
+  const y = fit(c, { stem: DCLIP, stern: DST, full: 4, ports: [[24, 50, 3.4], [-52, -30, 1.8]],
+    h: [[sym([[33.4, 1.4], [28, 3.4], [12, 3.7]]), 3, 6.9], [oct(-8.6, 12, 2.6, 2.8, 0.8), 2.8, 5.6], [oct(-34, -8.6, 2.4, 2.6, 0.9), 2.8, 5.6], [oct(-22, -15.6, 1.9, 1.9, 0.6), 5.6, 7.9], [oct(-27.6, -22, 1.9, 1.9, 0.6), 5.6, 7.6], [oct(14.6, 24, 2.9, 2.7, 0.9), 6.9, 9.4], [oval(15, 23.6, 2.7, 2.4, 2.4), 9.4, 11.6, 0.9]],
+    f: [[8.4, 5.6, 14.8, 1.6, 1.15, 0.8], [-5.4, 5.6, 14.4, 1.6, 1.15, 0.8]], d: [['mk37fd', 19.2, 0, 13.4, 1.3, 0], ['mk51', -23, 0, 8.6, 0.4, EN]], m: [[13.8, 6.9, 25, 0, [[20.6, 2.6], [17, 1.6]]]], a: [['sc2', 13.8, 0, 25]], b: [[11.6, 4.9, 5, 6.6]], lamps: [[-3, 1.7, 8.4]], chain: [44, 51.6], anchor: [50.6, 4.6], ensign: [13.8, 18] }), p = y.p;
+  two((s) => { y.plat(side(box(15.6, 23.6, 3.3, 5.3), s), 5.9, { rail: 'solid', prop: [[16, s * 5, 3.5], [23, s * 5, 3.6]] }); y.g.box(-46.5, s * 3.1, 3, 6, 0.8, 0.9, p.steel, p.roof); }); y.dress(-52, 46, 20); return y;
+}
+function sumner(c: ShipClass) {
+  const y = fit(c, { stem: DCLIP, stern: DST, full: 4, ports: [[24, 50, 3.4], [-52, -34, 1.9]],
+    h: [[sym([[34, 1.6], [29, 3.8], [12, 4.2]]), 3.1, 7], [oct(-14, 12, 2.7, 3, 0.8), 2.9, 5.6], [oct(-36, -14, 2.4, 2.7, 0.9), 2.9, 5.6], [oct(14, 26, 3.8, 3.4, 1.1), 7, 9.4], [oval(14.4, 24.6, 3.2, 2.8, 2.8), 9.4, 11.6, 0.9], [oct(-24, -20.6, 1.4, 1.4, 0.4), 5.6, 8]],
+    f: [[8.8, 5.6, 14.8, 1.6, 1.15, 0.8], [-7, 5.6, 14.4, 1.6, 1.15, 0.8]], d: [['mk37', 19, 0, 13.2, 1.3, 0], ['mk51', -22.4, 0, 8.6, 0.4, EN], ['mk51', 12.8, 2.6, 8, 0.3, 0], ['mk51', 12.8, -2.6, 8, 0.3, 0]], m: [[13.4, 7, 26, 2, [[21, 2.8], [17.6, 1.6]]]], a: [['sc2', 13.4, 0, 26]], b: [[-10.6, 5, 5, 6.6]], lamps: [[-4.4, 1.7, 7.4]], chain: [45, 52], anchor: [50.6, 4.6], ensign: [13.4, 18.6] }); y.dress(-52, 46, 20); return y;
+}
+function buckley(c: ShipClass) {
+  const y = fit(c, { stem: [[-3.4, 3], [-1.5, 1.2], [0, 1.2], [6, 0]], stern: [[-3.4, 6], [-1, 1.4], [0, 0.6], [2.8, 0]], full: 4, ports: [[-40, 40, 1.7]],
+    h: [[sym([[29.4, 1.4], [25.4, 3], [12.4, 3.4]]), 3.2, 6], [oct(-23, 12.4, 2.2, 3, 0.9), 2.5, 5.2], [oct(11.4, 21.6, 2.9, 2.6, 0.8), 6, 8.4], [oval(12, 21, 2.7, 2.4, 2.4), 8.4, 10.6, 1]], f: [[3, 5.2, 13, 1.9, 1.1, 0.3]], d: [['mk51', -16.2, 0, 6.6, 0.4, EN], ['brrange9', 18, 0, 11.2, 0.5, 0]],
+    m: [[10.4, 5.1, 24.6, 0, [[20, 2.4], [16.4, 1.4]]]], a: [['sa', 10.4, 0, 24.6], ['su', 11.4, 0, 21.6]], b: [[7.6, 4.4, 4.8, 6.4]], lamps: [[14.2, 1.9, 11.2]], chain: [37.4, 42], anchor: [41, 4.4], ensign: [10.4, 17] }); y.dress(-41, 38, 16); return y;
+}
+const e = (f: Entry['f'], funnels: V3[], paint = 'USA'): Entry => ({ f, paint, funnels }); void TEAKB;
 export const REFIT_USN: Record<string, Entry> = {
   iowa: e(iowa, [[-2.6, 0, 28.5], [-28.9, 0, 27.4]]),
   southdakota: e(southdakota, [[-11.6, 0, 28.6]]), washington: e(washington, [[-16.4, 0, 28.6], [-28.6, 0, 27.2]]),
+  baltimore: e(baltimore, [[1, 0, 24], [-17.8, 0, 22.8]]), cleveland: e(cleveland, [[5.4, 0, 22.6], [-7.8, 0, 22.6]]), brooklyn: e(brooklyn, [[3.8, 0, 22.4], [-9.2, 0, 21.6]]), sanfrancisco: e(sanfrancisco, [[12.6, 0, 22.4], [-4.4, 0, 21.4]]), atlanta: e(atlanta, [[8.8, 0, 19.4], [-8, 0, 19.2]]),
+  fletcher: e(fletcher, [[7.6, 0, 14.8], [-6.2, 0, 14.4]]), sumner: e(sumner, [[8, 0, 14.8], [-7.8, 0, 14.4]]), buckley: e(buckley, [[2.8, 0, 13]]),
 };

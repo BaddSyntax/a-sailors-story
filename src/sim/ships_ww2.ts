@@ -39,16 +39,12 @@ export const FLEET2: Record<string, ShipClass> = {
     id: 'atlanta', name: 'USS Atlanta', cls: 'Atlanta class', nation: 'USA', era: 'WW2', type: 'CL', year: 1942,
     blurb: 'Sixteen quick-firing 5-inch guns on a light cruiser hull. Smothers destroyers and aircraft, but cannot stand up to big guns.',
     L: 165.05, B: 16.21, T: 6.25, std: 6718, full: 8340, speed: 32.5, power: '75,000 shp, 2 shafts', crew: 623, range: '8,500 nm at 15 kts',
-    belt: 95, deck: 32, turret: 32, tds: 0.05, hull: atlantaHull, citadel: [-52, 50], superstr: [-30, 30, 5.4, 13], eye: 24, top: 36, turn: 750, accel: 0.09,
+    belt: 95, deck: 32, turret: 32, tds: 0.05, hull: lines(165.05, 16.21, { d: [[-80, 3.62], [-74.3, 5.03], [-64.4, 6.57], [-49.5, 7.54], [-33, 8.02], [-12.4, 8.11], [8.3, 8.11], [20.6, 7.82], [33, 6.97], [45.4, 5.59], [57.8, 3.97], [67.7, 2.51], [75.9, 1.22], [80.5, 0.45]],
+      w: [[-82.5, 0.97], [-74.3, 3.62], [-62.7, 5.94], [-47.9, 7.54], [-28.9, 8.11], [1.7, 8.02], [16.5, 7.13], [31.4, 5.35], [45.4, 3.49], [59.4, 1.78], [71.8, 0.61], [82.5, 0]], z: [[-82.52, 4.6], [-20, 4.3], [15, 4.7], [50, 6.1], [82.52, 8.2]] }), citadel: [-52, 50], superstr: [-30, 30, 5.4, 13], eye: 24, top: 36, turn: 750, accel: 0.09,
     radar: [{ name: 'SC search', range: 20, h: 32, fc: false }, { name: 'Mk 4 fire control', range: 29, h: 21, fc: true }], sonar: { active: 2300, passive: 3500 }, searchlights: 4, smoke: true,
-    mounts: [
-      one('us5_38t', 52, 0, 6.8, 0, 148, 'main'), one('us5_38t', 44, 0, 8.7, 0, 145, 'main'), one('us5_38t', 36, 0, 10.7, 0, 142, 'main'), one('us5_38t', -32.5, 0, 9, 180, 142, 'main'), one('us5_38t', -41.5, 0, 6.9, 180, 145, 'main'), one('us5_38t', -50.5, 0, 4.9, 180, 148, 'main'),
-      ...pair('us5_38t', -22.5, 5.8, 4.9, 100, 75, 'main').map((m) => ({ ...m, b: 'main' })),
-      ...pair('mk15q', -12.5, 6.1, 4.8, 90, 90, 'torp').map((m) => ({ ...m, stow: 0 })),
-      ...pair('us11q', -25.5, 3.4, 11.4, 110, 90, 'aa28'), ...pair('us11q', 14.5, 5.6, 11, 85, 85, 'aa28'),
-      ...row('us20', [25, 22, 1.5, -1.5], 6.9, 5.4, 'aa20'),
-      one('dcrail', -78.5, 1.9, 4.7, 180, 10, 'dc'), one('dcrail', -78.5, -1.9, 4.7, 180, 10, 'dc'),
-    ],
+    mounts: [one('us5_38t', 52.4, 0, 6.8, 0, 148, 'main'), one('us5_38t', 44.2, 0, 8.7, 0, 145, 'main'), one('us5_38t', 35.6, 0, 10.7, 0, 142, 'main'), one('us5_38t', -34, 0, 8.7, 180, 142, 'main'), one('us5_38t', -42.2, 0, 6.7, 180, 145, 'main'), one('us5_38t', -50.8, 0, 4.8, 180, 148, 'main'),
+      ...pair('us5_38t', -23.6, 5.4, 4.9, 100, 75, 'main').map((m) => ({ ...m, b: 'main' })), ...pair('mk15q', -14.6, 6, 4.8, 90, 90, 'torp').map((m) => ({ ...m, stow: 0 })),
+      ...pair('us11q', -25.6, 2.6, 11.2, 110, 90, 'aa28'), ...pair('us11q', 14.8, 5.4, 10.4, 85, 85, 'aa28'), ...row('us20', [25, 22, 1.5, -1.5], 6.6, 5.2, 'aa20'), one('dcrail', -78.5, 2.2, 4.7, 180, 10, 'dc'), one('dcrail', -78.5, -2.2, 4.7, 180, 10, 'dc')],
   }, { main: '5" main battery', torp: '21" torpedoes', aa28: '1.1" quads', aa20: '20 mm Oerlikon', dc: 'Depth charges' }),
 
   pt109: cls({
