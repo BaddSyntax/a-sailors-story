@@ -5,7 +5,7 @@ export const PLANS_FRANCE5: Plan[] = [
   {
     id: 'hoche', name: 'Hoche', cls: 'Hoche', nation: 'France', type: 'BB', role: 'Turret and barbette ship', year: 1890, paint: 'victorian', dim: [104, 20.2, 8.3], t: [10820, 10990], kts: 16.5, power: '12,000 ihp, 2 shafts, compound', crew: 611, range: '3,000 nm at 10 kts', arm: [450, 80, 400], flush: 1,
     blurb: 'A low hull with a towering superstructure that sailors called the Grand Hotel. In 1892 she ran down and sank the mail steamer Maréchal Canrobert off Marseille, and she was sunk as a target in 1913.',
-    hull: { z: [0, 2.8, 29.6, 2.8, 29.6, 4.7, 71.6, 4.7, 71.6, 2.8, 100, 3.1], rake: -2.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.28, plank: true },
+    hull: { z: [0, 2.8, 29.6, 2.8, 29.6, 4.7, 71.6, 4.7, 71.6, 2.8, 100, 3.1], rake: 2.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.28, plank: true },
     parts: [['h', 30, 71, 0.5, 2.5, { deck: 1 }], ['h', 32, 70, 0.4, 3.4], ['f', 62.4, 18.2, 4.6, 6, { cap: 'flat' }], ['m', 30.6, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['m', 72.8, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['b', 47, 51.8, 0.46, 'open', 1, { top: 14.4 }], ['o', [37, 58], 0.7, 9, 1], ['v', [41, 44.6, 55], 0.2, 0.6]],
     guns: [['fr340_42', [79, 22.6], 0, 0.1], ['es280_35', 49.4, 0.62, 2.6, { face: 0, arc: 150 }], ['fr138_30c', [67.6, 63, 58, 43, 38.6, 34], 0, -1.4], ['us57_45', [66, 55, 34], 0.44, 0.1], ['uk47mm', [94, 90, 8, 13], 0.5, 0.1]],
   },
@@ -33,21 +33,21 @@ export const PLANS_FRANCE5: Plan[] = [
   {
     id: 'suffren03', name: 'Suffren (1904)', cls: 'Suffren', nation: 'France', type: 'BB', year: 1904, dim: [125.5, 21.4, 8.4], t: [12527, 12750], kts: 17.9, power: '16,700 ihp, 3 shafts, triple expansion', crew: 714, range: '5,100 nm at 12 kts', arm: [300, 70, 320],
     blurb: 'Guépratte\'s flagship at the Dardanelles, hit fourteen times on 18 March 1915. On passage home alone in November 1916 a submarine\'s torpedo set off her magazine, and nobody of the crew of 648 lived.',
-    hull: { z: [0, 5.6, 24, 5.8, 24, 8.2, 67.6, 8.3, 67.6, 6.4, 100, 6.8], rake: -0.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.1, plank: true },
+    hull: { z: [0, 5.6, 24, 5.8, 24, 8.2, 67.6, 8.3, 67.6, 6.4, 100, 6.8], rake: 0.6, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.1, plank: true },
     parts: [['h', 24.6, 73.8, 0.44, 2.6, { deck: 1 }], ['f', 48.2, 19.2, 3.8, 3.6, { cap: 'band', base: 1 }], ['f', 63.2, 19.2, 3.8, 3.6, { cap: 'band', base: 1 }], ['m', 25.4, 42.6, 'fight', { at: 17.6, r: 1.5, yards: [33, 6] }], ['m', 69.4, 42.6, 'fight', { at: 21, r: 1.5, yards: [33, 6] }], ['b', 70, 73.6, 0.42, 'open', 2, { top: 16.6 }], ['h', 27.6, 30.6, 0.3, 3], ['o', [35, 45, 58], 0.5, 9, 2.8], ['k', 43.6, 0, 7, 5, 2.8], ['k', 56, 0, 7, 5, 2.8], ['v', [40, 52, 60], 0.18, 0.6]],
     guns: [['fr305_40t', 79.6, 0, 1.8], ['fr305_40t', 19, 0, 0.8], ['fr164_45s', [66, 53.6, 40.8], 0.78, 0.1, { arc: 130 }], ['fr164_45c', [59.4, 48.4], 0, -4], ['fr100_45', [62, 36, 31, 28], 0.8, 0.1], ['uk47mm', [92, 88, 11, 6], 0.5, 0.1]],
   },
   {
     id: 'republique', name: 'République', cls: 'République class', nation: 'France', type: 'BB', batch: ['republique', 'République', 'Eighteen 6.5-inch guns, twelve of them in twin turrets along the sides.'], year: 1906, dim: [135.3, 24.3, 8.4], t: [14605, 14870], kts: 19, power: '18,000 ihp, 3 shafts, triple expansion', crew: 766, range: '8,400 nm at 10 kts', arm: [280, 70, 360],
     blurb: 'Émile Bertin\'s big step forward, finished just as Dreadnought made her old. In September 1911 a piece of armour from the exploding Liberté struck her at Toulon; Patrie bombarded Athens in 1916.',
-    hull: { z: [0, 5.2, 22, 5.2, 22, 7.7, 100, 8.5], rake: -1.2, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05, plank: true },
+    hull: { z: [0, 5.2, 22, 5.2, 22, 7.7, 100, 8.5], rake: 1.2, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05, plank: true },
     parts: [['h', 22.8, 30, 0.42, 3.4], ['h', 30, 69, 0.34, 1.6, { deck: 1 }], ['h', 69, 75.6, 0.44, 4.6], ['f', 31.8, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 59.6, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 66.4, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['m', 26, 54, 'pole', { at: 27, r: 1, yards: [27.4, 2] }], ['m', 71.2, 46, 'fight', { at: 22, r: 1.5, yards: [31.6, 5] }], ['b', 71.8, 75.4, 0.42, 'open', 2, { top: 17.4 }], ['h', 23.4, 25, 0.26, 1.8], ['o', [38.6, 45, 57], 0.5, 9, 1.8], ['k', 54.6, 0, 7, 5, 1.8], ['v', [36, 42, 49, 53, 62.8], 0.16, 0.7]],
     guns: [['fr305_40t', 80.8, 0, 2], ['fr305_40t', 17.4, 0, 1.4], ['fr164_45t', [64.6, 51, 33.4], 0.78, 0.1, { arc: 130 }], ['fr164_45c', [77.6], 0, -1.8], ['fr164_45c', [42.6, 34], 0, -4], ['us57_45', [70, 56, 27], 0.8, 0.1], ['uk47mm', [92, 88, 12, 7], 0.5, 0.1]],
   },
   {
     id: 'liberte', name: 'Liberté', cls: 'Liberté class', nation: 'France', type: 'BB', batch: ['republique', 'Liberté', 'Ten 7.6-inch guns in single turrets and casemates in place of the 6.5-inch.'], year: 1908, dim: [135.3, 24.3, 8.4], t: [14720, 14870], kts: 19, power: '18,500 ihp, 3 shafts, triple expansion', crew: 739, range: '8,400 nm at 10 kts', arm: [280, 70, 360],
     blurb: 'Républiques with a heavier second battery. On 25 September 1911 old powder in a forward magazine caught fire at Toulon and Liberté blew up in the middle of the fleet, killing about 300 men.',
-    hull: { z: [0, 5.2, 22, 5.2, 22, 7.7, 100, 8.5], rake: -1.2, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05, plank: true },
+    hull: { z: [0, 5.2, 22, 5.2, 22, 7.7, 100, 8.5], rake: 1.2, bow: 'ram', stern: 'round', ports: 2, sd: 0.28, tumble: 0.05, plank: true },
     parts: [['h', 22.8, 30, 0.42, 3.4], ['h', 30, 69, 0.34, 1.6, { deck: 1 }], ['h', 69, 75.6, 0.44, 4.6], ['f', 31.8, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 59.6, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['f', 66.4, 19.4, 3.6, 3.4, { cap: 'band', base: 1 }], ['m', 26, 54, 'pole', { at: 27, r: 1, yards: [27.4, 2] }], ['m', 71.2, 46, 'fight', { at: 22, r: 1.5, yards: [31.6, 5] }], ['b', 71.8, 75.4, 0.42, 'open', 2, { top: 17.4 }], ['h', 23.4, 25, 0.26, 1.8], ['o', [38.6, 45, 57], 0.5, 9, 1.8], ['k', 54.6, 0, 7, 5, 1.8], ['v', [36, 42, 49, 53, 62.8], 0.16, 0.7]],
     guns: [['fr305_40t', 80.8, 0, 2], ['fr305_40t', 17.4, 0, 1.4], ['fr194_40', [64.6, 51, 33.4], 0.76, 0.1, { arc: 130 }], ['fr194_45c', [77.6], 0, -1.8], ['fr194_45c', [40], 0, -4], ['us57_45', [70, 56, 27, 44], 0.8, 0.1], ['uk47mm', [92, 88, 12, 7], 0.5, 0.1]],
   },
@@ -61,7 +61,7 @@ export const PLANS_FRANCE5: Plan[] = [
   {
     id: 'dupuydelome', name: 'Dupuy de Lôme', cls: 'Dupuy de Lôme', nation: 'France', type: 'CA', role: 'Armoured cruiser', year: 1895, dim: [114, 15.7, 7.5], t: [6676, 6700], kts: 19.7, power: '13,000 ihp, 3 shafts, triple expansion', crew: 526, range: '4,000 nm at 12 kts', arm: [100, 30, 100],
     blurb: 'Armour from end to end and a bow like a plough: she frightened the British into building big cruisers, though boiler trouble kept her out of service until 1895. Sold to Peru in 1912, she was never collected and ended as a Belgian cargo ship.',
-    hull: { z: [0, 4.1, 19.4, 4.1, 19.4, 6.2, 74.6, 6.2, 74.6, 4.2, 100, 4.2], rake: -10, bow: 'ram', stern: 'counter', ports: 1, sd: 0.3, tumble: 0.14 },
+    hull: { z: [0, 4.1, 19.4, 4.1, 19.4, 6.2, 74.6, 6.2, 74.6, 4.2, 100, 4.2], rake: 10, bow: 'ram', stern: 'counter', ports: 1, sd: 0.3, tumble: 0.14 },
     parts: [['f', 46.6, 13.6, 2, 2, { cap: 'band', base: 0.8 }], ['f', 63.8, 13.6, 3, 2.8, { cap: 'band', base: 0.8 }], ['m', 22.8, 30, 'fight', { at: 16.4, r: 1.5, yards: [20.4, 3.4] }], ['m', 71.6, 30, 'fight', { at: 16.4, r: 1.5, yards: [20.4, 3.4] }], ['b', 72.2, 74.4, 0.44, 'open', 1, { top: 12.6 }], ['o', [27, 38, 48.6, 59], 0.6, 9, 1], ['v', [34, 43, 51.6, 57], 0.2, 0.7]],
     guns: [['fr194_40', 53.4, 0.68, 0.1, { face: 0, arc: 160 }], ['fr164_45s', 82, 0, 0.8], ['fr164_45s', 77.4, 0.56, 0.1, { face: 0, arc: 120 }], ['fr164_45s', 11, 0, 0.1], ['fr164_45s', 16.4, 0.5, 0.1, { face: 180, arc: 120 }], ['us57_45', [66.6, 44, 31], 0.8, 0.1], ['uk47mm', [56.6, 36], 0.8, 0.1]],
   },

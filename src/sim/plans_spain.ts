@@ -5,14 +5,14 @@ export const PLANS_SPAIN: Plan[] = [
   {
     id: 'numancia', name: 'Numancia', cls: 'Numancia', nation: 'Spain', type: 'BB', role: 'Broadside ironclad', year: 1866, paint: 'victorian', dim: [98, 17.4, 8.2], t: [7189, 7300], kts: 12, power: '3,700 ihp, 1 shaft, simple expansion', crew: 590, range: '3,000 nm at 8 kts', arm: [130, 0, 120],
     flush: 1, blurb: 'She fought the forts of Callao on 2 May 1866 and went home the long way, the first ironclad to sail round the world. Forty 68-pounders stood behind her iron, and she was still in service in 1912.',
-    hull: { z: [0, 7.9, 22.7, 6.7, 56.8, 6.2, 79.5, 6.6, 100, 8.5], rake: -1.4, over: 2, bow: 'ram', stern: 'round', plank: true, ports: 0, sd: 0.36 },
+    hull: { z: [0, 7.9, 22.7, 6.7, 56.8, 6.2, 79.5, 6.6, 100, 8.5], rake: 1.4, over: 2, bow: 'ram', stern: 'round', plank: true, ports: 0, sd: 0.36 },
     parts: [['h', 50, 59.5, 0.4, 0.8], ['h', 20, 23.9, 0.4, 1.8], ['h', 73.4, 77.3, 0.4, 1.6], ['f', 54.7, 11.9, 4.7, 3], ['m', 18.2, 41.7, 'rig', { r: 9.4, gaff: 10 }], ['m', 41.9, 52, 'rig', { r: 12 }], ['m', 79, 50.9, 'rig', { r: 11.6, sprit: 11 }], ['o', [28.4, 64.3], 0.88, 10, 1.4], ['v', [46.6, 61.8], 0.2, 0.45]],
     guns: [['uk68c', [9.8, 13.9, 18.1, 22.2, 26.3, 30.3, 34.5, 38.9, 43.2, 47.4, 51.6, 55.8, 60, 64.1, 68.2, 72.4, 76.4, 80.5, 84.5, 88.5], 0, -2]],
   },
   {
     id: 'vitoria', name: 'Vitoria', cls: 'Vitoria', nation: 'Spain', type: 'BB', role: 'Central battery ironclad', year: 1888, paint: 'victorian', dim: [98, 17.4, 8.1], t: [7135, 7250], kts: 12, power: '4,500 ihp, 1 shaft, simple expansion', crew: 561, range: '2,400 nm at 10 kts', arm: [140, 0, 130],
     flush: 1, blurb: 'Built on the Thames and for a time the most powerful ship in the Spanish navy. In the Cantonalist rising of 1873 rebels seized her, a German frigate took her from them, and she then helped to blockade Cartagena.',
-    hull: { z: [0, 6.3, 15.9, 6.3, 54.1, 6.7, 76, 7.5, 100, 8], rake: -1.4, over: 1.6, bow: 'ram', stern: 'round', plank: true, ports: 1, sd: 0.36 },
+    hull: { z: [0, 6.3, 15.9, 6.3, 54.1, 6.7, 76, 7.5, 100, 8], rake: 1.4, over: 1.6, bow: 'ram', stern: 'round', plank: true, ports: 1, sd: 0.36 },
     parts: [['h', 52.6, 65.7, 0.4, 0.8], ['h', 46.5, 50.9, 0.44, 1.8], ['f', 63.1, 13.4, 1.9, 1.9], ['f', 55.5, 13.2, 1.9, 1.9], ['m', 18.3, 39.6, 'rig', { r: 8, gaff: 9 }], ['m', 43, 49.2, 'rig', { r: 11, gaff: 9 }], ['m', 76.2, 48.8, 'rig', { r: 11, sprit: 10 }], ['o', [10.5, 29.5], 0.88, 9, 1.2], ['v', [59.6, 47.6], 0.24, 0.45]],
     guns: [['uk9mlc', [56.9, 48.7, 40.4, 32.3], 0, -1.6], ['uk7ml', [49.8, 82.5], 0.66, 0.1], ['uk7ml', 7.2, 0, 0.1], ['us57_45', [36.7, 69.4, 91.3], 0.8, 0.1], ['uk14t', 76, 0.5]],
   },
@@ -40,7 +40,7 @@ export const PLANS_SPAIN: Plan[] = [
   {
     id: 'rregente06', name: 'Reina Regente (1908)', cls: 'Reina Regente (1906)', nation: 'Spain', type: 'CL', role: 'Protected cruiser', year: 1910, dim: [102.7, 16.1, 6.1], t: [5287, 5778], kts: 20, power: '15,000 ihp, 2 shafts, triple expansion', crew: 497, range: '5,000 nm at 10 kts', arm: [0, 88, 76],
     blurb: 'Named after the cruiser that vanished in a storm off Gibraltar in 1895 with everyone on board. Ferrol took nine years to build her, and she then patrolled the Moroccan coast in the Rif wars.',
-    hull: { z: [0, 5.9, 31.9, 5.6, 85.8, 5.6, 99.8, 6.2], rake: -1.4, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
+    hull: { z: [0, 5.9, 31.9, 5.6, 85.8, 5.6, 99.8, 6.2], rake: 1.4, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 31.9, 85.8, 0.74, 2.5, { deck: 1 }], ['h', 32.9, 44.9, 0.44, 1.8], ['h', 54.9, 76.8, 0.4, 1.4], ['f', 58.2, 22.5, 3, 3, { cap: 'band' }], ['f', 66, 22.2, 3, 3, { cap: 'band' }], ['f', 73.5, 21.7, 3, 3, { cap: 'band' }], ['m', 37.9, 49.7, 'fight', { at: 15.1, r: 1.6, yards: [31.1, 4] }], ['m', 77.6, 45.7, 'fight', { at: 14.7, r: 1.6, yards: [28.3, 4.4] }], ['b', 79.4, 84.2, 0.5, 'open', 1, { top: 14.5 }], ['o', [47.9, 53.9], 0.52, 9, 1], ['v', [54.9, 61.9, 63.3, 69.9], 0.24, 0.8], ['l', [35.9], 0.2, 1.4]],
     guns: [['uk55_50', [90.2, 24], 0, 0.1], ['uk55_50', [77.8, 64.9, 52.9, 40.9], 0.7, 0.1], ['it76_50', [71.4, 58.9, 46.9], 0.68, 0.1], ['it76_50', [94.4, 13, 6], 0.4, 0.1], ['uk18t', [59.9, 35.9], 0.6]],
   },
@@ -75,7 +75,7 @@ export const PLANS_SPAIN: Plan[] = [
   {
     id: 'saogabriel', name: 'São Gabriel', cls: 'São Gabriel class', nation: 'Portugal', type: 'CL', role: 'Protected cruiser', year: 1911, paint: 'white', dim: [75, 10.8, 4.3], t: [1771, 1838], kts: 17.5, power: '4,000 ihp, 2 shafts, triple expansion', crew: 242, range: '7,000 nm at 10 kts', arm: [0, 25, 25],
     blurb: 'Built at Le Havre and named after Vasco da Gama\'s ship. She sailed round the world between December 1909 and April 1911, left home under a king and came back to a republic.',
-    hull: { z: [0, 5.1, 56, 5.6, 56.5, 6.5, 99.6, 7.2], rake: -1.6, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
+    hull: { z: [0, 5.1, 56, 5.6, 56.5, 6.5, 99.6, 7.2], rake: 1.6, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 35.2, 56, 0.4, 0.8, { deck: 1 }], ['b', 59.9, 65.9, 0.6, 'fly', 1, { top: 10.4 }], ['f', 43, 16.4, 2.7, 2.6, { cap: 'flat' }], ['m', 58.1, 33.4, 'pole', { yards: [18.8, 7, 23.7, 5, 28.4, 3.4], gaff: 1 }], ['m', 32.6, 28.8, 'pole', { yards: [20.6, 1.6], gaff: 1 }], ['m', 15.6, 25, 'pole', { yards: [17.5, 1.6], gaff: 1 }], ['o', [50, 37.8, 26], 0.76, 8, 1], ['v', [52.9, 47.7, 37.2], 0.26, 0.5]],
     guns: [['kr15_35', [81.3, 9.9], 0, 0.1], ['jp120_40', [53.1, 23.4], 0.84, 0.05], ['us57_45', [3.9, 31.3, 44.3, 70.3], 0.72, 0.1], ['uk14t', 95.1, 0]],
   },

@@ -22,7 +22,7 @@ export type SternType = 'round' | 'cruiser' | 'transom' | 'counter';
 export interface Lines {
   /** deck height, pairs of position and metres. The same position twice makes a step in the deck. */ z: number[];
   /** a hull as round as a plate */ disc?: true; /** set of proportions to start from */ form?: 'bb' | 'pre' | 'cr' | 'dd' | 'mod' | 'tub';
-  bow?: BowType; /** overhang of the stem at deck level, m; length of the ram */ rake?: number; stern?: SternType; /** overhang of the stern, m */ over?: number;
+  bow?: BowType; /** overhang of the stem at deck level, m; for a ram, how far it stands out ahead of the deck */ rake?: number; stern?: SternType; /** overhang of the stern, m */ over?: number;
   /** shares of the length over which bow and stern narrow */ ent?: number; run?: number; /** fullness forward: 1.6 fine, 3 bluff */ full?: number; /** stern half-beam at deck and waterline, share of the beam */ sd?: number; sw?: number;
   /** catamaran: width of each hull at the waterline as a share of the half beam, height of the bridging deck's underside above water, m; a third number makes it a SWATH: thickness of the struts over the sunken bodies, as a share of the hull's width */ twin?: [number, number, number?];
   /** how far the topsides lean in amidships, share of the half beam */ tumble?: number; /** how much finer the waterline is than the deck forward, below 1 */ flare?: number; /** planked deck, or not */ plank?: boolean; /** portholes in rows along the side */ ports?: number;
