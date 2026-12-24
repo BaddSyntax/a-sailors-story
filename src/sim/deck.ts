@@ -283,7 +283,7 @@ function tugStep(w: World, d: Deck) {
     if (t.st === 'on' && p) {
       if (p.plan?.tow) {
         const h = hitch(p), vx = h.x - t.x, vy = h.y - t.y, v = Math.hypot(vx, vy); if (v > 0.004) { let a = wrap(Math.atan2(vy, vx) - p.r); if (Math.abs(a) > Math.PI / 2) a = wrap(a + Math.PI); a = clamp(a, -1.3, 1.3); t.r = wrap(t.r + clamp(wrap(p.r + a - t.r), -1.1 * DT, 1.1 * DT)); } t.x = h.x; t.y = h.y; t.done = true; t.until = w.t + 2;
-      } else if (!t.done && p.st === 'spot' && w.t - t.until > 60 && d.tugs.every((q) => q.job >= 0)) { /* no way out for this one just now: others need the tractor */ t.job = -1; t.st = 'idle'; t.retry = w.t; p.retry = Math.max(p.retry, w.t + 60); if (p.away >= 0) p.away = -1;
+      } else if (!t.done && p.st === 'spot' && (w.t - t.until > 60 && d.tugs.every((q) => q.job >= 0) || /* or it stands under the wing of one that wants to take off */ (w.t - t.until > 20 && d.planes.some((q) => q.st === 'ready' && w.t - q.until > 20 && onRun(d, q, t))))) { /* no way out for this one just now: others need the tractor */ t.job = -1; t.st = 'idle'; t.retry = w.t; p.retry = Math.max(p.retry, w.t + 60); if (p.away >= 0) p.away = -1;
       } else if (t.done && w.t >= t.until) { t.job = -1; t.st = 'idle'; t.done = false; t.retry = w.t; }
       continue;
     }
