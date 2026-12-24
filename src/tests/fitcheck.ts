@@ -73,11 +73,7 @@ export function fits(c: ShipClass, quick = false): Fit[] {
   return out;
 }
 /** Ships still to be put right: redrawn by others, or built from plans. Take a name out when its mounts are seated. */
-export const WAITING = new Set(('agamemnon08 alpino amethyst04 audace71 baleares73 belleisle89 blackprince06 brandenburg canopus cochrane08 dominion doria64 durand espora floreal friesland halland hamburg impavido inflexible81 koln61 kotor lexington maestrale82 majestic padilla queen04 saratoga44 sirius91 victoria90 vveneto abrown adalbert agincourt14 alaska alexander2 algerie aoba argentina attendolo averof benham benson beograd bermuda blackprince43 brooklyn96 cadorna canberra cassard centurion colbert colleoni collingwood courbet degrasse '
-  + 'desmoines dthouars dubrovnik duquesne emden16 emileb erin estienne exeter31 frobisher fuji fuso galveston garibaldi garland13 glorious goeben gotland helgoland hercules hindenburg humber idaho10 inflexible iowa97 ise44 jeanne31 '
-  + 'jiangwei kaiser karlsruhe14 kent26 khukri kildin kinsbergen konigsberg05 kotlin krasnykavkaz krasnykrym kynda leander33 makut matsushima minas mirka molotov monarch moreno murasame myoko nagara nassau newmexico42 newzealand ninghai norfolk30 '
-  + 'northampton nurnberg pegaso penelope pensacola pommern portland poti renown16 resolution richelieu riverff rocket royalist16 rveugenia sangiorgio satsuma settsu sheffield shirataka sioux somers southcarolina superb surcouf '
-  + 'sverdlov swiftsure44 tiger tone tourville vanguard vdtann virginiabb westvirginia wichita wittelsbach yingrui york30 yugumo').split(' '));
+export const WAITING = new Set(('alpino audace71 baleares73 brandenburg doria64 durand espora floreal friesland halland hamburg impavido koln61 kotor maestrale82 padilla vveneto canberra cassard colbert degrasse desmoines dthouars estienne galveston jiangwei khukri kildin kotlin kynda makut mirka murasame poti surcouf sverdlov tourville vanguard').split(' '));
 /** Checks every other ship, starting at `k`. */
 export function seated(k: number) { const bad: string[] = []; Object.values(SHIPS).forEach((c, i) => { if (i % 2 === k && !WAITING.has(c.id)) for (const f of fits(c, true)) if (plain(f)) bad.push(`${f.ship} #${f.i} ${f.w} ${f.kind}: ${f.what}`); }); return bad; }
 if (process.argv[1]?.endsWith('fitcheck.ts')) {

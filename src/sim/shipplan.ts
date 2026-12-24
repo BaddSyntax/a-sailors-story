@@ -178,9 +178,9 @@ export function mountsOf(l: Layout): MountDef[] {
   for (const [w, xs, y = 0, up = 0, o = {}] of p.guns) [xs].flat().forEach((px, i) => {
     const k = WEAPONS[w], x = at(p, px), hull = k.kind === 'torp' && k.size < 1, c = isCase(w), u = Array.isArray(up) ? up[i] ?? up[up.length - 1] : up, e = l.deck(x);
     for (const s of y ? (o.side ? [o.side] : [1, -1]) : c && !y ? [1, -1] : [0]) {
-      let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, (e.z - 2.55 + u) / e.z)); const inb = p.flush && k.kind === 'gun' && k.cal > 100 ? 1.45 : 0.95; Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - inb : e.hb - inb); }
+      let Y = s * y * B; if (c && (!y || y >= 1)) { const wl = hullAt(l.stub, x, true).hb, f = Math.min(1, Math.max(0, ((o.z ?? e.z - 2.55 + u)) / e.z)); const inb = p.flush && k.kind === 'gun' && k.cal > 100 ? 1.45 : 0.95; Y = s * (wl > e.hb ? wl + (e.hb - wl) * f - inb : e.hb - inb); }
       // On a carrier 1 means in the gallery at this place.
-      if (p.fd && y === 1) { const r = l.solids.find((q) => q.fd && q.z1 < p.fd!.z - 0.1 && q.y * s > 0 && x >= q.x0 - 0.1 && x <= q.x1 + 0.1); if (r) Y = r.y + s * 0.2; }
+      if (p.fd && y === 1 && !c) { const r = l.solids.find((q) => q.fd && q.z1 < p.fd!.z - 0.1 && q.y * s > 0 && x >= q.x0 - 0.1 && x <= q.x1 + 0.1); if (r) Y = r.y + s * 0.2; }
       // Light mounts step aside when a house takes up their place: outboard along the deck, else inboard onto the roof.
       if (s && !hull && !c && !p.fd && o.z === undefined) {
         const lim = Math.max(0.6, e.hb - Math.min(1, k.size * 0.45)), r = k.size * 0.5, bad = (v: number) => { const [lo, hi] = l.foot(x, s * v, r, 999); return hi - lo > 0.6 && hi > l.top(x, s * v) + 0.4; }, v0 = Math.min(Math.abs(Y), k.kind === 'gun' && k.cal > 100 ? 99 : lim); let v = v0;

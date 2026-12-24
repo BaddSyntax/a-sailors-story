@@ -22,7 +22,7 @@ export const PLANS_GERMANY2: Plan[] = [
     blurb: 'The first battleships of Tirpitz\'s navy law, with many quick-firing guns and rather light 24 cm turrets. They watched the Baltic in 1914 and 1915, and two of the five were later depot ships for motor minesweepers.',
     hull: { z: [0, 4.8, 24, 4.9, 100, 6], rake: -1, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 2 },
     parts: [['h', 25, 79, 0.7, 2.6, { deck: 1 }], ['h', 28, 70, 0.44, 1.8, { deck: 1 }], ['h', 32, 35.4, 0.2, 4], ['m', 33.5, 42, 'fight', { at: 16, r: 1.1, yards: [31, 5] }], ['f', 46.2, 22, 3.8, 3.6, { cap: 'flat', base: 0.8 }], ['f', 59, 22.4, 3.8, 3.6, { cap: 'flat', base: 0.8 }], ['b', 62.4, 71, 0.4, 'open', 1, { top: 13.6 }], ['m', 65.4, 42, 'fight', { at: 16, r: 1.1, yards: [31, 5] }], ['k', 45, 0.4, 5, 9, 0.4], ['o', [40, 52, 56], 0.5, 10, 0.5], ['l', [68.6], 0.14, 0.6], ['v', [42.6, 55], 0.3, 0.5], ['n', 24, 76]],
-    guns: [['de24_40t', [75.2, 19.2], 0, [0.4, 0.5]], ['de15_45c', [70.4, 56, 47, 38, 31], 0, 0], ['de15_45c', [66, 52, 41], 0, 2.4], ['de88tb', [68, 57, 43.6, 30], 0.5], ['de88_45', [82, 27], 0.4], ['det1b', 60, 0.6]],
+    guns: [['de24_40t', [75.2, 19.2], 0, [0.4, 0.5]], ['de15_45c', [70.4, 56, 47, 38, 31], 0, 0], ['de15_45c', [66, 52, 41], 0, 2.4], ['de88tb', [68, 57, 43.6, 30], 0.41], ['de88_45', [82, 27], 0.4], ['det1b', 60, 0.6]],
   },
   {
     id: 'fbismarck', name: 'SMS Fürst Bismarck', cls: 'Fürst Bismarck', nation: 'Germany', type: 'CA', role: 'Armoured cruiser', year: 1900, dim: [127, 20.4, 8.5], t: [10690, 11281], kts: 18.7, power: '13,800 ihp, 3 shafts, triple expansion', crew: 621, range: '4,560 nm at 10 kts', arm: [200, 50, 200, 0.1], paint: 'white',
@@ -43,7 +43,7 @@ export const PLANS_GERMANY2: Plan[] = [
     blurb: 'Two armoured cruisers for the Baltic, thinly protected for their size. In October 1915 the British submarine E8 hit Prinz Adalbert off Libau, her magazine blew up and three men lived.',
     hull: { z: [0, 5, 24, 5.1, 24, 6.8, 70, 6.8, 100, 7.4], rake: -0.6, bow: 'ram', stern: 'round', sd: 0.36, ports: 2, plank: true, full: 1.6 },
     parts: [['h', 25, 41, 0.6, 1.6, { deck: 1 }], ['h', 41, 72, 0.5, 1.6, { deck: 1 }], ['h', 30.6, 34, 0.2, 5], ['m', 32.3, 48, 'fight', { at: 13.6, r: 1, yards: [27.4, 5] }], ['f', 43.7, 21.8, 3, 3, { cap: 'flat', base: 0.8 }], ['f', 52, 21.8, 3, 3, { cap: 'flat', base: 0.8 }], ['f', 60.1, 21.8, 3, 3, { cap: 'flat', base: 0.8 }], ['h', 63.4, 71.6, 0.4, 2.2, { r: 1 }], ['b', 63.4, 71.4, 0.4, 'open', 1, { top: 12.8 }], ['m', 67.6, 48, 'fight', { at: 16.6, r: 1, yards: [27.4, 5] }], ['k', 46.4, 0.4, 5, 8, 0.4], ['o', [38.6, 56, 48], 0.58, 9, 1], ['l', [36.8], 0, 0.6], ['v', [48, 56], 0.3, 0.5], ['n', 26, 74]],
-    guns: [['de21_45t', [75.2, 20.6], 0, [0.3, 0.3]], ['de15_45c', [57.4, 49, 41], 0, -0.2], ['de15_45', [53.6, 45.4], 0.86], ['de88tb', [65, 35, 28], 0.6], ['de88_45', [86, 6], 0.4], ['det1b', 60, 0.6]],
+    guns: [['de21_45t', [75.2, 20.6], 0, [0.3, 0.3]], ['de15_45c', [57.4, 49, 41], 0, -0.2], ['de15_45', [53.6, 45.4], 0.86], ['de88tb', [65, 35, 28], 0.63], ['de88_45', [86, 6], 0.4], ['det1b', 60, 0.6]],
   },
   {
     id: 'roon', name: 'SMS Roon', cls: 'Roon class', nation: 'Germany', type: 'CA', role: 'Armoured cruiser', year: 1910, dim: [127.8, 20.2, 7.8], t: [9533, 10266], kts: 21, power: '20,000 ihp, 3 shafts, triple expansion', crew: 633, range: '4,200 nm at 12 kts', arm: [100, 60, 150, 0.1],

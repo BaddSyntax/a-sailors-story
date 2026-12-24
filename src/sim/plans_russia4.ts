@@ -63,7 +63,7 @@ export const PLANS_RUSSIA4: Plan[] = [
     blurb: 'An old bow-heavy battleship with two big guns forward and a stern walk aft. She led what was left of the fleet on the morning after Tsushima, and Admiral Nebogatov surrendered from her bridge.',
     flush: 1, hull: { z: [0, 7.6, 29, 7.6, 29.2, 5.8, 100, 5.8], rake: 0.8, over: 2.4, bow: 'ram', stern: 'round', ports: 2, plank: true, bilge: 0.5 },
     parts: [['h', 29.2, 69, 0.76, 2.4, { deck: 1 }], ['h', 13.4, 21, 0.5, 2.6], ['h', 48, 52.6, 0.4, 3.4], ['h', 58, 62.6, 0.4, 3.4], ['b', 67, 71.4, 0.5, 'fly', 1, { top: 13.4 }], ['f', 50.2, 18, 2.8, 2.7], ['f', 60.6, 18, 2.8, 2.7], ['m', 29.4, 39.4, 'fight', { at: 23.4, r: 2.2, yards: [21, 7.6, 27, 5.4] }], ['m', 66, 39.4, 'fight', { at: 23.4, r: 2.2, yards: [21, 7.6, 27, 4.6] }], ['o', [35, 48, 61], 0.62, 9.5, 1], ['o', [10], 0.7, 7, 1.4], ['v', [52, 57, 63.4], 0.3, 0.5]],
-    guns: [['ru305_30t', 75.6, 0, 0.8], ['ru229_35c', [66, 27.4], 0, [0, -1.6]], ['ru6_35c', [80, 56, 46, 40, 34.6, 12], 0, [0, 0, 0, 0, 0, -1.6]], ['uk47mm', [64, 54, 43, 32, 17], 0.7, 0.05], ['uk18t', [86, 22], 0.5]],
+    guns: [['ru305_30t', 75.6, 0, 0.55], ['ru229_35c', [66, 27.4], 0, [0, -1.6]], ['ru6_35c', [80, 56, 46, 40, 34.6, 12], 0, [0, 0, 0, 0, 0, -1.6]], ['uk47mm', [64, 54, 43, 32, 17], 0.7, 0.05], ['uk18t', [86, 22], 0.5]],
   },
   {
     id: 'petrveliky76', name: 'Petr Veliky', cls: 'Petr Veliky, turret ship', nation: 'Russia', type: 'BB', role: 'Breastwork turret ship', year: 1877, paint: 'victorian', dim: [103.5, 19, 8.2], t: [9665, 10406], kts: 14, power: '8,250 ihp, 2 shafts, compound', crew: 432, range: '3,600 nm at 10 kts', arm: [356, 76, 356],

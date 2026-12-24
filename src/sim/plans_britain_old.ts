@@ -21,21 +21,21 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'Last step of the Majestic line of battleships. She backed the landings at Anzac in April 1915 and then stiffened the Italian fleet at Taranto.',
     hull: { z: [0, 5.2, 60, 5.5, 100, 6.6], rake: 1.4, ports: 1, stern: 'round', sd: 0.24, plank: true },
     parts: [['h', 30.8, 70.2, 0.56, 2.3, { deck: 1 }], ['h', 31.4, 37, 0.4, 2.4], ['h', 65.4, 70.2, 0.4, 2.4, { r: 1 }], ['b', 65.8, 70, 0.42, 'open', 2, { top: 14.8 }], ['b', 31.6, 35.6, 0.36, 'open', 2, { top: 13.6 }], ['f', 52.4, 21, 4.4, 4, { cap: 'clinker', base: 2 }], ['f', 60.4, 21, 3.8, 3.8, { cap: 'clinker', base: 2 }], ['m', 66.1, 52, 'fight', { at: 30, r: 2.7, yards: [28.8, 7.6, 34, 5.8] }], ['m', 37.2, 52, 'fight', { at: 30, r: 2.7, yards: [28.8, 7.6, 34, 5.8] }], ['o', [41.6, 47], 0.42, 11, 0.9], ['o', [56.4], 0.44, 10, 0.9], ['l', [68.4, 33], 0.34, 0.4], ['v', [49.6, 63.6], 0.24, 0.6], ['n', 8, 90], ['w', 86, 0.8]],
-    guns: [['uk12_40t', [75.8, 25.8], 0, 0.8], ['uk6_45c', [33.6, 44, 54.4, 64.4]], ['uk6_45c', [38.4, 66], 0.54, 2.7], ['uk12pdr', [42, 47, 52, 57, 61.4], 0.56, 0.1], ['uk12pdr', [8, 90], 0.4, 0.1], ['uk18t', [80, 28], 0.6]],
+    guns: [['uk12_40t', [75.8, 25.8], 0, [0.8, 0.55]], ['uk6_45c', [33.6, 44, 54.4, 64.4]], ['uk6_45c', [38.4, 66], 0.54, 2.7], ['uk12pdr', [42, 47, 52, 57, 61.4], 0.56, 0.1], ['uk12pdr', [8, 90], 0.4, 0.1], ['uk18t', [80, 28], 0.6]],
   },
   {
     id: 'canopus', name: 'HMS Canopus', cls: 'Canopus class', nation: 'Britain', type: 'BB', role: 'Pre-dreadnought battleship', year: 1900, paint: 'victorian', dim: [128.5, 22.6, 8], t: [13150, 14300], kts: 18, power: '13,500 ihp, 2 shafts, triple expansion', crew: 682, arm: [152, 51, 203],
     blurb: 'Lighter, faster relation of the Majestics, meant for the Far East. Moored in the mud at Port Stanley, Canopus fired the first shots of the Falklands battle in 1914.',
     hull: { z: [0, 5.9, 60, 5.9, 100, 6.6], rake: 1.6, stern: 'round', sd: 0.24, ports: 1 },
     parts: [['h', 31, 68.4, 0.56, 3.9, { deck: 1 }], ['b', 32, 36, 0.4, 'open', 2, { top: 13.8 }], ['b', 63.8, 68, 0.42, 'open', 2, { top: 14.2 }], ['f', 51.4, 21.2, 3.4, 3.8, { base: 1.2 }], ['f', 56.8, 21.2, 2.8, 3.4, { base: 1.2 }], ['m', 63, 45, 'fight', { at: 27.6, r: 2.4, yards: [26.8, 7, 35.2, 5] }], ['m', 36.2, 45, 'fight', { at: 27.6, r: 2.4, yards: [26.8, 7, 34.8, 5] }], ['o', [40.6, 45.6], 0.4, 11, 0.6], ['o', [53.8, 60], 0.5, 9, 0.6], ['v', [48.4, 54.2, 59.6], 0.24, 0.6], ['l', [65.4, 34], 0.36, 0.3], ['n', 12, 82], ['w', 86, 0.8]],
-    guns: [['uk12_35t', [73.2, 26.6], 0, 0.8], ['uk6_40c', [33.6, 44.6, 55.6, 65.6]], ['uk6_40c', [48, 58.6], 0.54, 2.7], ['uk12pdr', [42.6, 53.4, 62.6], 0.54, 0.1], ['uk12pdr', [8, 90], 0.4, 0.1], ['uk18t', [80, 28], 0.6]],
+    guns: [['uk12_35t', [73.2, 26.6], 0, [0.8, 0.55]], ['uk6_40c', [33.6, 44.6, 55.6, 65.6]], ['uk6_40c', [48, 58.6], 0.54, 2.7], ['uk12pdr', [42.6, 53.4, 62.6], 0.54, 0.1], ['uk12pdr', [8, 90], 0.4, 0.1], ['uk18t', [80, 28], 0.6]],
   },
   {
     id: 'majestic', name: 'HMS Majestic', cls: 'Majestic class', nation: 'Britain', type: 'BB', role: 'Pre-dreadnought battleship', year: 1896, paint: 'victorian', dim: [128.3, 22.9, 8.2], t: [14890, 16060], kts: 17, power: '12,000 ihp, 2 shafts, triple expansion', crew: 672, arm: [229, 102, 254],
     blurb: 'Nine ships of this class set the pattern that every navy copied until Dreadnought. Majestic was torpedoed off Cape Helles in May 1915 by U 21.',
     hull: { z: [0, 6, 60, 6.1, 100, 7.2], rake: 1.6, stern: 'round', sd: 0.24, ports: 1 },
     parts: [['h', 30.4, 71.2, 0.56, 3.7, { deck: 1 }], ['h', 66.4, 70.8, 0.34, 1.6, { r: 1 }], ['b', 60.6, 67.4, 0.4, 'open', 2, { top: 16.8 }], ['b', 31.6, 36.6, 0.4, 'open', 2, { top: 14 }], ['f', 53.6, 23.2, 3.9, 3.9, { y: 0.29, base: 2.2 }], ['m', 63.8, 49, 'fight', { at: 28, r: 2.6, yards: [25.6, 8, 37.2, 5.6] }], ['m', 37.4, 49, 'fight', { at: 28, r: 2.6, yards: [25.8, 8, 36.8, 5.6] }], ['o', [42.4, 47.4], 0.34, 11, 0.6], ['o', [57.6], 0.4, 9, 0.6], ['v', [45, 59.6], 0.24, 0.9], ['v', [50], 0.12, 0.6], ['n', 12, 82], ['w', 88, 0.8]],
-    guns: [['uk12_35t', [76.6, 25.8], 0, 0.8], ['uk6_40c', [32.4, 42.6, 54, 63.8]], ['uk6_40c', [43.6, 61], 0.54, 2.7], ['uk12pdr', [40, 48, 56], 0.54, 0.1], ['uk12pdr', [7, 86, 90], 0.4, 0.1], ['uk18t', [82, 28], 0.6]],
+    guns: [['uk12_35t', [76.6, 25.8], 0, [0.8, 0.55]], ['uk6_40c', [32.4, 42.6, 54, 63.8]], ['uk6_40c', [43.6, 61], 0.54, 2.7], ['uk12pdr', [40, 48, 56], 0.54, 0.1], ['uk12pdr', [7, 86, 90], 0.4, 0.1], ['uk18t', [82, 28], 0.6]],
   },
   {
     id: 'centurion94', name: 'HMS Centurion', cls: 'Centurion class', nation: 'Britain', type: 'BB', role: 'Second-class battleship', year: 1894, paint: 'white', dim: [119, 21.3, 7.8], t: [10500, 11200], kts: 18.5, power: '13,000 ihp, 2 shafts, triple expansion', crew: 620, range: '6,000 nm at 10 kts', arm: [305, 64, 152],
@@ -63,7 +63,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'Two monstrous 16.25-inch guns in one forward turret and a single 10-inch aft. Rammed by Camperdown during manoeuvres off Tripoli in 1893, Victoria sank with Admiral Tryon and 357 others.',
     hull: { z: [0, 5.5, 45, 5.3, 45, 3.1, 100, 3.4], rake: 1.8, stern: 'round', sd: 0.3, ports: 1 },
     parts: [['h', 45, 58.4, 0.84, 4, { deck: 1, r: 1 }], ['h', 18, 45, 0.6, 4.3, { deck: 1 }], ['h', 45, 59.4, 0.6, 2.6, { deck: 1 }], ['h', 18.4, 21, 0.4, 2], ['b', 54.4, 59.6, 0.5, 'open', 1, { top: 12.2 }], ['f', 50.6, 14.6, 2.7, 3, { y: 0.26, base: 0.6 }], ['m', 34.8, 44, 'fight', { at: 26.6, r: 2.5, yards: [25.8, 7.6, 33.6, 5] }], ['m', 60.2, 27.6, 'pole', { yards: [] }], ['o', [25, 40], 0.36, 10, 0.5], ['v', [31, 47.4], 0.2, 0.6], ['l', [22, 56], 0.4, 0.3], ['n', 8, 84]],
-    guns: [['uk1625t', 66, 0, 0.9], ['uk10_32', 13.6, 0, 0.3], ['uk6_26c', [12, 18, 24.2, 30.4, 36, 41.6]], ['us57_45', [23.6, 28.4, 37, 43.4, 49], 0.56, 0.1], ['uk47mm', [48, 57], 0.66, 0.1], ['uk14t', [80, 24], 0.6]],
+    guns: [['uk1625t', 66, 0, 0.65], ['uk10_32', 13.6, 0, 0.3], ['uk6_26c', [12, 18, 24.2, 30.4, 36, 41.6]], ['us57_45', [23.6, 28.4, 37, 43.4, 49], 0.56, 0.1], ['uk47mm', [48, 57], 0.66, 0.1], ['uk14t', [80, 24], 0.6]],
   },
   {
     id: 'benbow', name: 'HMS Benbow', cls: 'Admiral class', nation: 'Britain', type: 'BB', role: 'Barbette ship', year: 1888, paint: 'victorian', dim: [105, 20.9, 8.5], t: [10600, 10750], kts: 17.5, power: '10,860 ihp, 2 shafts, compound', crew: 523, arm: [457, 76, 432],
@@ -84,7 +84,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'Two feet of iron over a short citadel, the thickest side armour ever fitted to a ship. Under Captain John Fisher she shelled Alexandria in 1882 with her 81-ton muzzle-loaders.',
     hull: { z: [0, 3.9, 100, 4.4], rake: 1.8, stern: 'round', sd: 0.3, ports: 1 },
     parts: [['h', 3, 34, 0.4, 3, { deck: 1 }], ['h', 66, 93, 0.4, 2.9, { deck: 1 }], ['h', 34, 66, 0.14, 4.2, { deck: 1 }], ['h', 49.4, 52, 0.18, 2.3], ['b', 65.8, 68.6, 0.4, 'open', 1, { top: 11.8 }], ['f', 37.2, 15.4, 4.1, 3, { base: 0.4 }], ['f', 63.4, 15.6, 4.3, 3, { base: 0.4 }], ['m', 28.4, 51, 'rig', { r: 10, gaff: 9 }], ['m', 74.4, 51, 'rig', { r: 10.4 }], ['o', [7, 16.6], 0.34, 9, 0.6], ['o', [30.4], 0.6, 9, 2.6], ['v', [35.4, 65], 0.1, 0.5], ['v', [43.6, 56.6], 0, 0.5]],
-    guns: [['uk16mlt', 56.8, 0.48, 0.3, { side: 1 }], ['uk16mlt', 43.6, 0.48, 0.3, { side: -1 }], ['uk4_40', [5, 24], 0.34, 0.1], ['uk4_40', 90, 0.3, 0.1], ['uk14t', [84], 0.6]],
+    guns: [['uk16mlt', 56.8, 0.48, 0.3, { side: 1 }], ['uk16mlt', 43.6, 0.48, 0.3, { side: -1 }], ['uk4_40', [5, 24], 0.5, 0.1], ['uk4_40', 90, 0.3, 0.1], ['uk14t', [84], 0.6]],
   },
   {
     id: 'dreadnought79', name: 'HMS Dreadnought', cls: 'Dreadnought', nation: 'Britain', type: 'BB', role: 'Turret ironclad', year: 1884, paint: 'victorian', dim: [104.6, 19.5, 8.1], t: [10886, 11000], kts: 14.5, power: '8,206 ihp, 2 shafts, compound', crew: 369, range: '5,700 nm at 10 kts', arm: [356, 76, 356],
@@ -217,7 +217,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'One of twenty-one small cruisers built in three years for a fleet in a hurry. In April 1918 Sirius and Brilliant were sent to block Ostend while three of their sisters sealed Zeebrugge.',
     hull: { z: [0, 4.4, 29, 4.4, 29, 3.1, 66, 3.1, 66, 4.4, 100, 5.7], rake: 1.4, stern: 'round', ports: 1, sd: 0.26, ent: 0.46 },
     parts: [['h', 29.2, 65.8, 0.44, 1.6, { deck: 1 }], ['b', 20, 27.6, 0.34, 'open', 1, { top: 7.8 }], ['b', 71.4, 76.4, 0.44, 'open', 2, { top: 9.4 }], ['f', 47.2, 16.7, 2.8, 2.6, { rake: 1.2, base: 0.5 }], ['f', 59.2, 16.7, 2.8, 2.6, { rake: 1.2, base: 0.5 }], ['m', 69.8, 32.6, 'pole', { rake: 1.6, yards: [18.6, 4.8, 23.8, 3] }], ['m', 24.6, 31.6, 'pole', { rake: 1.4, yards: [16.4, 4.6, 21, 3.4] }], ['o', [32.6, 38], 0.8, 8, 1], ['o', [45.4], 0.34, 8, 0.8], ['v', [37.6, 52.4, 54.6], 0.2, 0.5]],
-    guns: [['uk6_40', [79.6, 16.4], 0, 0.2], ['uk47_40p', [35, 48.4, 62.4], 0.8, 0.1], ['us57_45', [8, 70, 88], 0.36, 0.1], ['us57_45', [42, 56], 0.8, 0.1], ['uk14t', [74, 30], 0.6]],
+    guns: [['uk6_40', [79.6, 16.4], 0, 0.2], ['uk47_40p', [35.31, 48.4, 62.4], 0.75, 0.1], ['us57_45', [8, 70, 88], 0.36, 0.1], ['us57_45', [42, 56], 0.8, 0.1], ['uk14t', [74, 30], 0.6]],
   },
   {
     id: 'pioneer06', name: 'HMS Pioneer', cls: 'Pelorus class', nation: 'Britain', type: 'CL', role: 'Protected cruiser', year: 1906, dim: [95.6, 11.1, 4.6], t: [2135, 2250], kts: 20, power: '7,000 ihp, 2 shafts, triple expansion', crew: 224, arm: [0, 51, 25],
@@ -230,8 +230,8 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'amethyst04', name: 'HMS Amethyst', cls: 'Topaze class', nation: 'Britain', type: 'CL', role: 'Protected cruiser', year: 1905, dim: [113.9, 12.2, 4.5], t: [3000, 3100], kts: 22.5, power: '12,000 shp, 3 shafts, steam turbines', crew: 296, range: '5,500 nm at 10 kts', arm: [0, 51, 25],
     blurb: 'First cruiser in the world driven by turbines, built alongside three piston-engined sisters to settle the argument. She won it above fourteen knots, and later ran the guns at the Narrows of the Dardanelles.',
     hull: { z: [0, 4.2, 21, 4, 21, 3, 71, 3.2, 71, 4.7, 100, 5.7], rake: 1, stern: 'round', ports: 2, sd: 0.26, ent: 0.5, plank: false },
-    parts: [['h', 22, 70, 0.4, 1.5, { deck: 1 }], ['h', 15, 16.6, 0.3, 1.8], ['b', 74.2, 78.4, 0.46, 'open', 2, { top: 11.2 }], ['f', 45.6, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['f', 55, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['f', 63.6, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['m', 73.4, 33.6, 'pole', { rake: 3, yards: [18, 6, 27, 4.4] }], ['m', 21, 34, 'pole', { rake: 2.4, yards: [17.6, 6, 26.8, 4.6] }], ['o', [34, 40.4], 0.8, 8.5, 1.3], ['o', [58.6, 66], 0.8, 7.5, 1.3], ['v', [26.6, 48.8, 58.4, 67.6], 0.2, 0.5], ['l', [15.8], 0, 0.3]],
-    guns: [['uk4_40', [84, 12], 0, 0.2], ['uk4_40', [25, 36.8, 46.4, 56, 70], 0.8, 0.1], ['uk47mm', [31, 51, 62], 0.8, 0.1], ['uk47mm', 90, 0.4, 0.1], ['uk18s', [41.6], 0.74, 0.1]],
+    parts: [['h', 22, 70, 0.4, 1.5, { deck: 1 }], ['h', 15, 16.6, 0.3, 1.8], ['b', 74.2, 78.4, 0.46, 'open', 2, { top: 11.2 }], ['f', 45.6, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['f', 55, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['f', 63.6, 13.8, 2.4, 2.4, { rake: 1.4, base: 0.6 }], ['m', 73.4, 33.6, 'pole', { rake: 3, yards: [18, 6, 27, 4.4] }], ['m', 21, 34, 'pole', { rake: 2.4, yards: [17.6, 6, 26.8, 4.6] }], ['o', [34, 40.4], 0.8, 8.5, 1.3], ['o', [59.3, 66], 0.8, 7.5, 1.3], ['v', [26.6, 48.8, 58.4, 67.6], 0.2, 0.5], ['l', [15.8], 0, 0.3]],
+    guns: [['uk4_40', [84, 12], 0, 0.2], ['uk4_40', [25, 36.8, 46.4, 56, 70], 0.64, [0.1, -0.7, 0.1, 0.1, 0.1]], ['uk47mm', [31, 51, 62], 0.8, 0.1], ['uk47mm', 90, 0.4, 0.1], ['uk18s', [41.6], 0.74, 0.1]],
   },
   {
     id: 'patrol06', name: 'HMS Patrol', cls: 'Pathfinder class', nation: 'Britain', type: 'CL', role: 'Scout cruiser', year: 1906, dim: [115.5, 11.8, 4.2], t: [2900, 3000], kts: 25, power: '16,500 ihp, 2 shafts, triple expansion', crew: 268, arm: [51, 38, 0],
@@ -399,7 +399,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     blurb: 'Built on the Thames for Turkey as Peki-Shereef and kept by Britain in the crisis of 1878. In 1900 Majestic shot her to pieces at Selsey to learn what quick-firing guns would do.',
     hull: { z: [0, 3.9, 100, 3.8], rake: 1.6, stern: 'counter', over: 2, sd: 0.32, ports: 1 },
     parts: [['h', 37.6, 63.2, 0.94, 3.3, { deck: 1, r: 1 }], ['h', 61.6, 71, 0.4, 2.6], ['f', 65.4, 16.3, 3.4, 3, { base: 0.5 }], ['m', 77.4, 24, 'pole', { at: 14, r: 1.2, rake: 1.2, yards: [], gaff: 5 }], ['m', 21.6, 25, 'pole', { at: 13, r: 1.2, rake: 1.4, yards: [16.4, 6], gaff: 6 }], ['b', 50.4, 53.4, 0.6, 'open', 1, { top: 10 }], ['o', [28.6, 45.4], 0.8, 8, 0.8], ['o', [67.6], 0.8, 7, 1.2], ['v', [36, 60.4, 41], 0.3, 0.45]],
-    guns: [['uk12mlc', [59.4, 40.8], 0.86, 2.2, { b: 'main' }], ['uk4_40', [47, 56], 0.6, 0.1, { b: 'sec' }], ['uk47mm', [8, 26, 74, 90], 0.5, 0.1, { b: 'light' }]], labels: { main: '12-inch battery' },
+    guns: [['uk12mlc', [59.4, 40.8], 0.86, 2.2, { b: 'main' }], ['uk4_40', [47, 56], 0.56, 0.1, { b: 'sec' }], ['uk47mm', [8, 26, 74, 90], 0.5, 0.1, { b: 'light' }]], labels: { main: '12-inch battery' },
   },
   {
     id: 'hotspur71', name: 'HMS Hotspur', cls: 'Hotspur', nation: 'Britain', type: 'BB', role: 'Ironclad ram', year: 1871, paint: 'victorian', dim: [75, 15.2, 6], t: [4331, 4331], kts: 12.65, power: '3,500 ihp, 2 shafts, single expansion', crew: 209, arm: [279, 70, 254],

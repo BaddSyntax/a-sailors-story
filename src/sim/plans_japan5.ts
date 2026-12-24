@@ -7,7 +7,7 @@ export const PLANS_JAPAN5: Plan[] = [
     blurb: 'Japan\'s first modern battleship, paid for in part by a cut in every official\'s salary. One of her last shells at Tsushima set off the magazine of the Russian Borodino.',
     flush: 1, hull: { z: [0, 5.6, 80, 5.4, 100, 6.2], rake: 1.2, over: 1.6, stern: 'round', ports: 2, plank: true, bilge: 0.45 },
     parts: [['h', 31.6, 68, 0.62, 2.4], ['h', 32.4, 36.4, 0.3, 3.4], ['b', 64.4, 68.4, 0.4, 'fly', 1, { top: 14.2 }], ['f', 48.9, 22, 3, 2.7], ['f', 57, 22, 3, 2.7], ['m', 37, 36, 'fight', { at: 19, r: 2, yards: [25.6, 7.6, 32, 3.6] }], ['m', 63.2, 39.6, 'fight', { at: 19, r: 2, yards: [25.6, 7.6, 32, 3.6] }], ['l', [33.6], 0, 0.8], ['o', [43, 55.6], 0.56, 12, 1.2], ['o', [40, 58], 0.8, 9, 1.2], ['v', [39.4, 45.4, 51.6, 53.6], 0.28, 0.55], ['n', 6, 86]],
-    guns: [['uk12_40t', [74, 26], 0, 1], ['uk6_40c', [57.6, 43], 0, 0], ['uk6_40', [62.6, 51, 40], 0.88, 0.1], ['uk47mm', [66, 34.6, 47, 55], 0.5, 0.1], ['uk47mm', [90, 10], 0.4], ['uk18t', [60, 36], 0.6]],
+    guns: [['uk12_40t', [74, 26], 0, [0.75, 0.75]], ['uk6_40c', [57.6, 43], 0, 0], ['uk6_40', [62.6, 51, 40], 0.88, 0.1], ['uk47mm', [66, 34.6, 47, 55], 0.5, 0.1], ['uk47mm', [90, 10], 0.4], ['uk18t', [60, 36], 0.6]],
   },
   {
     id: 'asama', name: 'Asama', cls: 'Asama class', nation: 'Japan', type: 'CA', role: 'Armoured cruiser', year: 1899, dim: [134.7, 20.5, 7.4], t: [9700, 10519], kts: 21.5, power: '18,000 ihp, 2 shafts, triple expansion', crew: 726, range: '4,600 nm at 10 kts', arm: [178, 51, 152],
@@ -56,7 +56,7 @@ export const PLANS_JAPAN5: Plan[] = [
     blurb: 'A French idea: one battleship gun on a cruiser hull, to frighten two Chinese ironclads. At the Yalu the great guns of all three sisters fired a dozen rounds or so between them, and the small quick-firers won the battle.',
     hull: { z: [0, 5.2, 50, 4.8, 100, 6], form: 'cr', rake: 1.6, over: 1, bow: 'ram', stern: 'round', ports: 2, plank: true, bilge: 0.6 },
     parts: [['h', 8, 31, 0.6, 2.4], ['h', 31, 64, 0.84, 2.6], ['h', 25.4, 28.6, 0.3, 3.2], ['b', 60, 64, 0.44, 'fly', 1, { top: 11.2 }], ['f', 55.3, 17, 3.6, 3, { base: 2 }], ['m', 36.6, 37.6, 'fight', { at: 23.6, r: 2, yards: [29, 5] }], ['o', [17, 34.6, 47.6], 0.62, 8.5, 1.4], ['o', [45], 0.82, 8, 0.8], ['v', [52.4, 58.4], 0.3, 0.45]],
-    guns: [['jp320_38', 69.6, 0, 1.2], ['jp120_40', [35.4, 42, 47.4, 53], 0.96, 0.05], ['jp120_40', [9.4, 21.4], 0.3, 0.05], ['jp120_40', 4, 0], ['us57_45', [80, 27, 13], 0.5, 0.05], ['uk47mm', [62, 85, 57], 0.6, 0.05], ['uk18t', [77, 25], 0.6]],
+    guns: [['jp320_38', 69.6, 0, 1.2], ['jp120_40', [35.4, 42, 47.4, 53], 1, 0.05], ['jp120_40', [9.4, 21.4], 0.3, 0.05], ['jp120_40', 4, 0], ['us57_45', [80, 27, 13], 0.5, 0.05], ['uk47mm', [62, 85, 57], 0.6, 0.05], ['uk18t', [77, 25], 0.6]],
   },
   {
     id: 'akitsushima', name: 'Akitsushima', cls: 'Akitsushima', nation: 'Japan', type: 'CL', role: 'Protected cruiser', year: 1894, paint: 'white', dim: [91.7, 13.1, 5.3], t: [3100, 3500], kts: 19, power: '8,400 ihp, 2 shafts, triple expansion', crew: 330, range: '5,000 nm at 10 kts', arm: [0, 76, 114],

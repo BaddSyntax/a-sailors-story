@@ -22,7 +22,7 @@ export const PLANS_USA_OLD: Plan[] = [
     blurb: 'A forecastle deck gave her the seaworthiness the Indianas lacked, and her thin funnels were the tallest in the fleet. She fired the first shot at the Spanish cruisers coming out of Santiago.',
     hull: { z: [0, 3.3, 28, 3.3, 28, 5.2, 100, 6.3], bow: 'ram', rake: 2.4, stern: 'round', ports: 1, sd: 0.26 },
     parts: [['h', 28.6, 66.4, 0.5, 2.4, { deck: 1 }], ['h', 42, 62, 0.34, 2.2], ['h', 30, 34, 0.24, 2.6], ['b', 30.4, 33.6, 0.3, 'open', 1, { top: 13 }], ['b', 62.4, 66.6, 0.34, 'open', 2, { top: 13.8 }], ['f', 45.4, 25.4, 2.5, 2.5, { base: 0.8 }], ['f', 58.5, 25.4, 2.5, 2.5, { base: 0.8 }], ['m', 65, 33, 'fight', { at: 20.8, r: 1.8, yards: [24.5, 5, 29.5, 3] }], ['k', 48, 0.36, 9, 5, 0.6], ['o', [40, 51], 0.4, 9, 2.4], ['v', [49, 54], 0.2, 0.6]],
-    guns: [['us12_35t', [22.6, 72.4], 0, 0.3], ['us8_35t', [41, 55], 0.7, 1.4], ['us4_40', [48], 0.7, 0.1], ['us4_40', [85], 0.4, 0.1], ['us4_40', [10], 0.4, 0.1], ['us57_45', [44, 47, 52, 60], 0.42, 0.1], ['uk18t', [82], 0.6]],
+    guns: [['us12_35t', [22.6, 72.4], 0, 0.3], ['us8_35t', [41, 55], 0.73, 1.4], ['us4_40', [48], 0.7, 0.1], ['us4_40', [85], 0.4, 0.1], ['us4_40', [10], 0.4, 0.1], ['us57_45', [44, 47, 52, 60], 0.42, 0.1], ['uk18t', [82], 0.6]],
   },
   {
     id: 'kearsarge', name: 'USS Kearsarge', cls: 'Kearsarge class', nation: 'USA', type: 'BB', role: 'Battleship', year: 1900, paint: 'white', dim: [114.4, 22, 7.2], t: [11540, 12850], kts: 16, power: '10,000 ihp, 2 shafts, triple expansion', crew: 553, arm: [419, 127, 432],
@@ -92,7 +92,7 @@ export const PLANS_USA_OLD: Plan[] = [
     blurb: 'Very tall thin funnels, a high bow and sides that lean in like a French ship\'s. Commodore Schley\'s flagship at Santiago, and the one the Spanish shells found most often.',
     hull: { z: [0, 5.7, 64.8, 6, 64.8, 8.5, 100, 8.9], bow: 'ram', rake: 3, stern: 'counter', ports: 1, sd: 0.26, tumble: 0.16 },
     parts: [['h', 30.6, 64.6, 0.42, 2.3, { deck: 1 }], ['b', 31, 34.4, 0.26, 'open', 1, { top: 12.6 }], ['b', 68.4, 73.6, 0.36, 'open', 2, { top: 16 }], ['f', 44.5, 26.6, 3, 3, { base: 1 }], ['f', 54, 26.6, 3, 3, { base: 1 }], ['f', 63.4, 26.6, 3, 3, { base: 1 }], ['m', 32.6, 33, 'fight', { at: 22, r: 1.7, yards: [30.7, 3.4] }], ['m', 72, 33, 'fight', { at: 22, r: 1.7, yards: [30.7, 3.4] }], ['k', 57, 0.3, 10, -4, 0.6], ['o', [39, 58.8], 0.36, 9, 0.8], ['o', [49.4], 0.2, 9, 1.4], ['v', [48, 60], 0.14, 0.6]],
-    guns: [['us8_35t', [20, 79], 0, 0.3], ['us8_35t', [49], 0.66, 0.5], ['us5_40c', [10, 26, 40, 59, 71]], ['us5_40c', [87]], ['us57_45', [36, 42, 55, 61], 0.6, 0.1], ['uk18t', [82, 30], 0.6]],
+    guns: [['us8_35t', [20, 79], 0, 0.3], ['us8_35t', [49], 0.69, 0.5], ['us5_40c', [10, 26, 40, 59, 71]], ['us5_40c', [87]], ['us57_45', [36, 42, 55, 61], 0.6, 0.1], ['uk18t', [82, 30], 0.6]],
   },
   {
     id: 'newyork', name: 'USS New York', cls: 'New York', nation: 'USA', type: 'CA', role: 'Armoured cruiser', year: 1893, paint: 'white', dim: [117, 19.8, 7.3], t: [8200, 9021], kts: 20, power: '16,000 ihp, 2 shafts, triple expansion', crew: 566, arm: [102, 76, 140],
