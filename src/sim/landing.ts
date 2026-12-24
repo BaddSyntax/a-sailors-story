@@ -100,10 +100,10 @@ function rally(w: World, s: Ship, c: Craft, back: boolean) {
 /** Steer round any ship in the way: go for the corner of a box about her that makes the shortest path. */
 function around(w: World, c: Craft, tx: number, ty: number) {
   for (const s of w.ships) {
-    if (s.depth > 2 || (s.sunk && s.sinkT > 130)) continue; const hx = s.cls.L / 2 + 22 + c.def.len / 2, hy = s.cls.B / 2 + 14 + c.def.len / 2, reach = hx + 700; if (Math.hypot(s.x - c.x, s.y - c.y) > reach) continue;
-    const a = w.local(s, c.x, c.y), b = w.local(s, tx, ty); if (!cross(a.x, a.y, b.x, b.y, hx, hy)) continue;
-    let best = 1e12, q = { x: 0, y: 0 }; const inside = Math.abs(a.x) < hx && Math.abs(a.y) < hy; if (inside) { q = { x: a.x + Math.sign(b.x - a.x) * 6, y: Math.sign(a.y || 1) * (hy + 8) }; }
-    else for (const u of [1, -1]) for (const v of [1, -1]) { const p = { x: u * (hx + 6), y: v * (hy + 6) }, e = cross(a.x, a.y, p.x, p.y, hx, hy) ? 1e6 : 0, f = Math.hypot(p.x - a.x, p.y - a.y) + Math.hypot(p.x - b.x, p.y - b.y) + e + (Math.hypot(p.x - a.x, p.y - a.y) < 8 ? 1e5 : 0); if (f < best) { best = f; q = p; } }
+    if (s.depth > 2 || (s.sunk && s.sinkT > 130)) continue; const hx = s.cls.L / 2 + 22 + c.def.len / 2, hy = s.cls.B / 2 + 14 + c.def.len / 2, ix = hx - 15, iy = hy - 9, reach = hx + 700; if (Math.hypot(s.x - c.x, s.y - c.y) > reach) continue;
+    const a = w.local(s, c.x, c.y), b = w.local(s, tx, ty); if (!cross(a.x, a.y, b.x, b.y, ix, iy)) continue;
+    let best = 1e12, q = { x: 0, y: 0 }; const inside = Math.abs(a.x) < ix && Math.abs(a.y) < iy; if (inside) { q = { x: a.x + Math.sign(b.x - a.x) * 6, y: Math.sign(a.y || 1) * (hy + 8) }; }
+    else for (const u of [1, -1]) for (const v of [1, -1]) { const p = { x: u * (hx + 6), y: v * (hy + 6) }, e = cross(a.x, a.y, p.x, p.y, ix, iy) ? 1e6 : 0, f = Math.hypot(p.x - a.x, p.y - a.y) + Math.hypot(p.x - b.x, p.y - b.y) + e + (Math.hypot(p.x - a.x, p.y - a.y) < 14 ? 1e5 : 0); if (f < best) { best = f; q = p; } }
     return w.toWorld(s, q.x, q.y);
   }
   return { x: tx, y: ty };
@@ -179,13 +179,19 @@ function move(w: World, c: Craft, dt: number) {
   }
   const gap = Math.hypot(tx - c.x, ty - c.y), b = bearing(c.x, c.y, tx, ty), dh = wrap(b - c.hdg);
   if (c.st === 'form' || (c.st === 'back' && gap < 200)) want = Math.min(want, Math.max(1, s.spd) + gap * 0.12); if (Math.abs(dh) > 0.5) want = Math.min(want, Math.max(V * 0.35, c.def.turn * gap * 0.8));
+  const side = berth(w, c); if (side < 160 && c.st !== 'beach') want = Math.min(want, 5 + Math.max(0, side) * 0.1);
   const z = near(w, c), off = z ? clearOf(z, c.x, c.y) : 1e9; if (off < 40 + c.def.len && c.st !== 'back') want = Math.min(want, c.def.air ? 9 : c.def.swims ? 4 : 2.4);
   // A swimmer walks backward off the beach only if it must; boats back away and turn.
-  const astern = c.st === 'back' && off < c.def.len * 1.6 && !c.def.air && !c.def.swims; if (astern) { c.v = approach(c.v, -1.8, dt * 0.6); } else { c.hdg = wrap(c.hdg + clamp(dh, -c.def.turn * dt, c.def.turn * dt)); c.v = approach(c.v, want, dt * (c.def.air ? 0.9 : 0.5)); }
+  const astern = c.st === 'back' && off < c.def.len * 1.6 && !c.def.air && !c.def.swims; if (astern) { c.v = approach(c.v, -1.8, dt * 0.6); } else { c.hdg = wrap(c.hdg + clamp(dh, -c.def.turn * dt, c.def.turn * dt)); c.v = approach(c.v, want, dt * (c.def.air ? (c.v > want ? 2.2 : 0.9) : 0.5)); }
   c.x += Math.sin(c.hdg) * c.v * dt; c.y += Math.cos(c.hdg) * c.v * dt; c.fuel -= (Math.abs(c.v) * dt) / (c.def.km * 1000);
   if (c.st === 'run' && off < 260) set(w, c, 'beach'); if (c.st === 'beach' && off < (c.def.inland ? -c.def.inland : c.def.len * 0.45)) { c.v = 0; set(w, c, 'ashore'); }
 }
 const near = (w: World, c: Craft) => w.zones.length < 2 ? w.zones[0] : w.zones.reduce((a, b) => (Math.hypot(a.x - c.x, a.y - c.y) < Math.hypot(b.x - c.x, b.y - c.y) ? a : b));
+/** Metres of clear water to the nearest ship's side. A craft that touches one is fended off. */
+function berth(w: World, c: Craft) {
+  let best = 1e9; for (const s of w.ships) { if (s.depth > 2 || (s.sunk && s.sinkT > 130) || Math.abs(s.x - c.x) > 500 || Math.abs(s.y - c.y) > 500) continue; const p = w.local(s, c.x, c.y), hx = s.cls.L / 2 + c.def.len / 2 + 1, hy = s.cls.B / 2 + c.def.beam / 2 + 1, ex = Math.abs(p.x) - hx, ey = Math.abs(p.y) - hy, d = Math.hypot(Math.max(0, ex), Math.max(0, ey)); best = Math.min(best, d); if (ex < 0 && ey < 0) { const q = ey > ex ? w.toWorld(s, p.x, Math.sign(p.y || 1) * hy) : w.toWorld(s, Math.sign(p.x || 1) * hx, p.y), m = Math.hypot(q.x - c.x, q.y - c.y) || 1, e = Math.min(1, 3 / m); c.x += (q.x - c.x) * e; c.y += (q.y - c.y) * e; c.v = Math.min(c.v, Math.max(2, s.spd + 1)); } }
+  return best;
+}
 function stow(w: World, c: Craft, l: Landing) { l.hold += c.troops; c.troops = 0; w.craft.splice(w.craft.indexOf(c), 1); if (l.lane === c.uid) l.lane = -1; }
 /** `saved`: the men are taken off by other boats and go back to the ship. */
 function lose(w: World, c: Craft, saved = false) { const l = w.ships[c.home]?.landing; if (saved && l && !w.ships[c.home].sunk) l.hold += c.troops; else w.drowned[c.side] += c.troops; c.troops = 0; c.hp = 0; const i = w.craft.indexOf(c); if (i >= 0) w.craft.splice(i, 1); if (l?.lane === c.uid) l.lane = -1; }

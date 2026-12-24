@@ -8,6 +8,7 @@ import type { AirPanel } from './airpanel.ts';
 import type { FleetPanel } from './fleetpanel.ts';
 import { command } from '../sim/command.ts';
 import { knows } from '../sim/ew.ts';
+import { drawLanding } from './landui.ts';
 
 /** 20 nautical miles across the flats. */
 export const HEX = 37040; const ROW = (HEX * Math.sqrt(3)) / 2, NM = 1852;
@@ -70,6 +71,7 @@ export class AirMap {
     g.textAlign = 'center'; g.font = '10px system-ui, sans-serif'; g.lineWidth = 1;
     for (let r = a.r - 1; r <= b.r + 1; r++) for (let c = a.c - 1; c <= b.c + 1; c++) { const q = hexAt(c, r), X = this.sx(q.x), Y = this.sy(q.y), age = w.t - (this.seen.get(`${c},${r}`) ?? -1e9), k = Math.max(0, 1 - age / 3600); path(X, Y, R - 0.5); g.fillStyle = k > 0 ? `rgba(58,116,142,${0.10 + 0.32 * k})` : 'rgba(18,40,54,.55)'; g.fill(); g.strokeStyle = 'rgba(130,170,185,.20)'; g.stroke(); if (px > 46) { g.fillStyle = 'rgba(170,196,206,.42)'; g.fillText(hexName(c, r), X, Y - R * 0.68); } }
     if (this.hex) { const q = hexAt(this.hex.c, this.hex.r); path(this.sx(q.x), this.sy(q.y), R - 1); g.strokeStyle = '#d9b566'; g.lineWidth = 2.5; g.stroke(); }
+    drawLanding(g, w, (x) => this.sx(x), (y) => this.sy(y), this.mpp, side, false, true);
     const own = this.base(), ox = this.sx(own.x), oy = this.sy(own.y);
     // How far the chosen aircraft can strike and get home again.
     if (this.panel && this.me && this.panel.type) { const t = PLANES[this.panel.type], q = (t.cruise * t.endurance * 0.4) / this.mpp; g.setLineDash([7, 7]); g.strokeStyle = 'rgba(217,181,102,.5)'; g.lineWidth = 1.2; g.beginPath(); g.arc(ox, oy, q, 0, 6.3); g.stroke(); g.setLineDash([]); g.fillStyle = 'rgba(217,181,102,.8)'; if (oy - q > 60) g.fillText(`${SHORT(t.id)} radius ${Math.round((q * this.mpp) / NM)} nm`, ox, oy - q - 5); }
