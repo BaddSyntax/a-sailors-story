@@ -299,7 +299,7 @@ small('jp127a', '12.7 cm/50 3rd Year twin, Model A', { cal: 127, len: 50, mass: 
 torp('t93q5', '61 cm Type 93 quintuple', 5, 48, 20000, 490, 2.7, { engage: 11000, train: 8 });
 auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, mass: 22.5, v0: 219, maxElev: 45, maxRange: 4800, rof: 3, barrels: 28, train: 12, rounds: 280, size: 1.4, casing: false });
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
-small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 45, maxRange: 22200, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
+small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 40, maxRange: 21900, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });
 msl('yj12s', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 7, dia: 0.6, rcs: 0.5 });
 // Drums and universal cells of the Type 051C, 052C and 052D, and the Korean missiles.

@@ -22,7 +22,7 @@ import type { Seaway } from '../sim/seaway.ts';
 import { windMs } from '../sim/weather.ts';
 import { hullAt } from '../sim/shipdef.ts';
 import { ScrewFoam } from '../render/screwfoam.ts';
-import { extent, infoOf, roundsOf, standOf } from './arms.ts';
+import { extent, roundsOf, standOf } from './arms.ts';
 
 export type Look = 'orbit' | 'top' | 'side' | 'below';
 type Part = [Geo, number, number, number, number];
