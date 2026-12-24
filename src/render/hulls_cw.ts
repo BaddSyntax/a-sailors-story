@@ -7,7 +7,6 @@ import { crt, digits, dish, heliDeck, lattice, panel, pit, tower, whip, windows 
 import { DK, WHITE, finish, lay, quad, two } from './kit.ts';
 import type { Entry } from './kit.ts';
 import { Yard } from './yard.ts';
-import { bunkerhill, knox, perry } from './hulls_escort.ts';
 import { bremen, broadsword, exeter } from './hulls_nato.ts';
 import { kara, krivak, slava } from './hulls_soviet.ts';
 
@@ -32,7 +31,7 @@ function tarantul(c: ShipClass) {
 }
 const e = (f: Entry['f'], paint: string, funnels: V3[] = []): Entry => ({ f, paint, funnels });
 export const HULLS_CW: Record<string, Entry> = {
-  bunkerhill: e(bunkerhill, 'usn80', [[9.6, 2, 20], [-17.6, -2, 20]]), perry: e(perry, 'usn80', [[-13.6, 0, 15]]), knox: e(knox, 'usn80', [[-5, 0, 20]]),
+  
   exeter: e(exeter, 'rn80', [[-7.8, 0, 16.8]]), broadsword: e(broadsword, 'rn80', [[-9.8, 0, 18.2]]), bremen: e(bremen, 'rn80', [[-6, 3, 15.3], [-6, -3, 15.3]]), slava: e(slava, 'ussr', [[-18.5, 3, 19.8], [-18.5, -3, 19.8]]), kara: e(kara, 'ussr', [[-19.8, 0, 21.4]]), krivak: e(krivak, 'ussr', [[-17, 0, 11.4]]),
   osa: e(osa, 'ussr'), tarantul: e(tarantul, 'ussr'),
 };
