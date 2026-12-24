@@ -31,7 +31,7 @@ export class View {
   sea = new Sea(); parts: Particles; hemi = new THREE.HemisphereLight(0xffffff, 0x203040, 1); sunL = new THREE.DirectionalLight(0xffffff, 3); vis = new Map<number, Vis>(); w = 1; h = 1;
   overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; air = new AirLayer(this); land = new LandingLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
   constructor(canvas: HTMLCanvasElement, q: Quality) {
-    this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.localClippingEnabled = true;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
     this.hemi.position.set(0, 0, 1); this.scene.add(this.sea.mesh, this.hemi, this.sunL, this.sunL.target, this.parts.mesh, this.flash);
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.38, ...LAID, depthTest: true })); sp.receiveShadow = true; sp.renderOrder = -4; sp.name = 'seaShadow'; this.scene.add(sp);

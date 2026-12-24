@@ -12,7 +12,7 @@ import { Rng } from '../sim/math.ts';
 import { FLAGS } from './flags.ts';
 
 /** A part that turns: a search aerial going round, or a director that follows its target. */
-export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot */ l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
+export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' | 'track' | 'prop' | 'cat' | 'crane' | /** door of a hangar on a submarine, hinged at x, y */ 'door' | /** goes round with the turret it stands on */ 'ride'; on?: number; rate: number; /** catapult: length. Crane: reach, and height of the tip above the pivot. A crane that `stows` lies in the deck when it has no work */ stows?: boolean; l?: number; up?: number; /** way it looks as built, and where it rests, rad from the bow */ face: number; rest: number }
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
