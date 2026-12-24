@@ -83,8 +83,8 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     id: 'avenger', name: 'USS Avenger', cls: 'Avenger class', role: 'Mine countermeasures ship', nation: 'USA', era: C, type: 'DD', year: 1991,
     blurb: 'Oak and fir under a plastic skin, so that a magnetic mine will not notice her. She finds them one at a time with a high-frequency sonar and sends a small robot to blow them up.',
     L: 68.4, B: 11.9, T: 3.7, std: 1195, full: 1379, speed: 14, power: '2,400 shp diesel, 2 shafts', crew: 84, range: '2,500 nm at 10 kts', ...none,
-    hull: form({ bow: 0.42, run: 0.24, stern: 0.78, swl: 0.62, z: [3.2, 3.6, 7] , step: [0.4, 3.4] }), citadel: [-12, 12], superstr: [-14, 18, 4.2, 9], eye: 15, top: 25, turn: 240, accel: 0.08, radar: [r('SPS-55 surface search', 34, 20)], airR: 20, sonar: { active: 1500, passive: 1500 }, sweep: { w: 240, max: 10, kinds: ['contact', 'influence'], hunt: 900 }, ecm: 0.1, noise: 0.25, searchlights: 2,
-    mounts: [...both('us50t', 12, 4.8, 3, 70, 95, 'mg', true), ...both('us50t', -13, 3.8, 3, 120, 95, 'mg', true)],
+    hull: form({ bow: 0.42, run: 0.24, stern: 0.78, swl: 0.62, z: [3.3, 3.5, 6] }), citadel: [-12, 12], superstr: [-14, 18, 4.2, 9], eye: 15, top: 25, turn: 240, accel: 0.08, radar: [r('SPS-55 surface search', 34, 20)], airR: 20, sonar: { active: 1500, passive: 1500 }, sweep: { w: 240, max: 10, kinds: ['contact', 'influence'], hunt: 900 }, ecm: 0.1, noise: 0.25, searchlights: 2,
+    mounts: [...both('us50t', 6, 5, 0, 70, 95, 'mg', true), ...both('us50t', -12.6, 4.6, 0, 120, 95, 'mg', true)].map((m) => ({ ...m, z: 6.32 })),
   }, L),
 
   neustrashimy: build({

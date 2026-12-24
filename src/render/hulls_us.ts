@@ -255,7 +255,7 @@ export function iowa84(c: ShipClass): Yard {
 
 /** Zumwalt: sides leaning in all the way up, a faceted deckhouse with its windows and arrays flush in the walls, and the launch cells along the deck edges. */
 export function zumwalt(c: ShipClass): Yard {
-  const { y, g, p, S, lite } = usn(c, { rake: [-9, 0.6], flare: 1, rails: [0, 0], side: hex(0x737d83), deck: hex(0x565f64), keep: () => 0 }), half = Math.PI / 2, D = y.z(0), R = 13.4, T = 26.8;
+  const { y, g, p, S, lite } = usn(c, { rake: [-9, 0.6], flare: 1, rails: [0, 0], side: hex(0x737d83), deck: hex(0x565f64), keep: () => 0 }), D = y.z(0), R = 13.4, T = 26.8;
   // A strip let into the wall between foot points a, b and roof points ta, tb, from s0 to s1 along it.
   const strip = (a: P2, b: P2, z0: number, ta: P2, tb: P2, z1: number, s0: number, s1: number, lo: number, hi: number, n: number, col: V3, k: number) => { let nx = b[1] - a[1], ny = a[0] - b[0]; const l = Math.hypot(nx, ny), mx = (a[0] + b[0]) / 2 - (ta[0] + tb[0]) / 2, my = (a[1] + b[1]) / 2 - (ta[1] + tb[1]) / 2; nx /= l; ny /= l; if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; } const at = (u: number, z: number): V3 => { const h = (z - z0) / (z1 - z0), px = a[0] + (b[0] - a[0]) * u, py = a[1] + (b[1] - a[1]) * u, qx = ta[0] + (tb[0] - ta[0]) * u, qy = ta[1] + (tb[1] - ta[1]) * u; return [px + (qx - px) * h + nx * 0.05, py + (qy - py) * h + ny * 0.05, z]; }; const left = (b[0] - a[0]) * ny - (b[1] - a[1]) * nx < 0; for (let i = 0; i < n; i++) { const w = (s1 - s0) / n, u0 = s0 + w * (i + 0.06), u1 = s0 + w * (i + 0.94), A = at(u0, lo), B = at(u1, lo), C = at(u1, hi), E = at(u0, hi); if (left) g.quad(A, B, C, E, col, k); else g.quad(B, A, E, C, col, k); } };
   // Lower house, as wide as the deck allows, with the twin hangar in its after end.
@@ -271,6 +271,25 @@ export function zumwalt(c: ShipClass): Yard {
   const f = y.z(-66) + 0.05; heliDeck(y, -66, f, 6.6); two((s) => line(g, [-90, s * 6.6], [-51, s * 7.2], f, 0.16)); deckNet(y, -90, -72, f, (x) => y.hb(x)); hullNo(y, '1000', 60, 4.9, 1.9); y.clutter(56, 82, 6, []); y.flag('USA', -0.2, T + 2.6, 1.6); return y;
 }
 
+/** Avenger: wooden minehunter with a gallery deck along her sides, one tapering stack, a lattice mast and a stern full of sweep gear. */
+export function avenger(c: ShipClass): Yard {
+  const { y, g, p, S, lite } = usn(c, { rake: [5.4, 0.8], flare: 1.35, rails: [-33, 21], keep: () => 0 }), half = Math.PI / 2, D = 3.55, A = 6.3; bulwark(y, 21, 33.6, 1);
+  // Main deck house under a deck carried out to the ship's side on stanchions.
+  block(y, [[17, 2.6], [15.6, 3.8], [-13, 4.1]], D - 0.1, A - 0.15, { rail: false, step: 3.4 }); const e: P2[] = [[17.8, 3], [16.4, 4.6], [10, y.hb(10) - 0.1], [0, y.hb(0) - 0.1], [-13.4, y.hb(-13.4) - 0.1]], q = sym(e); g.prism(q, A - 0.15, A, S, p.roof, K.DECK); openRail(y, q, A); two((s) => { for (let x = -13; x < 11; x += 2) { const w = y.hb(x) - 0.2; pipe(g, [x, s * w, y.z(x)], [x, s * w, A - 0.15], 0.07, S, 6); } });
+  // Wheelhouse with open wings, a lower house running aft from it.
+  const w: P2[] = [[15, 2.6], [14, 3.7], [7.4, 3.9]]; block(y, w, A, 9, { trim: false }); trim(y, sym(w), A, 7.4, { ports: false, step: 9, lean: 0 }); glass(y, sym(w), 7.65, 7.8, 0.75, 0.92); block(y, [[7.5, 3.2], [-11.6, 3.2]], A, 8.6, { step: 3.4 }); two((s) => { g.prism([[14, s * 3.7], [13.6, s * 5.2], [11, s * 5.4], [11, s * 3.8]], A - 0.05, A + 0.02, S, p.roof, K.DECK); y.light(12.2, s * 2.8, 9); });
+  // Lattice mast, its wide cross platform and the tall pole above.
+  truss(y, [0.6, 4, 1.4], 8.6, [1.6, 3, 0.6], 15.4, 5, 0.11); platform(y, 2.3, 0, 15.4, 2, 9); two((s) => { pipe(g, [2.3, s * 3.6, 15.3], [2.3, s * 0.7, 13.4], 0.08, S); g.cyl(2.3, s * 3.8, 15.5, 16.8, 0.2, 0.2, WHITE, S, K.STEEL, 1, 8); g.cyl(1.8, s * 2.6, 15.5, 16.4, 0.22, 0.22, S, lite, K.STEEL, 1, 8); }); g.tube([2, 0, 15.4], [2, 0, 25], 0.24, 0.09, S, 8); yard(y, 2, 21.4, 2, 2); bracket(y, 4.4, 0, 12.4, 1.8, 1.8, 3, 1.5); y.fit('sps55', 4.4, 0, 12.4); y.fit('sps64', 11, 0, 9); bubble(y, 7.9, 1.8, 9, 0.5); y.fit('wsc3', 8.2, -1.8, 9, -half);
+  // One stack, leaning in on all four sides, with dark pipes above the casing.
+  g.prism(sym([[-5.6, 1.9], [-11.2, 1.9]]), 8.5, 13.4, S, S, K.STEEL, sym([[-6.8, 1.1], [-9.6, 1.1]])); g.prism(sym([[-6.8, 1.12], [-9.6, 1.12]]), 13.4, 13.9, BLK, hex(0x101113), K.DARK); two((s) => { for (const x of [-7.5, -8.8]) g.cyl(x, s * 0.5, 13.8, 14.8, 0.34, 0.34, BLK, hex(0x060607), K.DARK, 1, 12); louvre(y, -8.4, s * 1.78, 9.2, 2.4, 1.2); });
+  // Sonar winch house and windlass ahead of the bridge.
+  block(y, [[21.4, 1.6], [18.4, 1.8]], y.z(20) - 0.2, y.z(20) + 1.7, { trim: false, rail: false }); g.tube([22.6, -0.9, y.z(22) + 1.1], [22.6, 0.9, y.z(22) + 1.1], 0.6, 0.6, S, 16); two((s) => g.box(22.6, s * 1.05, y.z(22) - 0.1, 1.2, 0.16, 1.8, S, lite));
+  // Working deck: cable drums, two vehicles in cradles, cranes, orange floats.
+  const za = y.z(-20) - 0.02, reel = (x: number, yy: number, r: number, l: number) => { g.tube([x, yy - l / 2, za + r + 0.2], [x, yy + l / 2, za + r + 0.2], r * 0.72, r * 0.72, hex(0x2c2d2c), 20); two((s) => { g.tube([x, yy + s * l / 2, za + r + 0.2], [x, yy + s * (l / 2 + 0.1), za + r + 0.2], r, r, S, 20); g.box(x, yy + s * (l / 2 + 0.22), za, r * 1.1, 0.12, r + 0.4, S, lite); }); }; reel(-16.4, 0, 1.3, 3.4); reel(-20, 1.7, 0.95, 1.8); reel(-20, -1.7, 0.95, 1.8);
+  two((s) => { g.box(-24.6, s * 2.3, za, 3.4, 1.2, 0.4, S, p.roof); g.tube([-26.3, s * 2.3, za + 0.95], [-23, s * 2.3, za + 0.95], 0.52, 0.42, hex(0xd8b548), 14); g.box(-25.8, s * 2.3, za + 1.2, 0.6, 0.12, 0.6, hex(0xc9a53a)); g.tube([-31.6, s * 1.5, za + 0.55], [-28.2, s * 1.5, za + 0.55], 0.4, 0.28, hex(0xc8552a), 12); g.box(-30, s * 1.5, za, 2.2, 0.7, 0.2, S, lite); y.crane(-28, s * 4, za, 3, -22.8, s * 3.2, za + 4.6); gig(y, -8.4, s, 4.6, A + 0.5, 4.8, A); cans(y, 1.4, s * 4.6, A, 2); whip(y, 7, s * 3.4, 9, 7, s * 0.5); whip(y, -11.4, s * 2.8, 8.6, 6, s * 0.5); ladder(y, -14, s * 3, D, A, -1); }); g.box(-33.6, 0, za, 0.4, 6.4, 0.9, S, lite); for (const s of [1, -1]) g.tube([-34, s * 2.6, za + 0.5], [-33.2, s * 2.6, za + 0.5], 0.4, 0.4, S, 12);
+  y.anchors(25, 30.4, 0.6, 0.7, 0.35); hullNo(y, '1', 24.4, 4.2, 1.9); hullNo(y, '1', -31.6, 2, 0.8, false); y.flag('USA', 1.9, 18.4, 1.6); return y;
+}
+
 export const HULLS_US: Record<string, Entry> = {
   bunkerhill: { f: bunkerhill, paint: 'usn80', funnels: [[13.4, 3.2, 25.6], [-19, -3.4, 23.2]] },
   arleighburke: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] }, preble: { f: arleighburke, paint: 'usn80', funnels: [[5.6, 0, 19.8], [-11, 0, 19.8]] },
@@ -281,5 +300,6 @@ export const HULLS_US: Record<string, Entry> = {
   leahy: { f: leahy, paint: 'usn80', funnels: [[-2, 0, 22.6], [-25.6, 0, 18.6]] },
   iowa84: { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] },
   zumwalt: { f: zumwalt, paint: 'usn80', funnels: [] },
+  avenger: { f: avenger, paint: 'usn80', funnels: [[-8.2, 0, 14.8]] },
   spruance: { f: spruance, paint: 'usn80', funnels: [[13.2, 3.2, 22], [-19, -3.2, 22]] },
 };
