@@ -30,4 +30,6 @@ gun('nl15_50', '15 cm/50 Bofors 1933 single', { cal: 149.1, len: 50, mass: 46.7,
 like('uk18t', 'uk18b', { name: '18" submerged tube', range: 1500, speed: 28, warhead: 90, tubes: 1, rounds: 3, engage: 900 } as Partial<Weapon>);
 like('it533q', 'it533tr', { name: '533 mm quadruple tubes', tubes: 4 } as Partial<Weapon>);
 like('t93q5', 't93q', { name: '61 cm Type 93 quintuple', tubes: 5, rounds: 5, size: 2.7 } as Partial<Weapon>);
+like('jp12_45t', 'jp12_45h', { name: '12 cm/45 10th Year high-angle twin', barrels: 2, rounds: 400, size: 2.6, icon: 'dual' } as Partial<Weapon>);
+like('jpmine', 'minekb', { name: 'Type 93 contact mine', charge: 100, rounds: 12 } as Partial<Weapon>);
 for (const [id, w] of Object.entries(W)) WEAPONS[id] = w;
