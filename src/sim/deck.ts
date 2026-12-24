@@ -64,10 +64,10 @@ export const DECKS: Record<string, DeckSpec> = {
     helo: [{ x: 56.5, y: -6, r: 0, t: 'seaking' }], park: [-67.8, -76.2, -84.6].map((x): Spot => ({ x, y: -8.4, r: 1.15, t: 'sharrier' })),
     hangar: { z: 7.2, x0: -84, x1: 66, half: 11, rows: [-6.4, 6.4], lane: 0, step: 13, r: 0 },
   },
-  // From the plan in Conway 1947-1995. The lift behind the island is so narrow that only folded helicopters and Yaks fit it.
+  // Deck as completed, 1975. The lift behind the island is so narrow that only folded helicopters and Yaks fit it.
   kiev: {
-    z: 13.8, lane: 9, edge: [[-136, -8.6], [-116, -9.8], [-110.6, -16.4], [-41, -17.6], [56, -15.2], [60.5, -8], [60.5, 5.5], [54, 9.5], [51, 14], [50.6, 18.4], [48, 31], [-100, 23.6], [-110.6, 23.6], [-116, 18], [-136, 14.6]], lanes: [13, 5, 17, 21, 2], walls: [{ x: 5, y: -6.9, l: 98, w: 9.8 }], pads: [32, -16, -64].map((x): Spot => ({ x, y: 10.6 + (x + 112) * 0.0687, r: 0.0687, t: 'yak38' })), launch: [{ x: -84, y: 12.5, r: 0.0687, run: 128 }], land: { x: -112, y: 10.6, r: 0.0687, run: 46 }, lifts: [{ x: 4, y: 4.1, l: 19.2, w: 10.3 }, { x: -53, y: -4.6, l: 18.5, w: 4.7 }],
-    helo: [{ x: -105, y: 12, r: 0, t: 'ka27' }, { x: -125, y: 3, r: 0, t: 'ka27' }], park: [{ x: 44, y: 7, r: 1.57, t: 'yak38' }, ...[-71.5, -80.5, -89.5, -98.5].map((x): Spot => ({ x, y: -8.4, r: 1.25, t: 'yak38' }))],
+    z: 13.8, lane: 9, edge: [[-136, -13.4], [-116, -15], [-112, -20.6], [20, -20.6], [47, -18.4], [50.5, -14], [50.5, 14], [47, 20], [47, 29.8], [-112, 17.8], [-115, 13], [-136, 10.9]], lanes: [13, 5, 17, 21, 2], walls: [{ x: 1.4, y: -10.2, l: 95, w: 12 }], pads: [10.6, -37.8, -86.2].map((x): Spot => ({ x, y: 7.4 + (x + 110.4) * 0.0756, r: 0.0755, t: 'yak38' })), launch: [{ x: -84, y: 9.4, r: 0.0755, run: 128 }], land: { x: -112, y: 7.3, r: 0.0755, run: 46 }, lifts: [{ x: -0.2, y: 1, l: 18.4, w: 9.2 }, { x: -55.8, y: -9, l: 19.4, w: 5.4 }],
+    helo: [{ x: -105, y: 9, r: 0, t: 'ka27' }, { x: -125, y: 0, r: 0, t: 'ka27' }], park: [{ x: 36, y: 1.6, r: 0, t: 'yak38' }, ...[-75, -84, -93, -102].map((x): Spot => ({ x, y: -11.6, r: 1.25, t: 'yak38' }))],
     hangar: { z: 7.4, x0: -96, x1: 60, half: 11.4, rows: [-6.8, 0, 6.8], lane: 3.4, step: 13.4, r: 0 },
   },
   ...AMPH_DECKS,

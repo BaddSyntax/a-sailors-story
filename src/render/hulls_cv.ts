@@ -59,4 +59,4 @@ function invincible(c: ShipClass) {
   g.cyl(82, -5, Z - 3, Z + 0.95, 2.6, 2.6, S, p.roof, K.DECK, 1, 28); y.anchors(90, 98, 1.3, 2, 0.8); return y;
 }
 const e = (f: Entry['f'], paint: string, funnels: V3[]): Entry => ({ f, paint, funnels });
-export const HULLS_CV: Record<string, Entry> = { invincible: e(invincible, 'rn80', [[12.6, -12.2, 33.6], [-24.8, -12.2, 30.8]]), kiev: e(kiev, 'ussr', [[1, -6.9, 37]]) };
+export const HULLS_CV: Record<string, Entry> = { invincible: e(invincible, 'rn80', [[12.6, -12.2, 33.6], [-24.8, -12.2, 30.8]]), kiev: e(kiev, 'ussr', [[-5.5, -10.2, 37]]) };

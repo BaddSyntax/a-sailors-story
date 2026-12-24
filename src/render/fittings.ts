@@ -13,9 +13,9 @@ export function around(pts: P2[], step: number, f: (x: number, y: number, ang: n
   o.forEach((a, i) => { const b = o[(i + 1) % o.length], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), n = Math.floor(l / step), nx = dy / l, ny = -dx / l; for (let j = 0; j < n; j++) { const t = (j + 0.5) / n; f(a[0] + dx * t - nx * inset, a[1] + dy * t - ny * inset, Math.atan2(ny, nx), k++); } });
 }
 /** Stanchions and two wires. */
-export function openRail(y: Yard, pts: P2[], z: number, inset = 0.12) {
+export function openRail(y: Yard, pts: P2[], z: number, inset = 0.12, /** a run along the points, not a ring round them */ run = false) {
   const c = mid(pts), col = shade(y.p.steel, 1.12), q = pts.map(([a, b]): P2 => { const dx = a - c[0], dy = b - c[1], l = Math.hypot(dx, dy) || 1; return [a - (dx / l) * inset, b - (dy / l) * inset]; });
-  q.forEach((a, i) => { const b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.2)); for (const h of [0.55, 1.05]) y.g.tube([a[0], a[1], z + h], [b[0], b[1], z + h], 0.032, 0.032, col, 4, K.STEEL, false); for (let j = 0; j < n; j++) { const t = j / n, X = a[0] + (b[0] - a[0]) * t, Y = a[1] + (b[1] - a[1]) * t; y.g.tube([X, Y, z], [X, Y, z + 1.05], 0.04, 0.04, col, 4, K.STEEL, false); } });
+  q.forEach((a, i) => { if (run && i === q.length - 1) return; const b = q[(i + 1) % q.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.round(l / 2.2)); for (const h of [0.55, 1.05]) y.g.tube([a[0], a[1], z + h], [b[0], b[1], z + h], 0.032, 0.032, col, 4, K.STEEL, false); for (let j = 0; j < n; j++) { const t = j / n, X = a[0] + (b[0] - a[0]) * t, Y = a[1] + (b[1] - a[1]) * t; y.g.tube([X, Y, z], [X, Y, z + 1.05], 0.04, 0.04, col, 4, K.STEEL, false); } });
 }
 interface HouseOpt { /** metres the walls lean in by the top */ lean?: number; roof?: V3; rail?: 'open' | 'solid' | 'none'; ports?: boolean; /** a row of square windows at this height */ glass?: number; bare?: boolean }
 /** What clutters a real bulkhead: doors, louvres, lockers, hose points, pipes, the odd port. */
