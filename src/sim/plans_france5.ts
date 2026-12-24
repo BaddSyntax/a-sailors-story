@@ -3,9 +3,9 @@ import type { Plan } from './shipplan.ts';
 /** French battleships and cruisers from the high-sided giants of the 1880s to 1911. */
 export const PLANS_FRANCE5: Plan[] = [
   {
-    id: 'hoche', name: 'Hoche', cls: 'Hoche', nation: 'France', type: 'BB', role: 'Turret and barbette ship', year: 1890, paint: 'victorian', dim: [104, 20.2, 8.3], t: [10820, 10990], kts: 16.5, power: '12,000 ihp, 2 shafts, compound', crew: 611, range: '3,000 nm at 10 kts', arm: [450, 80, 400],
+    id: 'hoche', name: 'Hoche', cls: 'Hoche', nation: 'France', type: 'BB', role: 'Turret and barbette ship', year: 1890, paint: 'victorian', dim: [104, 20.2, 8.3], t: [10820, 10990], kts: 16.5, power: '12,000 ihp, 2 shafts, compound', crew: 611, range: '3,000 nm at 10 kts', arm: [450, 80, 400], flush: 1,
     blurb: 'A low hull with a towering superstructure that sailors called the Grand Hotel. In 1892 she ran down and sank the mail steamer Maréchal Canrobert off Marseille, and she was sunk as a target in 1913.',
-    hull: { z: [0, 2.8, 29.6, 2.8, 29.6, 4.7, 71.6, 4.7, 71.6, 2.8, 100, 3.1], rake: -2.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.28, tumble: 0.08, plank: true },
+    hull: { z: [0, 2.8, 29.6, 2.8, 29.6, 4.7, 71.6, 4.7, 71.6, 2.8, 100, 3.1], rake: -2.6, bow: 'ram', stern: 'round', ports: 1, sd: 0.28, plank: true },
     parts: [['h', 30, 71, 0.5, 2.5, { deck: 1 }], ['h', 32, 70, 0.4, 3.4], ['f', 62.4, 18.2, 4.6, 6, { cap: 'flat' }], ['m', 30.6, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['m', 72.8, 39.6, 'fight', { at: 22, r: 1.5, yards: [27.2, 5] }], ['b', 47, 51.8, 0.46, 'open', 1, { top: 14.4 }], ['o', [37, 58], 0.7, 9, 1], ['v', [41, 44.6, 55], 0.2, 0.6]],
     guns: [['fr340_42', [79, 22.6], 0, 0.1], ['es280_35', 49.4, 0.62, 2.6, { face: 0, arc: 150 }], ['fr138_30c', [67.6, 63, 58, 43, 38.6, 34], 0, -1.4], ['us57_45', [66, 55, 34], 0.44, 0.1], ['uk47mm', [94, 90, 8, 13], 0.5, 0.1]],
   },
