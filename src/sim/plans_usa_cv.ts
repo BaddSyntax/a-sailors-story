@@ -239,6 +239,19 @@ export const PLANS_USA_CV: Plan[] = [
     guns: [['us5_38t', [37.2, 41.8], 0.845, [0.3, 0.2], { side: -1, face: 180, arc: 130 }], ['us5_38t', [70, 65.4], 0.845, [0.3, 0.2], { side: -1, face: 0, arc: 130 }], ['us5_38o', [17.4, 21.6], 1, 0, { side: 1 }], ['us5_38o', [77, 81.4], 1, 0, { side: 1 }], ['us40q', 2.4, 0.4, 0, { z: 8.9 }], ['us40q', 98, 0, 0, { arc: 110, z: 10.3 }], ['us40q', [24.4, 84], 1, 0, { side: 1 }], ['us40q', [46.7, 61], 0.845, 0, { side: -1 }], ['us20', [6, 8, 10, 29, 31, 33, 35, 37, 39, 41, 88, 90, 92], 1], ['us20', [62, 64, 66, 68, 70], 1, 0, { side: 1 }]],
   },
   {
+    id: 'illinois42', name: 'USS Illinois (carrier study)', cls: 'Iowa class, carrier study', nation: 'USA', type: 'CV', batch: ['iowa', 'Carrier, 1942 study', 'Illinois and Kentucky finished as aircraft carriers, with the guns and island of an Essex.'], year: 1945, dim: [270.4, 33, 10.9], t: [42000, 54000], kts: 32.5, power: '212,000 shp, 4 shafts', crew: 2900, range: '15,000 nm at 15 kts', arm: [307, 100, 38, 0.5],
+    blurb: 'In 1942, with carriers sinking faster than they were built, the Navy looked at finishing the last two Iowas as aircraft carriers. The flight deck would have been 263 metres long, yet the narrow battleship hull held fewer aircraft than an Essex, and building an Essex was quicker. The study was dropped, and so in the end were both ships.',
+    air: [['hellcat', 36], ['helldiver', 24], ['avenger', 14]],
+    hull: { z: [0, 8.8, 86, 8.8, 100, 11], rake: 9, bow: 'raked', stern: 'cruiser', ports: 1, sd: 0.7, sw: 0.25, form: 'cr' },
+    fd: {
+      z: 16, port: [1.4, 12, 4, 14.6, 9, 16.4, 92, 16.4, 96, 14.4, 98.7, 12.4], hangar: [11, 83, 10.6, 8.6], sides: 'open', lifts: [[53, 19.85, 18.3, 10.4], [75.4, 0, 14.8, 13.4], [27, 0, 14.8, 13.4]], ropes: [3, 5.6, 8.2, 10.8, 13.4, 16, 18.6, 31], cats: [[82, 5, 0]],
+      gal: [[15, 26, 1, 4.6, 2], [74, 85, 1, 4.6, 2], [28, 44, 0, 3, 1.4], [60, 72, 1, 3, 1.4], [5, 12, 0, 3, 1.4], [87, 93, 0, 3, 1.4]],
+      isle: [-12, [['h', 40.2, 43.4, 2.2, 2.9, { rail: 0 }], ['h', 63.8, 67, 2.2, 2.9, { rail: 0 }], ['h', 46, 62, 2.7, 4.6], ['h', 47.6, 59.6, 2.2, 3.6], ['g', 'mk37', 48.8, 0, 0.4], ['f', 52, 33, 9, 4, { cap: 'flat', base: 0.4 }], ['b', 55.6, 60, 2.5, 'us', 2, { top: 28.4 }], ['g', 'mk37', 57.6, 0, 1], ['m', 54.8, 48, 'tripod', { at: 38, r: 1.5, legs: 2.2, yards: [42, 4] }], ['g', 'sk', 55.8, 0, 39.2], ['m', 50, 40, 'pole', { yards: [36, 3] }], ['g', 'sc2', 50, 0, 40]]],
+    },
+    parts: [],
+    guns: [['us5_38t', [37.2, 41.8], 0.845, [0.3, 0.2], { side: -1, face: 180, arc: 130 }], ['us5_38t', [70, 65.4], 0.845, [0.3, 0.2], { side: -1, face: 0, arc: 130 }], ['us5_38o', [17.4, 21.6], 1, 0, { side: 1 }], ['us5_38o', [77, 81.4], 1, 0, { side: 1 }], ['us40q', 2.4, 0.4, 0, { z: 8.9 }], ['us40q', 98, 0, 0, { arc: 110, z: 10.3 }], ['us40q', [24.4, 84], 1, 0, { side: 1 }], ['us40q', [46.7, 61], 0.845, 0, { side: -1 }], ['us20', [6, 8, 10, 29, 31, 33, 35, 37, 39, 41, 88, 90, 92], 1], ['us20', [62, 64, 66, 68, 70], 1, 0, { side: 1 }]],
+  },
+  {
     id: 'oriskany', name: 'USS Oriskany', cls: 'Essex class, SCB-27A', nation: 'USA', type: 'CV', role: 'Attack carrier', year: 1951, dim: [273.8, 30.9, 9.1], t: [28404, 40600], kts: 30, power: '150,000 shp, 4 shafts', crew: 2905, range: '15,000 nm at 15 kts', arm: [38, 38, 38, 0.35],
     blurb: 'Laid down in 1944, stopped when the war ended, and finished in 1950 to a new plan for heavier aircraft: a clear flight deck without gun houses, stronger lifts and a slim island. Her jets fought over Korea in the winter of 1952.',
     air: [['f9f', 32], ['corsair', 28], ['a1', 16]],

@@ -1,3 +1,4 @@
+import { vee } from './never_kit.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -13,10 +14,10 @@ const two = (f: (s: number) => void) => { f(1); f(-1); }, side = (p: P2[], s: nu
 const STAIN = hex(0x5f6a72), D1 = 8.6, D2 = 11.1, D3 = 13.3, half = Math.PI / 2;
 
 function montana(c: ShipClass) {
-  const now = c.id === 'montana84', y = new Slip(c, now ? 'usn80' : 'USA', { wood: now ? hex(0x8a7c66) : STAIN }), g = y.g, p = y.p, wood = y.deck; y.deckAt = (x) => (x > 106 ? [shade(p.roof, 0.95), K.DECK] : [wood, K.TEAK]);
+  const ias = c.id === 'montanaias', now = c.id === 'montana84' || ias, y = new Slip(c, now ? 'usn80' : 'USA', { wood: now ? hex(0x8a7c66) : STAIN }), g = y.g, p = y.p, wood = y.deck; y.deckAt = (x) => (x > 106 ? [shade(p.roof, 0.95), K.DECK] : [wood, K.TEAK]);
   y.shell({ side: now ? USN : hex(0x5e6c79), boot: now ? BOOT : undefined, bottom: now ? RED : hex(0x6e322b), margin: 0.8, flare: 2, full: 10, stem: [[-11, 7.4], [-7, 5.4], [0, 5.2], [3, 4.8], [5, 3.8], [7, 2], [9, 0.4], [11.4, 0]], stern: [[-11, 16], [-3, 7.4], [0, 5], [3.6, 1.2], [6.6, 0]] }); y.rails(-139, 136, 2.6);
   // First level: wide beside turrets 2 and 3 and out under the raised 5-inch mounts, narrow between.
-  const z0 = 5.8; y.house(sym([[51.8, 7.6], [45.2, 11.6], [33, 11.7], [22.6, 11.9], [19, 14.5], [11.6, 14.5], [11.2, 8.8], [-8.4, 8.8], [-8.8, 14.4], [-16.4, 14.4], [-16.8, 8.2], [-38.4, 8.2], [-38.8, 12.6], [-43.8, 12.8], [-49.7, 7.4]]), z0, D1, { ports: 3.2, rail: 'open' });
+  const z0 = 5.8; y.house(sym([[51.8, 7.6], [45.2, 11.6], [33, 11.7], [22.6, 11.9], [19, 14.5], [11.6, 14.5], [11.2, 8.8], [-8.4, 8.8], [-8.8, 14.4], [-16.4, 14.4], [-16.8, 8.2], [-38.4, 8.2], ...(ias ? [[-49.7, 7.4]] : [[-38.8, 12.6], [-43.8, 12.8], [-49.7, 7.4]]) as P2[]]), z0, D1, { ports: 3.2, rail: 'open' });
   y.house(sym([[38.8, 0.8], [37.6, 2.8], [30.9, 6.4], [21, 6.8], [5.4, 6.4]]), D1, D2, { ports: 3 }); y.house(sym([[-9.4, 6.6], [-34, 6.6], [-38.4, 3.4]]), D1, D2, { ports: 3 });
   y.house(oct(6.6, 31, 5, 5, 1.4, 2.4), D2, D3, { ports: 3 }); y.house(oct(-32.4, -10.4, 5.4, 5.4, 1.4), D2, D3, { ports: 3 });
   tower(y, 10.8, now ? { air: 'sps49', main: 'mk38_13', sec: 'mk37_25' } : { air: 'sk2', main: 'mk38', sec: 'mk37' });
@@ -32,16 +33,16 @@ function montana(c: ShipClass) {
     two((s) => { nest(y, side([[34, 8.6], [40, 8.6], [40, 10.9], [34, 11]], s), D1); nest(y, side(box(18.4, 24.2, 16.2, 18), s), y.z(20)); nest(y, side(box(-18.6, -7.4, 16.2, 18), s), y.z(-12)); nest(y, side(box(-90.6, -78.4, 12.6, 14.4), s), y.z(-85)); nest(y, side([[85, 7.4], [91.2, 7.2], [91.2, 8.8], [85, 9.4]], s), y.z(88));
       y.rafts([-60, -92], 9.4, y.z(-80)); y.rafts([44, 47], 9.6, D1); y.rafts([-41.4], 9, D1); for (const [x, yy, z] of [[28.6, 5.6, D3], [-20, 3.6, D3], [-32.6, 4.4, D2], [92, 3.4, y.z(92)], [-128, 3, y.z(-128)]] as const) y.seat('mk51', x, s * yy, z + 0.7, 0.7, x < -100 ? Math.PI : 0); y.cowl(58, s * 11, 1.4, 0.5); y.shroom(-62, s * 12, 1, 0.6); y.shroom(82, s * 6, 0.9, 0.5); });
   }
-  y.breakwater(103, 5, 1.2); y.cables(110, 133, 1.7, 1.2, 1); y.anchor(130.5, 8.2, true, 1.25); y.dress(-134, 104, 70, [[-117, 9.6, 11], [-117, -9.6, 11], [-108, 0, now ? 15 : 0]]); y.ensign(-19.4, 29.4, 3); return y;
+  y.breakwater(103, 5, 1.2); y.cables(110, 133, 1.7, 1.2, 1); y.anchor(130.5, 8.2, true, 1.25); y.dress(-134, 104, 70, [[-117, 9.6, 11], [-117, -9.6, 11], [-108, 0, now ? 15 : 0], ...(ias ? [[-90, 0, 50], [-60, 0, 40], [-30, 14, 22], [-30, -14, 22]] as [number, number, number][] : [])]); y.ensign(-19.4, 29.4, 3); return y;
 }
 /** What the Iowas were given in the 1980s and what was proposed for them next: vertical launchers in a deckhouse between the funnels, Harpoon on the shelves of four 5-inch mounts, Tomahawk boxes round the after tower, Phalanx high on both sides. */
 function refitted(y: Slip) {
-  const { g, p } = y, S = p.steel;
+  const ias = y.c.id === 'montanaias', { g, p } = y, S = p.steel; if (ias) { vee(y, y.c.id, USN); for (const v of [1.8, -1.8, 5.4, -5.4]) y.craft(-1.6, v, D2 + 0.35, 10, 'cover'); }
   y.house(oct(-8.4, 5.2, 7.9, 7.9, 0.8), D1, D2, { rail: 'open', ports: 3 });
-  y.plat(sym([[-27, 10], [-38, 10]]), D2 + 0.1, { rail: 'open' }); two((s) => { for (const x of [-27.6, -32.4, -37.4]) g.tube([x, s * 9.5, z(y, x, s * 9.5)], [x, s * 9.5, D2], 0.17, 0.17, S, 6); });
-  two((s) => { bracket(y, 15, s * 6.6, 19.6, 3.2, 2.4, 15, 2.6, s * 3); y.fit('slq32v3', 15, s * 6.6, 19.6, s * half); for (const x of [12.6, 15.4]) y.seat('srboc', x, s * 6.1, D2 + 0.05, 0.5, s * half); y.seat('wsc3', 28.4, s * 4.4, D3 + 0.1, 0.5, s * half); y.light(33.6, s * 4, D2); y.light(-12, s * 4.6, D3); whip(y, 38, s * 1.4, D2, 9, s); whip(y, -36.6, s * 3.4, D2, 9, s); cans(y, 24, s * 8.6, D1, 4); cans(y, -47, s * 8.4, D1, 2); y.craft(-46, s * 10.4, D1 + 0.4, 8, 'cabin'); });
+  if (!ias) y.plat(sym([[-27, 10], [-38, 10]]), D2 + 0.1, { rail: 'open' }); if (!ias) two((s) => { for (const x of [-27.6, -32.4, -37.4]) g.tube([x, s * 9.5, z(y, x, s * 9.5)], [x, s * 9.5, D2], 0.17, 0.17, S, 6); });
+  two((s) => { bracket(y, 15, s * 6.6, 19.6, 3.2, 2.4, 15, 2.6, s * 3); y.fit('slq32v3', 15, s * 6.6, 19.6, s * half); for (const x of [12.6, 15.4]) y.seat('srboc', x, s * 6.1, D2 + 0.05, 0.5, s * half); y.seat('wsc3', 28.4, s * 4.4, D3 + 0.1, 0.5, s * half); y.light(33.6, s * 4, D2); y.light(-12, s * 4.6, D3); whip(y, 38, s * 1.4, D2, 9, s); whip(y, -36.6, s * 3.4, D2, 9, s); cans(y, 24, s * 8.6, D1, 4); if (!ias) { cans(y, -47, s * 8.4, D1, 2); y.craft(-46, s * 10.4, D1 + 0.4, 8, 'cabin'); } });
   y.fit('sps67', -22.2, 0, 33.6, Math.PI); two((s) => y.fit('ssr1', -18.6, s * 0.7, 30.6)); y.fit('urn25', -19.4, 0, 38);
-  const f = y.z(-108) + 0.06; heliDeck(y, -108, f, 7.4, hex(0xd4d1c4)); y.crane(-138.4, 0, 6.6, 3.8, -130, 0, 13); hullNo(y, '67', 122, 7.4, 2.6); hullNo(y, '67', -132, 3.6, 1.6, false);
+  const f = y.z(-108) + 0.06; if (!ias) { heliDeck(y, -108, f, 7.4, hex(0xd4d1c4)); y.crane(-138.4, 0, 6.6, 3.8, -130, 0, 13); } hullNo(y, '67', 122, 7.4, 2.6); hullNo(y, '67', -132, 3.6, 1.6, false);
   y.fit('discone', 121, 0, y.z(121) - 0.05);
 }
 const z = (y: Slip, x: number, yy: number) => y.floor(x, yy, D2 - 0.5) - 0.1;
@@ -76,4 +77,4 @@ function h44(c: ShipClass) {
   y.arm(DE); two((s) => { y.rafts([48, 52], 11.6, d1); y.cowl(-62, s * 6, 1.3, 0.4); y.cowl(86, s * 14, 1.4, 0.5); y.shroom(110, s * 8, 0.8, 0.45); y.shroom(-92, s * 18, 0.9, 0.5); }); y.breakwater(117, 9, 1.3); y.cables(132, 161, 2, 2, 1.1, true); y.anchor(158, 7.8, true, 1.4); y.dress(-160, 126, 70, [[-138, 0, 18]]); return y;
 }
 const e = (f: Entry['f'], funnels: V3[], paint: string): Entry => ({ f, paint, funnels });
-export const REFIT_DESIGN: Record<string, Entry> = { montana: e(montana, [[9.6, 0, 28.7], [-14, 0, 27.6]], 'USA'), montana84: e(montana, [[9.6, 0, 28.7], [-14, 0, 27.6]], 'usn80'), h44: e(h44, [[9, 0, 28.8], [-21.8, 0, 27.8]], 'Germany') };
+export const REFIT_DESIGN: Record<string, Entry> = { montana: e(montana, [[9.6, 0, 28.7], [-14, 0, 27.6]], 'USA'), montana84: e(montana, [[9.6, 0, 28.7], [-14, 0, 27.6]], 'usn80'), montanaias: e(montana, [[9.6, 0, 28.7], [-14, 0, 27.6]], 'usn80'), h44: e(h44, [[9, 0, 28.8], [-21.8, 0, 27.8]], 'Germany') };

@@ -4,6 +4,7 @@ import { PLANES } from './planedefs.ts';
 import { SHEDS } from './sheds.ts';
 import type { Shed } from './sheds.ts';
 import { AMPH_DECKS } from './ships_amph.ts';
+import { NEVER_DECKS } from './ships_never.ts';
 import './plans.ts';
 import { PLANS, deckOf, shedOf } from './shipplan.ts';
 import type { Flight, Plane } from './air.ts';
@@ -66,7 +67,7 @@ export const DECKS: Record<string, DeckSpec> = {
     helo: [{ x: -105, y: 9, r: 0, t: 'ka27' }, { x: -125, y: 0, r: 0, t: 'ka27' }], park: [{ x: 36, y: 1.6, r: 0, t: 'yak38' }, ...[-75, -84, -93, -102].map((x): Spot => ({ x, y: -11.6, r: 1.25, t: 'yak38' }))],
     hangar: { z: 7.4, x0: -96, x1: 60, half: 11.4, rows: [-6.8, 0, 6.8], lane: 3.4, step: 13.4, r: 0 },
   },
-  ...AMPH_DECKS,
+  ...AMPH_DECKS, ...NEVER_DECKS,
   shokaku: {
     z: 14.3, lane: 0, edge: sym([[-124.8, 11.4], [-119, 12.3], [-57, 12.7], [-47, 14], [48, 14], [59, 12.4], [100, 10], [117.4, 9]]), lanes: [6.4, 3, -5, 9], launch: [{ x: -4, y: 0, r: 0, run: 126 }], land: { x: -98, y: 0, r: 0, run: 58 }, helo: [], lifts: [{ x: -21, y: 0, l: 13.1, w: 13 }, { x: 41, y: 0, l: 12.8, w: 16 }, { x: -85.2, y: 0, l: 13.2, w: 13 }],
     park: [...rows([-114.5, -103.6], [-5.6, 5.6], 'kate'), ...rows([-92, -80.2], [-7.6], 'val'), ...rows([-67, -56.4, -45.8, -35.2], [-8], 'zero')],
