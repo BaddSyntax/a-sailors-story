@@ -4,7 +4,7 @@ import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { PAINT } from './mounts.ts';
 import { dome } from './mounts_mod.ts';
-import { circle, crt, lattice, panel, pit, whip, windows } from './hulls_mod.ts';
+import { circle, crt, lattice, panel, pit, whip } from './hulls_mod.ts';
 import { BOOT, DK, RED, WHITE, quad, two } from './kit.ts';
 import type { Entry } from './kit.ts';
 import { DECKS } from '../sim/deck.ts';

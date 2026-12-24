@@ -193,7 +193,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'deck', title: 'Flying from a carrier', about: 'Wind over the deck, standing patrols, a strike and getting them back.', minutes: 5, ship: 'nimitz', make: sea('Flying from a carrier', [you('nimitz', 15), mark('kashin', 30000, 175000, 200, 12), spare]),
+    id: 'deck', title: 'Flying from a carrier', about: 'Wind over the deck, standing patrols, a strike and getting them back.', minutes: 5, ship: 'nimitz86', make: sea('Flying from a carrier', [you('nimitz86', 15), mark('kashin', 30000, 175000, 200, 12), spare]),
     steps: [
       { text: 'Your weapons are your aircraft. Press Air ops.', why: 'A carrier fights from far away. She should never see the ship she is sinking.', at: ['#airb'], done: (c) => c.panel === 'air', act: (c) => { c.panel = 'air'; } },
       { text: 'Under Keep up, press AEW.', why: 'That is a standing order: one Hawkeye radar aircraft in the air at all times, relieved when its fuel runs low. The radar on your mast sees only to the horizon; hers sees for hundreds of kilometres.', at: ['.airp [data-v=aew]', '#airb'], done: (c) => c.s.std.aew, act: (c) => { c.s.std.aew = true; c.s.std.next = 0; } },

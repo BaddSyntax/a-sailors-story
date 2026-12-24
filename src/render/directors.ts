@@ -19,11 +19,11 @@ type P = readonly number[];
 /** Parts that tip: pivot x and z in the turning part, and which pieces go with it, by their lower and upper corner. */
 const hi = (z: number) => (a: P) => a[2] >= z, front = (x: number, z: number) => (a: P) => a[0] >= x || a[2] >= z;
 const TIP: Record<string, [number, number, (a: P, b: P) => boolean, number?]> = {
-  mk37: [-0.1, 3.05, hi(2.15)], mk37fd: [-0.1, 3.2, hi(2.25)], mk37_25: [-0.1, 2.95, (a) => a[2] >= 2.4 || (a[0] >= 0.1 && a[2] >= 2.1)], mk33: [0, 2.7, hi(1.95)], mk51: [0.05, 0.5, hi(0.45)], mk56: [0.8, 1.55, (a) => a[0] >= 0.58], mk57: [0, 0.95, hi(0.28)], mk63: [0.1, 0.55, front(0.35, 0.45)], mk46: [0, 0.7, hi(0.35)],
+  mk37: [-0.1, 3.05, hi(2.15)], mk37fd: [-0.1, 3.2, hi(2.25)], mk37_25: [-0.1, 2.95, (a) => a[2] >= 2.4 || (a[0] >= 0.1 && a[2] >= 2.1)], mk33: [-0.1, 2.65, hi(1.95)], mk51: [0.05, 0.5, hi(0.45)], mk56: [0.8, 1.55, (a) => a[0] >= 0.58], mk57: [0, 0.95, hi(0.28)], mk63: [0.1, 0.55, front(0.35, 0.45)], mk46: [0, 0.7, hi(0.35)],
   spg49: [0, 2.45, hi(0.7)], spw2: [0, 0.75, front(0.35, 0.35)], spq5: [0, 2.5, hi(1.15)], spg51: [0, 0.95, (a) => a[0] >= -0.15 || (a[0] > -0.45 && a[2] >= 0.45)], spg53: [0.05, 2.7, (a) => a[2] >= 2.2 || (a[0] >= 0.25 && a[2] >= 1.7)], spg55: [0, 2.1, (a, b) => (a[0] >= 0.15 || a[2] >= 1.05) && b[2] > 1.4], spg60: [0, 1.65, front(0.5, 1.05)], spg62: [0, 0.75, front(-0.12, 0.45)],
   mk95: [0, 0.95, hi(0.35)], mk115: [0.05, 1.2, hi(0.78)], mk35: [-0.05, 0.75, front(0.05, 0.35)], headlight: [0, 2.6, front(-0.05, 1.6), 70], peelgroup: [0, 2.5, front(-0.2, 1.1), 70],
   owlscreech: [0, 1.45, hi(0.4)], hawkscreech: [0, 1.45, hi(0.55)], kitescreech: [0, 1.8, hi(0.55)], muffcob: [0, 1.15, hi(0.35)], drumtilt: [0, 0.95, hi(0.25)], basstilt: [0, 1.35, hi(0.45)], hotflash: [0, 1.5, hi(0.95)], puma: [0, 1.1, hi(0.6)], sunvisorb: [0, 1.2, hi(0.28)], tinman: [0, 0.75, hi(0.28)], teeplinth: [0, 0.95, hi(0.65)],
-  t285: [-0.1, 2.2, hi(2.05)], t275: [0.1, 0.9, (a, b) => a[0] >= -0.05 && Math.min(Math.abs(a[1]), Math.abs(b[1])) > 0.75 && a[2] < 1.55], t282: [0.1, 1.2, hi(1.05)], t283: [0, 0.85, hi(0.65)], mk6m: [0.6, 0.95, (a) => a[0] >= 0.25], crbf: [0.8, 1, (a) => a[0] >= 0.65 && a[2] > 0.5], mrs3: [0.4, 1, (a) => a[0] >= 0.25],
+  t285: [-0.1, 2.2, hi(2.05)], t275: [0.1, 0.9, (a, b) => a[0] >= -0.05 && Math.min(Math.abs(a[1]), Math.abs(b[1])) > 0.75 && a[2] < 1.55], t282: [0.2, 1.2, hi(1.05)], t283: [0, 0.85, hi(0.65)], mk6m: [0.6, 0.95, (a) => a[0] >= 0.25], crbf: [0.8, 1, (a) => a[0] >= 0.65 && a[2] > 0.5], mrs3: [0.4, 1, (a) => a[0] >= 0.25],
   t901: [0, 2.1, (a, b) => a[2] >= 0.75 && b[0] > -0.7 && !(a[0] > -0.6 && a[2] < 0.9), 60], t910: [0, 1.3, (a, b) => a[2] >= 0.3 && b[2] > 0.95], t911: [0, 1.3, (a, b) => a[2] >= 0.35 && b[2] > 0.95], msp500: [0, 0.55, hi(0.22)], stir: [-0.15, 1.95, hi(0.9)], stir240: [-0.2, 2.55, hi(1.2)], stir12: [-0.35, 1.6, hi(0.95)], m45: [0, 2.6, (a) => a[2] >= 2.05], lirod: [-0.1, 0.75, hi(0.25)], mirador: [0, 0.9, hi(0.5)], gsa9: [0, 0.7, hi(0.25)],
   drbc31: [0, 2.6, front(0.25, 2.05)], drbc32: [-0.15, 1.95, (a) => a[2] >= 1.55 || (a[0] >= 0 && a[2] >= 1.15)], castor: [0, 1.05, hi(0.35)], drbr51: [0, 2.4, hi(0.5), 75], rtn10: [-0.15, 0.75, front(0.25, 0.4)], rtn20: [-0.2, 0.9, front(0.05, 0.45)], rtn30: [0, 1.2, hi(0.28)], st1802: [0, 1.05, front(0.35, 0.75)],
   ceros: [0, 1.1, (a, b) => a[2] > 0.55 && !(a[1] * b[1] > 0 && Math.min(Math.abs(a[1]), Math.abs(b[1])) > 0.25 && Math.max(Math.abs(a[1]), Math.abs(b[1])) < 0.65)], nlv200: [0, 0.8, (a, b) => a[2] >= 0.19 && !(a[2] < 0.35 && a[0] < 0 && (b[2] < 0.5 || Math.min(Math.abs(a[1]), Math.abs(b[1])) > 0.55))], elm2221: [0, 0.85, front(0.25, 0.4)],
@@ -62,13 +62,13 @@ const fits = (id: string, a: Aim) => !a.w || (a.use !== 'sam' && a.use !== 'ssm'
 /** Turning and tipping speed, rad/s: heavy rangefinder houses are slow, illuminators quick. */
 export const speedOf = (id: string) => { const g = GEARS[id]; if (!g) return 0.7; const m = usesOf(id)[0] === 'main'; return g.w > 7 ? 0.14 : m ? 0.25 : g.w > 3.5 ? 0.5 : g.year < 1950 ? 0.6 : 1.1; };
 
-/** Directions the ship's own structure hides from a set, in steps of 10 degrees clockwise from the bow. A slim mast does not count. */
+/** Directions the ship's own structure hides from a set, in steps of 10 degrees clockwise from the bow. A slim mast or a platform overhead does not count. */
 export function blindOf(s: { x: number; y: number; z: number }, hull: number[], tall = 1.6): boolean[] {
   const N = 36, bad = new Array<boolean>(N).fill(false), z = s.z + tall;
   for (let i = 0; i < hull.length; i += 9) {
     if (Math.max(hull[i + 2], hull[i + 5], hull[i + 8]) < z + 0.4) continue; let lo = 9, hi = -9, near = 1e9, top = -1e9, a0 = 0;
     for (let j = 0; j < 9; j += 3) { const dx = hull[i + j] - s.x, dy = hull[i + j + 1] - s.y, d = Math.hypot(dx, dy); let a = Math.atan2(-dy, dx); if (!j) a0 = a; a = a0 + wrap(a - a0); lo = j ? Math.min(lo, a) : a; hi = j ? Math.max(hi, a) : a; near = Math.min(near, d); top = Math.max(top, hull[i + j + 2]); }
-    if (near < 1.8 || near > 70 || (top - z) / near < 0.12 || hi - lo > 2.4) continue; for (let q = Math.floor(lo / (6.28319 / N)); q <= Math.floor(hi / (6.28319 / N)); q++) bad[((q % N) + N) % N] = true;
+    if (near < 1.8 || near > 70 || (top - z) / near < 0.12 || (Math.min(hull[i + 2], hull[i + 5], hull[i + 8]) - z) / near > 0.5 || hi - lo > 2.4) continue; for (let q = Math.floor(lo / (6.28319 / N)); q <= Math.floor(hi / (6.28319 / N)); q++) bad[((q % N) + N) % N] = true;
   }
   const at = (i: number) => bad[((i % N) + N) % N]; return bad.map((b, i) => b && !((!at(i - 1) && !at(i + 1)) || (!at(i - 1) && !at(i + 2)) || (!at(i - 2) && !at(i + 1))));
 }
@@ -76,6 +76,15 @@ const hidden = (blind: boolean[] | undefined, brg: number) => !!blind && blind[M
 
 /** Nearest bearing to `brg` that the set can see. */
 export function clearOf(blind: boolean[] | undefined, brg: number) { if (!hidden(blind, brg)) return brg; for (let d = 0.05; d < Math.PI; d += 0.05) for (const s of [1, -1]) if (!hidden(blind, brg + s * d)) return brg + s * d; return brg; }
+
+/** At rest no director stares into a funnel or a tower: one of a pair turns to the open side, one on the middle line looks the other way. */
+export function settle(spins: Spin[], hull: number[]) {
+  for (const s of spins) {
+    if (s.kind !== 'track' || !s.gear || !usesOf(s.gear).length) continue; const blind = blindOf(s, hull), at = (brg: number) => [-0.1745, 0, 0.1745].filter((d) => hidden(blind, brg + d + 0.01)).length, own = -s.rest; if (at(own) < 2) continue;
+    if (spins.some((o) => o !== s && o.gear === s.gear && Math.abs(o.x - s.x) < 0.5 && Math.abs(o.z - s.z) < 0.5 && Math.abs(o.y - s.y) > 2)) { for (let d = 0.1; d < Math.PI; d += 0.1) { const b = [own + d, own - d].find((q) => !at(q)); if (b !== undefined) { s.rest = -wrap(b); break; } } }
+    else if (!at(own + Math.PI) && [-0.35, 0.35].some((d) => hidden(blind, own + d + 0.01))) s.rest = wrap(s.rest + Math.PI);
+  }
+}
 
 export interface Tracker { s: Spin; blind?: boolean[]; /** target it is on, to stay with it */ on?: string }
 /** Share the targets out among the directors: each takes the most pressing job it can do and can see, and they spread over the targets before doubling up. */
