@@ -2,7 +2,8 @@ import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import { glaze, slab } from './hulls_escort.ts';
-import { sovremennyy, udaloy } from './hulls_soviet.ts';
+import { sovremennyy, udaloy } from './hulls_rus.ts';
+import { nanuchka } from './hulls_rus3.ts';
 import { dome } from './mounts_mod.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
@@ -77,36 +78,14 @@ function nimitz(c: ShipClass) {
   return y;
 }
 
-function longbeach(c: ShipClass) {
-  const p = PAINT.usn80, y = new Yard(c, p, hex(0x535b60), K.DECK), g = y.g;
-  y.hull(hex(0x7f888d), BOOT, RED, 0.4, 7, 3); y.rails(-106, 106, 2.3); mountsBase(y, (w) => (w === 'phalanx' ? -1.7 : w === 'sm2er' ? -2.3 : 0));
-  y.tier(43, 75, 6.6, 4.4, 6.3, 9.9, { ch: 1.6 }); y.tier(33, 48, 6.4, 5.4, 6.3, 12.4, { ch: 1.4 }); y.tier(33, 41, 4.4, 4.2, 12.4, 14.8, { ch: 1 }); dish(y, 37, 0, 14.8, 1.8, 0, 4.2); dish(y, 43.6, 0, 12.4, 1.8, 0, 3.4);
-  // The block bridge.
-  y.tier(1, 34, 8.4, 6.6, 6.3, 9.6, { ch: 1.4 }); y.tier(-1, 28, 6.6, 6.4, 9.6, 14.2, { ch: 1.2 }); g.prism([[4.4, -5.6], [22.6, -5.6], [22.6, 5.6], [4.4, 5.6]], 14.2, 18, p.steel, p.roof); g.prism([[3.6, -7.6], [23.4, -7.6], [23.4, 7.6], [3.6, 7.6]], 18, 29.4, shade(p.steel, 1.04), p.roof, K.STEEL); y.tier(16, 25.4, 8.6, 7.8, 17, 19.6, { ch: 1 }); windows(y, 18, 25.3, 7.8, 18.2); both((s) => { g.box(13.5, s * 7.65, 20.2, 17.6, 0.12, 8.2, shade(p.steel, 0.93), p.roof); g.box(8.6, s * 7.72, 20.6, 7.6, 0.1, 7.2, shade(p.steel, 1.1), p.roof); }); g.box(23.46, 0, 20.4, 0.12, 13.4, 7.8, shade(p.steel, 0.92), p.roof);
-  y.coam([[3.6, -7.6], [23.4, -7.6], [23.4, 7.6], [3.6, 7.6]], 29.4, 1); y.tier(6, 20.6, 4.4, 4.2, 29.4, 32, { ch: 1 }); dish(y, 18.8, 0, 32, 1.7, 0, 3); dish(y, 13, 0, 32, 1.7, 0, 5.4); lattice(y, 8.4, 0, 32, 46, 1.7, 0.9, 3); panel(y, 8.8, 0, 47, 5, 5.2, 0.3); y.mast(6.6, 42, 56, [[45, 4.4], [51, 2.6]], 0);
-  // Low midships run, ASROC, then the after group.
-  y.tier(-40, 0, 7.4, 7.4, 6.3, 9.8, { ch: 1.6 }); y.tier(-66, -40, 7.6, 7.8, 6.3, 10.2, { ch: 1.6 }); y.tier(-62, -40, 5.2, 5.6, 10.2, 14.3, { ch: 1.4 }); y.tier(-52, -41, 3.6, 3.6, 14.3, 18.6, { ch: 1 }); lattice(y, -45, 0, 18.6, 31, 1.7, 0.9, 3); panel(y, -44.6, 0, 32, 7.4, 4.3, 0.2, 0.5); y.mast(-46.4, 26, 40, [[31, 3.4]], 0); g.box(-9.5, 0, 9.8, 1.4, 1.4, 6.5, p.steel, p.roof);
-  both((s) => { boats(y, 10, s * 9.2, 6.4, 9); boats(y, -24, s * 5, 9.8, 8); boats(y, -49, s * 8.8, 6.4, 7.5); crt(y, -31, s * 5.6, 9.8); crt(y, 28.6, s * 5.2, 9.6); dome(g, -34, s * 3.4, 9.8, 1, 1.2, WHITE); g.box(2, s * 8.4, 9.6, 1.8, 1.4, 2.4, p.steel, p.roof); whip(y, 48, s * 4.8, 12.4, 11); whip(y, -38, s * 6.2, 9.8, 11); y.raft(30, s * 7.4, 9.8); for (let i = 0; i < 6; i++) g.tube([-13 + i * 1.8, s * 6.6, 10.3], [-11.9 + i * 1.8, s * 6.6, 10.3], 0.4, 0.4, WHITE, 10); });
-  heliDeck(y, -94, 6.36, 6); digits(g, '9', 101, 0, 9.62, 3, WHITE); y.anchors(88, 100, 1.2, 1.6, 0.8); y.breakwater(86, 4, 1);
-  y.clutter(-104, 104, 46, [[79, 0, 9], [52, 0, 12], [15, 0, 32], [-30, 0, 34], [-94, 0, 11], [-80, 4, 6], [-80, -4, 6], [-69, 4, 6], [-69, -4, 6], [94, 0, 7]]); y.flag('USA', -47.4, 36, 2.8); return y;
-}
-
 
 export const masts = (y: Yard, list: [number, number, number, number][], z: number) => { for (const [x, yy, r, h] of list) { y.g.tube([x, yy, z], [x, yy, z + h], r, r * 0.75, shade(y.p.steel, 1.35), 9); y.g.tube([x, yy, z + h], [x, yy, z + h + 0.5], r * 0.6, r * 0.45, y.p.dark, 7); } };
 const SOVDECK = hex(0x74483c);
-function nanuchka(c: ShipClass) {
-  const p = PAINT.ussr, y = new Yard(c, p, SOVDECK, K.DECK), g = y.g;
-  y.hull(hex(0x8697a0), BOOT, RED, 0.15, 3.6, 0.6); y.rails(-29, 28, 1.8); mountsBase(y, (w) => (w === 'san4' ? -2.4 : w === 'ru57t' ? -2 : 0));
-  y.tier(-20, 14, 3.1, 2.6, 2.9, 5.2, { ch: 0.7 }); y.tier(-4.6, 13.2, 2.8, 2.2, 5.2, 7.5, { ch: 0.8 }); windows(y, 7, 13.1, 2.2, 6.1, 0.65); y.tier(-3.4, 6.4, 2.1, 1.9, 7.5, 9.6, { ch: 0.6 }); g.cyl(0.9, 0, 9.4, 10.4, 1.5, 1.5, p.steel, p.roof); dome(g, 0.9, 0, 10.4, 1.65, 3.6, shade(WHITE, 1.04), 22); g.cyl(5.4, 0, 7.5, 9.4, 0.9, 0.85, p.steel, p.roof); dish(y, 5.4, 0, 9.2, 0.95, 0, 0.6);
-  lattice(y, -3.2, 0, 7.5, 17, 1, 0.45, 5); y.mast(-3.2, 16, 21, [[17.4, 2.2], [13.6, 2.6]], 0); g.box(-2.4, 0, 18.3, 0.4, 3, 0.5, WHITE, WHITE, K.CANVAS); both((s) => { panel(y, -3.8, s * 1.8, 14.2, 1.8, 0.9, 0.2, 0.3 * s); dome(g, -7.6, s * 1.6, 5.2, 0.55, 0.7, WHITE); });
-  g.cyl(-18.4, 0, 5.2, 7.2, 0.8, 0.7, p.steel, p.roof); g.cyl(-18.4, 0, 7.2, 8.4, 0.95, 0.95, WHITE, WHITE, K.CANVAS, 0.85); g.box(-11.4, 0, 5.2, 5.4, 3.4, 0.9, p.steel, shade(p.roof, 0.9)); for (const x of [-13, -11.4, -9.8]) g.box(x, 0, 6.1, 0.9, 2.8, 0.1, DK, DK, K.GRATE); both((s) => { crt(y, -16.4, s * 2.2, 5.2); y.raft(-8.6, s * 4.4, 3); y.raft(-13, s * 4.4, 3); whip(y, -10, s * 2.6, 5.2, 8); whip(y, 11, s * 1.7, 7.5, 7); for (const x of [-24, -18, -12]) g.tube([x, s * 5.6, 1.1], [x, s * 5.9, 1.05], 0.35, 0.35, DK, 10, K.DARK); }); boats(y, -14.6, 4.2, 3, 4.6); y.light(8, 1.6, 7.5);
-  y.anchors(21, 25.5, 0.7, 0.9, 0.45); y.clutter(-28, 26, 16, [[18.2, 0, 4], [5.6, 4.3, 7], [5.6, -4.3, 7], [-4, 0, 17], [-24.2, 0, 4]]); y.flag('USSR', -4.6, 15.6, 1.3); return y;
-}
 
 
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 export const FLEET_MOD: Record<string, Entry> = {
-  nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, longbeach: { f: longbeach, paint: 'usn80', funnels: [] },
-  sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-13.8, 0, 17.4]] },
-  udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.8, 2.7, 17.6], [-0.8, -2.7, 17.6], [-21.3, 2.7, 16.6], [-21.3, -2.7, 16.6]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
+  nimitz: { f: nimitz, paint: 'usn80', funnels: [] }, 
+  sovremennyy: { f: sovremennyy, paint: 'ussr', funnels: [[-11.8, 0, 17.4]] },
+  udaloy: { f: udaloy, paint: 'ussr', funnels: [[-0.4, 3.2, 17.6], [-0.4, -3.2, 17.6], [-20.6, 3.2, 16], [-20.6, -3.2, 16]] }, nanuchka: { f: nanuchka, paint: 'ussr', funnels: [[-27, 0, 1.2]] },
 };
