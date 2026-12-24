@@ -29,6 +29,14 @@ export const FLEET_AMPH: Record<string, ShipClass> = {
     radar: [r('SPS-67 surface search', 48, 44), r('Mk 95 illuminators', 30, 32, true)], airR: 420, ecm: 0.45, chaff: 48, decoys: 6, defense: 4, noise: 1.05, smoke: false,
     mounts: [at('ssparrow', 25.5, -12.4, 27.6, 0, 140, 'sam'), at('ssparrow', -131.4, 0, 16.2, 180, 100, 'sam'), at('phalanx', 32.4, -12.4, 24.2, 10, 140, 'ciws'), ...pair('phalanx', -121, 12.8, 16.4, 125, 'ciws', 150)],
   }, US),
+  america: build({
+    id: 'america', name: 'USS America', cls: 'America class', role: 'Assault ship', nation: 'USA', era: 'Modern', type: 'CV', year: 2014,
+    blurb: 'An assault ship for aircraft alone. The dock of the ships before her made way for a longer hangar, workshops and far more aviation fuel, so that Ospreys and Lightnings can take the Marines far inland; a landing craft cannot use her at all.',
+    L: 257, B: 32.3, T: 8.7, std: 34000, full: 45000, speed: 22, power: '70,000 shp, 2 gas turbines, 2 shafts', crew: 1059, range: '9,500 nm at 20 kts', air: [['mv22', 12], ['f35b', 10], ['ch53e', 4], ['mh60s', 2]],
+    ...none, tds: 0.2, hull: form({ bow: 0.34, run: 0.2, stern: 0.95, swl: 0.84, z: [15.6, 15.6, 17], full: 3.6, flare: 0.42 }), citadel: [-66, 66], superstr: [-120, 118, 15, 24], eye: 33, top: 54, turn: 800, accel: 0.055, deckBeam: 18,
+    radar: [r('SPS-67 surface search', 48, 44), r('SPQ-9B fire control', 38, 46, true), r('Mk 95 illuminators', 30, 32, true)], airR: 450, ecm: 0.55, chaff: 48, decoys: 8, defense: 5, noise: 0.95, smoke: false,
+    mounts: [at('ssparrow', 26, -13, 27.6, 0, 140, 'sam'), at('ssparrow', -131.4, 0, 16.2, 180, 100, 'sam'), at('ram', 33, -13, 24.2, 10, 140, 'ram'), at('ram', -121, 12.8, 16.4, -150, 125, 'ram'), at('phalanx', -121, -12.8, 16.4, 150, 125, 'ciws'), at('phalanx', -38, -13, 27.6, 180, 130, 'ciws'), ...pair('us50t', 114, 15, 17.2, 80, 'hmg', 60), ...pair('us50t', -100, 16.6, 17.4, 80, 'hmg')],
+  }, { ...US, hmg: '.50 cal guns' }),
   whidbey: build({
     id: 'whidbey', name: 'USS Whidbey Island', cls: 'Whidbey Island class', role: 'Dock landing ship', nation: 'USA', era: 'Cold War', type: 'AK', year: 1985,
     blurb: 'Drawn round four air-cushion landing craft. The dock runs three quarters of her length, and everything else is stacked at the bow end.',
@@ -141,6 +149,13 @@ export const AMPH_DECKS: Record<string, DeckSpec> = {
     launch: [{ x: -57, y: 9.6, r: 0, run: 168 }], land: { x: -100, y: 9.6, r: 0, run: 60 }, lifts: [{ x: -58.5, y: -23, l: 15.2, w: 10.4 }, { x: -14, y: 23, l: 15.2, w: 10.4 }],
     helo: [{ x: 94, y: -9.4, r: 0, t: 'sh60' }, { x: 113, y: -1.6, r: 0, t: 'sh60' }], park: [...[47, 57.5, 68, 78.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' })), ...[-76, -86.5, -97, -107.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' }))],
     hangar: { z: 10.6, x0: -100, x1: 0, half: 12, rows: [-7, 7], lane: 0, step: 14.4, r: 0 },
+  },
+  // Ospreys and Stallions stand on nine spots along the port side. Lightnings are parked along the island side, roll between the two rows, and settle on the starboard quarter or near the bow.
+  america: {
+    z: 19, lane: -0.8, edge: sym([[-128.4, 9.4], [-117, 9.4], [-116, 17.6], [120, 17.6], [126, 13.6], [128.4, 9.4]]), sto: true, lanes: [1.6, -2.4, 4, 7, 10], walls: [{ x: -4, y: -13, l: 76, w: 7.8 }], pads: [[-79, -12.2], [-101, -12.2], [106, -12.2]].map(([x, y]): Spot => ({ x, y, r: 0, t: 'f35b' })),
+    launch: [{ x: -57, y: -0.8, r: 0, run: 168 }], land: { x: -100, y: -0.8, r: 0, run: 60 }, lifts: [{ x: -58.5, y: -24.2, l: 15.2, w: 13 }, { x: -14, y: 24.2, l: 15.2, w: 13 }],
+    helo: [[111, 'ch53e'], [83, 'mv22'], [61, 'mv22'], [39, 'mv22'], [17, 'mv22'], [-42, 'mv22'], [-64, 'mv22'], [-86, 'mv22'], [-112, 'ch53e']].map(([x, t]): Spot => ({ x: x as number, y: 12, r: 0, t: t as string })), park: [[55, -12], [71.5, -12], [88, -12]].map(([x, y]): Spot => ({ x, y, r: 0, t: 'f35b' })),
+    hangar: { z: 10.6, x0: -112, x1: 34, half: 12.4, rows: [-6.6, 6.6], lane: 0, step: 23, r: 0 },
   },
   ocean: {
     z: 16.6, lane: 6, edge: sym([[-101.4, 6.6], [-93, 6.6], [-92, 14.6], [66, 14.6], [84, 12], [97, 7.4], [100, 5]]), lanes: [4, 8, 1, 10], walls: [{ x: 6, y: -11.2, l: 62, w: 6.6 }], launch: [{ x: -60, y: 5, r: 0, run: 120 }], land: { x: -90, y: 5, r: 0, run: 60 }, lifts: [{ x: 50, y: -8.6, l: 16.8, w: 9.8 }, { x: -46, y: -8.6, l: 16.8, w: 9.8 }],

@@ -26,6 +26,7 @@ const dv = (craft: string, xs: number[], y: number, z: number): Davit[] => xs.fl
 export const AMPH: Record<string, Amph> = {
   tarawa: { dock: { at: 'stern', x: -125, half: 11.4, z: 0.4, top: 9.6, deep: 60 }, stock: [['lvtp7', 12], ['lcac', 1], ['lcu', 2]], davits: [], troops: 1903, sink: 2.4 },
   wasp: { dock: { at: 'stern', x: -126.5, half: 7.9, z: 0.4, top: 10, deep: 80 }, stock: [['lvtp7', 12], ['lcac', 3]], davits: [], troops: 1873, sink: 2.4 },
+  america: { stock: [], davits: [], troops: 1687, sink: 0 },
   whidbey: { dock: { at: 'stern', x: -91, half: 7.7, z: 0.3, top: 9.6, deep: 100 }, stock: [['lvtp7', 8], ['lcac', 4]], davits: [], troops: 440, sink: 1.9 },
   austin: { dock: { at: 'stern', x: -85, half: 7.6, z: 0.4, top: 8.6, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 930, sink: 2.2 },
   sanantonio: { dock: { at: 'stern', x: -102, half: 7.8, z: 0.4, top: 9.8, deep: 57 }, stock: [['lvtp7', 14], ['lcac', 2]], davits: [], troops: 800, sink: 2 },
@@ -37,6 +38,11 @@ export const AMPH: Record<string, Amph> = {
   alligator: { dock: { at: 'bow', x: 52, half: 2.4, z: 0.9, top: 6, deep: 50, doors: true }, stock: [['btr60', 14]], davits: [], troops: 300, sink: 0.7 },
   fearless: { dock: { at: 'stern', x: -77.5, half: 7.4, z: 0.4, top: 7.6, deep: 54 }, stock: [['lcm9', 4]], davits: dv('lcvp', [2, 15], 10.6, 11), troops: 400, sink: 2.2 },
   ocean: { stock: [], davits: dv('lcvp', [-50, -34], 14.8, 7.4), troops: 700, sink: 0 },
+  thomaston: { dock: { at: 'stern', x: -76.15, half: 7.3, z: 0.4, top: 7.2, deep: 100 }, stock: [['lcm6', 6], ['lcu', 2]], davits: [], troops: 341, sink: 2.1 },
+  raleigh62: { dock: { at: 'stern', x: -76.4, half: 7.6, z: 0.4, top: 8.4, deep: 51 }, stock: [['lvtp7', 10], ['lcu', 1], ['lcm6', 3]], davits: [], troops: 932, sink: 2.2 },
+  anchorage: { dock: { at: 'stern', x: -82.5, half: 7.6, z: 0.4, top: 7.2, deep: 120 }, stock: [['lvtp7', 12], ['lcu', 3]], davits: [], troops: 376, sink: 2.1 },
+  desoto: { dock: { at: 'bow', x: 62, half: 2.8, z: 0.9, top: 5.6, deep: 60, doors: true }, stock: [['lvt4', 14]], davits: dv('lcvp', [-43, -31], 10.3, 9.2), troops: 634, sink: 0.6 },
+  lsm: { dock: { at: 'bow', x: 29, half: 2.2, z: 0.6, top: 3.1, deep: 38, doors: true }, stock: [['lvt4', 3]], davits: [], troops: 54, sink: 0.4 },
   type071: { dock: { at: 'stern', x: -103, half: 8.6, z: 0.3, top: 9.6, deep: 72 }, stock: [['zbd05', 12], ['type726', 4]], davits: [], troops: 700, sink: 2 },
 };
 
