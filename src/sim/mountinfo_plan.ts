@@ -65,6 +65,7 @@ ru229_20t|Russia|1871|Short guns in the turrets of Russian coast defense ships.
 uk64c|Britain|1871|Muzzle-loading rifle for the broadsides of cruising ships on distant stations.
 uk5_25c|Britain|1881|Small breech-loader for the broadsides of corvettes.
 uk18t uk14t|Britain|1877|Tube through the hull below the waterline, out of reach of enemy shells.
+jp61fix|Japan|1926|Tubes let into the side of the hull under the upper deck, aimed by turning the ship. Given up for trainable mounts that could not blow up the engine rooms.
 uk18s uk21s|Britain|1890|One tube on a turntable on deck, trained by hand.
 it533q|Italy|1942|Four tubes on one turntable, two groups to a ship in the fast Capitani Romani cruisers.
 jp12_45t|Japan|1926|Twin anti-aircraft gun, trained and raised by power but loaded by hand.
