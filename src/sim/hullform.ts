@@ -12,13 +12,13 @@ export interface Station { t: number; x: number; /** half beam at the deck and a
 /** Shares of a full rectangle that a section fills: amidships, at the bow and at the stern, for the finest and the fullest hull of the kind. */
 const FILL: Record<string, [number, number, number, number, number, number]> = {
   bb: [0.86, 0.99, 0.4, 0.9, 0.48, 0.94], pre: [0.8, 0.985, 0.42, 0.86, 0.45, 0.88], cr: [0.78, 0.985, 0.4, 0.92, 0.46, 0.96],
-  dd: [0.72, 0.985, 0.4, 0.92, 0.5, 0.96], mod: [0.7, 0.97, 0.4, 0.84, 0.5, 0.92], tub: [0.8, 0.99, 0.45, 0.92, 0.5, 0.94],
+  dd: [0.72, 0.985, 0.4, 0.92, 0.5, 0.96], mod: [0.7, 0.97, 0.4, 0.84, 0.5, 0.92], tub: [0.8, 0.99, 0.45, 0.92, 0.5, 0.94], box: [0.86, 0.995, 0.4, 0.97, 0.45, 0.97],
 };
 /** Exponent of the superellipse that fills a given share of its rectangle: 1 is a V, 2 a semicircle, 6 a box with rounded bilges. */
 const SHARE: number[] = []; for (let i = 0; i <= 80; i++) { const n = 0.7 * Math.pow(24, i / 80); let a = 0; for (let k = 0; k < 200; k++) a += Math.pow(1 - Math.pow((k + 0.5) / 200, n), 1 / n) / 200; SHARE.push(a); }
 const power = (c: number) => { let i = 1; while (i < 80 && SHARE[i] < c) i++; const f = Math.max(0, Math.min(1, (c - SHARE[i - 1]) / (SHARE[i] - SHARE[i - 1]))); return 0.7 * Math.pow(24, (i - 1 + f) / 80); };
 /** Depth of the hull below water: full amidships, cut away aft to clear the propellers. */
-const keelAt = (L: number, T: number, x: number) => { const u = Math.max(0, Math.min(1, (-x / L - 0.3) / 0.2)); return T * (1 - 0.74 * Math.pow(u, 1.5)); };
+const keelAt = (L: number, T: number, x: number, from = 0.3) => { const u = Math.max(0, Math.min(1, (-x / L - from) / (0.5 - from))); return T * (1 - 0.74 * Math.pow(u, 1.5)); };
 const ROWS = 7, SIN = Array.from({ length: ROWS }, (_, i) => Math.sin(((ROWS - i) / ROWS) * Math.PI / 2));
 
 export class HullForm {
@@ -43,7 +43,7 @@ export class HullForm {
   X(s: { x: number }, z: number) { if (this.o.disc) return s.x * this.round(z); const L = this.plan.dim[0], u = Math.max(0, (s.x / L) * 2 - 0.7) / 0.3, v = Math.max(0, (-s.x / L) * 2 - 0.76) / 0.24; return s.x - (u ? this.stem(z) * u * u : 0) + (v ? this.tail(z) * v * v : 0); }
   /** A round hull is a circle at every depth, smaller toward its flat bottom: radius as a share of that at the waterline. */
   private round(z: number) { return z >= 0 ? 1 : this.out(this.shape(0), -z / this.plan.dim[2]); }
-  keel(x: number) { if (this.o.disc) return this.plan.dim[2]; return Math.max(0.5, keelAt(this.plan.dim[0], this.plan.dim[2], x)); }
+  keel(x: number) { if (this.o.disc) return this.plan.dim[2]; return Math.max(0.5, keelAt(this.plan.dim[0], this.plan.dim[2], x, this.o.form === 'box' ? 0.4 : 0.3)); }
   /** Exponent of the section at x. */
   shape(x: number) { if (this.o.disc) x = 0; const f = FILL[this.o.form], q = (this.s + 1) / 2, mix = (i: number) => f[i] + (f[i + 1] - f[i]) * q, r = x / this.plan.dim[0], u = Math.max(0, Math.min(1, (Math.abs(r) - 0.06) / 0.44)), k = Math.pow(u, 1.4), m = mix(0); return power(m + (mix(r > 0 ? 2 : 4) - m) * k); }
   /** Half breadth below water at a station, as a share of its waterline: u is the depth as a share of the keel's. */

@@ -21,6 +21,7 @@ const has = (re: RegExp, s: string) => re.test(s);
 /** What sort of ship she is, in the words people use. The game's own types are coarser: a minesweeper counts as a boat there. */
 export function sortOfShip(c: ShipClass): string {
   const r = (c.role ?? '').toLowerCase(), t = c.type;
+  if (t === 'AK') { const m = has(/sealift/, r) ? 'Sealift ship' : has(/container ship/, r) ? 'Container ship' : has(/liner$|cruise ship|car ferry|troopship/, r) && !has(/cargo/, r) ? 'Passenger ship' : has(/^((crude )?oil|product) tanker|gas carrier/, r) ? 'Tanker' : !r || has(/^(cargo|coaster|bulk|ore|refrigerated|heavy-lift|car and)|stern trawler/, r) ? 'Cargo ship and trawler' : ''; if (m) return m; }
   if (t === 'SS') return has(/midget/, r) ? 'Midget submarine' : has(/ballistic/, r) ? 'Ballistic missile submarine' : has(/missile/, r) ? 'Cruise missile submarine' : has(/nuclear|reactor/i, c.power) ? 'Nuclear attack submarine' : has(/min(e|ing)/, r) ? 'Minelaying submarine' : 'Submarine';
   if (t === 'CV') return has(/escort|merchant/, r) ? 'Escort carrier' : has(/assault|helicopter|landing/, r) ? 'Helicopter carrier and assault ship' : has(/light|maintenance/, r) ? 'Light carrier' : 'Aircraft carrier';
   if (has(/monitor/, r)) return 'Monitor'; if (has(/coast defen[cs]e|coast battleship/, r)) return 'Coast defence ship';
@@ -34,7 +35,7 @@ export function sortOfShip(c: ShipClass): string {
   if (has(/missile frigate|air defen[cs]e frigate|stealth frigate|helicopter frigate/, r)) return 'Missile frigate'; if (has(/destroyer escort|missile escort/, r)) return 'Destroyer escort'; if (has(/frigate/, r)) return 'Frigate'; if (has(/sloop|escort/, r) && !has(/torpedo/, r)) return 'Sloop and escort';
   if (t === 'DD') return has(/torpedo boat/, r) && !has(/destroyer/, r) ? 'Torpedo boat' : has(/missile|aegis|air defen[cs]e|helicopter/, r) || (c.year > 1975 && !r) ? 'Missile destroyer' : 'Destroyer';
   if (t === 'PT' || has(/torpedo (boat|hydro)/, r)) return 'Torpedo boat'; if (has(/missile (test|range)/, r)) return 'Other naval ship'; if (has(/missile/, r)) return 'Missile boat'; if (has(/gun ?boat|gunboat/, r)) return 'Gunboat'; if (t === 'PG' && !r) return 'Missile boat';
-  if (has(/tender|repair|oiler|tanker|replenish|support|stores|ammunition|tug|salvage|rescue|buoy|hospital/, r)) return 'Tender and supply ship'; return t === 'AK' ? (r ? 'Other naval ship' : 'Merchant ship') : t === 'PG' ? 'Patrol ship and submarine chaser' : TYPE_NAME[t];
+  if (has(/tender|repair|oiler|tanker|replenish|support|stores|ammunition|tug|salvage|rescue|buoy|hospital/, r)) return 'Tender and supply ship'; return t === 'AK' ? 'Other naval ship' : t === 'PG' ? 'Patrol ship and submarine chaser' : TYPE_NAME[t];
 }
 /** Ids of the weapons aboard, read off the plan where there is one, because working out every mount of a thousand ships takes seconds. */
 export function armsOf(c: ShipClass): string[] { const p = PLANS[c.id], s = SUBPLANS[c.id]; return p ? p.guns.map((g) => g[0]) : s ? [...s.torp.map((t) => t[0]), ...(s.guns ?? []).map((g) => g[0]), ...(s.mines ? [s.mines.w] : [])] : [...new Set(c.mounts.map((m) => m.w))]; }

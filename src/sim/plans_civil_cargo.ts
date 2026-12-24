@@ -1,0 +1,111 @@
+import type { Plan } from './shipplan.ts';
+
+/* Cargo ships, 1890 to today, floating at their laden draught. */
+const RED_DECK: [number, number] = [0x523c35, 0x6a3029], GREEN_DECK: [number, number] = [0x47584e, 0x6a3029], OLD_DECK: [number, number] = [0x6f6252, 0x6a3029];
+export const PLANS_CIVIL_CARGO: Plan[] = [
+  {
+    id: 'robin1890', name: 'SS Robin', cls: 'Robin', nation: 'Britain', type: 'AK', role: 'Coaster', year: 1890, paint: 'trader', coat: OLD_DECK, dim: [43.6, 7, 3.4], t: [330, 700], kts: 9.5, power: '152 ihp steam engine, 1 shaft', crew: 12, range: '1,500 nm at 8 kts',
+    blurb: 'A coastal tramp that carried coal, herring and scrap iron round Britain and then for seventy years under the Spanish flag. She lies in London as the last complete steam coaster of her kind.',
+    hull: { form: 'box', z: [0, 2.6, 27, 2.3, 27, 1.1, 82, 1.3, 82, 3.2, 100, 3.9], bow: 'plumb', stern: 'counter', over: 2.4, ent: 0.3, run: 0.34 },
+    parts: [['q', 'house', 8, 25, { w: 0.62, n: 1, h: 2.2 }], ['f', 19.5, 11, 1.7, 1.7, { rake: 0.4 }], ['q', 'house', 45.5, 51.5, { w: 0.6, n: 1, h: 2.4 }], ['h', 46, 51, 0.8, 1, { rail: 1 }], ['q', 'hatch', 30, 43, { w: 0.5, h: 0.9, kind: 'canvas' }], ['q', 'hatch', 58, 78, { w: 0.5, h: 0.9, kind: 'canvas' }], ['q', 'derrick', 55, 55, { top: 11, tm: 15, to: [7, -5] }], ['m', 28.2, 14, 'pole', { yards: [] }], ['q', 'boats', 11, 19, { n: 1, y: 0.68, l: 4.6 }], ['v', [23.4], 0.4, 0.28]],
+    guns: [],
+  },
+  {
+    id: 'riverclyde', name: 'SS River Clyde', cls: 'River Clyde', nation: 'Britain', type: 'AK', role: 'Cargo ship, tramp', year: 1905, paint: 'trader', coat: OLD_DECK, dim: [105.1, 15.2, 6.7], t: [2600, 8100], kts: 10, power: '1,900 ihp triple-expansion engine, 1 shaft', crew: 35, range: '6,000 nm at 9 kts',
+    blurb: 'An ordinary tramp built to carry coal. On 25 April 1915 she was run ashore at V Beach, Gallipoli, with two thousand men in her holds and doors cut in her sides to let them out. She was patched up and traded until 1966.',
+    hull: { form: 'box', z: [0, 5.6, 9, 5.2, 9, 2.7, 38, 2.4, 38, 4.9, 61, 4.9, 61, 2.4, 89, 3, 89, 5.6, 100, 6.4], bow: 'plumb', stern: 'counter', over: 4, ent: 0.26, run: 0.32, ports: 1 },
+    parts: [['q', 'house', 39.5, 50, { w: 0.64, n: 1, h: 2.4 }], ['q', 'house', 54, 60, { w: 0.62, n: 1, h: 2.5 }], ['q', 'house', 55, 60, { w: 0.4, n: 1, h: 2.3, wing: 0.96, open: 1 }], ['f', 46.5, 17.5, 2.7, 2.7, { rake: 0.8 }], ['q', 'hatch', 11.5, 19, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 27, 36, { w: 0.42, kind: 'canvas' }], ['q', 'hatch', 51, 53.4, { w: 0.35, kind: 'canvas' }], ['q', 'hatch', 63, 71, { w: 0.42, kind: 'canvas' }], ['q', 'hatch', 79, 87.5, { w: 0.4, kind: 'canvas' }], ['q', 'derrick', 23, 23, { top: 17, tm: 25, to: [-10, 10] }], ['q', 'derrick', 75, 75, { top: 17, tm: 25, to: [-10, 10] }], ['q', 'boats', 40, 49, { n: 2, y: 0.8, l: 7 }], ['v', [41, 50.8], 0.5, 0.5]],
+    guns: [],
+  },
+  {
+    id: 'hogisland', name: 'SS Quistconck', cls: 'Hog Islander (Design 1022)', nation: 'USA', type: 'AK', role: 'Cargo ship', year: 1918, paint: 'wargrey', coat: OLD_DECK, dim: [122.2, 16.5, 7.5], t: [3700, 11600], kts: 11.5, power: '2,500 shp geared turbine, 1 shaft', crew: 40, range: '10,000 nm at 10 kts',
+    blurb: 'First of 110 cargo ships put together from ready-made plates at Hog Island, the largest shipyard the world had seen. Flat-decked and alike at both ends, she was called ugly by everyone and worked for a generation.',
+    hull: { form: 'box', z: [0, 5, 12, 5, 12, 2.6, 38, 2.6, 38, 5, 62, 5, 62, 2.6, 88, 2.6, 88, 5, 100, 5.2], bow: 'plumb', rake: 1.2, stern: 'cruiser', ent: 0.28, run: 0.3, ports: 1 },
+    parts: [['q', 'house', 39.5, 48, { w: 0.68, n: 1, h: 2.5 }], ['q', 'house', 53.5, 61, { w: 0.72, n: 2, h: 2.5, wing: 0.98, open: 1 }], ['f', 44, 18, 3.4, 3.2], ['q', 'hatch', 14, 21, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 28, 36, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 49, 52.6, { w: 0.36, kind: 'canvas' }], ['q', 'hatch', 64, 72, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 79, 86.5, { w: 0.4, kind: 'canvas' }], ['q', 'derrick', 24.5, 24.5, { top: 17, tm: 26, to: [-9, 10] }], ['q', 'derrick', 37, 37, { y: 0.6, top: 13, to: [-8] }], ['q', 'derrick', 63, 63, { y: 0.6, top: 13, to: [8] }], ['q', 'derrick', 75.5, 75.5, { top: 17, tm: 26, to: [-10, 9] }], ['q', 'boats', 39.5, 47.5, { n: 2, y: 0.82, l: 7 }], ['v', [48.6], 0.5, 0.5]],
+    guns: [],
+  },
+  {
+    id: 'empireliberty', name: 'SS Empire Liberty', cls: 'Empire Liberty', nation: 'Britain', type: 'AK', role: 'Cargo ship', year: 1941, paint: 'wargrey', coat: OLD_DECK, dim: [134.6, 17.4, 8.2], t: [3900, 14100], kts: 11, power: '2,500 ihp triple-expansion engine, 1 shaft', crew: 50, range: '10,000 nm at 10 kts',
+    blurb: 'A plain Sunderland tramp, ten thousand tons at eleven knots on coal, given an Empire name like every wartime British merchantman. The drawings went to America with the shipbuilding mission and the Liberty ship was worked out from her design.',
+    hull: { form: 'box', z: [0, 4.8, 36, 4, 66, 4, 92, 5, 92, 7, 100, 7.6], rake: 5, stern: 'cruiser', ent: 0.27, run: 0.32, ports: 1 },
+    parts: [['q', 'house', 37, 47, { w: 0.86, n: 1, h: 2.5 }], ['q', 'house', 38, 46, { w: 0.6, n: 1, h: 2.4 }], ['q', 'house', 52.5, 59, { w: 0.84, n: 2, h: 2.5, wing: 0.98, open: 1 }], ['f', 43, 18, 3.6, 3.4], ['h', 3, 9, 0.6, 2.4], ['q', 'hatch', 11, 18.6, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 27.4, 35, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 48, 51.4, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 61, 70, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 80, 88, { w: 0.4, kind: 'canvas' }], ['q', 'derrick', 23, 23, { top: 19, tm: 29, to: [-12, 11] }], ['q', 'derrick', 75, 75, { top: 19, tm: 29, to: [-13, 12] }], ['q', 'derrick', 50, 50, { y: 0.5, top: 15 }], ['q', 'boats', 38, 46, { n: 2, y: 0.88, l: 7.3 }], ['v', [46.8, 36.2], 0.5, 0.5], ['r', [25, 73], 0.8]],
+    guns: [],
+  },
+  {
+    id: 'victoryship', name: 'SS American Victory', cls: 'Victory ship (VC2-S-AP2)', nation: 'USA', type: 'AK', role: 'Cargo ship', year: 1945, paint: 'wargrey', dim: [138.7, 18.9, 8.7], t: [4480, 15200], kts: 16.5, power: '6,000 shp geared turbine, 1 shaft', crew: 62, range: '20,500 nm at 15 kts',
+    blurb: 'The faster, stronger successor of the Liberty ship: 531 were built in under two years, with turbines and a hull framed not to crack. American Victory steams today as a museum ship at Tampa.',
+    hull: { form: 'box', z: [0, 6.2, 12, 5.2, 50, 5.5, 78, 6.2, 78, 8.4, 100, 10], rake: 7, stern: 'cruiser', ent: 0.32, run: 0.32, ports: 1 },
+    parts: [['q', 'house', 40, 55, { w: 0.98, n: 1, h: 2.6 }], ['q', 'house', 40.6, 54.6, { w: 0.76, n: 1, h: 2.5 }], ['q', 'house', 47, 54.4, { w: 0.7, n: 1, h: 2.5, wing: 1, open: 1 }], ['f', 45, 20.5, 4.6, 4], ['m', 50.6, 25, 'pole', { yards: [23.5, 3] }], ['g', 'sps53', 49, 0, 1.4], ['q', 'boats', 41, 47, { n: 2, y: 0.84, l: 7.5 }], ['q', 'hatch', 8, 17, { w: 0.34, kind: 'canvas' }], ['q', 'hatch', 27, 36.5, { w: 0.36, kind: 'canvas' }], ['q', 'hatch', 56.5, 65.6, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 71, 77, { w: 0.36, kind: 'canvas' }], ['q', 'hatch', 82, 88.5, { w: 0.3, kind: 'canvas' }], ['q', 'derrick', 22, 22, { top: 24, tm: 34, to: [-14, 13] }], ['q', 'derrick', 38, 38, { y: 0.5, top: 19, to: [-11] }], ['q', 'derrick', 68.4, 68.4, { top: 22, tm: 33, to: [-14, 12] }], ['q', 'derrick', 79.6, 79.6, { y: 0.4, top: 21, to: [12] }]],
+    guns: [],
+  },
+  {
+    id: 'c2ship', name: 'MV Challenge', cls: 'C2 cargo ship', nation: 'USA', type: 'AK', role: 'Cargo ship', year: 1939, paint: 'trader', side: 0x4a5257, coat: RED_DECK, dim: [139.9, 19.2, 7.9], t: [5000, 13900], kts: 15.5, power: '6,000 shp diesels, 1 shaft', crew: 48, range: '13,000 nm at 15 kts',
+    blurb: 'First of the standard fast freighters ordered by the Maritime Commission to renew a worn-out merchant fleet. The war turned her sisters into attack cargo ships, stores ships and, much later, the first container ships.',
+    hull: { form: 'box', z: [0, 6, 30, 5.3, 60, 5.3, 100, 8.8], rake: 5, stern: 'cruiser', ent: 0.38, run: 0.36, ports: 1 },
+    parts: [['q', 'house', 35, 53, { w: 0.94, n: 1, h: 2.4 }], ['q', 'house', 37, 50.4, { w: 0.74, n: 2, h: 2.5, r: 1 }], ['q', 'house', 44, 50, { w: 0.66, n: 1, h: 2.4, wing: 0.98, open: 1, r: 1 }], ['f', 41, 22.5, 4.6, 3.6, { rake: 0.8 }], ['m', 46, 28, 'pole', { yards: [26, 2.4] }], ['q', 'hatch', 9, 18, { w: 0.36, kind: 'canvas' }], ['q', 'hatch', 26.6, 34, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 54, 61, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 67, 75, { w: 0.36, kind: 'canvas' }], ['q', 'hatch', 80.6, 88, { w: 0.28, kind: 'canvas' }], ['q', 'derrick', 22.5, 22.5, { y: 0.25, top: 22, tm: 33, to: [-14, 10] }], ['q', 'derrick', 64, 64, { y: 0.25, top: 22, tm: 33, to: [-13, 12] }], ['q', 'derrick', 78, 78, { y: 0.35, top: 19, to: [12] }], ['q', 'boats', 38, 48, { n: 2, y: 0.84, l: 7.5 }]],
+    guns: [],
+  },
+  {
+    id: 'c3ship', name: 'SS Sea Panther', cls: 'C3 cargo ship', nation: 'USA', type: 'AK', role: 'Cargo ship', year: 1940, paint: 'trader', side: 0x1d1f22, coat: OLD_DECK, dim: [150, 21.2, 8.7], t: [5600, 17600], kts: 16.5, power: '8,500 shp geared turbine, 1 shaft', crew: 50, range: '12,000 nm at 16 kts',
+    blurb: 'The largest of the three standard freighters of the late 1930s, fast enough to sail without a convoy. Many hulls of the type became escort carriers, transports and tenders before they ever carried a paying cargo.',
+    hull: { form: 'box', z: [0, 8, 10, 7.8, 10, 8.2, 35, 8, 35, 6, 88, 7, 88, 9, 100, 10], rake: 5.5, stern: 'cruiser', ent: 0.36, run: 0.36, ports: 1 },
+    parts: [['q', 'house', 36, 55, { w: 0.96, n: 1, h: 2.5 }], ['q', 'house', 37.4, 53.6, { w: 0.78, n: 1, h: 2.5, r: 1 }], ['q', 'house', 44, 53, { w: 0.7, n: 1, h: 2.5, wing: 0.98, open: 1, r: 1 }], ['f', 42.5, 24.5, 5, 4, { rake: 0.8 }], ['q', 'hatch', 13, 21, { w: 0.36, h: 1.1, kind: 'canvas' }], ['q', 'hatch', 26, 33.6, { w: 0.4, h: 1.1, kind: 'canvas' }], ['q', 'hatch', 56.6, 63, { w: 0.42, kind: 'canvas' }], ['q', 'hatch', 67, 75.6, { w: 0.4, kind: 'canvas' }], ['q', 'hatch', 80, 87, { w: 0.32, kind: 'canvas' }], ['q', 'derrick', 23.5, 23.5, { y: 0.25, top: 24, tm: 37, to: [-14, 12] }], ['q', 'derrick', 34.6, 34.6, { y: 0.55, top: 19, to: [-9] }], ['q', 'derrick', 65, 65, { y: 0.25, top: 24, tm: 37, to: [-11, 14] }], ['q', 'derrick', 77.8, 77.8, { y: 0.25, top: 23.5, tm: 34, to: [-9, 12] }], ['q', 'boats', 38, 50, { n: 2, y: 0.88, l: 8 }]],
+    guns: [],
+  },
+  {
+    id: 'amchallenger', name: 'SS American Challenger', cls: 'Challenger class (C4-S-57a)', nation: 'USA', type: 'AK', role: 'Cargo liner', year: 1962, paint: 'merchant', side: 0x2f3a40, coat: GREEN_DECK, dim: [170.8, 22.9, 9.4], t: [8000, 21900], kts: 21, power: '18,150 shp geared turbine, 1 shaft', crew: 52, range: '14,000 nm at 21 kts',
+    blurb: 'The last flowering of the general cargo ship: crates, barrels and lorries lifted out one by one, but across the Atlantic at better than twenty knots. The container made her out of date within ten years.',
+    hull: { form: 'box', z: [0, 8.2, 26, 7.4, 26, 6.4, 78, 7, 78, 9.2, 100, 11.4], rake: 11, stern: 'cruiser', ent: 0.42, run: 0.38 },
+    parts: [['q', 'house', 27, 38, { w: 0.98, n: 1, h: 2.6 }], ['q', 'house', 28, 37.6, { w: 0.8, n: 3, h: 2.6, wing: 1 }], ['f', 30.5, 28, 6, 4.4, { rake: 1.4, cap: 'slant', col: 0x84392e }], ['m', 35, 32, 'pole', { yards: [29, 3] }], ['g', 'sps53', 36, 0, 1.6], ['q', 'hatch', 7.4, 13, { w: 0.44 }], ['q', 'hatch', 18, 25, { w: 0.5 }], ['q', 'hatch', 40, 48, { w: 0.62 }], ['q', 'hatch', 53, 62, { w: 0.62 }], ['q', 'hatch', 67, 76, { w: 0.54 }], ['q', 'hatch', 82, 88, { w: 0.34 }], ['q', 'derrick', 15.6, 15.6, { y: 0.5, top: 23, to: [-12, 11] }], ['q', 'derrick', 50.4, 50.4, { y: 0.5, top: 24, to: [-13, 14] }], ['q', 'derrick', 64.6, 64.6, { y: 0.6, top: 29, to: [-16, 17], up: 12 }], ['q', 'derrick', 79.6, 79.6, { y: 0.4, top: 25, to: [-13, 12] }], ['q', 'boats', 29, 35, { n: 1, y: 0.86, l: 8 }]],
+    guns: [],
+  },
+  {
+    id: 'sd14', name: 'MV Nicola', cls: 'SD14', nation: 'Greece', type: 'AK', role: 'Cargo ship', year: 1968, paint: 'merchant', side: 0x4c565b, coat: RED_DECK, dim: [141, 20.4, 8.7], t: [3950, 18600], kts: 14, power: '5,500 bhp diesel, 1 shaft', crew: 30, range: '12,000 nm at 14 kts',
+    blurb: 'Sunderland\'s cheap, strong answer to the worn-out Liberty ships: fourteen thousand tons at fourteen knots, on a price fixed in advance. More than two hundred were built, and Nicola was the first, for a Greek owner.',
+    hull: { form: 'box', z: [0, 5.4, 36, 4.2, 88, 4.6, 88, 7, 100, 8.6], rake: 7, stern: 'transom', ent: 0.25, run: 0.3 },
+    parts: [['h', 0.6, 12, 0.96, 2.2], ['q', 'house', 21, 35, { w: 0.98, n: 1, h: 2.5 }], ['q', 'house', 21.6, 34.6, { w: 0.8, n: 1, h: 2.5 }], ['q', 'house', 22, 34, { w: 0.74, n: 1, h: 2.5, wing: 1 }], ['f', 24.5, 21.5, 5, 4, { cap: 'slant', col: 0x2f4a6a }], ['m', 30.5, 24, 'pole', { yards: [22, 2] }], ['q', 'hatch', 12.6, 20, { w: 0.52 }], ['q', 'hatch', 36.6, 44, { w: 0.6 }], ['q', 'hatch', 49, 59.6, { w: 0.6 }], ['q', 'hatch', 63.6, 74, { w: 0.6 }], ['q', 'hatch', 79, 86.6, { w: 0.44 }], ['q', 'derrick', 11.4, 11.4, { y: 0.4, top: 17, to: [11] }], ['q', 'derrick', 46.5, 46.5, { y: 0.44, top: 20, to: [-10, 13] }], ['q', 'derrick', 61.6, 61.6, { y: 0.44, top: 20, to: [-12, 13] }], ['q', 'derrick', 76.4, 76.4, { y: 0.44, top: 20, to: [-12, 11] }], ['q', 'boats', 24, 30, { n: 1, y: 0.86, l: 7.5 }], ['m', 93, 18, 'pole', { yards: [] }]],
+    guns: [],
+  },
+  {
+    id: 'tess58', name: 'Supramax bulk carrier', cls: 'TESS58', nation: 'Japan', type: 'AK', role: 'Bulk carrier', year: 2008, paint: 'merchant', side: 0x2a4460, coat: RED_DECK, smooth: 1, dim: [190, 32.3, 12.8], t: [10600, 68700], kts: 14.5, power: '11,400 bhp diesel, 1 shaft', crew: 25, range: '18,000 nm at 14 kts',
+    blurb: 'Grain, coal, cement, steel: the ship that carries whatever has to go somewhere cheaply. Tsuneishi has built hundreds to this pattern, with four cranes and grabs so that she needs nothing from the port.',
+    hull: { form: 'box', z: [0, 5.6, 92, 5.4, 92, 8, 100, 9], bow: 'bulb', rake: 5, stern: 'transom', over: 4, ent: 0.17, run: 0.22 },
+    parts: [['q', 'house', 7, 14, { w: 0.62, n: 5, h: 2.8, wing: 1 }], ['q', 'house', 2.4, 6.4, { w: 0.5, n: 2, h: 3 }], ['f', 4.4, 25, 6, 5, { cap: 'box', col: 0x2a4460 }], ['m', 12, 29, 'pole', { yards: [27, 2.4] }], ['g', 'sps73', 12.8, 0, 1.4], ['q', 'hatch', 17, 28.6, { w: 0.58, h: 2, kind: 'roll' }], ['q', 'hatch', 32.2, 43.8, { w: 0.58, h: 2, kind: 'roll' }], ['q', 'hatch', 47.4, 59, { w: 0.58, h: 2, kind: 'roll' }], ['q', 'hatch', 62.6, 74.2, { w: 0.58, h: 2, kind: 'roll' }], ['q', 'hatch', 77.8, 87.6, { w: 0.5, h: 2, kind: 'roll' }], ['q', 'crane', 30.4, 30.4, { top: 24, to: [21], col: 0xb9a25a }], ['q', 'crane', 45.6, 45.6, { top: 24, to: [21], col: 0xb9a25a }], ['q', 'crane', 60.8, 60.8, { top: 24, to: [21], col: 0xb9a25a }], ['q', 'crane', 76, 76, { top: 24, to: [-21], col: 0xb9a25a }], ['q', 'boats', 8, 12, { n: 1, y: 0.76, l: 7, shut: 1 }], ['m', 95.6, 18, 'pole', { yards: [] }]],
+    guns: [],
+  },
+  {
+    id: 'valebrasil', name: 'MV Vale Brasil', cls: 'Valemax', nation: 'Brazil', type: 'AK', role: 'Ore carrier', year: 2011, paint: 'merchant', side: 0x5c2a24, coat: RED_DECK, smooth: 1, dim: [362, 65, 23], t: [49000, 451000], kts: 15.4, power: '39,200 bhp diesel, 1 shaft', crew: 33, range: '25,000 nm at 15 kts',
+    blurb: 'Four hundred thousand tonnes of iron ore in one hull, the largest dry cargo ship built. Chinese ports first refused her entry; later China bought the ships and ordered more.',
+    hull: { form: 'box', z: [0, 7.4, 94, 7.4, 94, 9.4, 100, 10], bow: 'bulb', rake: 7, stern: 'transom', over: 5, ent: 0.15, run: 0.2 },
+    parts: [['q', 'house', 7.6, 11.6, { w: 0.6, n: 8, h: 2.9, wing: 1 }], ['q', 'house', 2.4, 6.6, { w: 0.46, n: 3, h: 3.2 }], ['f', 4.6, 38, 9, 8, { cap: 'box', col: 0x3a4a44 }], ['m', 10.2, 44, 'pole', { yards: [41, 3.4] }], ['g', 'sps73', 11, 0, 1.4], ['q', 'hatch', 14, 90.6, { n: 7, w: 0.36, h: 2.4, kind: 'roll' }], ['q', 'boats', 8, 11, { n: 1, y: 0.7, l: 8.5, shut: 1 }], ['m', 96.4, 22, 'pole', { yards: [] }]],
+    guns: [],
+  },
+  {
+    id: 'bluemarlin', name: 'MV Blue Marlin', cls: 'Marlin class', nation: 'Norway', type: 'AK', role: 'Heavy-lift ship', year: 2000, paint: 'merchant', side: 0x9b4a22, coat: [0x4c5450, 0x6a3029], smooth: 1, dim: [217, 42, 10.3], t: [19000, 76000], kts: 14.5, power: '17,160 bhp diesel, 1 shaft', crew: 24, range: '25,000 nm at 13 kts',
+    blurb: 'She floods her tanks until the deck is well under water, lets the cargo float over it, and rises. In 2000 she carried the holed destroyer Cole home from Aden on her back.',
+    hull: { form: 'box', z: [0, 3, 84, 3, 84, 9.6, 100, 11], bow: 'bulb', rake: 6, stern: 'transom', over: 2, ent: 0.17, run: 0.2, sd: 0.95 },
+    parts: [['q', 'house', 85.4, 92, { w: 0.86, n: 4, h: 2.8, wing: 1 }], ['m', 88, 34, 'pole', { yards: [31, 3] }], ['g', 'sps73', 90.6, 0, 1.4], ['q', 'house', 0.8, 5.6, { w: 0.16, y: 0.84, n: 5, h: 3, look: 'bare' }], ['f', 3, 22, 3.4, 2.4, { y: 0.84, cap: 'box' }], ['q', 'boats', 86, 90, { n: 1, y: 0.92, l: 7.5, shut: 1 }], ['q', 'band', 10, 82, { z: [2.2, 2.5], col: 0xb8b4a6 }], ['q', 'crane', 83, 83, { y: 0.8, side: 1, top: 16, to: [-12] }]],
+    guns: [],
+  },
+  {
+    id: 'ditlev', name: 'MV Ditlev Lauritzen', cls: 'Family class', nation: 'Denmark', type: 'AK', role: 'Refrigerated cargo ship', year: 1990, paint: 'merchant', side: 0xc4c4bd, coat: GREEN_DECK, dim: [164.3, 24, 9.6], t: [8600, 24600], kts: 20.5, power: '15,500 bhp diesel, 1 shaft', crew: 9, range: '14,000 nm at 20 kts',
+    blurb: 'Bananas will not wait, so the ship that carries them is white against the sun, finely shaped and quick. The largest refrigerated ship of her day could be run by a handful of people.',
+    hull: { form: 'box', z: [0, 7.4, 90, 7.4, 90, 9.8, 100, 11], bow: 'bulb', rake: 8, stern: 'transom', over: 4, ent: 0.4, run: 0.34 },
+    parts: [['q', 'house', 12, 20.6, { w: 0.74, n: 5, h: 2.7, wing: 1 }], ['q', 'house', 5.6, 11, { w: 0.56, n: 3, h: 2.8 }], ['f', 8.4, 27, 6.4, 5, { cap: 'box', col: 0x7a362c }], ['m', 18, 32, 'pole', { yards: [29, 2.6] }], ['g', 'sps64', 19, 0, 1.4], ['q', 'stack', 24.6, 34.4, { w: 0.8, n: 2 }], ['q', 'stack', 39.4, 49.2, { w: 0.8, n: 2 }], ['q', 'stack', 54.2, 64, { w: 0.8, n: 2 }], ['q', 'stack', 69, 78.8, { w: 0.7, n: 1 }], ['q', 'hatch', 82.6, 89, { w: 0.4 }], ['q', 'crane', 22.6, 22.6, { top: 22, to: [14] }], ['q', 'crane', 37, 37, { top: 22, to: [16] }], ['q', 'crane', 51.8, 51.8, { top: 22, to: [16] }], ['q', 'crane', 66.6, 66.6, { top: 22, to: [16] }], ['q', 'crane', 80.8, 80.8, { top: 22, to: [-16] }], ['q', 'boats', 13, 19, { n: 1, y: 0.86, l: 7, shut: 1 }]],
+    guns: [],
+  },
+  {
+    id: 'lngaquarius', name: 'LNG Aquarius', cls: 'General Dynamics LNG carrier', nation: 'USA', type: 'AK', role: 'Gas carrier', year: 1977, paint: 'merchant', side: 0x3a2a26, coat: RED_DECK, dim: [285.3, 43.7, 11], t: [31000, 97000], kts: 20.4, power: '43,000 shp geared turbine, 1 shaft', crew: 30, range: '10,000 nm at 20 kts',
+    blurb: 'Five aluminium spheres, each the height of a twelve-storey house, hold natural gas as a liquid at 162 degrees below zero. The gas that boils off drives the ship.',
+    hull: { form: 'box', z: [0, 14, 93, 14, 100, 15.6], bow: 'bulb', rake: 7, stern: 'transom', over: 5, ent: 0.26, run: 0.28 },
+    parts: [['q', 'house', 11, 18, { w: 0.8, n: 6, h: 2.9, wing: 1 }], ['q', 'house', 3, 9.6, { w: 0.56, n: 3, h: 3 }], ['f', 6, 38, 10, 7, { cap: 'slant', col: 0x30506e }], ['m', 15, 43, 'pole', { yards: [40, 3] }], ['g', 'sps64', 16.6, 0, 1.6], ['q', 'dome', 20, 89, { n: 5, h: 19 }], ['q', 'house', 21, 88, { w: 0.05, n: 1, h: 0.8, z: 32.6, look: 'bare' }], ['q', 'boats', 12, 16.6, { n: 1, y: 0.88, l: 8.5, shut: 1 }], ['q', 'crane', 47.4, 47.4, { y: 0.84, top: 24, to: [-12] }], ['m', 96, 28, 'pole', { yards: [] }]],
+    guns: [],
+  },
+  {
+    id: 'tonsberg', name: 'MV Tønsberg', cls: 'Mark V', nation: 'Norway', type: 'AK', role: 'Car and vehicle carrier', year: 2011, paint: 'merchant', side: 0x6b3026, coat: [0x6e746f, 0x6a3029], smooth: 1, dim: [265, 32.3, 11], t: [30000, 63500], kts: 20.3, power: '29,000 bhp diesel, 1 shaft', crew: 25, range: '20,000 nm at 18 kts',
+    blurb: 'A floating multi-storey car park for six thousand cars, or for harvesters and locomotives that roll aboard over a five-hundred-ton ramp on the quarter. Ships of this shape also move armies.',
+    hull: { form: 'box', z: [0, 27, 96, 27, 100, 27], bow: 'bulb', rake: 12, stern: 'transom', over: 5, ent: 0.26, run: 0.26, sd: 0.97, full: 3, flare: 0.5 },
+    parts: [['q', 'house', 82, 90, { w: 0.86, n: 1, h: 2.8, wing: 1 }], ['q', 'house', 13, 22, { w: 0.4, n: 1, h: 3 }], ['f', 17, 40, 10, 6, { cap: 'box', y: 0.4, side: -1, col: 0x3c4a50 }], ['m', 85.4, 41, 'pole', { yards: [38, 3] }], ['g', 'sps73', 88, 0, 1.4], ['q', 'vents', 26, 78, { n: 9, y: 0.86 }], ['q', 'vents', 26, 78, { n: 7, y: 0.3, h: 1.4 }], ['q', 'ramp', 0, 3, { y: 0.5, side: -1, w: 0.42, z: [3.5, 23], top: 31 }], ['q', 'band', 2, 97, { z: [14.6, 14.9], col: 0x4a211a }], ['q', 'band', 6, 97, { z: [21, 21.3], col: 0x4a211a }], ['q', 'boats', 74, 79, { n: 1, y: 1, l: 8, z: 21.6, shut: 1 }], ['m', 97, 38, 'pole', { yards: [] }]],
+    guns: [],
+  },
+];
