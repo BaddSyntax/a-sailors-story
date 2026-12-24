@@ -42,6 +42,6 @@ export const PLANS_RUSSIA7: Plan[] = [
     blurb: 'Minelayers that could also set harbour nets and mother a flock of small sweepers. Three were built, and mines went over a ramp in the stern.',
     hull: { z: [0, 2.4, 13, 2.4, 14.4, 4.6, 62, 4.4, 80, 5.6, 100, 7.3], rake: 4, bow: 'raked', stern: 'transom', ports: 2, bilge: 0.65 },
     parts: [['h', 38, 62.6, 0.76, 2.1], ['h', 40, 50, 0.56, 1.9], ['h', 54, 61.6, 0.56, 3], ['h', 77, 83, 0.4, 0.9], ['b', 54, 61.4, 0.54, 'late', 1, { top: 11.2 }], ['g', 'muffcob', 56.6, 0, 0.6], ['f', 43.6, 14, 5, 3.6, { cap: 'slant' }], ['m', 47.8, 24, 'lattice', { at: 23.6, r: 1.4, yards: [18, 3] }], ['g', 'strutcurve', 47.8, 0, 24], ['g', 'don2', 49.6, 0, 18], ['m', 45, 29, 'pole'], ['k', 38.4, 0, 9, 9], ['k', 72.6, 0, 3, 10, 0.4], ['o', [51], 0.84, 7, 0.4], ['v', [36, 66], 0.4, 0.45]],
-    guns: [['ru57_70q', 79.8, 0, 0.1], ['minekb', [16, 21, 26], 0.6]], labels: { mine: 'Mine rails' },
+    guns: [['ru57_70q', 79.8, 0, 0.1], ['minekb', [18.4, 23.2, 28], 0.6]], labels: { mine: 'Mine rails' },
   },
 ];
