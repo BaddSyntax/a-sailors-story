@@ -3,6 +3,9 @@ import type { MountDef, ShipClass } from './shipdef.ts';
 import { sh } from './ships_mod.ts';
 
 /* Missile-age ships that brought weapons the earlier classes lacked, up to the present day. */
+/** Four-cell launch modules in line along both deck edges. */
+const LOAD: Record<string, string> = { mk57: 'essm', mk57sm2: 'sm2', mk57mst: 'mst', mk57asr: 'asroc' };
+const edge = (at: number[][], w: string[]) => at.flatMap(([x, y], i) => both(w[i], x, y, 0, 0, 180, LOAD[w[i]], true));
 const L = {
   gun: 'Main gun', main: '6" guns', sec: '5" guns', g3: '3" guns', aa: '20 mm guns', ciws: 'Phalanx', keeper: 'Goalkeeper', kash: 'Palash guns', cn: '30 mm CIWS', laser: 'HELIOS laser', ak: 'AK-630',
   talos: 'Talos', terrier: 'Terrier', slug: 'Sea Slug', cat: 'Sea Cat', volna: 'Volna (SA-N-1)', shtorm: 'Shtorm (SA-N-3)', osa: 'Osa-M (SA-N-4)', klinok: 'Kinzhal (SA-N-9)', kortik: 'Kortik missiles', redut: 'Redut', sm2: 'Standard SM-2MR', sm6: 'Standard SM-6', essm: 'Evolved Sea Sparrow', ram: 'Rolling Airframe Missile', a30: 'Aster 30', a15: 'Aster 15', hq9: 'HHQ-9B', hq10: 'HHQ-10',
@@ -96,15 +99,15 @@ export const FLEET_LATE: Record<string, ShipClass> = {
     blurb: 'The first destroyer to carry a laser as part of her armament: HELIOS, bolted on ahead of the bridge, burns down drones for the price of the fuel. Behind it are 96 launch cells.',
     L: 155.3, B: 20.1, T: 6.3, std: 6900, full: 9200, speed: 31, power: '100,000 shp, 4 gas turbines, 2 shafts', crew: 320, range: '4,400 nm at 20 kts', air: [['sh60', 2]], ...none, turret: 5,
     hull: form({ bow: 0.48, run: 0.24, stern: 0.74, swl: 0.62, z: [6.2, 6.2, 9.5], full: 2.2, flare: 0.6 }), citadel: [-38, 38], superstr: [-52, 34, 8, 16], eye: 26, top: 44, turn: 700, accel: 0.17, radar: [r('SPS-73 surface search', 45, 36), r('SPY-1D(V)', 42, 18, true)], airR: 420, sonar: { active: 20000, passive: 26000 }, ecm: 0.58, chaff: 48, decoys: 8, defense: 8, noise: 0.3,
-    mounts: [on('us5_62', 49, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 40.2, 0, 0.35, 'sm2'), ...[['sm6', 2.17, 'sm6'], ['essm', 0.48, 'essm'], ['mst', -0.85, 'mst'], ['mst', -2.62, 'mst']].map(([w, yy, b]) => ({ ...vls(w as string, -38.6, yy as number, 0, b as string), z: 12.15 })), { ...on('helios', 31.2, 0, 0, 0, 130, 'laser'), z: 12.85 }, { ...on('phalanx', -47.6, 0, 0, 180, 140, 'ciws'), z: 13.1 }, ...both('mk32', -3, 7.6, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
+    mounts: [on('us5_62', 49, 0, 0.2, 0, 150, 'gun'), vls('sm2c', 40.2, 0, 0.35, 'sm2'), ...([['sm6', -37.29, 1.6, 'sm6'], ['essm', -42.53, 1.6, 'essm'], ['mst', -37.29, -0.84, 'mst'], ['mst', -37.29, -2.36, 'mst'], ['asrocm', -42.53, -1.6, 'asroc']] as const).map(([w, x, yy, b]) => ({ ...vls(w, x, yy, 0, b), z: 11.92 })), { ...on('helios', 31.2, 0, 0, 0, 130, 'laser'), z: 12.85 }, { ...on('phalanx', -47.6, 0, 0, 180, 140, 'ciws'), z: 13.1 }, ...both('mk32', -3, 7.6, 0.1, 90, 60, 'tt', true).map((m) => ({ ...m, stow: 0 }))],
   }, { ...L, gun: '5" gun' }),
   zumwalt: build({
     id: 'zumwalt', name: 'USS Zumwalt', cls: 'Zumwalt class', nation: 'USA', era: M, type: 'DD', year: 2019,
     blurb: 'Fifteen thousand tons that show up on radar as a fishing boat. Built round two 155 mm guns whose guided shells cost so much that nobody bought any; she fires plain ones here.',
     L: 185.9, B: 24.6, T: 8.4, std: 14000, full: 15995, speed: 30, power: '105,000 shp, gas turbines with electric drive, 2 shafts', crew: 175, range: '6,000 nm at 15 kts', air: [['sh60', 1]], ...none, turret: 5,
-    hull: form({ bow: 0.6, run: 0.12, stern: 0.72, swl: 0.8, z: [6.6, 7.6, 8], full: 1.5, flare: 1.15 }), citadel: [-46, 40], superstr: [-50, 22, 7.4, 20], eye: 26, top: 31, turn: 760, accel: 0.12, radar: [r('SPY-3 multi-function', 45, 24, true)], airR: 300, sonar: { active: 12000, passive: 22000 }, tow: { name: 'SQR-20 towed array', gain: 2.6, max: 16 }, ecm: 0.72, chaff: 48, decoys: 6, defense: 6, noise: 0.18,
-    mounts: [on('us155', 53, 0, 0.1, 0, 150, 'gun'), on('us155', 36, 0, 0.1, 0, 145, 'gun'), ...both('essm', 24, 8.4, 0.1, 0, 180, 'essm', true), ...both('mst', -58, 7.6, 0.1, 0, 180, 'mst', true), ...both('sm2c', -72, 5.4, 0.1, 0, 180, 'sm2', true).map((m) => ({ ...m, rounds: 12 }))],
-  }, { ...L, gun: '155 mm guns' }),
+    hull: form({ bow: 0.6, run: 0.12, stern: 0.86, swl: 0.9, z: [7.4, 7.6, 8], full: 1.8, flare: 1.15 }).map(([t, d, w, z]) => [t, d * 0.88, w, z]), citadel: [-46, 40], superstr: [-50, 22, 7.4, 20], eye: 26, top: 31, turn: 760, accel: 0.12, radar: [r('SPY-3 multi-function', 45, 24, true)], airR: 300, sonar: { active: 12000, passive: 22000 }, tow: { name: 'SQR-20 towed array', gain: 2.6, max: 16 }, ecm: 0.72, chaff: 48, decoys: 6, defense: 6, noise: 0.18,
+    mounts: [on('us155', 45.4, 0, 0.1, 0, 150, 'gun'), on('us155', 28.8, 0, 0.1, 0, 145, 'gun'), ...edge([[47, 4.75], [42.5, 5.45], [38, 6.1], [33.5, 6.65], [29, 7.15], [24.5, 7.6]], ['mk57', 'mk57sm2', 'mk57mst', 'mk57sm2', 'mk57mst', 'mk57']), ...edge([[-55, 9.3], [-59.5, 9.3], [-64, 9.3], [-68.5, 9.2]], ['mk57sm2', 'mk57asr', 'mk57mst', 'mk57sm2']), ...both('us30', -44.8, 5.4, 0, 135, 130, 'us30').map((m) => ({ ...m, z: 13.9 }))],
+  }, { ...L, gun: '155 mm guns', us30: '30 mm guns' }),
   sachsen: build({
     id: 'sachsen', name: 'Sachsen', cls: 'Sachsen class (F124)', role: 'Air defense frigate', nation: 'Germany', era: M, type: 'DD', year: 2006,
     blurb: 'A cruiser\'s radar on a frigate\'s hull. SM-2 for the long shots, Sea Sparrow for the middle, and 42 small RAM missiles for whatever is left.',
