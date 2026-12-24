@@ -135,4 +135,18 @@ export const PLANS_EUROPE2: Plan[] = [
     parts: [['h', 23.4, 27, 0.4, 3], ['l', [24.6], 0, 0.6], ['m', 26.6, 40, 'pole', { rake: 2.4, yards: [24, 3] }], ['h', 40, 69, 0.3, 1], ['f', 42.8, 14, 2.8, 2.6, { cap: 'flat', rake: 0.8 }], ['f', 51.2, 14, 2.8, 2.6, { cap: 'flat', rake: 0.8 }], ['f', 59.4, 14, 2.8, 2.6, { cap: 'flat', rake: 0.8 }], ['f', 67.8, 14, 2.8, 2.6, { cap: 'flat', rake: 0.8 }], ['b', 76, 81, 0.5, 'open', 1, { top: 11 }], ['m', 75.6, 40, 'pole', { rake: 2.4, yards: [24, 3], r: 0.4 }], ['g', 'brrange9', 79, 0, 0.6], ['o', [29, 58.4], 0.68, 8, 1.4], ['l', [80.2], 0, 0.6], ['v', [39, 47.4, 55.4, 64], 0.24, 0.6]],
     guns: [['ah100_50', 84.4, 0.3], ['ah100_50', [63.6, 35], 0.84], ['ah100_50', 8.4, 0], ['us57_45', 18, 0.4], ['it450t', 46, 0.8]],
   },
+  {
+    id: 'zafer', name: 'Zafer', cls: 'Tınaztepe class', nation: 'Turkey', type: 'DD', year: 1933, dim: [96, 9.3, 3.3], t: [1206, 1610], kts: 36, power: '35,000 shp, 2 shafts', crew: 149, range: '3,500 nm at 15 kts',
+    blurb: 'A pair of Italian-built destroyers for the young republic, like the Italian Freccia type but with two thin funnels in place of one wide one. Turkey kept out of the war until 1945, so they grew old in peace.',
+    hull: { z: [0, 2.4, 61, 2.6, 63, 5, 100, 5.4], rake: 1.6, stern: 'round', ports: 2, sd: 0.44 },
+    parts: [['h', 16, 21, 0.42, 1.8], ['m', 22, 24, 'pole', { yards: [14.6, 1.6], rake: -0.6 }], ['h', 31.6, 35.4, 0.34, 2.4], ['h', 45.4, 49, 0.4, 2.6], ['f', 52, 10.4, 3.2, 2.4, { cap: 'flat', rake: 0.4 }], ['f', 62, 13, 4, 2.8, { cap: 'slant', rake: 0.6 }], ['h', 66, 76.6, 0.56, 2.2, { r: 1 }], ['b', 66.4, 75.6, 0.5, 'it', 2, { top: 11.4 }], ['m', 67.6, 27, 'tripod', { at: 19.6, legs: -2.4, r: 0.8, yards: [19.6, 2.4] }], ['g', 'brrange9', 73, 0, 0.4], ['o', [56.6], 0.74, 9, 0.4], ['l', [69], 0, 0.8]],
+    guns: [['it120_50t', [84.4, 13], 0, 0.1], ['it533tr', [40, 27], 0, 0.2], ['ukpom1', 33.4, 0, 0.1], ['it20t', 47.4, 0.2, 0.1]],
+  },
+  {
+    id: 'pskram', name: 'Peder Skram', cls: 'Herluf Trolle class', nation: 'Denmark', type: 'BB', role: 'Coast defence ship', year: 1939, dim: [87.4, 15.7, 5], t: [3735, 3785], kts: 16, power: '5,400 ihp, 2 shafts, triple expansion', crew: 257, arm: [195, 45, 190],
+    blurb: 'A pocket battleship of the older kind, so low that her main deck stood hardly a metre above the sea. Her crew scuttled her in Copenhagen on 29 August 1943, but the Germans raised her and used her as the training ship Adler.',
+    hull: { z: [0, 1.1, 86, 1.3, 91, 3.3, 100, 3.5], rake: 0, bow: 'plumb', stern: 'round', sd: 0.4, plank: true, full: 2.2 },
+    parts: [['h', 28.6, 71.4, 0.74, 3.4, { deck: 1, r: 2 }], ['h', 71.4, 80, 0.5, 0.8], ['h', 35, 67, 0.46, 1.5, { deck: 1 }], ['h', 31.6, 35, 0.3, 1.6], ['m', 37, 23, 'pole', { yards: [16, 1.6] }], ['f', 52.8, 15, 3.4, 3, { cap: 'flat' }], ['h', 58, 66.6, 0.44, 2.6], ['b', 60.6, 66.4, 0.4, 'open', 1, { top: 10.8 }], ['m', 61.4, 25, 'fight', { at: 20, r: 0.7, yards: [] }], ['g', 'derange4', 63.6, 0, 0.3], ['o', [42, 48, 55.4], 0.6, 8, 0.8], ['v', [44, 50], 0.24, 0.4], ['k', 38.8, 0, 7, 8, 0.6]],
+    guns: [['dk240_43', [76, 24.6], 0, 0.2], ['de15_45c', [66, 34], 0.74, 2.4], ['us3_50', [47, 57], 0.86, 0.1], ['us3_50', [33.4, 69.4], 0, 0.1], ['us40s', 58.8, 0.3, 0.1]],
+  },
 ];
