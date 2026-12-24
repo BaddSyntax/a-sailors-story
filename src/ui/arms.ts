@@ -3,7 +3,7 @@ import { Geo, K, hex, shade } from '../render/geo.ts';
 import type { P2, V3 } from '../render/geo.ts';
 import { PAINT, mountModel } from '../render/mounts.ts';
 import type { MountModel } from '../render/mounts.ts';
-import { missileGeo } from '../render/planes.ts';
+import { missileModel } from '../render/planes.ts';
 import { BOMBS, PLANES } from '../sim/planedefs.ts';
 import type { Bomb } from '../sim/planedefs.ts';
 import { SHIPS } from '../sim/ships.ts';
@@ -108,7 +108,7 @@ function fish(q: Torpedo): Round {
   }
   return { name: q.name.replace(/,? ?(fixed|bow|stern|submerged|quintuple|quadruple|triple|twin|single|torpedo|STWS|Mk 32|21"|53 cm|32 cm)? ?(triple |in )?tubes?(, Type 93|, Mk 15)?$/i, '').replace(/ (quintuple|quadruple|triple|twin|single)$/i, '').replace(/^53 cm$/, '53-65 torpedo') || q.name, kind: late ? 'Homing torpedo' : 'Torpedo', mass: Math.round(len * r * r * 3.1416 * 1080), model: g };
 }
-function missile(q: Missile): Round { const g = new Geo(); g.add(missileGeo(q.len, q.dia, q.id)); return { name: q.name.replace(/, .*$/, '').replace(/ missiles.*$/, ''), kind: armType(q), mass: Math.round(q.len * q.dia * q.dia * 0.785 * 1500), model: g }; }
+function missile(q: Missile): Round { const g = new Geo(); g.add(missileModel(q.id)); return { name: q.name.replace(/, .*$/, '').replace(/ missiles.*$/, ''), kind: armType(q), mass: Math.round(q.len * q.dia * q.dia * 0.785 * 1500), model: g }; }
 function charge(q: DepthCharge): Round {
   const g = new Geo(), dk = hex(0x3b4146), v = q.charge;
   if (q.mine) {

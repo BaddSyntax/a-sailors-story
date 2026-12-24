@@ -64,7 +64,7 @@ msl('asrocm', 'ASROC, Mk 41 module', { role: 'asw', launcher: 'vls', speed: 300,
 msl('cps', 'Conventional Prompt Strike', { role: 'ssm', launcher: 'vls', speed: 2700, slow: 2100, range: 2775000, min: 100000, warhead: 300, alt: 45000, term: 40, seek: 60000, tubes: 12, gap: 8, size: 0.5, len: 10, dia: 0.88, rcs: 0.6, engage: 600000 });
 msl('mstvpt', 'Maritime Strike Tomahawk, payload tubes', { role: 'ssm', launcher: 'vls', speed: 245, range: 1500000, warhead: 454, alt: 20, term: 4, seek: 24000, tubes: 12, gap: 4, size: 0.5, len: 6.2, dia: 0.52, engage: 460000 });
 msl('nsm', 'Naval Strike Missile', { role: 'ssm', speed: 290, range: 185000, warhead: 125, alt: 12, term: 3, seek: 20000, len: 4, dia: 0.4, rcs: 0.02 });
-msl('regulus', 'Regulus I', { role: 'ssm', speed: 270, range: 925000, min: 9000, warhead: 1400, alt: 10000, term: 3000, seek: 20000, tubes: 1, rounds: 3, reload: 900, size: 4, len: 10.4, dia: 1.42, rcs: 4, nuke: 2000, engage: 300000 });
+msl('regulus', 'Regulus I', { role: 'ssm', speed: 270, range: 925000, min: 9000, warhead: 1400, alt: 10000, term: 3000, seek: 20000, tubes: 1, rounds: 3, reload: 900, size: 4, len: 10.1, dia: 1.42, rcs: 4, nuke: 2000, engage: 300000 });
 dc('alfa', 'Weapon Alpha Mk 108', { charge: 113, rounds: 22, tubes: 1, reload: 5, sink: 12, fwd: 725, near: 230, scatter: 15, size: 2.2, train: 30, engage: 700 });
 dc('mousetrap', 'Mousetrap Mk 22', { charge: 14, rounds: 32, tubes: 8, reload: 180, sink: 7, fwd: 270, near: 180, scatter: 20, size: 1.2, engage: 270 });
 torp('us21tr', '21" Mk 8 triple tubes', 3, 36, 14630, 211, 2, { engage: 5000 }); torp('us21t', '21" Mk 11 twin tubes', 2, 46, 5490, 227, 1.8);
@@ -286,9 +286,9 @@ heavy('us8_71', '8"/55 Mk 71 single', { cal: 203.2, len: 55, mass: 118, v0: 802,
 auto('us20q', '20 mm Oerlikon quadruple, Thunderbolt', 1500, { cal: 20, len: 70, mass: 0.123, v0: 835, maxElev: 35, maxRange: 4389, rof: 450, barrels: 4, train: 60, rounds: 6000, size: 1.1 });
 small('lcrocket', '5" rocket launcher Mk 105 twin', { cal: 127, len: 15, mass: 22.7, v0: 340, maxElev: 45, maxRange: 9000, rof: 15, barrels: 2, train: 20, rounds: 380, size: 1.4, armor: 0 });
 msl('searam', 'SeaRAM', { ...SAM, active: true, speed: 850, range: 9500, min: 500, warhead: 11, ceil: 4000, tubes: 11, rounds: 11, gap: 1.2, train: 100, size: 1.6, pk: 0.8, len: 2.8, dia: 0.13 });
-msl('sm1mls', 'Standard ARM, Mk 32 single rail', { role: 'ssm', launcher: 'arm', speed: 850, range: 25000, min: 3000, warhead: 62, alt: 2000, tubes: 1, rounds: 2, reload: 300, train: 30, size: 1.8, len: 4.57, dia: 0.34 });
+msl('sm1mls', 'Standard ARM, Mk 32 single rail', { role: 'ssm', launcher: 'arm', speed: 850, range: 25000, min: 3000, warhead: 62, alt: 2000, tubes: 1, rounds: 2, reload: 300, train: 30, size: 1.8, len: 4.47, dia: 0.34 });
 msl('terrier9', 'Terrier, Mk 9 launcher', { ...SAM, speed: 920, range: 37000, min: 4500, warhead: 99, ceil: 24000, tubes: 2, rounds: 120, reload: 30, train: 30, size: 3.4, channels: 2, pk: 0.5, len: 8, dia: 0.34 });
-msl('talos7', 'Talos, Mk 7 launcher', { ...SAM, speed: 850, range: 185000, min: 9000, warhead: 211, ceil: 24000, tubes: 2, rounds: 46, reload: 45, train: 20, size: 4.4, channels: 2, pk: 0.5, len: 9.8, dia: 0.71, rcs: 0.4 });
+msl('talos7', 'Talos, Mk 7 launcher', { ...SAM, speed: 850, range: 185000, min: 9000, warhead: 211, ceil: 24000, tubes: 2, rounds: 46, reload: 45, train: 20, size: 4.4, channels: 2, pk: 0.5, len: 9.75, dia: 0.71, rcs: 0.4 });
 msl('essm56', 'Evolved Sea Sparrow, Mk 56, 12 cells', { role: 'sam', launcher: 'vls', speed: 1200, range: 50000, min: 1500, warhead: 39, ceil: 15000, tubes: 12, rounds: 12, gap: 1.5, size: 1.8, channels: 2, pk: 0.8, len: 3.66, dia: 0.25 });
 small('uk55', '5.5"/50 BL Mk I single', { cal: 139.7, len: 50, mass: 37.2, v0: 850, maxElev: 25, maxRange: 16250, rof: 12, barrels: 1, rounds: 150, size: 2.1 });
 small('uk47s', '4.7"/45 BL Mk I single', { cal: 119.4, len: 45, mass: 22.7, v0: 814, maxElev: 30, maxRange: 14450, rof: 6, barrels: 1, rounds: 120, size: 2, armor: 3 });
@@ -299,7 +299,7 @@ small('uk3ha', '3"/45 QF 20 cwt high-angle', { cal: 76.2, len: 45, mass: 7.3, v0
 auto('uk40staag', '40 mm Bofors twin, STAAG Mk 2', 4500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 2, train: 35, rounds: 3000, size: 2 });
 auto('uk40bof', '40 mm Bofors single, Boffin', 3500, { cal: 40, len: 56, mass: 0.9, v0: 881, maxElev: 45, maxRange: 10180, rof: 120, barrels: 1, train: 40, rounds: 1500, size: 1.2 });
 auto('ukup', '7" UP rocket launcher', 1000, { cal: 177.8, len: 10, mass: 16, v0: 150, maxElev: 45, maxRange: 990, rof: 3, barrels: 20, train: 20, rounds: 200, size: 1.6, casing: false });
-msl('seacat3', 'Sea Cat, triple launcher', { ...SAM, speed: 300, range: 5500, min: 500, warhead: 14, ceil: 1500, tubes: 3, rounds: 15, reload: 60, gap: 2, train: 60, size: 1.3, channels: 1, pk: 0.22, len: 1.5, dia: 0.22 });
+msl('seacat3', 'Sea Cat, triple launcher', { ...SAM, speed: 300, range: 5500, min: 500, warhead: 14, ceil: 1500, tubes: 3, rounds: 15, reload: 60, gap: 2, train: 60, size: 1.3, channels: 1, pk: 0.22, len: 1.5, dia: 0.19 });
 small('de105u', '10.5 cm SK C/32 on U-boats', { cal: 105, len: 45, mass: 15.1, v0: 785, maxElev: 30, maxRange: 15175, rof: 15, barrels: 1, rounds: 180, size: 1.6, armor: 0 });
 torp('det3', '50 cm G7 triple', 3, 37, 4000, 195, 2);
 small('jp127a', '12.7 cm/50 3rd Year twin, Model A', { cal: 127, len: 50, mass: 23, v0: 915, maxElev: 40, maxRange: 18380, rof: 8, barrels: 2, train: 6, rounds: 360, size: 2.9, armor: 3 });
@@ -308,7 +308,7 @@ auto('jprocket', '12 cm rocket launcher, 28 tubes', 1500, { cal: 120, len: 12, m
 small('cn57t', '57 mm/70 Type 66 twin', { cal: 57, len: 70, mass: 2.8, v0: 1000, maxElev: 45, maxRange: 12000, rof: 70, barrels: 2, train: 25, rounds: 1200, engage: 6000, size: 1.8, armor: 0 });
 small('cn100s', '100 mm/56 single', { cal: 100, len: 56, mass: 15.6, v0: 900, maxElev: 40, maxRange: 21900, rof: 13, barrels: 1, rounds: 300, size: 2.1 });
 msl('yj8', 'YJ-8, twin box', { role: 'ssm', speed: 300, range: 40000, warhead: 165, alt: 20, term: 6, seek: 14000, tubes: 2, size: 2.2, len: 5.8, dia: 0.36 });
-msl('yj12s', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 7, dia: 0.6, rcs: 0.5 });
+msl('yj12s', 'YJ-12A, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 280000, warhead: 205, alt: 12000, term: 10, seek: 45000, tubes: 2, size: 2.8, len: 6.3, dia: 0.75, rcs: 0.5 });
 // Drums and universal cells of the Type 051C, 052C and 052D, and the Korean missiles.
 const LONG = { role: 'sam', launcher: 'vls', active: true, min: 4000, warhead: 180, ceil: 27000, size: 3, pk: 0.7, len: 6.8, dia: 0.47 } as const;
 msl('yj62', 'YJ-62, quad canisters', { role: 'ssm', speed: 300, range: 280000, warhead: 300, alt: 20, term: 5, seek: 25000, tubes: 4, size: 2.6, len: 7, dia: 0.54 });
@@ -317,8 +317,8 @@ msl('hhq9u', 'HHQ-9B, sixteen universal cells', { ...LONG, speed: 1400, range: 2
 msl('yj18u', 'YJ-18, sixteen universal cells', { role: 'ssm', launcher: 'vls', speed: 270, sprint: 990, range: 540000, warhead: 300, alt: 15, term: 5, seek: 30000, tubes: 16, gap: 3, size: 3, len: 8.2, dia: 0.53, rcs: 0.2 });
 msl('rifm8', 'S-300FM Rif-M, eight-round drum', { role: 'sam', launcher: 'vls', speed: 1900, range: 150000, min: 5000, warhead: 145, ceil: 27000, tubes: 8, gap: 4, size: 3, channels: 6, pk: 0.75, len: 7.5, dia: 0.52 });
 msl('haeseong', 'SSM-700K Haeseong', { role: 'ssm', speed: 290, range: 150000, warhead: 220, alt: 12, term: 4, seek: 20000, tubes: 4, size: 2, len: 5.5, dia: 0.34 });
-msl('haegung', 'K-SAAM Haegung, eight K-VLS cells', { role: 'sam', launcher: 'vls', active: true, speed: 680, range: 20000, min: 500, warhead: 15, ceil: 10000, tubes: 8, gap: 1.5, size: 2, pk: 0.75, len: 3.4, dia: 0.2 });
-WEAPONS_MORE.redshark = { ...WEAPONS_MORE.asrocm, id: 'redshark', name: 'K-ASROC Red Shark, eight K-VLS cells', range: 19000, size: 2 } as Weapon;
+msl('haegung', 'K-SAAM Haegung, eight K-VLS cells', { role: 'sam', launcher: 'vls', active: true, speed: 680, range: 20000, min: 500, warhead: 15, ceil: 10000, tubes: 8, gap: 1.5, size: 2, pk: 0.75, len: 3.08, dia: 0.2 });
+WEAPONS_MORE.redshark = { ...WEAPONS_MORE.asrocm, id: 'redshark', name: 'K-ASROC Red Shark, eight K-VLS cells', range: 19000, size: 2, len: 5.74, dia: 0.38 } as Weapon;
 msl('rb08', 'RB 08A', { role: 'ssm', speed: 280, range: 70000, min: 5000, warhead: 250, alt: 60, term: 12, seek: 12000, tubes: 2, size: 2.4, len: 5.7, dia: 0.66, rcs: 0.6 });
 msl('seakiller', 'Sea Killer Mk 2, five canisters', { role: 'ssm', speed: 300, range: 25000, min: 1500, warhead: 70, alt: 4, term: 4, seek: 8000, tubes: 5, size: 2, len: 4.7, dia: 0.21 });
 msl('tetral', 'Mistral, Tetral launcher', { ...SAM, active: true, speed: 800, range: 6000, min: 500, warhead: 3, ceil: 3000, tubes: 4, rounds: 8, reload: 120, gap: 1.5, train: 90, size: 1, pk: 0.62, len: 1.86, dia: 0.09 });
@@ -345,8 +345,8 @@ auto('us25m2', '25 mm Mk 38 Mod 2, remote', 2500, { cal: 25, len: 87, mass: 0.18
 auto('il25', '25 mm Typhoon, remote', 2500, { cal: 25, len: 87, mass: 0.184, v0: 1100, maxElev: 40, maxRange: 6800, rof: 200, barrels: 1, train: 60, rounds: 600, size: 1.1 });
 auto('oe35d', '35 mm Denel Dual Purpose Gun twin', 4000, { cal: 35, len: 90, mass: 0.55, v0: 1175, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 70, rounds: 480, size: 1.8, ap: true });
 auto('seazenith', '25 mm Sea Zenith quadruple', 2000, { cal: 25, len: 92, mass: 0.23, v0: 1335, maxElev: 35, maxRange: 5000, rof: 800, barrels: 4, train: 110, rounds: 1660, size: 1.4, ap: true });
-msl('hhq10s', 'HHQ-10, eight-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 8, gap: 1.5, train: 90, size: 1.4, pk: 0.65, len: 2, dia: 0.13 });
-msl('hhq10e', 'HHQ-10, eighteen-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 18, gap: 1.5, train: 90, size: 1.6, pk: 0.65, len: 2, dia: 0.13 });
+msl('hhq10s', 'HHQ-10, eight-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 8, gap: 1.5, train: 90, size: 1.4, pk: 0.65, len: 2, dia: 0.12 });
+msl('hhq10e', 'HHQ-10, eighteen-cell launcher', { ...SAM, active: true, speed: 680, range: 9000, min: 500, warhead: 10, ceil: 5000, tubes: 18, gap: 1.5, train: 90, size: 1.6, pk: 0.65, len: 2, dia: 0.12 });
 msl('rifm', 'S-300FM Rif-M (SA-N-20)', { role: 'sam', launcher: 'vls', speed: 1900, range: 150000, min: 5000, warhead: 145, ceil: 27000, tubes: 48, gap: 3, size: 4, channels: 6, pk: 0.75, len: 7.5, dia: 0.52 });
 msl('cdome', 'C-Dome, ten-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 40000, min: 500, warhead: 11, ceil: 10000, tubes: 10, gap: 1.5, size: 1.4, pk: 0.8, len: 3, dia: 0.16 });
 msl('umkhonto', 'Umkhonto-IR, eight cells', { role: 'sam', launcher: 'vls', active: true, speed: 750, range: 12000, min: 500, warhead: 23, ceil: 8000, tubes: 8, gap: 2, size: 1.5, pk: 0.68, len: 3.32, dia: 0.18 });

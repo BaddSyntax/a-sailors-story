@@ -33,7 +33,7 @@ export const WEAPONS_CW: Record<string, Weapon> = {
 
   seaeagle: msl({ id: 'seaeagle', name: 'Sea Eagle', role: 'ssm', speed: 290, range: 110000, warhead: 230, alt: 15, term: 3, seek: 20000, len: 4.1, dia: 0.4 }),
   kh23: msl({ id: 'kh23', name: 'Kh-23 (AS-7 Kerry)', role: 'ssm', speed: 600, range: 10000, min: 1500, warhead: 111, alt: 600, term: 60, seek: 9000, len: 3.6, dia: 0.28 }),
-  r60: msl({ id: 'r60', name: 'R-60 (AA-8 Aphid)', role: 'aam', speed: 850, range: 7000, min: 400, warhead: 3, ceil: 18000, pk: 0.55, len: 2.1 }),
+  r60: msl({ id: 'r60', name: 'R-60 (AA-8 Aphid)', role: 'aam', speed: 850, range: 7000, min: 400, warhead: 3, ceil: 18000, pk: 0.55, len: 2.1, dia: 0.12 }),
   mk12air: torp({ id: 'mk12air', name: '18" Mk XII aerial torpedo', speed: 40, range: 1400, warhead: 176, tubes: 1, reload: 0, rounds: 1, engage: 1100, wake: true }),
 
   tigerfish: torp({ id: 'tigerfish', name: 'Mk 24 Tigerfish', speed: 35, range: 29000, warhead: 134, tubes: 5, reload: 300, rounds: 20, engage: 16000, homing: 'active', acq: 2000, asw: true }),
