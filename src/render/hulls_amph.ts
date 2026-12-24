@@ -111,7 +111,7 @@ function america(c: ShipClass) {
     tower4(y, [7.4, 11.4, 1.8], Z + 14.2, [8.4, 10.4, 0.9], Z + 25, 5); y.mast(9.4, Z + 25, Z + 35, [[Z + 27.4, 4.8], [Z + 30, 3.2]]); platform(y, 11.6, 0, Z + 20.4, 3.6, 3.4); y.fit('sps67', 12.2, 0, Z + 20.6); y.fit('urn20', 9.4, 0, Z + 35); platform(y, 11.8, 0, Z + 25, 4, 2.8); y.fit('spq9b', 12.6, 0, Z + 25.2);
     tower4(y, [-16.6, -12, 1.9], Z + 11.8, [-15.8, -12.8, 1.1], Z + 22, 4); g.box(-14.3, 0, Z + 22, 4, 4, 0.25, S, p.roof, K.GRATE); y.fit('sps48', -14.3, 0, Z + 22.25); g.cyl(-33.4, 0, Z + 8.6, Z + 13.6, 1.1, 0.8, S, p.roof, K.STEEL, 0.9); y.fit('sps49', -33.4, 0, Z + 13.6);
     y.fit('mk95', 14.8, 0, Z + 14.2); y.fit('mk95', -29, 0, Z + 11.8, Math.PI); two((s) => { y.fit('slq32', 5, s * 3.5, Z + 14.2, s * 1.5708); y.fit('srboc', 21.6, s * 2.4, Z + 8.6, s * 0.8); }); y.fit('spn35', -39.6, 0, Z + 13.8, Math.PI); g.cyl(-39.6, 0, Z + 8.6, Z + 13.8, 1.5, 1.7, S, p.roof, K.STEEL, 1, 20); y.fit('wsc6', -20.6, 0, Z + 11.8);
-    two((s) => { sideDigits(g, '6', -32.2, () => s * 3.9, Z + 2.5, 4, DK); sideDigits(g, '6', -32, () => s * 3.96, Z + 2.65, 4, WHITE); }); y.crane(-49, 0, Z, 4.6, -64, 0, Z + 5); raise(y, -49, 0, Z, 3, 3, 1); y.flag('USA', 7, Z + 27, 2.8);
+    two((s) => { sideDigits(g, '6', -32.2, () => s * 3.9, Z + 1.15, 3.4, DK); sideDigits(g, '6', -32, () => s * 3.96, Z + 1.3, 3.4, WHITE); }); y.crane(-49, 0, Z, 4.6, -64, 0, Z + 5); raise(y, -49, 0, Z, 3, 3, 1); y.flag('USA', 7, Z + 27, 2.8);
   });
   sideNo(y, '6', 101, 11.4, 3.4); y.anchors(110, 119, 1.6, 2.4, 0.9); return y;
 }
