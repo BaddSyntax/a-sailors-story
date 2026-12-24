@@ -1,0 +1,182 @@
+import * as THREE from 'three';
+import { Geo, K, hex, shade } from './geo.ts';
+import type { P2, V3 } from './geo.ts';
+import { LAID } from './sea.ts';
+import { loneUniforms, shipMaterial } from './shipmodel.ts';
+import type { ShipUniforms } from './shipmodel.ts';
+import { PK } from './particles.ts';
+import type { View } from './view.ts';
+import { AMPH, CRAFT, LAND, fromShore, shoreAt } from '../sim/landing.ts';
+import type { Craft, Landing, Zone } from '../sim/landing.ts';
+import { hullAt } from '../sim/ships.ts';
+import type { ShipClass } from '../sim/ships.ts';
+import type { World } from '../sim/world.ts';
+
+/* Landing craft, the docks and doors they use, and the strip of shore they go to. */
+const GREY = hex(0x6d777c), SEA = hex(0x55636f), GREEN = hex(0x4f573f), DARK = hex(0x15181a), DECK = hex(0x3e464a), RUB = hex(0x25282a), SOV = hex(0x7b8a92), TAN = hex(0x5d5a45), KHAKI = hex(0x6a6448), SKIN = hex(0x9a7a5e);
+const rr = (l: number, w: number, c: number): P2[] => [[l, -w + c], [l, w - c], [l - c, w], [-l + c, w], [-l, w - c], [-l, -w + c], [-l + c, -w], [l - c, -w]];
+const mirror = (h: P2[]): P2[] => [...h.map(([a, b]): P2 => [a, -b]), ...[...h].reverse()];
+
+interface Model { hull: Geo; load: Geo; ramp: { g: Geo; x: number; z: number; shut: number; down: number } | null; fans: V3[]; fan: Geo | null; /** raised on dry land */ dry: number }
+/** Men standing in ranks, seen from above as helmets and shoulders. */
+function men(g: Geo, x0: number, x1: number, half: number, z: number, step = 1.1) { for (let x = x0; x <= x1; x += step) for (let y = -half; y <= half + 0.01; y += Math.max(0.7, (half * 2) / Math.max(1, Math.round((half * 2) / 0.85)))) { g.box(x, y, z, 0.34, 0.5, 1.35, KHAKI, KHAKI, K.CANVAS); g.cyl(x, y, z + 1.35, z + 1.62, 0.16, 0.16, GREEN, GREEN, K.CANVAS, 0.6, 6); } }
+/** A tank or lorry for the well of a craft. */
+function tank(g: Geo, x: number, y: number, z: number, k = 1) { for (const s of [1, -1]) g.box(x, y + s * 1.35 * k, z, 6.2 * k, 0.55 * k, 0.95 * k, RUB, RUB); g.box(x, y, z + 0.45 * k, 6.3 * k, 2.6 * k, 0.85 * k, TAN, shade(TAN, 1.1)); g.prism(rr(1.9 * k, 1.25 * k, 0.6 * k).map(([a, b]): P2 => [a + x - 0.3 * k, b + y]), z + 1.3 * k, z + 2.05 * k, TAN, shade(TAN, 1.12), K.STEEL, rr(1.6 * k, 1 * k, 0.5 * k).map(([a, b]): P2 => [a + x - 0.4 * k, b + y])); g.tube([x + 1.4 * k, y, z + 1.65 * k], [x + 5.6 * k, y, z + 1.75 * k], 0.11 * k, 0.08 * k, TAN, 6); }
+function truck(g: Geo, x: number, y: number, z: number, k = 1) { for (const q of [-1.9, -0.7, 1.9]) for (const s of [1, -1]) g.tube([x + q * k, y + s * 0.8 * k, z + 0.5 * k], [x + q * k, y + s * 1.15 * k, z + 0.5 * k], 0.5 * k, 0.5 * k, RUB, 10); g.box(x - 0.9 * k, y, z + 0.9 * k, 4 * k, 2.3 * k, 1.7 * k, GREEN, shade(GREEN, 1.15), K.CANVAS); g.box(x + 1.9 * k, y, z + 0.8 * k, 1.5 * k, 2.1 * k, 1.5 * k, TAN, shade(TAN, 1.1)); g.box(x + 2.66 * k, y, z + 1.55 * k, 0.04, 1.8 * k, 0.6 * k, DARK, DARK, K.GLASS); }
+
+/** Open boat with a ramp for a bow. */
+function barge(L: number, B: number, o: { col: V3; side: number; draft: number; aft: number; house: [number, number, number, number, number]; well?: V3; twin?: boolean }): Model {
+  const g = new Geo(), h = L / 2, b = B / 2, c = o.col, f = h - 0.5, wall = Math.min(0.55, B * 0.1), sheer = o.side * 0.22, fl = 0.12;
+  g.prism(mirror([[-h, b * 0.92], [-h + 0.4, b], [f - L * 0.12, b], [f, b * 0.88]]), -o.draft, fl, shade(c, 0.7), o.well ?? shade(DECK, 1.1), K.DECK, mirror([[-h, b * 0.95], [-h + 0.4, b], [f - L * 0.08, b], [f, b * 0.94]]));
+  for (const s of [1, -1]) { g.prism([[-h + o.aft, s * b], [f, s * b * 0.97], [f, s * (b * 0.97 - wall)], [-h + o.aft, s * (b - wall)]], fl, o.side, c, shade(c, 1.12)); g.prism([[f - L * 0.2, s * b], [f, s * b * 0.97], [f, s * (b * 0.97 - wall)], [f - L * 0.2, s * (b - wall)]], o.side, o.side + sheer, c, shade(c, 1.12)); g.tube([-h, s * (b + 0.04), o.side * 0.75], [f, s * b * 0.98, o.side * 0.8 + sheer], 0.09, 0.09, shade(c, 0.55), 5); for (let x = -h + o.aft + 1.4; x < f - 1; x += 2.4) g.box(x, s * (b + 0.04), 0.1, 0.12, 0.1, o.side * 0.7, shade(c, 0.85)); }
+  g.prism(mirror([[-h, b * 0.95], [-h + 0.4, b], [-h + o.aft, b]]), fl, o.side, c, shade(DECK, 1.15), K.DECK); const [hx, hy, hl, hw, hh] = o.house; g.box(hx, hy, o.side, hl, hw, hh, c, shade(c, 1.12)); if (hh > 1.3) { for (const s of [1, -1]) g.box(hx, hy + (s * hw) / 2, o.side + hh * 0.55, hl * 0.7, 0.04, hh * 0.25, DARK, DARK, K.GLASS); g.box(hx + hl / 2, hy, o.side + hh * 0.55, 0.04, hw * 0.75, hh * 0.25, DARK, DARK, K.GLASS); g.tube([hx, hy, o.side + hh], [hx, hy, o.side + hh + 2.2], 0.05, 0.03, DARK, 5); } else { g.box(hx, hy, o.side, hl * 0.5, 0.45, 1.5, KHAKI, GREEN, K.CANVAS); }
+  for (const s of o.twin ? [1, -1] : [0]) { g.tube([-h + 0.5, s * b * 0.5, -o.draft + 0.35], [-h - 0.2, s * b * 0.5, -o.draft + 0.3], 0.38, 0.38, DARK, 10); g.box(-h - 0.35, s * b * 0.5, -o.draft - 0.05, 0.3, 0.08, 0.9, DARK); }
+  const r = new Geo(), rl = o.side + sheer + 0.35; r.box(0.09, 0, 0, 0.18, (b * 0.94 - wall * 0.3) * 2, rl, c, shade(c, 1.1)); for (let i = 1; i < 6; i++) r.box(-0.04, 0, (rl * i) / 6, 0.1, (b * 0.94 - wall) * 2, 0.09, shade(c, 0.7), c); return { hull: g, load: new Geo(), ramp: { g: r, x: f, z: 0.02, shut: 0.12, down: 1.95 }, fans: [], fan: null, dry: 0.3 };
+}
+/** Tracked or wheeled swimmer: a box that is mostly under water. */
+function swimmer(L: number, B: number, o: { col: V3; low: number; top: number; nose: number; tail: number; open?: boolean; wheels?: number; turret: [number, number, number, number]; gun: number }): Model {
+  const g = new Geo(), h = L / 2, b = B / 2, c = o.col, m = -0.15, t = o.turret;
+  g.prism(rr(h, b, 0.12).map(([x, y]): P2 => [x > 0 ? x - o.nose * 0.75 : x + o.tail * 0.6, y]), -o.low + 0.45, m, shade(c, 0.75), c, K.STEEL, rr(h, b, 0.12)); g.prism(rr(h, b, 0.12), m, o.top, c, shade(c, 1.1), K.STEEL, rr(h, b * 0.9, 0.2).map(([x, y]): P2 => [x > 0 ? x - o.nose : x + o.tail * 0.4, y]));
+  if (o.wheels) for (let i = 0; i < o.wheels; i++) { const x = -h + 1.1 + ((L - 2.4) * i) / (o.wheels - 1); for (const s of [1, -1]) g.tube([x, s * (b - 0.3), -o.low + 0.5], [x, s * (b + 0.05), -o.low + 0.5], 0.52, 0.52, RUB, 12); } else for (const s of [1, -1]) { const tx = L * 0.4; g.prism([[-tx, s * (b - 0.45)], [tx, s * (b - 0.45)], [tx, s * (b + 0.02)], [-tx, s * (b + 0.02)]], -o.low, o.open ? o.top * 0.55 : -o.low + 0.85, RUB, RUB, K.SLAT, o.open ? undefined : [[-tx - 0.4, s * (b - 0.45)], [tx + 0.5, s * (b - 0.45)], [tx + 0.5, s * (b + 0.02)], [-tx - 0.4, s * (b + 0.02)]]); if (o.open) g.prism([[-tx, s * (b - 0.5)], [tx * 0.9, s * (b - 0.5)], [tx * 0.9, s * (b + 0.04)], [-tx, s * (b + 0.04)]], o.top * 0.55, o.top * 0.7, RUB, RUB, K.SLAT); }
+  const load = new Geo(); if (o.open) { g.box(-L * 0.12, 0, o.top - 0.02, L * 0.56, B * 0.56, 0.05, DARK, shade(DARK, 1.6), K.DARK); for (const s of [1, -1]) { g.box(-L * 0.12, s * B * 0.29, o.top, L * 0.58, 0.12, 0.5, c, shade(c, 1.1)); g.box(L * 0.05, s * B * 0.27, o.top + 0.1, 0.5, 0.05, 0.8, c); g.tube([L * 0.05, s * B * 0.27, o.top + 0.8], [L * 0.05 + 1.3, s * B * 0.3, o.top + 0.85], 0.04, 0.03, DARK, 5); } g.box(L * 0.26, 0, o.top - 0.1, L * 0.16, B * 0.7, 0.55, c, shade(c, 1.1)); men(load, -L * 0.36, L * 0.1, B * 0.2, o.top - 0.75, 0.85); }
+  else { for (const s of [1, -1]) g.box(-L * 0.2, s * B * 0.15, o.top, L * 0.36, B * 0.27, 0.07, shade(c, 0.9), shade(c, 0.95)); g.cyl(L * 0.18, -t[1], o.top - 0.05, o.top + 0.22, 0.42, 0.42, c, shade(c, 1.15), K.STEEL, 0.8, 10); g.box(L * 0.02, B * 0.36, o.top, 1.1, 0.3, 0.3, DARK, DARK, K.SLAT); men(load, -L * 0.3, -L * 0.3, 0.3, o.top - 0.75, 0.9); }
+  if (t[2]) { g.cyl(t[0], t[1], o.top - 0.05, o.top + t[3], t[2], t[2], c, shade(c, 1.15), K.STEEL, 0.72, 14); g.tube([t[0] + t[2] * 0.6, t[1], o.top + t[3] * 0.55], [t[0] + t[2] * 0.6 + o.gun, t[1], o.top + t[3] * 0.62], 0.07, 0.05, DARK, 6); } g.tube([-h * 0.7, -b * 0.6, o.top], [-h * 0.8, -b * 0.6, o.top + 2.2], 0.03, 0.02, DARK, 4);
+  return { hull: g, load, ramp: null, fans: [], fan: null, dry: o.low };
+}
+/** Air-cushion craft: skirt, deck, side houses, and ducted propellers astern. */
+function cushion(L: number, B: number, o: { col: V3; fan: number; side: number; cab: number; load: (g: Geo) => void }): Model {
+  const g = new Geo(), h = L / 2, b = B / 2, c = o.col, D = 1.55; g.prism(rr(h - 0.3, b - 0.3, 1.8), 0.04, D, RUB, RUB, K.CANVAS, rr(h, b, 2.1)); const ring = rr(h - 0.15, b - 0.15, 1.95); ring.forEach((a, i) => { const e = ring[(i + 1) % ring.length], l = Math.hypot(e[0] - a[0], e[1] - a[1]), n = Math.max(1, Math.round(l / 1.5)); for (let k = 0; k < n; k++) { const f = (k + 0.5) / n, x = a[0] + (e[0] - a[0]) * f, y = a[1] + (e[1] - a[1]) * f; g.tube([x * 0.985, y * 0.985, 0.02], [x, y, D * 0.75], 0.4, 0.34, shade(RUB, 1.25), 6, K.CANVAS); } });
+  g.prism(rr(h - 0.7, b - 0.7, 1.6), D, D + 0.45, c, DECK, K.DECK); for (const y of [-1, 0, 1]) g.box(0.6, y * (b - o.side - 1.4) * 0.8, D + 0.46, L * 0.72, 0.12, 0.02, hex(0xc9b14a), hex(0xc9b14a), K.CANVAS); const z = D + 0.45;
+  for (const s of [1, -1]) {
+    const y = s * (b - 0.9 - o.side / 2); g.prism([[-h + 5.4, y - o.side / 2], [h - 6.5, y - o.side / 2], [h - 6.5, y + o.side / 2], [-h + 5.4, y + o.side / 2]], z, z + 1.8, c, shade(c, 1.12), K.STEEL); for (let i = 0; i < 4; i++) { g.box(-h + 8 + i * 2.9, y + (s * o.side) / 2, z + 0.4, 1.9, 0.06, 0.95, shade(c, 0.45), c, K.SLAT); g.cyl(-h + 8 + i * 2.9, y, z + 1.8, z + 2.0, 0.85, 0.85, DARK, DARK, K.DARK, 1, 12); }
+    g.tube([h - 5.2, y, z], [h - 5.2, y, z + 1.3], 0.62, 0.62, c, 10); g.tube([h - 5.3, y, z + 1.3], [h - 6.7, y, z + 1.6], 0.55, 0.45, c, 10); 
+  }
+  const cy = -(b - 0.9 - o.side / 2); g.box(h - 9, cy, z + 1.8, o.cab, o.side * 0.95, 1.7, c, shade(c, 1.15)); g.box(h - 9 + o.cab / 2, cy, z + 2.4, 0.05, o.side * 0.85, 0.75, DARK, DARK, K.GLASS); for (const s of [1, -1]) g.box(h - 9 + 0.2, cy + s * o.side * 0.475, z + 2.4, o.cab * 0.75, 0.05, 0.75, DARK, DARK, K.GLASS); g.box(h - 9.6, cy, z + 3.5, 0.2, 1.6, 0.25, WHITE2, WHITE2); g.tube([h - 10, cy, z + 3.5], [h - 10, cy, z + 5.6], 0.05, 0.03, DARK, 5); g.box(h - 9.6, -cy, z + 1.8, o.cab * 0.7, o.side * 0.8, 1.2, c, shade(c, 1.12));
+  g.box(h - 0.5, 0, D + 0.1, 0.25, B * 0.52, 1.5, c, shade(c, 1.1)); g.box(-h + 0.7, 0, D + 0.1, 0.25, B * 0.24, 1.2, c, shade(c, 1.1));
+  const r = o.fan, fans: V3[] = [1, -1].map((s): V3 => [-h + 2.6, s * (b - 0.6 - r), z + r + 0.35]), N = 22; for (const [x, y, zz] of fans) { for (let i = 0; i < N; i++) { const q = (a: number, k: number, X: number): V3 => [X, y + Math.cos(a) * k, zz + Math.sin(a) * k], u = (i / N) * 6.2832, v = ((i + 1) / N) * 6.2832; g.quad(q(u, r + 0.2, x - 0.8), q(u, r + 0.12, x + 0.8), q(v, r + 0.12, x + 0.8), q(v, r + 0.2, x - 0.8), c, K.STEEL); g.quad(q(v, r, x - 0.8), q(v, r, x + 0.8), q(u, r, x + 0.8), q(u, r, x - 0.8), shade(c, 0.6), K.STEEL); g.quad(q(u, r, x + 0.8), q(u, r + 0.12, x + 0.8), q(v, r + 0.12, x + 0.8), q(v, r, x + 0.8), shade(c, 1.2), K.STEEL); g.quad(q(u, r + 0.2, x - 0.8), q(u, r, x - 0.8), q(v, r, x - 0.8), q(v, r + 0.2, x - 0.8), shade(c, 1.1), K.STEEL); } g.box(x, y, z, 1.2, 0.9, 0.7, c); g.tube([x + 0.9, y, zz], [x - 0.5, y, zz], 0.3, 0.34, c, 10); g.box(x + 0.5, y, z + 0.2, 0.2, 0.22, r, c); for (const e of [-0.45, 0.45]) { g.box(x - 1.2, y + e * r, zz - r * 0.85, 0.75, 0.09, r * 1.7, shade(c, 0.9), c); g.box(x - 0.95, y + e * r, zz - r * 0.9, 0.3, 0.12, 0.2, c); } }
+  const fan = new Geo(); for (let i = 0; i < 4; i++) { const a = (i / 4) * 6.2832, C = Math.cos(a), S = Math.sin(a), p = (k: number, w: number, x: number): V3 => [x, C * k - S * w, S * k + C * w]; fan.quad(p(0.2, -0.18, 0.1), p(r * 0.95, -0.2, 0.06), p(r * 0.95, 0.2, -0.06), p(0.2, 0.18, -0.1), DARK, K.STEEL); } fan.tube([0.3, 0, 0], [-0.2, 0, 0], 0.3, 0.36, shade(c, 0.6), 10);
+  const load = new Geo(), lift = new Geo(); o.load(load); lift.add(load, 0, 0, z); return { hull: g, load: lift, ramp: null, fans, fan, dry: 0 };
+}
+const WHITE2 = hex(0xc8cdce);
+const models = new Map<string, Model>();
+/** Origin amidships on the waterline, +x forward. */
+export function craftModel(id: string): Model {
+  let m = models.get(id); if (m) return m; const d = CRAFT[id], L = d.len, B = d.beam;
+  switch (id) {
+    case 'lcvp': m = barge(L, B, { col: SEA, side: 1.25, draft: 0.65, aft: 2.6, house: [-L / 2 + 2.9, 0.75, 0.9, 0.9, 0.5] }); men(m.load, -L / 2 + 4.3, L / 2 - 1.2, 1, 0.12); break;
+    case 'lcm3': m = barge(L, B, { col: SEA, side: 1.6, draft: 0.9, aft: 3.6, house: [-L / 2 + 2, 0, 1.6, 1.7, 1.25], twin: true }); truck(m.load, 0.6, 0, 0.12); break;
+    case 'lcm6': m = barge(L, B, { col: GREY, side: 1.7, draft: 0.95, aft: 3.8, house: [-L / 2 + 2, 0, 1.8, 1.9, 1.3], twin: true }); truck(m.load, 0.8, 0, 0.12); break;
+    case 'lcm8': m = barge(L, B, { col: GREY, side: 2, draft: 1.15, aft: 5, house: [-L / 2 + 2.6, 0, 2.4, 2.8, 2.1], twin: true }); tank(m.load, 1.6, 0, 0.12); break;
+    case 'lcm9': m = barge(L, B, { col: hex(0x5e6a6c), side: 2.1, draft: 1.2, aft: 5.4, house: [-L / 2 + 2.8, 0, 2.8, 3.4, 2.3], twin: true }); tank(m.load, 0.2, 0, 0.12); men(m.load, L / 2 - 6.5, L / 2 - 2.5, 1.8, 0.12); break;
+    case 'ondatra': m = barge(L, B, { col: SOV, side: 1.8, draft: 1.05, aft: 5, house: [-L / 2 + 2.6, 0, 2.2, 2.6, 2], twin: true }); tank(m.load, 1.6, 0, 0.12, 0.9); break;
+    case 'lcu': { m = barge(L, B, { col: GREY, side: 2.5, draft: 1.5, aft: 10, house: [-L / 2 + 5.4, -2.3, 4.6, 3, 3.6], twin: true }); m.hull.box(-L / 2 + 5, 1.9, 2.5, 6.4, 3.4, 1.9, GREY, shade(GREY, 1.1)); m.hull.cyl(-L / 2 + 6.6, 2.4, 4.4, 6, 0.5, 0.5, GREY, DARK, K.DARK, 1, 12); tank(m.load, 11, 0, 0.12); tank(m.load, 2.6, 0, 0.12); truck(m.load, -5.6, 0, 0.12); break; }
+    case 'lvt4': m = swimmer(L, B, { col: hex(0x5b6666), low: 1.35, top: 1.05, nose: 0.7, tail: 0.3, open: true, turret: [0, 0, 0, 0], gun: 0 }); break;
+    case 'btr60': m = swimmer(L, B, { col: GREEN, low: 1.45, top: 0.75, nose: 1.7, tail: 0.5, wheels: 4, turret: [0.7, 0, 0.62, 0.42], gun: 1.3 }); break;
+    case 'zbd05': m = swimmer(L, B, { col: hex(0x5b6b74), low: 1.75, top: 0.95, nose: 1.3, tail: 0.3, turret: [0.2, 0, 1.15, 0.75], gun: 2.6 }); m.hull.box(L / 2 - 0.2, 0, 0.1, 0.12, B * 0.9, 1.5, hex(0x5b6b74)); break;
+    case 'lcac': m = cushion(L, B, { col: GREY, fan: 1.85, side: 2.5, cab: 3.2, load: (g) => { tank(g, 3, 0, 0); truck(g, -5.4, 1.4, 0, 0.9); truck(g, -5.4, -1.4, 0, 0.9); } }); break;
+    case 'type726': m = cushion(L, B, { col: hex(0x8b9599), fan: 2.05, side: 2.9, cab: 3.6, load: (g) => { tank(g, 4.6, 0, 0); truck(g, -4.4, 0, 0); } }); break;
+    case 'lebed': m = cushion(L, B, { col: SOV, fan: 1.55, side: 1.9, cab: 2.9, load: (g) => { truck(g, 4, 0, 0, 0.95); truck(g, -2.6, 0, 0, 0.95); } }); break;
+    default: m = swimmer(L, B, { col: GREEN, low: 1.8, top: 1.05, nose: 1.6, tail: 0.25, turret: [1.5, -0.95, 0.55, 0.5], gun: 0.9 });
+  }
+  models.set(id, m); return m;
+}
+
+const geos = new Map<string, THREE.BufferGeometry>(), built = (k: string, g: Geo) => { let q = geos.get(k); if (!q) geos.set(k, (q = g.build())); return q; };
+interface One { g: THREE.Group; ramp: THREE.Mesh | null; load: THREE.Mesh | null; fans: THREE.Mesh[]; a: number; r: number; used: boolean }
+export interface Pose { x: number; y: number; z: number; /** counter-clockwise */ rot: number; v: number; ramp: boolean; full: boolean; /** on dry land */ ashore: boolean; /** still inside a ship or on her falls: no wake */ quiet: boolean }
+/** A set of craft and the water they churn up. The same set serves the battle and the encyclopedia. */
+export class CraftSet {
+  root = new THREE.Group(); u: ShipUniforms = loneUniforms(); light: { value: THREE.Color }; private mat = shipMaterial(this.u); private map = new Map<number, One>(); private foam: THREE.InstancedMesh; private A = new Float32Array(120 * 4); private fm: THREE.ShaderMaterial; private n = 0; private o = new THREE.Object3D();
+  constructor() {
+    this.fm = new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSide, uniforms: { time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) } },
+      vertexShader: 'attribute vec4 q;varying vec2 p;varying vec4 f;void main(){f=q;p=position.xy;vec3 s=q.w>.5?vec3((position.xy)*vec2(q.y*.5+4.,q.z*.5+4.),0.):vec3((position.x-1.)*.5*(q.y*.6+q.x*7.)+q.y*.42,position.y*(q.z*.5+1.+q.x*.55*(1.-position.x)),0.);gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(s,1.);}',
+      fragmentShader: `uniform float time;uniform vec3 light;varying vec2 p;varying vec4 f;float h(vec2 a){vec3 q=fract(vec3(a.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 a){vec2 i=floor(a),r=fract(a);r=r*r*(3.-2.*r);return mix(mix(h(i),h(i+vec2(1,0)),r.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),r.x),r.y);}
+      void main(){float a;if(f.w>.5){vec2 m=p*vec2(f.y*.5+4.,f.z*.5+4.);float d=max(abs(p.x),abs(p.y)),e=smoothstep(1.,.72,length(p)*.35+d*.65);float s=n(m*.9+normalize(m+.01)*-time*5.)*.6+n(m*2.3-time*2.)*.4;a=e*smoothstep(.36,.75,s+.12)*.85;}
+        else{float l=f.y*.6+f.x*7.;vec2 m=vec2((p.x-1.)*.5*l+time*f.x,p.y*3.);float s=n(m*vec2(.55,1.3))*.55+n(m*vec2(1.6,2.7)+7.)*.45,g=(p.x+1.)*.5,w=smoothstep(1.,.45,abs(p.y)),v=smoothstep(.18,.0,abs(abs(p.y)-.8+.1*g));a=(w*smoothstep(.62-.4*g,.95-.35*g,s+.18*g)+v*.35*s)*smoothstep(0.,.35,g)*clamp(f.x/2.2,0.,1.)*.85;}
+        gl_FragColor=vec4(vec3(.84,.9,.92)*light,a);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+      }` });
+    const g = new THREE.PlaneGeometry(2, 2); g.setAttribute('q', new THREE.InstancedBufferAttribute(this.A, 4)); this.foam = new THREE.InstancedMesh(g, this.fm, 120); this.foam.frustumCulled = false; this.foam.renderOrder = -5; this.foam.count = 0; this.root.add(this.foam); this.light = this.fm.uniforms.light as { value: THREE.Color };
+  }
+  begin(dt: number) { this.n = 0; this.fm.uniforms.time.value = (this.fm.uniforms.time.value + dt) % 1000; for (const q of this.map.values()) q.used = false; }
+  put(key: number, id: string, p: Pose, dt: number) {
+    const m = craftModel(id), d = CRAFT[id]; let q = this.map.get(key); if (!q) {
+      const g = new THREE.Group(), add = (k: string, geo: Geo) => { const e = new THREE.Mesh(built(id + k, geo), this.mat); e.castShadow = e.receiveShadow = true; g.add(e); return e; }; add('', m.hull); const load = m.load.p.length ? add('l', m.load) : null, ramp = m.ramp ? add('r', m.ramp.g) : null; if (ramp) ramp.position.set(m.ramp!.x, 0, m.ramp!.z);
+      q = { g, ramp, load, fans: m.fans.map((f) => { const e = add('f', m.fan!); e.position.set(...f); return e; }), a: 0, r: 0, used: true }; this.root.add(g); this.map.set(key, q);
+    }
+    q.used = true; q.g.position.set(p.x, p.y, p.z + (p.ashore ? m.dry : 0)); q.g.rotation.set(0, d.air || p.quiet ? 0 : -Math.min(0.05, p.v * 0.006), p.rot); if (q.load) q.load.visible = p.full; q.a += dt * (p.ashore && p.v < 0.1 ? 4 : 26); for (const f of q.fans) f.rotation.x = q.a; if (q.ramp) { q.r += Math.max(-dt / 5, Math.min(dt / 5, (p.ramp ? 1 : 0) - q.r)); const r = m.ramp!; q.ramp.rotation.y = r.shut + (r.down - r.shut) * q.r; }
+    if (p.quiet || (p.ashore && !d.air) || (!d.air && Math.abs(p.v) < 0.4) || this.n > 118) return; const lay = (w: number) => { this.A.set([Math.min(Math.abs(p.v), 16), d.len, d.beam, w], this.n * 4); this.o.position.set(p.x, p.y, 0); this.o.rotation.z = p.rot; this.o.updateMatrix(); this.foam.setMatrixAt(this.n++, this.o.matrix); }; if (d.air && !p.ashore) lay(1); if (Math.abs(p.v) > 0.4 && !p.ashore) lay(0);
+  }
+  end() { for (const [k, q] of this.map) if (!q.used) { this.root.remove(q.g); this.map.delete(k); } this.foam.count = this.n; this.foam.instanceMatrix.needsUpdate = true; this.foam.geometry.attributes.q.needsUpdate = true; }
+  dispose() { this.mat.dispose(); this.fm.dispose(); this.foam.geometry.dispose(); this.foam.dispose(); }
+}
+
+const MUD = hex(0x3a4246), LAMP = hex(0xd8d2b4);
+/** The well inside a landing ship, her gate or bow doors, and the boats at her davits. */
+export class WellLayer {
+  root = new THREE.Group(); private room = new THREE.Group(); private gate: THREE.Mesh | null = null; private doors: THREE.Mesh[] = []; private tilt = 0; private boats: THREE.Mesh[]; private u: ShipUniforms; private own: ShipUniforms; private cut: [THREE.Vector3, THREE.Vector3] | null = null; private mat: THREE.MeshStandardMaterial;
+  constructor(c: ShipClass, u: ShipUniforms) {
+    this.u = u; const lone = loneUniforms(); this.own = { ...u, uAO: lone.uAO, uAORect: lone.uAORect, uCutA: lone.uCutA, uCutB: lone.uCutB, uCuts: lone.uCuts }; const mat = (this.mat = shipMaterial(this.own)), spec = AMPH[c.id], d = spec.dock, mesh = (g: Geo, to: THREE.Object3D) => { const m = new THREE.Mesh(g.build(), mat); m.castShadow = m.receiveShadow = true; to.add(m); return m; };
+    this.boats = spec.davits.map((v) => { const b = craftModel(v.craft), g = new Geo(); g.add(b.hull); const r = b.ramp; if (r) { const t = new Geo(); t.add(r.g); g.add(t, r.x, 0, r.z); } const m = mesh(g, this.root); m.position.set(v.x, v.y, v.z); return m; }); this.root.add(this.room); this.room.visible = false; if (!d) return;
+    const g = new Geo(), steel = MUD, q = d.at === 'stern' ? 1 : -1, L = c.L / 2, end = d.x + q * d.deep, H = d.top, w = d.half - 0.03, z0 = d.z, face = shade(steel, 1.5);
+    if (d.at === 'stern') {
+      const zd = hullAt(c, -L * 0.9998).z, rake = d.x + L, X = (z: number) => -L + rake * (1 - Math.max(0, z) / zd) + 0.03; for (const s of [1, -1]) { g.quad([X(z0), s * w, z0], [end, s * w, z0], [end, s * w, H], [X(H), s * w, H], face, K.STEEL); for (let x = d.x + 3; x < end; x += 4) g.box(x, s * (w - 0.12), z0, 0.25, 0.2, H - z0, shade(face, 0.8)); g.box((d.x + end) / 2, s * (w - 0.35), z0 + (H - z0) * 0.55, d.deep - 2, 0.7, 0.14, face, face, K.GRATE); for (let x = d.x + 6; x < end; x += 9) g.box(x, s * (w - 0.2), H - 1.2, 1.4, 0.2, 0.3, LAMP, LAMP, K.CANVAS); }
+      g.quad([X(z0), -w, z0], [end, -w, z0], [end, w, z0], [X(z0), w, z0], hex(0x5b4e3a), K.DECK); g.quad([X(H), -w, H], [X(H), w, H], [end, w, H], [end, -w, H], shade(steel, 0.8), K.STEEL); g.quad([end, -w, z0], [end, -w, H], [end, w, H], [end, w, z0], shade(steel, 0.6), K.STEEL);
+      const p = new Geo(), h = H - z0 - 0.1; p.box(0, 0, 0, 0.35, w * 2, h, shade(GREY, 0.95), GREY); for (let i = 0; i <= 8; i++) p.box(-0.26, -w + 0.2 + ((2 * w - 0.4) * i) / 8, 0, 0.2, 0.2, h, GREY); for (let i = 1; i < 12; i++) p.box(0.2, 0, (h * i) / 12, 0.08, w * 1.8, 0.1, shade(GREY, 0.6)); this.gate = mesh(p, this.room); this.gate.position.set(X(z0) + 0.1, 0, z0); this.tilt = -Math.atan((X(z0) - X(H)) / (H - z0)); this.cut = [new THREE.Vector3(-L - 2, -d.half, z0 - 0.05), new THREE.Vector3(d.x + 1.2, d.half, H)];
+    } else {
+      // The whole shell of the bow opens: a floor and a roof close off the space, a frame stands at the hinges.
+      const xa = d.x - 7, lo = z0 - 0.3, hi = d.top + 0.45, side = (x: number, z: number) => { const a = hullAt(c, x), b = hullAt(c, x, true), k = Math.min(1, Math.max(0, z / a.z)); return Math.max(0.01, b.hb + (a.hb - b.hb) * k); }, xs = Array.from({ length: 12 }, (_, i) => xa + ((L - 0.02 - xa) * i) / 11);
+      for (const [z, col] of [[lo, hex(0x4d4538)], [hi, steel]] as [number, V3][]) for (let i = 0; i < 11; i++) g.quad([xs[i], -side(xs[i], z), z], [xs[i + 1], -side(xs[i + 1], z), z], [xs[i + 1], side(xs[i + 1], z), z], [xs[i], side(xs[i], z), z], col, K.DECK);
+      for (const s of [1, -1]) { g.quad([xa, s * w, lo], [xa, s * side(xa, lo), lo], [xa, s * side(xa, hi), hi], [xa, s * w, hi], face, K.STEEL); g.quad([xa, s * w, lo], [end, s * w, lo], [end, s * w, hi], [xa, s * w, hi], face, K.STEEL); for (let x = xa - 5; x > end; x -= 8) g.box(x, s * (w - 0.1), H - 0.9, 1.2, 0.15, 0.25, LAMP, LAMP, K.CANVAS); } g.quad([end, -w, lo], [xa, -w, lo], [xa, w, lo], [end, w, lo], hex(0x5b4e3a), K.DECK); g.quad([end, -w, hi], [xa, -w, hi], [xa, w, hi], [end, w, hi], shade(steel, 0.8), K.STEEL); g.quad([end, -w, lo], [end, w, lo], [end, w, hi], [end, -w, hi], shade(steel, 0.6), K.STEEL);
+      const p = new Geo(), h = H - z0 + 0.3; p.box(0, 0, 0, 0.25, w * 2 - 0.1, h, shade(GREY, 0.95), GREY); for (let i = 1; i < 9; i++) p.box(-0.15, 0, (h * i) / 9, 0.08, w * 1.8, 0.09, shade(GREY, 0.6)); this.gate = mesh(p, this.room); this.gate.position.set(xa + 0.2, 0, lo + 0.1);
+      for (const s of [1, -1]) { const e = new Geo(), y0 = side(xa, (lo + hi) / 2), P = (x: number, z: number, k = 0): V3 => [x - xa, s * (side(x, z) - k) - s * y0, z], zs = [lo, (lo + hi) / 2, hi], col = c.nation === 'USSR' ? SOV : c.year < 1946 ? hex(0x5b6a78) : GREY; for (let i = 0; i < 11; i++) for (let j = 0; j < 2; j++) { e.quad(P(xs[i], zs[j]), P(xs[i + 1], zs[j]), P(xs[i + 1], zs[j + 1]), P(xs[i], zs[j + 1]), col, K.STEEL); } for (const z of zs) for (let i = 0; i < 10; i += 1) e.tube(P(xs[i], z, 0.15), P(xs[i + 1], z, 0.15), 0.12, 0.12, shade(col, 0.7), 4); const m = mesh(e, this.room); m.position.set(xa, s * y0, 0); this.doors.push(m); }
+      this.cut = [new THREE.Vector3(xa + 0.02, -c.B, lo), new THREE.Vector3(L + 3, c.B, hi)];
+    }
+    mesh(g, this.room);
+  }
+  pose(l: Landing) {
+    this.boats.forEach((b, i) => { b.visible = l.davit[i]; }); const u = this.u, c = this.cut; this.own.uWater = u.uWater; if (!c) return; let n = u.uCuts.value; if (n > 0 && u.uCutA.value[n - 1].equals(c[0])) n--; const open = l.gate > 0.002; this.room.visible = open; if (open && n < 4) { u.uCutA.value[n].copy(c[0]); u.uCutB.value[n].copy(c[1]); n++; } u.uCuts.value = n; if (!open) return;
+    if (this.doors.length) { const a = Math.min(1, l.gate / 0.55), r = Math.max(0, (l.gate - 0.5) / 0.5); this.doors.forEach((d, i) => { d.rotation.z = (i ? -1 : 1) * a * 1.95; }); this.gate!.rotation.y = r * 1.72; } else this.gate!.rotation.y = this.tilt + (-1.72 - this.tilt) * l.gate;
+  }
+  dispose() { this.root.traverse((o) => (o as THREE.Mesh).geometry?.dispose()); this.mat.dispose(); }
+}
+
+/** A strip of coast: surf, wet and dry sand, and scrub behind it. */
+function beach(z: Zone) {
+  const cols = 260, off = [-420, -200, -90, -40, -14, 0, 10, 26, 60, 110, 190, 320, 600, 1000], p: number[] = [], d: number[] = [], ix: number[] = [], R = off.length + 6; let n = 0;
+  for (let i = 0; i <= cols; i++) { const a = (i / cols - 0.5) * z.w * 1.3, s = Math.max(-LAND - 700, shoreAt(z, a)), back = -LAND, rows: [number, number][] = []; for (const o of off) rows.push([s - o, 0]); for (const o of [60, 25, 0, -20, -120, -300]) rows.push([back + o, 1]); const mid = (s + back) / 2; for (const [r, side] of rows) { const y = side ? Math.min(mid, r) : Math.max(mid, r), q = fromShore(z, a, side && r < back ? r : y); p.push(q.x - z.x, q.y - z.y, 0.04); d.push(Math.min(s - (side && r < back ? r : y), (side && r < back ? r : y) - back)); n++; } if (i < cols) for (let j = 0; j < R - 1; j++) { const b = i * R + j; ix.push(b, b + R, b + 1, b + 1, b + R, b + R + 1); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('d', new THREE.Float32BufferAttribute(d, 1)); g.setIndex(ix); void n; return g;
+}
+const beachMat = () => new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSide, uniforms: { time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) }, mpp: { value: 1 } }, vertexShader: 'attribute float d;varying float D;varying vec2 w;void main(){D=d;w=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  fragmentShader: `uniform float time,mpp;uniform vec3 light;varying float D;varying vec2 w;float h(vec2 a){vec3 q=fract(vec3(a.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float n(vec2 a){vec2 i=floor(a),r=fract(a);r=r*r*(3.-2.*r);return mix(mix(h(i),h(i+vec2(1,0)),r.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),r.x),r.y);}
+  void main(){float b=n(w/61.)*.6+n(w/17.)*.4,f=n(w/3.1)*.5+n(w/1.1)*.5;f=mix(f,.5,smoothstep(.4,3.,mpp));float d=D+(b-.5)*7.;vec3 c;float a=1.;
+    if(d<0.){a=smoothstep(-400.,-8.,d)*.72;c=mix(vec3(.05,.24,.27),vec3(.32,.47,.40),smoothstep(-130.,0.,d));
+      float s=0.;for(int i=0;i<3;i++){float k=fract(time*.028+float(i)*.333+n(w/140.)*.25),x=mix(-62.,4.,k);s+=smoothstep(5.5,0.,abs(d-x))*k*smoothstep(.22,.6,n(vec2(w/9.)+float(i)*9.+time*.12)+k*.2);}
+      c=mix(c,vec3(.9,.94,.95),clamp(s,0.,1.));a=max(a*step(.001,a),clamp(s,0.,1.)*.9);}
+    else{vec3 sand=mix(vec3(.50,.43,.31),vec3(.62,.55,.41),b)*(.88+.24*f);c=mix(vec3(.30,.26,.20),sand,smoothstep(3.,16.,d));float sc=smoothstep(.42,.6,n(w/33.)+smoothstep(50.,190.,d)-.55);
+      vec3 gr=mix(vec3(.17,.21,.11),vec3(.29,.31,.17),mix(n(w/88.+3.),n(w/310.+3.),smoothstep(3.,12.,mpp)))*(.75+.5*f);gr=mix(gr,vec3(.10,.15,.08),mix(smoothstep(.58,.70,n(w/21.+40.)),smoothstep(.45,.75,n(w/160.+40.))*.6,smoothstep(2.,9.,mpp))*smoothstep(150.,260.,d));c=mix(c,gr,sc);float t=abs(d-240.-n(w/210.)*60.);c=mix(c,vec3(.45,.39,.28),smoothstep(5.,3.,t));float sw=smoothstep(.0,3.,d-1.-2.*sin(time*.25+w.x*.02));c=mix(vec3(.75,.8,.8),c,sw);}
+    gl_FragColor=vec4(c*light*1.05,a);
+    #include <tonemapping_fragment>
+    #include <colorspace_fragment>
+  }` });
+
+/** Landing craft and shores in the battle view. */
+export class LandingLayer {
+  private v: View; private set = new CraftSet(); private shores = new Map<Zone, THREE.Mesh>(); private mat = beachMat(); /** whose eyes: craft of the other side show only when seen */ side = -1;
+  constructor(v: View) { this.v = v; v.scene.add(this.set.root); this.set.u.uWaterFx.value = 1; }
+  clear() { for (const m of this.shores.values()) { this.v.scene.remove(m); m.geometry.dispose(); } this.shores.clear(); this.set.begin(0); this.set.end(); }
+  update(w: World, dt: number) {
+    const v = this.v; this.mat.uniforms.time.value = w.t % 5000; this.mat.uniforms.light.value.copy(v.lightC); this.mat.uniforms.mpp.value = v.mpp;
+    for (const z of w.zones) { let m = this.shores.get(z); if (!m) { m = new THREE.Mesh(beach(z), this.mat); m.frustumCulled = false; m.renderOrder = -9; v.scene.add(m); this.shores.set(z, m); } m.position.set(z.x - v.x, z.y - v.y, 0); }
+    const s = this.set; s.light.value.copy(v.lightC); s.u.uWater.value.copy(v.water); s.begin(dt); for (const c of w.craft) if (v.mpp < 3 && (this.side < 0 || c.seen[this.side] || w.over >= 0) && v.onScreen(c.x, c.y, 120)) {
+      s.put(c.uid, c.def.id, craftPose(w, c, c.x + Math.sin(c.hdg) * c.v * v.lag - v.x, c.y + Math.cos(c.hdg) * c.v * v.lag - v.y, Math.PI / 2 - c.hdg), dt);
+      if (c.hp < c.def.hp * 0.55 && dt > 0 && Math.random() < dt * 3) v.parts.add(PK.SMOKE, c.x, c.y, 1, 8, 8, [0.09, 0.085, 0.08], 0.6, { drag: 1 });
+    } s.end();
+  }
+}
+/** How a craft is drawn: ramp, load, and whether it stands on the beach. */
+export function craftPose(w: World, c: Craft, x: number, y: number, rot: number, full = c.troops > 0): Pose {
+  let dry = false; if (c.def.inland) for (const z of w.zones) { const dx = c.x - z.x, dy = c.y - z.y, sn = Math.sin(z.hdg), cs = Math.cos(z.hdg), a = dx * cs - dy * sn; if (Math.abs(a) < z.w / 2 && -(dx * sn + dy * cs) < shoreAt(z, a) + 2) dry = true; }
+  const quiet = c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist'; return { x, y, z: c.z, rot, v: c.v, ramp: c.st === 'ashore', full, ashore: dry, quiet };
+}

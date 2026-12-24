@@ -2,6 +2,7 @@ import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { PLANES } from './planedefs.ts';
 import { SHEDS } from './sheds.ts';
+import { AMPH_DECKS } from './ships_amph.ts';
 import type { Flight, Plane } from './air.ts';
 import { box, foot, meets } from './footprint.ts';
 import type { Foot } from './footprint.ts';
@@ -57,12 +58,7 @@ export const DECKS: Record<string, DeckSpec> = {
     helo: [{ x: -109.6, y: -6.4, r: 1.3, t: 'ka27' }, { x: -126.4, y: -3.6, r: 1.3, t: 'ka27' }], park: [...[-54, -73, -92].map((x): Spot => ({ x, y: 18.9, r: 0, t: 'yak38' })), { x: -90.6, y: -8.6, r: 1.25, t: 'yak38' }, { x: -81.6, y: -8.6, r: 1.25, t: 'yak38' }],
     hangar: { z: 7.4, x0: -96, x1: 60, half: 11.4, rows: [-6.8, 0, 6.8], lane: 3.4, step: 13.4, r: 0 },
   },
-  tarawa: {
-    z: 16.4, lane: 7.5, edge: [[-116, -17.4], [-114, -17.9], [108, -17.9], [112, -16.4], [112, -7], [126, -6.4], [126, 6.4], [112, 7], [112, 16.4], [108, 17.9], [-116, 17.9], [-127, 8.6], [-127, -8.6]], sto: true, lanes: [4, 10, 1, 13], walls: [{ x: -5.5, y: -9.8, l: 87, w: 14.6 }], pads: [31, -4, -42, -79].map((x): Spot => ({ x, y: 9.6, r: 0, t: 'av8b' })),
-    launch: [{ x: -57, y: 9.6, r: 0, run: 168 }], land: { x: -100, y: 9.6, r: 0, run: 60 }, lifts: [{ x: -60, y: 23.2, l: 15.2, w: 10.4 }, { x: -111, y: 0, l: 11, w: 18.3 }],
-    helo: [{ x: 94.5, y: -9.4, r: 0, t: 'sh60' }, { x: 115, y: -1.6, r: 0, t: 'sh60' }], park: [...[47, 57.5, 68, 78.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' })), ...[-59, -69.5, -80, -90.5].map((x): Spot => ({ x, y: -10.4, r: 1.25, t: 'av8b' }))],
-    hangar: { z: 7.6, x0: -104, x1: 0, half: 12, rows: [-7, 7], lane: 0, step: 14.4, r: 0 },
-  },
+  ...AMPH_DECKS,
   shokaku: {
     z: 14.3, lane: 0, edge: sym([[-124.8, 11.4], [-119, 12.3], [-57, 12.7], [-47, 14], [48, 14], [59, 12.4], [100, 10], [117.4, 9]]), lanes: [6.4, 3, -5, 9], launch: [{ x: -4, y: 0, r: 0, run: 126 }], land: { x: -98, y: 0, r: 0, run: 58 }, helo: [], lifts: [{ x: -21, y: 0, l: 13.1, w: 13 }, { x: 41, y: 0, l: 12.8, w: 16 }, { x: -85.2, y: 0, l: 13.2, w: 13 }],
     park: [...rows([-114.5, -103.6], [-5.6, 5.6], 'kate'), ...rows([-92, -80.2], [-7.6], 'val'), ...rows([-67, -56.4, -45.8, -35.2], [-8], 'zero')],
