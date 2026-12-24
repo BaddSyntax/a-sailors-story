@@ -35,7 +35,7 @@ export const PLANS_SPAIN: Plan[] = [
     blurb: 'Admiral Montojo\'s flagship at Manila Bay on 1 May 1898. She left the line to close the Americans, was raked by eight-inch shells that killed or wounded half her crew, and was scuttled in shallow water.',
     hull: { z: [0, 4.8, 19.4, 4.5, 19.4, 3.7, 77.9, 3.9, 77.9, 5.5, 99, 5.7], rake: 0.4, over: 2, form: 'cr', bow: 'plumb', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 45.7, 62, 0.36, 0.9], ['f', 49, 13.3, 2.1, 2.1, { base: 1 }], ['f', 60.1, 13.4, 2.1, 2.1, { base: 1 }], ['m', 19.2, 26.3, 'rig', { r: 4, gaff: 8 }], ['m', 38.5, 32.4, 'rig', { r: 7 }], ['m', 76.2, 32, 'rig', { r: 7, sprit: 6 }], ['b', 63.3, 66.2, 0.6, 'fly', 1, { top: 8.8 }], ['o', [12.6, 41.3, 56.6], 0.88, 8, 1], ['v', [44.6, 52.9, 57.2], 0.26, 0.45]],
-    guns: [['ru6_35', [67.1, 49.7, 32.3], 0.84, 0.05], ['us57_45', [82.7, 70.7, 27.2, 6.5], 0.8, 0.1], ['uk47mm', [93.6, 37], 0.7, 0.1], ['uk14t', [68.6, 92.5], 0.6]],
+    guns: [['ru6_35', [67.1, 49.7, 32.3], 0.84, 0.05], ['us57_45', [82.7, 70.7, 27.2, 6.5], 0.8, 0.1], ['uk47mm', [93.6, 37], 0.7, 0.1], ['uk14t', 68.6, 0.6], ['uk14t', 92.5, 0.22]],
   },
   {
     id: 'rregente06', name: 'Reina Regente (1908)', cls: 'Reina Regente (1906)', nation: 'Spain', type: 'CL', role: 'Protected cruiser', year: 1910, dim: [102.7, 16.1, 6.1], t: [5287, 5778], kts: 20, power: '15,000 ihp, 2 shafts, triple expansion', crew: 497, range: '5,000 nm at 10 kts', arm: [0, 88, 76],
@@ -70,13 +70,13 @@ export const PLANS_SPAIN: Plan[] = [
     blurb: 'Paid for by a public collection after Britain had humbled Portugal in 1890 over central Africa. On 4 October 1910 she shelled the royal palace in Lisbon, and next day Portugal was a republic.',
     hull: { z: [0, 4.9, 58.9, 4.9, 59.4, 6.5, 100, 7.2], rake: 0.6, form: 'cr', bow: 'plumb', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 1.6, 9.1, 0.6, 1.2], ['h', 24.1, 56.1, 0.44, 1.8, { deck: 1 }], ['f', 35.8, 16.4, 2.5, 2.4, { cap: 'band' }], ['f', 46, 16.5, 2.5, 2.4, { cap: 'band' }], ['m', 19.8, 27.3, 'fight', { at: 13.8, r: 1, yards: [16.2, 4], gaff: 1 }], ['m', 58.5, 33.1, 'fight', { at: 16.2, r: 1.1, yards: [19.4, 4.4], gaff: 1 }], ['b', 60, 64.7, 0.6, 'fly', 1, { top: 11.2 }], ['o', [28.3, 38, 47.6], 0.74, 8, 1], ['v', [40.7, 51.4], 0.24, 0.6]],
-    guns: [['kr15_35', 74.1, 0, 0.1], ['kr15_35', 13.8, 0, 0.1], ['de105_40', [53.8, 16.6], 0.84, 0.05], ['us57_45', [66.8, 31.6, 5.9], 0.8, 0.1], ['uk14t', [61.5, 89.3], 0.4]],
+    guns: [['kr15_35', 74.1, 0, 0.1], ['kr15_35', 13.8, 0, 0.1], ['de105_40', [53.8, 16.6], 0.84, 0.05], ['us57_45', [66.8, 31.6, 5.9], 0.8, 0.1], ['uk14t', 61.5, 0.4], ['uk14t', 89.3, 0]],
   },
   {
     id: 'saogabriel', name: 'São Gabriel', cls: 'São Gabriel class', nation: 'Portugal', type: 'CL', role: 'Protected cruiser', year: 1911, paint: 'white', dim: [75, 10.8, 4.3], t: [1771, 1838], kts: 17.5, power: '4,000 ihp, 2 shafts, triple expansion', crew: 242, range: '7,000 nm at 10 kts', arm: [0, 25, 25],
     blurb: 'Built at Le Havre and named after Vasco da Gama\'s ship. She sailed round the world between December 1909 and April 1911, left home under a king and came back to a republic.',
     hull: { z: [0, 5.1, 56, 5.6, 56.5, 6.5, 99.6, 7.2], rake: -1.6, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 35.2, 56, 0.4, 0.8, { deck: 1 }], ['b', 59.9, 65.9, 0.6, 'fly', 1, { top: 10.4 }], ['f', 43, 16.4, 2.7, 2.6, { cap: 'flat' }], ['m', 58.1, 33.4, 'pole', { yards: [18.8, 7, 23.7, 5, 28.4, 3.4], gaff: 1 }], ['m', 32.6, 28.8, 'pole', { yards: [20.6, 1.6], gaff: 1 }], ['m', 15.6, 25, 'pole', { yards: [17.5, 1.6], gaff: 1 }], ['o', [50, 37.8, 26], 0.76, 8, 1], ['v', [52.9, 47.7, 37.2], 0.26, 0.5]],
-    guns: [['kr15_35', [81.3, 9.9], 0, 0.1], ['jp120_40', [53.1, 23.4], 0.84, 0.05], ['us57_45', [3.9, 31.3, 44.3, 70.3], 0.72, 0.1], ['uk14t', 95.1, 0.4]],
+    guns: [['kr15_35', [81.3, 9.9], 0, 0.1], ['jp120_40', [53.1, 23.4], 0.84, 0.05], ['us57_45', [3.9, 31.3, 44.3, 70.3], 0.72, 0.1], ['uk14t', 95.1, 0]],
   },
 ];

@@ -28,14 +28,14 @@ export const PLANS_ITALY6: Plan[] = [
     blurb: 'Four sisters that Italy copied from the Armstrong cruiser Giovanni Bausan, with a ten-inch gun at each end of a small fast hull. Etna lived longest, as a headquarters ship at Taranto in the Great War.',
     hull: { z: [0, 3.6, 18.6, 3.8, 19, 4.4, 79.4, 4.1, 79.8, 3.7, 100, 3.4], rake: -0.8, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 29.2, 39.2, 0.5, 2], ['h', 39.2, 69.6, 0.4, 1.2, { deck: 1 }], ['b', 75.3, 79.2, 0.6, 'fly', 1, { top: 9.9 }], ['f', 41.2, 12.7, 3.3, 3.2, { cap: 'flat' }], ['f', 55.1, 12.6, 3.3, 3.2, { cap: 'flat' }], ['m', 32.2, 29.6, 'fight', { at: 18.7, r: 1.3, yards: [15.4, 3.4], gaff: 1 }], ['m', 73.9, 28.7, 'fight', { at: 17.7, r: 1.3, yards: [14.4, 3.6], gaff: 1 }], ['o', [49, 63.7], 0.72, 9, 1.4], ['o', [34.3], 0.72, 8, 1.4], ['v', [46.1, 51, 60.8], 0.3, 0.5]],
-    guns: [['uk10_32', [84.3, 24.1], 0, 0.1], ['uk6_26', [70, 55.7, 41.8], 0.86, 0.05], ['us57_45', [63.7, 49, 30.4], 0.8, 0.1], ['uk47mm', [93.1, 9.8], 0.5, 0.1], ['uk14t', [65.7, 91.2], 0.5]],
+    guns: [['uk10_32', [84.3, 24.1], 0, 0.1], ['uk6_26', [70, 55.7, 41.8], 0.86, 0.05], ['us57_45', [63.7, 49, 30.4], 0.8, 0.1], ['uk47mm', [93.1, 9.8], 0.5, 0.1], ['uk14t', 65.7, 0.5], ['uk14t', 91.2, 0.28]],
   },
   {
     id: 'bausan', name: 'Giovanni Bausan', cls: 'Giovanni Bausan', nation: 'Italy', type: 'CL', role: 'Protected cruiser', year: 1885, paint: 'victorian', dim: [89.3, 12.8, 6], t: [3079, 3277], kts: 17.4, power: '6,470 ihp, 2 shafts, compound', crew: 295, range: '5,000 nm at 10 kts', arm: [0, 38, 25],
     blurb: 'Armstrong\'s George Rendel gave the Italian navy its own Esmeralda, a steel cruiser with battleship guns that could run from anything able to sink her. In the Great War she made drinking water for the garrison of Tobruk.',
     hull: { z: [0, 3.7, 17, 3.7, 17.4, 4.4, 78, 4.4, 78.4, 3.7, 100, 3.6], rake: -0.8, form: 'cr', bow: 'ram', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 24, 34, 0.5, 2], ['h', 34, 66, 0.4, 1.2, { deck: 1 }], ['b', 71.8, 75.8, 0.6, 'fly', 1, { top: 9.9 }], ['f', 42.4, 12.6, 3.1, 3, { cap: 'flat' }], ['f', 55, 12.6, 3.1, 3, { cap: 'flat' }], ['m', 26, 27.1, 'pole', { gaff: 1, yards: [16.4, 3.4] }], ['m', 70.4, 27.1, 'pole', { gaff: 1, yards: [15.4, 5.6, 20.3, 3.6] }], ['o', [36, 48.6, 61], 0.72, 8, 1.4], ['v', [38, 47, 59], 0.3, 0.5]],
-    guns: [['uk10_32', [82, 13], 0, 0.1], ['uk6_26', [67, 50, 32], 0.86, 0.05], ['us57_45', [77, 24], 0.7, 0.1], ['uk47mm', [92, 5], 0.4, 0.1], ['uk14t', [60, 88], 0.5]],
+    guns: [['uk10_32', [82, 13], 0, 0.1], ['uk6_26', [67, 50, 32], 0.86, 0.05], ['us57_45', [77, 24], 0.7, 0.1], ['uk47mm', [92, 5], 0.4, 0.1], ['uk14t', 60, 0.5], ['uk14t', 88, 0.28]],
   },
   {
     id: 'piemonte', name: 'Piemonte', cls: 'Piemonte', nation: 'Italy', type: 'CL', role: 'Protected cruiser', year: 1889, paint: 'white', dim: [97.8, 11.6, 4.9], t: [2443, 2597], kts: 22.3, power: '12,980 ihp, 2 shafts, triple expansion', crew: 310, range: '13,500 nm at 10 kts', arm: [0, 76, 114],
@@ -49,7 +49,7 @@ export const PLANS_ITALY6: Plan[] = [
     blurb: 'Laid down for Greece as Salamis and the first warship to go to sea with triple expansion engines. Uruguay bought her in 1908 and kept her as the pride of a very small navy.',
     hull: { z: [0, 4.3, 24.1, 4.7, 24.1, 3.5, 71, 3.9, 71, 4.7, 99, 4.3], rake: 0.6, form: 'cr', bow: 'plumb', stern: 'round', plank: true, ports: 1 },
     parts: [['h', 49, 71.4, 0.4, 0.8, { deck: 1 }], ['f', 52.9, 15, 2.8, 2.8, { cap: 'band', base: 1 }], ['f', 67.4, 15, 2.8, 2.8, { cap: 'band', base: 1 }], ['m', 30.2, 26.7, 'fight', { at: 17.2, r: 0.8, yards: [16.6, 0.8], gaff: 1 }], ['b', 76.5, 80, 0.6, 'fly', 1, { top: 8.4 }], ['m', 75.5, 26.4, 'fight', { at: 17, r: 0.8, yards: [14.8, 5.4, 18.8, 3.4], gaff: 1 }], ['o', [31.2, 43.9, 60.2], 0.76, 8, 1], ['v', [45.9, 59.2, 72.4], 0.3, 0.5]],
-    guns: [['uk6_26', 80.6, 0.6, 0.05], ['uk6_26', [51, 20.2], 0.8, 0.05], ['us57_45', [89.8, 62.2, 40.8, 12.2], 0.7, 0.1], ['uk47mm', [70.4, 28.6], 0.7, 0.1], ['uk14t', [61.2, 87.8], 0.5]],
+    guns: [['uk6_26', 80.6, 0.6, 0.05], ['uk6_26', [51, 20.2], 0.8, 0.05], ['us57_45', [89.8, 62.2, 40.8, 12.2], 0.7, 0.1], ['uk47mm', [70.4, 28.6], 0.7, 0.1], ['uk14t', 61.2, 0.5], ['uk14t', 87.8, 0.28]],
   },
   {
     id: 'liguria', name: 'Liguria', cls: 'Umbria class', nation: 'Italy', type: 'CL', role: 'Protected cruiser', year: 1894, paint: 'white', dim: [84.8, 12, 4.9], t: [2245, 2689], kts: 18, power: '7,000 ihp, 2 shafts, triple expansion', crew: 278, range: '2,100 nm at 10 kts', arm: [0, 50, 50],
