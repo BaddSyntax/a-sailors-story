@@ -38,13 +38,6 @@ export const PLANS_RUSSIA_OLD: Plan[] = [
     guns: [['ru229_20e', 50.4, 0, 0]],
   },
   {
-    id: 'novgorod', name: 'Novgorod', cls: 'Novgorod, circular ironclad', nation: 'Russia', type: 'BB', role: 'Circular coast defence ship', year: 1874, paint: 'victorian', dim: [30.8, 30.8, 3.8], t: [2491, 2491], kts: 6.5, power: '3,000 ihp, 6 shafts, horizontal compound', crew: 149, arm: [229, 70, 229],
-    blurb: 'Admiral Popov asked how to float the most armour and the biggest guns in the shallows of the Black Sea, and the answer was a round ship with six propellers and twelve keels. She steered badly and was slow, but she was steady, and the Danube squadron of 1877 was glad of her.',
-    hull: { z: [0, 1.6, 100, 1.6], rake: 0.2, over: 0.2, bow: 'plumb', stern: 'cruiser', ports: 0, plank: true, form: 'tub', ent: 0.5, run: 0.5, full: 3.6, flare: 1, sd: 0.32, sw: 0.32 },
-    parts: [['h', 36, 64, 0.28, 2.2, { r: 4.3 }], ['h', 70, 96, 0.3, 2.3], ['h', 14, 30, 0.2, 2.2], ['f', 68.6, 12, 2, 2, { y: 0.24 }], ['m', 32, 15, 'pole', { yards: [12, 2] }], ['o', [30], 0.55, 7, 1.2], ['v', [66], 0.1, 0.4], ['b', 22, 29.6, 0.26, 'fly', 1, { top: 7 }]],
-    guns: [['ru280_20', 53, 0.1, 0.05], ['uk47mm', [93, 17], 0.12, 0.05]],
-  },
-  {
     id: 'ilin', name: 'Leitenant Ilin', cls: 'Leitenant Ilin', nation: 'Russia', type: 'PG', role: 'Torpedo gunboat', year: 1887, paint: 'victorian', dim: [72.3, 7.4, 2.9], t: [604, 714], kts: 20.8, power: '3,500 ihp, 2 shafts, triple expansion', crew: 132,
     blurb: 'Named after the officer whose fireship finished the Turkish fleet at Chesme in 1770. She carried sixteen torpedoes on a tramway below deck and burned out her boilers trying to run as fast as her paper speed.',
     hull: { z: [0, 4.3, 60, 4.5, 100, 5.5], rake: 3.4, over: 1.6, form: 'dd', bow: 'ram', stern: 'round', ports: 1, sw: 0.14, ent: 0.6, flare: 0.65 },
