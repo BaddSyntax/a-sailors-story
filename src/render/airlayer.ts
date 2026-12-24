@@ -3,6 +3,7 @@ import type { World } from '../sim/world.ts';
 import type { AirObj, MslRun } from '../sim/missiles.ts';
 import type { Plane } from '../sim/air.ts';
 import { missileGeo, plane, planeMaterial } from './planes.ts';
+import { wearing } from './airmarks.ts';
 import { Movers } from './movers.ts';
 import { PK } from './particles.ts';
 import type { View } from './view.ts';
@@ -19,9 +20,9 @@ export class AirLayer {
   clear() { for (const a of this.map.values()) this.v.scene.remove(a.g); this.map.clear(); }
   update(w: World, seen: (o: AirObj) => boolean, simDt: number) {
     const v = this.v, P = v.parts, near = v.mpp < 1.6, stamp = v.time;
-    const each = (o: AirObj, id: string, len: number) => {
+    const each = (o: AirObj, id: string, len: number, skin = id) => {
       const vis = seen(o) && v.onScreen(o.x, o.y, 300); let a = this.map.get(o.uid); if (!vis) { if (a) { a.g.visible = false; a.seen = stamp; a.x = o.x; a.y = o.y; } return; }
-      if (!a) { const g = new THREE.Group(), pl = o.kind === 'plane', bg = pl ? this.build(id, () => plane(id, 'flying')) : this.build('m' + id, () => { const m = (o as MslRun).w; return missileGeo(m.len, m.dia, m.id); }), m = new THREE.Mesh(bg!, this.mat); m.castShadow = true; g.add(m); const mv = pl ? new Movers(id, g, this.mat) : null; v.scene.add(g); a = { g, mv, x: o.x, y: o.y, seen: stamp, bank: 0, hdg: o.hdg }; this.map.set(o.uid, a); }
+      if (!a) { const g = new THREE.Group(), pl = o.kind === 'plane', bg = pl ? this.build(skin, () => plane(skin, 'flying')) : this.build('m' + id, () => { const m = (o as MslRun).w; return missileGeo(m.len, m.dia, m.id); }), m = new THREE.Mesh(bg!, this.mat); m.castShadow = true; g.add(m); const mv = pl ? new Movers(id, g, this.mat) : null; v.scene.add(g); a = { g, mv, x: o.x, y: o.y, seen: stamp, bank: 0, hdg: o.hdg }; this.map.set(o.uid, a); }
       a.seen = stamp; const show = len / v.mpp > 3; a.g.visible = show; const z = drawZ(o.z);
       if (show) { let dh = o.hdg - a.hdg; while (dh > Math.PI) dh -= 6.2832; while (dh < -Math.PI) dh += 6.2832; if (simDt > 0) a.bank += (Math.max(-1.1, Math.min(1.1, (dh / simDt) * o.v * 0.075)) - a.bank) * Math.min(1, simDt * 3); a.g.position.set(o.x + Math.sin(o.hdg) * o.v * v.lag - v.x, o.y + Math.cos(o.hdg) * o.v * v.lag - v.y, z); a.g.rotation.set(0, 0, 0); a.g.rotation.order = 'ZYX'; a.g.rotation.z = Math.PI / 2 - o.hdg; a.g.rotation.x = o.kind === 'plane' ? a.bank : 0; a.g.rotation.y = -Math.atan2(o.vz, Math.max(30, o.v)) * 0.8; a.mv?.turn(simDt); }
       a.hdg = o.hdg; const mv = Math.hypot(o.x - a.x, o.y - a.y);
@@ -30,7 +31,7 @@ export class AirLayer {
         else { const p = o as Plane; if (near && p.hp < p.type.hp * 0.75) P.add(PK.SMOKE, o.x, o.y, 1.2, 7, 7, [0.1, 0.1, 0.1], 0.5); if (near && p.dip) P.add(PK.RING, o.x + (Math.random() - 0.5) * 4, o.y + (Math.random() - 0.5) * 4, 3, 13, 1, [0.8, 0.88, 0.9], 0.18); a.x = o.x; a.y = o.y; }
       }
     };
-    for (const p of w.planes) if (p.bolt === undefined) { /* the Ohka is gone from under its bomber */ const gone = p.type.id === 'g4m2e' && !p.stores.some((q) => q.n > 0), a = gone ? this.map.get(p.uid) : undefined; if (a && !a.bare) { v.scene.remove(a.g); this.map.delete(p.uid); } each(p, gone ? 'betty' : p.type.id, p.type.len); const b = gone ? this.map.get(p.uid) : undefined; if (b) b.bare = true; } for (const m of w.missiles) each(m, m.w.id, m.w.len);
+    for (const p of w.planes) if (p.bolt === undefined) { /* the Ohka is gone from under its bomber */ const gone = p.type.id === 'g4m2e' && !p.stores.some((q) => q.n > 0), a = gone ? this.map.get(p.uid) : undefined; if (a && !a.bare) { v.scene.remove(a.g); this.map.delete(p.uid); } const home = w.ships[p.flight.home]?.cls, id = gone ? 'betty' : p.type.id; each(p, id, p.type.len, wearing(id, p.type.nation, home?.nation, home?.year)); const b = gone ? this.map.get(p.uid) : undefined; if (b) b.bare = true; } for (const m of w.missiles) each(m, m.w.id, m.w.len);
     for (const [id, a] of this.map) if (a.seen !== stamp) { v.scene.remove(a.g); this.map.delete(id); }
   }
 }
