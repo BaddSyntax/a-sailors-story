@@ -23,6 +23,11 @@ export const BATCHES: Record<string, Batch> = {
   su_echo1: ['su_echo1', 'Echo I', 'Six missiles against land targets, later taken out.'], su_echo2: ['su_echo1', 'Echo II', 'Eight missiles against carriers and a guiding radar in the sail.'],
   su_delta1: ['su_delta1', 'Delta I', 'Twelve missiles.'], su_delta2: ['su_delta1', 'Delta II', 'Sixteen metres longer for sixteen missiles.'], su_delta3: ['su_delta1', 'Delta III', 'A higher casing over missiles with several warheads each.'], su_delta4: ['su_delta1', 'Delta IV', 'Quieter, with a towed array and torpedo tubes for missiles.'],
   bluebell: ['bluebell', 'Original', 'Short forecastle and minesweeping gear.'], charlock43: ['bluebell', 'Modified', 'Long forecastle, more sheer and flare, Hedgehog.'],
+  // British and Commonwealth families whose first version is in an older file
+  caesar: ['caesar', 'As built', 'Four single 4.5-inch guns and eight torpedo tubes, all worked in the open.'],
+  relentless: ['relentless', 'First conversions', 'A low bridge below the level of the gun ahead of it, with a poor view, and Squid or Limbo aft.'],
+  hardy55: ['hardy55', 'As built', 'Steam plant with one shaft and a slim funnel.'],
+  salisbury: ['salisbury', 'As completed', 'Lattice masts for a set of smaller radars and a twin 40 mm mounting aft.'],
   fletcher: ['fletcher', 'As in the war', 'Five 5-inch guns and ten torpedo tubes.'], fletcherdde: ['fletcher', 'DDE conversion', 'Rebuilt to hunt submarines, with Weapon Alfa in place of guns.'],
 };
 /** The flight or batch of a ship, if her class had several. */
