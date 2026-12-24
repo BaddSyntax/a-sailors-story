@@ -92,7 +92,7 @@ function shokaku(c: ShipClass) {
   g.prism(oct(29, 47, 2.6, 2.6, 2).map(([a, b]): P2 => [a, b - 13.8]), 11.2, Z, p.steel, p.roof, K.DECK); g.prism(oct(33, 43, 0.8, 0.8, 0.4).map(([a, b]): P2 => [a, b - 12.2]), 7.8, 11.2, p.steel, p.roof, K.STEEL, oct(29, 47, 2.6, 2.6, 2).map(([a, b]): P2 => [a, b - 13.8]));
   y.aside(-13.9, () => {
     y.house(oval(30.6, 45, 2.1, 2.1, 2.4, 1), Z, 17.2, { ports: 2.4 }); y.house(oval(31.6, 44.6, 2, 2, 2.2, 1), 17.2, 19.6, { rail: 'solid', wall: 1, ports: 2.4 }); y.house(oval(33.4, 44.2, 2.3, 2.2, 2.2, 1), 19.6, 22, { rail: 'solid', wall: 1, win: [[1.1, 125]] }); y.house(oct(34.6, 40.4, 1.7, 1.7, 0.7), 22, 22.8, { rail: 'none', plain: true });
-    y.seat('t94', 37.6, 0, 23, 1.3); y.fit('t21', 37.6, 0, 26.3); y.seat('jprange3', 42, 0, 22.7, 0.5); y.pole(31.4, 0, 17.2, 35, 0.3, 0.1); y.legs(31.4, 26, -1.2, 1.3, 14.3, 0.2); y.yard(31.4, 29, 3.4); y.yard(31.4, 32.4, 2); y.lamp(33, 0, 20.2, 0.45); y.fit('hfdf', 45.8, 0, 14.3);
+    y.seat('t94', 37.6, 0, 23, 1.3); y.fit('t21', 37.6, 0, 25.02); y.seat('jprange3', 42, 0, 22.7, 0.5); y.pole(31.4, 0, 17.2, 35, 0.3, 0.1); y.legs(31.4, 26, -1.2, 1.3, 14.3, 0.2); y.yard(31.4, 29, 3.4); y.yard(31.4, 32.4, 2); y.lamp(33, 0, 20.2, 0.45); y.fit('hfdf', 45.8, 0, 14.3);
   });
   // Two funnels curve out and down below the flight deck.
   for (const x of [-5.4, 6.2]) { const q: V3[] = [[x, -11.6, 10.4], [x, -15, 12.1], [x - 0.4, -18, 11.7], [x - 0.9, -20.2, 9.6]]; for (let i = 0; i < 3; i++) g.tube(q[i], q[i + 1], 2.35, 2.3, i === 2 ? hex(0x1c1d1f) : p.steel, 18, K.STEEL); g.tube(q[3], [x - 0.95, -20.3, 9.5], 2, 2, hex(0x0b0b0c), 18, K.DARK); for (const k of [-1.6, 1.6]) g.tube([x + k, -11.5, 8], [x + k, -16.4, 10.2], 0.2, 0.2, p.steel, 6); }
