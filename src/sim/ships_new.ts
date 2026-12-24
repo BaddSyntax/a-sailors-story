@@ -45,7 +45,7 @@ export const FLEET_NEW: Record<string, ShipClass> = {
     blurb: 'One small cruiser alone in the Indian Ocean. In two months she took 23 merchantmen and raided Madras and Penang, some of it under a dummy fourth funnel.',
     L: 118.3, B: 13.5, T: 5.5, std: 3664, full: 4268, speed: 23.5, power: '13,300 ihp triple expansion, 2 shafts', crew: 361, range: '3,760 nm at 12 kts', belt: 0, deck: 50, turret: 50, tds: 0,
     hull: hullOf(118.3, 13.5, 'cl', [[-59.1, 5.6], [-33, 5.2], [-33, 3.3], [27, 3.3], [27, 5.4], [59.1, 5.9]]), citadel: [-34, 32], superstr: [-26, 35, 3, 7], eye: 22, top: 32, turn: 480, accel: 0.05, radar: [], searchlights: 4, smoke: true,
-    mounts: [...both('de105_45', 39, 2.4, 0.3, 15, 125, 'main', true), ...both('de105_45', 23, 5, 0.3, 80, 75, 'main', true), ...both('de105_45', 0.5, 5.6, 0.3, 90, 75, 'main', true), ...both('de105_45', -29, 4.9, 0.3, 100, 75, 'main', true), ...both('de105_45', -44.4, 2.2, 0.3, 165, 125, 'main', true), ...both('det1b', 24, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -2))],
+    mounts: [...both('de105_45', 39, 2.4, 0.3, 15, 125, 'main', true), ...both('de105_45', 22, 5, 0.3, 80, 75, 'main', true), ...both('de105_45', 0.5, 5.6, 0.3, 90, 75, 'main', true), ...both('de105_45', -29, 4.9, 0.3, 100, 75, 'main', true), ...both('de105_45', -44.4, 2.2, 0.3, 165, 125, 'main', true), ...both('det1b', 24, 6, 0, 90, 8, 'torp', true).map((m) => under(m, -2))],
   }, { ...L1, main: '10.5 cm guns' }),
   bremse: build({
     id: 'bremse', name: 'SMS Bremse', cls: 'Brummer class', role: 'Minelaying cruiser', nation: 'Germany', era: W1, type: 'CL', year: 1916,

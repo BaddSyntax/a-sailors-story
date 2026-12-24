@@ -118,11 +118,11 @@ export const FLEET_WW2B: Record<string, ShipClass> = {
   }, { ...UK, main: '6" main battery' }),
   cossack: build({
     id: 'cossack', name: 'HMS Cossack', cls: 'Tribal class', nation: 'Britain', era: E, type: 'DD', year: 1941,
-    blurb: 'Eight 4.7-inch guns and a taste for close quarters. She boarded Altmark with rifle and cutlass, and harried Bismarck through her last night.',
+    blurb: 'Six 4.7-inch guns, a pair of 4-inch against aircraft and a taste for close quarters. She boarded Altmark with rifle and cutlass, and harried Bismarck through her last night.',
     L: 115, B: 11.1, T: 4, std: 1959, full: 2519, speed: 36.25, power: '44,000 shp, 2 shafts', crew: 219, range: '5,700 nm at 15 kts', belt: 0, deck: 0, turret: 3, tds: 0,
     hull: lines(115, 11.1, { d: [[-55.8, 2.48], [-51.8, 3.44], [-44.9, 4.5], [-34.5, 5.16], [-23, 5.49], [-8.6, 5.55], [5.8, 5.55], [14.4, 5.36], [23, 4.77], [31.6, 3.83], [40.2, 2.72], [47.1, 1.72], [52.9, 0.83], [56.1, 0.31]],
       w: [[-57.5, 0.67], [-51.8, 2.48], [-43.7, 4.07], [-33.3, 5.16], [-20.1, 5.55], [1.2, 5.49], [11.5, 4.88], [21.9, 3.66], [31.6, 2.39], [41.4, 1.22], [50, 0.42], [57.5, 0]], z: [[-57.5, 3.4], [9.8, 3.4], [9.8, 5.7], [35, 6], [57.5, 7]] }), citadel: [-22, 20], superstr: [-34, 34, 3.6, 8], eye: 20, top: 27, turn: 720, accel: 0.14, radar: [search('Type 286 search', 9, 24)], sonar: { active: 2300, passive: 3200 }, searchlights: 1, smoke: true,
-    mounts: [one('uk47_45', 38, 0, 6.4, 0, 145, 'main'), one('uk47_45', 28.6, 0, 8.4, 0, 145, 'main'), one('uk47_45', -36, 0, 6.5, 180, 145, 'main'), one('uk47_45', -46.6, 0, 3.7, 180, 145, 'main'), { ...one('ukt4', -13, 0, 3.8, 90, 180, 'torp'), stow: 180 }, one('ukpom4', -20.4, 0, 6.8, 180, 100, 'pom'),
+    mounts: [one('uk47_45', 38, 0, 6.4, 0, 145, 'main'), one('uk47_45', 28.6, 0, 8.4, 0, 145, 'main'), one('uk4', -36, 0, 6.5, 180, 145, 'ha'), one('uk47_45', -46.6, 0, 3.7, 180, 145, 'main'), { ...one('ukt4', -13, 0, 3.8, 90, 180, 'torp'), stow: 180 }, one('ukpom4', -20.4, 0, 6.8, 180, 100, 'pom'),
       ...pair('us20', 21, 3.4, 8.4, 70, 90, 'aa20').map((m) => ({ ...m, b: 'aa20' })), ...pair('us20', -1, 2, 5.8, 90, 85, 'aa20').map((m) => ({ ...m, b: 'aa20' })), one('dcrail', -54.4, 0, 3.5, 180, 10, 'dc'), ...pair('kgun', -52, 2.6, 3.4, 90, 10, 'dc').map((m) => ({ ...m, b: 'dc' }))],
   }, { ...UK, main: '4.7" guns' }),
   bluebell: build({

@@ -43,7 +43,7 @@ export const FLEET_WW1: Record<string, ShipClass> = {
     L: 213.4, B: 27, T: 8.4, std: 26270, full: 29680, speed: 27, power: '70,000 shp coal turbines, 4 shafts', crew: 997, range: '5,610 nm at 10 kts', belt: 229, deck: 45, turret: 229, tds: 0.2, magRisk: 6,
     hull: hullOf(213.4, 27, 'rn', [[-106.7, 5.3], [-60, 5.1], [-37, 5.2], [-37, 7.5], [40, 7.6], [106.7, 9]]), citadel: [-76, 66], superstr: [-62, 42, 6, 14], eye: 34, top: 45, turn: 1050, accel: 0.04, radar: [], searchlights: 8, smoke: true,
     mounts: [gun('uk135_45', 58.6, 8.3, 0, 145), gun('uk135_45', 46.2, 11.7, 0, 145), gun('uk135_45', -6.6, 8.3, 180, 140), gun('uk135_45', -68.6, 6.1, 180, 145),
-      ...[39, 34.4, 30].flatMap((x) => pair('uk4_50', x, 6.9, 7.9, 80, 78, 'sec')), ...pair('uk4_50', 33, 6, 10.6, 80, 78, 'sec'), ...[-33, -40, -47.5, -54].flatMap((x) => pair('uk4_50', x, 6.6, 7.9, 100, 78, 'sec')), ...torp('ukt1b', 70)],
+      ...[39, 34.4, 30].flatMap((x) => pair('uk4_50', x, 6.9, 7.72, 80, 78, 'sec')), ...pair('uk4_50', 33, 6, 10.6, 80, 78, 'sec'), ...[-33, -40, -47.5, -54].flatMap((x) => pair('uk4_50', x, 6.6, 7.9, 100, 78, 'sec')), ...torp('ukt1b', 70)],
   }, RN),
   konig: build({
     id: 'konig', name: 'SMS König', cls: 'König class', nation: 'Germany', era: W, type: 'BB', year: 1916,
