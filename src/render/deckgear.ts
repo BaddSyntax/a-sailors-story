@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { V3 } from './geo.ts';
-import { JETS } from './planes_jets.ts';
+import { PROPS } from './planes_prop.ts';
 import { JBD, TUG } from '../sim/deck.ts';
 
 /** Things that move about on a flight deck: tractors, blast deflectors, wires, deck crew, burner flames and steam. */
@@ -31,8 +31,8 @@ export const pusher = (): Geo => { const g = new Geo(); man(g, 0, 0, 0, hex(0x3b
 /** One blade of a helicopter rotor, root at the origin, along +x. */
 export function rotorBlade(R: number): Geo { const g = new Geo(), c = hex(0x2c3134), w = 0.22; g.cyl(0, 0, -0.08, 0.1, 0.42, 0.36, hex(0x3b4144), hex(0x565d60), K.STEEL, 1, 12); g.tube([0.1, 0, 0], [1.2, 0, 0], 0.09, 0.06, hex(0x54595b), 5, K.CANVAS, false); const q = (r: number, k: number, u = 0): V3 => [r, k, u - (r / R) * (r / R) * 0.12]; for (const [a, b, col] of [[0.9, R * 0.5, c], [R * 0.5, R * 0.965, c], [R * 0.965, R, hex(0xb59a3c)]] as [number, number, V3][]) { g.quad(q(a, -w), q(b, -w), q(b, w), q(a, w), shade(col, 1.25), K.CANVAS); g.quad(q(a, w, -0.04), q(b, w, -0.04), q(b, -w, -0.04), q(a, -w, -0.04), col, K.CANVAS); } return g; }
 
-/** Jet pipes of an aircraft: end, side, height above the body axis, radius. */
-export const pipes = (id: string): [number, number, number, number][] => (JETS[id]?.noz ?? []).flatMap(([, x, y, z, r]) => (y ? [1, -1] : [1]).map((s): [number, number, number, number] => [x, y * s, z, r]));
+/** How a tail-wheel aircraft sits on deck: the point it leans about (from the body axis) and how far nose up. The same sums as in propPlane. */
+export function tailDown(id: string): { x: number; z: number; a: number } | null { const o = PROPS[id], w = o?.gear ?? o?.stand; if (!o || !w || !o.tailwheel) return null; const [d, , z] = w, [t, h] = o.tailwheel, a = Math.atan2(h - 0.01 - z, t - d); return { x: o.n - d + Math.sin(a) * 1.95, z: z + o.dz, a }; }
 /** Burner flame one unit long and one unit in radius, trailing along -x: blue at the pipe, orange, then nothing. */
 export function flameGeo(): THREE.BufferGeometry {
   const p: number[] = [], c: number[] = [], n = 10, cone = (st: [number, number, V3][]) => { for (let k = 0; k < st.length - 1; k++) for (let i = 0; i < n; i++) { const [a, ra, ca] = st[k], [b, rb, cb] = st[k + 1], P = (x: number, r: number, j: number) => [x, Math.cos((j / n) * 6.2832) * r, Math.sin((j / n) * 6.2832) * r]; for (const [v, col] of [[P(a, ra, i), ca], [P(b, rb, i), cb], [P(b, rb, i + 1), cb], [P(a, ra, i), ca], [P(b, rb, i + 1), cb], [P(a, ra, i + 1), ca]] as [number[], V3][]) { p.push(...v); c.push(...col); } } };

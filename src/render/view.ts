@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Particles, PK } from './particles.ts';
-import { Sea, WakeRibbon, kelvinMaterial, skirtMaterial } from './sea.ts';
+import { LAID, OVER, Sea, WakeRibbon, kelvinMaterial, sailMaterial, skirtMaterial } from './sea.ts';
+import { breaks } from './boatwaves.ts';
 import { ShipModel } from './shipmodel.ts';
 import type { World, Ev, Ship } from '../sim/world.ts';
 import { clamp, DEG, lerp, smooth } from '../sim/math.ts';
@@ -17,7 +18,11 @@ export const QUALITY: Record<string, Quality> = {
   high: { pixel: 2, shadow: 2048, particles: 4500, wakes: true, weatherFx: true, brightness: 1 },
   ultra: { pixel: 3, shadow: 4096, particles: 8000, wakes: true, weatherFx: true, brightness: 1 },
 };
-interface Vis { m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number; fireAcc: number }
+/** The sea about a submarine's sail: foam, waves, narrow wake, and the periscope pushed up through the surface. */
+interface Boat { foam: THREE.Mesh; kel: THREE.Mesh; wake: WakeRibbon; scope: THREE.Mesh; run: number }
+interface Vis { boat: Boat | null; m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number; fireAcc: number }
+
+const LAY = new THREE.PlaneGeometry(1, 1), TUBE = new THREE.CylinderGeometry(0.11, 0.15, 1, 10).rotateX(Math.PI / 2).translate(0, 0, 0.5);
 
 export class View {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600); x = 0; y = 0; mpp = 1; q: Quality;
@@ -27,7 +32,7 @@ export class View {
     this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
     this.hemi.position.set(0, 0, 1); this.scene.add(this.sea.mesh, this.hemi, this.sunL, this.sunL.target, this.parts.mesh, this.flash);
-    const sp = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.38, depthWrite: false })); sp.receiveShadow = true; sp.renderOrder = -4; sp.name = 'seaShadow'; this.scene.add(sp);
+    const sp = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.38, ...LAID, depthTest: true })); sp.receiveShadow = true; sp.renderOrder = -4; sp.name = 'seaShadow'; this.scene.add(sp);
     this.ovMat = new THREE.ShaderMaterial({
       transparent: true, depthTest: false, depthWrite: false, uniforms: { t: { value: this.sea.tex }, off: { value: new THREE.Vector2() }, size: { value: new THREE.Vector2() }, time: { value: 0 }, rain: { value: 0 }, snow: { value: 0 }, fog: { value: 0 }, mpp: { value: 1 }, light: { value: new THREE.Color() }, bolt: { value: 0 }, wind: { value: new THREE.Vector2() } },
       vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=vec4(position.xy,0.,1.);}',
@@ -54,7 +59,7 @@ export class View {
   }
   resize() { this.w = innerWidth; this.h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.pixel)); this.r.setSize(this.w, this.h, false); }
   clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
-  private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); }
+  private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); const b = v.boat; if (b) { this.scene.remove(b.foam, b.kel, b.wake.mesh); b.wake.mesh.geometry.dispose(); b.wake.mat.dispose(); for (const m of [b.foam, b.kel, b.scope]) (m.material as THREE.Material).dispose(); } }
   sx(x: number) { return this.w / 2 + (x - this.x) / this.mpp; }
   sy(y: number) { return this.h / 2 - (y - this.y) / this.mpp; }
   /** ship whose hangar is laid open */ hangarOf = -1;
@@ -67,7 +72,13 @@ export class View {
     // Kelvin quad: x runs from the bow (0) astern (-1), y is -1..1.
     (kel.material as THREE.ShaderMaterial).side = THREE.DoubleSide;
     kel.frustumCulled = skirt.frustumCulled = false; kel.renderOrder = -7; skirt.renderOrder = -5; const wake = new WakeRibbon(this.sea.tex);
-    this.scene.add(m.root, wake.mesh, kel, skirt); v = { m, wake, kel, skirt, smokeAcc: 0, fireAcc: 0 }; this.vis.set(s.id, v); return v;
+    this.scene.add(m.root, wake.mesh, kel, skirt); v = { m, wake, kel, skirt, boat: null, smokeAcc: 0, fireAcc: 0 }; this.vis.set(s.id, v);
+    const sail = m.assets.hull.sail; if (sail) {
+      const b: Boat = (v.boat = { foam: new THREE.Mesh(LAY, sailMaterial(this.sea.tex)), kel: new THREE.Mesh(kel.geometry, kelvinMaterial(this.sea.tex)), wake: new WakeRibbon(this.sea.tex), scope: new THREE.Mesh(TUBE, new THREE.MeshStandardMaterial({ color: 0x565d60, roughness: 0.6 })), run: 0 });
+      for (const o of [wake.mesh, kel, skirt, b.wake.mesh, b.kel, b.foam]) { Object.assign(o.material as THREE.Material, OVER); (o.material as THREE.Material).side = THREE.DoubleSide; o.frustumCulled = false; }
+      wake.mesh.renderOrder = kel.renderOrder = 1; b.wake.mesh.renderOrder = b.kel.renderOrder = 2; skirt.renderOrder = b.foam.renderOrder = 3; b.scope.position.x = sail.scope; b.scope.castShadow = true; m.body.add(b.scope); this.scene.add(b.foam, b.kel, b.wake.mesh);
+    }
+    return v;
   }
 
   /** Build models and compile shaders before the battle starts, so nothing hitches when a ship appears. */
@@ -102,16 +113,17 @@ export class View {
     (this.scene.getObjectByName('seaShadow') as THREE.Mesh).visible = sh;
     for (const s of w.ships) {
       const gone = s.sunk && s.sinkT > 130, px = s.cls.L / this.mpp; const see = !gone && seen(s) && this.onScreen(s.x, s.y, s.cls.L * 7) && px > 5;
-      let v = this.vis.get(s.id); if (!see) { if (v) { v.m.root.visible = v.kel.visible = v.skirt.visible = v.wake.mesh.visible = false; } continue; }
+      let v = this.vis.get(s.id); if (!see) { if (v) { v.m.root.visible = v.kel.visible = v.skirt.visible = v.wake.mesh.visible = false; if (v.boat) v.boat.foam.visible = v.boat.kel.visible = v.boat.wake.mesh.visible = false; } continue; }
       v = this.get(s); const rt = v.m.root, sea = w.weather.wind, heavy = Math.sqrt(s.cls.full / 3000), T = 6 + s.cls.B * 0.28, amp = (0.004 + 0.0022 * sea * sea) / heavy;
       const dive = s.depth, sk = s.sunk ? s.sinkT : 0; rt.visible = true; rt.position.set(s.x + Math.sin(s.hdg) * s.spd * this.lag - this.x, s.y + Math.cos(s.hdg) * s.spd * this.lag - this.y, -dive - (sk ? Math.pow(sk / 130, 1.7) * (s.cls.T + 34) : 0) + Math.sin(w.t * 0.7 + s.id) * amp * 14 - s.flood.reduce((a, b) => a + b, 0) * 0.14 * s.cls.T + (s.cls.foil && !s.sunk ? s.cls.foil * clamp((s.spd / (s.cls.speed * 0.5144) - 0.35) / 0.3, 0, 1) : 0));
       rt.rotation.z = Math.PI / 2 - s.hdg;
       v.m.body.rotation.set(-clamp(Math.sin((w.t / T) * 6.28 + s.id) * amp * (dive > 5 ? 0.1 : 1) + s.list * 0.6 + s.rudder * s.spd * 0.0035 + (sk ? (s.capsized ? Math.min(2.5, sk * 0.07) : Math.min(0.5, sk * 0.008)) * (s.list >= 0 ? 1 : -1) : 0), s.capsized ? -3.1 : -1.2, s.capsized ? 3.1 : 1.2), clamp(-Math.sin((w.t / T) * 4.1) * amp * 0.3 - s.trim * 0.25 + (sk ? Math.min(0.22, sk * 0.003) * (s.id % 2 ? 1 : -1) : 0), -0.4, 0.4), 0);
-      v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : this.aims(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) q.im.scale.setScalar(open ? 0 : 1); for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5; if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.85; u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
-      const k = clamp(1 - dive / 6, 0, 1) * (s.sunk ? clamp(1 - sk / 30, 0, 1) : 1), vs = Math.abs(s.spd), wk = this.q.wakes && px > 14; v.kel.visible = wk && k > 0 && vs > 2.5; v.skirt.visible = k > 0 && px > 30;
+      v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : this.aims(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) q.im.scale.setScalar(open ? 0 : 1); for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5 && (!s.sunk || rt.position.z + s.deck.spec.z > 0); if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.85; u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
+      const br = v.boat && breaks(v.m.assets.hull.sail!, dive), k = (br ? br.hull : clamp(1 - dive / 6, 0, 1)) * (s.sunk ? clamp(1 - sk / 30, 0, 1) : 1), vs = Math.abs(s.spd), wk = this.q.wakes && px > 14; v.kel.visible = wk && k > 0 && vs > 2.5; v.skirt.visible = k > 0 && px > 30;
       if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
       if (v.skirt.visible) { const m = (v.skirt.material as THREE.ShaderMaterial).uniforms; m.v.value = vs; m.B.value = s.cls.B; m.time.value = w.t % 4000; m.light.value.copy(this.lightC); m.k.value = k; m.sea.value = clamp(sea / 9, 0, 1); v.skirt.position.set(rt.position.x, rt.position.y, 0); v.skirt.rotation.z = rt.rotation.z; }
-      v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, dive > 4 || s.sunk);
+      v.wake.mesh.visible = px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, s.sunk ? 0 : br ? br.hull : 1);
+      if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
       if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     this.air.update(w, seenAir, simDt); this.falling(simDt);
@@ -122,6 +134,16 @@ export class View {
     this.flash.intensity *= Math.exp(-dt * 11);
     this.parts.mat.uniforms.light.value.copy(this.lightC).multiplyScalar(1.25); this.parts.mat.uniforms.sun.value.set(dir.x, dir.y); this.parts.update(simDt, wx, wy, this.x, this.y); this.parts.mesh.visible = this.mpp < 40;
     this.r.render(this.scene, this.cam);
+  }
+
+  /** Splash, waves and wake of the sail, or of a periscope once the sail is under. */
+  private sail(b: Boat, q: ReturnType<typeof breaks>, s: Ship, v: Vis, vs: number, t: number, dt: number, px: number, wk: boolean) {
+    const on = q.k > 0.01 && !s.sunk && px > 14, rt = v.m.root, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), top = v.m.assets.hull.sail!.lead.at(-1)![0], c = q.c, h = s.depth + q.scope - top + 0.5; b.run = (b.run + dt * vs) % 4100;
+    b.scope.visible = q.scope > 0 && !s.sunk && h > 0; if (b.scope.visible) { b.scope.position.z = top - 0.5; b.scope.scale.z = h; }
+    b.foam.visible = on && vs > 0.3; b.kel.visible = on && wk && vs > 1; b.wake.mesh.visible = on;
+    if (b.foam.visible) { const m = (b.foam.material as THREE.ShaderMaterial).uniforms; m.x0.value = q.x; m.c.value = c; m.b.value = q.b; m.len.value = c * 2.5 + 4 + vs * 3; m.v.value = q.mast ? Math.min(vs, 4) : vs * 1.15; m.run.value = b.run; m.k.value = Math.min(1, q.k * (q.mast ? 2.2 : 1.15)); m.light.value.copy(this.lightC); b.foam.position.set(rt.position.x, rt.position.y, 0); b.foam.rotation.z = rt.rotation.z; }
+    if (b.kel.visible) { const m = (b.kel.material as THREE.ShaderMaterial).uniforms; m.v.value = Math.max(vs, 2); m.L.value = c * 2.2; m.len.value = q.mast ? 26 : 30 + c * 6; m.B.value = q.b * 2; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = q.k * (q.mast ? 1.2 : 2.2) * (1 + 2 * clamp(1 - vs / 6, 0, 1)); b.kel.position.set(rt.position.x + sn * q.x, rt.position.y + cs * q.x, 0); b.kel.rotation.z = rt.rotation.z; }
+    b.wake.mat.uniforms.light.value.copy(this.lightC); b.wake.update(s.x + sn * s.spd * this.lag, s.y + cs * s.spd * this.lag, s.hdg, vs * 1.6, t, q.b * 2, Math.max(c, 7), this.x, this.y, s.sunk ? 0 : q.k, q.x - c);
   }
 
   private shipSmoke(v: Vis, s: Ship, dt: number, wx: number, wy: number, dive: number) {

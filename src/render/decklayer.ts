@@ -2,18 +2,19 @@ import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2 } from './geo.ts';
 import type { Mover } from './geo.ts';
-import { plane, planeMaterial, stance } from './planes.ts';
+import { plane, planeMaterial, stance, afterburner, nozzles } from './planes.ts';
 import { rotors } from './planes_helo.ts';
-import { moverGeo, swing } from './movers.ts';
+import { attitude, moverGeo, swing } from './movers.ts';
 import type { ShipUniforms } from './shipmodel.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
-import { JBD, TUG, hitch, hook, newDeck, reheat, slotAt } from '../sim/deck.ts';
-import { Puffs, bar, deflector, flameGeo, flameMat, pipes, pusher, rotorBlade, tractor } from './deckgear.ts';
+import { JBD, TUG, hitch, hook, newDeck, slotAt } from '../sim/deck.ts';
+import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
 import type { ShipClass } from '../sim/ships.ts';
 
+const ZED = new THREE.Vector3(0, 0, 1), WYE = new THREE.Vector3(0, 1, 0), Q = new THREE.Quaternion(), BQ = new THREE.Quaternion(), V = new THREE.Vector3(), FLAT = { a: 0, x: 0, z: 0 };
 const CAP = 96, geos = new Map<string, THREE.BufferGeometry>(); let mat: THREE.MeshStandardMaterial | null = null, plate: THREE.MeshStandardMaterial | null = null;
 const lift0 = (t: string) => stance(t) ?? (PLANES[t].kind === 'prop' ? 1.75 : 2.1);
 /** An aircraft standing on its wheels, or with the engine running. */
@@ -79,7 +80,7 @@ export class DeckLayer {
     if (!sp.small) for (const p of d.planes) { if (p.st !== 'move' || p.running || p.low > 0.5 || p.plan?.tow || p.v < 0.05) continue; const l = PLANES[p.type].len, c = Math.cos(p.r), n = Math.sin(p.r); for (const e of [1, -1]) for (const x of [-0.05, -0.17, -0.29]) { const y = e * (x < -0.2 ? 1.1 : 1.5), X = x * l; o.position.set(p.x + X * c - y * n, p.y + X * n + y * c, z); o.rotation.set(0, 0, p.r); this.put('man', () => cached('man', pusher), 1); } }
   }
   private fire(p: DeckPlane, z: number) {
-    const F = this.flame; if (!F || !p.full || p.folded || !reheat(p.type)) return; const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type), o = this.o; for (const [x, y, h, r] of pipes(p.type)) { if (this.burn >= 24) return; const k = 1 + 0.14 * Math.sin(this.clock * 47 + y * 3 + this.burn); o.position.set(p.x + x * c - y * n, p.y + x * n + y * c, z + p.h + up + h); o.rotation.set(0, 0, p.r); o.scale.set(5.6 * k, r, r); o.updateMatrix(); F.setMatrixAt(this.burn++, o.matrix); } o.scale.set(1, 1, 1);
+    const F = this.flame; if (!F || !p.full || p.folded || !afterburner(p.type)) return; const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type), o = this.o; for (const { x, y, z: h, r: r0 } of nozzles(p.type)) { const r = r0 * 1.25; if (this.burn >= 24) return; const k = 1 + 0.14 * Math.sin(this.clock * 47 + y * 3 + this.burn); o.position.set(p.x + x * c - y * n, p.y + x * n + y * c, z + p.h + up + h); o.rotation.set(0, 0, p.r); o.scale.set(5.6 * k, r, r); o.updateMatrix(); F.setMatrixAt(this.burn++, o.matrix); } o.scale.set(1, 1, 1);
   }
   /** Helicopters spread their blades before the rotor starts, and stop it before they fold. */
   private heli(p: DeckPlane, z: number, dt: number) {
@@ -88,13 +89,20 @@ export class DeckLayer {
     running(p.type).forEach((m, i) => {
       if (i === 0) q.a = (q.a + swing(m, dt) * q.spin * q.spin) % T; const a = i === 0 ? q.a : Math.sign(m.rate) * Math.abs(q.a) * (m.axis === 'z' ? 1 : 3); o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z);
       if (m.axis === 'z' && m.r > 3 && e < 1) { for (let b = 0; b < m.blades; b++) { const f = Math.PI + (b - (m.blades - 1) / 2) * 0.11; let g = ((b / m.blades) * T + a - f) % T; if (g > Math.PI) g -= T; if (g < -Math.PI) g += T; o.rotation.set(0, 0, p.r + f + g * e); this.put(p.type + '~blade', () => cached(p.type + '~blade', () => rotorBlade(m.r)), dim); } return; }
-      o.rotation.set(m.axis === 'x' ? a : 0, m.axis === 'y' ? a : 0, p.r + (m.axis === 'z' ? a : 0)); this.put(`${p.type}~${i}`, () => moverGeo(m), dim);
+      o.quaternion.setFromAxisAngle(ZED, p.r).multiply(attitude(m, a, Q)); this.put(`${p.type}~${i}`, () => moverGeo(m), dim);
     });
   }
   private one(p: DeckPlane, z: number, dt: number) {
     if (PLANES[p.type].kind === 'helo') { this.heli(p, z, dt); return; } this.fire(p, z);
-    const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.6 * p.low; o.position.set(p.x, p.y, z + p.h); o.rotation.set(0, 0, p.r); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return;
-    const c = Math.cos(p.r), n = Math.sin(p.r), up = lift0(p.type); running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } o.position.set(p.x + m.x * c - m.y * n, p.y + m.x * n + m.y * c, z + p.h + up + m.z); o.rotation.set(m.axis === 'x' ? a : 0, m.axis === 'y' ? a : 0, p.r + (m.axis === 'z' ? a : 0)); this.put(k, () => moverGeo(m), dim); });
+    const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.6 * p.low, B = this.lift(p, dt), base = (x: number, y: number, h: number) => { V.set(x, y, h).applyQuaternion(BQ); o.position.set(p.x + V.x + B.x * Math.cos(p.r), p.y + V.y + B.x * Math.sin(p.r), z + p.h + V.z + B.z); }; BQ.setFromAxisAngle(ZED, p.r).multiply(Q.setFromAxisAngle(WYE, B.a));
+    base(0, 0, 0); o.quaternion.copy(BQ); this.put(p.type + s, () => standing(p.type, s), dim); if (!open) return; const up = lift0(p.type);
+    running(p.type).forEach((m, i) => { const k = `${p.type}~${i}`; let a = this.spin.get(k) ?? 0; if (!this.done.has(k)) { this.done.add(k); this.spin.set(k, (a = (a + swing(m, dt)) % 6.2832)); } base(m.x, m.y, up + m.z); o.quaternion.copy(BQ).multiply(attitude(m, a, Q)); this.put(k, () => moverGeo(m), dim); });
+  }
+  private tails = new Map<number, number>();
+  /** Tail-wheel aircraft sit nose up. The tail rises as the take-off run gathers speed and comes down as they slow after landing: the lean to take off, and how that moves the middle of the aircraft. */
+  private lift(p: DeckPlane, dt: number) {
+    const t = tailDown(p.type); if (!t || (p.st !== 'roll' && p.st !== 'trap')) { this.tails.delete(p.id); return FLAT; } const f = Math.max(0, Math.min(1, (p.v - 7) / 15)), to = p.h > 0.05 ? 1 : f * f * (3 - 2 * f); let k = this.tails.get(p.id) ?? (p.st === 'trap' ? 1 : 0); k += Math.max(-0.5 * dt, Math.min(0.9 * dt, to - k)); this.tails.set(p.id, k);
+    const a = t.a * k, c = Math.cos(a), n = Math.sin(a), h = lift0(p.type) + t.z; return { a, x: t.x - t.x * c - h * n - 1.95 * (Math.sin(t.a) - Math.sin(t.a - a)), z: h + t.x * n - h * c };
   }
   private done = new Set<string>();
   pose(d: Deck, dt: number) {

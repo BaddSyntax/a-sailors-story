@@ -90,8 +90,6 @@ export const DECKS: Record<string, DeckSpec> = {
 };
 
 const isHelo = (p: { type: string }) => PLANES[p.type].kind === 'helo';
-/** Jets fast enough to need an afterburner show its flame. */
-export const reheat = (type: string) => PLANES[type].kind === 'jet' && PLANES[type].max > 400;
 /** Distance behind an aircraft on the catapult to the hinge of its blast deflector, and the size of the deflector. */
 export const JBD = { d: 12.2, l: 3.7, w: 10.8 };
 /** Jets that take off and land straight up and down, on ships marked out for it. */

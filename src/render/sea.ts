@@ -17,6 +17,11 @@ export function seaTexture(n = 512) {
   const t = new THREE.DataTexture(d, n, n, THREE.RGBAFormat); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.anisotropy = 4; t.needsUpdate = true;
   return t;
 }
+/** Everything that lies on the water is drawn straight after the sea and before any ship or aircraft. It blends, but it is not
+ *  marked transparent: three draws solid things (aircraft on a deck) before transparent ones, and foam drawn after them shows on their wings. */
+export const LAID = { transparent: false, blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor, depthWrite: false, depthTest: false } as const;
+/** For boats: water that also runs over the parts of her that are under, and is hidden by the parts that are not. */
+export const OVER = { transparent: true, blending: THREE.NormalBlending, depthWrite: false, depthTest: true } as const;
 const TILES = [38, 131, 467, 1900, 9400];
 
 export class Sea {
@@ -69,7 +74,7 @@ export class Sea {
 /** Kelvin wake, evaluated from the classical stationary-phase solution in ship coordinates. */
 export function kelvinMaterial(tex: THREE.Texture) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, depthTest: false, uniforms: { v: { value: 10 }, len: { value: 600 }, B: { value: 20 }, L: { value: 200 }, light: { value: new THREE.Color(1, 1, 1) }, curve: { value: 0 }, t: { value: tex }, mpp: { value: 1 }, k: { value: 1 } },
+    ...LAID, uniforms: { v: { value: 10 }, len: { value: 600 }, B: { value: 20 }, L: { value: 200 }, light: { value: new THREE.Color(1, 1, 1) }, curve: { value: 0 }, t: { value: tex }, mpp: { value: 1 }, k: { value: 1 } },
     vertexShader: 'uniform float len,curve;varying vec2 q;void main(){q=vec2(-position.x*len,position.y*len*.42);vec2 p=vec2(-q.x,q.y+curve*q.x*q.x*.5);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.05,1.);}',
     fragmentShader: `precision highp float;uniform float v,len,B,L,mpp,k;uniform vec3 light;uniform sampler2D t;varying vec2 q;
     void main(){float X=q.x+.001,Y=abs(q.y)+.02,D=X*X-8.*Y*Y;float g=9.81/(v*v);float lam=6.283/g;
@@ -94,7 +99,7 @@ export function kelvinMaterial(tex: THREE.Texture) {
 /** Foam clinging to the hull and thrown from the bow. */
 export function skirtMaterial(tex: THREE.Texture) {
   return new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { v: { value: 10 }, B: { value: 20 }, time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) }, t: { value: tex }, k: { value: 1 }, sea: { value: 0.3 } },
+    ...LAID, side: THREE.DoubleSide, uniforms: { v: { value: 10 }, B: { value: 20 }, time: { value: 0 }, light: { value: new THREE.Color(1, 1, 1) }, t: { value: tex }, k: { value: 1 }, sea: { value: 0.3 } },
     vertexShader: 'attribute vec2 s;uniform float v,B,sea;varying vec2 q;varying float o;void main(){q=position.xy;o=s.x;float a=1.-s.y;float bow=exp(-pow((a-.09)/.10,2.))*.62+smoothstep(.02,.9,a)*.24;float w=.5+B*(bow*clamp(v/15.,0.,1.25)+.05*sea);vec2 p=position.xy+vec2(-w*.45*step(.5,s.x),position.z*w*s.x);q=p;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,.06,1.);}',
     fragmentShader: `uniform sampler2D t;uniform float v,time,k,sea;uniform vec3 light;varying vec2 q;varying float o;void main(){vec2 f=vec2(q.x+time*v,q.y);float n=texture2D(t,f/19.).a*.6+texture2D(t,f.yx/6.3+.4).a*.4;float th=mix(.30,.68,o);float a=smoothstep(th,th+.2,n)*smoothstep(1.,.55,o)*(clamp(v/9.,0.,1.)*.95+sea*.3);gl_FragColor=vec4(vec3(.82,.88,.9)*light,a*k);
     #include <tonemapping_fragment>
@@ -103,14 +108,35 @@ export function skirtMaterial(tex: THREE.Texture) {
   });
 }
 
+/** Water breaking on a boat's sail or periscope: white at the leading edge, a collar down the sides, two short arms and a strip of foam astern. */
+export function sailMaterial(tex: THREE.Texture) {
+  return new THREE.ShaderMaterial({
+    ...OVER, side: THREE.DoubleSide, uniforms: { x0: { value: 0 }, c: { value: 8 }, b: { value: 1 }, len: { value: 40 }, v: { value: 5 }, run: { value: 0 }, k: { value: 1 }, light: { value: new THREE.Color(1, 1, 1) }, t: { value: tex } },
+    vertexShader: 'uniform float x0,c,b,len;varying vec2 q;void main(){float m=b*3.+1.;q=vec2((position.x+.5)*(len+m)-m,position.y*2.*(b*3.+1.+len*.4));gl_Position=projectionMatrix*modelViewMatrix*vec4(x0-q.x,q.y,.06,1.);}',
+    fragmentShader: `uniform sampler2D t;uniform float c,b,len,v,run,k;uniform vec3 light;varying vec2 q;
+    void main(){float X=q.x,Y=abs(q.y),s=clamp(v/7.,0.,1.3),f=X/c;
+      float h=b*(f<.35?sqrt(max(0.,1.-(1.-f/.35)*(1.-f/.35))):pow(max(0.,1.-(f-.35)*(f-.35)/.4225),.6));
+      vec2 u=vec2(X-run,q.y);float n=texture2D(t,u/11.).a*.5+texture2D(t,u.yx/3.7+.4).a*.3+texture2D(t,u/1.9+.2).a*.2;
+      float r=length(vec2(max(-X,0.)*1.5,max(0.,Y-h)*(X<0.?.8:1.)))/(b*(.35+1.1*s)*exp(-max(X,0.)/(c*.45+1.))+.18+.12*b);
+      float a=smoothstep(1.,.15,r)*step(X,c)*(.45+.8*s);
+      float ya=b*(1.+.5*s)+X*.33,w=.16+.10*b+.045*X;a=max(a,step(0.,X)*exp(-(Y-ya)*(Y-ya)/(w*w))*exp(-X/(c*.9+v*1.1))*(.25+.7*s));
+      float d=X-c*.75;a=max(a,step(0.,d)*smoothstep(1.,.3,Y/(b*.75+.12+d*.035))*exp(-d/(c*1.2+v*2.6))*(.35+.6*s));
+      a*=smoothstep(len,len*.7,X);float th=mix(.80,.34,clamp(a,0.,1.));float o=smoothstep(th,th+.24,n)*smoothstep(0.,.25,a)*k;if(b>.5&&X>0.&&X<c)o*=smoothstep(h-.3,h-.05,Y);if(o<.01)discard;
+      gl_FragColor=vec4(vec3(.82,.88,.9)*light,clamp(o,0.,.95));
+      #include <tonemapping_fragment>
+      #include <colorspace_fragment>
+    }`,
+  });
+}
+
 /** Turbulent wake left along the track actually sailed. */
 export class WakeRibbon {
-  mesh: THREE.Mesh; pts: { x: number; y: number; h: number; t: number; v: number }[] = []; N = 110; pos: Float32Array; at: Float32Array; mat: THREE.ShaderMaterial;
+  mesh: THREE.Mesh; pts: { x: number; y: number; h: number; t: number; v: number; b: number }[] = []; N = 110; pos: Float32Array; at: Float32Array; mat: THREE.ShaderMaterial;
   constructor(tex: THREE.Texture) {
     this.pos = new Float32Array(this.N * 6); this.at = new Float32Array(this.N * 8);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage)); g.setAttribute('w', new THREE.BufferAttribute(this.at, 4).setUsage(THREE.DynamicDrawUsage));
     const ix: number[] = []; for (let i = 0; i < this.N - 1; i++) { const b = i * 2; ix.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); } g.setIndex(ix);
-    this.mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide, uniforms: { t: { value: tex }, light: { value: new THREE.Color(1, 1, 1) }, k: { value: 1 } },
+    this.mat = new THREE.ShaderMaterial({ ...LAID, side: THREE.DoubleSide, uniforms: { t: { value: tex }, light: { value: new THREE.Color(1, 1, 1) }, k: { value: 1 } },
       vertexShader: 'attribute vec4 w;varying vec4 q;void main(){q=w;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader: `uniform sampler2D t;uniform vec3 light;uniform float k;varying vec4 q;void main(){float u=abs(q.x),n=texture2D(t,vec2(q.y/41.,q.x*q.w/17.)).a*.42+texture2D(t,vec2(q.y/13.,q.x*q.w/6.)).a*.34+texture2D(t,vec2(q.y/4.6,q.x*q.w/2.3)).a*.24;float a=q.z;
         float th=mix(.66,.40,a*a);float f=smoothstep(th-.04,th+.26,n)*smoothstep(1.,.5,u)*a;float smoothW=smoothstep(1.,.5,u)*(.16+.2*a)*smoothstep(0.,.2,a);
@@ -120,13 +146,14 @@ export class WakeRibbon {
       }` });
     this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = -6;
   }
-  update(x: number, y: number, h: number, v: number, t: number, B: number, L: number, cx: number, cy: number, under: boolean) {
-    const life = 60 + L * 0.9, sx = x - Math.sin(h) * L * 0.44, sy = y - Math.cos(h) * L * 0.44, last = this.pts[0];
-    if (!last && !under) for (let i = 1; i < 40; i++) { const d = i * L * 0.11; this.pts.push({ x: sx - Math.sin(h) * d, y: sy - Math.cos(h) * d, h, t: t - d / Math.max(1, v), v }); }
-    if (!last || Math.hypot(sx - last.x, sy - last.y) > L * 0.11) { this.pts.unshift({ x: sx, y: sy, h, t, v: under ? 0 : v }); if (this.pts.length > this.N - 1) this.pts.pop(); }
-    const P = [{ x: sx, y: sy, h, t, v: under ? 0 : v }, ...this.pts]; let run = -(x * Math.sin(h) + y * Math.cos(h)) % 41000;
+  /** `x0` is where along her the wake starts, `k` how much of it there is, 0 while nothing of her breaks the surface. */
+  update(x: number, y: number, h: number, v: number, t: number, B: number, L: number, cx: number, cy: number, k: number, x0 = -L * 0.44) {
+    const life = 60 + L * 0.9, sx = x + Math.sin(h) * x0, sy = y + Math.cos(h) * x0, last = this.pts[0], q = v * k;
+    if (!last && k > 0) for (let i = 1; i < 40; i++) { const d = i * L * 0.11; this.pts.push({ x: sx - Math.sin(h) * d, y: sy - Math.cos(h) * d, h, t: t - d / Math.max(1, v), v: q, b: B }); }
+    if (!last || Math.hypot(sx - last.x, sy - last.y) > L * 0.11) { this.pts.unshift({ x: sx, y: sy, h, t, v: q, b: B }); if (this.pts.length > this.N - 1) this.pts.pop(); }
+    const P = [{ x: sx, y: sy, h, t, v: q, b: B }, ...this.pts]; let run = -(x * Math.sin(h) + y * Math.cos(h)) % 41000;
     for (let i = 0; i < this.N; i++) {
-      const p = P[Math.min(i, P.length - 1)], age = t - p.t, a = i >= P.length ? 0 : Math.max(0, 1 - age / life) * Math.min(1, p.v / 7) * Math.min(1, 0.35 + i), hw = B * 0.36 + Math.sqrt(Math.max(0, age * p.v)) * 0.34 * Math.sqrt(B / 12), nx = Math.cos(p.h), ny = -Math.sin(p.h);
+      const p = P[Math.min(i, P.length - 1)], age = t - p.t, a = i >= P.length ? 0 : Math.max(0, 1 - age / life) * Math.min(1, p.v / 7) * Math.min(1, 0.35 + i), hw = p.b * 0.36 + Math.sqrt(Math.max(0, age * p.v)) * 0.34 * Math.sqrt(p.b / 12), nx = Math.cos(p.h), ny = -Math.sin(p.h);
       if (i) { const o = P[Math.min(i, P.length - 1) - 1] ?? p; run += Math.hypot(o.x - p.x, o.y - p.y); }
       for (const s of [0, 1]) { const k = s ? 1 : -1, j = (i * 2 + s) * 3, m = (i * 2 + s) * 4; this.pos[j] = p.x + nx * hw * k - cx; this.pos[j + 1] = p.y + ny * hw * k - cy; this.pos[j + 2] = 0.03; this.at[m] = k; this.at[m + 1] = run; this.at[m + 2] = a; this.at[m + 3] = hw; }
     }
