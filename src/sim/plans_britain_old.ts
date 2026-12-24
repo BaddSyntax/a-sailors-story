@@ -297,7 +297,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     guns: [['uk7mlc', [15, 22, 29, 36, 52, 59, 71, 77], 0, -1.6, { b: 'main' }], ['uk9mlc', 90, 0, 0, { b: 'sec' }], ['uk64c', [8, 45, 65], 0, 0, { b: 'light' }]], labels: { main: '7-inch battery', sec: '9-inch chase guns', light: '64 pounders' },
   },
   {
-    id: 'northampton', name: 'HMS Northampton', cls: 'Nelson class', nation: 'Britain', type: 'CA', role: 'Armoured cruiser', year: 1878, paint: 'victorian', dim: [88, 18.3, 7.6], t: [7630, 7630], kts: 13.2, power: '6,073 ihp, 2 shafts, compound', crew: 560, range: '5,000 nm at 10 kts', arm: [229, 76, 229],
+    id: 'northampton1878', name: 'HMS Northampton', cls: 'Nelson class', nation: 'Britain', type: 'CA', role: 'Armoured cruiser', year: 1878, paint: 'victorian', dim: [88, 18.3, 7.6], t: [7630, 7630], kts: 13.2, power: '6,073 ihp, 2 shafts, compound', crew: 560, range: '5,000 nm at 10 kts', arm: [229, 76, 229],
     blurb: 'Second-rate ironclad for distant flagships, armoured amidships and trusting to a deck at the ends. Jacky Fisher commanded Northampton; later she trained boys for the fleet.',
     hull: { z: [0, 7.6, 100, 8.5], rake: 1.6, stern: 'counter', over: 3.4, sd: 0.3, ports: 1 },
     parts: [['m', 18.4, 45, 'rig', { r: 5.6, gaff: 11 }], ['m', 48.8, 57, 'rig', { r: 13 }], ['m', 83.6, 57, 'rig', { r: 13, sprit: 17 }], ['h', 54, 72, 0.36, 1.8, { deck: 1 }], ['b', 69.4, 72, 0.6, 'open', 1, { top: 11.8 }], ['f', 57.4, 16, 3.6, 3], ['f', 64.2, 16, 3.6, 3], ['o', [8, 29], 0.94, 9, 1.2], ['o', [61], 0.54, 9, 1], ['v', [51.4, 67.6], 0.24, 0.6]],
