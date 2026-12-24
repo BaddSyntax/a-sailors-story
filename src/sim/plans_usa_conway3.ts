@@ -1,0 +1,86 @@
+import type { Plan } from './shipplan.ts';
+
+/* American frigates, a twin-turret monitor, gunboats, transports and converted flush-deckers from Conway. */
+export const PLANS_USA_CONWAY3: Plan[] = [
+  {
+    id: 'hartford58', name: 'USS Hartford', cls: 'Hartford', nation: 'USA', type: 'CL', role: 'Wooden screw sloop', year: 1862, paint: 'victorian', dim: [72.6, 13.4, 5.2], t: [2550, 2900], kts: 9.5, power: '1,024 ihp, 1 shaft, horizontal engines', crew: 302, range: '2,500 nm at 7 kts',
+    blurb: 'Farragut\'s flagship from New Orleans to Mobile Bay. There in August 1864 the monitor Tecumseh went down on a mine in front of him, and he damned the torpedoes and took the Hartford through at the head of the line.',
+    hull: { z: [0, 5, 50, 4.4, 100, 5.8], bow: 'clipper', rake: 4.6, stern: 'counter', over: 4, ports: 0, sd: 0.4, form: 'pre', ent: 0.5, run: 0.46, full: 1.7, plank: true },
+    parts: [['m', 20.4, 29, 'rig', { r: 5.4, gaff: 8 }], ['m', 44, 38, 'rig', { r: 9 }], ['m', 77, 36, 'rig', { r: 8.8, sprit: 13 }], ['f', 52.6, 11, 2.2, 2.2, { base: 0.4 }], ['h', 48, 56.6, 0.26, 0.9], ['h', 27, 34, 0.26, 0.6], ['h', 62, 68, 0.26, 0.6], ['o', [15.4, 38], 0.94, 8.5, 1.4]],
+    guns: [['us9dc', [17, 24, 31, 38, 45, 52, 59, 66, 73, 80], 0, -1.1], ['us64p', [88, 9], 0, 0.05]],
+  },
+  {
+    id: 'guerriere65', name: 'USS Guerriere', cls: 'Java class', nation: 'USA', type: 'CL', role: 'Wooden screw frigate', year: 1867, paint: 'victorian', dim: [97.4, 14, 5.3], t: [3953, 3953], kts: 12.5, power: '1,800 ihp, 1 shaft, horizontal back-acting engine', crew: 325, range: '2,800 nm at 8 kts',
+    blurb: 'Ten great cruising frigates were laid down in case the Civil War brought one with Britain too. The wood was green, the war ended, and few ever put to sea. Guerriere was given Farragut\'s body to carry home in 1870, ran aground with it, and was sold two years later.',
+    hull: { z: [0, 5.8, 50, 5.4, 100, 6.4], bow: 'plumb', rake: 1.4, stern: 'counter', over: 3.4, ports: 0, sd: 0.4, form: 'pre', ent: 0.48, run: 0.44, full: 1.7, plank: true },
+    parts: [['m', 18, 35, 'rig', { r: 5.6, gaff: 9 }], ['m', 41, 43.6, 'rig', { r: 10.6, gaff: 8 }], ['m', 79, 41, 'rig', { r: 10.4, gaff: 8, sprit: 12 }], ['f', 48.8, 14, 2.5, 2.4, { base: 0.5 }], ['f', 56.6, 14, 2.5, 2.4, { base: 0.5 }], ['h', 46, 59.6, 0.26, 0.8], ['h', 26, 33, 0.24, 0.6], ['h', 64, 71, 0.24, 0.6], ['o', [9, 22, 36], 0.94, 8.5, 1.4], ['v', [44, 62], 0.24, 0.45]],
+    guns: [['us9dc', [20, 27, 34, 41, 48, 55, 62, 69, 76], 0, -1.3], ['us64p', [90, 7], 0, 0.05]],
+  },
+  {
+    id: 'onondaga', name: 'USS Onondaga', cls: 'Onondaga', nation: 'USA', type: 'BB', role: 'Twin-turret monitor', year: 1864, paint: 'black', dim: [69.7, 15.6, 3.9], t: [2551, 2592], kts: 7, power: '610 ihp, 2 shafts, horizontal return connecting rod engines', crew: 150, range: '1,000 nm at 6 kts', arm: [140, 25, 279],
+    blurb: 'The first American monitor with two turrets. She held the James River against the Confederate ironclads in January 1865, was bought back from the navy by her builder, and was sold to France, which kept her on its list until 1904.',
+    hull: { z: [0, 0.5, 50, 0.4, 100, 0.6], bow: 'plumb', rake: 0.3, stern: 'round', ports: 0, sd: 0.4, form: 'tub', plank: false, full: 2.2 },
+    parts: [['f', 55, 10, 2.9, 2.9, { base: 0.8 }], ['h', 47.6, 51, 0.24, 1.6], ['h', 58.6, 62, 0.24, 1.6], ['o', [48], 0.6, 7.5, 1.1], ['m', 8, 8.6, 'pole', { yards: [] }], ['m', 63, 15, 'pole', { yards: [] }], ['v', [45], 0.24, 0.4], ['h', 86, 88, 0.16, 0.6]],
+    guns: [['us15dt', [72.6, 36], 0, 0]],
+  },
+  {
+    id: 'nashville95', name: 'USS Nashville', num: '7', cls: 'Nashville', nation: 'USA', type: 'PG', role: 'Gunboat', year: 1897, paint: 'white', dim: [71.2, 11.6, 3.4], t: [1371, 1719], kts: 16, power: '2,530 ihp, 2 shafts, quadruple expansion', crew: 180, range: '2,200 nm at 10 kts',
+    blurb: 'She fired the first American shot of the war with Spain, across the bows of a merchant steamer off Key West. In November 1903 her landing party kept Colombian troops from putting down the rising that made Panama a country.',
+    hull: { z: [0, 5.2, 100, 5.8], rake: 1.2, over: 2.4, bow: 'plumb', stern: 'counter', ports: 2, plank: true, form: 'cr', sd: 0.44 },
+    parts: [['h', 41, 62, 0.4, 1.5], ['h', 64, 71, 0.42, 2], ['b', 65, 70.6, 0.6, 'fly', 1, { top: 11.4 }], ['f', 48, 21, 2.1, 2, { base: 0.4 }], ['f', 57, 21, 2.1, 2, { base: 0.4 }], ['m', 36, 33, 'pole', { rake: 0.6, yards: [], gaff: 6 }], ['m', 63.4, 30, 'pole', { rake: 0.6, yards: [22, 3.2] }], ['o', [28, 44, 61], 0.86, 7, 1.8], ['v', [44, 52.6], 0.3, 0.5]],
+    guns: [['us4_40c', [79, 73, 21, 15], 0, -0.7], ['us57_45', [84, 52], 0.76, 0.05], ['ru37s', [36], 0.8, 0.05]], labels: { sec: 'Main battery' },
+  },
+  {
+    id: 'luzon27', name: 'USS Luzon', num: '7', cls: 'Luzon class', nation: 'USA', type: 'PG', role: 'River gunboat', year: 1928, paint: 'white', dim: [64.2, 9.5, 1.8], t: [560, 600], kts: 16, power: '3,150 ihp, 2 shafts, triple expansion', crew: 82, range: '1,500 nm at 10 kts',
+    batch: ['panay28', 'Luzon and Mindanao', 'The largest of the 1926 river gunboats, six metres longer and a knot faster, with room for an admiral.'],
+    blurb: 'Flagship of the Yangtze Patrol. In December 1941 she ran a typhoon to get from Shanghai to Manila, a voyage nobody had built her for, and in May 1942 she was sunk off Corregidor. The Japanese raised her and called her Karatsu.',
+    hull: { z: [0, 2.3, 50, 2.2, 100, 3.8], rake: 0.8, stern: 'round', ports: 1, form: 'tub', sd: 0.6, sw: 0.4, full: 2 },
+    parts: [['h', 6.6, 78, 0.8, 2.4, { rail: 1 }], ['h', 16, 73, 0.66, 2.3, { rail: 1 }], ['b', 60, 73, 0.56, 'open', 1, { top: 10 }], ['f', 42, 14.2, 2.3, 2, { cap: 'band', base: 0.5 }], ['f', 50, 14.2, 2.3, 2, { cap: 'band', base: 0.5 }], ['m', 21, 18, 'pole', { yards: [15.4, 1.4] }], ['m', 61.4, 23, 'pole', { yards: [19, 2.6] }], ['v', [19, 30, 37], 0.3, 0.45], ['l', [71], 0, 0.4], ['o', [26, 34], 0.8, 6, 0.5]],
+    guns: [['us3_50', 86, 0, 0.2], ['us3_50', 13, 0, 2.4], ['us50s', [66, 56, 46, 38], 0.6, 0.1]],
+  },
+  {
+    id: 'algonquin34', name: 'USCGC Algonquin', num: '75', cls: 'Algonquin class', nation: 'USA', type: 'PG', role: 'Coast Guard cutter', year: 1943, dim: [50.3, 11, 3.7], t: [850, 1005], kts: 12.5, power: '1,500 shp, 1 shaft, geared turbine', crew: 98, range: '3,300 nm at 10 kts',
+    blurb: 'Stubby little cutters with a cut-away forefoot for riding up on ice. They took convoys to Greenland, and in February 1943 her sister Escanaba pulled 133 men out of the freezing sea from the troopship Dorchester. Four months later Escanaba herself blew up.',
+    hull: { z: [0, 3.7, 40, 3.4, 60, 3.8, 100, 6], rake: 1.6, stern: 'cruiser', ports: 1, sd: 0.6, form: 'cr', full: 2.1 },
+    parts: [['h', 30, 58, 0.6, 2.3], ['h', 22, 30, 0.44, 1.9], ['h', 55, 67, 0.66, 2.3], ['b', 58.4, 66.6, 0.62, 'us', 1, { top: 10.6 }], ['f', 47.6, 12, 2.6, 2.2, { cap: 'flat', base: 0.4 }], ['m', 53, 21, 'pole', { yards: [16.4, 2] }], ['g', 'so', 53, 0, 21], ['m', 31, 14, 'pole', { yards: [] }], ['o', [41], 0.84, 7.5, 0.4], ['v', [37, 42.6], 0.34, 0.5]],
+    guns: [['us3_50', 78.4, 0, 0.2], ['us3_50', 26, 0, 0.1], ['us20', [54, 17], 0.7, 0.1], ['dcrail', 2.8, 0.4], ['kgun', [12, 9], 0.8]],
+  },
+  {
+    id: 'bayfield43', name: 'USS Fremont', num: '44', cls: 'Bayfield class', nation: 'USA', type: 'AK', role: 'Attack transport', year: 1944, dim: [150, 21.2, 8.1], t: [8100, 16100], kts: 18, power: '8,500 shp, 1 shaft, geared turbine', crew: 575, range: '14,000 nm at 15 kts',
+    blurb: 'C3 cargo ships turned into transports for a whole regiment, with two dozen landing craft in tiers along their sides. Bayfield was the headquarters ship off Utah Beach, and Fremont was at Saipan and Leyte.',
+    hull: { z: [0, 7.6, 30, 7, 82, 8, 83, 10.6, 100, 12], rake: 3.4, stern: 'cruiser', ports: 2, form: 'cr', sd: 0.68, sw: 0.36, full: 2.3 },
+    parts: [['h', 14, 30, 0.7, 2.4], ['h', 34, 53.4, 0.86, 2.6], ['h', 35, 53, 0.74, 5], ['b', 46, 53, 0.66, 'us', 1, { top: 20.4 }], ['f', 43.6, 26, 5, 4, { cap: 'flat' }], ['m', 48, 33, 'pole', { yards: [29, 4] }], ['g', 'sk', 47, 0, 26], ['m', 24, 31, 'pole', { yards: [24, 2.4], booms: [1.2, 14, 11, 13, -1.2, -14, 11, 13] }], ['m', 64.4, 31, 'pole', { yards: [24, 2.4], booms: [1.2, 13, 11, 13, -1.2, -13, 11, 13] }], ['m', 76.6, 27, 'pole', { yards: [22, 2], booms: [1.2, 9, 11, 12, -1.2, -11, 11, 12] }], ['h', 56, 62, 0.4, 0.8], ['h', 67, 73.6, 0.4, 0.8], ['h', 86, 93, 0.42, 2], ['r', [46], 0.8]],
+    guns: [['us5_38o', 5.6, 0, 0.3], ['us5_38o', 88, 0, 0.1], ['us40t', 81, 0.4, 2.6], ['us40t', 15.4, 0.4, 0.2], ['us20', [92, 71, 50, 38, 28, 10], 0.7, 0.4]],
+  },
+  {
+    id: 'windsor43', name: 'USS Adair', num: '91', cls: 'Windsor class', nation: 'USA', type: 'AK', role: 'Attack transport', year: 1944, dim: [144.2, 20.1, 7.6], t: [7970, 13200], kts: 17.5, power: '8,000 shp, 1 shaft, geared turbine', crew: 466, range: '13,000 nm at 15 kts',
+    blurb: 'Nine attack transports on another builder\'s idea of the C3 cargo ship, with a low funnel on the bridge and a tall mast at the after hatch. Adair went straight from her first voyage to Leyte and Lingayen, and then to Okinawa.',
+    hull: { z: [0, 8, 40, 7.4, 70, 7.8, 100, 11.4], rake: 5, stern: 'cruiser', ports: 2, form: 'cr', sd: 0.68, sw: 0.36, full: 2.3 },
+    parts: [['h', 38, 57, 0.86, 2.6], ['h', 40, 56.6, 0.74, 5], ['b', 50.4, 56.4, 0.66, 'us', 1, { top: 19.6 }], ['f', 48.6, 24, 4.4, 3.8, { cap: 'flat' }], ['m', 52, 30, 'pole', { yards: [27, 3] }], ['g', 'sg', 52, 0, 30], ['m', 27.6, 35, 'lattice', { at: 28, r: 2, k: 0.8, yards: [31, 2.4], booms: [1.4, 14, 10, 13, -1.4, -14, 10, 13] }], ['m', 15, 23, 'pole', { yards: [18.4, 3] }], ['m', 66.4, 24, 'pole', { yards: [19, 3], booms: [-1.2, -11, 10, 12, 1.2, 9, 10, 12] }], ['m', 78, 34, 'pole', { yards: [28, 2.6], booms: [-1.2, -11, 11, 12] }], ['h', 59.6, 64, 0.4, 0.8], ['h', 69, 75.6, 0.4, 0.8], ['h', 86.4, 91.6, 0.46, 2.4], ['h', 18, 25, 0.4, 0.8], ['r', [49], 0.8]],
+    guns: [['us5_38o', 6, 0, 0.3], ['us5_38o', 88.6, 0, 0.1], ['us40t', [82.4, 11.4], 0.5, 1.6], ['us20', [94, 73, 54, 42, 32, 17], 0.7, 0.3]],
+  },
+  {
+    id: 'monitor43', name: 'USS Monitor (1944)', num: '5', cls: 'Catskill class', nation: 'USA', type: 'AK', role: 'Vehicle landing ship', year: 1944, dim: [137.5, 18.4, 6.1], t: [5625, 9040], kts: 20.3, power: '11,000 shp, 2 shafts, geared turbines', crew: 564, range: '9,000 nm at 15 kts',
+    batch: ['catskill', 'Vehicle landing ship (LSV)', 'As built, with a stern ramp for amphibious tractors and landing boats in davits, before her sisters became minesweeper mother ships.'],
+    blurb: 'Six ships begun as minelayers and netlayers were finished with a ramp in the stern, down which twenty tracked landing vehicles swam away. Monitor put them ashore at Lingayen and Okinawa. Her sister Ozark later took home Americans from the camps in Japan.',
+    hull: { z: [0, 7.8, 60, 8, 100, 11], rake: 2.6, stern: 'transom', over: 1.4, ports: 2, form: 'mod', sd: 0.84, sw: 0.66 },
+    parts: [['h', 22, 72, 0.66, 2.6], ['h', 41, 72, 0.6, 2.6], ['h', 52, 72, 0.56, 2.4], ['h', 72, 79.6, 0.6, 2.4], ['b', 61, 71.4, 0.6, 'us', 1, { top: 19.6 }], ['g', 'mk37', 66, 0, 0.4], ['f', 46, 21.4, 3.2, 3], ['f', 56, 22, 3.2, 3], ['m', 60, 37, 'tripod', { at: 31, r: 1.2, legs: 1.8, yards: [34, 4] }], ['g', 'sk', 61.6, 0, 32], ['m', 27, 32, 'pole', { at: 20, r: 1, yards: [28, 2.6] }], ['k', 11, 0, 14, 8], ['r', [68], 0.8]],
+    guns: [['us5_38s', [83.4, 76.4], 0, [0.2, 0.3]], ['us5_38s', [34], 0, 0.3], ['us40t', [73.6, 30, 24], 0.44, 0.3], ['us40t', 5, 0.5, 0.1], ['us20', [50, 88, 18], 0.7, 0.1]],
+  },
+  {
+    id: 'gamble42', name: 'USS Gamble', num: '15', cls: 'Wickes class, light minelayer', nation: 'USA', type: 'DD', role: 'Light minelayer', year: 1942, dim: [95.8, 9.4, 3], t: [1160, 1596], kts: 30, power: '24,200 shp, 2 shafts', crew: 135, range: '2,500 nm at 20 kts',
+    batch: ['wickes', 'Light minelayer (DM)', 'All twelve torpedo tubes out, and rails for eighty mines in their place.'],
+    blurb: 'Eight old destroyers served as fast minelayers in the Pacific. In May 1943 Gamble, Breese and Preble laid 250 mines in Blackett Strait in seventeen minutes, and the next morning three Japanese destroyers steamed into them.',
+    hull: { z: [0, 2.7, 40, 3, 75, 4, 100, 4.7], ports: 1, stern: 'round', sd: 0.42, sw: 0.24, rake: 0.9 },
+    parts: [['h', 13, 19, 0.5, 2.2], ['h', 28, 38, 0.36, 2.1], ['h', 46.6, 63.4, 0.36, 2.2], ['h', 50.4, 55.4, 0.86, 2.3], ['h', 64, 74, 0.58, 2.2], ['b', 66, 74.4, 0.54, 'us', 1, { top: 9.6 }], ['g', 'brrange9', 70, 0, 0.6], ['f', 44.5, 12, 1.9, 1.7, { base: 1.2 }], ['f', 49.4, 12, 1.9, 1.7, { base: 0.4 }], ['f', 56.2, 12, 1.9, 1.7, { base: 0.4 }], ['f', 61.3, 12, 1.9, 1.7, { base: 0.4 }], ['m', 65.4, 26, 'pole', { yards: [22, 1.8] }], ['g', 'sc2', 65.4, 0, 26], ['m', 20.6, 20, 'pole', { yards: [16, 1.6] }], ['l', [15.4], 0, 2.4], ['o', [58], 0.76, 7, 1], ['v', [47, 64], 0.3, 0.3], ['r', [32], 0.36]],
+    guns: [['us3_50', [83, 9.6], 0, 0.05], ['us3_50', 53, 0.62, 0.05], ['us20', [76, 40, 24], 0.56, 0.1], ['usmk6m', 5, 0.56], ['kgun', [36, 28], 0.8]], labels: { mine: 'Mine rails' },
+  },
+  {
+    id: 'southard42', name: 'USS Southard', num: '10', cls: 'Clemson class, fast minesweeper', nation: 'USA', type: 'DD', role: 'Fast minesweeper', year: 1942, dim: [95.8, 9.4, 3], t: [1190, 1600], kts: 29, power: '20,000 shp, 2 shafts', crew: 130, range: '2,800 nm at 15 kts',
+    batch: ['clemson', 'Fast minesweeper (DMS)', 'Torpedo tubes, one boiler and the last funnel out; sweep winch, davits and paravanes on a squared-off stern.'],
+    blurb: 'Eighteen four-stackers were fitted out to sweep ahead of a fleet at speed. Southard found the submarine I-172 on the surface off San Cristobal in November 1942 and sank her after a chase of a whole morning.',
+    hull: { z: [0, 2.7, 60, 3.4, 100, 5.1], ports: 1, stern: 'transom', sd: 0.6, sw: 0.34, rake: 1 },
+    parts: [['h', 12, 20, 0.5, 2.1], ['h', 30, 46, 0.4, 2.4], ['h', 54.6, 63.6, 0.62, 2.1], ['b', 70.4, 76.6, 0.6, 'open', 2], ['f', 52.4, 10.6, 1.9, 1.6, { base: 1.4 }], ['f', 61.4, 10.9, 2, 1.7], ['f', 66, 10.9, 2, 1.7, { base: 1.4 }], ['m', 69.6, 26, 'pole', { yards: [22, 1.8] }], ['g', 'sc2', 69.6, 0, 26], ['m', 21, 15, 'pole', { yards: [13, 1.4] }], ['g', 'brrange9', 73.6, 0, 0.6], ['o', [48], 0.74, 6.6, 1.4], ['v', [50, 64], 0.3, 0.32], ['h', 6, 9, 0.3, 1], ['k', 2, 0.6, 2.6, 1.4], ['k', 5, 0.7, 2.6, 1.4], ['r', [36], 0.4]],
+    guns: [['us3_50', [84, 15.6], 0, 0.05], ['us3_50', 58.8, 0.46, 0.05], ['us20', [78.4, 44, 26], 0.56, 0.1], ['dcrail', 2.8, 0.3], ['kgun', [34, 30], 0.8]],
+  },
+];

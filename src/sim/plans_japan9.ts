@@ -5,7 +5,7 @@ export const PLANS_JAPAN9: Plan[] = [
   {
     id: 'shinyo', name: 'Shinyo', cls: 'Shinyo', nation: 'Japan', type: 'CV', role: 'Escort carrier', year: 1944, dim: [198.3, 25.6, 8.2], t: [17500, 20586], kts: 22, power: '26,000 shp, 2 shafts, geared turbines', crew: 942, range: '8,000 nm at 18 kts',
     blurb: 'The German liner Scharnhorst was caught in Kobe by the war and bought by the Japanese navy, which made her a carrier with bulges and new boilers. On her first run with a convoy in November 1944 the submarine Spadefish sank her with most of her crew.',
-    air: [['a6m5', 9], ['kate', 14]],
+    air: [['a6m5', 14], ['kate', 13]],
     hull: { z: [0, 7.4, 12, 7, 60, 7, 84, 8, 100, 10.6], rake: 5, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.76, sw: 0.36, form: 'cr' },
     fd: {
       z: 15.4, port: [1, 9, 5, 11.4, 12, 12.2, 82, 12.2, 90, 10.4, 92, 9.6], hangar: [9, 80, 9.6, 7.4], sides: 'shut', lifts: [[70, 0, 13, 13], [25, 0, 13, 13]], ropes: [5, 8, 11, 14, 17, 20, 33], park: 12,
