@@ -1,8 +1,10 @@
 import type { Plan } from './shipplan.ts';
 import { PLANS_BRITAIN_OLD } from './plans_britain_old.ts';
+import { PLANS_BRITAIN_WW1 } from './plans_britain_ww1.ts';
 
 /* British ships missing after the first rounds, one: broadside and turret ships, corvettes and sloops of 1860 to 1890. Measured from side views and broadside photographs. */
 const CENTURION = PLANS_BRITAIN_OLD.find((p) => p.id === 'centurion94')!;
+const VICEROY = PLANS_BRITAIN_WW1.find((p) => p.id === 'viceroy')!;
 const HECTOR: Plan = {
   id: 'hector64', name: 'HMS Hector', cls: 'Hector class', nation: 'Britain', type: 'BB', role: 'Broadside ironclad', year: 1868, paint: 'victorian', dim: [85.4, 17.14, 7.6], t: [6710, 6710], kts: 12.65, power: '3,260 ihp, 1 shaft, single expansion', crew: 530, arm: [114, 0, 114],
   blurb: 'A stouter Defence with armour along the whole gun deck. She was overweight and rolled badly, and years later, as a torpedo school, she tried out the first wireless sets in the navy.',
@@ -263,5 +265,82 @@ export const PLANS_BRITAIN2: Plan[] = [
     hull: { z: [0, 3.8, 72, 3.7, 72, 6.2, 100, 7], rake: 1, stern: 'round', ports: 2, sd: 0.3, form: 'cr', plank: false },
     parts: [['h', 22, 71, 0.36, 2, { deck: 1 }], ['h', 14, 17.4, 0.4, 1.8], ['b', 74.6, 81.6, 0.44, 'fly', 2, { top: 12 }], ['f', 45, 13.6, 2.5, 2.4, { base: 0.4 }], ['f', 54.8, 13.6, 2.5, 2.4, { base: 0.4 }], ['f', 65.2, 13.6, 2.5, 2.4, { base: 0.4 }], ['m', 74, 33, 'pole', { at: 20, r: 1.2, rake: 0.8, yards: [24, 5] }], ['o', [33, 41], 0.76, 8.6, 2.2], ['o', [50, 60], 0.76, 8, 2.2], ['v', [37, 48.6, 59.4], 0.16, 0.5], ['l', [26], 0, 0.2]],
     guns: [['uk12pdr', 86, 0, 0.1], ['uk12pdr', 84.4, 0.5, 0.1], ['uk12pdr', 8, 0, 0.1], ['uk12pdr', 10, 0.6, 0.1], ['uk12pdr', [46, 57], 0.8, 0.1], ['uk47mm', [29, 37, 51, 63], 0.82, 0.1], ['uk18s', [20, 68], 0.7, 0.1]],
+  },
+  {
+    id: 'neptune11', name: 'HMS Neptune', cls: 'Neptune', nation: 'Britain', type: 'BB', role: 'Dreadnought', year: 1911, dim: [166.4, 25.9, 8.7], t: [19680, 22720], kts: 21, power: '25,000 shp, 4 shafts', crew: 759, range: '6,330 nm at 10 kts', arm: [254, 76, 279, 0.2],
+    blurb: 'First British battleship with one turret firing over another, and with turbines for cruising. Boats were stowed on light bridges above her midship turrets, where wreckage could have fallen on the guns. She was at Jutland and came home unhurt.',
+    hull: { z: [0, 4.8, 60.4, 4.7, 60.4, 7.2, 100, 8.7], rake: -0.6, sd: 0.26 },
+    parts: [['h', 24, 38, 0.42, 3, { deck: 1 }], ['h', 32, 38, 0.3, 4], ['h', 46.6, 52.4, 0.34, 5.4], ['h', 61, 72, 0.44, 3, { deck: 1, r: 1 }], ['h', 62, 71, 0.34, 2.8], ['h', 37, 48, 0.24, 0.3, { z: 10.6, deck: 1 }], ['h', 52, 63, 0.24, 0.3, { z: 10.6, deck: 1 }], ['b', 66.6, 71.6, 0.34, 'step', 1, { top: 17 }], ['f', 50, 19.8, 4.6, 3.8, { cap: 'clinker', base: 0.8 }], ['f', 64.4, 19.8, 3.8, 3.6, { cap: 'clinker', base: 0.6 }], ['m', 68, 52, 'tripod', { at: 30.6, r: 2.6, legs: -3, yards: [30, 6] }], ['m', 35.4, 52, 'tripod', { at: 31, r: 2.6, legs: -3.4, yards: [30.6, 6] }], ['g', 'brrange9', 70.4, 0, 0.6], ['l', [49], 0.24, 2], ['l', [33.4], 0.24, 0.4], ['o', [41, 57.4], 0.12, 11, 0.4], ['v', [48, 63], 0.2, 0.45], ['w', 86, 1]],
+    guns: [['uk12_50t', [75.4, 27.4, 19.6], 0, [0.7, 0.5, 0.7]], ['uk12_50t', 42.8, 0.54, 0.2, { side: -1 }], ['uk12_50t', 57, 0.54, 0.2, { side: 1 }], ['uk4_50', [64, 67, 70], 0.58, 0.1], ['uk4_50', [30.4, 33, 36], 0.6, 0.1], ['uk4_50', [48.4, 51], 0.6, 0.1], ['ukt1b', 82, 0.6]],
+  },
+  {
+    id: 'queenmary13', name: 'HMS Queen Mary', cls: 'Queen Mary', nation: 'Britain', type: 'BB', role: 'Battlecruiser', year: 1916, dim: [214.4, 27.1, 8.5], t: [26770, 31650], kts: 28, power: '75,000 shp, 4 shafts', crew: 1286, range: '5,610 nm at 10 kts', arm: [229, 64, 229, 0.12],
+    blurb: 'Half-sister of the Lions with round funnels and the best gunnery in the squadron. At Jutland Derfflinger and Seydlitz hit her together; she blew up and took 1,266 men with her. Twenty were saved.',
+    hull: { z: [0, 5.3, 32.6, 5.2, 32.6, 7.5, 68, 7.6, 100, 9.2], rake: -0.6, sd: 0.26 },
+    parts: [['h', 23, 38, 0.44, 2.4, { deck: 1 }], ['h', 28.6, 32.6, 0.24, 2.6], ['h', 51.4, 73.4, 0.48, 2.6, { deck: 1 }], ['h', 65, 70, 0.34, 3, { r: 1 }], ['b', 64.6, 69.4, 0.32, 'step', 1, { top: 20 }], ['f', 37.4, 23.6, 4.8, 4.6, { cap: 'clinker', base: 0.8 }], ['f', 55, 23.6, 6, 4.8, { cap: 'clinker', base: 0.8 }], ['f', 61.6, 23.6, 4.4, 4.2, { cap: 'clinker', base: 0.8 }], ['m', 64.6, 52, 'pole', { at: 30, r: 1.6, yards: [31, 5] }], ['m', 32, 40, 'pole', { yards: [26, 3] }], ['g', 'brrange9', 68.4, 0, 0.6], ['l', [59, 39.8], 0.34, 0.4], ['o', [52.6, 58.4], 0.42, 11, 0.6], ['o', [35], 0.8, 9, 0.8], ['v', [51.8, 58.4, 40.6], 0.16, 0.5], ['w', 86, 1.1]],
+    guns: [['uk135_45', [77.6, 71.8, 46.6, 17.8], 0, [0.8, 1.6, 0.8, 0.8]], ['uk4_50', [68, 65, 62, 59], 0.64, 0.1], ['uk4_50', [36, 33.4, 30.6, 27.8], 0.62, 0.1], ['uk3ha', 25, 0, 0.1], ['ukt1b', 82, 0.6]], labels: { main: '13.5-inch turrets' },
+  },
+  {
+    id: 'birmingham14', name: 'HMS Birmingham', cls: 'Birmingham class', nation: 'Britain', type: 'CL', role: 'Light cruiser', year: 1914, dim: [139.3, 15.2, 4.9], t: [5440, 6040], kts: 25.5, power: '25,000 shp, 4 shafts', crew: 480, range: '4,140 nm at 16 kts', arm: [51, 19, 25],
+    blurb: 'A Chatham with a second 6-inch gun side by side on the forecastle. On 9 August 1914 she rammed and sank U 15, the first submarine ever lost to an enemy warship. Her sister Nottingham was torpedoed in 1916.',
+    hull: { z: [0, 4.1, 30, 4, 30, 6.4, 100, 7.6], rake: -0.4, stern: 'round', ports: 1, plank: true },
+    parts: [['h', 21, 25, 0.24, 1.4], ['h', 36.6, 40, 0.24, 2.8, { deck: 1 }], ['h', 42.4, 66, 0.3, 1.4, { deck: 1 }], ['h', 69, 74, 0.44, 2.4, { r: 1 }], ['b', 69, 73, 0.56, 'open', 2, { top: 13 }], ['f', 46, 16.6, 2.2, 2.2, { rake: 1.2 }], ['f', 52.4, 16.6, 2.6, 2.6, { rake: 1.2 }], ['f', 59.6, 16.6, 2.6, 2.6, { rake: 1.2 }], ['f', 65.6, 16.6, 2.2, 2.2, { rake: 1.2 }], ['m', 68.4, 42, 'pole', { rake: 3.4, at: 20, r: 1.2, yards: [32, 3.6] }], ['m', 34, 40, 'pole', { rake: 3.4, yards: [30, 3] }], ['l', [38.4], 0, 0.4], ['o', [36.4, 44], 0.7, 9, 0.9], ['o', [59.6], 0.7, 9, 0.8], ['v', [49, 56, 62.4], 0.2, 0.45], ['w', 90, 0.8]],
+    guns: [['uk6_45', 82.6, 0.42, 0.1], ['uk6_45', [68, 52, 30.8], 0.82, 0.1], ['uk6_45', 13.4, 0, 0.1], ['uk47mm', [77, 41], 0.4, 0.1], ['ukt1b', 76, 0.6]], labels: { main: '6-inch guns' },
+  },
+  {
+    id: 'campania15', name: 'HMS Campania', cls: 'Campania', nation: 'Britain', type: 'AK', role: 'Seaplane carrier', year: 1915, dim: [189.6, 19.8, 7.9], t: [18000, 20570], kts: 21, power: '28,000 ihp, 2 shafts, triple expansion', crew: 600,
+    blurb: 'Cunard liner that took the record for the Atlantic in 1893, bought back from the breakers to carry aircraft with the Grand Fleet. In August 1915 a Sopwith Schneider flew off her sloping deck, on wheels that dropped away. She missed Jutland for want of a signal, and sank in the Forth days before the Armistice.',
+    hull: { z: [0, 8, 13, 7, 40, 6.4, 76, 7.4, 100, 9.8], rake: 0.2, bow: 'plumb', stern: 'counter', over: 6, sd: 0.4, form: 'cr', ports: 2, plank: true },
+    parts: [['h', 25, 35, 0.6, 4, { deck: 1, rail: 2 }], ['h', 40.6, 73, 0.72, 3.8, { deck: 1, rail: 2 }], ['h', 52, 60.6, 0.4, 2.4, { deck: 1 }], ['h', 65.4, 71.6, 0.5, 2.6], ['b', 65.8, 68.6, 0.6, 'open', 2, { top: 19.4 }], ['h', 73, 80, 0.56, 4.6, { deck: 1, rail: 0 }], ['h', 80, 88, 0.5, 3.6, { deck: 1, rail: 0 }], ['h', 88, 97, 0.26, 2, { deck: 1, rail: 0 }], ['f', 45.4, 30, 5.6, 5.4, { rake: 5, base: 0.4 }], ['f', 64, 30, 5.6, 5.4, { rake: 5, base: 0.4 }], ['m', 47.8, 49, 'pole', { yards: [38, 4] }], ['m', 28, 26, 'pole', { yards: [] }], ['k', 21.6, 0, 9, -8], ['k', 49.4, 0.5, 8, 6, 0.4], ['o', [27, 32], 0.72, 9, 1], ['o', [43, 50.6, 56.8], 0.86, 9, 1], ['v', [30, 40.6, 49.8, 60.8, 70], 0.4, 0.8]],
+    guns: [['uk47_40', [5], 0.4, 0.1], ['uk47_40', [38], 0.8, 0.1], ['uk47_40', [75.4], 0.7, 0.1], ['uk3ha', 24, 0, 0.1]], labels: { main: '4.7-inch guns' },
+  },
+  {
+    id: 'pegasus17', name: 'HMS Pegasus', cls: 'Pegasus', nation: 'Britain', type: 'AK', role: 'Seaplane carrier', year: 1921, dim: [101.2, 13.1, 4.6], t: [2450, 3300], kts: 20, power: '9,500 shp, 2 shafts', crew: 258,
+    blurb: 'Begun as a Great Eastern Railway steamer for the Harwich crossing and finished in 1917 with hangars at both ends and tall gantries to lift seaplanes. She flew aircraft from Archangel in 1919 and photographed the coast of Malaya in 1924.',
+    hull: { z: [0, 4.6, 60, 4.6, 63, 7.8, 100, 9], rake: 0.4, bow: 'plumb', stern: 'counter', over: 2.4, form: 'cr', sd: 0.42, ports: 2, plank: true },
+    parts: [['h', 4, 22, 0.86, 7, { deck: 1, rail: 2 }], ['h', 27, 42, 0.44, 3.4, { deck: 1 }], ['h', 42.6, 52.4, 0.86, 7, { deck: 1, rail: 2 }], ['h', 64.4, 80, 0.7, 2.2, { deck: 1, rail: 2 }], ['b', 46.6, 51.6, 0.8, 'open', 1, { top: 15 }], ['f', 34, 22, 2.8, 2.6, { rake: 1, base: 0.6 }], ['f', 43.6, 22.6, 2.8, 2.6, { rake: 1, base: 0.4 }], ['m', 24, 33, 'pole', { yards: [22, 2.6] }], ['m', 53, 36, 'pole', { r: 0.5, yards: [28, 5] }], ['m', 62.6, 36, 'pole', { r: 0.5, yards: [28, 5] }], ['k', 63.4, 0.3, 10, 7, 0.4], ['k', 24.6, 0.4, 6, -5], ['o', [30, 38], 0.8, 8, 2.4], ['v', [39, 30.6], 0.3, 0.5]],
+    guns: [['uk3ha', [92, 12], 0, 0.1], ['uk12pdr', 85, 0.5, 0.1]], labels: { main: '3-inch guns' },
+  },
+  {
+    id: 'vindictive18', name: 'HMS Vindictive', cls: 'Vindictive', nation: 'Britain', type: 'CA', role: 'Aircraft-carrying cruiser', year: 1918, dim: [184.4, 19.8, 6.2], t: [9750, 12190], kts: 29.75, power: '60,000 shp, 4 shafts', crew: 560, range: '5,400 nm at 14 kts', arm: [76, 38, 25],
+    blurb: 'A cruiser of the Hawkins class with a hangar where the second gun should be, and a landing deck behind her funnels, which stirred the air so badly that it was landed on only once. She took aircraft to the Baltic against the Bolsheviks in 1919, and became a cruiser again.',
+    hull: { z: [0, 5.3, 28.4, 5.2, 28.4, 7.6, 100, 7.9], rake: 1, stern: 'round', ports: 2, plank: true, tumble: 0.06 },
+    parts: [['h', 20, 48.6, 0.62, 6, { deck: 1, rail: 0 }], ['h', 17, 49.2, 0.88, 0.5, { deck: 1, rail: 0, z: 13.2 }], ['h', 50, 66, 0.4, 1.4, { deck: 1 }], ['h', 66, 80, 0.66, 5, { deck: 1, rail: 0 }], ['b', 66.6, 71, 0.44, 'open', 1, { top: 17.4 }], ['f', 53.4, 21, 5.4, 4, { rake: 1.4, base: 1, cap: 'clinker' }], ['f', 63.2, 21, 6.6, 4.2, { rake: 1.4, base: 1, cap: 'clinker' }], ['m', 67.8, 44.4, 'tripod', { rake: 3.4, at: 24, r: 1.9, legs: 3, yards: [34, 4] }], ['k', 50.6, 0.6, 9, -7, 0.4], ['k', 73, 0.7, 7, 6, 0.4], ['o', [57.6], 0.5, 11, 0.6], ['o', [64.4], 0.8, 9, 1], ['l', [58.4], 0, 1], ['v', [51, 59.6], 0.24, 0.5], ['w', 90, 0.9]],
+    guns: [['uk75_45', [84.6, 11], 0, 0.2], ['uk75_45', 56.6, 0.78, 0.3], ['uk4_45h', [52.6, 61], 0.6, 0.1], ['ukt1b', [79, 39], 0.6]], labels: { main: '7.5-inch guns' },
+  },
+  {
+    ...VICEROY, id: 'valentine17', name: 'HMS Valentine', year: 1917, crew: 115, t: [1188, 1490], kts: 34, power: '27,000 shp, 2 shafts',
+    batch: ['viceroy', 'V class leaders', 'The first five V class boats were leaders, with room for a captain and staff and two pairs of torpedo tubes. Valentine was rebuilt for anti-aircraft work and bombed ashore in the Scheldt on 15 May 1940.'],
+    blurb: 'One of five leaders that began the V and W classes. Guns above guns at both ends kept two of them dry when the sea came over the bow. She was lost in May 1940, bombed in the mouth of the Scheldt.',
+    guns: [['uk4_45s', [83.8, 76.8, 15.4, 8.4], 0, [0.2, 0.1, 0.1, 0.2]], ['ukt2', [38, 27.6], 0, 0.3], ['uk12pdr', 44, 0, 0.1]],
+  },
+  {
+    id: 'vega40', name: 'HMS Vega', cls: 'V and W classes, Wair escort', nation: 'Britain', type: 'DD', role: 'Escort destroyer', year: 1940, dim: [95.1, 9.3, 3.4], t: [1090, 1480], kts: 34, power: '27,000 shp, 2 shafts', crew: 125, num: 'L41',
+    batch: ['viceroy', 'Wair escorts', 'Fifteen of the class gave up torpedoes and low-angle guns for two twin 4-inch mountings with a proper director, to guard the east coast convoys against aircraft.'],
+    blurb: 'A destroyer of 1917 with new teeth: the so-called Wair conversion put four high-angle 4-inch guns on the old hull, for the convoys between the Thames and the Forth.',
+    hull: { z: [0, 2.9, 67.6, 2.9, 67.6, 5.2, 100, 5.8], rake: 0.4, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 10.6, 23, 0.46, 2.3, { rail: 2 }], ['h', 31.6, 34.6, 0.4, 2.6, { rail: 2 }], ['g', 't285', 33.2, 0, 0.6], ['h', 36.6, 40.4, 0.4, 1.8], ['h', 42.4, 46, 0.36, 1.6], ['h', 69, 78, 0.56, 2.3, { r: 1, rail: 2 }], ['b', 69.4, 76, 0.54, 'slab', 1, { top: 10.8 }], ['g', 't285', 72, 0, 0.8], ['f', 52.4, 9.2, 2.8, 2.4, { rake: 0.3, base: 0.8 }], ['f', 63.8, 11.8, 2, 2, { rake: 0.6, base: 0.8 }], ['m', 67.4, 22, 'tripod', { rake: 1, at: 16.6, r: 0, legs: 1.6, yards: [17, 2.6, 20.6, 1.6] }], ['o', [59.4], 0.78, 7.5, 1.6], ['v', [48.6, 57.4], 0.24, 0.35], ['r', [73], 0.66], ['w', 90, 0.6]],
+    guns: [['uk4', [82, 16.6], 0, [0.9, 0.1]], ['uk05q', 38.4, 0.3, 0.1], ['us20', [48, 66], 0.8, 0.1], ['dcrail', 2.8, 0.36], ['kgun', [7, 26], 0.76]], labels: { main: 'Twin 4-inch guns' },
+  },
+  {
+    id: 'broke20', name: 'HMS Broke', cls: 'Shakespeare class', nation: 'Britain', type: 'DD', role: 'Flotilla leader', year: 1925, dim: [100.3, 9.6, 3.6], t: [1554, 2009], kts: 36, power: '40,000 shp, 2 shafts', crew: 183, range: '5,000 nm at 15 kts',
+    blurb: 'Thornycroft leader with the firm\'s broad flat-sided funnels and the first 4.7-inch guns in a destroyer. In November 1942 Broke broke through the boom at Algiers under fire to land American troops, and sank from her damage next day.',
+    hull: { z: [0, 2.9, 62, 2.9, 62, 5.3, 100, 6], rake: 0.4, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 11.6, 19.4, 0.42, 2.2, { r: 2, rail: 2 }], ['h', 62.6, 77.4, 0.56, 2.4, { r: 1, rail: 2 }], ['b', 63.6, 69.8, 0.6, 'open', 2, { top: 13 }], ['f', 47.8, 12, 3.2, 2.2, { rake: 0.8, base: 0.8, cap: 'clinker' }], ['f', 59.8, 13, 3.2, 2.2, { rake: 0.8, base: 0.8, cap: 'clinker' }], ['m', 63.2, 27, 'tripod', { rake: 1.4, at: 17, r: 0, legs: 1.6, yards: [20, 2.6] }], ['m', 20.6, 13, 'pole', { yards: [] }], ['t', 24.6, 0, 1.4, 3.4], ['l', [24.6], 0, 0.2], ['h', 51.4, 54.8, 0.4, 2], ['o', [56.6], 0.78, 7.5, 1.6], ['v', [44.6, 56.4], 0.26, 0.4], ['r', [66], 0.68], ['w', 90, 0.6]],
+    guns: [['uk47s', [81.4, 74, 53, 15, 7.6], 0, [0.2, 0.1, 0.1, 0.1, 0.2]], ['ukt3', [38.4, 29.6], 0, 0.3], ['uk3ha', 44, 0, 0.1], ['dcrail', 2.4, 0.36]], labels: { main: '4.7-inch guns' },
+  },
+  {
+    id: 'campbell18', name: 'HMS Campbell', cls: 'Scott class', nation: 'Britain', type: 'DD', role: 'Flotilla leader', year: 1935, dim: [101.3, 9.7, 3.8], t: [1580, 2050], kts: 36, power: '40,000 shp, 2 shafts', crew: 164, range: '5,000 nm at 15 kts', num: 'D60',
+    blurb: 'Admiralty leader named after a Scottish hero, with round funnels where Thornycroft built flat ones. In February 1942 Campbell led five old destroyers against Scharnhorst and Gneisenau in the Channel, to within 3,000 metres.',
+    hull: { z: [0, 2.9, 61, 2.9, 61, 5.3, 100, 6.1], rake: 0.4, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 11.6, 19.4, 0.42, 2.2, { r: 2, rail: 2 }], ['h', 61.8, 77.4, 0.56, 2.4, { r: 1, rail: 2 }], ['b', 63.4, 70.2, 0.6, 'slab', 1, { top: 12.4 }], ['f', 46.4, 11.4, 2.7, 2.5, { rake: 0.6, base: 0.8 }], ['f', 58.6, 12, 2.7, 2.5, { rake: 0.6, base: 0.8 }], ['m', 62.6, 25, 'tripod', { rake: 1.4, at: 17, r: 0, legs: 1.6, yards: [19, 2.6] }], ['m', 20.6, 13, 'pole', { yards: [] }], ['t', 23.8, 0, 1.2, 4], ['l', [23.8], 0, 0.2], ['h', 50.6, 54, 0.4, 2], ['o', [55.4], 0.78, 7.5, 1.6], ['v', [43.4, 55.4], 0.26, 0.4], ['r', [66], 0.68], ['w', 90, 0.6]],
+    guns: [['uk47s', [81.4, 74, 52.2, 15, 7.6], 0, [0.2, 0.1, 0.1, 0.1, 0.2]], ['ukt3', [38.4, 30], 0, 0.3], ['uk3ha', 43, 0.3, 0.1], ['dcrail', 2.4, 0.36]], labels: { main: '4.7-inch guns' },
+  },
+  {
+    id: 'codrington30', name: 'HMS Codrington', cls: 'A class leader', nation: 'Britain', type: 'DD', role: 'Flotilla leader', year: 1930, dim: [104.5, 10.3, 3.8], t: [1540, 2012], kts: 35, power: '39,000 shp, 2 shafts', crew: 185, range: '4,800 nm at 15 kts', num: 'D65',
+    blurb: 'Stretched version of the A class with a fifth gun between the funnels. In May 1940 she brought Princess Juliana out of the Netherlands; in July she was bombed and broken in two alongside a depot ship at Dover.',
+    hull: { z: [0, 2.9, 62.6, 3, 62.6, 5.2, 100, 6.2], rake: 1, stern: 'round', ports: 1, plank: false },
+    parts: [['h', 11.8, 21.6, 0.44, 2.4, { r: 2, rail: 2 }], ['h', 63, 79.4, 0.56, 2.5, { r: 1, rail: 2 }], ['b', 64.4, 71.6, 0.6, 'slab', 1, { top: 12.4 }], ['f', 44.4, 10.6, 3, 2.2, { rake: 1.2, base: 0.8, band: 1 }], ['f', 59.2, 12, 3.4, 2.6, { rake: 1.4, base: 0.8 }], ['m', 63.4, 27, 'tripod', { rake: 1.4, at: 18, r: 0, legs: 1.8, yards: [20, 3] }], ['m', 21, 14, 'pole', { yards: [] }], ['h', 49.6, 54, 0.44, 2], ['h', 31.4, 34, 0.3, 2.6], ['l', [32.8], 0, 0.4], ['o', [57], 0.8, 7.5, 1.6], ['v', [47.4, 56], 0.4, 0.35], ['r', [73.6], 0.6], ['w', 90, 0.6]],
+    guns: [['uk47_45s', [84.4, 76.6, 52, 17.4, 9], 0, [0.2, 0.05, 0.05, 0.05, 0.2]], ['ukt4', [38.6, 27], 0, 0.6], ['ukpom1', 47.6, 0.7, 0.1], ['dcrail', 2.6, 0.4]], labels: { main: '4.7-inch guns' },
   },
 ];

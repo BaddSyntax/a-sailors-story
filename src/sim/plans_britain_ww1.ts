@@ -290,7 +290,7 @@ export const PLANS_BRITAIN_WW1: Plan[] = [
     guns: [['uk4_40', [76.2, 53, 10.4], 0, [0.4, 0.1, 0.1]], ['ukt2', [35.6, 26], 0, 0.3], ['ukpom1', 47, 0.4]],
   },
   {
-    id: 'viceroy', name: 'HMS Viceroy', cls: 'V and W classes', nation: 'Britain', type: 'DD', year: 1918, dim: [95.1, 9.3, 3.2], t: [1120, 1512], kts: 35, power: '30,000 shp, 2 shafts', crew: 134, range: '3,500 nm at 15 kts',
+    id: 'viceroy', name: 'HMS Viceroy', cls: 'V and W classes', batch: ['viceroy', 'Thornycroft specials', 'Viceroy and Viscount had a tall flat-sided second funnel.'], nation: 'Britain', type: 'DD', year: 1918, dim: [95.1, 9.3, 3.2], t: [1120, 1512], kts: 35, power: '30,000 shp, 2 shafts', crew: 134, range: '3,500 nm at 15 kts',
     blurb: 'The V and W class carried guns above guns on a high dry forecastle, and every navy copied them. Dozens fought again from 1939; Viceroy sank U 1274 in April 1945.',
     hull: { z: [0, 2.9, 67.6, 2.9, 67.6, 5.2, 100, 5.8], rake: 0.4, stern: 'round', ports: 1, plank: false },
     parts: [['h', 12.4, 19.2, 0.42, 2.2, { r: 2, rail: 2 }], ['h', 67.8, 80.6, 0.56, 2.4, { r: 1, rail: 2 }], ['b', 68.2, 73.2, 0.6, 'open', 2, { top: 11.4 }], ['f', 52.4, 11.6, 3.8, 2.8, { rake: 0.4, base: 0.8, cap: 'clinker' }], ['f', 63.4, 12.6, 2, 2, { rake: 0.8, base: 0.8 }], ['m', 68, 22, 'pole', { rake: 1.2, yards: [17, 2.4] }], ['m', 21.8, 11, 'pole', { yards: [] }], ['t', 32.8, 0, 1.4, 3.4], ['l', [32.8], 0, 0.2], ['h', 42, 46, 0.4, 2], ['o', [59.2], 0.76, 7.5, 1.6], ['v', [48.6, 57.4], 0.24, 0.4], ['r', [70.4], 0.66], ['w', 90, 0.6]],
