@@ -5,7 +5,7 @@ export const PLANS_RUSSIA6: Plan[] = [
   {
     id: 'mariya', name: 'Imperatritsa Ekaterina Velikaya', cls: 'Imperatritsa Mariya class', nation: 'Russia', type: 'BB', year: 1915, dim: [169.8, 27.9, 8.4], t: [23783, 24960], kts: 21, power: '27,000 shp, 4 shafts', crew: 1220, range: '3,000 nm at 12 kts', arm: [267, 76, 305, 0.06],
     blurb: 'The dreadnoughts that won the Black Sea from the Goeben in 1915. Imperatritsa Mariya blew up at Sevastopol the next year, and Ekaterina was torpedoed by her own side in 1918 to keep her from the Germans.',
-    hull: { z: [0, 5.6, 80, 5.7, 90, 6, 100, 6], rake: 0.6, bow: 'plumb', stern: 'cruiser', ports: 1, plank: true },
+    flush: 1, hull: { z: [0, 5.6, 80, 5.7, 90, 6, 100, 6], rake: 0.6, bow: 'plumb', stern: 'cruiser', ports: 1, plank: true },
     parts: [['h', 25, 31.4, 0.4, 2], ['h', 24.6, 27.6, 0.3, 4.4], ['h', 47.4, 49, 0.4, 3], ['h', 60, 68.6, 0.4, 2.6], ['b', 67.4, 73, 0.42, 'open', 2, { top: 13.6 }], ['g', 'brrange9', 71, 0, 0.7], ['f', 49.2, 19.4, 4.6, 4], ['f', 67, 19.4, 4.4, 4], ['m', 28, 36, 'pole', { at: 24, r: 1 }], ['m', 69.6, 43, 'pole', { at: 28, r: 0.9, yards: [29, 3] }], ['l', [49], 0.5, 5], ['k', 30, 0.3, 7, 6]],
     guns: [['ru305_52', [77.8, 57, 38.6, 20.6], 0, 0.5], ['ru130_55c', [83, 80, 76, 72.4, 69, 65, 61.6, 56.6, 53, 27], 0, -0.6], ['ru75_50', 92, 0.4], ['uk18b', 88, 0.43, -7.4], ['uk18b', 12, 0.58, -7.4]],
   },

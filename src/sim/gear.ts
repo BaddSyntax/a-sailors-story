@@ -508,6 +508,7 @@ const LIST: Gear[] = [
   G('nolr', 'NOLR-6 / NOLR-8', 'ew', 'Japan', 1980, 1.1, 1.6, 'fixed', 'Radar warning', undefined, 'Stacked white drums on the mast that listen for radars. Japanese destroyers from the 1970s onwards.'),
   G('nora', 'NORA-1 satellite aerial', 'comms', 'Japan', 1980, 1.5, 1.7, 'fixed', 'Satellite communications, in a dome', undefined, 'A small white dome on Japanese destroyers.'),
   G('oqs4', 'OQS-4 / OQS-5', 'sonar', 'Japan', 1982, 4.2, 3.9, 'fixed', 'Bow sonar', 28, 'Large low-frequency bow sonar. Hatsuyuki, Asagiri and Murasame classes.'),
+  G('oqs3', 'OQS-3', 'sonar', 'Japan', 1966, 3, 3, 'fixed', 'Active search, in a hull dome', undefined, 'The American SQS-23 built in Japan. Haruna, Tachikaze, Minegumo and Chikugo classes.'),
   G('t346', 'Type 346 (Dragon Eye)', 'radar', 'China', 2004, 4, 4, 'fixed', 'Four-face phased array', 232, 'One of four large square faces, on early ships under a curved cover. The Type 052C destroyers and Liaoning.'),
   G('t346a', 'Type 346A (Dragon Eye)', 'radar', 'China', 2014, 4.3, 4.3, 'fixed', 'Four-face phased array', 278, 'A larger flat-fronted version. The Type 052D destroyers and the carrier Shandong.'),
   G('t346b', 'Type 346B (Dragon Eye)', 'radar', 'China', 2020, 4.6, 4.6, 'fixed', 'Four-face phased array', 463, 'The largest version, low on the superstructure of the Type 055 cruisers.'),

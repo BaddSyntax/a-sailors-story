@@ -241,7 +241,15 @@ seacat3|Sea Cat, lightweight triple launcher|Britain|1972|||||||Smaller three-ro
 det3|50 cm triple torpedo tubes, G/7|Germany|1926|||||||Triple mount of the first German torpedo boats built after 1918. Most were later changed to 53.3 cm tubes.|Type 23 and Type 24 torpedo boats
 t93q5|61 cm quintuple torpedo tubes Type 0|Japan|1943|||8||||Power-turned mount with five oxygen torpedoes and no reloads. Three of them gave one ship a broadside of fifteen.|Shimakaze
 yj8|YJ-8 (C-801) in twin boxes|China|1987|||||||First Chinese solid-fuel sea skimmer, close in size and look to the French Exocet.|Type 053H2 frigates, rebuilt Type 051, Thailand
-yj12|YJ-12A in twin canisters|China|2015|||||||Ramjet missile that flies at more than twice the speed of sound all the way. It took the place of older missiles in rebuilt destroyers.|Rebuilt Type 051B and Sovremenny class
+yj62|YJ-62 in quadruple canisters|China|2005|||||||Long-range cruise missile for use against ships, slow but heavy. It stands in two big frames amidships.|Type 052C destroyers
+hhq9r|HHQ-9 in a six-cell drum|China|2005||90|90|||0|Six missiles stand in a ring, each under its own round lid, and are thrown out by gas before the motor lights. The first Chinese long-range missile at sea.|Type 052C destroyers
+hhq9u|HHQ-9B in the universal launcher|China|2014||90|90|||0|A block of sixteen square cells that will take any of the newer Chinese missiles. The Type 052D has four such blocks.|Types 052D and 055
+yj18u|YJ-18 in the universal launcher|China|2014||90|90|||0|The same cells given to a cruise missile that sprints at the end. It drops its slow stage some tens of kilometres from the target.|Types 052D and 055
+rifm8|S-300FM Rif-M, single drum|Russia|2006||90|90|||0|A drum of eight missiles below deck that turns to bring the next one under the only hatch.|Type 051C destroyers
+haeseong|SSM-700K Haeseong in canisters|South Korea|2005||||||0|The Korean answer to Harpoon, with a small jet engine and its own radar. It flies low and can turn at set points on the way.|Every large Korean warship since the Chungmugong class
+haegung|K-SAAM Haegung in K-VLS cells|South Korea|2018||90|90|||0|Short-range missile that turns over as soon as it leaves the cell. It hunts with both radar and heat.|Daegu class, Marado, ROKS Cheonji
+redshark|K-ASROC Red Shark in K-VLS cells|South Korea|2010||90|90|||0|Rocket that carries a Blue Shark torpedo out to a submarine and lowers it by parachute.|Chungmugong and Sejong classes
+yj12s|YJ-12A in twin canisters|China|2015|||||||Ramjet missile that flies at more than twice the speed of sound all the way. It took the place of older missiles in rebuilt destroyers.|Rebuilt Type 051B and Sovremenny class
 rb08|Robotsystem 08A|Sweden|1966|||||||Swedish coast and ship missile made out of a French jet target drone. A radar in the nose finds the ship.|Destroyers Halland and Småland, coast batteries
 seakiller|Sea Killer Mark 2 (Vulcano)|Italy|1971|||||||Slim missile that rode a radar beam just above the waves. Helicopters later carried a bigger relation of it.|Iranian Saam class frigates, trials boat Saetta
 tetral|Mistral, Tetral launcher|France|2007||||||0|Four short-range heat-seeking missiles on a small turning mount worked from inside the ship.|Indonesian Sigma class corvettes

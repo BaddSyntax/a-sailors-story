@@ -27,7 +27,7 @@ export const PLANS_LATIN2: Plan[] = [
     id: 'clemente', name: 'General José Trinidad Morán', cls: 'Almirante Clemente class', nation: 'Venezuela', type: 'DD', role: 'Frigate', year: 1978, dim: [99.1, 10.8, 3.4], t: [1300, 1500], kts: 34, power: '24,000 shp, 2 shafts', crew: 162, range: '3,500 nm at 15 kts',
     blurb: 'Six very light, very fast ships built at Livorno in the 1950s, whose thin construction gave trouble in tropical seas. Two were rebuilt with modern Italian guns and later went to the coast guard with diesels.',
     hull: { z: [0, 3, 50, 2.9, 58, 5.2, 72, 5.4, 78, 4.6, 100, 5.4], rake: 3, stern: 'transom', ports: 1, sd: 0.55 },
-    parts: [['h', 27.8, 34.4, 0.44, 2.4], ['h', 44, 54.6, 0.6, 2.6], ['h', 44.4, 48.6, 0.4, 2.8], ['h', 54.8, 73, 0.74, 2.6], ['h', 55.4, 73, 0.6, 2.4], ['f', 54.4, 13, 5.4, 4, { cap: 'slant' }], ['h', 58, 67, 0.5, 2.2], ['m', 59.8, 17.6, 'tower', { at: 17.2, r: 1.2, yards: [] }], ['g', 'aws1', 59.8, 0, 17.6], ['m', 57.6, 24, 'pole', { yards: [21, 2.4] }], ['b', 67.6, 73, 0.6, 'late', 1, { top: 12 }], ['g', 'rtn10', 65, 0, 0.6], ['o', [48], 0.84, 6, 0.4]],
+    parts: [['h', 27.8, 34.4, 0.44, 2.4], ['h', 44, 54.6, 0.6, 2.6], ['h', 44.4, 48.6, 0.4, 2.8], ['h', 54.8, 73, 0.74, 2.6], ['h', 55.4, 73, 0.6, 2.4], ['f', 54.4, 13, 5.4, 4, { cap: 'slant' }], ['h', 58, 67, 0.5, 2.2], ['m', 59.8, 17.6, 'tower', { at: 17.2, r: 1.2, yards: [] }], ['g', 'aws1', 60.3, 0, 17.6], ['m', 57.6, 24, 'pole', { yards: [21, 2.4] }], ['b', 67.6, 73, 0.6, 'late', 1, { top: 12 }], ['g', 'rtn10', 65, 0, 0.6], ['o', [48], 0.84, 6, 0.4]],
     guns: [['it76_62m', [82, 24], 0, 0.1], ['it40t', 31, 0, 0.1], ['mk32', 40, 0.72, 0.1]],
   },
   {

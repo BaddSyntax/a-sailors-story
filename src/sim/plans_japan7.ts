@@ -12,7 +12,7 @@ export const PLANS_JAPAN7: Plan[] = [
   {
     id: 'ataka', name: 'Ataka', cls: 'Ataka', nation: 'Japan', type: 'PG', role: 'Gunboat', year: 1922, dim: [67.7, 9.8, 2.3], t: [880, 1094], kts: 16, power: '1,700 ihp, 2 shafts, triple expansion', crew: 118, range: '2,500 nm at 10 kts',
     blurb: 'Ordered as a tug and tender for submarines and finished as flagship of the Yangtze flotilla. She outlived the war and was given to China, who named her Antung.',
-    hull: { z: [0, 4.3, 30, 4.3, 32, 3.2, 69.6, 3.2, 71, 4.3, 100, 4.6], rake: 0.6, form: 'cr', bow: 'plumb', stern: 'round', ports: 2 },
+    hull: { z: [0, 4.3, 30, 4.3, 32, 3.2, 69.6, 3.2, 71, 4.3, 100, 4.6], rake: 0.6, form: 'cr', bow: 'plumb', stern: 'round', ports: 2, full: 3.95, sw: 0.34 },
     parts: [['h', 34, 66, 0.44, 1.3], ['h', 28, 31, 0.4, 2.4], ['b', 71, 77.4, 0.66, 'fly', 1, { top: 9.6 }], ['f', 50.4, 9.9, 2, 1.8], ['m', 24.4, 15, 'pole'], ['m', 68.6, 22, 'tripod', { at: 11.2, r: 1.2, legs: -1.4, yards: [15, 2] }], ['l', [29.6], 0, 0.2], ['o', [38.4, 60.6], 0.8, 7, 1.8], ['v', [46, 55], 0.24, 0.35]],
     guns: [['jp12_45', [81.4, 17.6], 0, 0.05], ['jp8_40', [57.6, 43.6], 0, 0.6], ['jp13t', 66.4, 0.7, 0.2]],
   },
@@ -41,7 +41,7 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'kamome', name: 'Tsubame', cls: 'Tsubame class', nation: 'Japan', type: 'PG', role: 'Light minelayer', year: 1929, dim: [65.5, 7.2, 2.1], t: [450, 502], kts: 19, power: '2,500 ihp, 2 shafts, triple expansion', crew: 56, range: '1,500 nm at 10 kts',
     blurb: 'A pair of cheap netlayers and minelayers whose shape was repeated in half a dozen later classes. They guarded coastal convoys, and both were sunk, one by a submarine and one by aircraft.',
     hull: { z: [0, 2.7, 84, 2.8, 93, 4.1, 100, 4.5], rake: 1.6, bow: 'raked', stern: 'cruiser', ports: 1 },
-    parts: [['h', 34.6, 42, 0.5, 2.1], ['h', 51.6, 63, 0.5, 1.7], ['h', 62.6, 69.2, 0.6, 2.6, { r: 1 }], ['b', 63, 69, 0.68, 'open', 1, { top: 8.4 }], ['g', 'jprange3', 64.4, 0, 0.6], ['f', 53.4, 9.4, 2.2, 1.8, { rake: 0.3 }], ['m', 37.4, 15.4, 'pole', { rake: 0.6 }], ['m', 60.6, 19.4, 'pole', { rake: 1, yards: [14.6, 1.8] }], ['o', [45.4], 0.7, 7.5, 0.8], ['t', 74.6, 0, 1.4, 1], ['v', [49, 57], 0.36, 0.3]],
+    parts: [['h', 34.6, 42, 0.5, 2.1], ['h', 51.6, 63, 0.5, 1.7], ['h', 62.6, 69.2, 0.6, 2.6, { r: 1 }], ['b', 63, 69, 0.68, 'ijn', 1, { top: 8.4 }], ['g', 'jprange3', 64.4, 0, 0.6], ['f', 53.4, 9.4, 2.2, 1.8, { rake: 0.3 }], ['m', 37.4, 15.4, 'pole', { rake: 0.6 }], ['m', 60.6, 19.4, 'pole', { rake: 1, yards: [14.6, 1.8] }], ['o', [45.4], 0.7, 7.5, 0.8], ['t', 74.6, 0, 1.4, 1], ['v', [49, 57], 0.36, 0.3]],
     guns: [['jp8_40', 74.6, 0, 0.05], ['jp13t', 34.8, 0, 0.1], ['jpthrow', 22, 0.5], ['jpmine', [5, 12], 0.5], ['jprail', 2, 0]], labels: { mine: 'Mine rails' },
   },
   {
@@ -55,7 +55,7 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'kamishima', name: 'Kamishima', cls: 'Kamishima class', nation: 'Japan', type: 'PG', role: 'Light minelayer', year: 1945, dim: [74.5, 7.85, 2.5], t: [766, 787], kts: 16.5, power: '1,900 bhp diesel, 2 shafts', crew: 110, range: '5,000 nm at 14 kts',
     blurb: 'The last Japanese minelayers, drawn in straight lines so that any small yard could build them. Two were ready in the final month of the war and never laid a mine in anger.',
     hull: { z: [0, 1.9, 67, 1.9, 69.4, 3.7, 88, 4.1, 100, 4.8], rake: 0.8, bow: 'raked', stern: 'transom', ports: 1 },
-    parts: [['h', 20, 23, 0.4, 2], ['h', 31, 35, 0.4, 2], ['h', 42, 48, 0.5, 1.4], ['h', 48.4, 52.4, 0.5, 1.6], ['b', 69.8, 76.4, 0.66, 'ijn', 1, { top: 8 }], ['g', 'jprange3', 71, 0, 0.6], ['f', 50.4, 8.2, 2.5, 1.9], ['m', 36.4, 13.4, 'tripod', { legs: 1, yards: [11.2, 1.8] }], ['m', 68, 19, 'tripod', { legs: 2, yards: [13.8, 2] }], ['g', 't22', 74, 0, 0.3], ['g', 't13', 36.4, 0, 9, 180], ['o', [58.6], 0.8, 8, 1.4], ['v', [40], 0.36, 0.3]],
+    parts: [['h', 20, 23, 0.4, 2], ['h', 31, 35, 0.4, 2], ['h', 42, 48, 0.5, 1.4], ['h', 48.4, 52.4, 0.5, 1.6], ['b', 69.8, 76.4, 0.66, 'ijn', 1, { top: 8 }], ['g', 'jprange3', 70.5, 0, 0.6], ['f', 50.4, 8.2, 2.5, 1.9], ['m', 36.4, 13.4, 'tripod', { legs: 1, yards: [11.2, 1.8] }], ['m', 68, 19, 'tripod', { legs: 2, yards: [13.8, 2] }], ['g', 't22', 74, 0, 0.3], ['g', 't13', 36.4, 0, 9, 180], ['o', [58.6], 0.8, 8, 1.4], ['v', [40], 0.36, 0.3]],
     guns: [['jp40t', [85, 11.6], 0, 0.05], ['jp25tr', [21.4, 32.6, 45], 0], ['jp25tr', 79.8, 0.4, 0.05], ['jp25s', 27, 0.6], ['jpthrow', [17, 14.6], 0.6], ['jpmine', [3, 8], 0.6]], labels: { mine: 'Mine rails' },
   },
   {
@@ -76,14 +76,14 @@ export const PLANS_JAPAN7: Plan[] = [
     id: 'ch1', name: 'Submarine Chaser No. 1', cls: 'Ch1 class', nation: 'Japan', type: 'PG', role: 'Submarine chaser', year: 1934, dim: [65, 5.9, 1.5], t: [266, 276], kts: 24, power: '3,400 bhp diesel, 2 shafts', crew: 45, range: '1,500 nm at 14 kts',
     blurb: 'The first Japanese submarine chasers, long, low and so light that they rolled badly until they were rebuilt. Their diesels and layout led to the scores of No. 13 type boats of the war.',
     hull: { z: [0, 1.6, 60, 2, 100, 2.7], rake: 1, bow: 'raked', stern: 'round', ports: 1 },
-    parts: [['h', 33, 52, 0.5, 1.9], ['h', 53, 58, 0.36, 0.7], ['h', 68, 78, 0.6, 2.2, { r: 1 }], ['b', 72.6, 78, 0.62, 'open', 1, { top: 6.2 }], ['g', 'jprange3', 70.6, 0, 1.2], ['f', 46.6, 6.3, 1.4, 1.1, { rake: -0.6 }], ['m', 66, 15.6, 'tripod', { legs: 1.4, yards: [9.4, 1.4] }], ['l', [69.2], 0, 0.8], ['o', [41], 0.68, 6, 1.8], ['v', [50], 0.3, 0.25]],
+    parts: [['h', 33, 52, 0.5, 1.9], ['h', 53, 58, 0.36, 0.7], ['h', 68, 78, 0.6, 2.2, { r: 1 }], ['b', 72.6, 78, 0.62, 'ijn', 1, { top: 6.2 }], ['g', 'jprange3', 70.6, 0, 1.2], ['f', 46.6, 6.3, 1.4, 1.1, { rake: -0.6 }], ['m', 66, 15.6, 'tripod', { legs: 1.4, yards: [9.4, 1.4] }], ['l', [69.2], 0, 0.8], ['o', [41], 0.68, 6, 1.8], ['v', [50], 0.3, 0.25]],
     guns: [['jp40t', 82.6, 0, 0.3], ['jp40t', 27.6, 0, 0.05], ['jpthrow', [20, 14.6], 0.5], ['jprail', 3, 0.3]],
   },
   {
     id: 'souya', name: 'Souya', cls: 'Souya', nation: 'Japan', type: 'PG', role: 'Minelayer', year: 1971, dim: [99, 15, 4.2], t: [2150, 3250], kts: 18, power: '6,400 bhp diesel, 2 shafts', crew: 185, range: '7,500 nm at 14 kts',
     blurb: 'A minelayer and headquarters ship for minesweepers, with six mine tracks and a platform aft for a sweeping helicopter. The tracks run out through doors in the stern beneath the flight deck.',
-    num: '951', hull: { z: [0, 4.2, 63.6, 4.2, 66, 6.2, 100, 7], rake: 3.6, bow: 'raked', stern: 'transom', ports: 2 },
-    parts: [['p', 13, 4.6], ['h', 27.6, 46, 0.6, 3.4], ['h', 48, 62, 0.5, 2.4], ['h', 62, 76.6, 0.7, 2.8], ['b', 65.6, 75.6, 0.6, 'late', 1, { top: 11.6 }], ['g', 'mk63', 70.6, 0, 1.4], ['f', 40, 11.8, 5, 3, { cap: 'slant' }], ['m', 43.4, 18, 'pole'], ['m', 60, 23, 'lattice', { at: 18, r: 1.6, yards: [17, 2.6] }], ['g', 'ops14', 61.6, 0, 16.6], ['g', 'ops16', 60, 0, 20.4], ['k', 34, 0.3, 4, 6], ['o', [52], 0.8, 8, 0.6], ['v', [37, 56], 0.4, 0.4]],
+    num: '951', smooth: 1, hull: { z: [0, 4.2, 63.6, 4.2, 66, 6.2, 100, 7], rake: 3.6, bow: 'raked', stern: 'transom', ports: 2 },
+    parts: [['p', 13, 4.6], ['h', 27.6, 46, 0.6, 3.4], ['h', 48, 62, 0.5, 2.4], ['h', 62, 76.6, 0.7, 2.8], ['b', 65.6, 75.6, 0.6, 'late', 1, { top: 11.6 }], ['g', 'mk63', 70.6, 0, 1.4], ['f', 40, 11.8, 5, 3, { cap: 'slant' }], ['m', 43.4, 18, 'pole'], ['m', 60, 23, 'lattice', { at: 18, r: 1.6, yards: [17, 2.6] }], ['g', 'ops14', 63.1, 0, 16.6], ['g', 'ops16', 60, 0, 20.4], ['k', 34, 0.3, 4, 6], ['o', [52], 0.8, 8, 0.6], ['v', [37, 56], 0.4, 0.4]],
     guns: [['us3_50t', 84.6, 0, 0.05], ['us20', 29.4, 0.44, 0.05], ['mk32', 56.6, 0.8], ['jpmine', [3, 7, 11], 0.7]], labels: { mine: 'Mine rails' },
   },
 ];
