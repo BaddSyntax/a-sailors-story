@@ -9,7 +9,7 @@ import { JETS, jet } from './planes_jets.ts';
 export type { Jet } from './planes_jets.ts';
 import { PROPS, propPlane } from './planes_prop.ts';
 import { HELOS, helo } from './planes_helo.ts';
-import { camoGLSL } from './camo.ts';
+import { camoGLSL, camoTable } from './camo.ts';
 import { craft, craftPipes, lit } from './airframe.ts';
 import type { Craft } from './airframe.ts';
 type Hung = NonNullable<Craft['stores']>[number];
@@ -27,7 +27,7 @@ export type { Mark, St, Sec } from './planes_base.ts';
 export function planeMaterial() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.08, side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // Glass lets half the samples of a pixel through, which needs no sorting.
   m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
+    s.uniforms.uCamo = { value: camoTable() }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       varying float vK;varying vec3 vP;varying vec3 vPN;float ph(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+vec2(1,1)),f.x),f.y);}
