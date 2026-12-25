@@ -58,6 +58,7 @@ kh15|USSR|1983|Short rocket that climbs to the edge of space and dives at Mach 5
 ataka|USSR|1996|Radio-guided anti-tank missile for the Mi-28 and later Mi-24s.
 vikhr|USSR|1992|Laser beam-riding missile fired from the Ka-50 and Ka-52.
 tow|USA|1970|Tube-launched missile steered through two wires while the gunner keeps his sight on the target.
+hot|France|1978|Franco-German wire-guided missile that leaves its tube fast and follows the gunner's sight.
 kh25|USSR|1975|Light missile with laser or radar-seeking heads, close to a Bullpup in shape.
 kh29|USSR|1980|Heavy laser or television-guided missile for bridges, runways and ships.
 kh59|USSR|2004|Turbojet missile with its engine in a pod below, here with a radar seeker for ships.

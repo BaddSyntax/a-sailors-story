@@ -63,7 +63,7 @@ export const WORLD_EAST = register(starred({
 const PYLON6 = [1.95, 2.4, 2.85].map((y): Shot => [5.0, y, -0.28, 1.7, 0.2, OLIVE, 'b']);
 const HB = H24.body;
 /** Launch tubes of the radio-guided missiles: two side by side at the wing tip. */
-const TUBES: Shot[] = [3.2, 2.98].flatMap((y): Shot[] => [[6.75, y, -0.72, 1.85, 0.085, 0x6b7058, 'b'], [6.75, y, -0.94, 1.85, 0.085, 0x6b7058, 'b']]);
+const TUBES: Shot[] = [3.2, 2.98].flatMap((y): Shot[] => [-0.72, -0.94].flatMap((z): Shot[] => [[6.75, y, z, 1.9, 0.1, 0x6b7058, 'b'], [6.75, y, z, 1.83, 0.065, 0x6b7058, 'ataka']]));
 export const WORLD_HELO = register({
   mi17: hip({ left: true, paint: { top: 0x5f6b52, low: 0x8fa3ad, line: -0.35, camo: { b: 0x474f3d, pat: 0, size: 3.4, part: 0.5 } }, mark: 'russia', text: [['82', 12.6, 1.03, 0.01, 0xc9cdcb]], body: S.mi8.body, panes: S.mi8.panes, glaze: S.mi8.glaze!, ports: S.mi8.ports, more: S.mi8.more!.slice(1), wing: [[4.7, 5.5, 1.2, 0.1, 0.12], [4.7, 5.5, 2.95, 0.1, 0.1]], stores: PYLON6, gear: S.mi8.gear,
     extra: (g, c) => { for (const s of [1, -1]) { c.hull([[1.75, 0.12, 1.5, 1.2, 2, s * 0.4], [1.95, 0.3, 1.66, 1.02, 2.2, s * 0.4], [2.35, 0.32, 1.7, 1.0, 2.2, s * 0.4], [2.5, 0.26, 1.64, 1.06, 2, s * 0.4]], 0x4b5344); void g; } c.box(8.6, 1.0, 0.5, 0.5, 0.36, 0.26, 0x4b5344, true); } }),
