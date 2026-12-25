@@ -27,7 +27,7 @@ export const PLANS_CHINA2: Plan[] = [
     id: 'caojiang', name: 'Caojiang', cls: 'Caojiang', nation: 'China', type: 'PG', role: 'Gunboat', year: 1876, paint: 'victorian', dim: [51, 8.6, 3.3], t: [600, 640], kts: 9, power: '400 ihp, 1 shaft', crew: 79, range: '1,000 nm at 8 kts',
     blurb: 'A schooner-rigged gunboat from the Kiangnan arsenal in Shanghai. She was carrying silver to the army in Korea on the first morning of the war of 1894 and struck her flag to the cruiser Akitsushima, and Japan kept her until 1965 under one name or another.',
     hull: { z: [0, 3.4, 60, 2.6, 78, 2.7, 100, 4], rake: 4, over: 2.4, form: 'cr', bow: 'clipper', stern: 'counter', ports: 0, plank: true },
-    parts: [['h', 30, 47, 0.46, 1.6], ['b', 34, 41, 0.8, 'fly', 1, { top: 6.6 }], ['f', 38.4, 12, 1.7, 1.6, { rake: 0.4 }], ['m', 22.4, 23.4, 'pole', { rake: 0.8, yards: [], gaff: 7 }], ['m', 67, 23.4, 'pole', { rake: 0.8, yards: [], gaff: 7, sprit: 8 }], ['h', 50, 58, 0.4, 0.6], ['o', [14], 0.92, 7, 1.4], ['v', [45], 0.3, 0.35]],
+    parts: [['h', 30, 47, 0.46, 1.6], ['b', 34, 41, 0.8, 'fly', 1, { top: 6.6 }], ['f', 38.4, 12, 1.7, 1.6, { rake: 0.4 }], ['m', 22.4, 23.4, 'rig', { fore: 1, gaff: 7, rake: 0.8 }], ['m', 67, 23.4, 'rig', { fore: 1, gaff: 7, rake: 0.8, sprit: 8 }], ['h', 50, 58, 0.4, 0.6], ['o', [14], 0.92, 7, 1.4], ['v', [45], 0.3, 0.35]],
     guns: [['uk64c', [61, 28], 0.66, 0.05]], labels: { main: '6.3 inch guns' },
   },
   {

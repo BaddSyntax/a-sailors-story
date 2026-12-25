@@ -20,7 +20,7 @@ export const PLANS_USA_CONWAY: Plan[] = [
     id: 'monocacy66', name: 'USS Monocacy', cls: 'Mohongo class', nation: 'USA', type: 'PG', role: 'Side-wheel gunboat', year: 1866, paint: 'victorian', dim: [80.8, 10.7, 2.7], t: [1370, 1370], kts: 11, power: '850 ihp, side wheels, inclined direct-acting engine', crew: 159,
     blurb: 'An iron double-ender with a rudder at each end, made to back out of a Southern river without turning round. The war ended first, and Monocacy went to China in 1866 and stayed there for thirty-seven years.',
     flush: 1, hull: { z: [0, 3, 50, 2.9, 100, 3.6], bow: 'plumb', rake: 0.2, stern: 'round', ports: 1, sd: 0.24, form: 'pre', ent: 0.42, run: 0.42 },
-    parts: [['x', 46, 5, 8.2, 25], ['h', 37, 57, 0.7, 2.2], ['h', 33, 41, 0.5, 2.6], ['h', 24, 33, 0.4, 0.8], ['f', 54, 11.8, 2, 2, { base: 0.5 }], ['m', 27.6, 28, 'pole', { rake: 0.8, gaff: 8, at: 14.4, r: 0.8 }], ['m', 69.6, 28.6, 'pole', { rake: 0.8, gaff: 7, at: 15, r: 0.8, yards: [19.4, 4.6] }], ['o', [11, 29, 57], 0.86, 7.6, 1.6], ['v', [49, 58.6], 0.24, 0.35], ['h', 64, 76, 0.3, 0.5]],
+    parts: [['x', 46, 5, 8.2, 25], ['h', 37, 57, 0.7, 2.2], ['h', 33, 41, 0.5, 2.6], ['h', 24, 33, 0.4, 0.8], ['f', 54, 11.8, 2, 2, { base: 0.5 }], ['m', 27.6, 28, 'rig', { fore: 1, gaff: 9, rake: 0.8 }], ['m', 69.6, 28.6, 'rig', { fore: 1, gaff: 8, rake: 0.8, sprit: 3 }], ['o', [11, 29, 57], 0.86, 7.6, 1.6], ['v', [49, 58.6], 0.24, 0.35], ['h', 64, 76, 0.3, 0.5]],
     guns: [['us64p', [84, 16], 0, 0.05], ['us9dc', [22, 79], 0, -1.1], ['us9dc', [62, 73], 0, -1.1]],
   },
   {
@@ -69,7 +69,7 @@ export const PLANS_USA_CONWAY: Plan[] = [
     id: 'castine94', name: 'USS Castine', cls: 'Machias class', nation: 'USA', type: 'PG', role: 'Gunboat', year: 1894, paint: 'white', dim: [62.2, 9.75, 3.7], t: [1177, 1318], kts: 15.5, power: '1,900 ihp, 2 shafts, triple expansion', crew: 154,
     blurb: 'So tender when first tried that she was cut in two and lengthened by fourteen feet. She served as a tender to the first American submarines and convoyed ships from Gibraltar in 1918.',
     hull: { z: [0, 5, 50, 4.8, 100, 5.2], bow: 'plumb', rake: 0.4, stern: 'counter', over: 2.8, ports: 1, sd: 0.4, form: 'cr' },
-    parts: [['h', 28, 62, 0.36, 0.9], ['b', 62.6, 66.6, 0.5, 'open', 1, { top: 8 }], ['f', 58, 14, 1.8, 1.7, { rake: 0.8, base: 0.4 }], ['m', 24, 23.4, 'pole', { rake: 0.4, gaff: 5, at: 15, r: 0.6 }], ['m', 69.4, 23, 'pole', { rake: 0.6, at: 17.4, r: 0.8, yards: [20.6, 2.6] }], ['o', [8, 30, 48], 0.84, 7.4, 1.1], ['v', [50.6, 54], 0.24, 0.4]],
+    parts: [['h', 28, 62, 0.36, 0.9], ['b', 62.6, 66.6, 0.5, 'open', 1, { top: 8 }], ['f', 58, 14, 1.8, 1.7, { rake: 0.8, base: 0.4 }], ['m', 24, 23.4, 'rig', { fore: 1, gaff: 6, rake: 0.4 }], ['m', 69.4, 23, 'rig', { fore: 1, gaff: 6, rake: 0.6, sprit: 3 }], ['o', [8, 30, 48], 0.84, 7.4, 1.1], ['v', [50.6, 54], 0.24, 0.4]],
     guns: [['us4_40', 14, 0, 0.1], ['us4_40', 86, 0, 0.1], ['us4_40c', [17, 40, 71.6]], ['us57_45', [36, 90], 0.3, 0.1]],
   },
   {

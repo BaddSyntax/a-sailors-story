@@ -224,5 +224,5 @@ export class TestRange {
   }
   /** Where the directors should look: bearing clockwise from the bow and elevation, rad. */
   get look() { return this.aim && !this.s?.sunk ? { brg: Math.atan2(-this.aim.y, this.aim.x), elev: this.lift >= 0 ? this.lift * 0.7 : Math.max(0, Math.atan2(this.aim.z - this.m.c.T - 12, Math.hypot(this.aim.x, this.aim.y))) } : null; }
-  dispose() { if (this.m.u) this.m.u.uBurns.value = 0; this.m.body.rotation.set(0, 0, 0); this.m.root.position.z = 0; this.parts.g.dispose(); this.parts.mat.dispose(); this.mat.dispose(); this.cut?.dispose(); for (const m of this.streaks) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } for (const g of this.geo.values()) g.dispose(); this.root.removeFromParent(); }
+  dispose() { if (this.m.u) this.m.u.uBurns.value = this.m.u.uChar.value = 0; this.m.body.rotation.set(0, 0, 0); this.m.root.position.z = 0; this.parts.g.dispose(); this.parts.mat.dispose(); this.mat.dispose(); this.cut?.dispose(); for (const m of this.streaks) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); m.dispose(); } for (const g of this.geo.values()) g.dispose(); this.root.removeFromParent(); }
 }

@@ -34,7 +34,7 @@ export const PLANS_NORDIC3: Plan[] = [
     id: 'viking91', name: 'Viking', cls: 'Viking', nation: 'Norway', type: 'PG', role: 'Gun vessel', year: 1891, paint: 'white', dim: [63.5, 9.3, 3.7], t: [1123, 1181], kts: 15, power: '2,000 ihp, 2 shafts, triple expansion', crew: 125, range: '2,000 nm at 10 kts', arm: [0, 35, 0],
     blurb: 'A gun vessel from Horten yard that the Norwegians liked to call a cruiser. A thin armoured deck was all that made the difference. In 1903 she was rebuilt with lighter 12 cm guns.',
     hull: { z: [0, 2.7, 10, 2.7, 10, 3.4, 100, 3.8], rake: 1.2, bow: 'ram', stern: 'round', sd: 0.38, ports: 1, plank: true, full: 1.8 },
-    parts: [['h', 22, 70, 0.46, 0.8], ['h', 34, 50, 0.4, 1.6], ['f', 58.6, 12.6, 3, 2.6, { cap: 'flat' }], ['h', 72, 78, 0.5, 1.6], ['b', 72.6, 77.4, 0.7, 'open', 1, { top: 9.8 }], ['m', 31.6, 21, 'pole', { r: 0.4, gaff: 5, yards: [15, 4.6] }], ['m', 69.6, 21, 'pole', { r: 0.4, gaff: 5, yards: [14.6, 4.6] }], ['o', [40, 48], 0.86, 7, 1.6], ['v', [36, 53.6, 63], 0.26, 0.45]],
+    parts: [['h', 22, 70, 0.46, 0.8], ['h', 34, 50, 0.4, 1.6], ['f', 58.6, 12.6, 3, 2.6, { cap: 'flat' }], ['h', 72, 78, 0.5, 1.6], ['b', 72.6, 77.4, 0.7, 'open', 1, { top: 9.8 }], ['m', 31.6, 21, 'rig', { fore: 1, gaff: 6 }], ['m', 69.6, 21, 'rig', { fore: 1, gaff: 6, sprit: 3 }], ['o', [40, 48], 0.86, 7, 1.6], ['v', [36, 53.6, 63], 0.26, 0.45]],
     guns: [['kr15_35', [84, 17], 0, 0.1, { b: 'main' }], ['us57_45', [66.6, 31], 0.92, 0.05, { b: 'light' }], ['uk14t', [92, 52], 0.4]], labels: { main: '15 cm guns', light: '6 pdr guns' },
   },
   {

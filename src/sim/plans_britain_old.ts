@@ -286,7 +286,7 @@ export const PLANS_BRITAIN_OLD: Plan[] = [
     id: 'wivern65', name: 'HMS Wivern', cls: 'Scorpion class', nation: 'Britain', type: 'BB', role: 'Masted turret ship', year: 1865, paint: 'victorian', dim: [71, 12.9, 5], t: [2751, 2751], kts: 10.5, power: '1,450 ihp, 1 shaft, single expansion', crew: 153, arm: [114, 0, 254],
     blurb: 'One of the two Laird rams ordered in secret for the Confederate States and seized on the Mersey in 1863. Tripod legs in place of shrouds left her turrets a clear field of fire.',
     hull: { z: [0, 4.3, 20, 4.3, 20, 2.7, 83, 2.7, 83, 4.8, 100, 5.3], rake: 2, stern: 'counter', over: 2, sd: 0.3, ports: 0 },
-    parts: [['h', 50, 59, 0.42, 3, { deck: 1 }], ['m', 16.4, 33, 'pole', { yards: [], gaff: 9 }], ['m', 44.8, 36, 'tripod', { at: 20, r: 0, legs: -3.4, yards: [18, 8, 21.4, 7, 31, 4.6] }], ['m', 79, 36, 'tripod', { at: 20, r: 0, legs: -3.4, yards: [17.8, 8, 22, 7, 31, 4.6] }], ['f', 54.6, 12.6, 2.4, 2.4, { base: 1.6 }], ['o', [47.4], 0.82, 8, 1.8], ['o', [13], 0.86, 8, 1], ['v', [51.4, 58], 0.2, 0.4]],
+    parts: [['h', 50, 59, 0.42, 3, { deck: 1 }], ['m', 16.4, 33, 'rig', { fore: 1, gaff: 9 }], ['m', 44.8, 36, 'rig', { r: 8.6, gaff: 8 }], ['m', 79, 36, 'rig', { r: 8.6, sprit: 7 }], ['f', 54.6, 12.6, 2.4, 2.4, { base: 1.6 }], ['o', [47.4], 0.82, 8, 1.8], ['o', [13], 0.86, 8, 1], ['v', [51.4, 58], 0.2, 0.4]],
     guns: [['uk9mlt', [68.4, 29.4], 0, 0.1]],
   },
   {

@@ -20,7 +20,7 @@ export const PLANS_FRANCE10: Plan[] = [
     id: 'milan85', name: 'Milan (1885)', cls: 'Milan', nation: 'France', type: 'CL', role: 'Scout', year: 1885, paint: 'white', dim: [94.6, 10, 3.9], t: [1705, 1800], kts: 18.4, power: '4,000 ihp, 2 shafts, compound', crew: 194, range: '3,500 nm at 10 kts', arm: [0, 0, 0],
     blurb: 'At her trials the fastest ship of her size anywhere: steel, narrow, with hardly a gun, and one of the first ships to steam on Belleville boilers. All the light cruisers of the next ten years came from her.',
     hull: { z: [0, 4.9, 16.4, 4.8, 16.4, 4.2, 73, 4.4, 73, 6, 100, 6.8], rake: 6.4, bow: 'ram', stern: 'counter', sd: 0.24, ports: 1, tumble: 0.08, plank: true },
-    parts: [['m', 15.8, 24.2, 'pole', { at: 17, r: 0.7, yards: [], rake: 1 }], ['m', 44, 28.6, 'pole', { at: 20.2, r: 0.8, yards: [], rake: 1 }], ['m', 75.4, 28, 'pole', { at: 20.2, r: 0.8, yards: [], rake: 1 }], ['h', 53.4, 70.6, 0.36, 1, { deck: 1 }], ['f', 58, 12.8, 2.1, 2, { rake: 1, cap: 'flat' }], ['f', 66.4, 13.2, 2.1, 2, { rake: 1, cap: 'flat' }], ['b', 60.8, 63.4, 0.5, 'fly', 1, { top: 8.8 }], ['o', [9.4, 39, 68.6], 0.84, 7.5, 1.3]],
+    parts: [['m', 15.8, 24.2, 'rig', { fore: 1, gaff: 7, rake: 1 }], ['m', 44, 28.6, 'rig', { fore: 1, gaff: 8, rake: 1 }], ['m', 75.4, 28, 'rig', { fore: 1, gaff: 8, rake: 1, sprit: 3 }], ['h', 53.4, 70.6, 0.36, 1, { deck: 1 }], ['f', 58, 12.8, 2.1, 2, { rake: 1, cap: 'flat' }], ['f', 66.4, 13.2, 2.1, 2, { rake: 1, cap: 'flat' }], ['b', 60.8, 63.4, 0.5, 'fly', 1, { top: 8.8 }], ['o', [9.4, 39, 68.6], 0.84, 7.5, 1.3]],
     guns: [['fr100_26', [84, 4.8], 0, 0.1, { b: 'main' }], ['fr100_26', 50, 0.84, 0.1, { b: 'main' }], ['uk47mm', [78, 31, 12], 0.62, 0.1], ['fr38t', 72, 0.5]], labels: { main: '3.9-inch guns' },
   },
   {

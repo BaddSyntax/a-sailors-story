@@ -69,7 +69,7 @@ export const PLANS_GERMANY9: Plan[] = [
     id: 'zieten76', name: 'SMS Zieten (1876)', cls: 'Zieten (1876)', nation: 'Germany', type: 'PG', role: 'Torpedo vessel', year: 1876, paint: 'victorian', dim: [79.4, 8.6, 3.6], t: [1001, 1170], kts: 16.4, power: '2,376 ihp, 2 shafts, horizontal compound', crew: 94, range: '1,770 nm at 9 kts',
     blurb: 'The first ship of any navy built around Whitehead\'s torpedo, with a tube under water at each end. Tirpitz commanded her in 1878, sank a hulk at the second shot, and never forgot it.',
     hull: { z: [0, 4, 40, 3.3, 78, 3.6, 100, 4.6], rake: 5.4, bow: 'clipper', stern: 'counter', over: 2.6, sd: 0.3, sw: 0.04, ports: 1, plank: true, full: 1.6 },
-    parts: [['h', 23, 28, 0.36, 1.7], ['h', 42, 55, 0.36, 0.8], ['f', 47, 12, 2.4, 2], ['h', 73, 77, 0.36, 1.8], ['b', 59, 62, 0.8, 'fly', 1, { top: 7.6 }], ['m', 24.4, 32.6, 'pole', { r: 0.4, gaff: 8, yards: [20, 8] }], ['m', 71.6, 31.6, 'pole', { r: 0.4, gaff: 8, yards: [20, 8] }], ['o', [35, 55], 0.92, 7, 0.9], ['v', [37, 39.6, 56.6], 0.2, 0.45]],
+    parts: [['h', 23, 28, 0.36, 1.7], ['h', 42, 55, 0.36, 0.8], ['f', 47, 12, 2.4, 2], ['h', 73, 77, 0.36, 1.8], ['b', 59, 62, 0.8, 'fly', 1, { top: 7.6 }], ['m', 24.4, 32.6, 'rig', { fore: 1, gaff: 9 }], ['m', 71.6, 31.6, 'rig', { fore: 1, gaff: 9, sprit: 4 }], ['o', [35, 55], 0.92, 7, 0.9], ['v', [37, 39.6, 56.6], 0.2, 0.45]],
     guns: [['uk14t', [92, 10], 0], ['de50_40', [65, 14], 0.6, 0.05], ['de50_40', 85, 0.4, 0.05]], labels: { torp: 'Submerged tubes' },
   },
   {

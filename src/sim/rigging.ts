@@ -11,7 +11,7 @@ export interface Mast { /** 1 sound, 0 gone */ hp: number; /** share of its canv
 export interface Rigging { masts: Mast[]; /** ordered: 0 furled, 0.5 topsails, 1 all plain sail */ order: number; /** how much is set */ set: number; /** angle the yards are braced to, rad, and of the booms */ trim: number; boom: number; /** how full the sails stand, -1 flat aback to 1 */ fill: number; /** what the sails give, m/s; below 0 they hold her back */ drive: number; /** heel to port, rad */ heel: number; said: number }
 const specs = new Map<string, MastSpec[]>();
 export function mastsOf(c: ShipClass): MastSpec[] {
-  let l = specs.get(c.id); if (l) return l; l = []; for (const q of PLANS[c.id]?.parts ?? []) if (q[0] === 'm' && q[3] === 'rig') l.push({ x: (q[1] / 100 - 0.5) * c.L, top: q[2], w: q[4]?.r ?? c.B * 0.62, gaff: q[4]?.gaff ?? 0, share: 0, name: '' });
+  let l = specs.get(c.id); if (l) return l; l = []; for (const q of PLANS[c.id]?.parts ?? []) if (q[0] === 'm' && q[3] === 'rig') l.push({ x: (q[1] / 100 - 0.5) * c.L, top: q[2], w: q[4]?.fore ? (q[4].gaff ?? 0) * 0.45 : q[4]?.r ?? c.B * 0.62, gaff: q[4]?.gaff ?? 0, share: 0, name: '' });
   l.sort((a, b) => b.x - a.x); const n = l.length, sum = l.reduce((a, m) => a + m.w * m.top, 0); l.forEach((m, i) => { m.share = (m.w * m.top) / sum; m.name = i === 0 ? 'foremast' : i === n - 1 && n > 2 ? 'mizzen mast' : 'mainmast'; }); specs.set(c.id, l); return l;
 }
 export function newRigging(c: ShipClass): Rigging | null { const l = mastsOf(c); return l.length ? { masts: l.map(() => ({ hp: 1, torn: 0, fell: -1, side: 1, held: 0 })), order: 0, set: 0, trim: 0, boom: 0.15, fill: 0, drive: 0, heel: 0, said: -99 } : null; }

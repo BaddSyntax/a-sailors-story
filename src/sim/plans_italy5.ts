@@ -41,7 +41,7 @@ export const PLANS_ITALY5: Plan[] = [
     id: 'affondatore', name: 'Affondatore', cls: 'Affondatore', nation: 'Italy', type: 'BB', role: 'Turret ram', year: 1866, paint: 'victorian', dim: [93.8, 12.2, 6.4], t: [4006, 4307], kts: 12, power: '2,717 ihp, 1 shaft, simple expansion', crew: 309, range: '1,647 nm at 10 kts', arm: [127, 50, 127],
     blurb: 'Her name means Sinker, and an eight-metre ram was her chief weapon. She came straight from London to Lissa, where Admiral Persano changed into her at the last moment without telling his captains, and then never drove the ram home.',
     hull: { z: [0, 4.8, 12.2, 4.7, 12.2, 3.3, 86.7, 3.4, 86.7, 4.8, 100, 5], rake: 4.8, bow: 'ram', stern: 'round', plank: true, ports: 1, sd: 0.3 },
-    parts: [['h', 46.5, 50.4, 0.3, 2.4], ['h', 55.9, 59.8, 0.3, 2.4], ['f', 48.6, 15.2, 1.9, 1.9], ['f', 57.8, 15.2, 1.9, 1.9], ['h', 66.7, 70.6, 0.42, 3.4, { r: 2 }], ['h', 34.3, 44.3, 0.42, 1], ['m', 26.1, 34.3, 'pole', { gaff: 1, rake: 0.8 }], ['m', 64.9, 34.5, 'pole', { gaff: 1, rake: 0.6 }], ['o', [5.3, 30.6, 41.6], 0.78, 8, 1.4], ['v', [45.3, 53.1, 61.2], 0.3, 0.4]],
+    parts: [['h', 46.5, 50.4, 0.3, 2.4], ['h', 55.9, 59.8, 0.3, 2.4], ['f', 48.6, 15.2, 1.9, 1.9], ['f', 57.8, 15.2, 1.9, 1.9], ['h', 66.7, 70.6, 0.42, 3.4, { r: 2 }], ['h', 34.3, 44.3, 0.42, 1], ['m', 26.1, 34.3, 'rig', { fore: 1, gaff: 9 }], ['m', 64.9, 34.5, 'rig', { fore: 1, gaff: 9, sprit: 4 }], ['o', [5.3, 30.6, 41.6], 0.78, 8, 1.4], ['v', [45.3, 53.1, 61.2], 0.3, 0.4]],
     guns: [['it229s', [78.6, 20.3], 0, 0.1], ['uk47mm', [91.8, 6.1], 0.5, 0.1]],
   },
   {

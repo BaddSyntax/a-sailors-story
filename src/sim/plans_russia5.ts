@@ -83,7 +83,7 @@ export const PLANS_RUSSIA5: Plan[] = [
     id: 'kubanets', name: 'Donets', cls: 'Kubanets class', nation: 'Russia', type: 'PG', role: 'Gun vessel', year: 1888, paint: 'victorian', dim: [67.2, 10.7, 3.7], t: [1224, 1393], kts: 13, power: '1,500 ihp, 2 shafts, triple expansion', crew: 180, range: '2,300 nm at 10 kts',
     blurb: 'Black Sea gunboats that carried two 8-inch guns side by side in the bows. A Turkish destroyer crept into Odessa and sank Donets on the first morning of the war in the Black Sea in 1914.',
     hull: { z: [0, 4.3, 67, 4.2, 100, 5.2], rake: 1.6, over: 2, form: 'cr', bow: 'ram', ports: 1, plank: true },
-    parts: [['h', 45, 54, 0.4, 1.2], ['b', 55, 60, 0.6, 'fly', 1, { top: 8.6 }], ['f', 50.6, 10.4, 3.4, 2.2], ['m', 14, 25, 'pole', { rake: 1, gaff: 1 }], ['m', 41, 28.4, 'pole', { rake: 1, gaff: 1 }], ['m', 76, 25.8, 'pole', { rake: 1, gaff: 1 }], ['o', [12, 32, 50], 0.8, 7, 1.4], ['v', [47, 74], 0.28, 0.4]],
+    parts: [['h', 45, 54, 0.4, 1.2], ['b', 55, 60, 0.6, 'fly', 1, { top: 8.6 }], ['f', 50.6, 10.4, 3.4, 2.2], ['m', 14, 25, 'rig', { fore: 1, gaff: 6, rake: 1 }], ['m', 41, 28.4, 'rig', { fore: 1, gaff: 8, rake: 1 }], ['m', 76, 25.8, 'rig', { fore: 1, gaff: 8, rake: 1, sprit: 4 }], ['o', [12, 32, 50], 0.8, 7, 1.4], ['v', [47, 74], 0.28, 0.4]],
     guns: [['ru203_35', 68.6, 0.72, 0.05], ['ru6_35', 24.4, 0, 0.05], ['uk47mm', [84, 58, 38], 0.6, 0.05], ['uk18t', [80, 26], 0.5]],
   },
 ];
