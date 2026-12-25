@@ -17,10 +17,17 @@ const aim120 = (x: number, y: number, z: number): Shot => [x, y, z, 3.66, 0.09, 
 export const code = (g: Geo, c: Ctx, t: string, x: number, z: number, h: number, col: number, y = 0.1, k = 0) => lettering(g, t, c.X(x), (_, q) => y + (q - z) * k, z, h, hex(col));
 /** Flat four-sided patch on both sides, seen from both faces. */
 export const patch = (g: Geo, c: Ctx, l: Q[], col: number, kind: number = K.CANVAS) => { const v = hex(col); for (const s of [1, -1]) { const p = l.map((a) => c.P(a[0], s * a[1], a[2])); g.quad(p[0], p[1], p[2], p[3], v, kind); g.quad(p[3], p[2], p[1], p[0], v, kind); } };
-/** Square two-dimensional jet pipe with its two flaps: x0, x1, inner and outer y, z, half height. */
-export const flatPipe = (g: Geo, c: Ctx, x0: number, x1: number, y0: number, y1: number, z: number, h: number) => {
-  patch(g, c, [[x0, y0, z + h], [x1, y0, z + h * 0.45], [x1, y1, z + h * 0.45], [x0, y1, z + h]], STEEL); patch(g, c, [[x0, y0, z - h], [x1, y0, z - h * 0.45], [x1, y1, z - h * 0.45], [x0, y1, z - h]], STEEL);
-  for (const y of [y0, y1]) patch(g, c, [[x0, y, z + h], [x1 - 0.1, y, z + h * 0.48], [x1 - 0.1, y, z - h * 0.48], [x0, y, z - h]], 0x4b4d4c); patch(g, c, [[x1 - 0.55, y0, z + h * 0.55], [x1 - 0.55, y1, z + h * 0.55], [x1 - 0.55, y1, z - h * 0.55], [x1 - 0.55, y0, z - h * 0.55]], 0x0e0c0b, K.DARK);
+/** Thrust-vectoring pipe of the F119: a square duct with two long wedge flaps, each ending in a shallow point, between flat side walls. x of the front and of the points, inner and outer y, z, half height; `up` tilts the flaps. */
+export const wedge = (g: Geo, c: Ctx, x0: number, x1: number, y0: number, y1: number, z: number, h: number, skin: number, up = 0) => {
+  const L = x1 - x0, xh = x0 + L * 0.42, xt = x1 - L * 0.16, ym = (y0 + y1) / 2, HOT = 0x6b665c, d = (x: number) => up * Math.max(0, x - xh);
+  for (const k of [1, -1]) {
+    const e = z + k * h * 0.3, a = z + k * h; patch(g, c, [[x0, y0, a], [xh, y0, a], [xh, y1, a], [x0, y1, a]], skin);
+    for (const [p, q] of [[y0, ym], [y1, ym]]) { patch(g, c, [[xh, p, a], [xt, p, e + d(xt)], [x1, q, e + d(x1)], [xh, q, a]], HOT); patch(g, c, [[xh, p, a - k * 0.05], [xt - 0.06, p, e + d(xt) - k * 0.05], [x1 - 0.08, q, e + d(x1) - k * 0.05], [xh, q, a - k * 0.05]], 0x1b1815, K.DARK); }
+    for (const f of [0.2, 0.4, 0.6, 0.8]) { const y = y0 + (y1 - y0) * f, x9 = xt + (x1 - xt) * (1 - Math.abs(f - 0.5) * 2); c.tube([xh, y, a], [x9, y, e + d(x9)], 0.012, 0.012, 0x3c3934, true); }
+    c.tube([xh, y0, a], [xh, y1, a], 0.03, 0.03, 0x3c3934, true);
+  }
+  for (const y of [y0, y1]) { const xs = xh + L * 0.36; patch(g, c, [[x0, y, z + h], [xh, y, z + h], [xh, y, z - h], [x0, y, z - h]], skin); patch(g, c, [[xh, y, z + h], [xs, y, z + h * 0.52 + d(xs)], [xs, y, z - h * 0.52 + d(xs)], [xh, y, z - h]], 0x565550); }
+  patch(g, c, [[xh, y0, z + h], [xh, y1, z + h], [xh, y1, z - h], [xh, y0, z - h]], 0x0e0c0b, K.DARK);
 };
 /** Tail rotor or propeller in a ring: centre x and z, radius, depth of the ring each side, blades. */
 const ring = (g: Geo, c: Ctx, x: number, z: number, R: number, d: number, n: number, col: number) => {
@@ -47,11 +54,11 @@ export const NEAR = register({
   // B-1B with two-dimensional F119 pipes, a larger radar nose with an infrared sight, and six twin racks under the body. No drawing of it was ever published: racks and pipes are guesses.
   b1r: {
     ...bone, paint: { top: 0x5c666b, mid: 0x5c666b, low: 0x646e73, nose: [-20.3, 0x3f474b], camo: { b: 0x4a5358, pat: 0, size: 9, part: 0.35 } }, mark: 'lowvis', badge: [14.5, 0.7], side: [7, 0.7, 0.45],
-    burner: true, pipes: [[11.9, 2.98, -1.2, 0.42], [11.9, 4.52, -1.2, 0.42]], gear: { h: 3.35, nose: [-14.4, 0.44, 2], main: [2.9, 2.2, 0.55, 2, 2, 1.6, -0.6] },
+    burner: true, pipes: [[12.6, 2.98, -1.2, 0.4], [12.6, 4.52, -1.2, 0.4]], gear: { h: 3.35, nose: [-14.4, 0.44, 2], main: [2.9, 2.2, 0.55, 2, 2, 1.6, -0.6] },
     stores: [-13.2, -9.0, 5.6].flatMap((x) => [aim120(x - 1.6, 0.6, -1.2), aim120(x - 1.6, 1.14, -1.18)]),
     extra: (g, c) => {
       cockpit(g, LANCER.body, 16.95, 15.5, 0.56, c.top, 6, { side: 1.05 }); c.box(-16.13, 0, 0.98, 0.16, 0.5, 0.7, 0x23282c); c.tube([15.6, 0, 2.9], [20.4, 0, 2.9], 0.08, 0.34); c.tube([20.4, 0, 2.9], [22.3, 0, 2.95], 0.34, 0.06); c.tube([-22.9, 0, -0.08], [-22.2, 0, -0.08], 0.015, 0.03, INK);
-      for (const y of [2.98, 4.52]) flatPipe(g, c, 9.9, 12.0, y - 0.66, y + 0.66, -1.2, 0.62); c.hull([[8.4, 1.55, -0.52, -2.0, 3.4, 3.75], [9.6, 1.48, -0.55, -1.86, 5, 3.75], [10.2, 1.42, -0.6, -1.8, 8, 3.75]], undefined, true);
+      /* One F119 pipe behind the other half of each nacelle. */ for (const y of [2.98, 4.52]) wedge(g, c, 9.7, 13.0, y - 0.68, y + 0.68, -1.2, 0.6, 0x5c666b); c.hull([[8.4, 1.55, -0.52, -2.0, 3.4, 3.75], [9.6, 1.48, -0.55, -1.86, 5, 3.75], [10.2, 1.42, -0.6, -1.8, 8, 3.75]], undefined, true);
       c.box(0.37, 3.75, -1.85, 0.12, 0.14, 1.1, 0x4a5358, true); patch(g, c, [[-17.6, 0.95, 0.05], [-16.6, 1.9, -0.45], [-16.0, 1.9, -0.45], [-16.4, 0.95, 0.05]], 0x5c666b);
       // Infrared sight ahead of the windscreen, and the racks.
       c.hull([[-19.1, 0.05, 0.98, 0.7], [-18.9, 0.2, 1.22, 0.7], [-18.5, 0.22, 1.28, 0.7], [-17.9, 0.05, 1.2, 0.8]], 0x1c2226); for (const x of [-13.2, -9.0, 5.6]) { c.box(x + 0.2, 0.87, -0.78, 2.0, 0.1, 0.94, 0x4a5358, true); c.box(x + 0.2, 0.87, -1.12, 2.3, 0.5, 0.13, 0x4a5358, true); }
