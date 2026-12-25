@@ -108,7 +108,8 @@ export const FACETS: Record<string, Facet[]> = {
     { key: 'launch', label: 'Any launcher', opts: Object.values(LAUNCH), of: (id) => { const q = ARMS[id]; return q.kind === 'msl' ? [LAUNCH[q.launcher]] : []; } }, { key: 'nuke', label: 'Any warhead', opts: ['Can be nuclear'], of: (id) => { const q = ARMS[id]; return 'nuke' in q && q.nuke ? ['Can be nuclear'] : []; } },
   ],
 };
-FACETS.Vehicles = STORIES ? [{ key: 'fate', label: REAL_LABEL, opts: [REAL[0], FICTION], of: (id) => [VEHICLES[id].fiction ? FICTION : REAL[0]] }] : [];
+const WATER: Facet = { key: 'water', label: 'Afloat and ashore', opts: ['Goes on water', 'Land only'], of: (id) => [CRAFT[id].land ? 'Land only' : 'Goes on water'] };
+FACETS.Vehicles = STORIES ? [{ key: 'fate', label: REAL_LABEL, opts: [REAL[0], FICTION], of: (id) => [VEHICLES[id].fiction ? FICTION : REAL[0]] }, WATER] : [WATER];
 const GEARED: Facet[] = [{ key: 'reach', label: 'Any range', opts: km.opts, of: (id) => (GEARS[id].range ? [km.at(GEARS[id].range!)] : []) }, { key: 'moves', label: 'Any mounting', opts: [...Object.values(MOVES), 'Fixed'], of: (id) => [MOVES[GEARS[id].move] ?? 'Fixed'] }];
 for (const k of ['Radars', 'Fire control', 'Electronics']) FACETS[k] = GEARED;
 
@@ -117,7 +118,7 @@ let ranks: Map<string, number> | null = null; const nameRank = (id: string) => (
 export const SORTS: Record<string, [string, (id: string) => number][]> = {
   Ships: [['Name', (id) => nameRank(id)], ['Displacement', (id) => -SHIPS[id].std], ['Length', (id) => -SHIPS[id].L], ['Speed', (id) => -Math.max(SHIPS[id].speed, SHIPS[id].subSpeed ?? 0)], ['Crew', (id) => -SHIPS[id].crew]],
   Aircraft: [['Length', (id) => -PLANES[id].len], ['Speed', (id) => -PLANES[id].max], ['Ceiling', (id) => -PLANES[id].ceil], ['Endurance', (id) => -PLANES[id].endurance]],
-  Vehicles: [['Year', (id) => VEHICLES[id].year], ['Length', (id) => -CRAFT[id].len], ['Speed', (id) => -CRAFT[id].kts], ['Troops', (id) => -CRAFT[id].troops]],
+  Vehicles: [['Year', (id) => VEHICLES[id].year], ['Length', (id) => -CRAFT[id].len], ['Speed', (id) => -Math.max(CRAFT[id].land ? 0 : CRAFT[id].kts * 1.852, VEHICLES[id].road ?? 0)], ['Weight', (id) => -(VEHICLES[id].tons ?? 0)], ['Troops', (id) => -CRAFT[id].troops]],
   Weapons: [['Range', (id) => -shot(ARMS[id])]], Radars: [['Year', (id) => GEARS[id].year], ['Range', (id) => -(GEARS[id].range ?? 0)]],
 };
 const known = new Map<string, Set<string>>();
