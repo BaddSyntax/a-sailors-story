@@ -2,6 +2,7 @@ import { AMPH_X, CRAFTS_X } from '#extra/data.ts';
 import type { BatteryState, Shell, Ship, World } from './world.ts';
 import type { Gun } from './weapons.ts';
 import { solve } from './ballistics.ts';
+import { LAND_ROWS } from './landveh.ts';
 import { bringsTank, disembark, groundStep, newGround } from './ashore.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
@@ -10,15 +11,15 @@ import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 
 export interface CraftDef {
   id: string; name: string; len: number; beam: number; /** knots in the water */ kts: number; /** men per trip */ troops: number; /** what it can take from gunfire */ hp: number; /** range afloat, km */ km: number;
-  /** how far past the waterline it drives, m; 0 for boats, which drop a ramp in the shallows */ inland: number; /** s to empty it on the beach */ unload: number; /** turning rate, rad/s */ turn: number; /** rides on an air cushion */ air?: boolean; /** swims with its wheels or tracks */ swims?: boolean; /** m from the waterline down to its tracks */ low?: number; /** goes on legs */ walks?: boolean; /** what it puts ashore fights like a tank */ tank?: boolean;
+  /** how far past the waterline it drives, m; 0 for boats, which drop a ramp in the shallows */ inland: number; /** s to empty it on the beach */ unload: number; /** turning rate, rad/s */ turn: number; /** rides on an air cushion */ air?: boolean; /** swims with its wheels or tracks */ swims?: boolean; /** m from the waterline down to its tracks */ low?: number; /** goes on legs */ walks?: boolean; /** what it puts ashore fights like a tank */ tank?: boolean; /** never goes in the water by itself: a tank, truck or towed gun */ land?: boolean;
 }
 export type CraftRow = Parameters<typeof D>;
 const D = (id: string, name: string, len: number, beam: number, kts: number, troops: number, hp: number, km: number, inland: number, unload: number, turn: number, x: Partial<CraftDef> = {}): CraftDef => ({ id, name, len, beam, kts, troops, hp, km, inland, unload, turn, ...x });
 export const CRAFT: Record<string, CraftDef> = Object.fromEntries([
   D('lcvp', 'LCVP', 11, 3.2, 9, 36, 55, 190, 0, 45, 0.16), D('lcm3', 'LCM(3)', 15.2, 4.3, 8, 60, 100, 250, 0, 70, 0.12), D('lcm6', 'LCM-6', 17.1, 4.3, 9, 80, 115, 240, 0, 75, 0.12), D('lcm8', 'LCM-8', 22.4, 6.4, 12, 150, 190, 350, 0, 100, 0.1), D('lcu', 'LCU 1610', 41, 8.8, 11, 350, 380, 2200, 0, 200, 0.07),
-  D('lcm9', 'LCM(9)', 25.7, 6.5, 10, 100, 230, 550, 0, 110, 0.1), D('lvt4', 'LVT-4', 7.95, 3.25, 6.5, 24, 70, 120, 60, 40, 0.25, { swims: true, low: 1.35 }), D('lvtp7', 'LVTP-7', 7.94, 3.27, 13 / 1.852, 25, 110, 72, 70, 40, 0.3, { swims: true, low: 1.8 }), D('btr60', 'BTR-60PB', 7.2, 2.83, 10 / 1.852, 14, 70, 90, 80, 35, 0.3, { swims: true, low: 1.45 }), D('zbd05', 'ZBD-05', 9.5, 3.4, 13.5, 10, 120, 130, 80, 35, 0.3, { swims: true, low: 1.75 }),
+  D('lcm9', 'LCM(9)', 25.7, 6.5, 10, 100, 230, 550, 0, 110, 0.1), D('lvt4', 'LVT-4', 7.95, 3.25, 6.5, 24, 70, 120, 60, 40, 0.25, { swims: true, low: 1.35 }), D('lvtp7', 'LVTP-7', 7.94, 3.27, 13 / 1.852, 25, 110, 72, 70, 40, 0.3, { swims: true, low: 1.8 }), D('btr60', 'BTR-60PB', 7.56, 2.83, 10 / 1.852, 14, 70, 90, 80, 35, 0.3, { swims: true, low: 1.45 }), D('zbd05', 'ZBD-05', 9.5, 3.4, 13.5, 10, 120, 130, 80, 35, 0.3, { swims: true, low: 1.75 }),
   D('lcac', 'LCAC', 26.8, 14.3, 40, 75, 240, 370, 110, 150, 0.09, { air: true }), D('lebed', 'Lebed', 24.8, 10.8, 45, 120, 200, 185, 90, 130, 0.09, { air: true }), D('type726', 'Type 726', 33, 16.8, 45, 80, 280, 370, 110, 150, 0.08, { air: true }), D('ondatra', 'Ondatra', 24.5, 5.2, 10, 120, 170, 900, 0, 100, 0.1),
-  ...CRAFTS_X.map((a) => D(...a)),
+  ...LAND_ROWS.map((a) => D(...a)), ...CRAFTS_X.map((a) => D(...a)),
 ].map((d) => [d.id, d]));
 
 /** The opening the craft use. Metres, ship-local: `x` is the sill, `z` its height with the ship at her normal draft. */

@@ -10,6 +10,7 @@ import { IslandLayer, isleGround } from './islandlayer.ts';
 import { NOSE, stride, walker, type Leg } from '#extra/rigs.ts';
 import { MERDC, abrams, hmmwv, lvtp7 } from './tracks.ts';
 import { HOLDS } from '#extra/holds.ts';
+import { ART, vehicle } from './vehicles.ts';
 import { AMPH, CRAFT, GATE, LAND, berthOf, fromShore, shoreAt, wade } from '../sim/landing.ts';
 import type { Amph, Craft, Landing, Zone } from '../sim/landing.ts';
 import { hullAt } from '../sim/ships.ts';
@@ -66,7 +67,7 @@ const WHITE2 = hex(0xc8cdce);
 const models = new Map<string, Model>();
 /** Origin amidships on the waterline, +x forward. */
 export function craftModel(id: string, kind = 0): Model {
-  const key = id === 'lvtp7' || id === 'lcac' ? id + kind % 4 : id; let m = models.get(key); if (m) return m; const d = CRAFT[id], L = d.len, B = d.beam;
+  const key = id === 'lvtp7' || id === 'lcac' ? id + kind % 4 : id; let m = models.get(key); if (m) return m; const d = CRAFT[id], L = d.len, B = d.beam; if (ART[id]) { m = { hull: new Geo(), load: new Geo(), ramp: null, fans: [], fan: null, dry: d.low ?? 0 }; const v = vehicle(id), low = d.low ?? 0, w = ART[id].vane; m.hull.add(v.g, 0, 0, -low); if (v.vane) m.vane = { g: v.vane, x: w!.x, z: w!.z - low, stow: w!.stow }; models.set(key, m); return m; }
   switch (id) {
     case 'lcvp': m = barge(L, B, { col: SEA, side: 1.25, draft: 0.65, aft: 2.6, house: [-L / 2 + 2.9, 0.75, 0.9, 0.9, 0.5] }); men(m.load, -L / 2 + 4.3, L / 2 - 1.2, 1, 0.12); break;
     case 'lcm3': m = barge(L, B, { col: SEA, side: 1.6, draft: 0.9, aft: 3.6, house: [-L / 2 + 2, 0, 1.6, 1.7, 1.25], twin: true }); truck(m.load, 0.6, 0, 0.12); break;
@@ -76,7 +77,6 @@ export function craftModel(id: string, kind = 0): Model {
     case 'ondatra': m = barge(L, B, { col: SOV, side: 1.8, draft: 1.05, aft: 5, house: [-L / 2 + 2.6, 0, 2.2, 2.6, 2], twin: true }); tank(m.load, 1.6, 0, 0.12, 0.9); break;
     case 'lcu': { m = barge(L, B, { col: GREY, side: 2.5, draft: 1.5, aft: 10, house: [-L / 2 + 5.4, -2.3, 4.6, 3, 3.6], twin: true }); m.hull.box(-L / 2 + 5, 1.9, 2.5, 6.4, 3.4, 1.9, GREY, shade(GREY, 1.1)); m.hull.cyl(-L / 2 + 6.6, 2.4, 4.4, 6, 0.5, 0.5, GREY, DARK, K.DARK, 1, 12); tank(m.load, 11, 0, 0.12); tank(m.load, 2.6, 0, 0.12); truck(m.load, -5.6, 0, 0.12); break; }
     case 'lvt4': m = swimmer(L, B, { col: hex(0x5b6666), low: 1.35, top: 1.05, nose: 0.7, tail: 0.3, open: true, turret: [0, 0, 0, 0], gun: 0 }); break;
-    case 'btr60': m = swimmer(L, B, { col: GREEN, low: 1.45, top: 0.75, nose: 1.7, tail: 0.5, wheels: 4, turret: [0.7, 0, 0.62, 0.42], gun: 1.3 }); break;
     case 'zbd05': m = swimmer(L, B, { col: hex(0x5b6b74), low: 1.75, top: 0.95, nose: 1.3, tail: 0.3, turret: [0.2, 0, 1.15, 0.75], gun: 2.6 }); m.hull.box(L / 2 - 0.2, 0, 0.1, 0.12, B * 0.9, 1.5, hex(0x5b6b74)); break;
     case 'lcac': m = cushion(L, B, { col: GREY, fan: 1.85, side: 2.5, cab: 3.2, open: true, load: (g) => men(g, -9.2, -7.4, 2.1, 0, 0.9) }); aboard(m, L / 2, 2, kind % 4); break;
     case 'type726': m = cushion(L, B, { col: hex(0x8b9599), fan: 2.05, side: 2.9, cab: 3.6, load: (g) => { tank(g, 4.6, 0, 0); truck(g, -4.4, 0, 0); } }); break;
