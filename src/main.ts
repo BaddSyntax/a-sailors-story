@@ -1,3 +1,4 @@
+import { nukesLeft } from './sim/nuclear.ts';
 import { seaway } from './sim/seaway.ts';
 import { Ency, classLine } from './ui/ency.ts';
 import { testDrive } from './sim/testdrive.ts';
@@ -166,7 +167,7 @@ function gameUi() {
   if (sub) click(ui, '#pd', () => { s.orderDepth = PERISCOPE; ($('#dep') as HTMLInputElement).value = String(-PERISCOPE); });
   if ($('#srt')) click(ui, '#srt', () => { s.snort = !s.snort; addLog(!s.snort ? 'Snorkel lowered, running on the battery' : s.depth > 14 ? 'Snorkel ready: it works at periscope depth, 12 m' : 'Snorkel up. The diesels are loud and the mast shows on radar', 1); });
   if ($('#tow')) click(ui, '#tow', () => { s.towOut = !s.towOut; addLog(s.towOut ? s.cls.tow!.max <= 4 ? `Lowering the ${s.cls.tow!.name}. Stop the ship to listen` : `Streaming the ${s.cls.tow!.name}: four minutes. Listen below ${s.cls.tow!.max} kts` : s.cls.tow!.max <= 4 ? 'Raising the sonar' : 'Recovering the array', 1); });
-  if ($('#nuk')) click(ui, '#nuk', () => { nukes = (nukes + 1) % 3; s.bats.forEach((b, i) => { const q = WEAPONS[s.cls.mounts[s.cls.batteries[i].mounts[0]].w]; if ((q.kind === 'msl' || q.kind === 'torp') && q.nuke) b.ammo = nukes === 2 ? 'N' : 'AP'; }); if (nukes === 1) addLog('Nuclear release requested. Tap again to arm.', 2); else if (nukes === 2) addLog('Nuclear weapons armed.', 2); });
+  if ($('#nuk')) click(ui, '#nuk', () => { nukes = (nukes + 1) % 3; s.bats.forEach((b, i) => { const q = WEAPONS[s.cls.mounts[s.cls.batteries[i].mounts[0]].w]; if ((q.kind === 'msl' || q.kind === 'torp') && q.nuke) b.ammo = nukes === 2 && nukesLeft(s, i) > 0 ? 'N' : 'AP'; }); if (nukes === 1) addLog('Nuclear release requested. Tap again to arm.', 2); else if (nukes === 2) addLog('Nuclear weapons armed.', 2); });
   if ($('#star')) click(ui, '#star', () => { const o = world.contact(s.side, s.targetId), a = s.bats.find((b) => b.aim)?.aim ?? o ?? { x: s.x + Math.sin(s.hdg) * 6000, y: s.y + Math.cos(s.hdg) * 6000 }, no = starShell(world, s, a.x, a.y); addLog(no ?? (o ? 'Star shell away' : 'Star shell away, 6 km ahead'), no ? 1 : 0); });
   if ($('#sl')) click(ui, '#sl', () => { const r = s.rig!; r.order = r.order === 0 ? 0.5 : r.order < 1 ? 1 : 0; const d = wrap(world.weather.dir + Math.PI - s.hdg) * 57.2958, off = Math.abs(d), at = `wind ${Math.round(off)}° off the bow to ${d >= 0 ? 'starboard' : 'port'}`; addLog(r.order === 0 ? 'Furling the sails' : `${r.order < 1 ? 'Setting topsails' : 'Setting all plain sail'}: ${at}${off < 60 ? '. Too close: turn away from it or she is taken aback' : ''}`, 1); });
   if ($('#swp')) click(ui, '#swp', () => { s.sweepOut = !s.sweepOut; addLog(s.sweepOut ? `Streaming the sweep: ninety seconds. Keep below ${s.cls.sweep!.max} kts` : 'Recovering the sweep', 1); });

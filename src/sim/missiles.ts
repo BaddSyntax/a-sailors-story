@@ -8,6 +8,7 @@ import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { hullAt } from './shipdef.ts';
 import { CELLS, cellOf, lidOf } from './cells.ts';
 import { approachOf, POPUP, slopeOf, surfaceReach } from './flightpath.ts';
+import { nukesLeft, spentNuke } from './nuclear.ts';
 import { DRY, exitOf, hatOf, hatsOf } from './hatches.ts';
 import type { Exit } from './hatches.ts';
 import { radarHorizon, radarUp, smokeBetween } from './sensors.ts';
@@ -56,10 +57,10 @@ export function missileBattery(w: World, s: Ship, bi: number) {
     const own = WEAPONS[md.w] as Missile, k = (md.rounds ?? own.rounds) - m.ammo, out = exitOf(s.cls, md), hat = hats ? hatOf(md, hats, k) : -1;
     if (hats) { /* the hatch has to be open first */ if (m.cell !== hat) { m.cell = hat; m.open = 0; } m.open = Math.min(1, m.open + DT / (mw.ballistic ? 4 : 2.2)); if (m.open < 1) return; }
     const [cx, cy] = hats ? [hats[hat].x - md.x, hats[hat].y - md.y] : cellOf(own.id, k), p = out === 'tube' || out === 'burn' ? w.toWorld(s, s.cls.L / 2 + 3, 0) : w.toWorld(s, md.x + cx, md.y + cy), h = out === 'tube' || out === 'burn' ? s.hdg : mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
-    if (!hats) m.cell = lids ? lidOf(own.id, k) : k; m.ammo--; m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
+    if (!hats) m.cell = lids ? lidOf(own.id, k) : k; const nk = b.ammo === 'N' && nukesLeft(s, bi) > 0; m.ammo--; if (nk) spentNuke(s, bi); m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
     m.load = mw.reload && m.ammo % mw.tubes === 0 ? mw.reload : mw.gap;
-    launchMissile(w, s, mw, p.x, p.y, out ? -s.depth + (out === 'hatch' ? 2 : md.z) : below ? 0 : md.z, h, { x: tx, y: ty, id, air: !!o }, b.ammo === 'N', out ? (out === 'hatch' ? 1 : 9) : 30, out ?? undefined, out || hats || mw.launcher === 'vls' ? undefined : [mi, k]);
-    if (!sam || w.t - b.saidT > 40) w.msg(s.side, `${s.name}: ${mw.name.replace(/[,(].*/, '').trim()} away${b.ammo === 'N' && mw.nuke ? ', NUCLEAR' : ''}`, b.ammo === 'N' && mw.nuke ? 2 : sam ? 0 : 1); b.saidT = w.t; return;
+    launchMissile(w, s, mw, p.x, p.y, out ? -s.depth + (out === 'hatch' ? 2 : md.z) : below ? 0 : md.z, h, { x: tx, y: ty, id, air: !!o }, nk, out ? (out === 'hatch' ? 1 : 9) : 30, out ?? undefined, out || hats || mw.launcher === 'vls' ? undefined : [mi, k]);
+    if (!sam || w.t - b.saidT > 40) w.msg(s.side, `${s.name}: ${mw.name.replace(/[,(].*/, '').trim()} away${nk ? ', NUCLEAR' : ''}`, nk ? 2 : sam ? 0 : 1); b.saidT = w.t; return;
   }
 }
 

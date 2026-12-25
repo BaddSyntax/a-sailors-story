@@ -1,3 +1,4 @@
+import { nukesLeft, spentNuke } from './nuclear.ts';
 import { drag, newRigging, rigHit, rigTick, sailing, trimSails, type Rigging } from './rigging.ts';
 import { felt } from './seaway.ts';
 import { fired, struck } from './score.ts';
@@ -47,7 +48,7 @@ import { subLimit, subStep } from './subs.ts';
 
 export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number; /** how far the hatch over that cell is open, 0 to 1 */ open: number }
 export interface BatteryState {
-  auto: boolean; targetId: number; /** an area aim point */ aim: { x: number; y: number } | null; salvo: number; ammo: 'AP' | 'HE' | 'N'; airId: number; wait: number;
+  auto: boolean; targetId: number; /** an area aim point */ aim: { x: number; y: number } | null; salvo: number; ammo: 'AP' | 'HE' | 'N'; /** nuclear rounds fired */ hot?: number; airId: number; wait: number;
   /** current fire-control error, m */ errR: number; errD: number; solutionFor: number; lastFire: number; /** depth-charge salvo waiting for its launcher to turn: given up at this time */ due?: number; /** last launch announced */ saidT: number; nextSpot: number; spread: number; dcDepth: number; /** guns ordered to fire at the chosen aircraft until */ burst: number;
 }
 export interface Hole { x: number; side: number; /** sections per second */ rate: number; /** sections still to fill */ left: number }
@@ -121,7 +122,7 @@ export class World {
     });
     if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) { this.ground = newGround(this, this.zones[0]); if (s.strip) this.strip = newStrip(this, s.strip); } if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
     if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [], flag: flagOf((s.support?.[k] || !me ? mine : [me]).map((q) => q.cls), type) }); }
-    if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && k.nuke) b.ammo = 'N'; });
+    if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && nukesLeft(q, i) > 0) b.ammo = 'N'; });
     for (const q of s.drones ?? []) addDrones(this, q);
     for (const f of s.mines ?? []) layField(this, f); this.light = Math.min(this.dim, ambient(this.hour, this.moon, this.weather.cloud));
     updateContacts(this);
@@ -372,14 +373,14 @@ export class World {
   }
 
   private fireTorps(s: Ship, mi: number, w: Torpedo, pos: { x: number; y: number }, ax: number, ay: number) {
-    const nk = !!w.nuke && s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].ammo === 'N', m = s.mounts[mi], n = nk ? 1 : Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : s.cls.mounts[mi].tubes ?? w.tubes, m.ammo), tg = this.ships[s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].targetId];
+    const bi = s.cls.batteries.findIndex((q) => q.mounts.includes(mi)), nk = !!w.nuke && s.bats[bi].ammo === 'N' && nukesLeft(s, bi) > 0, m = s.mounts[mi], n = nk ? 1 : Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : s.cls.mounts[mi].tubes ?? w.tubes, m.ammo), tg = this.ships[s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].targetId];
     // The solution is a guess at course and speed; the faster the target, the worse the guess.
     const guess = w.homing ? 0 : 0.37 * (1 + 0.28 * ((tg?.spd ?? 8) / KTS)) * DEG, h = bearing(pos.x, pos.y, ax, ay) + this.rng.gauss() * guess * 0.9;
     for (let k = 0; k < n; k++) {
       const off = (k - (n - 1) / 2) * (s.cls.type === 'SS' ? 1.6 : 1.3) * DEG;
       this.torps.push({ w, from: s.id, x: pos.x, y: pos.y, hdg: h + off + this.rng.gauss() * (0.004 + guess * 0.4), run: 0, aliveT: -k * 1.2, depth: w.asw && !w.homing && tg ? Math.max(3, tg.depth) : Math.max(3, s.depth), tgt: -1, spin: 0, nuke: nk });
     }
-    m.ammo -= n; m.load = w.reload || 1e9; fired(s, w.id, tg?.id ?? -1, n);
+    m.ammo -= n; if (nk) spentNuke(s, bi); m.load = w.reload || 1e9; fired(s, w.id, tg?.id ?? -1, n);
     this.events.push({ k: 'launch', x: pos.x, y: pos.y });
     this.msg(s.side, `${s.name}: ${n} torpedo${n > 1 ? 'es' : ''} away${nk ? ', NUCLEAR' : ''}`, nk ? 2 : 1);
   }

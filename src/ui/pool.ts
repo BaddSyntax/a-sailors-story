@@ -26,7 +26,7 @@ function disc() {
   r.forEach((d, j) => { for (let i = 0; i < N; i++) { const a = (i / N) * 2 * Math.PI; p.push((Math.cos(a) * d) / 70, (Math.sin(a) * d) / 70, 0); if (j) { const k = (i + 1) % N, A = (j - 1) * N, B = j * N; ix.push(A + i, B + i, B + k, A + i, B + k, A + k); } } });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); return g;
 }
-const DROPS = 1500, STEPS = 96, LEVELS = 40;
+const DROPS = 3600, STEPS = 96, LEVELS = 40;
 
 /** The sea round a ship on show: rippled and nearly opaque from above, a bright ceiling from below. */
 export class Pool {

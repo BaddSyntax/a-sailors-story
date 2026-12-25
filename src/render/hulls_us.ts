@@ -4,6 +4,7 @@ import { K, hex, shade } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
+import { rimAt } from '../sim/hatches.ts';
 import { heliDeck, line } from './hulls_mod.ts';
 import { DK, GLASS, WHITE, ladder, pipe, platform, sym, trim, openRail } from './fittings.ts';
 import { BLK, BOOT, RED, USN, block, bracket, bulwark, cans, deckNet, gig, fitOn, glass, hullNo, louvre, onWall, rollDoor, slope, sonar, stackGT, stand, tail, truss, two, usn, whip, wings, yard } from './kit_us.ts';
@@ -292,7 +293,7 @@ function talosHouses(y: Yard, ky: boolean) {
 }
 /** Sixteen hatches of missile tubes in a raised casing on the quarterdeck. */
 function polaris(y: Yard) {
-  const g = y.g, p = y.p, S = p.steel; block(y, [[-95.4, 6], [-124.6, 5.4]], 6.1, 7.7, { step: 6 }); for (let i = 0; i < 8; i++) two((s) => { const x = -97.6 - i * 3.5; g.cyl(x, s * 2.4, 7.6, 7.86, 1.4, 1.4, shade(S, 0.9), shade(p.roof, 1.25), K.STEEL, 1, 24); g.cyl(x, s * 2.4, 7.86, 7.95, 1.1, 1, S, shade(p.roof, 1.1), K.STEEL, 1, 24); g.box(x, s * 3.95, 7.7, 0.9, 0.5, 0.4, S, p.roof); });
+  const g = y.g, p = y.p, S = p.steel; block(y, [[-95.4, 6], [-124.6, 5.4]], 6.1, 7.7, { step: 6 }); for (let i = 0; i < 8; i++) two((s) => { const x = -97.6 - i * 3.5; const o = (k: number): P2[] => Array.from({ length: 36 }, (_, j) => { const [u, v] = rimAt('d', (j / 36) * 6.28319); return [x + s * u * k, s * (2.4 + v * k)]; }); g.prism(o(1.4), 7.6, 7.78, shade(S, 0.9), shade(p.roof, 0.8)); g.prism(o(1.24), 7.78, 7.86, S, shade(p.roof, 1.25)); g.box(x, s * 3.95, 7.7, 0.9, 0.5, 0.4, S, p.roof); });
 }
 /** Hangar for the four Regulus, opening on their ramp. */
 function regulusHangar(y: Yard) { const g = y.g, S = y.p.steel; block(y, [[-80, 6.4], [-95, 6]], 6.1, 10.6, { step: 5 }); two((s) => { g.box(-95.05, s * 2.9, 6.5, 0.16, 5, 3.6, shade(S, 0.6), S, K.SLAT); g.box(-95.12, s * 2.9, 10.1, 0.2, 5.4, 0.25, S, S); for (const d of [-0.8, 0.8]) line(g, [-95, s * 2.9 + d], [-99, d * 0.75], y.z(-97) + 0.08, 0.14, BLK); }); }

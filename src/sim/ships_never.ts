@@ -9,7 +9,7 @@ import { FLEET_DESIGN } from './ships_design.ts';
 import { FLEET_AMPH } from './ships_amph.ts';
 
 /* Conversions that were studied, drawn or offered and never built. Hulls come from the ships they would have been made of; what was to go on them is as reported, and where it stood is worked out here when no report says. */
-const LABEL: Record<string, string> = { cps: 'Conventional Prompt Strike', us30: '30 mm guns', main: '16" main battery', sec: '5" secondary', talos: 'Talos', tartar: 'Tartar', asroc: 'ASROC', regulus: 'Regulus', aa: '3" guns', ssm: 'Harpoon', ciws: 'Phalanx', tlam: 'Tomahawk', sm2: 'Standard SM-2', gun: '8" gun', ram: 'RAM', g30: '30 mm guns', tt: 'Mk 46 torpedoes' };
+const LABEL: Record<string, string> = { cps: 'Conventional Prompt Strike', us30: '30 mm guns', main: '16" main battery', sec: '5" secondary', talos: 'Talos', tartar: 'Tartar', asroc: 'ASROC', regulus: 'Regulus', aa: '3" guns', ssm: 'Harpoon', slbm: 'Polaris', ciws: 'Phalanx', tlam: 'Tomahawk', sm2: 'Standard SM-2', gun: '8" gun', ram: 'RAM', g30: '30 mm guns', tt: 'Mk 46 torpedoes' };
 const from = (b: ShipClass, o: Partial<Raw>, keep: (m: MountDef) => boolean, add: MountDef[]): ShipClass => { const { batteries: _, ...r } = b; return build({ ...r, ...o, mounts: [...b.mounts.filter(keep), ...add] } as Raw, LABEL); };
 const at = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z, face, arc, b });
 const pair = (w: string, x: number, y: number, z: number, arc: number, b: string, face = 90, one = false): MountDef[] => [at(w, x, y, z, -face, arc, one ? b : b + '.P'), at(w, x, -y, z, face, arc, one ? b : b + '.S')];
@@ -44,9 +44,9 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
   kentucky56: from(iowa84, {
     id: 'kentucky56', name: 'USS Kentucky (BBG-1)', cls: 'Iowa class, BBG-1 study', role: 'Missile battleship', year: 1961, ...sixties, std: 45000, full: 57500, crew: 2100, turret: 0, defense: 14,
     batch: ['iowa', 'BBG-1, 1956 study', 'Four twin Talos in place of the turrets, Tartar along both sides and sixteen Polaris tubes aft.'],
-    blurb: 'Kentucky lay unfinished for years while plans to complete her as a missile ship came and went. The boldest, early in 1956, gave her four Talos launchers with 80 rounds each, a dozen Tartar launchers and sixteen Polaris in tubes. She was scrapped instead, and her engines went into two supply ships. The Polaris hatches are drawn here but cannot be fired.',
+    blurb: 'Kentucky lay unfinished for years while plans to complete her as a missile ship came and went. The boldest, early in 1956, gave her four Talos launchers with 80 rounds each, a dozen Tartar launchers and sixteen Polaris in tubes. She was scrapped instead, and her engines went into two supply ships.',
     radar: [r('SPS-10 surface search', 50, 42), r('SPG-49 guidance', 45, 30, true)],
-  }, () => false, [at('talos', 66, 0, 9.5, 0, 145, 'talos'), at('talos', 48, 0, 13.3, 0, 145, 'talos'), at('talos', -68, 0, 13.3, 180, 145, 'talos'), at('talos', -86, 0, 9.5, 180, 145, 'talos')].map((m): MountDef => ({ ...m, rounds: 80 })).concat([13, 1.2, -10.6].flatMap((x) => pair('tartar11', x, 12.2, 8.9, 80, 'tartar')), [-22.6, -33.4, -44.2].flatMap((x) => pair('tartar11', x, 12.6, 8.9, 80, 'tartar')))),
+  }, () => false, [at('talos', 66, 0, 9.5, 0, 145, 'talos'), at('talos', 48, 0, 13.3, 0, 145, 'talos'), at('talos', -68, 0, 13.3, 180, 145, 'talos'), at('talos', -86, 0, 9.5, 180, 145, 'talos')].map((m): MountDef => ({ ...m, rounds: 80 })).concat([13, 1.2, -10.6].flatMap((x) => pair('tartar11', x, 12.2, 8.9, 80, 'tartar')), [-22.6, -33.4, -44.2].flatMap((x) => pair('tartar11', x, 12.6, 8.9, 80, 'tartar')), { ...at('polarisa1', -109.85, 0, 7.9, 0, 180, 'slbm'), rounds: 16 })),
   iowa62: from(iowa84, {
     id: 'iowa62', name: 'USS Iowa (commando ship)', cls: 'Iowa class, commando ship study', role: 'Commando battleship', year: 1967, ...sixties, std: 47000, crew: 1700, defense: 3, air: [['ch46', 14], ['uh1n', 4]],
     batch: ['iowa', 'Commando ship, 1961 study', 'No after turret: a hangar and a deck for helicopters, landing craft and 1,800 Marines.'],
