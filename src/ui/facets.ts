@@ -83,16 +83,18 @@ const LAUNCH: Record<string, string> = { vls: 'Vertical cells', arm: 'Launcher w
 const km = band([[30, 'Under 30 km'], [100, '30 to 100 km'], [250, '100 to 250 km'], [500, '250 to 500 km']], '500 km and more');
 const MOVES: Record<string, string> = { spin: 'Turns all the time', track: 'Follows a target' };
 
-const REAL = ['Real only', 'Hypothetical only', 'Never built', 'Never finished', 'Prototype only'], fate = (f?: Fate) => (f ? [REAL[1], f[0].toUpperCase() + f.slice(1)] : [REAL[0]]);
+export const REAL_LABEL = 'Real and hypothetical';
+export const FICTION = 'Fiction';
+const REAL = ['Real only', 'Hypothetical only', 'Never built', 'Never finished', 'Prototype only'], fate = (f?: Fate) => (f === 'from fiction' ? [FICTION] : f ? [REAL[1], f[0].toUpperCase() + f.slice(1)] : [REAL[0]]);
 export const FACETS: Record<string, Facet[]> = {
   Ships: [
     { key: 'arms', label: 'Any weapons', opts: ARM_OPTS, of: shipArms }, { key: 'air', label: 'Any aircraft', opts: AIR, of: shipAir }, { key: 'size', label: 'Any size', opts: tons.opts, of: (id) => [tons.at(SHIPS[id].std)] },
     { key: 'speed', label: 'Any speed', opts: pace.opts, of: (id) => [pace.at(Math.max(SHIPS[id].speed, SHIPS[id].subSpeed ?? 0))] }, { key: 'power', label: 'Any engines', opts: POWER, of: (id) => [powerOf(SHIPS[id])] }, { key: 'armor', label: 'Any armor', opts: mm.opts, of: (id) => [mm.at(SHIPS[id].belt)] },
-    { key: 'batch', label: 'With or without flights', opts: ['Has flights or batches'], of: (id) => (batchOf(SHIPS[id]) ? ['Has flights or batches'] : []) }, { key: 'fate', label: 'Real and hypothetical', opts: [...REAL, 'From fiction'], of: (id) => fate(shipFate(id)) },
+    { key: 'batch', label: 'With or without flights', opts: ['Has flights or batches'], of: (id) => (batchOf(SHIPS[id]) ? ['Has flights or batches'] : []) }, { key: 'fate', label: 'Real and hypothetical', opts: [...REAL, FICTION], of: (id) => fate(shipFate(id)) },
   ],
   Aircraft: [
     { key: 'arms', label: 'Any weapons', opts: PLOAD, of: (id) => planeArms(PLANES[id]) }, { key: 'base', label: 'Any base', opts: BASE, of: (id) => planeBase(PLANES[id]) }, { key: 'power', label: 'Any engines', opts: Object.values(JET), of: (id) => [JET[PLANES[id].kind]] },
-    { key: 'speed', label: 'Any speed', opts: fast.opts, of: (id) => [fast.at(PLANES[id].max)] }, { key: 'size', label: 'Any length', opts: span.opts, of: (id) => [span.at(PLANES[id].len)] }, { key: 'crew', label: 'Any crew', opts: SEATS.opts, of: (id) => [SEATS.at(PLANES[id].crew)] }, { key: 'fit', label: 'Any sensors', opts: FITTED, of: (id) => fitted(PLANES[id]) }, { key: 'fate', label: 'Real and hypothetical', opts: REAL, of: (id) => fate(planeFate(id)) },
+    { key: 'speed', label: 'Any speed', opts: fast.opts, of: (id) => [fast.at(PLANES[id].max)] }, { key: 'size', label: 'Any length', opts: span.opts, of: (id) => [span.at(PLANES[id].len)] }, { key: 'crew', label: 'Any crew', opts: SEATS.opts, of: (id) => [SEATS.at(PLANES[id].crew)] }, { key: 'fit', label: 'Any sensors', opts: FITTED, of: (id) => fitted(PLANES[id]) }, { key: 'fate', label: 'Real and hypothetical', opts: [...REAL, FICTION], of: (id) => fate(planeFate(id)) },
   ],
   Weapons: [
     { key: 'reach', label: 'Any range', opts: reach.opts, of: (id) => { const s = shot(ARMS[id]); return s < 0 ? [] : [reach.at(s)]; } }, { key: 'bore', label: 'Any caliber', opts: bore.opts, of: (id) => { const q = ARMS[id]; return q.kind === 'gun' ? [bore.at(q.cal)] : []; } },

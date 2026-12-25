@@ -32,11 +32,11 @@ const DROPS = 3600, STEPS = 96, LEVELS = 40;
 export class Pool {
   m: THREE.Group; private sea: THREE.Mesh; private sky: THREE.Mesh; private foam: THREE.Mesh | null = null; private foamMat: THREE.ShaderMaterial;
   private drops: THREE.Points; private fly = new Float32Array(DROPS * 5); private next = 0;
-  private u = { ...SW, /** force of the wind, how much it ruffles the water, and where it blows to, forward and to port */ force: { value: 0 }, rip: { value: 1 }, wd: { value: new THREE.Vector2(-1, 0) }, hs: { value: 1 }, /** the sea texture of the game: slopes, height and foam */ tex: { value: null as THREE.Texture | null }, t: { value: 0 }, run: { value: 0 }, L: { value: 100 }, under: { value: 0 }, /** the surface across the eye, as a height on screen from -1 to 1: below it one looks through water */ line: { value: -9 }, clear: { value: 0 }, sun: { value: new THREE.Vector3(0.33, -0.58, 0.75) } };
+  private u = { ...SW, /** force of the wind, how much it ruffles the water, and where it blows to, forward and to port */ force: { value: 0 }, rip: { value: 1 }, wd: { value: new THREE.Vector2(-1, 0) }, hs: { value: 1 }, /** the sea texture of the game: slopes, height and foam */ tex: { value: null as THREE.Texture | null }, t: { value: 0 }, run: { value: 0 }, plain: { value: 0 }, L: { value: 100 }, under: { value: 0 }, /** the surface across the eye, as a height on screen from -1 to 1: below it one looks through water */ line: { value: -9 }, clear: { value: 0 }, sun: { value: new THREE.Vector3(0.33, -0.58, 0.75) } };
   constructor() {
     const mat = new THREE.ShaderMaterial({ ...OVER, side: THREE.DoubleSide, uniforms: this.u,
       vertexShader: SWELL + SHEET + 'varying vec3 w;varying vec2 q;uniform float L,hs;void main(){w=vec3(position.xy*L*70.,0.);w.z=sheet(w.xy)*exp(-max(0.,length(w.xy)-L*8.)/(L*2.))*smoothstep(0.,hs*12.,distance(w.xy,cameraPosition.xy));gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);q=gl_Position.yw;}',
-      fragmentShader: `uniform sampler2D tex;varying vec3 w;varying vec2 q;uniform float t,run,L,clear,line,force,rip,hs;uniform vec2 wd;uniform vec3 sun;${SWELL}${NOISE}${FAR}
+      fragmentShader: `uniform sampler2D tex;varying vec3 w;varying vec2 q;uniform float t,run,L,clear,line,force,rip,hs,plain;uniform vec2 wd;uniform vec3 sun;${SWELL}${NOISE}${FAR}
       float H(vec2 p,float px){float s=sqrt(L/120.);p/=s;px/=s;float a=.0;a+=(n(p*.10+t*vec2(.05,.08))-.5)*3.*(1.-smoothstep(2.,8.,px));a+=(n(p*.34+t*vec2(.14,.2))-.5)*1.15*(1.-smoothstep(.7,3.,px));a+=(n(p*.95-t*vec2(.3,.16))-.5)*.44*(1.-smoothstep(.25,1.,px));a+=(n(p*2.6+t*vec2(.2,-.5))-.5)*.17*(1.-smoothstep(.1,.4,px));return a*s*.34;}
       vec4 T(vec2 u){return texture2D(tex,u);}
       void main(){vec2 p=w.xy+vec2(run,0.);float px=max(length(dFdx(p)),length(dFdy(p)))*.5,e=max(L/900.,px*.7),a=H(p,px);vec2 gs=vec2(0.);float rel=0.;if(rough>0.){for(int i=0;i<5;i++){float r=dot(sw[i].xy,w.xy)+sw[i].z;gs+=sw[i].xy*sw[i].w*sin(r)*smoothstep(3.,9.,6.283/max(length(sw[i].xy),1e-4)/px);rel+=sw[i].w*cos(r);}rel=clamp(rel/(hs*.5+.05),-1.4,1.4);}
@@ -45,6 +45,9 @@ export class Pool {
         if(rough>0.){vec2 Q=vec2(1.,.55);A=T(b*Q/38.+vec2(-t*.02,t*.006));Z=T(b*Q/12.7+vec2(t*.03,.4));B=T(b*Q/131.+vec2(-t*.011,.2));C=T(b/283.+vec2(-t*.006,.6));D=T(b/1300.);chop=((A.rg-.5)*.30+(Z.rg-.5)*.26+(B.rg-.5)*.62+(C.rg-.5)*.46)*smoothstep(2.,9.,force);chop=vec2(chop.x*wd.x-chop.y*wd.y,chop.x*wd.y+chop.y*wd.x);}
         vec3 N=normalize(vec3(rip*(1.-.45*gale)*vec2(a-H(p+vec2(e,0.),px),a-H(p+vec2(0.,e),px))/e+gs*1.25-chop,1.));
         vec3 V=normalize(cameraPosition-w);bool below=cameraPosition.z<0.;if(clear<.5&&(q.x/q.y<line)!=below)discard;float d=length(w.xy),fade=exp(-max(0.,d-L)/(L*(below?1.3:9.))),al;vec3 c,back=farOff(-V,below?1.:0.);
+        if(plain>.5&&!below&&clear<.5){gl_FragColor=vec4(mix(back,vec3(.02,.105,.17),fade),mix(1.,.94,fade));
+          #include <colorspace_fragment>
+          return;}
         if(below){
           // From underneath: a window of light overhead, and a mirror of the deep outside it.
           vec3 M=vec3(N.xy,-N.z);float up=dot(V,M),win=smoothstep(.56,.78,up);vec3 deep=mix(vec3(.012,.12,.155),vec3(.035,.22,.25),clamp(.5+N.x*1.6+N.y*1.2,0.,1.)),lit=mix(vec3(.16,.48,.51),vec3(.55,.82,.82),smoothstep(-.75,.8,a/sqrt(L/120.)));
@@ -85,6 +88,7 @@ export class Pool {
     const u = this.u, f = s?.force ?? 0, on = !!s && s.hs > 0.15; u.force.value = f; u.rough.value = on ? 1 : 0; u.hs.value = s?.hs ?? 1; u.rip.value = s ? Math.min(1, 0.12 + f * 0.3) : 1; if (s) u.wd.value.set(Math.cos(s.dir), -Math.sin(s.dir)); this.drops.visible = on; this.fly.fill(0);
     if (!on) for (const q of u.sw.value) q.set(0, 0, 0, 0);
   }
+  set plain(v: boolean) { this.u.plain.value = v ? 1 : 0; }
   set tex(v: THREE.Texture) { this.u.tex.value = v; }
   /** Her deck: height at four places from stern to stem, length and beam; none for a boat or a ship going down. */
   deck(z: number[] | null, L = 1, B = 1) { const u = this.u; u.dk.value.w = z ? 1 : 0; if (z) { u.dh.value.set(z[0], z[1], z[2], z[3]); u.db.value.set(L, B / 2); } }

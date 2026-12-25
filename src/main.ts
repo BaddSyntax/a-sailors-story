@@ -1,3 +1,4 @@
+import { madeUp } from './sim/unbuilt.ts';
 import { nukesLeft } from './sim/nuclear.ts';
 import { seaway } from './sim/seaway.ts';
 import { Ency, classLine } from './ui/ency.ts';
@@ -51,16 +52,16 @@ declare const __BUILT__: string, __VERSION__: string, __BUILD__: number;
 
 const $ = <T extends HTMLElement>(q: string, r: ParentNode = document) => r.querySelector(q) as T;
 const ui = $('#ui');
-interface Opts { preset: string; brightness: number; weatherFx: boolean; wakes: boolean; volume: number; scale: number; /** wind force of the sea in the encyclopedia, 0 for calm */ encySea: number }
-const opts: Opts = { preset: /Android|iPhone|iPad/.test(navigator.userAgent) ? 'medium' : 'high', brightness: 1, weatherFx: true, wakes: true, volume: 0.6, scale: 1, encySea: 0 };
+interface Opts { preset: string; brightness: number; weatherFx: boolean; wakes: boolean; water: boolean; shadows: boolean; volume: number; scale: number; /** wind force of the sea in the encyclopedia, 0 for calm */ encySea: number }
+const opts: Opts = { preset: /Android|iPhone|iPad/.test(navigator.userAgent) ? 'medium' : 'high', brightness: 1, weatherFx: true, wakes: true, water: true, shadows: true, volume: 0.6, scale: 1, encySea: 0 };
 try { Object.assign(opts, JSON.parse(localStorage.getItem('sailor.opts') ?? '{}')); } catch { /* private mode: defaults are fine */ }
-const quality = (): Quality => ({ ...QUALITY[opts.preset] ?? QUALITY.high, brightness: opts.brightness, weatherFx: opts.weatherFx, wakes: opts.wakes && QUALITY[opts.preset]?.wakes !== false });
+const quality = (): Quality => ({ ...QUALITY[opts.preset] ?? QUALITY.high, brightness: opts.brightness, weatherFx: opts.weatherFx, wakes: opts.wakes, water: opts.water, shadow: opts.shadows ? (QUALITY[opts.preset] ?? QUALITY.high).shadow : 0 });
 document.documentElement.style.setProperty('--s', String(opts.scale));
 
 const view = new View($('#gl') as HTMLCanvasElement, quality()), hud = new Hud($('#hud') as HTMLCanvasElement), snd = new Sound(), room = new Showroom(view.r, view.sea.tex);
 const keepOpts = () => { try { localStorage.setItem('sailor.opts', JSON.stringify(opts)); } catch { /* not persisted */ } };
 const SEAS = ['Calm', 'Light air', 'Light breeze', 'Gentle breeze', 'Moderate breeze', 'Fresh breeze', 'Strong breeze', 'Near gale', 'Gale', 'Severe gale'], wave = (f: number) => seaway(f, 0).hs.toFixed(1);
-if (!SEAS[opts.encySea]) opts.encySea = 0; const encySea = () => room.sea(opts.encySea || null, 35); encySea(); room.onSea = (f) => { opts.encySea = f; keepOpts(); };
+if (!SEAS[opts.encySea]) opts.encySea = 0; const encySea = () => room.sea(opts.encySea || null, 35); encySea(); room.options(opts); room.onSea = (f) => { opts.encySea = f; keepOpts(); };
 snd.vol = opts.volume;
 // The encyclopedia is heard from close by, with no wait for the sound to arrive.
 room.ear = (k, size) => { if (k === 'gun') snd.gun(size, 120, true); else if (k === 'splash') snd.splash(size, 500); else if (k === 'missile') snd.missile(size, 120, true); else if (k === 'blast') snd.boom(size, 120, true); else snd.tube(); };
@@ -76,7 +77,7 @@ const click = (el: ParentNode, q: string, f: (e: Event) => void) => $(q, el).add
 let menuShip = '';
 /** A different ship steams past the main menu every time. */
 const menuBattle = (): Setup => {
-  const ids = Object.keys(SHIPS).filter((k) => k !== menuShip && SHIPS[k].type !== 'AK'), c = SHIPS[(menuShip = ids[Math.floor(Math.random() * ids.length)])], n = seedNow();
+  const ids = Object.keys(SHIPS).filter((k) => k !== menuShip && SHIPS[k].type !== 'AK' && !madeUp(k)), c = SHIPS[(menuShip = ids[Math.floor(Math.random() * ids.length)])], n = seedNow();
   return { title: '', seed: n, hour: 7 + Math.random() * 10, moon: 0.6, weather: makeWeather((['clear', 'partly', 'partly', 'overcast'] as WeatherKind[])[n % 4], 2 + (n % 3), n % 6), depth: 3500, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: (50 + (n % 50)) * DEG, ai: true, speed: c.speed * 0.7 }] };
 };
 
@@ -100,7 +101,7 @@ function battles() {
   const p = h(`<div class="page"><div class="bar"><h2>Battle</h2><button id="back">Back</button></div><div class="scroll"><div class="cards"></div><h2 style="margin:1.2em 0 .6em">Custom battle</h2><div class="form"></div><button id="go" class="on" style="margin-top:1.2em;padding:.7em 2em">Start custom battle</button></div></div>`);
   let era = ''; for (const b of BRIEFS) { const e = b.era ?? 'Second World War'; if (e !== era) { era = e; $('.cards', p).append(h(`<h3 class="era">${e}</h3>`)); } const c = h(`<button class="card"><b>${b.title}</b><i>You command: ${b.make(1).ships.find((q) => q.ai === false)?.name ?? SHIPS[b.player].name}</i><span>${b.text}</span></button>`); c.addEventListener('click', () => { snd.start(); play(b); }); $('.cards', p).append(c); }
   const mine = saved(); if (mine.length) $('.cards', p).append(h('<h3 class="era">Your missions</h3>')); mine.forEach((q, i) => { const c = h('<div class="mine"><button class="card"><b></b><i></i><span></span></button><div class="row"><button class="ee">Edit</button><button class="dd">Delete</button></div></div>'); $('b', c).textContent = q.title; $('i', c).textContent = `You command: ${q.ships[q.you].name || SHIPS[q.ships[q.you].cls].name}`; $('span', c).textContent = q.text; click(c, '.card', () => play(asBrief(q))); click(c, '.ee', () => editor(q, i)); click(c, '.dd', () => { const b = $('.dd', c); if (b.textContent === 'Delete') b.textContent = 'Really delete?'; else { removeSaved(i); battles(); } }); $('.cards', p).append(c); });
-  const S = Object.values(SHIPS), sl = (id: string, label: string, o: [string, string][], v: string) => `<label>${label}<select id="${id}">${o.map(([a, t]) => `<option value="${a}"${a === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`, ships = [...S].sort(byName).map((s): [string, string] => [s.id, listName(s)]);
+  const S = Object.values(SHIPS), one = ([a, t]: [string, string], v: string) => `<option value="${a}"${a === v ? ' selected' : ''}>${t}</option>`, sl = (id: string, label: string, o: [string, string][], v: string) => `<label>${label}<select id="${id}">${o.filter(([a]) => !madeUp(a)).map((q) => one(q, v)).join('')}${o.some(([a]) => madeUp(a)) ? `<optgroup label="Fiction">${o.filter(([a]) => madeUp(a)).map((q) => one(q, v)).join('')}</optgroup>` : ''}</select></label>`, ships = [...S].sort(byName).map((s): [string, string] => [s.id, listName(s)]);
   $('.form', p).innerHTML = sl('me', 'Your ship', ships, 'iowa') + sl('foe', 'Enemy ship', ships, 'bismarck') + sl('n', 'Number of enemies', ['1', '2', '3', '4'].map((n) => [n, n]), '1') + sl('rng', 'Starting range', [['3000', '3 km'], ['8000', '8 km'], ['15000', '15 km'], ['25000', '25 km'], ['35000', '35 km']], '15000') + sl('wx', 'Weather', WEATHER_KINDS.map((k) => [k, k[0].toUpperCase() + k.slice(1)]), 'partly') + sl('bf', 'Wind (Beaufort)', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => [String(n), String(n)]), '4') + sl('hr', 'Time of day', [['5.8', 'Dawn'], ['10', 'Morning'], ['14', 'Afternoon'], ['18.2', 'Dusk'], ['23.5', 'Night']], '14') + sl('dp', 'Sea depth', [['40', 'Coastal, 40 m'], ['200', 'Shelf, 200 m'], ['3000', 'Deep ocean']], '3000');
   const val = (i: string) => ($('#' + i, p) as HTMLSelectElement).value;
   click(p, '#go', () => { const v = { me: val('me'), foe: val('foe'), n: +val('n'), rng: +val('rng'), wx: val('wx') as WeatherKind, bf: +val('bf'), hr: +val('hr'), dp: +val('dp') }; play({ id: 'custom', title: 'Custom battle', text: '', player: v.me, make: (seed) => { const a = (seed % 360) * DEG; return { title: 'Custom battle', seed, hour: v.hr, moon: 0.6, weather: makeWeather(v.wx, v.bf, (seed % 97) / 15), depth: v.dp, ships: [{ cls: v.me, side: 0, x: 0, y: 0, hdg: a + 0.6, ai: false }, ...Array.from({ length: v.n }, (_, i) => ({ cls: v.foe, name: v.n > 1 ? `${SHIPS[v.foe].name} ${i + 1}` : undefined, side: 1, x: Math.sin(a) * v.rng + i * 1200, y: Math.cos(a) * v.rng + i * 700, hdg: a + Math.PI - 0.5, depth: SHIPS[v.foe].type === 'SS' ? 12 : 0, speed: SHIPS[v.foe].type === 'SS' ? 4 : undefined }))] }; } }); });
@@ -109,13 +110,15 @@ function battles() {
 function options() {
   const p = h(`<div class="page"><div class="bar"><h2>Options</h2><button id="back">Done</button></div><div class="scroll"><div class="form">
     <label>Graphics quality<select id="preset">${Object.keys(QUALITY).map((k) => `<option${k === opts.preset ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
-    <label>Wakes<select id="wakes"><option value="1">On</option><option value="0"${opts.wakes ? '' : ' selected'}>Off</option></select></label>
+    <label>Realistic water<select id="water"><option value="1">On</option><option value="0"${opts.water ? '' : ' selected'}>Off, flat blue</option></select></label>
+    <label>Shadows<select id="shadows"><option value="1">On</option><option value="0"${opts.shadows ? '' : ' selected'}>Off</option></select></label>
+    <label>Ship wakes<select id="wakes"><option value="1">On</option><option value="0"${opts.wakes ? '' : ' selected'}>Off</option></select></label>
     <label>Rain and snow effects<select id="fx"><option value="1">On</option><option value="0"${opts.weatherFx ? '' : ' selected'}>Off</option></select></label>
     <label>Encyclopedia sea state<select id="sea">${SEAS.map((n, i) => `<option value="${i}"${i === opts.encySea ? ' selected' : ''}>${n}${i ? `, force ${i}, waves ${wave(i)} m` : ''}</option>`).join('')}</select></label>
     <label>Brightness<input id="br" type="range" min="0.7" max="1.8" step="0.05" value="${opts.brightness}"></label>
     <label>Sound volume<input id="vol" type="range" min="0" max="1" step="0.05" value="${opts.volume}"></label>
     <label>Interface size<input id="sc" type="range" min="0.8" max="1.4" step="0.05" value="${opts.scale}"></label></div></div></div>`);
-  p.addEventListener('input', () => { opts.preset = ($('#preset', p) as HTMLSelectElement).value; opts.wakes = ($('#wakes', p) as HTMLSelectElement).value === '1'; opts.weatherFx = ($('#fx', p) as HTMLSelectElement).value === '1'; opts.brightness = +($('#br', p) as HTMLInputElement).value; opts.volume = +($('#vol', p) as HTMLInputElement).value; opts.scale = +($('#sc', p) as HTMLInputElement).value; snd.setVol(opts.volume); document.documentElement.style.setProperty('--s', String(opts.scale)); view.setQuality(quality()); const sea = +($('#sea', p) as HTMLSelectElement).value; if (sea !== opts.encySea) { opts.encySea = sea; encySea(); } keepOpts(); });
+  p.addEventListener('input', () => { opts.preset = ($('#preset', p) as HTMLSelectElement).value; opts.wakes = ($('#wakes', p) as HTMLSelectElement).value === '1'; opts.water = ($('#water', p) as HTMLSelectElement).value === '1'; opts.shadows = ($('#shadows', p) as HTMLSelectElement).value === '1'; room.options(opts); opts.weatherFx = ($('#fx', p) as HTMLSelectElement).value === '1'; opts.brightness = +($('#br', p) as HTMLInputElement).value; opts.volume = +($('#vol', p) as HTMLInputElement).value; opts.scale = +($('#sc', p) as HTMLInputElement).value; snd.setVol(opts.volume); document.documentElement.style.setProperty('--s', String(opts.scale)); view.setQuality(quality()); const sea = +($('#sea', p) as HTMLSelectElement).value; if (sea !== opts.encySea) { opts.encySea = sea; encySea(); } keepOpts(); });
   click(p, '#back', menu); show(p);
 }
 const ency = new Ency(room, { menu, tick: () => { snd.start(); snd.click(); }, show: (e) => show(e), drive: (id) => drive(id) });

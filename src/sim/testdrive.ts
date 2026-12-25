@@ -1,3 +1,4 @@
+import { madeUp } from './unbuilt.ts';
 import { SHIPS } from './ships.ts';
 import type { ShipClass } from './shipdef.ts';
 import { WEAPONS } from './weapons.ts';
@@ -22,7 +23,7 @@ function reach(c: ShipClass) {
 }
 /** Fighters, bombers and patrol aircraft of the time, going round in circles out of reach and in it. */
 function planes(me: ShipClass, rng: Rng, near: number): Drone[] {
-  if (me.year < 1914) return []; const all = Object.values(PLANES).filter((p) => !p.float), was = (p: PlaneType) => p.year ?? (p.kind === 'prop' ? 1942 : 1975), sam = Math.max(0, ...me.mounts.map((m) => { const q = WEAPONS[m.w]; return q.kind === 'msl' && q.role === 'sam' ? q.range : 0; })), used = new Set<string>(), out: Drone[] = [];
+  if (me.year < 1914) return []; const all = Object.values(PLANES).filter((p) => !p.float && !madeUp(p.id, true)), was = (p: PlaneType) => p.year ?? (p.kind === 'prop' ? 1942 : 1975), sam = Math.max(0, ...me.mounts.map((m) => { const q = WEAPONS[m.w]; return q.kind === 'msl' && q.role === 'sam' ? q.range : 0; })), used = new Set<string>(), out: Drone[] = [];
   const kinds: [(p: PlaneType) => boolean, number, number][] = [[(p) => p.guns > 0 && p.hp <= 1.4 && p.kind !== 'helo', 3, 2500], [(p) => p.kind === 'helo', 1, 300], [(p) => !!p.heavy, 1, 4200], [(p) => p.loads.some((l) => l.role === 'strike') && p.kind !== 'helo' && !p.heavy, 3, 1200], [(p) => p.loads.some((l) => l.role === 'asw' || l.role === 'scout') && p.kind !== 'helo', 1, 700]];
   kinds.forEach(([ok, n, z], i) => {
     for (const span of [5, 10, 20]) { const l = all.filter((p) => ok(p) && !used.has(p.id) && Math.abs(was(p) - me.year) <= span), o = l.filter((p) => (p.nation as string) !== me.nation), q = o.length ? o : l; if (!q.length) continue; const p = q[Math.floor(rng.next() * q.length)], a = rng.next() * 6.283, d = i < 3 ? 3000 + i * 1800 : Math.max(9000, Math.min(sam * 0.6, 45000), near * 0.5); used.add(p.id); out.push({ type: p.id, n, x: Math.sin(a) * d, y: Math.cos(a) * d, r: p.kind === 'jet' ? 2600 : p.kind === 'helo' ? 500 : 1300, z }); return; }
@@ -31,7 +32,7 @@ function planes(me: ShipClass, rng: Rng, near: number): Drone[] {
 }
 export function testDrive(id: string, seed: number): Setup {
   const me = SHIPS[id], rng = new Rng(seed), sub = me.type === 'SS', { near, far } = reach(me), lo = sub ? 2200 : clamp(near * 0.2, 1500, 4000), hi = sub ? 9000 : clamp(near * 0.85, 5000, 24000);
-  const all = Object.values(SHIPS), used = new Set([id]), ships: Setup['ships'] = [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, speed: 0, ai: false, fuel: 1 }];
+  const all = Object.values(SHIPS).filter((c) => !madeUp(c.id)), used = new Set([id]), ships: Setup['ships'] = [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, speed: 0, ai: false, fuel: 1 }];
   const find = (types: ShipClass['type'][]) => {
     for (const span of [8, 16, 30, 60]) for (const t of types) { const ok = all.filter((c) => c.type === t && !used.has(c.id) && Math.abs(c.year - me.year) <= span), other = ok.filter((c) => c.nation !== me.nation), l = other.length ? other : ok; if (l.length) return l[Math.floor(rng.next() * l.length)]; }
     return null;

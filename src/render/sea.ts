@@ -31,12 +31,16 @@ export class Sea {
     this.tex = seaTexture();
     this.mat = new THREE.ShaderMaterial({
       depthWrite: false, depthTest: false,
-      uniforms: { t: { value: this.tex }, off: { value: TILES.map(() => new THREE.Vector4()) }, size: { value: new THREE.Vector2() }, wind: { value: 4 }, rot: { value: new THREE.Vector2(1, 0) }, sun: { value: new THREE.Vector3(0.4, 0.3, 0.8) }, sunC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, sky: { value: new THREE.Color() }, shallow: { value: 0 }, cloud: { value: 0 }, mpp: { value: 1 }, /** trains of rollers: wave number east and north, phase at the middle of the picture, height */ sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, hs: { value: 1 }, rip: { value: 1 }, blown: { value: 0 } },
+      uniforms: { t: { value: this.tex }, off: { value: TILES.map(() => new THREE.Vector4()) }, size: { value: new THREE.Vector2() }, wind: { value: 4 }, rot: { value: new THREE.Vector2(1, 0) }, sun: { value: new THREE.Vector3(0.4, 0.3, 0.8) }, sunC: { value: new THREE.Color() }, amb: { value: new THREE.Color() }, sky: { value: new THREE.Color() }, shallow: { value: 0 }, cloud: { value: 0 }, mpp: { value: 1 }, /** trains of rollers: wave number east and north, phase at the middle of the picture, height */ sw: { value: [0, 1, 2, 3, 4].map(() => new THREE.Vector4()) }, hs: { value: 1 }, rip: { value: 1 }, blown: { value: 0 }, plain: { value: 0 } },
       vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=vec4(position.xy,1.,1.);}',
-      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec4 off[5];uniform vec2 size,rot;uniform float wind,shallow,cloud,mpp,hs,rip,blown;uniform vec4 sw[5];uniform vec3 sun,sunC,amb,sky;varying vec2 v;
+      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec4 off[5];uniform vec2 size,rot;uniform float wind,shallow,cloud,mpp,hs,rip,blown,plain;uniform vec4 sw[5];uniform vec3 sun,sunC,amb,sky;varying vec2 v;
       vec2 W(vec2 p){return vec2(p.x*rot.x+p.y*rot.y,-p.x*rot.y+p.y*rot.x);}
       vec4 S(vec2 u){return texture2D(t,u);}
-      void main(){vec2 p=W(v*size);float w=clamp(wind/9.,0.05,1.3);
+      void main(){if(plain>.5){gl_FragColor=vec4(mix(vec3(.018,.085,.145),vec3(.03,.21,.25),shallow)*(amb+sunC*max(0.,sun.z)*.8),1.);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        return;}
+        vec2 p=W(v*size);float w=clamp(wind/9.,0.05,1.3);
         vec2 Q=vec2(1.,.5);vec4 a=S(off[0].xy+p*Q/38.),a2=S(off[0].zw-p.yx/61.),b=S(off[1].xy+p*Q/131.),b2=S(off[1].zw+p/203.+.3),c=S(off[2].xy+p/467.),d=S(off[3].xy+p/1900.),e=S(off[4].xy+p/9400.);
         float gust=.65+.7*d.a;
         // Rollers, the same ones the ships ride over, bent a little so that no crest is ruled with a straight edge.

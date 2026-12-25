@@ -1,7 +1,7 @@
-import { planeFate, shipFate } from '../sim/unbuilt.ts';
+import { madeUp, planeFate, shipFate } from '../sim/unbuilt.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import { batchOf } from '../sim/batches.ts';
-import { FACETS, SORTS, fits, sortOfShip, valuesOf } from './facets.ts';
+import { FACETS, SORTS, FICTION, fits, sortOfShip, valuesOf } from './facets.ts';
 import { className } from '../sim/classnames.ts';
 import { byName, listName } from '../sim/listing.ts';
 import { PLANES, type PlaneType } from '../sim/planedefs.ts';
@@ -39,7 +39,8 @@ let wide = false;
 /** The further filters are open. */
 let deep = false;
 const bare = (e: Entry) => (e.kind === 'Ships' ? e.id : e.id.slice(2));
-export const matches = (f: Choice, skip?: string) => ENTRIES.filter((e) => (['kind', 'era', 'nation', 'type'] as Key[]).every((k) => k === skip || !f[k] || e[k] === f[k]) && (!f.from || (e.last ?? e.year) >= f.from) && (!f.to || (e.year > 0 && e.year <= f.to)) && f.q.toLowerCase().split(/\s+/).every((t) => e.find.includes(t)) && Object.entries(f.more ?? {}).every(([k, v]) => { if (!v || k === skip) return true; const q = FACETS[e.kind]?.find((x) => x.key === k); return !q || fits(e.kind, q, bare(e), v); }));
+const fiction = (e: Entry) => (e.kind === 'Ships' || e.kind === 'Aircraft') && madeUp(bare(e), e.kind === 'Aircraft');
+export const matches = (f: Choice, skip?: string) => ENTRIES.filter((e) => (skip === 'fate' || fiction(e) === (f.more?.fate === FICTION)) && (['kind', 'era', 'nation', 'type'] as Key[]).every((k) => k === skip || !f[k] || e[k] === f[k]) && (!f.from || (e.last ?? e.year) >= f.from) && (!f.to || (e.year > 0 && e.year <= f.to)) && f.q.toLowerCase().split(/\s+/).every((t) => e.find.includes(t)) && Object.entries(f.more ?? {}).every(([k, v]) => { if (!v || k === skip) return true; const q = FACETS[e.kind]?.find((x) => x.key === k); return !q || fits(e.kind, q, bare(e), v); }));
 const clear = () => { pick.era = pick.nation = pick.type = pick.q = ''; pick.from = pick.to = 0; pick.more = {}; };
 const narrowed = () => !!(pick.era || pick.nation || pick.type || pick.q || pick.from || pick.to || Object.values(pick.more).some(Boolean));
 
