@@ -2129,7 +2129,7 @@ la_sealance adcap -1 sealance -1 harpoonsub -1 tasmcap -1
 va_block3 adcap -1 mstvpt -1
 va_block5 adcap -1 mstvpt -2
 ohio_d5 adcap -1 tridentd5 -1
-ohio_ssgn adcap -1 tasmcap -1
+ohio_ssgn adcap -1 tasm7 -1
 jimmycarter adcap -1 harpoonsub -1
 sturgeon_long mk48 -1 harpoonsub -1 subroc -1
 lipscomb mk48 -1 harpoonsub -1 subroc -1
@@ -2209,8 +2209,8 @@ tcg_saldiray g7e4 -1 g7e1 -1 de105u 1 de20sub 1
 ro_delfinul it53s -2 it100s 1
 hswms_sjolejonet se53s -3 uk40sub 2
 su_canvasbag ru5356 -2
-su_twincyl ru5356 -2 ssn3s 2
-su_longbin ru5356 -2 ssn3s 4
+su_twincyl ru5356 -2 ssn3c 2
+su_longbin ru5356 -2 ssn3f 1
 su_zulu5 ru5356 -1 r11fm -1
 su_golf1 ru5356 -2 r13 -1
 su_yankee2 ru533n -1 test71 -1 r31 -1

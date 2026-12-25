@@ -106,19 +106,19 @@ export class Sea {
 /** Kelvin wake, evaluated from the classical stationary-phase solution in ship coordinates. */
 export function kelvinMaterial(tex: THREE.Texture) {
   return new THREE.ShaderMaterial({
-    ...LAID, uniforms: { v: { value: 10 }, len: { value: 600 }, B: { value: 20 }, L: { value: 200 }, light: { value: new THREE.Color(1, 1, 1) }, curve: { value: 0 }, t: { value: tex }, mpp: { value: 1 }, k: { value: 1 } },
+    ...LAID, uniforms: { v: { value: 10 }, len: { value: 600 }, B: { value: 20 }, L: { value: 200 }, light: { value: new THREE.Color(1, 1, 1) }, curve: { value: 0 }, t: { value: tex }, mpp: { value: 1 }, k: { value: 1 }, /** metres run: the crests go along with the ship, the foam and the unevenness stay in the water and drop astern */ run: { value: 0 } },
     vertexShader: 'uniform float len,curve;varying vec2 q;void main(){q=vec2(-position.x*len,position.y*len*.42);vec2 p=vec2(-q.x,q.y+curve*q.x*q.x*.5);gl_Position=projectionMatrix*modelViewMatrix*vec4(p,0.05,1.);}',
-    fragmentShader: `precision highp float;uniform float v,len,B,L,mpp,k;uniform vec3 light;uniform sampler2D t;varying vec2 q;
-    void main(){float X=q.x+.001,Y=abs(q.y)+.02,D=X*X-8.*Y*Y;float g=9.81/(v*v);float lam=6.283/g;
+    fragmentShader: `precision highp float;uniform float v,len,B,L,mpp,k,run;uniform vec3 light;uniform sampler2D t;varying vec2 q;
+    void main(){vec2 w=vec2(q.x-mod(run,49910.),q.y);float X=q.x+.001,Y=abs(q.y)+.02,D=X*X-8.*Y*Y;float g=9.81/(v*v);float lam=6.283/g;
       float edge=Y/(X*.3536);if(edge>1.12||X<.5)discard;float s=sqrt(max(D,0.));float a=0.,foam=0.;
       float t1=(X-s)/(4.*Y),t2=(X+s)/(4.*Y);
-      float p1=g*sqrt(1.+t1*t1)*(X+Y*t1),p2=g*sqrt(1.+t2*t2)*(X+Y*t2);
-      float near=smoothstep(.60,.97,edge)*smoothstep(1.12,.98,edge)*(.45+1.1*texture2D(t,q/310.).a);
+      float jog=(texture2D(t,w/70.).a-.5)*1.5;float p1=g*sqrt(1.+t1*t1)*(X+Y*t1),p2=g*sqrt(1.+t2*t2)*(X+Y*t2)+jog;
+      float near=smoothstep(.60,.97,edge)*smoothstep(1.12,.98,edge)*(.45+1.1*texture2D(t,w/310.).a)*(.62+.76*texture2D(t,w/62.).a);
       float dl=6.283/(g*(1.+t2*t2));
       a+=cos(p2)*near*1.15*smoothstep(mpp*1.5,mpp*4.,dl);a+=cos(p1)*.34*smoothstep(1.05,.5,edge)*smoothstep(mpp*1.5,mpp*4.,lam);
       float fade=(1.+.8*smoothstep(L*.6,0.,X))/sqrt(1.+X/(L*.55))*smoothstep(len,len*.35,X)*smoothstep(0.,B*.6,X);
       a*=fade*smoothstep(2.5,11.,v)*k;
-      float n=texture2D(t,q/23.).a,n2=texture2D(t,q/7.).a;
+      float n=texture2D(t,w/23.).a,n2=texture2D(t,w/7.).a;
       foam=smoothstep(.86,.98,edge)*smoothstep(1.08,1.,edge)*smoothstep(L*1.1,0.,X)*smoothstep(.40,.62,n*.6+n2*.4+.12*cos(p2))*smoothstep(4.,13.,v)*k;
       float hi=max(a,0.),lo=max(-a,0.);float al=clamp(hi*.26+lo*.30+foam*.8,0.,.9);vec3 c=mix(mix(vec3(.004,.02,.03),vec3(.42,.52,.55),step(0.,a)),vec3(.8,.86,.88),clamp(foam*1.2,0.,1.))*light;
       gl_FragColor=vec4(c,al);

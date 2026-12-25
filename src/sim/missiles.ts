@@ -1,3 +1,4 @@
+import { liftOf, liftRate } from './elevation.ts';
 import { guard } from './airguard.ts';
 import { fired, mayShoot, struck } from './score.ts';
 import type { Ship, World } from './world.ts';
@@ -46,11 +47,11 @@ export function missileBattery(w: World, s: Ship, bi: number) {
   const below = s.depth > 2, wet = below && (DRY.test(mw.id) || !(s.cls.maxDepth && s.depth < 60 && s.spd < 9 && mw.role !== 'sam')), brg = bearing(s.x, s.y, tx, ty);
   b.wait = Math.max(0, b.wait - DT); let ready = false;
   for (const mi of def.mounts) {
-    const m = s.mounts[mi], md = s.cls.mounts[mi]; m.load = s.magFlooded ? Math.max(1, m.load) : Math.max(0, m.load - DT); m.recoil = Math.max(0, m.recoil - DT * 0.35);
+    const m = s.mounts[mi], md = s.cls.mounts[mi]; m.load = s.magFlooded ? Math.max(1, m.load) : Math.max(0, m.load - DT); if (mw.id === 'regulus' && s.depth > 2) m.load = Math.max(m.load, 60); /* struck down into the hangar before she dives, and run out again when she is up */ m.recoil = Math.max(0, m.recoil - DT * 0.35);
     if (m.hp <= 0) { m.onTarget = false; continue; }
     const face = md.face * DEG, want = tx || ty ? wrap(brg - s.hdg) : (md.stow ?? md.face) * DEG;
     if (mw.train) { const off = clamp(wrap(want - face), -md.arc * DEG, md.arc * DEG), cur = approach(wrap(m.brg - face), off, mw.train * DEG * DT); m.brg = wrap(face + cur); m.elev = approach(m.elev, ok ? 35 : 0, 25 * DT); m.onTarget = ok && Math.abs(wrap(want - m.brg)) < 0.12; }
-    else { if (mw.raise) m.elev = approach(m.elev, ok && (b.salvo > 0 || w.t - b.lastFire < 6) ? 35 : 0, 9 * DT); m.onTarget = ok && (!mw.raise || m.elev > 34) && (mw.launcher === 'vls' || mw.launcher === 'tube' || Math.abs(wrap(want - face)) <= md.arc * DEG + 0.01); }
+    else { if (mw.raise) m.elev = approach(m.elev, ok && !wet && (b.salvo > 0 || w.t - b.lastFire < 6) ? liftOf(mw) : 0, liftRate(mw) * DT); m.onTarget = ok && (!mw.raise || m.elev > liftOf(mw) - 1) && (mw.launcher === 'vls' || mw.launcher === 'tube' || Math.abs(wrap(want - face)) <= md.arc * DEG + 0.01); }
     const hats = hatsOf(s.cls, md), idle = b.salvo <= 0 || !m.onTarget || m.ammo <= 0 || wet; if (hats && idle && w.t - b.lastFire > 3) m.open = Math.max(0, m.open - DT / 3); const lids = !hats && mw.launcher === 'vls' && !!CELLS[s.cls.mounts[mi].w];
     /* the lid over the next cell swings up just before the shot */ if (lids) { if (idle || ready) { if (idle && w.t - b.lastFire > 1.2) m.open = Math.max(0, m.open - DT); if (!idle) continue; } else if (m.load < 0.8 && b.wait < 0.8) { ready = true; const own = s.cls.mounts[mi].w, l = lidOf(own, (md.rounds ?? (WEAPONS[own] as Missile).rounds) - m.ammo); if (m.cell !== l) { m.cell = l; m.open = 0; } m.open = Math.min(1, m.open + DT / 0.6); if (m.open < 1) continue; } }
     if (idle || m.load > 0 || b.wait > 0) continue;

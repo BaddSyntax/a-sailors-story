@@ -41,12 +41,12 @@ export function plateGeo(q: Lift, look: { col: V3; kind: number }) { const g = n
 
 /** The corner of the deck that stays beside a lift with a cut corner: the well is cleared as a rectangle, and this fills what the lift does not take. */
 export function cornerGeo(q: Lift, look: { col: V3; kind: number }) { const g = new Geo(), st = shade(look.col, 0.8), s = Math.sign(q.y), i = Math.abs(q.y) - q.w / 2 - 0.04, b = q.x + q.l / 2, a = b - q.cut!, r: P2[] = [[a, s * i], [b, s * i], [b, s * (i + q.w * 0.72)], [a, s * (i + q.w * 0.4)]]; g.prism(s > 0 ? r : r.reverse(), -1, 0, st, look.col, look.kind); g.prism(s > 0 ? r : r, -1.03, -1, st, st, K.STEEL); return g; }
-export interface Bay { /** inside of the hangar, seen only from inside */ hall: Geo; /** steel around the doors: frames, sills, rails */ steel: Geo; /** boxes that are always open */ cuts: [V3, V3][]; /** clear width to either side of the hangar */ wall: number }
+export interface Bay { /** inside of the hangar, seen only from inside */ hall: Geo; /** steel around the doors: frames, sills, rails */ steel: Geo; /** boxes that are always open */ cuts: [V3, V3][]; /** which of them is the door to each lift at the edge */ gates: number[]; /** clear width to either side of the hangar */ wall: number }
 const HALL = hex(0xa9b1b0), FLOOR = hex(0x565e61), ROOF = hex(0x8d9696), LAMP: V3 = [2.2, 2.15, 1.95];
 const cache = new Map<string, Bay>();
 export function bayOf(c: ShipClass, sp: DeckSpec, h: Geo): Bay { let b = cache.get(c.id); if (!b) cache.set(c.id, (b = make(c, sp, h))); return b; }
 function make(c: ShipClass, sp: DeckSpec, h: Geo): Bay {
-  const H = sp.hangar, hall = new Geo(), steel = new Geo(), z0 = H.z, z1 = roofOf(sp), cuts: [V3, V3][] = [], edge = sp.lifts.filter((q) => overSide(sp, q)), well = sp.lifts.filter((q) => q.door === undefined && !overSide(sp, q));
+  const H = sp.hangar, hall = new Geo(), steel = new Geo(), z0 = H.z, z1 = roofOf(sp), cuts: [V3, V3][] = [], gates: number[] = [], edge = sp.lifts.filter((q) => overSide(sp, q)), well = sp.lifts.filter((q) => q.door === undefined && !overSide(sp, q));
   const xa = Math.min(H.x0, ...well.map((q) => q.x - q.l / 2 - 0.4), ...edge.map((q) => q.x - q.l / 2 - 2)), xb = Math.max(H.x1, ...well.map((q) => q.x + q.l / 2 + 0.4), ...edge.map((q) => q.x + q.l / 2 + 2)), W = Math.max(H.half + 0.6, ...well.map((q) => Math.abs(q.y) + q.w / 2 + 0.3));
   /* narrower where the hull is */ const lim = (x: number) => { const a = hullAt(c, x), b = hullAt(c, x, true); return Math.max(2, Math.min(W, a.z > z0 + 0.5 ? b.hb + (a.hb - b.hb) * Math.min(1, z0 / a.z) - 0.35 : Math.max(a.hb, W) )); };
   const doors = edge.map((q) => ({ q, s: Math.sign(q.y), ...doorOf(sp, q) })), xs = [...new Set([xa, xb, ...Array.from({ length: 24 }, (_, i) => xa + ((xb - xa) * (i + 0.5)) / 24), ...well.flatMap((q) => [q.x - q.l / 2, q.x + q.l / 2]), ...doors.flatMap((d) => [d.x0, d.x1])].map((v) => +v.toFixed(3)))].sort((a, b) => a - b);
@@ -65,7 +65,7 @@ function make(c: ShipClass, sp: DeckSpec, h: Geo): Bay {
   for (const d of doors) {
     const { q, s, x0, x1, y: ye } = d, zs = [z0 - 0.5, z0 + 0.05, z0 + (d.z1 - z0) * 0.33, z0 + (d.z1 - z0) * 0.67, d.z1, (d.z1 + sp.z) / 2, sp.z - 1.05], cols = [x0 - 0.35, x0, x1, x1 + 0.35, q.x - q.l / 2 - 0.05, q.x + q.l / 2 + 0.05], hits = probe(h, cols.flatMap((x) => zs.map((z): [number, number] => [x, z])));
     /** the ship's side at column i, height k: the outermost plating that does not lie beyond the edge of the deck */ const at = (i: number, k: number, max = ye + 0.3) => hits[i * zs.length + k].map((o) => ({ ...o, y: o.y * s })).filter((o) => o.y > H.half * 0.7 && o.y < max).sort((a, b) => b.y - a.y)[0], skin = (i: number, k: number) => Math.min(ye, at(i, k)?.y ?? Math.min(ye, W)), tone = at(1, 2)?.c ?? hex(0x8a959c), w = Math.min(W, lim(x0), lim(x1)), st = shade(tone, 0.92);
-    cuts.push([[x0, Math.min(s * (w - 1.2), s * (ye + 0.1)), z0 - 0.02], [x1, Math.max(s * (w - 1.2), s * (ye + 0.1)), d.z1]]);
+    gates.push(cuts.length); cuts.push([[x0, Math.min(s * (w - 1.2), s * (ye + 0.1)), z0 - 0.02], [x1, Math.max(s * (w - 1.2), s * (ye + 0.1)), d.z1]]);
     const V = (i: number, k: number, o = 0): V3 => [cols[i], s * (skin(i, k) + o), zs[k]], IN: V3 = [q.x, s * w, z0 + 2];
     for (const i of [1, 2]) for (let k = 1; k < 4; k++) face(steel, [cols[i], s * w, zs[k]], [cols[i], s * w, zs[k + 1]], V(i, k + 1), V(i, k), IN, st); face(steel, [x0, s * w, d.z1], [x1, s * w, d.z1], V(2, 4), V(1, 4), IN, st);
     // Floor of the doorway, out to where the plate comes down.
@@ -80,7 +80,7 @@ function make(c: ShipClass, sp: DeckSpec, h: Geo): Bay {
       cuts.push([[q.x - q.l / 2, Math.min(s * (ye - 0.02), s * (ye + q.w)), z0 - 0.5], [q.x + q.l / 2, Math.max(s * (ye - 0.02), s * (ye + q.w)), sp.z + 0.3]]); for (const i of [4, 5]) for (let k = 0; k + 1 < zs.length; k++) face(steel, [cols[i], s * (ye - 0.05), zs[k]], [cols[i], s * (ye - 0.05), zs[k + 1]], [cols[i], s * far(i, k + 1), zs[k + 1]], [cols[i], s * far(i, k), zs[k]], [q.x, s * ye, z0 + 1], st); const O: V3 = [q.x, s * (ye + 5), z0 + 3], B = (u: number, v: number, lo: number, hi: number) => face(steel, [u, s * (ye - 0.04), lo], [v, s * (ye - 0.04), lo], [v, s * (ye - 0.04), hi], [u, s * (ye - 0.04), hi], O, tone); B(cols[4], x0, z0 - 0.5, d.z1); B(x1, cols[5], z0 - 0.5, d.z1); B(cols[4], cols[5], d.z1, sp.z - 1); face(steel, [cols[4], s * (ye - 0.05), z0 - 0.48], [cols[5], s * (ye - 0.05), z0 - 0.48], [cols[5], s * far(5, 0), z0 - 0.48], [cols[4], s * far(4, 0), z0 - 0.48], O, st);
     }
   }
-  return { hall, steel, cuts, wall: W };
+  return { hall, steel, cuts, gates, wall: W };
 }
 /** Light in the hangar comes from its own lamps. */
 export function hallMaterial() { const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.FrontSide }); m.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.15;'); }; return m; }

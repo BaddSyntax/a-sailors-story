@@ -14,7 +14,7 @@ import type { DepthCharge, Gun, Missile, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { windMs } from './weather.ts';
-import { canLand, deckStep, deckTick, jumps, trap } from './deck.ts';
+import { swift, canLand, deckStep, deckTick, jumps, trap } from './deck.ts';
 import { deckBurns } from './fires.ts';
 import type { DeckPlane } from './deck.ts';
 import { fetch, floatStep, waterside } from './floats.ts';
@@ -64,7 +64,7 @@ export function redirect(w: World, f: Flight, tgt: { id?: number; x: number; y: 
 export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0 && !f.strip) { const l = w.ships[f.home].landing; if (f.lift && l) { const n = Math.max(0, f.lift.men - f.lift.per * (f.size - f.left)); l.hold += n; f.lift.men -= n; } const g = air(w.ships[f.home], f.type); if (g) { g.ready += f.left; giveBack(w.ships[f.home], PLANES[f.type], 1, f.load.stores, f.left); } f.left = 0; } }
 
 function spawn(w: World, s: Ship, f: Flight, q?: { x: number; y: number; r: number; h: number; v: number }, base = s.deck?.spec.z ?? 0) {
-  const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
+  const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; if (!s.deck || !swift(s.deck)) s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
   w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: q && q.h > 2 ? base + q.h : helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: q && q.h > 2 ? q.v + s.spd : helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0, men: f.lift ? seats(f.lift, slot) : undefined });
   w.events.push({ k: 'takeoff', x: p.x, y: p.y, jet: t.kind === 'jet' });
 }
@@ -219,8 +219,8 @@ function land(w: World, p: Plane, home: Ship) {
   const t = p.type; let h = home; if (h.sunk || h.out || Math.abs(h.list) > 0.15) { const o = w.ships.find((s) => !s.sunk && !s.out && s.side === p.side && s.air.length && (t.kind === 'helo' || s.cls.type === 'CV')); if (o) h = o; else { if (p.fuel < 60) { p.dead = true; w.msg(p.side, `${t.name.replace(/^\S+ /, '')} ditched`, 1); } go(p, home.x + Math.sin(w.t / 60) * 3000, home.y + Math.cos(w.t / 60) * 3000, 500, t.cruise * 0.7); return; } }
   /* in line with an angled deck, wherever it begins */ const L = h.deck?.spec.land, line = (x: number) => (L && L.r ? L.y + (x - L.x) * Math.tan(L.r) : 0), far = (q: number) => -h.cls.L * 0.5 - Math.min(q * 0.5, 2500);
   const afloat = !!t.float && !!h.floats, hover = afloat || !!h.deck && (t.kind === 'helo' || jumps(h.deck, t.id)), side = afloat ? waterside(h) : h.cls.B * 0.5 + 26, ast = hover ? w.toWorld(h, -h.cls.L * 0.5 - 30, side) : w.toWorld(h, -h.cls.L * 0.5 - (t.kind === 'helo' ? 5 : 40), t.kind === 'helo' ? 0 : line(-h.cls.L * 0.5 - 40)), d = Math.hypot(ast.x - p.x, ast.y - p.y);
-  const queue = () => !h.deck || (!w.planes.some((q) => q !== p && !q.dead && q.mode === 'land' && q.until !== -1 && q.flight.home === p.flight.home && /* helicopters have spots of their own on a big deck */ (h.deck!.spec.small || (q.type.kind === 'helo') === (t.kind === 'helo')) && q.fuel < p.fuel && Math.hypot(q.x - h.x, q.y - h.y) < 9000) && (t.kind === 'helo' || canLand(h.deck, t.id, w.t, 15))), mine = d >= 9000 || p.until === -1 || (w.t >= h.nextLand && queue()); if (!mine) { const a = w.t / 40 + p.slot; go(p, h.x + Math.sin(a) * 3500, h.y + Math.cos(a) * 3500, 450 + p.slot * 30, t.cruise * 0.7); return; }
-  if (d < 3500 && p.until !== -1) { p.until = -1; h.nextLand = w.t + (t.kind === 'helo' ? 40 : 28); }
+  const queue = () => !h.deck || (!w.planes.some((q) => q !== p && !q.dead && q.mode === 'land' && q.until !== -1 && q.flight.home === p.flight.home && /* helicopters have spots of their own on a big deck */ (h.deck!.spec.small || (q.type.kind === 'helo') === (t.kind === 'helo')) && q.fuel < p.fuel && Math.hypot(q.x - h.x, q.y - h.y) < 9000) && (t.kind === 'helo' || /* a big deck clears itself while the next one is on its way in */ (swift(h.deck) && !h.deck.planes.some((q) => q.track >= 0 && h.deck!.spec.launch[q.track % 100]?.waist)) || canLand(h.deck, t.id, w.t, 15))), mine = d >= 9000 || p.until === -1 || (w.t >= h.nextLand && queue()); if (!mine) { const a = w.t / 40 + p.slot; go(p, h.x + Math.sin(a) * 3500, h.y + Math.cos(a) * 3500, 450 + p.slot * 30, t.cruise * 0.7); return; }
+  if (d < 3500 && p.until !== -1) { p.until = -1; h.nextLand = w.t + (h.deck && swift(h.deck) ? 38 : t.kind === 'helo' ? 40 : 28); }
   const jump = jumps(h.deck, t.id), slow = t.kind === 'helo' ? 22 : jump ? 38 : t.kind === 'jet' ? 72 : 45; go(p, d > 600 ? w.toWorld(h, far(d), hover ? side : line(far(d))).x : ast.x, d > 600 ? w.toWorld(h, far(d), hover ? side : line(far(d))).y : ast.y, d > 4000 ? 400 : 20 + d * 0.06, d > 5000 ? t.cruise : Math.max(slow, t.cruise * 0.5 * Math.min(1, d / 2500)));
   if (d < (hover ? 70 : 130) || (!hover && Math.hypot(h.x - p.x, h.y - p.y) < h.cls.L * 0.5)) {
     // Waved off when the deck is foul: once round again.

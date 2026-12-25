@@ -29,7 +29,7 @@ export interface Missile {
   /** m/s, cruise and terminal */ speed: number; slow?: number; /** m */ range: number; min: number; /** kg */ warhead: number;
   /** cruise and terminal height, m */ alt: number; term: number; /** seeker range, m */ seek: number; /** highest target, m */ ceil: number;
   tubes: number; reload: number; /** seconds between missiles */ gap: number; rounds: number; launcher: 'vls' | 'arm' | 'box' | 'tube';
-  /** launcher box lifts before firing */ raise?: boolean; /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
+  /** launcher box lifts before firing, to 35 degrees or to this many */ raise?: boolean | number; /** single-shot kill chance under good conditions */ pk: number; /** targets one mount can guide against at once */ channels: number; rcs: number;
   /** torpedo carried */ payload?: string; /** yield in kt of the nuclear version */ nuke?: number;
   /** has its own radar seeker, so it ties up no guidance channel */ active?: boolean; /** speed of the final dash, m/s */ sprint?: number; /** steered by radio from its aircraft */ command?: boolean; /** falls steeply enough to go through decks */ plunge?: boolean; /** goes up out of the air and comes down on a place, not on a ship: warheads, and how far they stray, m */ ballistic?: { rv: number; cep: number }; /** made with a nuclear warhead only */ only?: 'N'; /** lights its rocket under water */ burn?: boolean;
   train: number; icon: string; size: number; engage: number; armor: number; len: number; dia: number;

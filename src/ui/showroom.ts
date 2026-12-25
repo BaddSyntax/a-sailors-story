@@ -1,3 +1,4 @@
+import { AMPH } from '../sim/landing.ts';
 import type { ShipClass } from '../sim/shipdef.ts';
 import { Dipper } from '../render/dipper.ts';
 import { TowShow } from './towshow.ts';
@@ -24,7 +25,7 @@ import type { Stage } from '../render/missile_shapes.ts';
 import { Movers } from '../render/movers.ts';
 import { Wash } from './wash.ts';
 import { HangarView, hasHangar } from '../render/hangarview.ts';
-import { hasWell, wellView } from '../render/welldeck.ts';
+import { HoldView, hasWell, wellView } from '../render/welldeck.ts';
 import type { WellView } from '../render/welldeck.ts';
 import { Pool, above, eye, wet } from './pool.ts';
 import { BowSea, felt, motion, seaway } from '../sim/seaway.ts';
@@ -215,12 +216,12 @@ export class Showroom {
   /** The same for the dock and vehicle deck of a landing ship. */
   get well(): boolean | null { return this.hold ? this.hold.open : null; }
   /** What the button for it says. */
-  get wellName() { const h = this.hold; return h?.names.length && h.open ? `Vehicle deck: ${h.names[h.at]}` : 'Vehicle deck'; }
+  get wellName() { const h = this.hold; return h?.names.length && h.open ? (AMPH[this.m!.c.id] ? `Vehicle deck: ${h.names[h.at]}` : h.names[h.at]) : AMPH[this.m?.c.id ?? ''] ? 'Vehicle deck' : h?.names[0] ?? 'Vehicle deck'; }
   /** Opens the vehicle deck, goes one level down where there are several, or closes it. */
   dig() { const h = this.hold; if (!h) return; const on = h.open; if (h.next()) { if (!on) this.look(true, true); else if (this.goal) this.goal.z = h.focus.z; else this.at.z = h.focus.z; } else this.look(false, true); }
   /** Opens the hangar from above and goes up to it, or closes it again. */
   look(open: boolean, well = false) {
-    const h = well ? this.hold : this.inside, o = well ? this.inside : this.hold; if (!h || h.open === open) return; if (open && o?.open) o.open = false; h.open = open; if (this.land) this.land.root.visible = !(open && well); if (this.air && !this.range?.damaged) this.air.root.visible = !(open && h.focus.flat); if (!open) { this.glide('orbit'); return; }
+    const h = well ? this.hold : this.inside, o = well ? this.inside : this.hold; if (!h || h.open === open) return; if (open && o?.open) o.open = false; h.open = open; if (this.land) this.land.root.visible = !(open && well) || !!AMPH[this.m!.c.id]?.dock?.inside; if (this.air && !this.range?.damaged) this.air.root.visible = !(open && h.focus.flat); if (!open) { this.glide('orbit'); return; }
     const f = h.focus, to = -2.45; let d = (to - this.az) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; this.mode = 'orbit'; this.idle = 0; this.goal = { az: this.az + d, el: 0.95, zoom: Math.max(1, (this.m!.c.L * 0.85) / Math.max(24, f.span * (f.flat ? 1 : 1.5))), z: f.z, x: f.x };
   }
   glide(m: Look) { const az = this.az, el = this.el, zoom = this.zoom, at = this.at.clone(); this.view(m); let d = (this.az - az) % (2 * Math.PI); if (d > Math.PI) d -= 2 * Math.PI; if (d < -Math.PI) d += 2 * Math.PI; this.goal = { az: az + d, el: this.el, zoom: this.zoom, z: this.at.z }; this.az = az; this.el = el; this.zoom = zoom; this.at.copy(at); }
@@ -243,7 +244,7 @@ export class Showroom {
       D = (this.dist = q ? Math.max((sa * q.x + ca * q.y) * 1.12 / (vw / h), (se * (ca * q.x + sa * q.y) + ce * q.z) * 1.2 / (vh / h)) / (2 * half) + (ca * q.x + sa * q.y) * ce * 0.5 : Math.max(needW, needH)), a = this.at, b = this.base; this.mid = [left + vw / 2, top + vh / 2]; /* far out the eye moves back, so that nothing is cut off */ const out = Math.min(1, this.zoom), E = D / out; this.cam.zoom = this.zoom / out;
     const tz = this.m || this.id.startsWith('p:') ? c.top * 0.28 * Math.cos(this.el) * (this.el < 0 ? Math.max(0, 1 + this.el * 8) : 1) : 0, X = a.x + b.x, Y = a.y + b.y, Z = a.z + b.z; this.cam.position.set(X + Math.cos(this.az) * Math.cos(this.el) * E, Y + Math.sin(this.az) * Math.cos(this.el) * E, Z + Math.sin(this.el) * E + tz); this.cam.up.set(0, 0, 1); if (this.el > 1.5) this.cam.up.set(0, 1, 0); this.cam.near = E * (this.m ? 0.02 : 0.05); this.cam.far = E * (this.m ? 60 : 6); this.cam.lookAt(X, Y, Z + tz);
     this.cam.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h); this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
-    this.work?.(this.t); const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); this.land?.step(dt); } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); this.show2?.step(dt); if (m0) { /* she stops when hit, and eases down for her landing craft */ const to = hurt ? 0 : this.best; this.spd += Math.max(-dt * 2.5, Math.min(dt * 1.5, to - this.spd)); } const v = m0 ? this.spd : 0; if (this.range) { this.range.run = v; this.range.wind = this.wind(v); this.range.rig = this.rig; this.range.steam = !this.aloft; this.range.blow = [this.aloft ? Math.max(5, this.now?.force ?? 0) : 2, (this.from + 180) * DEG]; } this.pool.step(dt, v); if (m0) { m0.point = this.range?.look ?? null; m0.turn(dt, !hurt, [], 0.05, hurt ? 0 : 1); } this.range?.step(dt, this.fine ?? this.wpp); this.line?.step(dt); this.inside?.step(this.air?.w.ships[0].floats?.below); this.hold?.step(); if (m0) { this.ride(dt, v, hurt); if (!hurt) this.sink(dt); } // Weapons and directors follow the pointer; left alone they go back to rest.
+    this.work?.(this.t); if (this.range) this.range.below = this.deep > 1 || this.down > 0; const hurt = !!this.range?.damaged; if (!hurt) { this.air?.step(dt); if (this.land) { const h = this.hold instanceof HoldView ? this.hold : null; this.land.roof = h?.roof ?? Infinity; this.land.step(dt); h?.live(this.land.w.ships[0].landing!); } } if (this.range && this.range.aim && this.t - this.seen > 20) this.range.rest(); const m0 = this.m; this.rot?.turn(dt); this.show2?.step(dt); if (m0) { /* she stops when hit, and eases down for her landing craft */ const to = hurt ? 0 : this.best; this.spd += Math.max(-dt * 2.5, Math.min(dt * 1.5, to - this.spd)); } const v = m0 ? this.spd : 0; if (this.range) { this.range.run = v; this.range.wind = this.wind(v); this.range.rig = this.rig; this.range.steam = !this.aloft; this.range.blow = [this.aloft ? Math.max(5, this.now?.force ?? 0) : 2, (this.from + 180) * DEG]; } this.pool.step(dt, v); if (m0) { m0.point = this.range?.look ?? null; m0.turn(dt, !hurt, [], 0.05, hurt ? 0 : 1); } this.range?.step(dt, this.fine ?? this.wpp); this.line?.step(dt); this.inside?.step(this.air?.w.ships[0].floats?.below); this.hold?.step(); if (m0) { this.ride(dt, v, hurt); if (!hurt) this.sink(dt); } // Weapons and directors follow the pointer; left alone they go back to rest.
     this.cav?.step(dt, !hurt && this.cam.position.z < 0 ? Math.min(1, v / (m0!.c.speed * 0.5144)) : 0);
     this.pool.edge = (this.range?.upright ?? true) && !(m0 && (this.foils > 0.3 || this.deep > 0.5)); if (this.wash) this.wash.root.visible = this.look3.wakes && this.cam.position.z > 0 && this.deep < this.m!.c.top * 0.5; this.tint(); this.r.toneMappingExposure = 1; this.r.shadowMap.enabled = true; if (this.ready) this.r.render(this.scene, this.cam);
   }

@@ -30,9 +30,17 @@ export class DeckShow {
     const w = this.w, s = w.ships[0], d = s.deck; if (!d) { this.still = w.t; return; } const busy = d.planes.some((p) => (p.plan && p.low < 0.99) || p.st === 'spread' || (p.st === 'ready' && w.t - p.until < 6) || p.st === 'lift') || d.tugs.some((t) => t.plan) || w.planes.some((p) => !p.dead && Math.hypot(p.x - s.x, p.y - s.y) < 900);
     if (busy) this.still = w.t; else if (!d.spec.small && w.t - this.still > 8) { d.nextRota = 0; for (const p of d.planes) if (p.away >= 0 && w.t - p.away > 90) p.away = -1; }
   }
+  /** A very large deck with many catapults never rests: while some take off others are already coming home. */
+  private crowd() {
+    const w = this.w, s = w.ships[0], d = s.deck!; for (const g of s.air) g.turn = g.turn.map((q) => Math.min(q, w.t + 25)); for (const p of d.planes) p.busy = Math.min(p.busy, w.t + 25);
+    /* home again as soon as the last of them is off, as long as not too many circle overhead */ const down = w.planes.filter((p) => !p.dead && p.mode === 'land').length; let room = 5 - down; for (const f of w.flights) if (f.left === 0 && f.phase !== 'home') { const n = w.planes.filter((p) => p.flight === f && !p.dead).length; if (n > room && down > 0) continue; recall(w, f); room -= n; }
+    const wait = w.flights.filter((f) => f.left > 0), has = (h: boolean) => wait.filter((f) => (PLANES[f.type].kind === 'helo') === h), top = (t: string) => d.planes.filter((p) => p.type === t && p.st === 'spot' && p.low < 0.5 && p.flight < 0).length, pick = (h: boolean) => { const l = s.air.filter((g) => g.ready > 0 && (PLANES[g.type].kind === 'helo') === h && !w.flights.some((f) => f.type === g.type && f.left > 0)); /* those that stand ready on deck, then everybody in turn */ return l.sort((a, b) => Number(top(b.type) > 0) - Number(top(a.type) > 0) || (this.sent.get(a.type) ?? 0) - (this.sent.get(b.type) ?? 0))[0]; };
+    if (has(false).length < 4) { const g = pick(false); if (g) { this.sent.set(g.type, ++this.turn); this.send(g.type, 2); } } if (!has(true).length && w.t > this.whirl) { const g = pick(true); if (g) { this.whirl = w.t + 70; this.sent.set(g.type, ++this.turn); this.send(g.type, 1); } }
+  }
+  private sent = new Map<string, number>(); private whirl = 0;
   /** Send up the next flight once the last is down. */
   private order() {
-    const w = this.w, s = w.ships[0]; if (w.flights.length) { if (this.up < 0 && w.flights.every((f) => f.left === 0) && w.flights.some((f) => f.phase !== 'home')) this.up = w.t; if (this.up >= 0 && w.t - this.up > 6) { for (const q of w.flights) recall(w, q); this.up = -1; } return; }
+    const w = this.w, s = w.ships[0]; if ((s.deck?.spec.launch.length ?? 0) >= 6) { this.crowd(); return; } if (w.flights.length) { if (this.up < 0 && w.flights.every((f) => f.left === 0) && w.flights.some((f) => f.phase !== 'home')) this.up = w.t; if (this.up >= 0 && w.t - this.up > 6) { for (const q of w.flights) recall(w, q); this.up = -1; } return; }
     // Turned round quickly here, so that the show goes on.
     for (const g of s.air) g.turn = g.turn.map((q) => Math.min(q, w.t + 40)); for (const p of s.deck?.planes ?? []) p.busy = Math.min(p.busy, w.t + 40);
     const t = s.air.filter((g) => g.ready > 0), k = this.turn++; this.up = -1; if (!t.length) return; const big = s.deck && !s.deck.spec.small, helo = t.filter((g) => PLANES[g.type].kind === 'helo'), fixed = t.filter((g) => PLANES[g.type].kind !== 'helo');

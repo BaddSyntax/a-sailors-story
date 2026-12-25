@@ -2,11 +2,14 @@ import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { ShipModel } from './shipmodel.ts';
 import { CUTS, loneUniforms, shipMaterial } from './shipmodel.ts';
-import { stowed, tank, truck } from './landinglayer.ts';
+import { setTilt, stowed, tank, tilting, truck } from './landinglayer.ts';
+import type { Landing } from '../sim/landing.ts';
 import { AMPH, CRAFT } from '../sim/landing.ts';
 import { hullAt } from '../sim/shipdef.ts';
 import type { ShipClass } from '../sim/shipdef.ts';
 import { HOLDS } from '#extra/holds.ts';
+import { standing } from './decklayer.ts';
+import { planeMaterial } from './planes.ts';
 
 /* A look into a landing ship: the dock with her craft afloat in it and the vehicle deck, laid open by taking away everything above them. */
 
@@ -17,8 +20,9 @@ export interface Plan { /** dock that can be flooded */ dock: Room | null; /** f
 export interface Stand { kind: string; x: number; y: number; len: number; wide: number; wet: boolean }
 const FLOOR = hex(0x5b5548), WALL = hex(0x8a959c), PLATE = hex(0x78848b), LINE = hex(0xb9a24a), NONE = new THREE.Matrix4().makeScale(0, 0, 0), CAR = { tank: [7, 3.4], truck: [6.6, 2.6] } as Record<string, [number, number]>;
 
-export const hasWell = (c: ShipClass) => !!AMPH[c.id]?.dock && (!AMPH[c.id].dock!.run || !!HOLDS[c.id]);
+export const hasWell = (c: ShipClass) => (!AMPH[c.id] && !!HOLDS[c.id]) || !!AMPH[c.id]?.dock && (!AMPH[c.id].dock!.run || !!HOLDS[c.id]);
 export function planOf(c: ShipClass): Plan {
+  if (!AMPH[c.id]) return { dock: null, cars: null, top: HOLDS[c.id].levels[0].top, water: 0 };
   const d = AMPH[c.id].dock!, L = c.L, wl = (a: number, b: number) => { let w = 99; for (let i = 0; i <= 12; i++) { const x = a + ((b - a) * i) / 12; w = Math.min(w, hullAt(c, x, true).hb, hullAt(c, x).hb); } return w; }, low = (a: number, b: number) => { let z = 99; for (let i = 0; i <= 12; i++) z = Math.min(z, hullAt(c, a + ((b - a) * i) / 12).z); return z; };
   if (d.at === 'bow') { const x0 = d.flat ? d.x - d.deep : Math.min(d.x - d.deep, -L * 0.28), x1 = d.flat ? d.x : d.x - 7, back = d.flat ? x1 : Math.max(x0 + 8, x1 - 8), half = Math.max(d.half, Math.min(wl(x0, back) - 1.3, c.B * 0.36)); return { dock: null, cars: { x0, x1: back, half, z: d.z }, top: Math.min(d.top, low(x0, back) - 0.15), water: 0 }; }
   /* nothing but swimmers: a dry tank deck with a gate */ if (AMPH[c.id].stock.every(([t]) => CRAFT[t].swims)) { const x0 = d.x + 2, x1 = Math.min(d.x + d.deep, L * 0.27); return { dock: null, cars: { x0, x1, half: Math.max(d.half, Math.min(wl(x0, x1) - 1.3, c.B * 0.36)), z: d.z }, top: Math.min(d.top, low(x0, x1) - 0.15), water: 0 }; }
@@ -76,14 +80,17 @@ export class WellView {
 
 /** The same for a ship drawn level by level: every press goes one level down. */
 export class HoldView extends WellView {
-  private sets: THREE.Group[] = []; private plan;
+  private sets: THREE.Group[] = []; private air: THREE.Material | null = null; private stood: { o: THREE.Mesh; kind: string; i: number }[] = []; private tips: THREE.Mesh[] = []; private plan;
   constructor(m: ShipModel) { super(m); this.plan = HOLDS[m.c.id]; this.names = this.plan.levels.map((l) => l.name); this.pick(0); }
   get focus() { const { x0, x1 } = this.plan; return { x: (x0 + x1) / 2, z: this.p.top, span: x1 - x0, flat: true }; }
   next() { if (!this.on) { this.pick(0); return true; } if (this.at + 1 >= this.names.length) return false; this.pick(this.at + 1); return true; }
+  /** height of the cut: whoever is above it is out of the picture */ get roof() { return this.on ? this.p.top : Infinity; }
+  /** Those on their way out are gone from their places, and the ramp lies as it does in the ship. */
+  live(l: Landing) { const I = l.spec.dock?.inside; if (!I || !this.on) return; for (const q of this.stood) q.o.visible = q.i >= (l.spec.stock.find((e) => e[0] === q.kind)?.[1] ?? 0) - (l.stock.find((e) => e.type === q.kind)?.n ?? 0); for (const t of this.tips) setTilt(t, I, l.tip); }
   private pick(i: number) { const was = this.on, l = this.plan.levels[i]; if (was) this.open = false; this.at = i; this.p = { ...this.p, top: l.top }; this.boxes = [[[-this.m.c.L, -200, l.top], [this.m.c.L, 200, 400]], ...l.cuts]; this.sets.forEach((s, k) => { s.visible = k === i; }); if (was) this.open = true; }
   protected build() {
-    this.built = true; this.mat = shipMaterial(loneUniforms()); const put = (to: THREE.Group, q: THREE.BufferGeometry, x: number, y: number, z: number, r: number) => { const o = new THREE.Mesh(q, this.mat!); o.castShadow = o.receiveShadow = true; o.position.set(x, y, z); o.rotation.z = r; to.add(o); };
-    this.sets = this.plan.levels.map((l, i) => { const s = new THREE.Group(), g = new Geo(); s.visible = i === this.at; l.draw(g); const b = g.build(); this.own.push(b); put(s, b, 0, 0, 0, 0); for (const q of l.berths) put(s, stowed(q.kind, 0), q.x, q.y, q.z + (CRAFT[q.kind].low ?? 0), q.r ?? 0); this.room.add(s); return s; });
+    this.built = true; this.mat = shipMaterial(loneUniforms()); const put = (to: THREE.Group, q: THREE.BufferGeometry, x: number, y: number, z: number, r: number) => { const o = new THREE.Mesh(q, this.mat!); o.castShadow = o.receiveShadow = true; o.position.set(x, y, z); o.rotation.z = r; to.add(o); return o; }, I = AMPH[this.m.c.id]?.dock?.inside, ramp = I ? tilting(I).build() : null; if (ramp) this.own.push(ramp);
+    this.sets = this.plan.levels.map((l, i) => { const s = new THREE.Group(), g = new Geo(); s.visible = i === this.at; l.draw(g); const b = g.build(); this.own.push(b); put(s, b, 0, 0, 0, 0); if (ramp && I) { const t = put(s, ramp, 0, 0, 0, 0); setTilt(t, I, 0); this.tips.push(t); } for (const q of l.berths) { if (CRAFT[q.kind]) { const o = put(s, stowed(q.kind, 0), q.x, q.y, q.z + (CRAFT[q.kind].low ?? 0), q.r ?? 0), i = I ? I.of(q.kind).findIndex((e) => e.x === q.x && e.y === q.y && e.z === q.z) : -1; if (i >= 0) this.stood.push({ o, kind: q.kind, i }); } else { const o = new THREE.Mesh(standing(q.kind, 'folded'), (this.air ??= planeMaterial())); o.castShadow = o.receiveShadow = true; o.position.set(q.x, q.y, q.z); o.rotation.z = q.r ?? 0; s.add(o); } } this.room.add(s); return s; });
   }
 }
 /** The view that suits a ship. */

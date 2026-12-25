@@ -27,7 +27,7 @@ export class Wash {
   }
   /** `v` m/s through the water, `gone` metres run, `force` of the wind, `foils` 0 to 1 as she rises out of the water. */
   step(v: number, gone: number, force: number, foils: number) {
-    const k = this.kel.uniforms; k.v.value = Math.max(1, v); k.k.value = (1 - 0.6 * smooth(4.5, 9, force)) * (1 - foils * 0.6); this.trail.uniforms.run.value = gone; this.trail.uniforms.k.value = 1;
+    const k = this.kel.uniforms; k.v.value = Math.max(1, v); k.run.value = gone; k.k.value = (1 - 0.6 * smooth(4.5, 9, force)) * (1 - foils * 0.6); this.trail.uniforms.run.value = gone; this.trail.uniforms.k.value = 1;
     const s = this.skirt.uniforms; s.v.value = v; s.time.value = gone / Math.max(1, v); s.sea.value = force / 9; s.k.value = 1 - foils; this.bow.visible = foils < 0.99; this.root.children[0].visible = this.root.children[1].visible = v > 1.5;
   }
   dispose() { for (const g of this.own) g.dispose(); for (const m of [this.kel, this.skirt, this.trail]) m.dispose(); }

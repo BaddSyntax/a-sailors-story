@@ -18,7 +18,7 @@ const path = (id: string, gap: number, each?: (w: World) => void) => { const w =
 
 test('missiles and torpedoes leave from the tubes that are drawn, not from the middle', () => {
   for (const id of used) { const w = WEAPONS[id]; if ((w.kind !== 'msl' && w.kind !== 'torp') || (w.kind === 'msl' && w.launcher === 'vls') || w.tubes < 2) continue; const m = mountModel(id, 'USA'); if (!m.barrel && !m.base.p.length) continue;
-    const at = new Set<string>(); for (let k = 0; k < w.tubes; k++) { const b = boreOf(m, w, k, 0); assert.ok([b.x, b.y, b.z, b.up].every(Number.isFinite), id); at.add(`${b.y.toFixed(2)},${b.z.toFixed(2)}`); } if (/^(it533q|us18tt|fr45d|subroc|sealance|ssn3s)$/.test(id)) continue; /* drawn as one outlet */ assert.ok(at.size > 1, `${id}: ${w.tubes} tubes, all rounds from one place`); }
+    const at = new Set<string>(); for (let k = 0; k < w.tubes; k++) { const b = boreOf(m, w, k, 0); assert.ok([b.x, b.y, b.z, b.up].every(Number.isFinite), id); at.add(`${b.y.toFixed(2)},${b.z.toFixed(2)}`); } if (/^(it533q|us18tt|fr45d|subroc|sealance)$/.test(id)) continue; /* drawn as one outlet */ assert.ok(at.size > 1, `${id}: ${w.tubes} tubes, all rounds from one place`); }
 });
 test('every cell gets its turn, and four Evolved Sea Sparrows share one', () => {
   assert.deepEqual([0, 1, 2, 3, 4].map((k) => lidOf('essm', k)), [0, 0, 0, 0, 1]); assert.equal(new Set([0, 1, 2, 3].map((k) => cellOf('essm', k).join())).size, 4); assert.notEqual(lidOf('sm2c', 0), lidOf('sm2c', 1));
