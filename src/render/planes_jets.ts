@@ -2,7 +2,8 @@ import { DRESS } from './airmarks.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { dome } from './planes_dome.ts';
-import { DK, GLASS, WHITE, airscrew, badge, cutAt, foil, insignia, loft, mirror, nosed, office, onBody, smooth, wings } from './planes_base.ts';
+import { DK, GLASS, WHITE, airscrew, badge, cutAt, foil, insignia, loft, mirror, nosed, office, onBody, parted, pivoted, smooth, wings } from './planes_base.ts';
+import type { Swing } from './planes_base.ts';
 import type { Fold, Mark, Row, Sec, St } from './planes_base.ts';
 
 /** Fin section: leading edge x, trailing edge x, height. */
@@ -16,7 +17,7 @@ export interface Jet {
   nac?: { st: St[]; dark?: boolean }[]; pods?: Pod[]; noz?: [number, number, number, number, number][]; stores?: [number, number, number, number, number, number][];
   /** marking on the side: x, y, z, radius */ side?: [number, number, number, number]; /** lettering: text, x of its middle, y, z, height, colour */ text?: [string, number, number, number, number, number][];
   /** wheels: nose x, main x, main y, tyre radius, height of the body axis above the deck, nose tyre radius, bicycle gear with outriggers at (x, y) */ gear?: { nx: number; mx: number; my: number; r: number; h: number; nr?: number; twin?: boolean; out?: [number, number, number] };
-  /** has an afterburner */ burner?: boolean; /** where the exhaust leaves (x, y, z, radius) when it is not one of `noz`; both sides if y is not 0 */ pipes?: [number, number, number, number][];
+  /** wings that swing back in flight */ pivot?: Swing; /** has an afterburner */ burner?: boolean; /** where the exhaust leaves (x, y, z, radius) when it is not one of `noz`; both sides if y is not 0 */ pipes?: [number, number, number, number][];
   extra?: (g: Geo, c: { top: V3; low: V3 }, state: string) => void;
 }
 /** Plain stencil letters, drawn as strokes on a unit cell 0.7 wide. */
@@ -80,7 +81,8 @@ export function jet(o: Jet, state: string): Geo {
   g.add(hull);
   for (const n of o.nac ?? []) mirror((s) => loft(g, n.st, skin, { seg: Math.min(seg, 18), sub: 1, side: s, cap: DK }));
   for (const n of o.pods ?? []) { const c = n.col === undefined ? skin : (_: number, up: number) => (up < -0.35 ? shade(hex(n.col!), 1.15) : hex(n.col!)); if (n.one) pod(g, n, c, { seg: ps + 4, sub: 2, side: 1 }); else mirror((s) => pod(g, n, c, { seg: ps, sub: 2, side: s })); }
-  wings(g, folded && o.swept ? o.swept : o.wing, shade(top, 1.03), low, folded, o.swept ? undefined : o.fold, shade(top, 1.18)); wings(g, o.tail, top, low, false);
+  if (o.pivot) { const [a, b] = parted(o.wing, o.pivot), i = (wings(g, a, shade(top, 1.03), low, false, undefined, shade(top, 1.18)), g.p.length); wings(g, b, shade(top, 1.03), low, false, undefined, shade(top, 1.18)); pivoted(g, g.since(i), o.pivot, state); }
+  else wings(g, folded && o.swept ? o.swept : o.wing, shade(top, 1.03), low, folded, o.swept ? undefined : o.fold, shade(top, 1.18)); wings(g, o.tail, top, low, false);
   for (const f of o.fins) for (const s of f.y ? [1, -1] : [1]) {
     const c = f.col === undefined ? top : hex(f.col), cant = Math.tan(((f.cant ?? 0) * Math.PI) / 180), P: FinSt[] = f.pts ?? [f.root!, f.tip!], z0 = P[0][2], z1 = P[P.length - 1][2];
     const at = (z: number): { a: V3; b: V3; t: number } => { let i = 0; while (i < P.length - 2 && (z1 > z0 ? z > P[i + 1][2] : z < P[i + 1][2])) i++; const u = (z - P[i][2]) / (P[i + 1][2] - P[i][2]), m = (j: number) => P[i][j] + (P[i + 1][j] - P[i][j]) * u, y = s * (f.y + (z - z0) * cant * (z1 > z0 ? 1 : -1)), k = (z - z0) / (z1 - z0); return { a: [m(0), y, z], b: [m(1), y, z], t: (f.t ?? 0.24) * (1 - 0.55 * k) }; };
@@ -89,12 +91,12 @@ export function jet(o: Jet, state: string): Geo {
   }
   for (const [x0, x1, y, z, r] of o.noz ?? []) for (const s of y ? [1, -1] : [1]) nozzle(g, x0, x1, s * y, z, r);
   // Weapons and tanks on their pylons: x, y, z, length, radius, colour.
-  for (const [x, y, z, l, r, c] of o.stores ?? []) for (const s of y ? [1, -1] : [1]) {
-    if (folded && o.fold && y > o.fold.y) continue; const cl = hex(c); loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK });
+  for (const [x, y, z, l, r, c] of o.stores ?? []) { const i0 = g.p.length; for (const s of y ? [1, -1] : [1]) {
+    if (folded && o.fold && !o.pivot && y > o.fold.y) continue; const cl = hex(c); loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK });
     if (r < 0.25) for (const a of [0.785, 2.356]) { const C = Math.cos(a), N = Math.sin(a); for (const [f0, f1, h] of [[0.36, 0.49, 2.6], ...(r < 0.12 ? [[-0.2, -0.32, 3.2]] : [])]) for (const k of [1, -1]) { const A: V3 = [x - l * f0, s * y, z], B: V3 = [x - l * f1, s * y + k * C * r * h, z + k * N * r * h], D: V3 = [x - l * f1, s * y, z]; g.tri(A, B, D, cl, K.CANVAS); g.tri(A, D, B, cl, K.CANVAS); } }
     if (y > 1.2) { const w = cutAt(o.wing, Math.min(y, o.wing[o.wing.length - 1][2])); if (z + r < w[3] - 0.05 && x < w[0] + l * 0.4) { const a = Math.min(x + l * 0.16, w[0] - 0.05), b = Math.max(a - Math.max(0.9, l * 0.34), w[1] + 0.1); g.prism([[a, s * y - 0.05], [a, s * y + 0.05], [b, s * y + 0.05], [b, s * y - 0.05]], z + r * 0.8, w[3], low, low, K.CANVAS); } }
-  }
-  if (!folded) { const [, y] = o.mark, q = cutAt(o.wing, y), v = o.sign ?? 'star', X = q[0] + (q[1] - q[0]) * 0.45; badge(g, o.wing, X, y, 1, o.mark[2], v); if (v !== 'star' || DRESS.as) badge(g, o.wing, X, y, -1, o.mark[2], v); }
+  } if (o.pivot && y > o.pivot.cut) pivoted(g, g.since(i0), o.pivot, state, [x, y]); }
+  if (!folded || o.pivot) { const i0 = g.p.length, [, y] = o.mark, q = cutAt(o.wing, y), v = o.sign ?? 'star', X = q[0] + (q[1] - q[0]) * 0.45; badge(g, o.wing, X, y, 1, o.mark[2], v); if (v !== 'star' || DRESS.as) badge(g, o.wing, X, y, -1, o.mark[2], v); if (o.pivot && y > o.pivot.cut) pivoted(g, g.since(i0), o.pivot, state); }
   // Half width of the aircraft's side at a point, so that paint follows the skin.
   const all = [o.body, ...(o.more ?? []), ...(o.pods ?? []).filter((q) => !q.dark || q.st[0][5]! < 1.2).map((q) => q.st)].map((l) => smooth(l, 4)), at = (x: number, z: number) => { let y = 0; for (const l of all) for (let i = 0; i < l.length - 1; i++) { const a = l[i], b = l[i + 1]; if (x > a[0] || x < b[0]) continue; const f = (a[0] - x) / (a[0] - b[0] || 1), m = a.map((v, j) => v + (b[j] - v) * f), v = Math.abs(z - (m[2] + m[3]) / 2) / ((m[2] - m[3]) / 2 || 1); if (v < 1) y = Math.max(y, m[5] + m[1] * Math.pow(1 - Math.pow(v, m[4]), 1 / m[4])); } return y; };
   if (o.side) sideMark(g, o.side[0], at, o.side[2], o.side[3], o.sign ?? 'star'); for (const [t, x, , z, h, c] of o.text ?? []) lettering(g, t, x, at, z, h, hex(c));
@@ -135,7 +137,7 @@ export const JETS: Record<string, Jet> = {
     nac: [{ st: [[1.6, 0.9, -0.05, -0.33, 5, 0.75], [0, 1.36, 0.01, -0.5, 5, 0.8], [-1.5, 1.52, 0.05, -0.55, 5, 0.75], [-4.5, 1.52, 0.01, -0.53, 5, 0.75], [-6.6, 1.45, -0.07, -0.5, 5, 0.72], [-7.8, 1.22, -0.17, -0.45, 4, 0.7], [-8.4, 1.0, -0.23, -0.41, 4, 0.6]] }],
     pods: [{ rake: 1.55, wall: 0.93, st: [[2.45, 0.375, -0.11, -1.2, 7, 1.2], [1.2, 0.42, -0.09, -1.32, 6, 1.24], [-0.6, 0.56, -0.05, -1.55, 3.6, 1.38], [-5.4, 0.72, -0.05, -1.68, 2.2, 1.44], [-7.2, 0.67, -0.17, -1.52, 2, 1.4], [-8.0, 0.62, -0.25, -1.45, 2, 1.4]] }], noz: [[-7.95, -9.0, 1.4, -0.85, 0.6]],
     wing: [w(3.6, -4.3, 1.5, -0.15, 0.1), w(2.3, -4.35, 1.75, -0.11, 0.24), w(0.4, -4.36, 2.5, -0.07, 0.4), w(-0.95, -4.4, 3.2, -0.05, 0.38), w(-2.4, -4.5, 7.2, -0.03, 0.24), w(-3.15, -4.62, 9.3, -0.01, 0.15), w(-3.7, -4.66, 9.72, -0.01, 0.08)],
-    swept: [w(3.6, -5.2, 1.5, -0.15, 0.1), w(2.3, -5.4, 1.75, -0.11, 0.24), w(0.4, -6.0, 2.5, -0.07, 0.4), w(-0.95, -7.0, 3.2, -0.05, 0.38), w(-5.0, -8.6, 4.3, -0.03, 0.24), w(-8.0, -9.3, 5.0, -0.02, 0.13), w(-9.0, -9.45, 5.15, -0.02, 0.07)],
+    pivot: { x: -1.7, y: 2.72, a: 48, cut: 3.2, park: 55 },
     tail: [w(-5.3, -8.6, 2.0, -0.65, 0.2), w(-5.6, -9.05, 2.5, -0.65, 0.18), w(-8.2, -9.72, 4.75, -0.65, 0.09), w(-8.75, -9.74, 5.0, -0.65, 0.05)],
     fins: [{ y: 1.5, pts: [[-5.1, -8.9, -0.12], [-5.7, -9.0, 0.28], [-8.15, -9.5, 2.18], [-8.45, -9.55, 2.32]], cant: 5, col: 0x1d1f22, band: 0xc9a63a }, { y: 1.62, root: [-4.5, -7.5, -1.5], tip: [-5.0, -6.6, -2.08], cant: 12, t: 0.1 }],
     stores: [[1.4, 0.42, -1.3, 3.98, 0.19, AIM], [-2.8, 0.42, -0.87, 3.98, 0.19, AIM], [1.0, 2.35, -0.87, 3.66, 0.1, 0xd6d6cf], [1.0, 2.62, -0.45, 2.87, 0.064, 0xd6d6cf]],

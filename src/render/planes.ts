@@ -41,7 +41,7 @@ export const stance = (id: string) => CRAFTS[id]?.gear?.h ?? (JETS[id] ?? HEAVY[
 /** Where jet exhaust leaves an aircraft, in its own axes (x to the nose, y to port, z from the body axis), with the radius of each opening. Flame and smoke start here and go aft (-x). Empty for propellers and rotors. */
 export function nozzles(id: string): { x: number; y: number; z: number; r: number }[] {
   if (CRAFTS[id]) return craftPipes(CRAFTS[id]); const j = JETS[id] ?? HEAVY[id], l: { x: number; y: number; z: number; r: number }[] = [], put = (x: number, y: number, z: number, r: number) => { for (const s of y ? [1, -1] : [1]) l.push({ x, y: s * y, z, r }); }; if (!j) return l;
-  for (const [, x, y, z, r] of j.noz ?? []) put(x, y, z, r * 0.78); for (const q of j.pipes ?? []) put(...q); if (!l.length && !plane(id, 'flying').movers.length) for (const p of j.pods ?? []) if (p.dark) { const e = p.st[p.st.length - 1]; put(e[0], e[5] ?? 0, (e[2] + e[3]) / 2, Math.max(0.15, (e[2] - e[3]) / 2)); } return l;
+  for (const [, x, y, z, r] of j.noz ?? []) put(x, y, z, r * 0.78); for (const q of j.pipes ?? []) put(...q); if (!l.length && !plane(id, 'flying').movers.some((m) => m.blades)) for (const p of j.pods ?? []) if (p.dark) { const e = p.st[p.st.length - 1]; put(e[0], e[5] ?? 0, (e[2] + e[3]) / 2, Math.max(0.15, (e[2] - e[3]) / 2)); } return l;
 }
 /** True for aircraft that light an afterburner on take-off. */
 export const afterburner = (id: string) => (CRAFTS[id] ? lit(CRAFTS[id]) : !!(JETS[id] ?? HEAVY[id])?.burner);

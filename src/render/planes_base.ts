@@ -48,6 +48,23 @@ export const cutAt = (w: Sec[], y: number): Sec => { for (let i = 0; i < w.lengt
 export type Fold = { y: number; how: 'up' | 'back' | 'swing'; ang?: number; lift?: number; /** metres closer to the body */ near?: number };
 /** Where a point of the outer panel of wing `w` comes to lie when it swings back about the rear spar. */
 export const swung = (w: Sec[], fold: Fold, s: number) => { const h = cutAt(w, fold.y), hs = h[1] + (h[0] - h[1]) * 0.3 + (fold.near ?? 0), up = fold.lift ? fold.lift / (w[w.length - 1][2] - fold.y) : 0; return (x: number, y: number, z: number): V3 => [h[1] - 0.04 - (y - fold.y), s * (fold.y + x - hs), z + up * (y - fold.y)]; };
+/** Pivot of a wing that swings: x (nose forward), y, degrees from the drawn position to all the way back, the rib where the fixed root ends, and the angle for parking if that is further still. */
+export interface Swing { x: number; y: number; a: number; cut: number; park?: number }
+/** Fixed root and moving panel of a swing wing. The panel starts inside the root, so that no gap opens when it moves. */
+export const parted = (w: Sec[], v: Swing): [Sec[], Sec[]] => { const h = cutAt(w, v.cut), c = Math.abs(h[0] - h[1]), d = Math.min(c * 0.3, v.cut * 0.4), i = cutAt(w, v.cut - d); return [[...w.filter((q) => q[2] < v.cut - 0.02), h], [[h[0] - Math.sign(h[0] - h[1]) * c * 0.22, h[1] + Math.sign(h[0] - h[1]) * c * 0.06, v.cut - d, i[3], h[4] * 0.8], [h[0], h[1], h[2], h[3], h[4] * 0.96], ...w.filter((q) => q[2] > v.cut + 0.02)]]; };
+/** Hangs the panels and what they carry on their pivots: as moving parts in flight, else in place (or all the way back when stowed). `q` is drawn as if the wing were spread. */
+export function pivoted(g: Geo, q: Geo, v: Swing, state: string, ride?: [number, number]) {
+  const a = ((state === 'folded' ? v.park ?? v.a : v.a) * Math.PI) / 180;
+  for (const s of [1, -1]) {
+    const t = new Geo(); for (let i = 0; i < q.p.length; i += 9) if ((q.p[i + 1] + q.p[i + 4] + q.p[i + 7]) * s > 0) { for (let j = i; j < i + 9; j++) { t.p.push(q.p[j]); t.n.push(q.n[j]); t.c.push(q.c[j]); } for (let j = i / 3; j < i / 3 + 3; j++) t.k.push(q.k[j]); }
+    if (!t.p.length) continue; const r: [number, number] | undefined = ride && [ride[0], s * ride[1]];
+    if (state === 'flying') { g.movers.push({ g: t, x: 0, y: 0, z: 0, axis: 'z', rate: 0, blades: 0, r: 0, wing: { x: v.x, y: s * v.y, a: s * a, ride: r } }); continue; }
+    if (state === 'folded') { const [dx, dy, c, n] = swayed({ x: v.x, y: s * v.y, a: s * a, ride: r }, 1); for (let i = 0; i < t.p.length; i += 3) { const [x, y] = [t.p[i], t.p[i + 1]], [u, w] = [t.n[i], t.n[i + 1]]; t.p[i] = dx + x * c - y * n; t.p[i + 1] = dy + x * n + y * c; t.n[i] = u * c - w * n; t.n[i + 1] = u * n + w * c; } }
+    g.add(t);
+  }
+}
+/** Shift, cosine and sine for a wing panel at the share `k` of its travel. */
+export const swayed = (w: NonNullable<Geo['movers'][number]['wing']>, k: number): [number, number, number, number] => { const c = Math.cos(w.a * k), n = Math.sin(w.a * k); if (w.ride) { const x = w.ride[0] - w.x, y = w.ride[1] - w.y; return [x * c - y * n - x, x * n + y * c - y, 1, 0]; } return [w.x - (w.x * c - w.y * n), w.y - (w.x * n + w.y * c), c, n]; };
 export function wings(g: Geo, w: Sec[], top: V3, low: V3, folded: boolean, fold?: Fold, lead?: V3) {
   mirror((s) => {
     const flat = (q: Sec) => ({ a: [q[0], s * q[2], q[3]] as V3, b: [q[1], s * q[2], q[3]] as V3, t: q[4] });
