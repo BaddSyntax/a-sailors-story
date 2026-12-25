@@ -354,3 +354,17 @@ msl('gabriel5', 'Gabriel 5, quad canisters', { role: 'ssm', speed: 290, range: 2
 small('de17_40c', '17 cm SK L/40 casemate', { cal: 172.6, len: 40, mass: 62.8, v0: 850, maxElev: 22, maxRange: 14500, rof: 5, barrels: 1, rounds: 130, size: 2.7, armor: 160, train: 7, casing: false, engage: 9425 });
 msl('hf3', 'Hsiung Feng III, twin canisters', { role: 'ssm', speed: 900, slow: 700, range: 130000, warhead: 225, alt: 20, term: 5, seek: 25000, tubes: 2, size: 2.6, len: 6.1, dia: 0.46, rcs: 0.4 });
 msl('hf2', 'Hsiung Feng II, twin box', { role: 'ssm', speed: 290, range: 160000, warhead: 180, alt: 15, term: 5, seek: 15000, tubes: 2, size: 2.2, len: 4.8, dia: 0.34 });
+// Ships of the 2000s and 2020s
+msl('aster30q', 'Aster 30, Sylver A50 eight-cell module', { role: 'sam', launcher: 'vls', active: true, speed: 1400, range: 120000, min: 3000, warhead: 15, ceil: 20000, tubes: 8, gap: 1, size: 2, pk: 0.8, len: 4.9, dia: 0.18 });
+msl('micavl', 'VL MICA, eight cells', { role: 'sam', launcher: 'vls', active: true, speed: 950, range: 20000, min: 1000, warhead: 12, ceil: 9000, tubes: 8, gap: 1.2, size: 2, pk: 0.76, len: 3.1, dia: 0.16 });
+msl('mdcn', 'MdCN cruise missile, Sylver A70 eight-cell module', { role: 'ssm', launcher: 'vls', speed: 245, range: 1000000, warhead: 250, alt: 30, term: 5, seek: 15000, tubes: 8, gap: 5, size: 2, len: 6.5, dia: 0.5, rcs: 0.05, engage: 250000 });
+msl('sm2q', 'Standard SM-2MR, one Mk 41 module', { role: 'sam', launcher: 'vls', speed: 1100, range: 120000, min: 3000, warhead: 62, ceil: 24000, tubes: 8, gap: 1.2, size: 2, channels: 4, pk: 0.72, len: 4.7 });
+msl('atmaca', 'Atmaca, quad canisters', { role: 'ssm', speed: 290, range: 220000, warhead: 220, alt: 12, term: 3, seek: 20000, tubes: 4, size: 2.2, len: 4.8, dia: 0.35 });
+msl('noor', 'Noor or Ghader, twin box', { role: 'ssm', speed: 300, range: 170000, warhead: 165, alt: 15, term: 4, seek: 15000, tubes: 2, size: 2.2, len: 6.4, dia: 0.36 });
+msl('tc2n', 'Sea Sword II, eight cells', { role: 'sam', launcher: 'vls', active: true, speed: 1000, range: 30000, min: 1000, warhead: 22, ceil: 10000, tubes: 8, gap: 1.2, size: 2, pk: 0.72, len: 3.9, dia: 0.19 });
+msl('hhq16q', 'HHQ-16, eight-cell module', { role: 'sam', launcher: 'vls', speed: 1000, range: 50000, min: 2000, warhead: 70, ceil: 18000, tubes: 8, gap: 1.5, size: 2, channels: 4, pk: 0.68, len: 5.2, dia: 0.34 });
+msl('sayyad', 'Sayyad-3, six upright cells', { role: 'sam', launcher: 'vls', speed: 900, range: 60000, min: 2000, warhead: 60, ceil: 20000, tubes: 6, gap: 2, size: 2, channels: 2, pk: 0.5, len: 5.6, dia: 0.4 });
+msl('hyunmoo', 'Hyunmoo 4-4 ballistic missile', { role: 'ssm', launcher: 'vls', speed: 1500, range: 500000, min: 40000, warhead: 1000, alt: 40000, term: 40, seek: 20000, tubes: 6, gap: 8, size: 0.5, len: 9, dia: 0.9, rcs: 0.8, engage: 250000 });
+auto('tr35', '35 mm Gökdeniz twin', 4000, { cal: 35, len: 90, mass: 0.55, v0: 1175, maxElev: 45, maxRange: 11000, rof: 550, barrels: 2, train: 100, rounds: 800, size: 2 });
+auto('fr40rc', '40 mm CTA RapidFire', 4000, { cal: 40, len: 70, mass: 1, v0: 1000, maxElev: 45, maxRange: 12500, rof: 200, barrels: 1, train: 90, rounds: 280, size: 2 });
+msl('navvab', 'Navvab, eight small cells', { role: 'sam', launcher: 'vls', speed: 750, range: 15000, min: 800, warhead: 15, ceil: 9000, tubes: 8, gap: 1.5, size: 2, channels: 2, pk: 0.5, len: 2.9, dia: 0.24 });

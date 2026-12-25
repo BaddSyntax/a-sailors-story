@@ -26,6 +26,7 @@ export const CELLS: Record<string, [number, number][]> = {
   rifm: grid(3, 2, 3.6, 3.6), cdome: grid(5, 2, 0.44, 0.5), umkhonto: grid(4, 2, 0.55, 0.6),
   tasmcap: grid(6, 2, 1.35, 1.7), ssn7: grid(4, 1, 3.3, 1), ssn19: grid(5, 4, 4.15, 3.55), san6: grid(4, 3, 3.7, 4.5), san9: grid(2, 2, 2.9, 2.9),
   essm56: grid(2, 6, 1.3, 0.42), mk48vls: grid(8, 2, 0.95, 1.5), mk57: grid(4, 1, 1.02, 1), mk57sm2: grid(4, 1, 1.02, 1), mk57mst: grid(4, 1, 1.02, 1), mk57asr: grid(4, 1, 1.02, 1), seaceptor: grid(8, 4, 0.62, 0.62), seawolfvl: grid(8, 4, 0.62, 0.62), aster15q: at([0.72, -0.72], 4, 0.65), uksk: grid(4, 2, 1.1, 1.1, 0.1), shtilvl: grid(6, 2, 0.95, 0.95), hhq16: deal(grid(8, 4, 0.95, 0.95, 0.2)), barak1: grid(4, 2, 0.6, 0.6), barak8: grid(4, 2, 0.8, 0.8), brahmos: grid(4, 2, 1.1, 1.1, 0.1),
+  aster30q: at([0.72, -0.72], 4, 0.65), micavl: grid(4, 2, 0.62, 0.62, 0.1), mdcn: at([0.8, -0.8], 4, 0.72), sm2q: fill(modules(1, 1)), tc2n: grid(4, 2, 0.75, 0.75), hhq16q: grid(4, 2, 0.95, 0.95, 0.2), sayyad: grid(3, 2, 1, 1), navvab: grid(4, 2, 0.6, 0.6), hyunmoo: grid(3, 2, 2.1, 1.9),
   hhq9r: ring(6, 0.82), rifm8: ring(1, 0.9), hhq9u: deal(grid(4, 4, 1.15, 1.05)), yj18u: grid(4, 4, 1.15, 1.05), haegung: grid(4, 2, 0.8, 0.8), redshark: grid(4, 2, 0.8, 0.8),
 };
 /** Evolved Sea Sparrows lie four to a cell of the common launchers. */

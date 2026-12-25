@@ -305,4 +305,6 @@ us25m2|25 mm M242 Bushmaster, mount Mark 38 Mod 2|USA|2005|1.04|-20|40||180|0|Th
 il25|25 mm Typhoon weapon station|Israel|1997|1|-20|60||200|0|Gyro-steadied gun mount worked by remote control. The American Mark 38 Mod 2 is built from it.|Israeli fast attack craft, Australian, Indian and Singaporean ships
 oe35d|35 mm Denel Dual Purpose Gun, twin mount|South Africa|2006|6.5|-10|85|70|550|0|Two Oerlikon-pattern guns in a closed house on top of the hangar. Air-burst shells scatter tungsten in front of the target.|Valour class
 seazenith|25 mm Oerlikon GBM-B1Z Sea Zenith, quadruple mount|Switzerland|1987|3.5|-14|127||800|0|Four guns that can swing past the vertical, so a missile diving from overhead can still be followed. Only Turkey bought it.|Yavuz and Barbaros classes
+tr35|35 mm Gökdeniz twin mount|Turkey|2021|6|-10|80|100|1100|0|Two Oerlikon-pattern barrels fed with shells that burst into pellets ahead of the target. Made by Aselsan.|Istanbul and Ada classes, Barbaros refit
+fr40rc|40 mm RapidFire with the 40 CTA gun|France|2023|4|-10|80|90|200|0|The round lies wholly inside its case like a tin of beans, which keeps the gun short. Made for the newest French support ships and patrol vessels.|Jacques Chevallier class
 `;

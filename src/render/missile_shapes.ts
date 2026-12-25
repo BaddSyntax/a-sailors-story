@@ -180,6 +180,13 @@ export const SHAPES: Record<string, Shape> = {
   jl1: { kg: 14700, b: [...og(2.3, 0.7, 'W', 0.15), [2.6, 0.7, 'S'], [2.67, 0.7, 'W'], [5.6, 0.7, 'S'], [5.67, 0.7, 'W'], [10.7, 0.7]] },
   m1: { kg: 20000, b: [...og(2.1, 0.745, 'W', 0.12), [2.4, 0.745, 'S'], [2.47, 0.745, 'W'], [4.6, 0.745, 'S'], [4.67, 0.745, 'W'], [10.67, 0.745]] },
   m4: { kg: 35000, b: [...og(1.9, 0.965, 'W', 0.4), [2.1, 0.965, 'S'], [2.17, 0.965, 'W'], [3.9, 0.965, 'S'], [3.97, 0.965, 'W'], [6.0, 0.965, 'S'], [6.07, 0.965, 'W'], [11.05, 0.965]] },
+  mdcn: { kg: 1400, cut: 5.5, b: [...og(0.7, 0.25, 'W', 0.4), [4.8, 0.25], [5.5, 0.19], [5.51, 0.25, 'G'], [6.5, 0.25]], f: [fin(H, 2.6, 0.45, 0.32, 1.4, 0.2, pop), fin(X, 4.75, 0.42, 0.24, 0.56, 0.16, pop)], k: [{ at: Q, d: 0.23, x: 3.3, to: 4.3, w: 0.32, h: 0.15 }] },
+  atmaca: t90(4.8, true, 'W', 750), tc2n: hawk4(3.9, 0.095, 'W', [fin(X, 1.5, 1.7, 1.55, 0.17, 0.12), fin(X, 3.5, 0.32, 0.2, 0.3, 0.1)], 230), navvab: hawk4(2.9, 0.12, 'W', [fin(X, 1.2, 0.5, 0.12, 0.4, 0.3), fin(X, 2.55, 0.3, 0.16, 0.3, 0.1)], 160),
+  sayyad: hawk4(5.6, 0.2, 'W', [fin(X, 2.1, 2.2, 1.9, 0.34, 0.3), fin(X, 5.05, 0.45, 0.26, 0.55, 0.18)], 900, 1), hyunmoo: hawk4(9, 0.45, 'W', [fin(X, 8.3, 0.6, 0.35, 0.8, 0.2)], 6500, 2.4),
+  bulava: { kg: 36800, b: [...og(2.4, 1.0, 'W', 0.35), [2.9, 1.0, 'S'], [2.97, 1.0, 'W'], [5.2, 1.0, 'S'], [5.27, 1.0, 'W'], [8.3, 1.0, 'S'], [8.37, 1.0, 'W'], [12.1, 1.0]] },
+  jl2: { kg: 42000, b: [...og(2.6, 1.0, 'W', 0.3), [3, 1.0, 'S'], [3.07, 1.0, 'W'], [5.6, 1.0, 'S'], [5.67, 1.0, 'W'], [8.8, 1.0, 'S'], [8.87, 1.0, 'W'], [13, 1.0]] },
+  m51: { kg: 54000, b: [...og(2.3, 1.15, 'W', 0.4), [2.6, 1.15, 'S'], [2.67, 1.15, 'W'], [4.9, 1.15, 'S'], [4.97, 1.15, 'W'], [7.6, 1.15, 'S'], [7.67, 1.15, 'W'], [12, 1.15]] },
+  k15: { kg: 6500, b: [...og(1.3, 0.37, 'W', 0.12), [2.2, 0.37, 'S'], [2.27, 0.37, 'W'], [5.6, 0.37, 'S'], [5.67, 0.37, 'W'], [10, 0.37]] },
   m45: { kg: 35000, b: [...og(2.1, 0.965, 'W', 0.34), [2.1, 0.965, 'S'], [2.17, 0.965, 'W'], [3.9, 0.965, 'S'], [3.97, 0.965, 'W'], [6.0, 0.965, 'S'], [6.07, 0.965, 'W'], [11.05, 0.965]] },
   subroc: { kg: 1810, cut: 2.1, b: [...rd(0.55, 0.2665, 'L'), [2.1, 0.2665, 'S'], [2.16, 0.2665, 'O'], [6.4, 0.2665]], f: [fin(X, 5.95, 0.4, 0.3, 0.44, 0.08, { pop: true })] },
   sealance: { kg: 1400, cut: 3.4, b: [...rd(0.4, 0.2665, 'L'), [3.4, 0.2665, 'S'], [3.46, 0.2665, 'W'], [6.25, 0.2665]], f: [fin(X, 5.8, 0.4, 0.3, 0.5, 0.08, { pop: true })] },
@@ -195,7 +202,7 @@ SHAPES.rb15 = { ...SHAPES.rbs15, kg: 600, p: [] }; // no boosters under an aircr
 /** Weapons that fire a missile listed above under another name: other launchers, or makes that cannot be told apart. */
 const SAME: Record<string, string> = {
   tasm61: 'tasm', agm119: 'penguin', tasmcap: 'tasm', mst24: 'mst', tasm16: 'tasm', harpoonsub: 'harpoon', harpoon13: 'harpoon', mk57mst: 'mst', mstvpt: 'mst', ssparrow: 'seasparrow', bpdms: 'aim7', mk48vls: 'seasparrow', mk57: 'essm', essm56: 'essm', searam: 'ram', asroc26: 'asroc', vlasroc8: 'vlasroc', mk57asr: 'vlasroc', asrocm: 'vlasroc', sm2vls: 'sm2', sm2b: 'sm2', sm2c: 'sm2', sm2d: 'sm2', sm2mk26: 'sm2', mk57sm2: 'sm2', sm1mr: 'sm1', sm1mk22: 'sm1', sm1mls: 'sm1', tartar11: 'tartar', terrier9: 'terrier', talos7: 'talos',
-  mm40t: 'mm40', exocet1: 'exocet', sm39: 'am39', aster15q: 'aster15', sadral: 'mistral', tetral: 'mistral', simbad: 'mistral', otomat1: 'otomat', seacat3: 'seacat', gabriel3: 'gabriel', cdome: 'tamir', hhq7: 'crotale',
+  mm40t: 'mm40', exocet1: 'exocet', sm39: 'am39', aster15q: 'aster15', aster30q: 'aster30', micavl: 'mica', sm2q: 'sm2', hhq16q: 'hhq16', noor: 'yj83', sadral: 'mistral', tetral: 'mistral', simbad: 'mistral', otomat1: 'otomat', seacat3: 'seacat', gabriel3: 'gabriel', cdome: 'tamir', hhq7: 'crotale',
   ssn7s: 'ssn7', ssn3s: 'ssn3', ssn3t: 'ssn3', ssn9s: 'ssn9', granit24: 'ssn19', ssn22p: 'ssn22', ssn14l: 'ssn14', rastrub4: 'ssn14', ssn26q: 'oniks', uksk: 'kalibr', san6: 'fort', san6s: 'fort', rifm8: 'rifm', gibka: 'igla', ssn2ct: 'ssn2c', kh32: 'kh22',
   hy2: 'hy1', hy2t: 'hy1', hhq10s: 'hhq10', hhq10e: 'hhq10', hhq9r: 'hhq9', hhq9u: 'hhq9', yj18u: 'yj18', yj12s: 'yj12', yj91: 'kh31p', tl10: 'yj9',
 };
