@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AMPH, CRAFT } from '../sim/landing.ts';
 import { VEHICLES } from '../sim/vehicles.ts';
-import { LAND_SIZE } from '../sim/landveh.ts';
+import { LAND_ROWS, LAND_SIZE } from '../sim/landveh.ts';
 import { ART } from '../render/vehicles.ts';
 import { BARE, drawn } from '../render/vehkit.ts';
 
@@ -13,3 +13,8 @@ test('models have the real size, stand on the ground and stay light', () => {
   BARE.on = false; assert.equal(bad.join('\n'), '');
 });
 test('nothing that cannot swim is sent through the water', () => { for (const a of Object.values(AMPH)) for (const [t] of [...a.stock, ...a.davits.map((d) => [d.craft, 1] as const)]) assert.ok(!CRAFT[t].land, t); });
+
+test('no two land vehicles share an id', () => {
+  const ids = LAND_ROWS.map((r) => r[0]);
+  assert.deepEqual(ids.filter((id, i) => ids.indexOf(id) !== i), []);
+});

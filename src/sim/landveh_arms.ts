@@ -19,7 +19,7 @@ v_tunguska|2K22 Tunguska|USSR|1982|7.93||3.24|3.9|34|4|65|500|0|Two double 30 mm
 v_pantsir|Pantsir-S1|Russia|2012|10.4||2.5|4.2|30|3|90|600|0|Two double 30 mm guns, 12 missiles|Guards the long-range missile batteries. The Pantsir-M of the newer ships is its sister.
 v_mshorad|M-SHORAD Stryker|USA|2021|6.95||2.72|3.3|20|3|97|480|0|30 mm gun, 4 Stinger missiles, 2 Hellfire missiles|Stryker with guns, missiles and flat radars, bought in haste when drones came.
 # Anti-aircraft vehicle | Short-range missiles
-v_m48|M48 Chaparral|USA|1969|6.06||2.69|2.68|11.5|5|61|490|0|4 Sidewinder missiles|The Sidewinder of the fighters fired from the ground.
+v_m48sam|M48 Chaparral|USA|1969|6.06||2.69|2.68|11.5|5|61|490|0|4 Sidewinder missiles|The Sidewinder of the fighters fired from the ground.
 v_avenger|AN/TWQ-1 Avenger|USA|1989|4.57||2.16|2.64|3.9|2|89|440|0|8 Stinger missiles, 12.7 mm machine gun|Humvee with a turret of shoulder missiles. It can fire while driving.
 v_sa9|9K31 Strela-1 (SA-9)|USSR|1968|5.75||2.4|2.65|7|3|100|750|0|4 heat-seeking missiles|Scout car with four missiles that seek the heat of an engine. It still swims well enough to cross a river, though not the sea.
 v_sa13|9K35 Strela-10 (SA-13)|USSR|1976|6.6||2.85|2.9|12.3|3|61|500|0|4 heat-seeking missiles|Four better missiles on a tracked carrier.

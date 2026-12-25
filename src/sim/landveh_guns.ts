@@ -47,6 +47,7 @@ v_m7|M7 Priest|USA|1942|6.02||2.88|2.95|23|7|39|190|0|105 mm howitzer, 12.7 mm m
 v_sexton|Sexton|Britain|1943|6.12||2.72|2.44|25.9|6|40|200|0|88 mm (25-pounder) gun|The 25-pounder on a Canadian tank hull.
 v_m109|M109A6 Paladin|USA|1992|6.2|9.68|3.15|3.24|28.8|4|64|340|0|155 mm howitzer, 12.7 mm machine gun|The most widely used armored howitzer of the West since 1963.
 v_m110|M110A2|USA|1977|5.72|10.73|3.15|3.14|28.3|13|55|520|0|203 mm howitzer|Heavy gun with no cover for its crew. It could fire nuclear shells.
+v_m107|M107|USA|1963|5.72|11.3|3.15|3.14|28.3|13|56|720|0|175 mm gun|The long gun fired 33 km. American batteries shelled North Vietnam with it from just below the border.
 v_wespe|Wespe|Germany|1943|4.81||2.28|2.3|11|5|40|220|0|105 mm howitzer|Light field howitzer on the hull of the Panzer II.
 v_hummel|Hummel|Germany|1943|7.17||2.97|2.81|24|6|42|215|0|150 mm howitzer|The bumblebee, on parts of the Panzer III and IV.
 v_pzh2000|Panzerhaubitze 2000|Germany|1998|7.87|11.67|3.58|3.06|55.3|5|60|420|0|155 mm gun, machine gun|Fires ten rounds a minute to 30 km and more. One of its turrets was tried on the frigate Hamburg.
@@ -80,6 +81,10 @@ v_m46gun|130 mm M-46|USSR|1954|11.73||2.45|2.55|7.7|8||||130 mm gun, about 27 km
 v_d30|122 mm D-30|USSR|1963|7||4.5|1.7|3.2|7||||122 mm howitzer, about 15 km|Three legs let it turn all the way round.
 v_lefh18|10.5 cm leFH 18M|Germany|1942|5.75||1.98|1.8|1.99|6||||105 mm howitzer, about 12 km|Standard field howitzer of the German divisions. Four of them at Brécourt fired on Utah Beach.
 v_sfh18|15 cm sFH 18|Germany|1934|7.85||2.23|1.71|5.5|7||||150 mm howitzer, about 13 km|Heavy howitzer of the German divisions.
+v_m59|155 mm M1 Long Tom|USA|1941|11||2.5|2.1|13.9|14||||155 mm gun, about 23 km|Long Tom. American coast batteries used it too, and it shot from one island of the Pacific to the next.
+v_d20|152 mm D-20|USSR|1955|8.65||2.35|1.95|5.65|10||||152 mm gun-howitzer, about 17 km|Its gun went into the 2S3 as well. China makes it as the Type 66.
+v_fh70|155 mm FH70|Britain|1978|9.8||2.2|2.2|9.3|8|16|20||155 mm howitzer, about 24 km|Made by Britain, West Germany and Italy. A small engine moves the gun a short way without its truck. Japan has most of them.
+v_fh77|155 mm Haubits 77|Sweden|1979|10.4||2.6|2.2|11.5|6|8|20||155 mm howitzer, about 22 km|Swedish howitzer with its own engine. India fired them in the mountains at Kargil in 1999.
 v_c75|75 mm Mle 1897|France|1898|4.45||1.51|1.4|1.54|6||||75 mm gun, about 8 km|The first gun that stood still when it fired. Navies used it against submarines and aircraft too.
 v_m56|105 mm M56 pack howitzer|Italy|1957|3.65||1.5|1.55|1.29|7||||105 mm howitzer, about 10 km|Comes apart into twelve loads for mules. Royal Marines used it in Borneo and Argentina in the Falklands.
 v_t96|15 cm Type 96|Japan|1937|6.95||2.12|1.75|4.14|8||||149 mm howitzer, about 12 km|Heavy howitzer that shelled Corregidor and Henderson Field. The marines there called one Pistol Pete.
