@@ -27,6 +27,6 @@ test('ships with a turning search radar have an aerial that turns', () => {
 });
 
 test('encyclopedia filters narrow the list and reach everything', () => {
-  const all = { kind: '', era: '', nation: '', type: '', q: '' }; assert.equal(matches(all).length, ENTRIES.length); assert.equal(ENTRIES.filter((e) => e.kind === 'Ships' || e.kind === 'Aircraft').length, Object.keys(SHIPS).length + Object.keys(PLANES).length);
+  const all = { kind: '', era: '', nation: '', type: '', q: '' }; const story = matches({ ...all, more: { fate: 'Fiction' } }); assert.ok(story.length >= 2); assert.equal(matches(all).length, ENTRIES.length - story.length); assert.equal(ENTRIES.filter((e) => e.kind === 'Ships' || e.kind === 'Aircraft').length, Object.keys(SHIPS).length + Object.keys(PLANES).length);
   assert.ok(matches({ ...all, kind: 'Ships', q: 'kirov' }).some((e) => e.id === 'kirov')); const subs = matches({ ...all, kind: 'Ships', nation: 'USSR', type: 'Submarine' }); assert.ok(subs.length > 3 && subs.every((e) => !!SHIPS[e.id].maxDepth));
 });
