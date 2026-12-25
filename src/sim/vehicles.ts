@@ -17,7 +17,11 @@ export const VEHICLES: Record<string, Vehicle> = {
   btr60: V('USSR', 1966, SWIM, 'Wheeled troop carrier', 'Eight-wheeled carrier of the Soviet naval infantry, with a water jet at the back and a small turret.'),
   zbd05: V('China', 2006, SWIM, 'Tracked fighting vehicle', 'Lifts its bow on a plate and planes over the water, which makes it one of the fastest swimming armored vehicles.'),
   lcac: V('USA', 1984, AIR, 'Hovercraft for one heavy tank', 'Rides on a cushion of air at forty knots over water, sand and mud, so it can use most of the coasts in the world. It leaves from the docks of ships far out at sea.'),
-  lebed: V('USSR', 1975, AIR, 'Hovercraft for two light tanks', 'Soviet hovercraft made to fit the dock of the Ivan Rogov class.'),
+  lebed: V('USSR', 1970, AIR, 'Hovercraft for one tank', 'Project 1206 Kalmar. The tank or carriers stand under a round roof and leave by a door in the bow; two airscrews in rings push from the stern, the cabin is to port and a twin 30 mm gun to starboard. Three fit in the dock of the Ivan Rogov class.'),
+  tsaplya: V('USSR', 1985, AIR, 'Hovercraft for one battle tank', 'Project 1206.1 Murena, a longer and wider successor of the Lebed with a proper wheelhouse and two gun turrets. They worked on the Amur river; three were later built new for South Korea.'),
+  gus: V('USSR', 1969, AIR, 'Hovercraft for a platoon', 'Project 1205 Skat, the first hovercraft that any navy built in numbers. Air for the lift fan goes in through the big tunnel amidships, and the two airscrews stand on the fins. Vehicles do not fit: she brings two dozen men ashore at fifty knots.'),
+  srn6: V('Britain', 1965, AIR, 'Hovercraft for a platoon', 'Built at Cowes for the ferry across the Solent and soon bought by armed forces: Britain tried it in Borneo and Aden, and Iran, Iraq, Egypt and Saudi Arabia used it for patrols. Shown as painted for the Iranian Navy.'),
+  bh7: V('Iran', 1970, AIR, 'Hovercraft for vehicles or troops', 'Large British hovercraft with a single airscrew more than six meters across on a tall leg. Iran bought six for the Gulf, some of them to carry anti-ship missiles, and has kept them flying for half a century.'),
   type726: V('China', 2009, AIR, 'Hovercraft for one heavy tank', 'Chinese hovercraft for the docks of the Type 071 ships, somewhat larger than the American LCAC.'),
   ...VEHICLES_X,
 };

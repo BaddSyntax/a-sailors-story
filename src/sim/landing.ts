@@ -17,7 +17,7 @@ const D = (id: string, name: string, len: number, beam: number, kts: number, tro
 export const CRAFT: Record<string, CraftDef> = Object.fromEntries([
   D('lcvp', 'LCVP', 11, 3.2, 9, 36, 55, 190, 0, 45, 0.16), D('lcm3', 'LCM(3)', 15.2, 4.3, 8, 60, 100, 250, 0, 70, 0.12), D('lcm6', 'LCM-6', 17.1, 4.3, 9, 80, 115, 240, 0, 75, 0.12), D('lcm8', 'LCM-8', 22.4, 6.4, 12, 150, 190, 350, 0, 100, 0.1), D('lcu', 'LCU 1610', 41, 8.8, 11, 350, 380, 2200, 0, 200, 0.07),
   D('lcm9', 'LCM(9)', 25.7, 6.5, 10, 100, 230, 550, 0, 110, 0.1), D('lvt4', 'LVT-4', 7.95, 3.25, 6.5, 24, 70, 120, 60, 40, 0.25, { swims: true, low: 1.35 }), D('lvtp7', 'LVTP-7', 7.94, 3.27, 13 / 1.852, 25, 110, 72, 70, 40, 0.3, { swims: true, low: 1.8 }), D('btr60', 'BTR-60PB', 7.2, 2.83, 10 / 1.852, 14, 70, 90, 80, 35, 0.3, { swims: true, low: 1.45 }), D('zbd05', 'ZBD-05', 9.5, 3.4, 13.5, 10, 120, 130, 80, 35, 0.3, { swims: true, low: 1.75 }),
-  D('lcac', 'LCAC', 26.8, 14.3, 40, 75, 240, 370, 110, 150, 0.09, { air: true }), D('lebed', 'Lebed', 24.8, 10.8, 45, 120, 200, 185, 90, 130, 0.09, { air: true }), D('type726', 'Type 726', 33, 16.8, 45, 80, 280, 370, 110, 150, 0.08, { air: true }), D('ondatra', 'Ondatra', 24.5, 5.2, 10, 120, 170, 900, 0, 100, 0.1),
+  D('lcac', 'LCAC', 26.8, 14.3, 40, 75, 240, 370, 110, 150, 0.09, { air: true }), D('lebed', 'Lebed (Project 1206 Kalmar)', 24.6, 10.8, 50, 120, 200, 185, 90, 130, 0.09, { air: true }), D('tsaplya', 'Tsaplya (Project 1206.1 Murena)', 31.6, 14.8, 50, 130, 260, 370, 100, 140, 0.08, { air: true }), D('gus', 'Gus (Project 1205 Skat)', 21.3, 7.3, 50, 24, 90, 370, 90, 45, 0.12, { air: true }), D('srn6', 'SR.N6 Winchester', 14.8, 7.7, 50, 38, 70, 370, 90, 45, 0.14, { air: true }), D('bh7', 'BH.7 Wellington', 23.9, 13.8, 58, 100, 190, 740, 100, 110, 0.1, { air: true }), D('type726', 'Type 726', 33, 16.8, 45, 80, 280, 370, 110, 150, 0.08, { air: true }), D('ondatra', 'Ondatra', 24.5, 5.2, 10, 120, 170, 900, 0, 100, 0.1),
   ...CRAFTS_X.map((a) => D(...a)),
 ].map((d) => [d.id, d]));
 
@@ -39,8 +39,8 @@ export const AMPH: Record<string, Amph> = {
   haskell: { stock: [], davits: [...dv('lcvp', [-31, -18.5, 9, 20.5], 9.1, 10.6), ...dv('lcvp', [-47, 34.5], 6.6, 9.4), ...dv('lcm3', [48.5], 4.6, 9.4)], troops: 1561, sink: 0 },
   rogov: { dock: { at: 'stern', x: -77, half: 6.6, z: 0.3, top: 7.6, deep: 68 }, stock: [['btr60', 10], ['lebed', 3]], davits: [], troops: 550, sink: 2 },
   ropucha: { dock: { at: 'bow', x: 53, half: 2.4, z: 0.8, top: 5.6, deep: 50, doors: true }, stock: [['btr60', 12]], davits: [], troops: 230, sink: 0.6 },
-  zubr: { dock: { at: 'bow', x: 26, half: 3.9, z: 3.2, top: 7.4, deep: 44, flat: true }, stock: [['btr60', 10]], davits: [], troops: 140, sink: 0 },
-  aist: { dock: { at: 'bow', x: 21, half: 2.6, z: 2.5, top: 6.4, deep: 36, flat: true }, stock: [['btr60', 4]], davits: [], troops: 100, sink: 0 },
+  zubr: { dock: { at: 'bow', x: 25, half: 3.35, z: 2.2, top: 4.55, deep: 44, flat: true }, stock: [['btr60', 10]], davits: [], troops: 140, sink: 0 },
+  aist: { dock: { at: 'bow', x: 18.4, half: 2.7, z: 2.1, top: 5.9, deep: 36, flat: true }, stock: [['btr60', 4]], davits: [], troops: 100, sink: 0 },
   polnocny: { dock: { at: 'bow', x: 34.5, half: 2.2, z: 0.7, top: 4.6, deep: 34, doors: true }, stock: [['btr60', 8]], davits: [], troops: 180, sink: 0.4 },
   alligator: { dock: { at: 'bow', x: 52, half: 2.4, z: 0.9, top: 6, deep: 50, doors: true }, stock: [['btr60', 14]], davits: [], troops: 300, sink: 0.7 },
   fearless: { dock: { at: 'stern', x: -77.5, half: 7.4, z: 0.4, top: 7.6, deep: 54 }, stock: [['lcm9', 4]], davits: dv('lcvp', [2, 15], 10.6, 11), troops: 400, sink: 2.2 },
