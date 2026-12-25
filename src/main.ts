@@ -33,6 +33,7 @@ import { LandOrder, landText } from './ui/landui.ts';
 import { ShorePanel } from './ui/shorepanel.ts';
 import { orderText } from './sim/command.ts';
 import { starGun, starShell } from './sim/undersea.ts';
+import { LookPanel, type Subject, spotOf, step, under } from './ui/look.ts';
 import { FoePanel, floodOf, hitsText, known, score, state } from './ui/foe.ts';
 import { rings } from './ui/rings.ts';
 import { percent, tell } from './sim/score.ts';
@@ -134,7 +135,7 @@ function play(b: Pick<Brief, 'id' | 'title' | 'text' | 'player' | 'make'>) {
 const DRIVE = 'drive', driven = () => ((lastSetup as Brief | null)?.id === DRIVE ? (lastSetup as Brief).player : '');
 function drive(id: string) { play({ id: DRIVE, title: `Test drive: ${SHIPS[id].name}`, text: '', player: id, make: (n) => testDrive(id, n) }); }
 function leave() { if (tut) { tut = null; menu(); return lessons(); } const id = driven(); if (!id) return menu(); me = null; sel = -1; paused = false; speed = 0; mode = 'ency'; ency.open(id); }
-function watch() { mode = 'watch'; me = null; sel = -1; paused = false; speed = 1; load(watchBattle(seedNow())); targetMpp = view.mpp = 0.5; field = !!world.strip; if (field) targetMpp = 0.62; watchUi(); }
+function watch() { mode = 'watch'; me = null; sel = -1; paused = false; speed = 1; load(watchBattle(seedNow())); targetMpp = view.mpp = 0.5; aim(world.strip ? { k: 'strip', id: 0 } : { k: 'ship', id: 0 }, 0); watchUi(); }
 
 const log: { t: number; text: string; level: number }[] = [];
 const addLog = (text: string, level: number) => { log.push({ t: performance.now(), text, level }); if (log.length > (innerHeight < 520 ? 5 : 7)) log.shift(); };
@@ -144,7 +145,16 @@ function bindTime() { click(ui, '#slow', () => (speed = Math.max(0, speed - 1)))
 const isMine = (id: string) => { const q = WEAPONS[id]; return q.kind === 'dc' && !!q.mine; };
 let senp: SensorPanel | null = null, lando: LandOrder | null = null, shore: ShorePanel | null = null;
 /** Watching the airstrip and not a ship. */
-let field = false;
+/** what is being watched, and the sheet about it */ let subj: Subject = { k: 'ship', id: 0 }, look: LookPanel | null = null;
+/** Turn the view to a unit. The computer takes over again after `hold` seconds; without it the choice stays. */
+function aim(q: Subject, hold?: number) {
+  subj = q; if (q.k === 'ship') focus = q.id; focusT = hold === undefined ? 1e9 : -hold; follow = true; chase = -1; const s = spotOf(world, q); if (s) targetMpp = clamp((s.size * (q.k === 'ship' ? 1.7 : q.k === 'plane' || q.k === 'flight' || q.k === 'msl' ? 5 : 2.4)) / Math.min(innerWidth, innerHeight * 1.5), q.k === 'ship' ? 0.05 : 0.12, 1.2); look?.now();
+}
+/** Something worth seeing: ships in action, aircraft on the attack, and the airstrip. */
+function pickScene(): Subject {
+  const live = world.ships.filter((q) => !q.sunk && !q.out && q.depth < 2), hot = live.filter((q) => world.t - q.lastFired < 30), pool = hot.length ? hot : live, R = Math.random(), raid = world.planes.filter((p) => !p.dead && (p.mode === 'run' || p.mode === 'dive')); if (world.strip && subj.k !== 'strip' && R < 0.3) return { k: 'strip', id: 0 };
+  if (raid.length && R < 0.6) return { k: 'flight', id: raid[Math.floor(Math.random() * raid.length)].flight.id }; return pool.length ? { k: 'ship', id: pool[Math.floor(Math.random() * pool.length)].id } : subj;
+}
 const viewer = () => me ?? world.ships[focus] ?? null;
 /** Radar and sonar screens, for the player's ship or whichever ship is being watched. */
 function addSensors() { senp = new SensorPanel(world, viewer, (id) => { chase = id; }); ui.append(senp.el); click(ui, '#snb', () => only(senp!)); }
@@ -197,7 +207,7 @@ function fitScope(s: Ship) {
   on('#scope', l.length > 0); on('#rad', l.includes('radar')); on('#son', l.includes('sonar'));
 }
 /** Side panels share one place: opening one closes the others. */
-function only(p: { el: HTMLElement; toggle(): void }) { for (const q of [panel, dcp, stp, flt, senp, foe, shore]) if (q && q !== p) q.el.hidden = true; p.toggle(); }
+function only(p: { el: HTMLElement; toggle(): void }) { for (const q of [panel, dcp, stp, flt, senp, foe, shore, look]) if (q && q !== p) q.el.hidden = true; p.toggle(); }
 /** One target at a time, a ship or an aircraft: whatever is on automatic fires at it and at nothing else. */
 let foe: FoePanel | null = null, tv = false, tvz = 1, fall = '', fallT = 0;
 function setAir(uid: number) { if (!me) return; me.airPick = uid; me.targetId = -1; me.bats.forEach((b) => { b.targetId = -1; b.aim = null; b.airId = -1; }); }
@@ -226,9 +236,9 @@ function setTarget(id: number) { if (!me) return; me.airPick = -1; me.targetId =
 let helm: HelmPanel | null = null;
 function steady() { if (!me) return; me.helm = null; me.waypoint = null; me.orderHdg = me.hdg; const r = $('#ru') as HTMLInputElement | null; if (r) r.value = '0'; }
 function watchUi() {
-  const tmp = document.createElement('div'); tmp.innerHTML = `${timeBar()}<div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs"><button id="rad">Radar</button><button id="son">Sonar</button><button id="snb">Sensors</button></div></div><div class="log" id="log" style="top:12px"></div><div class="watch panel"><button id="pv" aria-label="Previous ship">‹</button><span id="who"></span><button id="nx" aria-label="Next ship">›</button><button id="nb">New battle</button><button id="quit">Menu</button></div>`;
-  show(...([...tmp.children] as HTMLElement[])); bindTime(); const go = (d: number) => { const n = world.ships.length; if (world.strip && !field && (d > 0 ? focus === n - 1 : focus === 0)) { field = true; targetMpp = 0.62; } else { if (field) { field = false; focus = d > 0 ? n - 1 : 0; targetMpp = 0.4; } for (let i = 0; i < n; i++) { focus = (focus + d + n) % n; if (!world.ships[focus].sunk) break; } } focusT = 1e9; follow = true; };
-  click(ui, '#pv', () => go(-1)); click(ui, '#nx', () => go(1)); click(ui, '#nb', watch); click(ui, '#quit', menu); panel = null; dcp = null; stp = null; flt = null; shore = null; scope = 'radar'; scoped = -1; addSensors(); bindScope();
+  const tmp = document.createElement('div'); tmp.innerHTML = `${timeBar()}<div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs"><button id="rad">Radar</button><button id="son">Sonar</button><button id="snb">Sensors</button></div></div><div class="log" id="log" style="top:12px"></div><div class="watch panel"><button id="pv" aria-label="Previous unit">‹</button><button id="who" title="Damage, stores and orders (I)"></button><button id="nx" aria-label="Next unit">›</button><button id="nb">New battle</button><button id="quit">Menu</button></div>`;
+  show(...([...tmp.children] as HTMLElement[])); bindTime(); look = new LookPanel(world, () => subj); ui.append(look.el);
+  click(ui, '#pv', () => aim(step(world, subj, -1))); click(ui, '#nx', () => aim(step(world, subj, 1))); click(ui, '#who', () => { focusT = 1e9; only(look!); }); click(ui, '#nb', watch); click(ui, '#quit', menu); panel = null; dcp = null; stp = null; flt = null; shore = null; scope = 'radar'; scoped = -1; addSensors(); bindScope();
 }
 /** Fire the selected battery, or every manual battery if none is selected. */
 function fire() {
@@ -237,6 +247,7 @@ function fire() {
   if (!any && sel >= 0 && s.cls.batteries[sel] && (WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w] as { fwd?: number }).fwd) addLog('Tap a submarine or a place on the sea for the rockets first.', 1); else if (!any) addLog(pa ? 'Nothing here can reach an aircraft.' : s.targetId < 0 ? 'No target. Tap an enemy first.' : 'No manual battery to fire.', 1);
 }
 function tap(px: number, py: number) {
+  if (mode === 'watch') { const q = under(world, px, py, (x, y) => ({ x: view.sx(x), y: view.sy(y), mpp: view.mpp })); if (q) { const z = targetMpp; aim(q); if (z < 3) targetMpp = z; if (look!.el.hidden) only(look!); snd.click(); } return; }
   if (mode !== 'play' || !me || me.sunk) return; const s = me; let best = -1, bd = 34;
   for (const c of world.contacts[s.side].values()) { const o = world.ships[c.id]; if (o.sunk || !knows(s, c)) continue; const vis = c.src === 'visual' && c.live, q = Hud.pin(view, vis ? o.x : c.x, vis ? o.y : c.y), d = Math.hypot(q.x - px, q.y - py) - (q.off ? 6 : Math.min(120, (o.cls.L * 0.4) / view.mpp)); if (d < bd) { bd = d; best = c.id; } }
   const p = view.worldAt(px, py); if ((panel?.picking && panel.tapSea(p.x, p.y)) || (flt?.picking && flt.tapSea(p.x, p.y)) || lando?.tap(p.x, p.y)) { snd.click(); return; }
@@ -277,6 +288,7 @@ addEventListener('keydown', (e) => {
   }
   if (mode !== 'play' && mode !== 'watch') return; const k = e.key.toLowerCase(), s = me;
   if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; } else if (k === 'm' && amap && mode === 'play') amap.toggle();
+  if (mode === 'watch') { if (k === 'arrowright' || k === ']') aim(step(world, subj, 1)); else if (k === 'arrowleft' || k === '[') aim(step(world, subj, -1)); else if (k === 'i') only(look!); }
   if (!s) return; const th = $('#th') as HTMLInputElement, ru = $('#ru') as HTMLInputElement;
   if (k === 'w' || k === 's') { helm!.notch(k === 'w' ? 1 : -1); } else if (k === 'a' || k === 'd') { s.waypoint = null; s.orderHdg = null; s.helm = clamp((s.helm ?? 0) + (k === 'd' ? 0.25 : -0.25), -1, 1); ru.value = String(s.helm); } else if (k === 'x') steady(); else if (k === 'f') fire(); else if (k >= '1' && k <= '9' && +k <= s.bats.length) sel = sel === +k - 1 ? -1 : +k - 1; else if (k === 'escape') sel = -1; else if (k === 'arrowright' || k === ']') cycle(1); else if (k === 'arrowleft' || k === '[') cycle(-1); else if (k === 't') tv = !tv; else if (k === 'i') only(foe!); else if (k === 'r') toggleRings();
 });
@@ -301,11 +313,11 @@ function drain(simDt: number) {
 let uiT = 0, scoped = -1;
 function refresh(dt: number) {
   uiT += dt; const lg = $('#log'); if (lg) { const now = performance.now(), l = log.filter((q) => now - q.t < 9000); lg.replaceChildren(...l.map((q) => { const d = document.createElement('div'); d.className = 'l' + q.level; d.textContent = q.text; return d; })); }
-  tut?.tick(); panel?.tick(dt); dcp?.tick(dt); foe?.tick(dt); stp?.tick(dt); flt?.tick(dt); shore?.tick(dt); if (mode === 'play') amap?.tick(dt); { const s = viewer(); senp?.tick(paused ? 0 : dt); if (s && scoped !== s.id) fitScope(s); if (s && $('#scope') && scopesOf(s.cls).length) { hud.scope($('#scope') as HTMLCanvasElement, world, s, scope, paused ? 0 : dt, () => { if (me) snd.ping(); }); } }
+  tut?.tick(); panel?.tick(dt); dcp?.tick(dt); foe?.tick(dt); look?.tick(dt); stp?.tick(dt); flt?.tick(dt); shore?.tick(dt); if (mode === 'play') amap?.tick(dt); { const s = viewer(); senp?.tick(paused ? 0 : dt); if (s && scoped !== s.id) fitScope(s); if (s && $('#scope') && scopesOf(s.cls).length) { hud.scope($('#scope') as HTMLCanvasElement, world, s, scope, paused ? 0 : dt, () => { if (me) snd.ping(); }); } }
   if (uiT < 0.15) return; uiT = 0; const hh = Math.floor(world.hour), mm = Math.floor((world.hour % 1) * 60);
   $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${paused ? 'Paused' : SPEEDS[speed] + '×'}`; $('#wxl').textContent = `${world.weather.kind}, force ${world.weather.wind}`; $('#pause').classList.toggle('on', paused);
   { const n = flying(), b = $('#snb'), t = n ? `Sensors: ${n} up` : 'Sensors'; if (b) { if (b.textContent !== t) b.textContent = t; b.classList.toggle('on', !!senp && !senp.el.hidden); const any = !!senp?.any; b.style.display = any ? '' : 'none'; if (mode === 'watch') $('.tr').style.display = any ? '' : 'none'; } $('#rad')?.classList.toggle('on', scope === 'radar'); $('#son')?.classList.toggle('on', scope === 'sonar'); }
-  if (mode === 'watch') { const s = world.ships[focus]; if (field && world.strip) { const q = world.strip; $('#who').textContent = `${world.ground!.zone.name}: ${q.closed ? 'runway closed' : 'airstrip'}, ${stripAir(world, q)} aircraft`; return; } $('#who').textContent = `${s.name}, ${s.sunk ? 'sinking' : s.out ? 'burning wreck' : Math.round((100 * s.hp) / s.maxHp) + '%'}`; return; }
+  if (mode === 'watch') { const s = world.ships[focus]; if (subj.k !== 'ship') { $('#who').textContent = subj.k === 'strip' && world.strip ? `${world.ground!.zone.name}: ${world.strip.closed ? 'runway closed' : 'airstrip'}, ${stripAir(world, world.strip)} aircraft` : spotOf(world, subj)?.name ?? 'Lost'; return; } $('#who').textContent = `${s.name}, ${s.sunk ? 'sinking' : s.out ? 'burning wreck' : Math.round((100 * s.hp) / s.maxHp) + '%'}`; return; }
   if (!me) return; const s = me, set = (q: string, t: string) => { const e = $(q); if (e && e.textContent !== t) e.textContent = t; };
   set('#hd', fmt(s.hdg) + '°'); set('#sp', (s.spd / KTS).toFixed(0) + ' kts'); set('#dpt', s.depth.toFixed(0) + ' m'); set('#en', Math.round(s.energy * 100) + '%'); if ($('#subl')) { const n = cavitating(s); set('#subl', s.depth <= 3 ? 'Surfaced' : `Noise: ${noiseWord(s)}${n ? '' : `. Cavitates above ${Math.floor(cavSpeed(s))} kts`}${nuclear(s.cls) ? '' : `. Air ${airLeft(s).toFixed(0)} h`}`); $('#subl').classList.toggle('bad', n || snorting(s) || s.breath < 0.1); $('#pd').classList.toggle('on', s.orderDepth === PERISCOPE); if ($('#srt')) { set('#srt', !s.snort ? 'Snorkel' : snorting(s) ? 'Snorkelling' : 'Snorkel: ready'); $('#srt').classList.toggle('on', s.snort); } } const hp = clamp(s.hp / s.maxHp, 0, 1); $('#hp').style.width = hp * 100 + '%'; $('#hpb').style.width = clamp(1 - s.flood.reduce((a, b) => a + b, 0) / 10 / LIMIT(s), 0, 1) * 100 + '%'; $('#hp').style.background = hp > 0.6 ? 'var(--green)' : hp > 0.3 ? 'var(--gold)' : 'var(--red)';
   if (s.landing) { lando?.tick(); set('#lnt', landText(world, s)); } const fl = s.flood.reduce((a, b) => a + b, 0) * 10, li = Math.abs(s.list * 57.3), st = [s.out ? 'Abandon ship' : '', li > 3 ? `Listing ${li.toFixed(0)}° ${s.list > 0 ? 'port' : 'starboard'}` : '', s.fire > 0.1 ? (s.fire > 3 ? 'Major fire' : 'Fire') : '', fl > 1 ? `Flooding ${fl.toFixed(0)}%` : '', s.steering < 0.7 ? 'Steering damaged' : '', s.engine < 0.7 ? 'Engines damaged' : '', s.cls.radar.length && !s.radarOk ? 'Radar out' : ''].filter(Boolean); set('#stat', st.join(', '));
@@ -333,7 +345,7 @@ function targetCard(s: Ship) {
   put(tvn, name); const inAir = world.shells.filter((q) => q.from === s.id && q.tgt === o.id && q.gun.cal > 60), eta = inAir.length ? Math.max(0, Math.min(...inAir.map((q) => q.t1)) - world.t) : 0, ms = world.missiles.filter((m) => m.from === s.id && !m.air && m.tgt === o.id).length, ts = world.torps.filter((q) => q.from === s.id && q.aliveT > 0).length;
   put(tvf, !o.target && !c.live ? 'Contact lost' : [inAir.length ? `Shells land in ${Math.ceil(eta)} s` : '', ms ? `${ms} missile${ms > 1 ? 's' : ''} on the way` : '', ts ? `${ts} torpedo${ts > 1 ? 'es' : ''} running` : '', fall && world.t - fallT < 25 ? fall : ''].filter(Boolean).slice(0, 2).join('. ') || (st[0] ?? 'No damage to be seen'));
 }
-let last = performance.now(), fps = 60, warm = false;
+let goneT = 0, last = performance.now(), fps = 60, warm = false;
 function frame(now: number) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; fps += (1 / Math.max(dt, 0.001) - fps) * 0.05; (window as unknown as { fps: number }).fps = fps;
   if (mode === 'ency') { hud.g.clearRect(0, 0, innerWidth, innerHeight); ency.frame(dt); return; }
@@ -341,10 +353,10 @@ function frame(now: number) {
   let sim = 0; if (!paused) { acc += dt * SPEEDS[speed]; const t0 = performance.now(); while (acc >= DT) { world.step(); acc -= DT; sim += DT; if (performance.now() - t0 > 14) { acc = 0; break; } } }
   drain(paused ? 0 : dt);
   let f: Ship | null = me;
-  if (mode !== 'play') { focusT += dt; const s = world.ships[focus]; if ((mode === 'watch' && focusT < 1e8 && focusT > 22) || s.sunk && s.sinkT > 25) { const live = world.ships.filter((q) => !q.sunk && !q.out && q.depth < 2), hot = live.filter((q) => world.t - q.lastFired < 30); const pool = hot.length ? hot : live; field = !!world.strip && mode === 'watch' && focusT > 22 && !field && Math.random() < 0.5; if (field) targetMpp = 0.35 + Math.random() * 0.4; else if (pool.length) { focus = pool[Math.floor(Math.random() * pool.length)].id; if (focusT < 1e8) targetMpp = 0.18 + Math.random() * 0.7; } focusT = 0; } f = world.ships[focus]; if (mode === 'watch' && world.over >= 0) { endedAt += dt; if (endedAt > 25) { endedAt = 0; watch(); } } else endedAt = 0; if (mode === 'menu' && world.over >= 0 && world.t > 60) load(menuBattle()); }
+  if (mode !== 'play') { focusT += dt; const s = world.ships[focus]; if ((mode === 'watch' && focusT < 1e8 && focusT > 22) || s.sunk && s.sinkT > 25) { if (mode === 'watch') aim(pickScene(), 0); else { const live = world.ships.filter((q) => !q.sunk && !q.out && q.depth < 2); if (live.length) focus = live[Math.floor(Math.random() * live.length)].id; } focusT = 0; } if (mode === 'watch' && subj.k !== 'ship' && !spotOf(world, subj)) { goneT += dt; if (goneT > 2.5) { goneT = 0; aim(step(world, subj, 1), focusT > 1e8 ? undefined : 0); } } else goneT = 0; f = world.ships[focus]; if (mode === 'watch' && world.over >= 0) { endedAt += dt; if (endedAt > 25) { endedAt = 0; watch(); } } else endedAt = 0; if (mode === 'menu' && world.over >= 0 && world.t > 60) load(menuBattle()); }
   const ch = chase >= 0 && mode !== 'menu' ? world.air(chase) : undefined; if (ch) { const lag = acc * ch.v; view.x = ch.x + Math.sin(ch.hdg) * lag; view.y = ch.y + Math.cos(ch.hdg) * lag; } else if (chase >= 0) { chase = -1; follow = false; }
-  const spot = mode === 'watch' && field && world.strip ? { x: world.strip.x, y: world.strip.y, hdg: 0, spd: 0 } : f;
-  if (spot && f && follow && !ch) { const f = spot, lag = acc * f.spd, tx = f.x + Math.sin(f.hdg) * lag - (mode === 'menu' ? view.w * view.mpp * 0.22 : 0), ty = f.y + Math.cos(f.hdg) * lag, k = Math.hypot(tx - view.x, ty - view.y) > 3000 || mode === 'play' ? 1 : 1 - Math.exp(-dt * 4); view.x += (tx - view.x) * k; view.y += (ty - view.y) * k; view.mpp += (targetMpp - view.mpp) * (1 - Math.exp(-dt * 2.5)); }
+  const sb = mode === 'watch' && subj.k !== 'ship' ? spotOf(world, subj) : null, spot = mode === 'watch' && subj.k !== 'ship' ? sb && { x: sb.x, y: sb.y, hdg: sb.hdg, spd: sb.v } : f;
+  if (spot && f && follow && !ch) { const f = spot, lag = acc * f.spd, tx = f.x + Math.sin(f.hdg) * lag - (mode === 'menu' ? view.w * view.mpp * 0.22 : 0), ty = f.y + Math.cos(f.hdg) * lag, gap = Math.hypot(tx - view.x, ty - view.y), k = gap > 3000 || mode === 'play' || (!!sb && sb.v > 20 && gap < 60 + sb.v * dt * 8) ? 1 : 1 - Math.exp(-dt * (sb && sb.v > 20 ? 7 : 4)); view.x += (tx - view.x) * k; view.y += (ty - view.y) * k; view.mpp += (targetMpp - view.mpp) * (1 - Math.exp(-dt * 2.5)); }
   aimWindow(); view.lag = acc; const own = me; view.land.side = own ? own.side : -1; view.render(world, (s) => { if (!own || s.side === own.side || world.over >= 0) return true; if (s.sunk) return true; const c = world.contact(own.side, s.id); return !!c && c.live && c.src === 'visual'; }, dt, paused ? 0 : dt * Math.min(SPEEDS[speed], 6), (o) => { if (!own || o.side === own.side) return true; const c = world.airTracks[own.side].get(o.uid); return !!c && c.live && (c.src === 'visual' || o.kind === 'msl'); });
   if (mode === 'menu') hud.g.clearRect(0, 0, innerWidth, innerHeight); else { hud.draw(world, view, me, sel, mode === 'watch'); if (me) hud.window(world, view, me); refresh(dt); if (me) { snd.setEngine(Math.abs(me.spd) / (me.cls.speed * KTS), clamp(1.4 - view.mpp, 0, 1)); if (!ended && !tut && (world.over >= 0 || me.sunk || me.out)) { ended = true; setTimeout(() => { if (mode === 'play') endCard(); }, 3500); } } }
 }
