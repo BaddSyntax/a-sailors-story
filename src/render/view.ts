@@ -51,15 +51,15 @@ export class View {
     this.hemi.position.set(0, 0, 1); this.scene.add(this.sea.mesh, this.hemi, this.sunL, this.sunL.target, this.parts.mesh, this.flash);
     const sp = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.ShadowMaterial({ opacity: 0.38, ...LAID, depthTest: true })); sp.receiveShadow = true; sp.renderOrder = -4; sp.name = 'seaShadow'; this.scene.add(sp);
     this.ovMat = new THREE.ShaderMaterial({
-      transparent: true, depthTest: false, depthWrite: false, uniforms: { t: { value: this.sea.tex }, off: { value: new THREE.Vector2() }, size: { value: new THREE.Vector2() }, time: { value: 0 }, rain: { value: 0 }, snow: { value: 0 }, fog: { value: 0 }, mpp: { value: 1 }, light: { value: new THREE.Color() }, bolt: { value: 0 }, wind: { value: new THREE.Vector2() } },
+      transparent: true, depthTest: false, depthWrite: false, uniforms: { t: { value: this.sea.tex }, off: { value: new THREE.Vector2() }, size: { value: new THREE.Vector2() }, time: { value: 0 }, rain: { value: 0 }, snow: { value: 0 }, fog: { value: 0 }, mpp: { value: 1 }, light: { value: new THREE.Color() }, bolt: { value: 0 }, /** 1: not from overhead, so no drops are seen striking */ side: { value: 0 }, wind: { value: new THREE.Vector2() } },
       vertexShader: 'varying vec2 v;void main(){v=uv-.5;gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec2 off,size,wind;uniform float time,rain,snow,fog,mpp,bolt;uniform vec3 light;varying vec2 v;
+      fragmentShader: `precision highp float;uniform sampler2D t;uniform vec2 off,size,wind;uniform float time,rain,snow,fog,mpp,bolt,side;uniform vec3 light;varying vec2 v;
       float h(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       void main(){vec2 p=v*size;vec3 c=vec3(.62,.67,.70)*light;float a=0.;
         if(fog>0.){float n=texture2D(t,(off+p/2100.)).a*.6+texture2D(t,(off*3.+p/700.)).a*.4;a=fog*(.32+.75*smoothstep(.3,.7,n))*mix(.75,1.,smoothstep(.1,.9,length(v)*1.4));}
         vec2 s=v*size/mpp;
         if(rain>0.){for(int i=0;i<3;i++){float f=float(i);vec2 g=s/(46.+f*17.)+f*3.7;vec2 id=floor(g),q=fract(g)-.5;float tt=time*(2.2+f*.4)+h(id)*9.;float ph=fract(tt);vec2 o=vec2(h(id+floor(tt)),h(id+7.+floor(tt)))-.5;q-=o*.7;
-            float ring=smoothstep(.022,0.,abs(length(q)-ph*.13))*(1.-ph);a=max(a,ring*rain*.42);
+            float ring=smoothstep(.022,0.,abs(length(q)-ph*.13))*(1.-ph);a=max(a,ring*rain*.42*(1.-side));
             vec2 d=normalize(wind+vec2(.3,-1.));vec2 k=s/(28.+f*11.)+d*-time*(15.+f*5.);k=vec2(dot(k,vec2(-d.y,d.x))*4.,dot(k,d)*.42);vec2 ki=floor(k),kf=fract(k)-.5;float on=step(.86,h(ki+f*31.));a=max(a,on*smoothstep(.12,0.,abs(kf.x))*smoothstep(.5,.1,abs(kf.y))*rain*.20);}}
         if(snow>0.){for(int i=0;i<4;i++){float f=float(i);vec2 g=(s+wind*time*(38.+f*14.)+vec2(sin(time*.8+f)*8.,0.))/(30.+f*19.)+f*5.3;vec2 id=floor(g),q=fract(g)-.5-(vec2(h(id),h(id+3.))-.5)*.75;a=max(a,smoothstep(.055+f*.006,.0,length(q))*snow*.8*step(.35,h(id+9.)));}c=mix(c,vec3(.92)*light,.6);}
         c+=bolt*vec3(.7,.75,.9);a=max(a,bolt*.35);a*=1.;gl_FragColor=vec4(c,clamp(a,0.,.92));
@@ -173,7 +173,7 @@ export class View {
       if (simDt > 0) this.screws(v, s, simDt); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
     simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.lines.update(w, seen, simDt); this.salvos.update(w, seen, simDt); this.shots.update(w, !!eye, (id) => { const s = w.ships[id]; return !s || seen(s); }); this.falling(simDt); this.bursts(w, simDt);
-    const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = eye ? 0 : w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
+    const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.side.value = eye ? 1 : 0; o.fog.value = eye ? 0 : w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
     o.bolt.value *= Math.exp(-dt * 9); if (w.weather.kind === 'storm' && Math.random() < dt * 0.05) o.bolt.value = 0.8;
     this.glare *= Math.exp(-dt * 0.9); if (this.glare > 0.02) o.bolt.value = Math.max(o.bolt.value, this.glare);
     this.overlay.visible = w.weather.fog + w.weather.rain + w.weather.snow > 0.01 || o.bolt.value > 0.01;
