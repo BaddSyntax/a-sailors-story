@@ -104,7 +104,7 @@ export const FACETS: Record<string, Facet[]> = {
     { key: 'launch', label: 'Any launcher', opts: Object.values(LAUNCH), of: (id) => { const q = ARMS[id]; return q.kind === 'msl' ? [LAUNCH[q.launcher]] : []; } }, { key: 'nuke', label: 'Any warhead', opts: ['Can be nuclear'], of: (id) => { const q = ARMS[id]; return 'nuke' in q && q.nuke ? ['Can be nuclear'] : []; } },
   ],
 };
-if (STORIES) FACETS.Vehicles = [{ key: 'fate', label: REAL_LABEL, opts: [REAL[0], FICTION], of: (id) => [VEHICLES[id].fiction ? FICTION : REAL[0]] }];
+FACETS.Vehicles = STORIES ? [{ key: 'fate', label: REAL_LABEL, opts: [REAL[0], FICTION], of: (id) => [VEHICLES[id].fiction ? FICTION : REAL[0]] }] : [];
 const GEARED: Facet[] = [{ key: 'reach', label: 'Any range', opts: km.opts, of: (id) => (GEARS[id].range ? [km.at(GEARS[id].range!)] : []) }, { key: 'moves', label: 'Any mounting', opts: [...Object.values(MOVES), 'Fixed'], of: (id) => [MOVES[GEARS[id].move] ?? 'Fixed'] }];
 for (const k of ['Radars', 'Fire control', 'Electronics']) FACETS[k] = GEARED;
 

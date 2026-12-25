@@ -6,6 +6,7 @@ import { stowed, tank, truck } from './landinglayer.ts';
 import { AMPH, CRAFT } from '../sim/landing.ts';
 import { hullAt } from '../sim/shipdef.ts';
 import type { ShipClass } from '../sim/shipdef.ts';
+import { HOLDS } from '#extra/holds.ts';
 
 /* A look into a landing ship: the dock with her craft afloat in it and the vehicle deck, laid open by taking away everything above them. */
 
@@ -16,7 +17,7 @@ export interface Plan { /** dock that can be flooded */ dock: Room | null; /** f
 export interface Stand { kind: string; x: number; y: number; len: number; wide: number; wet: boolean }
 const FLOOR = hex(0x5b5548), WALL = hex(0x8a959c), PLATE = hex(0x78848b), LINE = hex(0xb9a24a), NONE = new THREE.Matrix4().makeScale(0, 0, 0), CAR = { tank: [7, 3.4], truck: [6.6, 2.6] } as Record<string, [number, number]>;
 
-export const hasWell = (c: ShipClass) => !!AMPH[c.id]?.dock && !AMPH[c.id].dock!.run;
+export const hasWell = (c: ShipClass) => !!AMPH[c.id]?.dock && (!AMPH[c.id].dock!.run || !!HOLDS[c.id]);
 export function planOf(c: ShipClass): Plan {
   const d = AMPH[c.id].dock!, L = c.L, wl = (a: number, b: number) => { let w = 99; for (let i = 0; i <= 12; i++) { const x = a + ((b - a) * i) / 12; w = Math.min(w, hullAt(c, x, true).hb, hullAt(c, x).hb); } return w; }, low = (a: number, b: number) => { let z = 99; for (let i = 0; i <= 12; i++) z = Math.min(z, hullAt(c, a + ((b - a) * i) / 12).z); return z; };
   if (d.at === 'bow') { const x0 = d.flat ? d.x - d.deep : Math.min(d.x - d.deep, -L * 0.28), x1 = d.flat ? d.x : d.x - 7, back = d.flat ? x1 : Math.max(x0 + 8, x1 - 8), half = Math.max(d.half, Math.min(wl(x0, back) - 1.3, c.B * 0.36)); return { dock: null, cars: { x0, x1: back, half, z: d.z }, top: Math.min(d.top, low(x0, back) - 0.15), water: 0 }; }
@@ -33,16 +34,20 @@ export function loadOf(c: ShipClass): Stand[] {
 }
 
 export class WellView {
-  private m: ShipModel; private room = new THREE.Group(); private p: Plan; private boxes: [number[], number[]][] = []; private on = false; private built = false; private own: THREE.BufferGeometry[] = []; private mat: THREE.Material | null = null; private sea: THREE.Material | null = null;
+  protected m: ShipModel; protected room = new THREE.Group(); protected p: Plan; protected boxes: [number[], number[]][] = []; protected on = false; protected built = false; protected own: THREE.BufferGeometry[] = []; protected mat: THREE.Material | null = null; private sea: THREE.Material | null = null;
   constructor(m: ShipModel) {
     this.m = m; const p = (this.p = planOf(m.c)); this.room.visible = false; m.body.add(this.room); this.boxes = [[[-m.c.L, -200, p.top], [m.c.L, 200, 400]], ...[p.dock, p.cars].filter((r): r is Room => !!r).map((r): [number[], number[]] => [[r === p.dock ? -m.c.L : r.x0 - 0.05, -r.half, r.z - 0.05], [r.x1 + 0.05, r.half, 400]])];
   }
+  /** Names of the levels, where there are several to go through, and the one being looked at. */
+  names: string[] = []; at = 0;
+  /** On to the next level down, or closed after the last. */
+  next(): boolean { return !this.on; }
   get focus() { const { dock, cars } = this.p, x0 = (dock ?? cars)!.x0, x1 = (cars ?? dock)!.x1; return { x: (x0 + x1) / 2, z: this.p.top, span: x1 - x0, flat: true }; }
   get open() { return this.on; }
   set open(v: boolean) {
     if (v === this.on) return; this.on = v; if (v && !this.built) this.build(); this.room.visible = v; const m = this.m; /* what is cut away casts no shadow into the hold */ m.hull.castShadow = !v; if (m.deck) { m.deck.root.visible = !v; m.deck.peek = v; } if (m.well) m.well.root.visible = !v; if (!v) m.u.uCuts.value = 0; m.flags.root.children.forEach((f) => { f.visible = !v || f.position.z < this.p.top; });
   }
-  private build() {
+  protected build() {
     this.built = true; const c = this.m.c, p = this.p, g = new Geo(), T = p.top, rooms = [p.dock, p.cars].filter((r): r is Room => !!r);
     // The plate she is cut at, open over the rooms.
     const hb = (x: number) => { const a = hullAt(c, x), l = hullAt(c, x, true); return Math.max(0.04, (a.z > T ? l.hb + ((a.hb - l.hb) * T) / a.z : a.hb) - 0.06); }, stops = [...new Set([...Array.from({ length: 41 }, (_, i) => (-0.497 + (0.982 * i) / 40) * c.L), ...rooms.flatMap((r) => [Math.max(-0.497 * c.L, r.x0), r.x1])])].sort((a, b) => a - b);
@@ -68,3 +73,18 @@ export class WellView {
   }
   dispose() { this.open = false; for (const g of this.own) g.dispose(); this.mat?.dispose(); this.sea?.dispose(); this.room.removeFromParent(); }
 }
+
+/** The same for a ship drawn level by level: every press goes one level down. */
+export class HoldView extends WellView {
+  private sets: THREE.Group[] = []; private plan;
+  constructor(m: ShipModel) { super(m); this.plan = HOLDS[m.c.id]; this.names = this.plan.levels.map((l) => l.name); this.pick(0); }
+  get focus() { const { x0, x1 } = this.plan; return { x: (x0 + x1) / 2, z: this.p.top, span: x1 - x0, flat: true }; }
+  next() { if (!this.on) { this.pick(0); return true; } if (this.at + 1 >= this.names.length) return false; this.pick(this.at + 1); return true; }
+  private pick(i: number) { const was = this.on, l = this.plan.levels[i]; if (was) this.open = false; this.at = i; this.p = { ...this.p, top: l.top }; this.boxes = [[[-this.m.c.L, -200, l.top], [this.m.c.L, 200, 400]], ...l.cuts]; this.sets.forEach((s, k) => { s.visible = k === i; }); if (was) this.open = true; }
+  protected build() {
+    this.built = true; this.mat = shipMaterial(loneUniforms()); const put = (to: THREE.Group, q: THREE.BufferGeometry, x: number, y: number, z: number, r: number) => { const o = new THREE.Mesh(q, this.mat!); o.castShadow = o.receiveShadow = true; o.position.set(x, y, z); o.rotation.z = r; to.add(o); };
+    this.sets = this.plan.levels.map((l, i) => { const s = new THREE.Group(), g = new Geo(); s.visible = i === this.at; l.draw(g); const b = g.build(); this.own.push(b); put(s, b, 0, 0, 0, 0); for (const q of l.berths) put(s, stowed(q.kind, 0), q.x, q.y, q.z + (CRAFT[q.kind].low ?? 0), q.r ?? 0); this.room.add(s); return s; });
+  }
+}
+/** The view that suits a ship. */
+export const wellView = (m: ShipModel): WellView => (HOLDS[m.c.id] ? new HoldView(m) : new WellView(m));

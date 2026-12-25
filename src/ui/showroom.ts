@@ -24,7 +24,8 @@ import type { Stage } from '../render/missile_shapes.ts';
 import { Movers } from '../render/movers.ts';
 import { Wash } from './wash.ts';
 import { HangarView, hasHangar } from '../render/hangarview.ts';
-import { WellView, hasWell } from '../render/welldeck.ts';
+import { hasWell, wellView } from '../render/welldeck.ts';
+import type { WellView } from '../render/welldeck.ts';
 import { Pool, above, eye, wet } from './pool.ts';
 import { BowSea, felt, motion, seaway } from '../sim/seaway.ts';
 import type { Seaway } from '../sim/seaway.ts';
@@ -79,6 +80,7 @@ export class Showroom {
   }
   /** Takes her down or up, bow first, after the sea has had its way with her. */
   private sink(dt: number) {
+    /* a landing ship shuts her doors first, and keeps them shut below */ if (this.land) { this.land.under = this.down > 0 || this.deep > 0; if (this.down && !this.deep && this.land.open) return; }
     const m = this.m!, c = m.c, D = Math.max(8, c.top + 5); if (!this.deep && !this.down) return; const gap = this.down - this.deep, v = Math.min(D / 9, 0.4 + Math.abs(gap) * 0.45), was = this.deep; this.deep = Math.abs(gap) < 0.03 ? this.down : was + Math.sign(gap) * Math.min(Math.abs(gap), v * dt);
     const s = this.now, rough = !!s && s.hs > 0.15, k = Math.exp(-this.deep / 6); if (rough) { m.root.position.z = (m.root.position.z) * k - this.deep; m.body.rotation.x *= k; m.body.rotation.y *= k; } else { m.root.position.z = -this.deep; m.body.rotation.set(0, 0, 0); } m.body.rotation.y += Math.min(0.09, 14 / c.L) * Math.max(-1, Math.min(1, gap / (D * 0.35)));
     const dry = this.deep < 0.3; if (this.air) this.air.root.visible = dry; if (m.deck) m.deck.root.visible = dry; m.flags.root.visible = dry; m.u.uDry.value = dry ? 1 : 0; if (this.mode === 'below') this.at.z += ((-c.T * 0.7 - this.deep) - this.at.z) * (1 - Math.exp(-dt * 3));
@@ -193,7 +195,7 @@ export class Showroom {
   }
   private light(L: number) { const c = this.sun.shadow.camera; c.left = c.bottom = -L * 0.56; c.right = c.top = L * 0.56; c.near = L * 0.05; c.far = L * 4; c.updateProjectionMatrix(); this.sun.shadow.normalBias = Math.min(0.06, L * 0.004); this.sun.position.set(this.base.x + L * 0.45, this.base.y - L * 0.8, this.base.z + L * 1.05); this.sun.target.position.copy(this.base); }
   /** All aircraft at one scale, instead of each filling the view. */ same = false; /** zoom to begin a view with */ private start = 1; /** loads, flares and parachutists of an aircraft */ show2: AirShow | null = null;
-  show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.rig = newRigging(SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); const sc = this.m.spins.filter((q) => q.s.kind === 'prop').map((q): [number, number, number, number] => { let r = 0; for (let i = 0; i < q.s.g.p.length; i += 3) r = Math.max(r, Math.hypot(q.s.g.p[i + 1], q.s.g.p[i + 2])); return [q.s.x, q.s.y, q.s.z, r]; }); if (sc.length) { this.cav = new ScrewFoam(sc, SHIPS[id].L); this.scene.add(this.cav.mesh); } if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.range.ear = this.ear; this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); this.stem = new BowSea(); this.rough(); this.wash = new Wash(SHIPS[id], this.m.assets.skirt, this.tex, this.pool.swell); this.scene.add(this.wash.root); this.spd = this.best; if (SHIPS[id].tow) { this.line = new TowShow(SHIPS[id], this.m.assets.geo); this.scene.add(this.line.root); } if (hasHangar(SHIPS[id])) this.inside = new HangarView(this.m); if (hasWell(SHIPS[id])) this.hold = new WellView(this.m); }
+  show(id: string) { if (this.id === id) return; this.wipe(); this.id = id; this.m = new ShipModel(this.r, SHIPS[id]); this.rig = newRigging(SHIPS[id]); this.m.u.uWaterFx.value = 0; wet(this.m.mat); this.scene.add(this.m.root); const sc = this.m.spins.filter((q) => q.s.kind === 'prop').map((q): [number, number, number, number] => { let r = 0; for (let i = 0; i < q.s.g.p.length; i += 3) r = Math.max(r, Math.hypot(q.s.g.p[i + 1], q.s.g.p[i + 2])); return [q.s.x, q.s.y, q.s.z, r]; }); if (sc.length) { this.cav = new ScrewFoam(sc, SHIPS[id].L); this.scene.add(this.cav.mesh); } if (DeckShow.fits(id)) { this.air = new DeckShow(this.m); this.scene.add(this.air.root); } if (LandShow.fits(id)) { this.land = new LandShow(this.m); this.scene.add(this.land.root); } this.range = new TestRange(this.m, this.tex); this.range.ear = this.ear; this.scene.add(this.range.root); this.zoom = 1; this.dim = SHIPS[id]; this.pool.fit(SHIPS[id].L, this.m.assets.geo); this.pool.m.visible = true; this.light(SHIPS[id].L); this.stem = new BowSea(); this.rough(); this.wash = new Wash(SHIPS[id], this.m.assets.skirt, this.tex, this.pool.swell); this.scene.add(this.wash.root); this.spd = this.best; if (SHIPS[id].tow) { this.line = new TowShow(SHIPS[id], this.m.assets.geo); this.scene.add(this.line.root); } if (hasHangar(SHIPS[id])) this.inside = new HangarView(this.m); if (hasWell(SHIPS[id])) this.hold = wellView(this.m); }
   /** Metres on the model for one pixel on screen. */
   /** metres to a pixel when a picture is drawn with another camera */ fine: number | null = null;
   private get wpp() { return (2 * this.dist * Math.tan(6 * DEG)) / innerHeight / this.zoom; }
@@ -212,6 +214,10 @@ export class Showroom {
   get hangar(): boolean | null { return this.inside ? this.inside.open : null; }
   /** The same for the dock and vehicle deck of a landing ship. */
   get well(): boolean | null { return this.hold ? this.hold.open : null; }
+  /** What the button for it says. */
+  get wellName() { const h = this.hold; return h?.names.length && h.open ? `Vehicle deck: ${h.names[h.at]}` : 'Vehicle deck'; }
+  /** Opens the vehicle deck, goes one level down where there are several, or closes it. */
+  dig() { const h = this.hold; if (!h) return; const on = h.open; if (h.next()) { if (!on) this.look(true, true); else if (this.goal) this.goal.z = h.focus.z; else this.at.z = h.focus.z; } else this.look(false, true); }
   /** Opens the hangar from above and goes up to it, or closes it again. */
   look(open: boolean, well = false) {
     const h = well ? this.hold : this.inside, o = well ? this.inside : this.hold; if (!h || h.open === open) return; if (open && o?.open) o.open = false; h.open = open; if (this.land) this.land.root.visible = !(open && well); if (this.air && !this.range?.damaged) this.air.root.visible = !(open && h.focus.flat); if (!open) { this.glide('orbit'); return; }
