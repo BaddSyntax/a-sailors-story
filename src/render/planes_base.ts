@@ -2,14 +2,14 @@ import { DRESS, lay } from './airmarks.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 
-export type Mark = 'star' | 'cross' | 'sun' | 'roundel' | 'red' | 'argentina';
+export type Mark = 'star' | 'cross' | 'sun' | 'roundel' | 'red' | 'argentina' | 'lowvis';
 export function insignia(g: Geo, x: number, y: number, z: number, r: number, mark: Mark) {
   if (DRESS.as) { lay(g, DRESS.as, r, [0, 0, 1], (u, v, h) => [x + u, y + v, z + h]); return; } DRESS.used.push(mark);
   const w = hex(0xd9d9d2);
   if (mark === 'star') { g.box(x, y, z, r * 0.62, r * 4, 0.012, w, w, K.CANVAS); g.cyl(x, y, z, z + 0.016, r, r, hex(0x24325a), hex(0x24325a), K.CANVAS, 1, 16); const p: P2[] = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832, k = i % 2 ? 0.38 : 0.95; p.push([x + Math.cos(a) * r * k, y + Math.sin(a) * r * k]); } g.prism(p, z, z + 0.024, w, w, K.CANVAS); }
   else if (mark === 'red') { const star = (k0: number, z0: number, c: V3) => { const p: P2[] = []; for (let i = 0; i < 10; i++) { const a = (i / 10) * 6.2832, k = (i % 2 ? 0.4 : 1) * k0 * r; p.push([x + Math.cos(a) * k, y + Math.sin(a) * k]); } g.prism(p, z, z0, c, c, K.CANVAS); }; star(1.45, z + 0.012, w); star(1.2, z + 0.024, hex(0xb3262a)); }
   else if (mark === 'cross') { const b = hex(0x1b1b1b); g.box(x, y, z, r * 2, r * 0.7, 0.01, w, w, K.CANVAS); g.box(x, y, z, r * 0.7, r * 2, 0.01, w, w, K.CANVAS); g.box(x, y, z + 0.01, r * 2, r * 0.36, 0.01, b, b, K.CANVAS); g.box(x, y, z + 0.01, r * 0.36, r * 2, 0.01, b, b, K.CANVAS); }
-  else { const rings: [number, number][] = mark === 'sun' ? [[1, 0xa8262a]] : mark === 'argentina' ? [[1, 0x6fa3cf], [0.66, 0xd9d9d2], [0.34, 0x6fa3cf]] : [[1.2, 0xc9b23a], [1, 0x24325a], [0.62, 0xd9d9d2], [0.36, 0xa8262a]]; rings.forEach(([k, c], i) => g.cyl(x, y, z, z + 0.012 + i * 0.006, r * k, r * k, hex(c), hex(c), K.CANVAS, 1, 16)); }
+  else { const rings: [number, number][] = mark === 'sun' ? [[1, 0xa8262a]] : mark === 'argentina' ? [[1, 0x6fa3cf], [0.66, 0xd9d9d2], [0.34, 0x6fa3cf]] : mark === 'lowvis' ? [[1, 0x3d5688], [0.42, 0xa84448]] : [[1.2, 0xc9b23a], [1, 0x24325a], [0.62, 0xd9d9d2], [0.36, 0xa8262a]]; rings.forEach(([k, c], i) => g.cyl(x, y, z, z + 0.012 + i * 0.006, r * k, r * k, hex(c), hex(c), K.CANVAS, 1, 16)); }
 }
 
 /** National marking laid flat on a wing that slopes up or down towards the tip. */
