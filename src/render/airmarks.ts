@@ -46,7 +46,7 @@ export function lay(g: Geo, own: Badge, r: number, n: V3, at: (u: number, v: num
 }
 
 /** While a model is built for another navy than its own: the marking that replaces every other, with all lettering left off. `used` lists what has been drawn. */
-export const DRESS: { as: Badge | null; used: Badge[] } = { as: null, used: [] };
+export const DRESS: { as: Badge | null; used: Badge[]; /** the code of an air wing is painted on afterwards, so the one in the drawing is left off */ tail?: boolean } = { as: null, used: [] };
 const MARKS: Record<string, (year: number) => Badge> = {
   USA: (y) => (y < 1942 ? 'star42' : y < 1947 ? 'star' : y < 1980 ? 'usaf' : 'lowvis'), Britain: (y) => (y < 1946 ? 'rafc' : y < 1985 ? 'sea' : 'raflow'), France: (y) => (y < 1945 ? 'francew' : 'aero'), Germany: (y) => (y < 1950 ? 'cross' : 'iron'), Italy: (y) => (y < 1945 ? 'fasci' : 'italy'), Japan: (y) => (y < 1945 ? 'sun' : 'sunw'),
   Nigeria: () => 'nigeria', Israel: () => 'israel', USSR: () => 'red', Russia: () => 'red', China: () => 'china', Netherlands: () => 'dutch', Canada: () => 'canada', Australia: () => 'anzac', 'New Zealand': () => 'anzac', India: () => 'india', Greece: () => 'greece', Sweden: () => 'sweden', Norway: () => 'norway', Denmark: () => 'denmark', Spain: () => 'spain', Turkey: () => 'turkey', Brazil: () => 'brazil', Argentina: () => 'argentina', Colombia: () => 'colombia', Peru: () => 'peru', Yugoslavia: () => 'yugo',

@@ -4,6 +4,7 @@ import { CRAFTS } from './crafts.ts';
 import { Geo, hex, K, shade, type V3 } from './geo.ts';
 import { JETS } from './planes_jets.ts';
 import { HEAVY } from './planes_heavy.ts';
+import { tailPaint } from './tailcode.ts';
 import { HELOS } from './planes_helo.ts';
 import { PROPS } from './planes_prop.ts';
 import { BARRELS, bare, shapeOf } from './planes.ts';
@@ -78,3 +79,4 @@ export function stow(id: string, items: { r: number; l: number; n: number }[]): 
 export function dropTank(l: number): Geo { const r = tankSize(l).r, L = tankSize(l).l, g = new Geo(), c = hex(0x9aa1a3), S: [number, number][] = [[0.5, 0.03], [0.44, 0.4], [0.32, 0.82], [0.17, 1], [-0.12, 1], [-0.32, 0.72], [-0.46, 0.25], [-0.5, 0.04]]; g.skin(S.map(([x, k]) => Array.from({ length: 14 }, (_, i): V3 => [x * L, Math.cos((i / 14) * 6.2832) * r * k, Math.sin((i / 14) * 6.2832) * r * k])), () => c, K.CANVAS); for (const s of [1, -1]) g.prism([[-0.34 * L, s * r * 0.5], [-0.46 * L, s * r * 1.5], [-0.5 * L, s * r * 1.5], [-0.47 * L, s * r * 0.1]], -0.012, 0.012, c, c, K.CANVAS); return g; }
 export const tankSize = (l: number) => { const r = Math.cbrt(l / 1000 / (Math.PI * 0.72 * 11)); return { r, l: r * 11 }; };
 BARRELS.add = (g, id) => g.add(barrels(id), 0, 0, 0);
+BARRELS.tail = tailPaint;

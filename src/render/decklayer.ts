@@ -1,3 +1,4 @@
+import { skinFor } from './tailcode.ts';
 import { liftShape } from './liftshape.ts';
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
@@ -105,7 +106,7 @@ export class DeckLayer {
       o.quaternion.setFromAxisAngle(ZED, p.r).multiply(attitude(m, a, Q)); this.put(`${p.type}~${i}`, () => moverGeo(m), dim);
     });
   }
-  /** in the markings of the ship's navy */ private skinOf(t: string) { return wearing(t, PLANES[t].nation, this.c.nation, this.c.year); }
+  /** in the markings of the ship's navy */ private skinOf(t: string) { return skinFor(t, this.c); }
   private one(p: DeckPlane, z: number, dt: number) {
     if (PLANES[p.type].kind === 'helo') { this.heli(p, z, dt); return; } this.fire(p, z);
     const o = this.o, open = p.running && !p.folded, s = open ? 'run' : p.folded ? 'folded' : 'parked', dim = this.hangar ? 1 : 1 - 0.3 * p.low, B = this.lift(p, dt), base = (x: number, y: number, h: number) => { V.set(x, y, h).applyQuaternion(BQ); o.position.set(p.x + V.x + B.x * Math.cos(p.r), p.y + V.y + B.x * Math.sin(p.r), z + p.h + V.z + B.z); }; BQ.setFromAxisAngle(ZED, p.r).multiply(Q.setFromAxisAngle(WYE, B.a));

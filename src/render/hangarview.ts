@@ -1,3 +1,4 @@
+import { skinFor } from './tailcode.ts';
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { ShipModel } from './shipmodel.ts';
@@ -85,7 +86,7 @@ export class HangarView {
   /** Floatplanes stowed below, `n` of each type. */
   private stock(below: Record<string, number>, least: number) {
     const L = Object.entries(below).flatMap(([t, n]) => Array.from({ length: n }, () => t)); while (L.length < least) L.push(this.m.c.air![0][0]); if (L.length === this.shown) return; this.shown = L.length; this.still.clear(); const c = this.m.c, sub = !!GEAR[c.id].shed;
-    const size = L.map((t) => folded(wearing(t, PLANES[t].nation, c.nation, c.year))), l = Math.max(...size.map((q) => q.b.max.x - q.b.min.x), 1), w = Math.max(...size.map((q) => q.b.max.y - q.b.min.y), 1); let k = 0;
+    const size = L.map((t) => folded(skinFor(t, c))), l = Math.max(...size.map((q) => q.b.max.x - q.b.min.x), 1), w = Math.max(...size.map((q) => q.b.max.y - q.b.min.y), 1); let k = 0;
     // Bays are filled in turn, and in a submarine the innermost aircraft is the last to leave.
     const all = this.holds.map((h) => berths(h, L.length, l, w).map((p) => ({ p, h }))), order: { p: [number, number]; h: Hold }[] = []; for (let i = 0; all.some((a) => a[i]); i++) for (const a of all) if (a[i]) order.push(a[i]); if (sub) { const d = GEAR[c.id].shed!.door; order.sort((a, b) => Math.abs(b.p[0] - d) - Math.abs(a.p[0] - d)); }
     for (const { p, h } of order) { const q = size[k++]; if (!q) break; const m = new THREE.Mesh(q.g, mat!); m.castShadow = m.receiveShadow = true; m.position.set(p[0] - (q.b.max.x + q.b.min.x) / 2, p[1], h.z + 0.02 - q.b.min.z + (sub ? 0.33 : 0)); this.still.add(m); }

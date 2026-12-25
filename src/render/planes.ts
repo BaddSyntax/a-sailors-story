@@ -67,14 +67,14 @@ export function plane(skin: string, state: 'parked' | 'folded' | 'run' | 'flying
   return kept(cache, skin + state, 80, () => gunned(skin, state, build(skin, state)));
 }
 /** Adds the guns from the table; set by planefit.ts, which needs the finished shape to find where the barrels end. */
-export const BARRELS: { add?: (g: Geo, id: string) => void } = {};
+export const BARRELS: { add?: (g: Geo, id: string) => void; /** paints the code of an air wing, see tailcode.ts */ tail?: (g: Geo, code: string, k: number) => void } = {};
 /** The plain shape in flight, without the guns of the table and without touching what is kept. */
 export const shapeOf = (id: string): Geo => { const o = RACK.on; RACK.on = false; try { return build(id, 'flying'); } finally { RACK.on = o; } };
 /** On its wheels with the tail down an aircraft is tilted, and only what its own drawing has can be shown. */
 const tilted = (id: string) => !!(PROPS[id]?.tailwheel || CRAFTS[id]?.gear?.tail);
 function gunned(skin: string, state: string, g: Geo): Geo { const id = skin.split('@')[0]; if (FITS[id]?.guns && (state === 'flying' || !tilted(id))) BARRELS.add?.(g, id); return g; }
 function build(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  let g: Geo; { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); } return g;
+  let g: Geo; { const [id, mark] = skin.split('@') as [string, Badge | undefined], tail = mark?.startsWith('#') ? mark : '', as = tail ? undefined : mark; DRESS.tail = !!tail; try { g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); } finally { DRESS.tail = false; } if (tail && !(PROPS[id]?.tailwheel && state !== 'flying')) BARRELS.tail?.(g, tail.slice(1, 3), +tail.slice(3)); } return g;
 }
 /** Flying with the wheels down; null for one whose wheels never move. */
 export function wheelsDown(skin: string): Geo | null { const up = bare(skin, 'flying').g; LEVEL.on = true; let g: Geo; try { stripped.delete(skin + 'run'); g = bare(skin, 'run').g; } finally { LEVEL.on = false; stripped.delete(skin + 'run'); } const low = (q: Geo) => { let z = 9; for (let i = 2; i < q.p.length; i += 3) z = Math.min(z, q.p[i]); return z; }; return low(g) < low(up) - 0.25 ? g : null; }

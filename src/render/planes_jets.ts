@@ -29,7 +29,7 @@ const FONT: Record<string, [number, number, number, number][]> = {
 };
 const SEG7: Record<string, string> = { 0: 'abcdef', 1: 'bc', 2: 'abged', 3: 'abgcd', 4: 'fgbc', 5: 'afgcd', 6: 'afgedc', 7: 'abc', 8: 'abcdefg', 9: 'abfgcd' }, SG: Record<string, [number, number, number, number]> = { a: [0, 1, 0.6, 1], b: [0.6, 1, 0.6, 0.5], c: [0.6, 0.5, 0.6, 0], d: [0, 0, 0.6, 0], e: [0, 0, 0, 0.5], f: [0, 0.5, 0, 1], g: [0, 0.5, 0.6, 0.5] };
 export function lettering(g: Geo, s: string, x: number, at: (x: number, z: number) => number, z: number, h: number, col: V3) {
-  if (DRESS.as) return; const adv = 0.95 * h, W = s.length * adv, t = h * 0.075;
+  if (DRESS.as || (DRESS.tail && /^[A-Z]{2}$/.test(s))) return; const adv = 0.95 * h, W = s.length * adv, t = h * 0.075;
   for (const side of [1, -1]) [...s].forEach((ch, i) => {
     const l = FONT[ch] ?? [...(SEG7[ch] ?? '')].map((q) => SG[q]), o = -W / 2 + i * adv;
     for (const [a0, b0, c0, d0] of l) for (let q = 0; q < 4; q++) { const L = (u: number, v: number, k: number) => u + (v - u) * k, a = L(a0, c0, q / 4), b = L(b0, d0, q / 4), c = L(a0, c0, (q + 1) / 4), d = L(b0, d0, (q + 1) / 4); const ux = c - a, uz = d - b, n = Math.hypot(ux, uz) || 1, px = (-uz / n) * t, pz = (ux / n) * t, P = (u: number, v: number, k: number): V3 => { const X = x - side * (o + u * h + k * px), Z = z + (v - 0.5) * h + k * pz; return [X, side * (at(X, Z) * 1.018 + 0.012), Z]; }, A = P(a, b, 1), B = P(c, d, 1), C = P(c, d, -1), D = P(a, b, -1); g.quad(A, B, C, D, col, K.CANVAS); }
