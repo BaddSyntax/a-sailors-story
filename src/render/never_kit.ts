@@ -51,3 +51,21 @@ export function angled(y: Yard, id: string, side: V3) {
   // Landing light board on the port edge.
   g.box(-88, rim(1, -88) + 1.5, Z - 0.9, 2.2, 1.6, 0.2, S, y.p.roof); g.box(-88, rim(1, -88) + 1.5, Z - 0.7, 0.4, 3.2, 1.5, DK, S);
 }
+/** Broad flat deck over a hangar, with an arm forward on each side of the after tower. The side is plated up to the deck forward; aft of that it stands open over the quarterdeck, on struts, with a landing craft to each side. */
+export function marines(y: Yard, id: string, side: V3) {
+  const D = DECKS[id], g = y.g, S = y.p.steel, Z = D.z, T = Z - 0.9, e = D.edge as P2[], x0 = e[0][0], x1 = e[3][0], xi = e[5][0], out = -e[3][1], w = -e[4][1], open = -82; hangar(y, x0 + 7, xi - 0.4, 12.2, T); lifts(y, id);
+  g.prism([...e.slice(0, 3), [xi, -out], [xi, out], ...e.slice(-3)], T, Z, shade(S, 0.92), TOP, K.DECK); two((s) => g.prism(mir(box(xi, x1, w, out), s), T, Z, shade(S, 0.92), TOP, K.DECK));
+  const rim = (x: number) => { for (let i = 1; i < 4; i++) if (x <= e[i][0]) { const a = e[i - 1], b = e[i]; return -(a[1] + ((b[1] - a[1]) * (x - a[0])) / (b[0] - a[0])); } return out; };
+  two((s) => {
+    const lo = (x: number): V3 => [x, s * (y.hb(x) - 0.05), y.z(x) - 0.15], hi = (x: number): V3 => [x, s * (rim(x) - 0.05), T + 0.02], n = 9; for (let i = 0; i < n; i++) { const a = open + ((x1 - open) * i) / n, b = open + ((x1 - open) * (i + 1)) / n; if (s > 0) g.quad(lo(a), hi(a), hi(b), lo(b), side, K.HULL); else g.quad(lo(b), hi(b), hi(a), lo(a), side, K.HULL); }
+    // Bulkheads at both ends of the plating, and along the inside of the arm.
+    for (const x of [open, x1 - 0.2]) { const q = x === open ? 12 : w, z = y.z(x) - 0.1, a: V3 = [x, s * q, z], b: V3 = [x, s * q, T], h = hi(x), l = lo(x); for (const f of [s, -s]) if (f > 0) g.quad(a, b, h, l, S, K.STEEL); else g.quad(l, h, b, a, S, K.STEEL); } g.prism(mir(box(xi - 0.4, x1, w, w + 0.25), s), y.z(x1) - 0.1, T, S, S);
+    g.box(-60, s * (out * 0.55 + y.hb(-60) * 0.45 + 0.05), T - 3.4, 13, 0.3, 2.3, shade(S, 0.5), S, K.SLAT);
+    for (let x = x0 + 9; x < open - 1; x += 5.6) { const h = Math.min(12.2, y.hb(x) - 0.9); g.tube([x, s * h, T - 3], [x, s * (rim(x) - 0.3), T], 0.18, 0.14, S, 5); } if (y.hb(-94) > 14) y.boat(-94, s * (y.hb(-94) - 1.2), y.z(-94) + 0.5, 10.6, 2.9);
+    // Walkway and rail under the edge, and the paint.
+    for (let x = x0 + 1; x < x1 - 6; x += 6.4) { const a = rim(x), b = rim(x + 6.4); g.prism(mir([[x, a], [x + 6.4, b], [x + 6.4, b + 1.2], [x, a + 1.2]], s), Z - 1.05, Z - 0.92, S, y.p.roof, K.GRATE); g.tube([x, s * (a + 1.15), Z - 0.95], [x, s * (a + 1.15), Z - 0.05], 0.04, 0.04, S, 4); g.tube([x, s * (a + 1.15), Z - 0.05], [x + 6.4, s * (b + 1.15), Z - 0.05], 0.035, 0.035, S, 3, K.STEEL, false); }
+    line(g, [-95.6, s * (out - 0.7)], [x1 + -0.6, s * (out - 0.7)], Z + 0.04, 0.22); line(g, [-117, s * 13.3], [-95.6, s * (out - 0.7)], Z + 0.04, 0.22);
+  });
+  const L = D.launch[0]; for (let x = L.x; x < x1 - 3; x += 5) line(g, [x, L.y], [x + 2.6, L.y], Z + 0.04, 0.3, PALE); const l = D.lifts[0]; for (let i = 0; i < 26; i++) { const c = i % 2 ? DK : YEL, u = -l.l / 2 - 0.4 + ((l.l + 0.8) * (i + 0.5)) / 26; two((s) => g.box(l.x + u, l.y + s * (l.w / 2 + 0.35), Z + 0.01, (l.l + 0.8) / 26, 0.4, 0.03, c, c)); }
+  for (const p of [...(D.pads ?? []), ...D.helo]) { circle(g, p.x, p.y, Z + 0.05, 5, 0.25); line(g, [p.x - 5, p.y], [p.x + 5, p.y], Z + 0.05, 0.2); line(g, [p.x, p.y - 5], [p.x, p.y + 5], Z + 0.05, 0.2); }
+}

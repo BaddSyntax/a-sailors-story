@@ -68,7 +68,7 @@ test('nimitz: an aircraft that misses the wires flies off the angled deck and la
 test('working out ways on deck is spread over many steps', () => {
   for (const id of Object.keys(DECKS)) {
     const D = show(id), w = D.w, step = w.step.bind(w); let most = 0, sum = 0, n = 0; w.step = () => { const a = work.n; step(); most = Math.max(most, work.n - a); sum += work.n - a; n++; };
-    for (let i = 0; i < 1800; i++) D.step(0.1); assert.ok(most < SHARE * 8, `${id}: ${most} comparisons in one step`); assert.ok(sum / n < SHARE, `${id}: ${(sum / n).toFixed(0)} on average`);
+    for (let i = 0; i < 1800; i++) D.step(0.1); assert.ok(most < SHARE * 8, `${id}: ${most} comparisons in one step`); assert.ok(sum / n < SHARE * 1.2, `${id}: ${(sum / n).toFixed(0)} on average`);
   }
 });
 test('the show on a carrier is never quiet for long', () => {

@@ -8,7 +8,7 @@ import type { Yard } from './yard.ts';
 type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 const two = (f: (s: number) => void) => { f(1); f(-1); };
 const HINOKI = hex(0x9a8a68), RED = hex(0x6b2a24), LINO = hex(0x6a4436);
-const ARMS: Parameters<Slip['arm']>[0] = { jp46_45: ['bar', 7], jp46: ['bar', 7], jp41_45: ['bar', 5.2], jp36_45: ['bar', 4.8], jp155: ['bar', 2.8], jp20_50: ['bar', 3], jp127: ['bar', 1.7], jp10_65: ['bar', 1.6], jp127hl: ['ring', 2.7], jp25tr: ['tub', 1.7], jp25t: ['ring', 0.9], t90: ['bar', 1.4], t93q: ['bar', 1.5], t93t: ['bar', 1.4] };
+const ARMS: Parameters<Slip['arm']>[0] = { jp46_45: ['bar', 7], jp46: ['bar', 7], jp41_45: ['bar', 5.2], jp36_45: ['bar', 4.8], jp155: ['bar', 2.8], jp20_50: ['bar', 3], jp127: ['bar', 1.7], jp10_65: ['bar', 1.6], jp127hl: ['ring', 2.7], jp127hlo: ['ring', 2.7], jp127hly: ['ring', 2.7], jp25tr: ['tub', 1.7], jp25t: ['ring', 0.9], t90: ['bar', 1.4], t93q: ['bar', 1.5], t93t: ['bar', 1.4] };
 
 function yamato(c: ShipClass) {
   const y = new Slip(c, 'Japan', { wood: HINOKI }), g = y.g, p = y.p; y.deckAt = (x) => (x > 88 || x < -72 ? [shade(p.roof, 0.9), K.DECK] : [HINOKI, K.TEAK]);

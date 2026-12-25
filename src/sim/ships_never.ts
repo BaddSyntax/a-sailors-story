@@ -9,7 +9,7 @@ import { FLEET_DESIGN } from './ships_design.ts';
 import { FLEET_AMPH } from './ships_amph.ts';
 
 /* Conversions that were studied, drawn or offered and never built. Hulls come from the ships they would have been made of; what was to go on them is as reported, and where it stood is worked out here when no report says. */
-const LABEL: Record<string, string> = { cps: 'Conventional Prompt Strike', us30: '30 mm guns', main: '16" main battery', sec: '5" secondary', talos: 'Talos', tartar: 'Tartar', asroc: 'ASROC', regulus: 'Regulus', aa: '3" guns', ssm: 'Harpoon', slbm: 'Polaris', ciws: 'Phalanx', tlam: 'Tomahawk', sm2: 'Standard SM-2', gun: '8" gun', ram: 'RAM', g30: '30 mm guns', tt: 'Mk 46 torpedoes' };
+const LABEL: Record<string, string> = { cps: 'Conventional Prompt Strike', us30: '30 mm guns', main: '16" main battery', sec: '5" secondary', talos: 'Talos', tartar: 'Tartar', asroc: 'ASROC', regulus: 'Regulus', aa: '3" guns', ssm: 'Harpoon', slbm: 'Polaris', ciws: 'Phalanx', tlam: 'Tomahawk', sm2: 'Standard SM-2', sm6: 'Standard SM-6', mst: 'Maritime Strike Tomahawk', gun: '8" gun', ram: 'RAM', g30: '30 mm guns', tt: 'Mk 46 torpedoes' };
 const from = (b: ShipClass, o: Partial<Raw>, keep: (m: MountDef) => boolean, add: MountDef[]): ShipClass => { const { batteries: _, ...r } = b; return build({ ...r, ...o, mounts: [...b.mounts.filter(keep), ...add] } as Raw, LABEL); };
 const at = (w: string, x: number, y: number, z: number, face: number, arc: number, b: string): MountDef => ({ w, x, y, z, face, arc, b });
 const pair = (w: string, x: number, y: number, z: number, arc: number, b: string, face = 90, one = false): MountDef[] => [at(w, x, y, z, -face, arc, one ? b : b + '.P'), at(w, x, -y, z, face, arc, one ? b : b + '.S')];
@@ -63,6 +63,11 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
     batch: ['iowa', 'Angled deck, 1981 idea', 'A slanting flight deck with one catapult and arresting wires, for Hornets, in place of the after turret.'],
     blurb: 'While the Navy argued over what the after turret should give way to, one reader of its journal went further than the Harrier ship: a flight deck slanting out over the port side with a steam catapult and arresting wires, so that Hornets could fly from a battleship. It never got past sketches.',
   }, (m) => guns(gone(-66.4))(m) && !(m.y > 0 && m.x < 0) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -50, -5.6, 10.9, 110, 100, 'ciws.S')]),
+  iowatinian: from(iowa84, {
+    id: 'iowatinian', name: 'USS Iowa (Marine deck)', cls: 'Iowa class, assault battleship', role: 'Assault battleship', year: 1987, std: 49500, full: 58500, crew: 1950, defense: 4, deckBeam: 19, air: [['ch46', 6], ['av8b', 6], ['ah1w', 2]],
+    batch: ['iowa', 'Marine flight deck', 'A broad flat flight deck and a hangar for helicopters and Harriers in place of the after turret, with no launching cells.'],
+    blurb: 'The simplest of the ideas for putting Marines aboard a battleship: take away the after turret, carry a wide flat deck from the after tower to the stern, and put a hangar and landing craft beneath it. This one follows a large display model that carries the name USS Tinian.',
+  }, (m) => (guns(gone(-66.4))(m) && m.x > -36) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -129.4, 0, 7.4, 180, 140, 'ciws.P')]),
   montanaias: from(montana84, {
     id: 'montanaias', name: 'USS Montana (assault ship)', cls: 'Montana class, assault ship', role: 'Interdiction assault ship', year: 1990, std: 63000, full: 73500, crew: 2100, defense: 5, deckBeam: 21.4, air: [['av8b', 12], ['ch46', 4], ['sh60', 2]],
     batch: ['montana', 'Assault ship', 'A flight deck with two ski jumps over a long hangar in place of both after turrets; launching cells amidships.'],
@@ -76,11 +81,11 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
   }, () => false, [at('us8_71', 81, 0, 7.5, 0, 145, 'gun'), ...[[59, 10.2, 0], [-76, 7, 180]].flatMap(([x, z, f]) => [{ ...at('sm2mk26', x, 0, z, f, 145, 'sm2'), rounds: 52 }, { ...at('asroc26', x, 0, z, f, 145, 'asroc'), rounds: 12 }]),
     ...pair('harpoon', 48.6, 2.6, 9.9, 180, 'ssm', 90, true), ...pair('harpoon', 44.2, 2.6, 9.9, 180, 'ssm', 90, true), ...pair('tasm', -95, 3.4, 6.9, 180, 'tlam', 90, true), ...pair('phalanx', 1.5, 6.6, 12.9, 100, 'ciws'), ...both('mk32', -14, 9.2, 0.1, 90, 70, 'tt', true)]),
   sanantoniobmd: from(sanantonio, {
-    id: 'sanantoniobmd', name: 'San Antonio missile ship', cls: 'San Antonio class, missile defense ship', role: 'Missile defense ship', type: 'CG', year: 2026, std: 20000, full: 27000, crew: 250, air: undefined, airR: 520, defense: 14, ecm: 0.6,
-    batch: ['sanantonio', 'Missile defense proposal', '288 launching cells and a big flat radar where the troops, hangar and dock were.'],
-    blurb: 'The builders of the San Antonio class offered this around 2013: the same hull with no troops and no dock, a radar far stronger than that of any destroyer, and up to 288 launching cells. The Navy never asked for one, but writers who want bigger magazines at sea were still holding it up as an example in 2026.',
+    id: 'sanantoniobmd', name: 'San Antonio missile ship', cls: 'San Antonio class, missile defense ship', role: 'Missile defense ship', type: 'CG', year: 2026, std: 20000, full: 27000, crew: 250, air: [['mh60r', 2]], airR: 520, defense: 14, ecm: 0.6,
+    batch: ['sanantonio', 'Missile defense proposal', '288 launching cells along the deck edges, a 5-inch gun and a big flat radar. The hangar and flight deck stay; the troops and the dock go.'],
+    blurb: 'The builders of the San Antonio class showed a model of this around 2013: the same hull with no troops and no dock, a radar far stronger than that of any destroyer, and up to 288 launching cells in rows along the edges of the decks, so that helicopters could still land between them. The Navy never asked for one, but writers who want bigger magazines at sea were still holding it up as an example in 2026.',
     radar: [r('SPQ-9B surface search', 46, 40), r('SPY-6 radar', 60, 34, true)], sonar: undefined,
-  }, (m) => m.w === 'uk30' && m.x > 0, [at('sm2c', 73.6, 0, 16.0, 0, 180, 'sm2'), ...[9.4, -9.4].flatMap((y) => [at('tasm61', -84, y, 13.24, 0, 180, 'tlam'), at('tasm16', -84, y, 13.25, 0, 180, 'tlam'), at('sm2c', -68, y, 13.24, 0, 180, 'sm2'), at('sm2c', -56, y, 13.24, 0, 180, 'sm2')]), at('ram', 57, 0, 21.2, 0, 145, 'ram'), at('ram', -36.5, 0, 21.4, 180, 145, 'ram')]),
+  }, () => false, [at('us5_62', 73.4, 0, 15.6, 0, 145, 'gun'), ...[12.7, -12.7].flatMap((y) => [...[-94, -85.6, -77.2, -68.8].map((x, i) => at(i % 3 ? 'mst24' : 'sm6', x, y, 11.14, 0, 180, i % 3 ? 'mst' : 'sm6')), ...[-9, 2.4].map((x) => at('sm6', x, y, 17.24, 0, 180, 'sm6'))]), at('ram', 57.4, 0, 21.4, 0, 145, 'ram'), at('ram', -35.4, 0, 22.7, 180, 145, 'ram')]),
 };
 
 const inner = (x0: number, x1: number, hs: number, ht: number, apex: number, w: number, out: number): [number, number][] => { // the V: outer edge from the stern to the tip of a leg, back along the leg to the apex, and the same on the other side
@@ -96,6 +101,9 @@ export const NEVER_DECKS: Record<string, DeckSpec> = {
   iowacv: { z: 12.6, lane: -3, lanes: [-9, 1, 6, 12], half: 8, edge: [[-134, -10], [-129, -14], [-108, -17.5], [-61, -17.5], [-61, 9.3], [-16, 14], [-4, 17], [-6, 32.2], [-61, 24], [-120, 15.1], [-129, 13.6], [-134, 10]], walls: [{ x: -30, y: 0, l: 58, w: 18 }, { x: -8.5, y: 0, l: 9, w: 26 }],
     launch: [{ x: -84, y: 12.4, r: 0.15, run: 77, cat: true, waist: true }], land: { x: -100, y: 10, r: 0.15, run: 74 }, wires: [-13, -7, -1, 5], wireHalf: 7.5, rota: 80, helo: [{ x: -96, y: -9.2, r: 0, t: 'sh60' }], park: [{ x: -119, y: -8, r: 0, t: 'fa18' }], lifts: [{ x: -71, y: -8.6, l: 18, w: 12 }],
     hangar: { z: 6.9, x0: -127, x1: -61, half: 13, rows: [-6, 6], lane: 0, step: 17.6, r: 0 } },
+  iowatinian: { z: 12.6, lane: 11, lanes: [12, 8, -3, 0, -12], edge: [[-125, -9], [-117, -14], [-96, -19], [-40, -19], [-40, -11.4], [-59, -11.4], [-59, 11.4], [-40, 11.4], [-40, 19], [-96, 19], [-117, 14], [-125, 9]], sto: true, walls: [{ x: -49, y: 0, l: 19, w: 22 }],
+    launch: [{ x: -114, y: 11.4, r: 0, run: 72 }], land: { x: -112, y: 0, r: 0, run: 48 }, pads: [{ x: -78, y: 9, r: 0, t: 'av8b' }, { x: -98, y: 9, r: 0, t: 'av8b' }], lifts: [{ x: -68.4, y: -7, l: 15.6, w: 11 }],
+    helo: [[-113, -4, 'ch46'], [-90, -9, 'ch46']].map(([x, y, t]) => ({ x: x as number, y: y as number, r: 0, t: t as string })), park: [{ x: -50, y: -15.4, r: 0, t: 'av8b' }], hangar: { z: 6.9, x0: -118, x1: -59, half: 13, rows: [-6, 6], lane: 0, step: 15, r: 0 } },
   iowa62: { z: 12.6, lane: 3, lanes: [5, 0, -4], edge: [[-134, -8], [-130, -12], [-112, -15.4], [-59, -16.6], [-59, 16.6], [-112, 15.4], [-130, 12], [-134, 8]], launch: [{ x: -124, y: 0, r: 0, run: 58 }], land: { x: -118, y: 0, r: 0, run: 50 }, park: [], lifts: [{ x: -69, y: 0, l: 15.6, w: 9.4 }],
     helo: [[-88, 8, 'ch46'], [-88, -8, 'ch46'], [-117, 0, 'ch46']].map(([x, y, t]) => ({ x: x as number, y: y as number, r: 0, t: t as string })), hangar: { z: 6.9, x0: -128, x1: -59, half: 13, rows: [-6, 6], lane: 0, step: 15, r: 0 } },
 };

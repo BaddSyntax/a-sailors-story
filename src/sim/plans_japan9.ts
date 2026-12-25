@@ -12,7 +12,7 @@ export const PLANS_JAPAN9: Plan[] = [
       gal: [[13.6, 21.4, 0, 5, 3.2], [62.6, 70.4, 0, 5, 3.2], [30, 44, 0, 3.4, 1.8], [50, 60, 0, 3.4, 1.8]],
     },
     parts: [['f', 50, 13.4, 8, 4, { y: 1.42, side: -1, down: 9, rake: 0.4 }], ['b', 79, 84, 0.7, 'ijn', 1, { top: 13 }], ['o', [7], 0.8, 8, 0.6]],
-    guns: [['jp127hl', [17.4, 66.6], 1], ['jp25tr', [32, 37, 42, 53, 58], 1]],
+    guns: [['jp127hlo', [17.4, 66.6], 1], ['jp25tr', [32, 37, 42, 53, 58], 1]],
   },
   {
     id: 'kaiyo', name: 'Kaiyo', cls: 'Kaiyo', nation: 'Japan', type: 'CV', role: 'Escort carrier', year: 1943, dim: [166.6, 21.9, 8], t: [13600, 16483], kts: 23, power: '52,000 shp, 2 shafts, geared turbines', crew: 829, range: '7,000 nm at 18 kts',
@@ -24,7 +24,7 @@ export const PLANS_JAPAN9: Plan[] = [
       gal: [[14, 22.8, 0, 5, 3], [62, 70.8, 0, 5, 3], [29, 45, 0, 3.4, 1.8]],
     },
     parts: [['f', 53.4, 12.6, 7, 3.6, { y: 1.46, side: -1, down: 8.4, rake: 0.4 }], ['b', 79, 84.6, 0.7, 'ijn', 1, { top: 12.2 }], ['o', [7], 0.8, 8, 0.6]],
-    guns: [['jp127hl', [18.4, 66.4], 1], ['jp25tr', [31, 36.6, 42.2], 1], ['jp25tr', 95, 0.4, 0, { z: 10 }]],
+    guns: [['jp127hlo', [18.4, 66.4], 1], ['jp25tr', [31, 36.6, 42.2], 1], ['jp25tr', 95, 0.4, 0, { z: 10 }]],
   },
   {
     id: 'ibuki43', name: 'Ibuki (1943)', cls: 'Ibuki (1943)', nation: 'Japan', type: 'CV', role: 'Light carrier', year: 1945, dim: [205, 21.2, 6.3], t: [12500, 14570], kts: 29, power: '72,000 shp, 2 shafts, geared turbines', crew: 1015, range: '7,500 nm at 18 kts',

@@ -54,6 +54,7 @@ export const WEAPONS_NEW: Record<string, Weapon> = {
 
   // Anti-ship missiles that sprint, dive or go hypersonic.
   mst: msl({ id: 'mst', name: 'Maritime Strike Tomahawk', role: 'ssm', speed: 245, range: 1500000, warhead: 454, alt: 20, term: 4, seek: 24000, tubes: 12, rounds: 12, gap: 4, launcher: 'vls', size: 0.5, len: 6.2, dia: 0.52, engage: 460000 }),
+  mst24: msl({ id: 'mst24', name: 'Maritime Strike Tomahawk, 24 cells', role: 'ssm', speed: 245, range: 1500000, warhead: 454, alt: 20, term: 4, seek: 24000, tubes: 24, rounds: 24, gap: 4, launcher: 'vls', size: 0.5, len: 6.2, dia: 0.52, engage: 460000 }),
   kalibr: msl({ id: 'kalibr', name: 'Kalibr 3M-54 (SS-N-27)', role: 'ssm', speed: 240, sprint: 990, range: 440000, warhead: 200, alt: 15, term: 5, seek: 30000, tubes: 8, rounds: 8, gap: 4, launcher: 'vls', size: 0.5, len: 8.2, dia: 0.53, rcs: 0.2 }),
   oniks: msl({ id: 'oniks', name: 'P-800 Oniks (SS-N-26)', role: 'ssm', speed: 750, slow: 680, range: 300000, warhead: 250, alt: 14000, term: 10, seek: 50000, tubes: 24, rounds: 24, gap: 4, launcher: 'vls', size: 0.5, len: 8.6, dia: 0.67, rcs: 0.6 }),
   tsirkon: msl({ id: 'tsirkon', name: '3M22 Tsirkon (SS-N-33)', role: 'ssm', speed: 2400, slow: 1700, range: 800000, warhead: 300, alt: 28000, term: 20, seek: 50000, tubes: 8, rounds: 8, gap: 5, launcher: 'vls', size: 3, len: 9, dia: 0.6, rcs: 0.5, engage: 500000 }),

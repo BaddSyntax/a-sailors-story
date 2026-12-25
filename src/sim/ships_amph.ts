@@ -165,5 +165,6 @@ export const AMPH_DECKS: Record<string, DeckSpec> = {
 /** Landing spots and hangars of the dock ships. */
 export const AMPH_SHEDS: Record<string, Shed> = {
   austin: { z: 9.86, pad: -40, door: -24, ys: [0], hb: 11.4, w: 7, h: 5.2 }, sanantonio: { z: 11.1, pad: -56, door: -40, ys: [0], hb: 14.4, w: 8, h: 5.4 },
+  sanantoniobmd: { z: 11.1, pad: -56, door: -40, ys: [0], hb: 14.4, w: 8, h: 5.4 },
   rogov: { z: 11.2, pad: -64, door: -49, ys: [3.6, -3.6], hb: 11, w: 6, h: 5.6 }, type071: { z: 11.1, pad: -56, door: -37, ys: [5, -5], hb: 13, w: 7, h: 5.8 },
 };

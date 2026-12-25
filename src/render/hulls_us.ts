@@ -1,5 +1,5 @@
 import { CPS_DECK } from '../sim/cells.ts';
-import { angled, helos, vee } from './never_kit.ts';
+import { marines, angled, helos, vee } from './never_kit.ts';
 import { K, hex, shade } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import type { P2, V3 } from './geo.ts';
@@ -250,7 +250,7 @@ export function leahy(c: ShipClass): Yard {
 
 /** Iowa as she came back in 1984: the wartime tower and stacks, a missile deck between the stacks and another round the after tower, launchers and Phalanx beside the after stack. */
 export function iowa84(c: ShipClass): Yard {
-  /* the refit as it was, and what else was proposed: missiles only, helicopters aft, Harriers aft */ const bbg = c.id === 'iowa58' || c.id === 'kentucky56', ky = c.id === 'kentucky56', lph = c.id === 'iowa62', cv = c.id === 'iowacv', ias = c.id === 'iowaias' || cv, now = !bbg && !lph && !ias, late = now || ias;
+  /* the refit as it was, and what else was proposed: missiles only, helicopters aft, Harriers aft */ const bbg = c.id === 'iowa58' || c.id === 'kentucky56', ky = c.id === 'kentucky56', lph = c.id === 'iowa62', mar = c.id === 'iowatinian', cv = c.id === 'iowacv' || mar, ias = c.id === 'iowaias' || cv, now = !bbg && !lph && !ias, late = now || ias;
   const p = { ...PAINT.usn80, roof: hex(0x565f65) }, y = new Yard(c, p, hex(0x8a7c66), K.TEAK), g = y.g, S = p.steel, lite = shade(S, 1.1), half = Math.PI / 2, D = 6.1, A = 8.5, B = 10.8, C = 13.1, E = 15.1, F = 17.1; y.paint = 'usn80';
   y.deckAt = (x) => (x > 107 ? [shade(p.roof, 1), K.DECK] : [y.deck, y.deckKind]); y.hull(USN, BOOT, RED, 0.9, 6.5, 2.5, 1.8, [3.2, 2.6]); y.rails(-132, 130, 2.6); mountsBase(y, (w) => (w === 'us16_50' ? -5.7 : w === 'us5_38t' ? -0.45 : 0));
   // Two broad levels stepped out under the 5-inch mounts, which stand high, low, high.
@@ -280,7 +280,7 @@ export function iowa84(c: ShipClass): Yard {
   two((s) => { if (late) { g.cyl(12.2, s * 7, B, 18.2, 1.35, 1.25, S, p.roof, K.STEEL, 1, 18); g.cyl(12.2, s * 7, 18.1, 18.22, 1.8, 1.8, S, p.roof, K.STEEL, 1, 18); bracket(y, 6.4, s * 6.9, 19.4, 3.4, 2.6, 6.4, 2.6, s * 3.4); y.fit('slq32v3', 6.4, s * 6.9, 19.4, s * half); for (const x of [1.6, 3.6]) y.fit('srboc', x, s * 4.6, F, s * half); y.fit('srboc', -10, s * 4.9, C, s * half); y.fit('wsc3', 16.6, s * 6.6, 18.4, s * half); } y.light(20.6, s * 6.8, 18.4); y.light(-26, s * 4.6, E);
     whip(y, 27, s * 3.6, 18.4, 10, s); whip(y, -53.6, s * 4.6, B, 10, s); whip(y, -8, s * 4.8, F, 10, s * 1.6); cans(y, 17.6, s * 8, A, 4); cans(y, -52.6, s * 7.4, A, 2); if (!bbg) cans(y, 7.2, s * 7.6, B, 2); y.raft(20, s * 8, A + 1.6); ladder(y, 28.8, s * 6, D, A, -1); ladder(y, 16, s * 6.6, B, C); });
   // Helicopter spot, stern crane and the big discone on the bow.
-  const fd = y.z(-112) + 0.06, pale = hex(0xd4d1c4); if (now) { heliDeck(y, -112, fd, 7.4, pale); two((s) => line(g, [-128, s * 8], [-94, s * 11.4], fd, 0.24, pale)); } if (cv) angled(y, c.id, USN); else if (ias) vee(y, c.id, USN); if (lph) helos(y, c.id); if (bbg) { if (ky) polaris(y); else regulusHangar(y); talosHouses(y, ky); }
+  const fd = y.z(-112) + 0.06, pale = hex(0xd4d1c4); if (now) { heliDeck(y, -112, fd, 7.4, pale); two((s) => line(g, [-128, s * 8], [-94, s * 11.4], fd, 0.24, pale)); } if (mar) marines(y, c.id, USN); else if (cv) angled(y, c.id, USN); else if (ias) vee(y, c.id, USN); if (lph) helos(y, c.id); if (bbg) { if (ky) polaris(y); else regulusHangar(y); talosHouses(y, ky); }
   if (now || bbg) { g.cyl(-133.3, 0, 6, 10.5, 0.6, 0.6, S); g.tube([-133.3, 0, 10.3], [-126.6, 0, 13.4], 0.3, 0.14, S, 6); }
   y.fit('discone', 118.6, 0, y.z(118.6) - 0.05);
   y.iowaBow(true); hullNo(y, ky ? '66' : '61', 119, 7.2, 2.6); hullNo(y, ky ? '66' : '61', -129, 3.6, 1.6, false); y.clutter(-128, 128, 100, [[61.2, 0, 22], [40.2, 0, 20], [-66.4, 0, 22], [-20, 0, 46], [15, 0, 24], [-112, 0, 14], [111, 0, 9], [118.6, 0, 3], [-128, 0, 5], ...(now ? [] : [[-98, 0, 42], [54, 0, 24], [-30, 0, 24]] as [number, number, number][])]); if (late) tail(y, -128, ['slq25']); y.flag('USA', -34.4, 35.4, 3.2); return y;
@@ -360,7 +360,7 @@ export const HULLS_US: Record<string, Entry> = {
   littlerock: { f: littlerock, paint: 'usn80', funnels: [[6, 0, 24.4], [-7.6, 0, 24.4]] },
   leahy: { f: leahy, paint: 'usn80', funnels: [[-2, 0, 22.6], [-25.6, 0, 18.6]] },
   iowa84: { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] },
-  ...Object.fromEntries(['iowa58', 'kentucky56', 'iowa62', 'iowaias', 'iowacv'].map((id) => [id, { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] as V3[] }])),
+  ...Object.fromEntries(['iowa58', 'kentucky56', 'iowa62', 'iowaias', 'iowacv', 'iowatinian'].map((id) => [id, { f: iowa84, paint: 'usn80', funnels: [[-3.3, 0, 27], [-29.3, 0, 26.4]] as V3[] }])),
   longbeach80: { f: longbeach80, paint: 'usn80', funnels: [] },
   zumwalt: { f: zumwalt, paint: 'usn80', funnels: [] }, zumwaltcps: { f: zumwalt, paint: 'usn80', funnels: [] }, zumwalt26: { f: zumwalt, paint: 'usn80', funnels: [] },
   avenger: { f: avenger, paint: 'usn80', funnels: [[-8.2, 0, 14.8]] },

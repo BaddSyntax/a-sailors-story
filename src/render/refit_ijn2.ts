@@ -10,7 +10,7 @@ type Entry = { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] };
 type Dir = [string, number, number, number, number, number];
 const two = (f: (s: number) => void) => { f(1); f(-1); }, EN = Math.PI;
 const HINOKI = hex(0x9a8a68), RED = hex(0x6b2a24), LINO = hex(0x64453a);
-const ARMS: Parameters<Slip['arm']>[0] = { jp41_45: ['bar', 5.2], jp36_45: ['bar', 4.8], jp20_50: ['bar', 3], jp127: ['bar', 1.7], jp10_65: ['bar', 1.95], jp127hl: ['tub', 3], jp25tr: ['tub', 1.75], jp25t: ['ring', 0.9], t90: ['bar', 1.4], t93q: ['bar', 1.5], t93t: ['bar', 1.4], jp14_50c: ['none', 0], jp15_50c: ['none', 0] };
+const ARMS: Parameters<Slip['arm']>[0] = { jp41_45: ['bar', 5.2], jp36_45: ['bar', 4.8], jp20_50: ['bar', 3], jp127: ['bar', 1.7], jp10_65: ['bar', 1.95], jp127hl: ['tub', 3], jp127hlo: ['tub', 3], jp127hly: ['tub', 3], jp25tr: ['tub', 1.75], jp25t: ['ring', 0.9], t90: ['bar', 1.4], t93q: ['bar', 1.5], t93t: ['bar', 1.4], jp14_50c: ['none', 0], jp15_50c: ['none', 0] };
 /** One ship's fittings. Houses: outline, bottom, top, options. Platforms: outline, height. Directors: id, x, y, z, foot radius, facing. Masts: x, foot, truck, leg run aft, leg spread, yards. */
 interface Kit { wood?: V3; shell: Partial<Shell> & Pick<Shell, 'stem' | 'stern'>; ports: [number, number, number][]; h: [P2[], number, number, House?][]; pl?: [P2[], number][]; d: Dir[]; m: [number, number, number, number, number, [number, number][]][]; b: [number, number, number, number][]; lamps: [number, number, number, number][]; chain: [number, number, number]; anchor: [number, number]; keep?: [number, number, number][]; deck?: [number, number] }
 function fitout(c: ShipClass, o: Kit) {
