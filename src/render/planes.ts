@@ -101,7 +101,7 @@ export function wheelsDown(skin: string): Geo | null { const up = bare(skin, 'fl
 const stripped = new Map<string, { g: Geo; pegs: Peg[] }>();
 /** The aircraft without its weapons, and the places where they hang. */
 export function bare(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): { g: Geo; pegs: Peg[] } {
-  return kept(stripped, skin + state, 40, () => { const id = skin.split('@')[0], own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); RACK.on = true; RACK.pegs = []; RACK.own = [...new Set(own)].map((w) => { const g = roundsOf(w)[0]?.model; if (!g) return [2, 0.15]; let a = 1e9, z = -1e9, r = 0; for (let i = 0; i < g.p.length; i += 3) { a = Math.min(a, g.p[i]); z = Math.max(z, g.p[i]); } const w0 = WEAPONS[w], b0 = BOMBS[w]; r = b0 ? b0.cal / 2000 : w0?.kind === 'msl' ? w0.dia / 2 : 0.225; return [z - a, r]; });
+  return kept(stripped, skin + state, 40, () => { const id = skin.split('@')[0], own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); RACK.on = true; RACK.tanks = !!FITS[id]?.tanks; RACK.pegs = []; RACK.own = [...new Set(own)].map((w) => { const g = roundsOf(w)[0]?.model; if (!g) return [2, 0.15]; let a = 1e9, z = -1e9, r = 0; for (let i = 0; i < g.p.length; i += 3) { a = Math.min(a, g.p[i]); z = Math.max(z, g.p[i]); } const w0 = WEAPONS[w], b0 = BOMBS[w]; r = b0 ? b0.cal / 2000 : w0?.kind === 'msl' ? w0.dia / 2 : 0.225; return [z - a, r]; });
   try { return { g: gunned(skin, state, build(skin, state)), pegs: RACK.pegs }; } finally { RACK.on = false; } });
 }
 /** A missile in flight, nose forward, centred on the middle of the whole thing with its booster. The Ohka is an aircraft. */

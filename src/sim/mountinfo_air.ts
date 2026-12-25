@@ -32,6 +32,8 @@ agm12|USA|1959|Early guided missile steered by the pilot with a small stick whil
 agm65|USA|1986|Rocket missile with a television or infrared eye. The Marines' and Navy's version has a heavy warhead for ships.
 agm62|USA|1973|Glide bomb with a television eye, steered through a radio link.
 agm114|USA|1984|Laser-guided missile of the Apache, Cobra and Seahawk. It sank Iranian boats in the Gulf in 1988.
+agm69|USA|1972|Nuclear rocket missile that cleared a bomber's way through the air defenses. A B-52 could carry twenty and an FB-111 six.
+agm78|USA|1968|Anti-radar missile made from the Navy's Standard, with a far bigger warhead and reach than the Shrike.
 agm119|USA|1994|Norwegian missile with an infrared seeker, carried by Seahawk helicopters.
 agm45|USA|1965|First missile to ride down the beam of a hostile radar, made from the body of the Sparrow.
 jsm|USA|2025|Version of the Norwegian Naval Strike Missile that fits inside an F-35.

@@ -10,7 +10,7 @@ import { PROPS } from './planes_prop.ts';
 import { BARRELS, bare, shapeOf } from './planes.ts';
 
 /** Where the tip of the nose lies on the model: tables give places as metres aft of it. */
-export function noseX(id: string): number { const n = CRAFTS[id]?.n ?? HELOS[id]?.n ?? PROPS[id]?.n; if (n !== undefined) return n; const j = JETS[id] ?? HEAVY[id]; return j ? Math.max(...j.body.map((q) => q[0])) : PLANES[id].len * 0.45; }
+export function noseX(id: string): number { const c = CRAFTS[id]; if (c) return c.body[0][0] < -2 ? c.n - c.body[0][0] : c.n; const n = HELOS[id]?.n ?? PROPS[id]?.n; if (n !== undefined) return n; const j = JETS[id] ?? HEAVY[id], x = j ? Math.max(...j.body.map((q) => q[0])) : 0; return x > 2 ? x : PLANES[id].len * 0.45; }
 /** End of a barrel, and which way it points. */
 export interface Muzzle { g: AirGun; at: V3; dir: V3 }
 /** How far the skin reaches along a line from a point; 0 if it never leaves the body. */
