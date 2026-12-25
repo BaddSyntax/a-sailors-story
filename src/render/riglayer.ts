@@ -20,6 +20,8 @@ const mix = (a: V3, b: V3, t: number): V3 => [a[0] + (b[0] - a[0]) * t, a[1] + (
 interface Turning { /** where it is slung from */ at: V3; boom: boolean; spar: THREE.BufferGeometry; sail: THREE.BufferGeometry }
 interface Built { mast: THREE.BufferGeometry; parts: Turning[]; jibs: THREE.BufferGeometry | null }
 const made = new WeakMap<RigPart, Built>();
+/** Lets go of the drawn masts and sails of a ship that is no longer kept. */
+export function scrapRigs(l: RigPart[]) { for (const m of l) { const b = made.get(m); if (!b) continue; b.mast.dispose(); b.jibs?.dispose(); for (const p of b.parts) { p.spar.dispose(); p.sail.dispose(); } made.delete(m); } }
 function build(m: RigPart, i: number): Built {
   let r = made.get(m); if (r) return r; const parts: Turning[] = [], B = m.big;
   m.yards.forEach(([z, w], k) => {

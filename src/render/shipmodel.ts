@@ -1,4 +1,4 @@
-import { RigLayer } from './riglayer.ts';
+import { RigLayer, scrapRigs } from './riglayer.ts';
 import type { Rigging } from '../sim/rigging.ts';
 import { vent } from '../sim/fires.ts';
 import type { Ship } from '../sim/world.ts';
@@ -114,13 +114,21 @@ function bakeAO(r: THREE.WebGLRenderer, geo: THREE.BufferGeometry, c: ShipClass)
   const old = r.getRenderTarget(), cc = new THREE.Color(), ca = r.getClearAlpha(), sh = r.shadowMap.enabled; r.getClearColor(cc); r.shadowMap.enabled = false;
   r.setRenderTarget(rt); r.setClearColor(0, 0); r.clear(); r.render(sc, cam); r.setRenderTarget(out); r.render(quad, cam);
   r.setRenderTarget(old); r.setClearColor(cc, ca); r.shadowMap.enabled = sh;
-  rt.dispose(); hm.dispose(); ao.dispose();
-  return { tex: out.texture, rect: new THREE.Vector4(-wx / 2, -wy / 2, 1 / wx, 1 / wy) };
+  rt.dispose(); hm.dispose(); ao.dispose(); for (const s of [sc, quad]) s.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g && g !== geo) g.dispose(); });
+  return { out, tex: out.texture, rect: new THREE.Vector4(-wx / 2, -wy / 2, 1 / wx, 1 / wy) };
 }
 
-interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { tex: THREE.Texture; rect: THREE.Vector4 }; skirt: THREE.BufferGeometry; tris: number; spins: { s: Spin; geo: THREE.BufferGeometry; tip?: THREE.BufferGeometry }[]; /** what each director cannot see past, worked out when first needed */ blind?: Map<Spin, boolean[]> }
+interface ClassAssets { hull: HullModel; geo: THREE.BufferGeometry; ao: { out: THREE.WebGLRenderTarget; tex: THREE.Texture; rect: THREE.Vector4 }; /** ships drawn with it now */ use: number; skirt: THREE.BufferGeometry; tris: number; spins: { s: Spin; geo: THREE.BufferGeometry; tip?: THREE.BufferGeometry }[]; /** what each director cannot see past, worked out when first needed */ blind?: Map<Spin, boolean[]> }
 const assets = new Map<string, ClassAssets>();
 const mountGeo = new Map<MountModel, MountGeo>();
+/** Hulls and mounts that nothing shows any more are kept for a quick return, but only the last few: a big ship takes tens of megabytes, and an hour in the encyclopedia would fill the memory. */
+const KEEP = 6, KEEP_MOUNTS = 90;
+function tidy() {
+  let idle = [...assets.values()].filter((a) => !a.use).length; for (const [id, a] of assets) { if (idle <= KEEP) break; if (a.use) continue; idle--; assets.delete(id); a.geo.dispose(); a.skirt.dispose(); a.ao.out.dispose(); for (const q of a.spins) { q.geo.dispose(); q.tip?.dispose(); } scrapRigs(a.hull.rigs); }
+  let spare = [...mountGeo.values()].filter((g) => !g.use).length; for (const [m, g] of mountGeo) { if (spare <= KEEP_MOUNTS) break; if (g.use) continue; spare--; mountGeo.delete(m); for (const q of [g, g.far, g.mid]) { q?.base.dispose(); q?.barrel?.dispose(); } g.lid?.dispose(); for (const d of m.doors ?? []) { doorGeo.get(d)?.dispose(); doorGeo.delete(d); } }
+}
+/** How many hulls and mounts are held, for the tests. */
+export const held = () => ({ hulls: assets.size, mounts: mountGeo.size });
 
 /** Strip of foam geometry hugging the waterline; `s` runs 0 at the hull to 1 outboard. */
 function skirtGeo(c: ShipClass) {
@@ -131,12 +139,13 @@ function skirtGeo(c: ShipClass) {
 
 export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
   let a = assets.get(c.id);
-  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: (s.tip?.body ?? s.g).build(), tip: s.tip?.head.build() })), tris: hull.geo.p.length / 9 }; assets.set(c.id, a); }
+  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), use: 0, skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: (s.tip?.body ?? s.g).build(), tip: s.tip?.head.build() })), tris: hull.geo.p.length / 9 }; }
+  else assets.delete(c.id); assets.set(c.id, a); /* the last one asked for stands last */
   return a;
 }
 export const allClasses = () => Object.values(SHIPS);
 
-interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar; `mid` for light guns once their finest parts are under a pixel */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }; mid?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
+interface MountGeo { use: number; base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar; `mid` for light guns once their finest parts are under a pixel */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }; mid?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
 const doorGeo = new WeakMap<Door, THREE.BufferGeometry>();
 interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; /** doors over a gun at rest */ doors: THREE.InstancedMesh[]; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: 0 | 1 | 2; /** how far each lid stands open */ ajar?: Float32Array }
 
@@ -152,13 +161,13 @@ export class ShipModel {
   root = new THREE.Group(); body = new THREE.Group(); c: ShipClass; u: ShipUniforms; mat: THREE.MeshStandardMaterial; groups: MountGroup[] = []; hull: THREE.Mesh; assets: ClassAssets; deck: DeckLayer | null = null; spins: { s: Spin; im: THREE.InstancedMesh; a: number; /** boom stretched to this many times its length */ k: number; /** part that tips up, its angle, and how long it has had nothing to look at */ tip?: THREE.InstancedMesh; e: number; idle: number; tr?: Tracker; /** set it stands on and turns with */ lead?: number }[] = []; /** turn every director this way instead: bearing from the bow, clockwise, and elevation, rad */ point: { brg: number; elev: number } | null = null; floats: FloatLayer | null = null; /** landing craft dock and davits */ well: WellLayer | null = null; hatches: HatchLayer | null = null; flags: Flags;
   private carry: number[]; private o = new THREE.Object3D(); private q = new THREE.Object3D(); private m = new THREE.Matrix4();
   constructor(r: THREE.WebGLRenderer, c: ShipClass) {
-    this.c = c; const a = (this.assets = classAssets(r, c));
+    this.c = c; const a = (this.assets = classAssets(r, c)); a.use++;
     this.u = { uAO: { value: a.ao.tex }, uAORect: { value: a.ao.rect }, uWater: { value: new THREE.Color(0x0a2230) }, uWaterFx: { value: 1 }, uLit: { value: 0 }, uWet: { value: 0 }, uChar: { value: 0 }, uBurn: { value: Array.from({ length: 16 }, () => new THREE.Vector4(0, 0, 1, 0)) }, uBurns: { value: 0 }, uSnow: { value: 0 }, uWash: { value: new THREE.Vector4() }, uWashB: { value: new THREE.Vector4() }, uDry: { value: 1 }, uCutA: { value: Array.from({ length: CUTS }, () => new THREE.Vector3()) }, uCutB: { value: Array.from({ length: CUTS }, () => new THREE.Vector3()) }, uCuts: { value: 0 } };
     this.mat = shipMaterial(this.u); this.hull = new THREE.Mesh(a.geo, this.mat); this.hull.castShadow = this.hull.receiveShadow = true; this.body.add(this.hull); this.root.add(this.body); this.flags = new Flags(a.hull.flags, c.year); this.body.add(this.flags.root); this.flags.blow(0, -5, 1);
     this.carry = c.mounts.map((m, i) => riding(c, i)); this.o.rotation.order = 'ZYX'; this.q.rotation.order = 'ZYX';
     const by = new Map<string, number[]>(); c.mounts.forEach((m, i) => { if (m.z > 0) by.set(m.w, [...(by.get(m.w) ?? []), i]); });
     for (const [w, idx] of by) {
-      const model = mountModel(w, a.hull.side && isCase(w) ? a.hull.side : a.hull.paint); let g = mountGeo.get(model); if (!g) { g = { base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); }
+      const model = mountModel(w, a.hull.side && isCase(w) ? a.hull.side : a.hull.paint); let g = mountGeo.get(model); if (g) mountGeo.delete(model); else g = { use: 0, base: model.base.build(), barrel: model.barrel?.build() ?? null, lid: model.lid?.build() ?? null }; mountGeo.set(model, g); g.use++;
       const mk = (geo: THREE.BufferGeometry, n: number) => { const im = new THREE.InstancedMesh(geo, this.mat, n); im.castShadow = im.receiveShadow = true; im.frustumCulled = false; this.body.add(im); return im; };
       const sz = WEAPONS[w].size;
       this.groups.push({ base: mk(g.base, idx.length), barrel: g.barrel ? mk(g.barrel, idx.length * model.ys.length) : null, lids: g.lid ? mk(g.lid, idx.length * model.cells!.length) : null, doors: (model.doors ?? []).map((d) => { let b = doorGeo.get(d); if (!b) doorGeo.set(d, (b = d.g.build())); return mk(b, idx.length); }), model, idx, geo: g, far: 0, size: sz < 0.9 ? 1 : sz < 2.1 && WEAPONS[w].kind !== 'torp' ? 2 : 4 });
@@ -215,5 +224,5 @@ const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi]
   }
   /** Sets masts and sails as they are, and takes down the flags that went with a mast. */
   sail(r: Rigging, dt: number, wind: number) { if (!this.rig) return; this.rig.pose(r, dt, wind); for (const f of this.flags.root.children) f.visible = !this.rig.lost(r, f.position.x, f.position.z); }
-  dispose() { this.mat.dispose(); this.rig?.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); this.hatches?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); for (const q of g.doors) q.dispose(); } }
+  dispose() { this.mat.dispose(); this.rig?.dispose(); this.flags.dispose(); this.deck?.dispose(); this.floats?.dispose(); this.well?.dispose(); this.hatches?.dispose(); for (const q of this.spins) { q.tip?.dispose(); q.im.dispose(); } for (const g of this.groups) { g.base.dispose(); g.barrel?.dispose(); g.lids?.dispose(); for (const q of g.doors) q.dispose(); g.geo.use--; } this.assets.use--; tidy(); }
 }

@@ -22,7 +22,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const exe = [process.env.BROWSER_EXE, 'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', '/usr/bin/google-chrome', '/usr/bin/chromium'].find((p) => p && existsSync(p));
 const server = await createServer({ root: join(root, 'src'), configFile: join(root, 'vite.config.ts'), logLevel: 'error', cacheDir: join(tmpdir(), 'sailor-vite-' + process.pid), server: { port: 0, strictPort: false, hmr: false, watch: null } });
 await server.listen(); const port = server.httpServer.address().port, dir = mkdtempSync(join(tmpdir(), 'sailor-shot-'));
-const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--window-size=${size.join(',')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
+const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--js-flags=--expose-gc', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--window-size=${size.join(',')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
 let code = 0; const kill = setTimeout(() => { console.error('timed out'); chrome.kill(); process.exit(1); }, +(process.env.SHOT_MS ?? 110000));
 try {
   const ws = await new Promise((ok, no) => { let t = ''; chrome.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); chrome.on('exit', () => no(new Error('browser closed: ' + t))); });

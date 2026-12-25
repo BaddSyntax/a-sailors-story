@@ -53,11 +53,13 @@ export const afterburner = (id: string) => (CRAFTS[id] ? lit(CRAFTS[id]) : !!(JE
 /** The craft with each missile under its wings named, so that the right one is drawn. */
 const armed = (id: string): Craft => { const c = CRAFTS[id]; if (!c.stores?.length) return c; const own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); return { ...c, stores: c.stores.map((s): Hung => [s[0], s[1], s[2], s[3], s[4], s[5], s[6] ?? hungAs(s[3], s[4], own)]) }; };
 const cache = new Map<string, Geo>();
+/** Finds or makes a thing and keeps the last `n` used. */
+function kept<T>(m: Map<string, T>, k: string, n: number, make: () => T): T { let v = m.get(k); if (v) m.delete(k); else v = make(); m.set(k, v); if (m.size > n) m.delete(m.keys().next().value!); return v; }
 /** Builds a model in the markings of another navy. */
 function dressed<T>(as: Badge | undefined, f: () => T): T { DRESS.as = as ?? null; DRESS.used = []; try { return f(); } finally { DRESS.as = null; } }
 /** id: the type, or `type@marking` for one in the markings of another navy (see wearing). state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
 export function plane(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  const k = skin + state; let g = cache.get(k); if (!g) cache.set(k, (g = build(skin, state))); return g;
+  return kept(cache, skin + state, 80, () => build(skin, state));
 }
 function build(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
   let g: Geo; { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); } return g;
@@ -65,8 +67,8 @@ function build(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo
 const stripped = new Map<string, { g: Geo; pegs: Peg[] }>();
 /** The aircraft without its weapons, and the places where they hang. */
 export function bare(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): { g: Geo; pegs: Peg[] } {
-  const k = skin + state; let b = stripped.get(k); if (b) return b; const id = skin.split('@')[0], own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); RACK.on = true; RACK.pegs = []; RACK.own = [...new Set(own)].map((w) => { const g = roundsOf(w)[0]?.model; if (!g) return [2, 0.15]; let a = 1e9, z = -1e9, r = 0; for (let i = 0; i < g.p.length; i += 3) { a = Math.min(a, g.p[i]); z = Math.max(z, g.p[i]); } const w0 = WEAPONS[w], b0 = BOMBS[w]; r = b0 ? b0.cal / 2000 : w0?.kind === 'msl' ? w0.dia / 2 : 0.225; return [z - a, r]; });
-  try { b = { g: build(skin, state), pegs: RACK.pegs }; } finally { RACK.on = false; } stripped.set(k, b); return b;
+  return kept(stripped, skin + state, 40, () => { const id = skin.split('@')[0], own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); RACK.on = true; RACK.pegs = []; RACK.own = [...new Set(own)].map((w) => { const g = roundsOf(w)[0]?.model; if (!g) return [2, 0.15]; let a = 1e9, z = -1e9, r = 0; for (let i = 0; i < g.p.length; i += 3) { a = Math.min(a, g.p[i]); z = Math.max(z, g.p[i]); } const w0 = WEAPONS[w], b0 = BOMBS[w]; r = b0 ? b0.cal / 2000 : w0?.kind === 'msl' ? w0.dia / 2 : 0.225; return [z - a, r]; });
+  try { return { g: build(skin, state), pegs: RACK.pegs }; } finally { RACK.on = false; } });
 }
 /** A missile in flight, nose forward, centred on the middle of the whole thing with its booster. The Ohka is an aircraft. */
 export const missileModel = (id: string, stage: Stage = 'whole'): Geo => missileGeo(id, stage);

@@ -57,6 +57,6 @@ export function barrel(len: number, r0: number, r1: number, col: V3, bag = 0, br
 
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
-  const key = id + nation; let m = cache.get(key); if (m) return m; const p = PAINT[nation] ?? PAINT.USA;
+  const key = id + nation; let m = cache.get(key); if (m) { cache.delete(key); cache.set(key, m); return m; } if (cache.size > 160) cache.delete(cache.keys().next().value!); const p = PAINT[nation] ?? PAINT.USA;
   m = (SHEETS[id] ?? MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); if (m.barrel) m = open(m, ...elevLimits(id)); if (id === 'us155') m = ags(p, m); cache.set(key, m); return m;
 }
