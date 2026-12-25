@@ -17,6 +17,7 @@ gun('de42_45t', '42 cm SK L/45 twin', { cal: 420, len: 45, mass: 1000, v0: 800, 
 gun('fr340_45q', '340 mm/45 Mle 1912M quadruple', { cal: 340, len: 45, mass: 540, v0: 794, maxElev: 18, maxRange: 22500, rof: 2, barrels: 4, rounds: 400, size: 8.2, armor: 340, icon: 'turret4' });
 gun('fr380_45tr', '380 mm/45 Mle 1935 triple', { cal: 380, len: 45, mass: 884, v0: 830, maxElev: 35, maxRange: 41700, rof: 1.7, barrels: 3, rounds: 312, size: 8.6, armor: 430, engage: 32000 });
 gun('it381_40t', '381 mm/40 Ansaldo 1914 twin', { cal: 381, len: 40, mass: 884, v0: 700, maxElev: 20, maxRange: 19800, rof: 1.5, barrels: 2, rounds: 160, size: 7.4, armor: 400 });
+gun('ru406_45q', '16"/45 Obukhov quadruple', { cal: 406.4, len: 45, mass: 1116, v0: 758, maxElev: 25, maxRange: 23600, rof: 1.5, barrels: 4, rounds: 320, size: 9.6, armor: 406 });
 gun('ru406_50tr', '406 mm/50 B-37 in MK-1 triple', { cal: 406.4, len: 50, mass: 1108, v0: 830, maxElev: 45, maxRange: 45670, rof: 2, barrels: 3, rounds: 300, size: 9.2, armor: 495 });
 gun('ru305_54tr', '305 mm/54 B-50 in MK-15 triple', { cal: 304.8, len: 54, mass: 470, v0: 900, maxElev: 45, maxRange: 47580, rof: 3, barrels: 3, rounds: 300, size: 7.6, armor: 305 });
 gun('ru305_61tr', '305 mm/61 SM-33 in SM-31 triple', { cal: 304.8, len: 61, mass: 467, v0: 950, maxElev: 45, maxRange: 53000, rof: 3.3, barrels: 3, rounds: 240, size: 8, armor: 240 });

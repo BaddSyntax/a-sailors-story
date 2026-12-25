@@ -10,7 +10,7 @@ import { makeWeather } from '../sim/weather.ts';
 
 const BEACH = { x: 0, y: 5000, hdg: 0, side: 0, name: 'Red' };
 const at = (ships: Setup['ships'], beach: Setup['beach'] | null = BEACH, seed = 5) => new World({ title: '', seed, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, 1), depth: 200, beach: beach ?? undefined, ships });
-const alone = (cls: string, beach: Setup['beach'] | null = BEACH, seed = 5) => { const w = at([{ cls, side: 0, x: 200, y: 0, hdg: 1, ai: false, speed: 1 }], beach, seed); w.ships[0].throttle = 0.05; return w; };
+const alone = (cls: string, beach: Setup['beach'] | null = BEACH, seed = 5) => { const w = at([{ cls, side: 0, x: 200, y: 0, hdg: 1, ai: false, speed: 1 }], beach, seed); w.ships[0].throttle = Math.min(0.05, 1.5 / SHIPS[cls].speed); return w; };
 const total = (w: World, side = 0) => w.ships.reduce((a, s) => a + (s.side === side ? s.landing?.hold ?? 0 : 0), 0) + w.craft.reduce((a, c) => a + (c.side === side ? c.troops : 0), 0) + w.landed[side] + w.drowned[side] + w.saved[side];
 const count = (w: World) => { const l = w.ships[0].landing!; return l.stock.reduce((a, q) => a + q.n, 0) + l.davit.filter(Boolean).length + w.craft.length; };
 const run = (w: World, s: number, stop: () => boolean = () => false) => { for (let i = 0; i < s * 10; i++) { w.over = -1; w.step(); w.events.length = 0; if (stop()) return; } };

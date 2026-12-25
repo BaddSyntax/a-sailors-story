@@ -9,10 +9,26 @@ const pair = (w: string, x: number, y: number, z: number, arc: number, b: string
 const r = (name: string, range: number, h: number, fc = false) => ({ name, range, h, fc });
 const US = { g127: '5"/54 guns', g76: '3"/50 guns', sec: '5"/38 gun', aa40: '40 mm Bofors', aa20: '20 mm guns', sam: 'Sea Sparrow', ram: 'RAM', ciws: 'Phalanx', g30: '30 mm guns' };
 const UK = { aa40: '40 mm Bofors', cat: 'Sea Cat', ciws: 'Phalanx', g30: '30 mm guns' };
-const SU = { g76: '76 mm guns', g57: '57 mm guns', ciws: 'AK-630', osa: 'Osa-M (SA-N-4)', ciws2: '30 mm guns' };
+const SU = { g76: '76 mm guns', g57: '57 mm guns', ciws: 'AK-630', osa: 'Osa-M (SA-N-4)', rkt: '140 mm rockets', sam: 'Igla', ciws2: '30 mm guns' };
 const none = { belt: 0, deck: 0, turret: 0, searchlights: 0 };
 
 export const FLEET_AMPH: Record<string, ShipClass> = {
+  zubr: build({
+    id: 'zubr', name: 'Yevgeny Kocheshkov', cls: 'Zubr class, Project 12322', role: 'Landing hovercraft', nation: 'Russia', era: 'Modern', type: 'AK', year: 1990, cushion: true,
+    blurb: 'The largest military hovercraft ever built. Three airscrews in rings drive her at sixty knots over water, sand, marsh and low walls with three battle tanks or ten carriers of naval infantry, and rockets clear the beach ahead of her. Greece and China bought some too.',
+    L: 57.3, B: 25.6, T: 0.6, std: 480, full: 555, speed: 60, power: '50,000 hp, 5 gas turbines: 3 airscrews, 4 lift fans', crew: 31, range: '300 nm at 55 kts',
+    ...none, tds: 0, hull: form({ bow: 0.04, run: 0.03, stern: 0.92, swl: 0.96, z: [4.4, 4.4, 4.4], full: 6, flare: 1 }), citadel: [-20, 20], superstr: [-20, 26, 5, 9], eye: 13, top: 22, turn: 520, accel: 0.32,
+    radar: [r('Ekran air and surface search', 45, 19), r('Vympel gun control', 24, 14, true)], airR: 90, ecm: 0.2, chaff: 8, decoys: 0, defense: 2, noise: 1.3, smoke: false,
+    mounts: [...pair('ak630', 17.6, 7.6, 6.4, 120, 'ciws', 40), ...pair('bm14', 21.4, 9.2, 4.42, 60, 'rkt', 10), at('gibka', -5.6, 0, 10.02, 180, 160, 'sam')],
+  }, SU),
+  aist: build({
+    id: 'aist', name: 'MDK-88', cls: 'Aist class, Project 12321', role: 'Landing hovercraft', nation: 'USSR', era: 'Cold War', type: 'AK', year: 1975, cushion: true,
+    blurb: 'The first big assault hovercraft of the Soviet Navy, called Dzheyran, a gazelle, at home. She could put two light tanks and a platoon ashore at seventy knots, loudly enough to be heard for miles, and drank fuel at a rate that kept most of her journeys short.',
+    L: 47.3, B: 17.8, T: 0.5, std: 210, full: 298, speed: 65, power: '2 gas turbines: 4 airscrews and 2 lift fans', crew: 21, range: '200 nm at 60 kts',
+    ...none, tds: 0, hull: form({ bow: 0.05, run: 0.03, stern: 0.92, swl: 0.96, z: [3.6, 3.6, 3.6], full: 6, flare: 1 }), citadel: [-16, 16], superstr: [-18, 20, 4, 8], eye: 10, top: 15, turn: 480, accel: 0.34,
+    radar: [r('Don-2 surface search', 25, 15), r('Drum Tilt gun control', 22, 11, true)], airR: 60, chaff: 0, defense: 1, noise: 1.3, smoke: false,
+    mounts: [...pair('ru30t', 19, 3.9, 7.62, 120, 'ciws2', 40)],
+  }, SU),
   tarawa: build({
     id: 'tarawa', name: 'USS Tarawa', cls: 'Tarawa class', role: 'Assault ship', nation: 'USA', era: 'Cold War', type: 'CV', year: 1988,
     blurb: 'One hull that does the work of four: hangar, hospital, troop ship and dock. She can lift a battalion of Marines ashore by helicopter while landing craft and swimming tractors leave through the gate in her stern.',

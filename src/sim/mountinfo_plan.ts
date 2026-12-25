@@ -199,6 +199,7 @@ de42_45t|Germany|1920|Never built. Meant for the L 20e design of 1918, with a sh
 fr340_45q|France|1916|Never sent to sea. Two pairs of guns side by side in one turret for the Normandie class; the idea came back in Dunkerque and Richelieu.
 fr380_45tr|France|1945|A paper turret: the 38 cm gun of Richelieu, three to a turret, for the Alsace class. No drawing of it is known to have survived the war.
 it381_40t|Italy|1919|Never sent to sea in a battleship. The guns made for Francesco Caracciolo and her sisters fought from monitors, railway cars and the shore instead.
+ru406_45q|Russia|1918|Never made. The Obukhov works had a 16-inch gun under way when the revolution came, and the Navy asked for it in turrets of three or four. This follows the four-gun turret; loading speed and armor are estimates.
 ru406_50tr|USSR|1943|Never sent to sea. One B-37 gun in a test mounting outside Leningrad fired on the Germans through the siege. The triple turret was never finished.
 ru305_54tr|USSR|1943|Never sent to sea. High-velocity gun for the battlecruiser Kronshtadt; the design was behind schedule when German guns were bought instead.
 ru305_61tr|USSR|1955|Never sent to sea. Radar-laid turret for the Stalingrad class. One gun was fired on the proving ground and carried a shell beyond fifty kilometres.
@@ -208,7 +209,7 @@ ru37q|USSR|1943|Never sent to sea. Four water-cooled 37 mm guns in a small armor
 nl120_45t|Netherlands|1944|Planned for the Dutch battlecruisers of 1939, close to the high-angle twins of the destroyers of the time. Its exact design was never settled.
 `;
 export const ELEV: Record<string, [number, number]> = {
-  uk16_45m2: [-3, 40], uk18_45tr: [-3, 40], us16_50t: [-4, 40], us16_50o: [-4, 40], de406_52t: [-5, 30], fr380_45tr: [-5, 35], ru406_50tr: [-2, 45], ru305_54tr: [-3, 45], ru305_61tr: [-3, 50], ru152_57t: [-5, 45], ru100_56t: [-8, 85],
+  uk16_45m2: [-3, 40], uk18_45tr: [-3, 40], us16_50t: [-4, 40], us16_50o: [-4, 40], de406_52t: [-5, 30], fr380_45tr: [-5, 35], ru406_45q: [-5, 25], ru406_50tr: [-2, 45], ru305_54tr: [-3, 45], ru305_61tr: [-3, 50], ru152_57t: [-5, 45], ru100_56t: [-8, 85],
   us13_35t: [-5, 15], us12_35: [-5, 15], us12_35t: [-3, 15], us12_40t: [-3, 15], us10_40t: [-3, 14], us8_35t: [-4, 13], us8_35: [-5, 20], us7_45c: [-7, 15], us5_50: [-10, 15], us5_50c: [-10, 15], us4_40: [-15, 20], us4_40c: [-15, 20],
   uk12_35t: [-3, 13.5], uk12_40t: [-3, 13.5], uk75_50: [-7.5, 15], ru12_40t: [-5, 15], ru130_55: [-5, 30], ru130_55c: [-5, 30], ru102_60: [-10, 30],
 };
