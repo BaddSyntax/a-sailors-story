@@ -292,6 +292,7 @@ export const PLANS_BRITAIN2: Plan[] = [
   {
     id: 'campania15', name: 'HMS Campania', cls: 'Campania', nation: 'Britain', type: 'AK', role: 'Seaplane carrier', year: 1915, dim: [189.6, 19.8, 7.9], t: [18000, 20570], kts: 21, power: '28,000 ihp, 2 shafts, triple expansion', crew: 600,
     blurb: 'Cunard liner that took the record for the Atlantic in 1893, bought back from the breakers to carry aircraft with the Grand Fleet. In August 1915 a Sopwith Schneider flew off her sloping deck, on wheels that dropped away. She missed Jutland for want of a signal, and sank in the Forth days before the Armistice.',
+    air: [['short184', 5], ['sopbaby', 5]],
     hull: { z: [0, 8, 13, 7, 40, 6.4, 76, 7.4, 100, 9.8], rake: 0.2, bow: 'plumb', stern: 'counter', over: 6, sd: 0.4, form: 'cr', ports: 2, plank: true },
     parts: [['h', 25, 35, 0.6, 4, { deck: 1, rail: 2 }], ['h', 40.6, 73, 0.72, 3.8, { deck: 1, rail: 2 }], ['h', 52, 60.6, 0.4, 2.4, { deck: 1 }], ['h', 65.4, 71.6, 0.5, 2.6], ['b', 65.8, 68.6, 0.6, 'open', 2, { top: 19.4 }], ['h', 73, 80, 0.56, 4.6, { deck: 1, rail: 0 }], ['h', 80, 88, 0.5, 3.6, { deck: 1, rail: 0 }], ['h', 88, 97, 0.26, 2, { deck: 1, rail: 0 }], ['f', 45.4, 30, 5.6, 5.4, { rake: 5, base: 0.4 }], ['f', 64, 30, 5.6, 5.4, { rake: 5, base: 0.4 }], ['m', 47.8, 49, 'pole', { yards: [38, 4] }], ['m', 28, 26, 'pole', { yards: [] }], ['k', 21.6, 0, 9, -8], ['k', 49.4, 0.5, 8, 6, 0.4], ['o', [27, 32], 0.72, 9, 1], ['o', [43, 50.6, 56.8], 0.86, 9, 1], ['v', [30, 40.6, 49.8, 60.8, 70], 0.4, 0.8]],
     guns: [['uk47_40', [5], 0.4, 0.1], ['uk47_40', [38], 0.8, 0.1], ['uk47_40', [75.4], 0.7, 0.1], ['uk3ha', 24, 0, 0.1]], labels: { main: '4.7-inch guns' },
@@ -408,7 +409,7 @@ export const PLANS_BRITAIN2: Plan[] = [
     air: [['swordfish', 9], ['seafire', 6]],
     hull: { z: [0, 8.8, 4, 9.4, 90, 9.6, 100, 10.6], rake: 2, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.6, sw: 0.14, form: 'cr' },
     fd: {
-      z: 15.8, park: 6, port: [3, 10, 6, 11.6, 92, 11.6, 97, 9], hangar: [7, 68, 10, 9], sides: 'shut', lifts: [[24, 0, 13.7, 10.4]], ropes: [8, 11, 27, 30, 33, 36],
+      z: 15.8, park: 6, port: [3, 10, 6, 11.6, 92, 11.6, 97, 9], hangar: [7, 68, 10, 9], sides: 'shut', lifts: [[24, 0, 13.7, 10.4]], ropes: [8, 11, 28.6, 31, 33.6, 36.2],
       gal: [[6.6, 10.4, 0, 3.8, 3.8], [86.4, 90.2, 0, 3.8, 3.8], [32, 36, 0, 2.6, 1.8], [44, 48, 0, 2.6, 1.8], [56, 59, 0, 2.6, 1.8], [75, 79, 0, 2.6, 1.8]],
       isle: [-11.8, [['h', 62.4, 70, 1.5, 3], ['h', 64, 68.6, 1.4, 1.6], ['m', 65.4, 31, 'lattice', { at: 27, r: 1.4, k: 0.8, yards: [27.6, 4.4] }], ['g', 't271', 67.4, 0, 0.5], ['g', 't281', 65.4, 0, 31]]],
     },

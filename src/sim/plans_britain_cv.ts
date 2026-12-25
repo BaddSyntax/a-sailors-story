@@ -108,7 +108,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     air: [['seafire', 24], ['swordfish', 6]],
     hull: { z: [0, 7.6, 10, 7.6, 10, 12.9, 94, 12.9, 100, 13], rake: 4.6, bow: 'raked', stern: 'transom', over: 4, ports: 2, sd: 0.75, sw: 0.4, form: 'cr' },
     fd: {
-      z: 14.7, park: 13, port: [0.4, 11, 4, 13.6, 90, 13.6, 96, 11.6, 99.6, 8.6], hangar: [12, 86, 9.8, 6.6], sides: 'hull', flare: 7.6, lifts: [[14, 0, 14, 10], [79, 0, 13.7, 13.7]], ropes: [6, 9, 18.8, 21.4, 24, 27], cats: [[86, 5, 0]],
+      z: 14.7, park: 13, port: [0.4, 11, 4, 13.6, 90, 13.6, 96, 11.6, 99.6, 8.6], hangar: [12, 86, 9.8, 6.6], sides: 'hull', flare: 7.6, lifts: [[14, 0, 14, 10], [79, 0, 13.7, 12.2]], ropes: [6, 9, 18.8, 21.4, 24, 27], cats: [[86, 5, 0]],
       bays: [[6.4, 9.2, 4.6, 2.2], [12, 15, 5, 2.2], [17, 19.6, 5, 2.2], [20.6, 23, 5, 2.2], [31, 36.6, 8.6, 3.6, 0, 1], [38, 42.6, 5, 2.4], [50, 53.4, 5, 2.4], [58, 64, 5, 2.4], [71, 75, 5, 2.4], [84, 88, 5, 2.4], [90, 92.6, 5, 2.4]],
       gal: [[21.6, 27.4, 0, 3.8, 1.6], [76.6, 82.4, 0, 3.8, 1.6], [43, 50, 1, 3.4, 1.4], [53, 69, 1, 3.4, 1.4], [30, 38, 0, 2.6, 1.4], [84, 88, 0, 2.6, 1.4]],
       isle: [-12.8, [['h', 48.5, 63.5, 2, 6.6], ['f', 54, 29.4, 6.8, 3.6, { base: 0.5 }], ['b', 57, 63, 2.3, 'slab', 1, { top: 25.4 }], ['m', 58.4, 44, 'tripod', { at: 31.6, r: 1.6, legs: 2.4, yards: [38, 3.6] }], ['g', 't281', 58.4, 0, 44], ['g', 't285', 50.2, 0, 0.4], ['g', 't285', 61.8, 0, 0.4]]],
@@ -136,7 +136,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     air: [['seafire', 18]],
     hull: { z: [0, 8.8, 100, 9.8], rake: 2.4, bow: 'plumb', stern: 'counter', ports: 2, sd: 0.55, sw: 0.1, form: 'cr' },
     fd: {
-      z: 16.8, port: [2.6, 9, 5, 10.4, 12, 12.6, 82, 12.6, 90, 9, 96, 4, 97.6, 2], hangar: [12, 88, 10, 8.8], sides: 'shut', lifts: [[19, 0, 18, 5.6], [66, 0, 9.4, 11]], ropes: [24, 27, 30, 33, 36],
+      z: 16.8, port: [2.6, 9, 5, 10.4, 12, 12.6, 82, 12.6, 90, 9, 96, 4, 97.6, 2], hangar: [12, 88, 10, 8.8], sides: 'shut', lifts: [[19, 0, 18, 5.6], [66, 0, 9.4, 11]], ropes: [27.4, 30, 33, 36, 39],
       gal: [[48, 54, 0, 2.8, 1.6], [70, 74, 0, 2.8, 1.6], [28, 32, 0, 2.8, 1.6]],
       bays: [[14, 19, 5, 2, 0], [36, 40, 6.4, 1.4], [44, 48, 6.4, 1.4], [56, 60, 6.4, 1.4]],
     },
@@ -234,11 +234,11 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'victorious58', name: 'HMS Victorious (1958)', cls: 'Victorious, rebuilt', nation: 'Britain', type: 'CV', year: 1958, dim: [238, 31.5, 9.5], t: [30530, 35500], kts: 31, power: '110,000 shp, 3 shafts', crew: 2400, range: '11,000 nm at 12 kts', arm: [102, 76, 0, 0.3],
     blurb: 'Seven years in the dockyard turned the wartime carrier into a new ship, with an angled deck and the first Type 984 radar, a searchlight-shaped giant that saw in three dimensions. A small fire during a refit in 1967 was reason enough to scrap her.',
-    air: [['scimitar', 8], ['seavixen', 10], ['gannetaew', 4], ['whirlwind', 6]],
+    air: [['scimitar', 8], ['seavenom', 10], ['skyraideraew', 4], ['whirlwind', 8]],
     hull: { z: [0, 10.4, 100, 11.4], rake: 6, bow: 'raked', stern: 'cruiser', ports: 1, sd: 0.66, sw: 0.16, form: 'cr' },
     fd: {
       z: 14.4, port: [0.2, 10, 3, 13.6, 20, 15.2, 32, 24.6, 62, 24.6, 73, 15.4, 90, 12.6, 99.6, 8.4], star: [0.2, 10, 3, 13.6, 40, 15.6, 43, 21.6, 66, 21.6, 70, 15.4, 90, 12.6, 99.6, 8.4], hangar: [14, 82, 9.4, 7.6], sides: 'hull', flare: 8, lifts: [[17.6, 0, 16.5, 12], [70, -3, 17.7, 12.2]],
-      angle: [1, -1, 8.75], wires: 4, cats: [[77, 6.4, 0], [77, -6.4, 0]], num: 'V/R38', park: 6, spec: { helo: [{ x: -30, y: -9, r: 0, t: 'whirlwind' }] },
+      angle: [1, -1, 8.75], wires: [22.4, 25.4, 28.4, 31.4], cats: [[80.6, 6.4, 0], [80.6, -6.4, 0]], num: 'V/R38', park: 5, spec: { helo: [{ x: -30, y: -9, r: 0, t: 'whirlwind' }] },
       gal: [[10, 16, 0, 4, 2], [78, 86, 0, 4, 2]],
       bays: [[3, 6, 6, 1.8], [7, 10, 6, 1.8], [22, 29, 5, 3.4, 0, 1], [31, 38, 5, 3.4, 0, 1], [52, 56, 6, 2], [58, 62, 6, 2], [70, 76, 5, 3, 0, 1], [90, 92.4, 8, 1.6]],
       isle: [-18, [['h', 43.6, 65, 3, 5.4], ['h', 45, 63, 2.7, 3], ['f', 51.6, 31.4, 11, 4.8, { base: 0.4, cap: 'flat' }], ['m', 46.2, 43, 'lattice', { at: 33, r: 1.5, k: 0.5, yards: [38, 4] }], ['g', 't293', 46.2, 0, 33.6], ['g', 't974', 46.2, 0, 36.6], ['b', 59, 64.6, 3, 'late', 1, { top: 27 }], ['g', 't984', 60.6, 0, 1]]],
@@ -253,7 +253,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     hull: { z: [0, 10.2, 100, 11], rake: 7, bow: 'raked', stern: 'cruiser', over: 7, ports: 2, sd: 0.64, sw: 0.16, form: 'cr' },
     fd: {
       z: 13.8, port: [0.2, 9.6, 3, 12.6, 22, 13.8, 34, 20.6, 62, 20.6, 72, 13.8, 90, 12.6, 99.6, 8], star: [0.2, 9.6, 3, 12.6, 40, 13.8, 43, 17, 66, 17, 70, 13.8, 90, 12.6, 99.6, 8], hangar: [14, 82, 9.2, 5.6], sides: 'hull', flare: 7.4, lifts: [[17.8, 0, 16.5, 13.4], [65, 0, 16.5, 13.4]],
-      angle: [1, 0.5, 5.5], wires: 4, park: 16, cats: [[78, 6, 0], [78, -6, 0]], num: 'C/R06', spec: { helo: [{ x: -30, y: -7, r: 0, t: 'whirlwind' }] },
+      angle: [1, 0.5, 5.5], wires: [22.8, 25.8, 28.8, 31.8], bare: 1, park: 16, cats: [[78, 6, 0], [78, -6, 0]], num: 'C/R06', spec: { helo: [{ x: -30, y: -7, r: 0, t: 'whirlwind' }] },
       gal: [[10, 16, 0, 3.4, 2], [78, 85, 0, 3.4, 2], [28, 33, -1, 3.4, 2]],
       bays: [[3, 6, 6, 1.8], [7, 10, 6, 1.8], [18, 24, 5, 3, 0, 1], [35, 41, 5, 3, 0, 1], [54, 58, 6, 2.2], [59, 63, 6, 2.2], [66, 72, 5, 3, 0, 1], [90, 92.4, 8, 1.4]],
       isle: [-14.8, [['h', 46, 64, 2.2, 5.6], ['h', 47, 62.6, 2, 2.6], ['f', 52.4, 28.6, 6.4, 3.8, { base: 0.4, cap: 'flat' }], ['b', 59, 64, 2.4, 'late', 1, { top: 25.6 }], ['m', 57, 46, 'lattice', { at: 39, r: 1.4, k: 0.4, yards: [42, 4.4] }], ['g', 't960', 57, 0, 46], ['g', 't982', 48.4, 0, 0.6], ['g', 't983', 62, 0, 0.6], ['g', 't974', 57, 0, 39.4]]],
@@ -264,11 +264,11 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'hermes59', name: 'HMS Hermes (1959)', cls: 'Hermes', nation: 'Britain', type: 'CV', year: 1959, dim: [226.9, 27.4, 8.8], t: [23900, 28700], kts: 28, power: '76,000 shp, 2 shafts', crew: 2100, range: '6,000 nm at 20 kts', arm: [0, 19, 0, 0.1],
     blurb: 'Laid down in 1944 and finished fifteen years later around the great Type 984 radar and a lift at the edge of her angled deck. She could fly twenty strike aircraft but never the Phantom, and so lost her catapults in 1971.',
-    air: [['seavixen', 12], ['scimitar', 7], ['gannetaew', 4], ['wessex', 6]],
+    air: [['seavixen', 12], ['scimitar', 7], ['gannetaew', 4], ['whirlwind', 8]],
     hull: { z: [0, 10.4, 100, 11.2], rake: 7, bow: 'raked', stern: 'cruiser', over: 7, ports: 2, sd: 0.64, sw: 0.16, form: 'cr' },
     fd: {
       z: 14, port: [0.2, 9.6, 3, 12.6, 18, 13.8, 35, 16.4, 46, 20, 57, 23, 69.6, 22, 76, 13.4, 90, 12.6, 99.6, 8], star: [0.2, 9.6, 3, 12.6, 36, 13.8, 40, 20.6, 66, 20.6, 70, 13.8, 90, 12.6, 99.6, 8], hangar: [14, 82, 9.2, 5.6], sides: 'hull', flare: 7.4, lifts: [[18.6, -2, 16.5, 13.4], [65.6, 20.6, 16.5, 11]],
-      angle: [1, 0, 6.5], wires: 5, park: 18, cats: [[76, 6, 0], [76, -6, 0]], num: 'H/R12', spec: { park: [{ x: 42.3, y: -7.8, r: 1.95, t: 'gannetaew' }, { x: 55.3, y: -8.8, r: 0.6, t: 'gannetaew' }, { x: 67.8, y: -8.9, r: 0.6, t: 'scimitar' }, { x: 20.5, y: 16.3, r: -1.4, t: 'scimitar' }], helo: [{ x: -45, y: -8, r: 0.3, t: 'wessex' }] },
+      angle: [1, 0, 6.5], wires: [23.4, 26, 28.6, 31.2, 33.8], park: 18, cats: [[76, 6, 0], [76, -6, 0]], num: 'H/R12', spec: { park: [{ x: 42.3, y: -7.8, r: 1.95, t: 'gannetaew' }, { x: 55.3, y: -8.8, r: 0.6, t: 'gannetaew' }, { x: 67.8, y: -8.9, r: 0.6, t: 'scimitar' }, { x: 20.5, y: 16.3, r: -1.4, t: 'scimitar' }], helo: [{ x: -45, y: -8, r: 0.3, t: 'wessex' }] },
       gal: [[11, 16, 0, 3.4, 2], [68.5, 74, -1, 3.4, 2], [28, 32, -1, 3.4, 2], [75, 79, 1, 3.4, 2]],
       bays: [[2.6, 5, 6, 1.8], [6, 8.4, 6, 1.8], [20, 25, 7, 3, 0, 1], [27, 32, 7, 3, 1, 1], [34, 39, 6, 2.4, 0, 1], [42, 45, 6, 2.2], [48, 52, 6, 2.2, 0, 1], [53, 57, 6, 2.2], [61, 66, 6, 2.2], [90, 92.4, 7.6, 1.4]],
       isle: [-17, [['h', 40.8, 63.8, 2.9, 8.4], ['f', 49.6, 30.6, 6.6, 4.2, { base: 0.5, cap: 'flat' }], ['m', 45, 43, 'lattice', { at: 38, r: 1.4, k: 0.4, yards: [40, 4.4] }], ['g', 't982', 42, 0, 0.6], ['g', 't974', 45, 0, 38.4], ['b', 57.4, 63.8, 2.9, 'late', 1, { top: 27 }], ['g', 't984', 58.8, 0, 1]]],
@@ -298,8 +298,8 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     air: [['buccaneer', 14], ['seavixen', 14], ['scimitar', 6], ['gannetaew', 5], ['wessex', 6]],
     hull: { z: [0, 11, 100, 12], rake: 12, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.66, sw: 0.14, form: 'cr' },
     fd: {
-      z: 15.5, port: [0.2, 11, 3, 14.6, 20, 17, 31, 29, 60, 29, 79, 16, 92, 13, 99.6, 8.6], star: [0.2, 11, 3, 14.6, 36, 17, 40, 23, 70, 23, 74, 16, 92, 13, 99.6, 8.6], hangar: [14, 82, 10, 8], sides: 'hull', flare: 9, lifts: [[17.6, -2, 16.5, 13.4], [71, -6, 16.5, 13.4]],
-      angle: [1, -2, 8.5], wires: 4, cats: [[44, 21, -2], [76, 6, 0]], num: 'E/R05', spec: { helo: [{ x: -40, y: -11, r: 0.4, t: 'wessex' }] },
+      z: 15.5, port: [0.2, 11, 3, 14.6, 20, 17, 31, 29, 60, 29, 79, 16, 92, 13, 99.6, 8.6], star: [0.2, 11, 3, 14.6, 36, 17, 40, 23, 70, 23, 74, 16, 92, 13, 99.6, 8.6], hangar: [14, 82, 10, 8], sides: 'hull', flare: 9, lifts: [[17.6, -2, 16.5, 13.4], [71, -5, 16.5, 13.4]],
+      angle: [1, -2, 8.5], wires: [22.2, 25.2, 28.2, 31.2], park: 5, cats: [[44, 21, -2], [80.8, 6.6, 0]], num: 'E/R05', spec: { helo: [{ x: -40, y: -11, r: 0.4, t: 'wessex' }] },
       gal: [[10, 19, 0, 6.6, 2.2], [20, 24, 1, 3.4, 2.2], [24, 28, -1, 3.4, 2.2], [81, 85, 0, 3.4, 2.2]],
       bays: [[2, 5, 6, 2], [6, 9, 6, 2], [20, 23, 6, 2], [26, 33, 7, 3.6, 0, 1], [36, 40, 6, 2.2], [47, 52, 5.4, 2.4, 0, 1], [54, 57, 6, 2.4], [66, 69, 6, 2.4], [74, 78, 6, 2.4], [86, 90, 9, 1.6], [92, 94, 8, 1.8]],
       isle: [-19.6, [['h', 42, 68, 3, 5.4], ['h', 43.4, 66.6, 2.7, 3], ['f', 53.6, 32.4, 12, 5, { base: 0.4, cap: 'flat' }], ['m', 47, 40, 'lattice', { at: 33, r: 1.5, k: 0.5, yards: [37, 4.4] }], ['g', 't293', 47, 0, 33.6], ['m', 58.6, 38, 'lattice', { at: 37.8, r: 1.3, k: 0.6 }], ['g', 't965m', 58.6, 0, 38], ['b', 62, 67.6, 3, 'late', 1, { top: 28 }], ['g', 't984', 63.6, 0, 1],]],
@@ -310,11 +310,11 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'arkroyal70', name: 'HMS Ark Royal (1970)', cls: 'Ark Royal', nation: 'Britain', type: 'CV', year: 1970, dim: [245, 34.4, 11], t: [43340, 53060], kts: 31, power: '152,000 shp, 4 shafts', crew: 2637, range: '4,500 nm at 24 kts', arm: [114, 25, 0, 0.35],
     blurb: 'Twelve years building and seldom free of trouble in her engine rooms, she was the only British carrier to fly the Phantom at sea. A television series made her the best known ship in the navy, and when she paid off in 1978 its fixed-wing flying went with her.',
-    air: [['phantomfg', 12], ['buccaneer', 14], ['gannetaew', 4], ['seaking', 7]],
+    air: [['phantomfg', 12], ['buccaneer', 14], ['gannetaew', 5], ['seaking', 6], ['wessex', 2]],
     hull: { z: [0, 11, 100, 12], rake: 12, bow: 'raked', stern: 'cruiser', ports: 2, sd: 0.66, sw: 0.14, form: 'cr' },
     fd: {
-      z: 15.5, port: [0.2, 11, 3, 14.6, 20, 17, 31, 27, 62, 27, 80, 15, 92, 12.6, 99.6, 8.6], star: [0.2, 11, 3, 14.6, 36, 17, 40, 23, 70, 23, 74, 16, 92, 12.6, 99.6, 8.6], hangar: [14, 82, 10, 8], sides: 'hull', flare: 9, lifts: [[17.6, -2, 16.5, 13.4], [71, -6, 16.5, 13.4]],
-      angle: [1, -2, 8.5], wires: 4, cats: [[44, 20, -2], [76, 6, 0]], num: 'R/R09', spec: { helo: [{ x: -38, y: -10, r: 1.57, t: 'seaking' }] },
+      z: 15.5, port: [0.2, 11, 3, 14.6, 20, 17, 31, 27, 62, 27, 80, 15, 92, 12.6, 99.6, 8.6], star: [0.2, 11, 3, 14.6, 36, 17, 40, 23, 70, 23, 74, 16, 92, 12.6, 99.6, 8.6], hangar: [14, 82, 10, 8], sides: 'hull', flare: 9, lifts: [[17.6, -2, 16.5, 13.4], [71, -5, 16.5, 13.4]],
+      angle: [1, -2, 8.5], wires: [22.2, 25.2, 28.2, 31.2], cats: [[44, 20, -2], [80.8, 6.6, 0]], num: 'R/R09', spec: { helo: [{ x: -38, y: -10, r: 1.57, t: 'seaking' }] },
       gal: [[10, 16, 0, 3.4, 2.2], [81, 85, 0, 3, 2.2]],
       bays: [[2, 5, 6, 2], [6, 9, 6, 2], [18, 20, 6, 2], [22, 25, 6, 2], [26, 34, 7, 3.6, 0, 1], [46, 47.6, 5.4, 1.8], [49, 52, 5.4, 2.4, 0, 1], [66, 68, 6, 2.4], [69.6, 71.4, 6, 2.4], [76, 78, 6, 2.4], [86, 90, 9, 1.6], [94, 96, 8, 1.8]],
       isle: [-19.4, [['g', 'spn35', 41.7, 0, 0.5], ['h', 43.4, 67.6, 3, 5.4], ['h', 45, 62, 2.7, 2.6], ['f', 54.6, 32, 7.4, 4.8, { base: 0.4, cap: 'flat' }], ['m', 49, 37.6, 'lattice', { at: 37.4, r: 1.3, k: 0.8 }], ['g', 't965m', 49, 0, 37.6], ['m', 57.4, 42.4, 'lattice', { at: 42.2, r: 1.3, k: 0.8, yards: [38, 3.4] }], ['g', 't965m', 57.4, 0, 42.4], ['g', 't982', 45.4, 0, 0.5], ['g', 't983', 47.2, 0, 0.5], ['b', 61, 67.6, 3, 'late', 1, { top: 27 }], ['g', 't983', 63.6, 0, 1]]],
@@ -325,11 +325,11 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'bonaventure68', name: 'HMCS Bonaventure', cls: 'Majestic class', nation: 'Canada', type: 'CV', role: 'Light carrier', year: 1968, dim: [214.6, 24.4, 7.6], t: [16000, 20000], kts: 24.5, power: '40,000 shp, 2 shafts', crew: 1370, range: '12,000 nm at 14 kts', arm: [0, 0, 0, 0.05],
     blurb: 'Canada bought her unfinished as Powerful and gave her a tall lattice mast, a raked funnel and American guns. By 1968 she hunted submarines with Trackers and Sea Kings, and two years later a refit as dear as the ship helped to end her days.',
-    air: [['s2', 8], ['sh3', 8]],
+    air: [['s2', 8], ['sh3', 6]],
     hull: { z: [0, 9.6, 100, 10], rake: 6, bow: 'raked', stern: 'cruiser', over: 6, ports: 2, sd: 0.62, sw: 0.14, form: 'cr' },
     fd: {
       z: 12.7, port: [0.2, 9, 3, 11.6, 26, 13, 36, 19.6, 60, 19.6, 72, 13, 90, 12, 99.6, 8], star: [0.2, 9, 3, 11.6, 40, 13, 48, 16.4, 68, 16.4, 72, 13, 90, 12, 99.6, 8], hangar: [16, 80, 7.9, 4.6], sides: 'hull', flare: 6.8, lifts: [[26, 0, 16.5, 10.4], [73, 0, 16.5, 10.4]],
-      angle: [1, 0, 7], wires: 6, park: 14, cats: [[79, 6, -2]], num: '22', spec: { helo: [{ x: -12, y: -8.5, r: 0, t: 'sh3' }] },
+      angle: [1, 0, 7], wires: [8.6, 11.2, 13.8, 16.4, 19, 21.4], bare: 1, park: 14, cats: [[79, 6, -2]], num: '22', spec: { helo: [{ x: -12, y: -8.5, r: 0, t: 'sh3' }] },
       gal: [[20, 25, 0, 4.4, 2.6]],
       bays: [[2, 6, 6, 2], [16, 19, 6, 2], [29.6, 34.6, 5.6, 3, 0, 1], [36.4, 41.4, 5.6, 3, 0, 1], [57.4, 65, 6, 2], [67, 71.4, 5.6, 3, 0, 1], [88, 90, 8, 1.4]],
       isle: [-14.4, [['h', 50.6, 65.8, 2, 8.4], ['f', 54.4, 26.6, 4.2, 3.4, { base: 0.6, cap: 'slant', rake: 0.6 }], ['m', 58.4, 39.6, 'lattice', { r: 1.6, at: 39.4, k: 0.3, yards: [39, 5, 31, 3] }], ['g', 'urn20', 58.4, 0, 40.4], ['m', 62, 29.6, 'lattice', { at: 29.4, r: 1.2, k: 0.8 }], ['g', 'lw02', 62, 0, 29.6], ['g', 't293', 58.4, 0, 31], ['b', 63, 67, 2.3, 'late', 1, { top: 23.6 }]]],
@@ -340,11 +340,11 @@ export const PLANS_BRITAIN_CV: Plan[] = [
   {
     id: 'melbourne69', name: 'HMAS Melbourne', cls: 'Majestic class', nation: 'Australia', type: 'CV', role: 'Light carrier', year: 1969, dim: [213.8, 24.5, 7.8], t: [16000, 19966], kts: 23, power: '42,000 shp, 2 shafts', crew: 1417, range: '12,000 nm at 14 kts', arm: [0, 0, 0, 0.05],
     blurb: 'Flagship of the Australian fleet for most of 27 years, flying Skyhawks and Trackers from one of the smallest decks that ever worked jets. Two destroyers, Voyager and Frank E. Evans, turned across her bow at night and were cut in half.',
-    air: [['a4', 8], ['s2', 6], ['wessex', 8]],
+    air: [['a4', 4], ['s2', 6], ['wessex', 10]],
     hull: { z: [0, 9.6, 100, 10], rake: 6, bow: 'raked', stern: 'cruiser', over: 6, ports: 2, sd: 0.62, sw: 0.14, form: 'cr' },
     fd: {
       z: 12.7, port: [0.2, 9, 3, 11.6, 26, 13, 36, 19.6, 60, 19.6, 72, 13, 90, 12, 99.6, 8], star: [0.2, 9, 3, 11.6, 40, 13, 48, 16.4, 68, 16.4, 72, 13, 90, 12, 99.6, 8], hangar: [16, 80, 7.9, 4.6], sides: 'hull', flare: 6.8, lifts: [[26, 0, 16.5, 10.4], [73, 0, 16.5, 10.4]],
-      angle: [1, 0, 6], wires: 5, park: 6, cats: [[79, 6, -2]], num: 'M/21', spec: { helo: [{ x: -12, y: -8.2, r: 0, t: 'wessex' }] },
+      angle: [1, 0, 6], wires: [9.6, 12.6, 15.6, 18.6, 21.4], bare: 1, park: 6, cats: [[79, 6, -2]], num: 'M/21', spec: { helo: [{ x: -12, y: -8.2, r: 0, t: 'wessex' }] },
       gal: [[17, 24, 0, 2.8, 1.8], [36, 42, -1, 2.8, 1.8], [76, 84, 0, 2.8, 1.8]],
       bays: [[2, 6, 6, 2], [29.6, 34.6, 5.6, 3, 0, 1], [36.4, 41.4, 5.6, 3, 0, 1], [57.4, 65, 6, 2], [67, 71.4, 5.6, 3, 0, 1], [88, 90, 8, 1.4]],
       isle: [-14.4, [['h', 50.6, 65.6, 2, 6.4], ['h', 52, 60.6, 1.8, 2], ['f', 55.6, 27, 5, 3.4, { base: 0.4, cap: 'slant' }], ['m', 59.6, 42, 'lattice', { at: 36, r: 1.3, k: 0.4, yards: [38, 4.4, 32, 3] }], ['g', 'urn20', 59.6, 0, 42], ['g', 't293', 59.6, 0, 36.6], ['g', 'spn35', 51.6, 0, 0.4], ['b', 61.6, 66, 2.3, 'late', 1, { top: 23 }], ['g', 'lw02', 63.8, 0, 2.4]]],
@@ -359,7 +359,7 @@ export const PLANS_BRITAIN_CV: Plan[] = [
     hull: { z: [0, 9.4, 100, 9.8], rake: 6, bow: 'raked', stern: 'cruiser', over: 6, ports: 2, sd: 0.62, sw: 0.14, form: 'cr' },
     fd: {
       z: 12.2, port: [0.2, 9, 3, 11.6, 26, 13, 36, 19.6, 60, 19.6, 72, 13, 90, 12, 99.6, 8], star: [0.2, 9, 3, 11.6, 40, 13, 48, 16.4, 68, 16.4, 72, 13, 90, 12, 99.6, 8], hangar: [16, 80, 7.9, 4.6], sides: 'hull', flare: 6.8, lifts: [[26, 0, 16.5, 10.4], [73, 0, 16.5, 10.4]],
-      angle: [1, 0, 6], wires: 5, park: 6, cats: [[79, 6, -2]], num: 'V/R11', spec: { tugs: [38, -1].map((x) => ({ x, y: -13.4, r: Math.PI / 2 })), helo: [{ x: -12, y: -8.5, r: 0, t: 'alouette3' }] },
+      angle: [1, 0, 6], wires: [9.6, 12.6, 15.6, 18.6, 21.4], bare: 1, park: 6, cats: [[79, 6, -2]], num: 'V/R11', spec: { tugs: [38, -1].map((x) => ({ x, y: -13.4, r: Math.PI / 2 })), helo: [{ x: -12, y: -8.5, r: 0, t: 'alouette3' }] },
       gal: [[21.6, 30, 0, 4, 1.8], [36, 42, -1, 2.8, 1.8], [72, 80, 0, 2.8, 1.8], [82, 88, 0, 2.8, 1.8]],
       bays: [[3, 6, 6, 2], [7, 10, 6, 2], [31, 37, 5.4, 3, 0, 1], [38, 44, 5.4, 3, 0, 1], [59.6, 66, 6, 2], [68, 74, 5.4, 3, 0, 1]],
       isle: [-14.4, [['h', 51.6, 65.6, 2, 6.4], ['h', 53.6, 61, 1.8, 2.6], ['f', 57.2, 26.4, 5, 3.4, { base: 0.4, cap: 'flat' }], ['m', 59.8, 44, 'lattice', { at: 38, r: 1.4, k: 0.4, yards: [40, 4.4, 33, 3] }], ['g', 't960', 59.8, 0, 44], ['g', 't293', 59.8, 0, 38.6], ['b', 61, 66, 2.3, 'late', 1, { top: 23 }], ['g', 't277q', 63, 0, 0.6], ['g', 't277q', 53, 0, 0.6]]],

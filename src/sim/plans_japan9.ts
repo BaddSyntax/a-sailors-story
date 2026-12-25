@@ -42,6 +42,7 @@ export const PLANS_JAPAN9: Plan[] = [
     id: 'chitose38', name: 'Chitose (1938)', cls: 'Chitose class', nation: 'Japan', type: 'AK', role: 'Seaplane carrier', year: 1938, dim: [192.5, 18.8, 7.2], t: [11023, 12350], kts: 29, power: '56,800 hp, 2 shafts, steam and diesel', crew: 699, range: '8,000 nm at 16 kts',
     batch: ['chitose', 'Seaplane carrier', 'As built, with cranes, catapults and seaplanes on an open deck and no flight deck.'],
     blurb: 'Two dozen floatplanes stood on her long low afterdeck, and the great table amidships hid diesel exhausts in its legs. It could also cover midget submarines. She covered the landings of 1941 and 1942 in this shape, before she was made into a carrier.',
+    air: [['e8n', 16], ['e7k', 8]],
     hull: { z: [0, 5, 52, 5.4, 54, 6.8, 80, 7.4, 100, 9.4], rake: 4.4, bow: 'raked', stern: 'transom', ports: 1, sd: 0.8, sw: 0.3, form: 'cr' },
     parts: [['h', 29.4, 31.6, 0.2, 8.2, { y: 0.74 }], ['h', 47, 49.2, 0.2, 8.2, { y: 0.74 }], ['h', 38, 40.4, 0.12, 8.2, { y: 0.84 }], ['h', 29, 49.6, 1, 1.4, { z: 13.4, rail: 0 }], ['m', 30.4, 28, 'tripod', { legs: 1.6, yards: [24.4, 2.6] }], ['k', 30.4, 0.66, 7, 6], ['k', 48, 0.66, 6, -5], ['h', 55, 74, 0.6, 2.6], ['h', 63, 73.4, 0.56, 2.6, { r: 1 }], ['b', 65, 72, 0.6, 'ijn', 2, { top: 19.4 }], ['g', 't94', 67, 0, 0.8], ['f', 58, 21, 6, 4.4, { rake: 1.6 }], ['m', 62.6, 33, 'tripod', { legs: 2, yards: [26, 4] }], ['c', 25, 0.86, 18, 0], ['c', 11, 0.62, 18, 0], ['o', [52, 56.4], 0.86, 9, 1], ['v', [55.6, 61], 0.4, 0.6]],
     guns: [['jp127hl', 78, 0, 1.2], ['jp127hl', 83, 0, 0.1], ['jp25t', [60, 72.4], 0.6, 1.6], ['jp25t', 34, 0.6, 0]],
@@ -49,6 +50,7 @@ export const PLANS_JAPAN9: Plan[] = [
   {
     id: 'nisshin39', name: 'Nisshin (1942)', cls: 'Nisshin (1939)', nation: 'Japan', type: 'AK', role: 'Seaplane carrier', year: 1942, dim: [192.5, 19.7, 7], t: [11317, 12500], kts: 28, power: '47,000 bhp, 2 shafts, diesel', crew: 789, range: '11,000 nm at 18 kts',
     blurb: 'Half cruiser and half floatplane base, with six guns ahead of the bridge and room for twenty aircraft, seven hundred mines or a dozen midget submarines. Fast and roomy, she ran tanks and guns to Guadalcanal, and bombers sank her off Bougainville in July 1943.',
+    air: [['pete', 12], ['jake', 8]],
     hull: { z: [0, 5.2, 46, 5.4, 48, 7, 80, 7.4, 100, 9.4], rake: 4.6, bow: 'raked', stern: 'transom', ports: 1, sd: 0.74, sw: 0.3, form: 'cr' },
     parts: [['h', 34.6, 51.4, 0.8, 5.4, { rail: 0 }], ['h', 36.4, 50, 0.44, 0.8], ['h', 53, 76, 0.56, 2.5], ['h', 64.6, 75, 0.54, 2.5, { r: 1 }], ['b', 67, 74.4, 0.6, 'ijn', 2, { top: 20.4 }], ['g', 'jprange6', 69.4, 0, 0.8], ['f', 53.6, 18, 4, 3, { rake: 0.8 }], ['m', 63.4, 33, 'tripod', { legs: 2, yards: [26, 4] }], ['g', 't21', 63.4, 0, 24], ['m', 33, 24, 'tripod', { legs: 1.6, yards: [20, 2.4] }], ['k', 32.6, 0.7, 9, -9], ['c', 24.6, 0.86, 19, 0], ['o', [57.6, 74.6], 0.86, 9, 1], ['v', [56, 58.4], 0.4, 0.6]],
     guns: [['jp14_50t', [91, 86.2, 81], 0, [0.7, 0.4, 2.4]], ['jp25tr', [61.6], 0.86, 0.6], ['jp25tr', [49, 38], 0.6, 0], ['jp25t', [20], 0.8, 0.4], ['jpmine', [3.4], 0.5]], labels: { mine: 'Mine rails' },

@@ -8,7 +8,7 @@ export const PLANS_JAPAN_CV: Plan[] = [
     air: [['a5m', 11], ['b4y', 8]],
     hull: { z: [0, 5, 14, 5.2, 70, 5.4, 84, 7.6, 100, 8.8], rake: 3.4, bow: 'raked', stern: 'cruiser', ports: 1, form: 'cr' },
     fd: {
-      z: 13.4, port: [2, 7, 5, 9.6, 12, 11.2, 70, 11.2, 84, 9, 93, 5], hangar: [13, 82, 7.4, 6], sides: 'shut', lifts: [[70, 0, 12.8, 8.5], [24, 0, 13.7, 7.2]], ropes: [6, 9, 12, 15, 18, 21, 24], park: 9,
+      z: 13.4, port: [2, 7, 5, 9.6, 12, 11.2, 70, 11.2, 84, 9, 93, 5], hangar: [13, 82, 7.4, 6], sides: 'shut', lifts: [[70, 0, 12.8, 8.5], [24, 0, 13.7, 7.2]], ropes: [6, 9, 12, 15, 18, 29.4], park: 9,
       gal: [[19, 23, 0, 3, 1.5], [58, 62, 0, 3, 1.5]],
     },
     parts: [['f', 46, 11.6, 2.4, 2.2, { y: 1.5, side: -1, down: 8.6 }], ['f', 49, 11.6, 2.4, 2.2, { y: 1.5, side: -1, down: 8.6 }], ['f', 52, 11.6, 2.4, 2.2, { y: 1.5, side: -1, down: 8.6 }], ['h', 82, 87, 0.7, 2.4], ['o', [8], 0.5, 8, 0.5]],
@@ -81,7 +81,7 @@ export const PLANS_JAPAN_CV: Plan[] = [
   {
     id: 'zuiho', name: 'Zuiho', cls: 'Zuiho class', nation: 'Japan', type: 'CV', year: 1942, dim: [204.8, 18.2, 6.6], t: [11262, 14200], kts: 28, power: '52,000 shp, 2 shafts', crew: 785, range: '7,800 nm at 18 kts',
     blurb: 'Laid down as a tender for submarines with a carrier hidden in her plans, to be finished within months when war came. Hurt at Santa Cruz and sunk off Cape Engano as part of the decoy that drew Halsey north.',
-    air: [['zero', 21], ['kate', 9]],
+    air: [['zero', 18], ['kate', 6]],
     hull: { z: [0, 6.2, 8, 5.4, 60, 5.2, 88, 5.4, 100, 7.4], rake: 3.6, bow: 'raked', stern: 'cruiser', ports: 1, sd: 0.7, sw: 0.2, form: 'cr' },
     fd: {
       z: 12.4, port: [1, 8, 5, 10.4, 12, 11.5, 80, 11.5, 92, 9.6, 96, 8], hangar: [11, 80, 8.4, 5.6], sides: 'shut', lifts: [[70, 0, 13, 12], [28, 0, 12, 10.8]], ropes: [5, 8, 11, 14, 17, 20, 33], park: 14,
@@ -169,7 +169,7 @@ export const PLANS_JAPAN_CV: Plan[] = [
 ];
 
 // One helicopter spot stays free, for whoever comes back or up from below. The two forward places lie just clear of the runs to the ski jump.
-const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x, i) => ({ x, y: 29.5, r: 0, t: i ? '' : heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112 }, { x: 38, y: -7, r: 0.04, run: 112 }], park: [[-96, -21.2, 1.35], [-86.5, -23.6, 1.5], [-77, -25, 1.6], [-67.5, -25, 1.75], [26, -27, 1.5], [57, -25.5, 0.3]].map(([x, y, r]) => ({ x, y, r, t })) });
+const jump = (t: string, heli: string) => ({ helo: [-64, -38].map((x, i) => ({ x, y: 29.5, r: 0, t: i ? '' : heli })), ramp: [110, 151, 6] as [number, number, number], launch: [{ x: 38, y: 9, r: -0.052, run: 112, jbd: true }, { x: 38, y: -7, r: 0.04, run: 112, jbd: true }], park: [[-96, -21.2, 1.35], [-86.5, -23.6, 1.5], [-77, -25, 1.6], [-67.5, -25, 1.75], [26, -27, 1.5], [57, -25.5, 0.3]].map(([x, y, r]) => ({ x, y, r, t })) });
 const KUZNETSOV: Plan = {
   id: 'kuznetsov', name: 'Admiral Kuznetsov', cls: 'Admiral Kuznetsov, Project 1143.5', nation: 'Russia', type: 'CV', role: 'Aircraft-carrying cruiser', year: 1995, dim: [304.5, 35.4, 9.6], t: [46540, 59100], kts: 29, power: '200,000 shp, 4 shafts', crew: 1960, range: '8,500 nm at 18 kts', arm: [0, 60, 0, 0.35],
   blurb: 'Fighters leave her over a ski jump instead of from catapults, light on fuel or weapons. Called a cruiser so that she may pass the Turkish straits, she carried twelve large anti-ship missiles under the deck forward.',
@@ -202,7 +202,7 @@ export const PLANS_CV_LATE: Plan[] = [
     air: [['ka25', 12], ['ka27', 2]],
     hull: { z: [0, 8.4, 60, 8.6, 74, 9.7, 100, 10.8], rake: 9, over: 1.6, bow: 'raked', stern: 'round', ports: 0, sd: 0.8, sw: 0.24, form: 'cr' }, smooth: 1,
     fd: {
-      z: 9.7, port: [0.4, 7, 2, 11, 5, 14, 10, 16, 20, 17.2, 36, 17.2, 46, 16.4, 60, 14, 73, 10.8], hangar: [8, 44, 9, 3.4], sides: 'hull', flare: 5, lifts: [[12.5, -4.4, 16, 5], [29.6, 6.8, 16, 5]], col: 0x54483f, marks: 'plain',
+      z: 9.7, port: [0.4, 7, 2, 11, 5, 14, 10, 16, 20, 17.2, 36, 17.2, 46, 16.4, 60, 14, 73, 10.8], hangar: [8, 44, 9, 3.4], sides: 'hull', flare: 5, lifts: [[12.5, -3.8, 16, 5], [29.6, 6.8, 16, 5]], col: 0x54483f, marks: 'plain',
       isle: [0.01, [['h', 44.6, 59.6, 13, 2.3], ['h', 45, 61.6, 6.6, 4.8, { ch: 2 }], ['h', 45, 57, 5, 7.4, { lean: 0.8 }], ['b', 58, 62.4, 5, 'late', 1, { top: 19 }], ['h', 63, 70, 3.8, 3], ['f', 46.6, 31, 7.6, 5.4, { cap: 'mack' }], ['m', 51.4, 38, 'lattice', { at: 31.4, r: 1.8, yards: [29, 4] }], ['g', 'topsail', 51.4, 0, 31.6], ['g', 'headlight', 55, 0, 0.3], ['g', 'headlight', 60, 0, 0.3], ['m', 57.2, 30, 'pole', { r: 0.4 }], ['g', 'muffcob', 58, 9, 0.6], ['g', 'don2', 47.6, 9.4, 0.5]]],
       spec: { lane: 0, lanes: [2, -2, 5, -5], launch: [{ x: -80, y: 0, r: 0, run: 62 }], land: { x: -86, y: 0, r: 0, run: 50 }, park: [], fwd: [], helo: [[-81, 7.4], [-62, 8.4], [-52, -8.2], [-32, -8.2]].map(([x, y], i) => ({ x, y, r: 0, t: ['ka25', 'ka25', 'ka27', ''][i] })) },
     },
