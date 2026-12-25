@@ -1,3 +1,4 @@
+import { madeUp } from '../sim/unbuilt.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ENTRIES, KINDS, matches } from '../ui/filters.ts';
@@ -16,7 +17,7 @@ test('every ship, aircraft, weapon and piece of gear has one entry, in a known s
   for (const e of ENTRIES) assert.ok(KINDS[e.kind] && e.name && e.era && e.nation && e.type, e.id);
 });
 test('each entry is found by its own filters and by typing its name', () => {
-  for (const e of ENTRIES) { const f = { kind: e.kind, era: e.era, nation: e.nation, type: e.type, q: '' }; assert.ok(matches(f).includes(e), e.id); assert.ok(matches({ ...none, kind: e.kind, q: e.name }).includes(e), `${e.id}: search for ${e.name}`); }
+  for (const e of ENTRIES) { const more = madeUp(e.id.replace(/^p:/, ''), e.kind === 'Aircraft') && e.kind !== 'Weapons' ? { fate: 'Fiction' } : undefined, f = { kind: e.kind, era: e.era, nation: e.nation, type: e.type, q: '', more }; assert.ok(matches(f).includes(e), e.id); if (more) assert.ok(!matches({ ...none, kind: e.kind, q: e.name }).includes(e), `${e.id} shows without asking for fiction`); assert.ok(matches({ ...none, more, kind: e.kind, q: e.name }).includes(e), `${e.id}: search for ${e.name}`); }
   for (const k in KINDS) assert.ok(matches({ ...none, kind: k }).length, k);
 });
 test('every weapon page has something to show', () => {

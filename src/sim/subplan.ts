@@ -8,7 +8,7 @@ import { GEAR } from './floatgear.ts';
 import './weapons_plan.ts';
 import './weapons_subs.ts';
 
-import { SLBM, SUBROC, cutOf } from './hatches.ts';
+import { ASTOR, SLBM, SUBROC, cutOf } from './hatches.ts';
 import type { Hat } from './hatches.ts';
 /* Submarines as short plans. A plan says what can be read off a side view; the class data and the drawn boat both come
    from it. Positions along the boat are percent of the length from the stern (0) to the bow (100). Heights are metres
@@ -96,7 +96,7 @@ export function hangarGear(p: SubPlan): (typeof GEAR)[string] {
   const [cu, cy, cl] = h.crane; return { cats: [{ x: r(X(p, m)), y: 0, z: r(z + 0.6), l: r(len), rot: 0, to: 0, slope: r(slope) }], cranes: [{ x: r(X(p, cu)), y: cy, z: r(l.deck(cu) + 0.5), l: cl, up: 5.4, rot: 0 }], shed: { x: r(X(p, h.x)), door: r(X(p, h.door)) }, ...(h.wet ? { wet: true } : {}) };
 }
 export const isOpen = (p: SubPlan) => (p.open ?? (p.year < 1946 ? 1 : 0)) === 1;
-const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles', mine: 'Mines', slbm: 'Ballistic missiles', rkt: 'Anti-submarine missiles' };
+const LABELS: Record<string, string> = { bow: 'Bow torpedoes', stern: 'Stern torpedoes', beam: 'Trainable torpedo tubes', asw: 'Homing torpedoes', aswst: 'Homing torpedoes, stern', gun: 'Deck gun', aa: 'Light guns', ssm: 'Anti-ship missiles', mine: 'Mines', slbm: 'Ballistic missiles', rkt: 'Anti-submarine missiles', nuk: 'Nuclear torpedoes' };
 /** The hatches of a boat, from forward, each with its place in percent. */
 const hatches = (p: SubPlan) => (p.hat ?? []).flatMap(([a, b, n, d, r, l], g) => Array.from({ length: n }, (_, i) => (n > 1 ? b + ((a - b) * i) / (n - 1) : a)).flatMap((u) => (d ? [1, -1] : [0]).map((s) => ({ u, g, h: { x: +X(p, u).toFixed(2), y: s * d, r, ...(l ? { l, lean: 0.62 } : cutOf(p.id) ? { cut: cutOf(p.id) } : {}) } as Hat }))));
 /** Every hatch belongs to the missile entered nearest to it. */
@@ -112,6 +112,7 @@ function mountsOf(p: SubPlan): MountDef[] {
     if (beam) out.push({ w, x: -L * 0.1, y: 0, z: -0.6, face: 90, arc: 170, b: 'beam', rounds: share(beam), tubes: beam });
   }
   if (SUBROC.test(p.id)) out.push({ w: 'subroc', x: +(L * 0.44).toFixed(1), y: 0, z: -T * 0.5, face: 0, arc: 180, b: 'rkt', rounds: 2 });
+  if (ASTOR.test(p.id) && p.year > 1955) out.push({ w: 'mk45f', x: +(L * 0.44).toFixed(1), y: 0, z: -T * 0.5, face: 0, arc: 100, b: 'nuk', rounds: 2, tubes: 1 });
   const sl = SLBM[p.id]; if (sl) { const h = hatches(p), m = h[Math.floor(h.length / 2)]; out.push({ w: sl, x: m.h.x, y: 0, z: 0, face: 0, arc: 180, b: 'slbm', rounds: h.length, hats: h.map((q) => q.h) }); }
   if (p.mines) {
     const { w, n, tubes, shafts, saddle } = p.mines; if (!WEAPONS[w]) throw new Error(`${p.id}: unknown weapon ${w}`); const at = (x: number, y: number, k: number) => out.push({ w, x: +x.toFixed(1), y, z: -1, face: 180, arc: 0, b: 'mine', rounds: k });

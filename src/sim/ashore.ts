@@ -129,6 +129,11 @@ function blow(w: World, g: Ground, x: number, y: number, R: number, dig: number,
   if (both) for (const s of g.sites) { if (s.men <= 0) continue; const d = Math.hypot(s.x - x, s.y - y), P = POSTS[s.kind]; if (d < R * 3.2) { s.supp = Math.min(1, s.supp + 0.75 * (1 - d / (R * 3.2))); s.hitT = w.t; } if (d < R) { const near = 1 - d / R, direct = d < R * 0.22 ? 2.2 : 0; hurt(w, g, s, s.men0 * near * Math.min(1, P.hard * (0.8 + dig)) * (0.7 + direct)); } }
   for (const s of g.squads) { const d = Math.hypot(s.x - x, s.y - y), r = R + 8; if (d < r * 2.6) s.supp = Math.min(1, s.supp + 0.4 * (1 - d / (r * 2.6))); if (d < r * (s.kind === 'tank' ? 0.25 : 1)) { const n = s.men0 * (both ? 0.34 : s.v > 0 ? 0.1 : 0.05) * (1 - d / r) * (s.kind === 'tank' ? 3 : 1); lose(g, s, n); if (both && w.t - g.said > 20) { g.said = w.t; w.msg(g.side, 'Check fire! Shells are falling on our own troops', 2); } } }
 }
+/** A nuclear burst over or near the island. */
+export function shoreBlast(w: World, x: number, y: number, R: number) {
+  const g = w.ground; if (!g) return; blow(w, g, x, y, R, 0.8); if (clearOf(g.zone, x, y) < 0) g.pits.push({ x, y, r: R * 0.12 }); const s = w.strip; if (!s) return; const d = Math.hypot(s.x - x, s.y - y); if (d > R * 1.5) return;
+  for (const q of s.air) { const lost = Math.round((q.ready + q.turn.length) * clamp(1.4 - d / R, 0, 1)), up = Math.min(q.ready, lost); q.ready -= up; q.turn.splice(0, lost - up); s.burnt += lost; } if (d < R * 0.4) s.holes = 2;
+}
 /** A shell or bomb coming down. True if it fell on the island. */
 export function groundHit(w: World, p: Shell) {
   const g = w.ground; if (!g || clearOf(g.zone, p.x1, p.y1) >= 0) return false; const cal = p.gun.cal, light = cal < 60, R = light ? 3 : p.bomb ? 7 * Math.cbrt(p.gun.mass / 1.5) : cal * 0.24;

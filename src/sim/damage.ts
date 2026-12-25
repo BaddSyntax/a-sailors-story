@@ -1,3 +1,4 @@
+import { shoreBlast } from './ashore.ts';
 import { strike } from './score.ts';
 import type { Shell, Ship, World } from './world.ts';
 import type { DepthCharge, Missile, Torpedo } from './weapons.ts';
@@ -151,7 +152,8 @@ export function blast(w: World, x: number, y: number, z: number, kt: number, fro
     if (d < 3000 * Math.cbrt(kt) && s.depth < 2 && s.radarOk && w.rng.chance(0.7)) { s.radarOk = false; w.msg(s.side, `${s.name}: radar knocked out by the burst`, 2); }
     if (f < 0.04) continue; w.credit(from, s, () => { s.hp -= s.maxHp * f; if (s.depth < 2) { s.fire = Math.min(10, s.fire + f * 6); sync(w, s); } s.director = Math.max(0.1, s.director - f); s.engine = Math.max(0, s.engine - f * 0.5); for (const m of s.mounts) if (w.rng.chance(f * 0.8)) m.hp -= 1; if (f > 0.3) { hole(s, s.cls.L * w.rng.range(-0.3, 0.3), w.rng.chance(0.5) ? 1 : -1, 0.03 * f); } w.msg(s.side, `${s.name}: NUCLEAR BLAST DAMAGE`, 2); if (s.hp <= 0) wreck(w, s); });
   }
-  for (const o of [...w.planes, ...w.missiles]) if (Math.hypot(o.x - x, o.y - y) < 1700 * Math.cbrt(kt)) o.dead = true;
+  for (const o of [...w.planes, ...w.missiles]) if (Math.hypot(o.x - x, o.y - y) < (z < 0 ? 350 : 1700) * Math.cbrt(kt)) o.dead = true;
+  if (w.ground && z > -5) shoreBlast(w, x, y, 420 * Math.cbrt(kt));
   for (const side of [0, 1]) w.msg(side, `Nuclear detonation, ${kt} kilotons`, 2);
 }
 

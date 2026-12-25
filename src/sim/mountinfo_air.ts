@@ -86,6 +86,20 @@ l4|France|1970|French electric homing torpedo dropped by parachute.
 at2|USSR|1965|Large homing torpedo for aircraft and helicopters.
 apr3|USSR|1991|Torpedo that circles without power until it hears the submarine, then lights a rocket.
 yu7|China|1994|Chinese light torpedo close to the Mk 46.
+ndlulu|USA|1958|Nuclear depth bomb of the Navy's patrol aircraft and helicopters. It killed out to a kilometre or so under water.
+ndb57|USA|1963|One light bomb that served as bomb and depth bomb. Allied patrol squadrons trained with it under American guard.
+ndwe177|Britain|1971|The smaller WE.177 set to burst deep. Frigates carried a few for their helicopters.
+ndryu2|USSR|1964|Nuclear depth bomb of the shore-based hunters and later of ship helicopters, known as Skat.
+nmk7|USA|1952|First bomb light enough for a fighter to carry.
+nb28|USA|1958|Slim bomb with a choice of yields, carried by fighters and bombers alike. The low setting is used here.
+nb43|USA|1961|Bomb with a steel nose for release from very low height. The low setting is used here.
+nb57|USA|1963|Light tactical bomb that a single naval jet could carry a long way.
+nb61|USA|1968|Bomb with a yield set in the cockpit, still in service. A low setting is used here.
+nredb|Britain|1961|First British tactical nuclear bomb, carried aboard the fleet carriers.
+nwe177|Britain|1969|Small bomb that replaced Red Beard in the Buccaneer and armed the Vulcan and Tornado.
+nan52|France|1972|French tactical bomb, carried by the Super Etendards of Foch and Clemenceau.
+nrn28|USSR|1972|Small bomb of the Frontal Aviation and naval strike regiments.
+ntat|USSR|1954|First Soviet tactical nuclear bomb, for the medium bombers.
 dc250|Britain|1941|Aircraft depth charge set to burst shallow, which made patrol aircraft deadly.
 mk11|Britain|1950|Depth charge with a stout case for release from helicopters.
 plab|USSR|1960|Anti-submarine bomb dropped in patterns over a sonobuoy contact.

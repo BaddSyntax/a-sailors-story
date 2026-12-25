@@ -1,3 +1,4 @@
+import { BOMBS } from './planedefs.ts';
 import { nukesLeft, spentNuke } from './nuclear.ts';
 import { drag, newRigging, rigHit, rigTick, sailing, trimSails, type Rigging } from './rigging.ts';
 import { felt } from './seaway.ts';
@@ -60,10 +61,10 @@ export interface Ship {
   engine: number; steering: number; director: number; radarOk: boolean; /** radar switched on */ radarOn: boolean; /** where damage-control parties are sent */ dc: 'auto' | 'fire' | 'flood' | 'repair'; magFlooded: boolean; sunk: boolean; sinkT: number; smokeOn: boolean; lightOn: boolean;
   lastFired: number; mounts: MountState[]; bats: BatteryState[]; targetId: number;
   mind: { mode: string; until: number; zig: number; x: number; y: number; /** hold into the wind until */ wind: number; /** when a boat last sent her aircraft up */ flown?: number }; kills: number; hits: number; shots: number; /** rounds fired and hits, by weapon and by enemy */ tally: Map<string | number, Tally>; foes: Map<string | number, Tally>; order: Order | null; /** guns and missiles held unless she is attacked */ tight: boolean;
-  air: AirGroup[]; deck: Deck | null; /** catapults, crane and floatplanes */ floats: Floats | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; chaffT: number; /** jammers switched on by hand */ jamOn: boolean; /** last time missiles were seen coming */ alarmT: number; /** towed array ordered out, and how much of it is */ towOut: boolean; tow: number; decoys: number; /** sweep ordered out, and how much of it is */ /** mine racks running */ laying: boolean; sweepOut: boolean; swept: number; cleared: number; huntT: number; /** next hard-kill shot at a torpedo */ hardT: number; torpKills: number; starT: number; /** water to be mined */ lay: { x: number; y: number; r: number } | null; /** dock, boats and troops */ landing: Landing | null;
+  /** the player has armed the nuclear weapons */ release?: boolean; air: AirGroup[]; deck: Deck | null; /** catapults, crane and floatplanes */ floats: Floats | null; std: Standing; airAuto: boolean; airPick: number; airKills: number; nextLaunch: number; nextLand: number; chaff: number; chaffT: number; /** jammers switched on by hand */ jamOn: boolean; /** last time missiles were seen coming */ alarmT: number; /** towed array ordered out, and how much of it is */ towOut: boolean; tow: number; decoys: number; /** sweep ordered out, and how much of it is */ /** mine racks running */ laying: boolean; sweepOut: boolean; swept: number; cleared: number; huntT: number; /** next hard-kill shot at a torpedo */ hardT: number; torpKills: number; starT: number; /** water to be mined */ lay: { x: number; y: number; r: number } | null; /** dock, boats and troops */ landing: Landing | null;
 }
 export interface Shell { gun: Gun; from: number; ap: boolean; x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; shot: Shot; bat: number; seen: boolean; bomb?: boolean; /** ship it was meant for */ tgt?: number }
-export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; cal: number }
+export interface Tracer { x0: number; y0: number; x1: number; y1: number; t0: number; t1: number; cal: number; /** heights of the gun and of the burst, when known */ z0?: number; z1?: number }
 export interface TorpRun { w: Torpedo; from: number; x: number; y: number; hdg: number; run: number; aliveT: number; depth: number; tgt: number; spin: number; nuke?: boolean; /** missile that carried it */ as?: string }
 export interface Charge { w: DepthCharge; from: number; x: number; y: number; vx: number; vy: number; air: number; depth: number; set: number; /** whole time of flight, s */ T?: number; /** seconds until it leaves its tube, and which round of how many from which mount */ wait?: number; mi?: number; k?: number; n?: number; /** where it will come down */ tx?: number; ty?: number; /** harms nothing: its effect is worked out elsewhere */ dud?: boolean }
 export interface Smoke { x: number; y: number; r: number; age: number; life: number; op: number }
@@ -100,6 +101,7 @@ export class World {
   ships: Ship[] = []; shells: Shell[] = []; torps: TorpRun[] = []; charges: Charge[] = []; smoke: Smoke[] = [];
   contacts: Map<number, Contact>[] = [new Map(), new Map()];
   clouds: Cloud[] = []; support: Support[] = []; fields = [{ x: 0, y: 0 }, { x: 0, y: 0 }]; aiSupport = [false, false]; flag: [number, number] = [-1, -1]; /** ship whose orders the player is under, or -1 */ boss = -1; duty = { done: 0, failed: 0 }; /** why the battle ended, if not by gunfire */ why = ''; refuels = 0;
+  /** computer commanders may use nuclear weapons */ release = false;
   uid = 1; missiles: MslRun[] = []; planes: Plane[] = []; flights: Flight[] = []; buoys: Buoy[] = []; tracers: Tracer[] = []; airTracks: Map<number, AirTrack>[] = [new Map(), new Map()];
   /** latest hits on every ship */ strikes: Strike[] = []; blows = 0; /** ship whose shot is being scored */ scoring = -1;
   mines: Mine[] = []; stars: Star[] = []; mineSaid = [-99, -99]; events: Ev[] = []; rng: Rng; light = 1; over = -1; /** targets keep their names to themselves until seen */ veiled = false; survive: Setup['survive']; prize: number[]; dim: number;
@@ -122,7 +124,7 @@ export class World {
     });
     if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) { this.ground = newGround(this, this.zones[0]); if (s.strip) this.strip = newStrip(this, s.strip); } if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
     if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [], flag: flagOf((s.support?.[k] || !me ? mine : [me]).map((q) => q.cls), type) }); }
-    if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && nukesLeft(q, i) > 0) b.ammo = 'N'; });
+    this.release = !!s.nukes; if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && nukesLeft(q, i) > 0) b.ammo = 'N'; });
     for (const q of s.drones ?? []) addDrones(this, q);
     for (const f of s.mines ?? []) layField(this, f); this.light = Math.min(this.dim, ambient(this.hour, this.moon, this.weather.cloud));
     updateContacts(this);
@@ -146,7 +148,7 @@ export class World {
       this.light = Math.min(this.dim, ambient(this.hour, this.moon, this.weather.cloud));
       updateContacts(this);
       for (const s of this.ships) { if (s.sunk) continue; damageTick(this, s, 1); if (s.out) continue; if (s.rig) rigTick(this, s); this.fuelTick(s); if (this.t < s.wake) { this.rouse(s); continue; } if (s.target) { autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); continue; } if (s.ai && !s.sunk) captain(this, s); this.autoBatteries(s); autoSam(this, s); assignAA(this, s); torpedoDefense(this, s); if (s.ai) autoStar(this, s); }
-      airTick(this); ewTick(this); mineTick(this); this.stars = this.stars.filter((q) => q.until > this.t); if (this.tick % 100 === 0) admiral(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t);
+      airTick(this); ewTick(this); mineTick(this); this.stars = this.stars.filter((q) => q.until > this.t); if (this.tick % 100 === 0) admiral(this); this.smokeTick(1); this.tracers = this.tracers.filter((q) => q.t1 > this.t - 1);
       if (this.strip) { stripTick(this); stripOver(this); }
       if (this.over < 0) for (const side of [0, 1]) if (this.ships.some((s) => s.side === side) && !this.ships.some((s) => s.side === side && !s.sunk && !s.out) && this.landGoal?.side !== 1 - side && this.ground?.side !== 1 - side) this.over = 1 - side; // a landing is not won until the troops are ashore
       // A battle with nobody aboard to decide it is over once both sides have stopped shooting for a long while: most tonnage left wins.
@@ -263,7 +265,7 @@ export class World {
       b.targetId = best; b.aim = null;
       if (best < 0) { if (w.kind === 'gun' && this.craft.length) shootCraft(this, s, b, def.mounts, w); return; }
       const o = this.ships[best], c = this.contact(s.side, best)!;
-      if (w.kind === 'gun') { b.ammo = o.cls.belt > 60 && w.ap ? 'AP' : 'HE'; b.salvo = 1; }
+      if (w.kind === 'gun') { b.ammo = o.cls.belt > 60 && w.ap ? 'AP' : 'HE'; b.salvo = 1; } else if (w.only && b.ammo !== w.only) return;
       else {
         const d = Math.hypot(c.x - s.x, c.y - s.y), sp = Math.hypot(c.vx, c.vy);
         const good = w.nuke && b.ammo === 'N' ? w.engage * 0.8 : w.speed > 100 ? w.engage * 0.75 : w.homing ? w.engage * 0.9 : s.cls.type === 'SS' ? 2600 : s.cls.type === 'PT' ? 1500 : Math.min(6000, w.engage * 0.84);
@@ -373,6 +375,7 @@ export class World {
   }
 
   private fireTorps(s: Ship, mi: number, w: Torpedo, pos: { x: number; y: number }, ax: number, ay: number) {
+    if (w.only && s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].ammo !== w.only) { this.msg(s.side, `${s.name}: ${w.name}, nuclear release needed`, 1); return; }
     const bi = s.cls.batteries.findIndex((q) => q.mounts.includes(mi)), nk = !!w.nuke && s.bats[bi].ammo === 'N' && nukesLeft(s, bi) > 0, m = s.mounts[mi], n = nk ? 1 : Math.min(w.homing ? (w.asw && w.warhead < 100 ? 1 : 2) : s.cls.mounts[mi].tubes ?? w.tubes, m.ammo), tg = this.ships[s.bats[s.cls.batteries.findIndex((q) => q.mounts.includes(mi))].targetId];
     // The solution is a guess at course and speed; the faster the target, the worse the guess.
     const guess = w.homing ? 0 : 0.37 * (1 + 0.28 * ((tg?.spd ?? 8) / KTS)) * DEG, h = bearing(pos.x, pos.y, ax, ay) + this.rng.gauss() * guess * 0.9;
@@ -437,6 +440,7 @@ export class World {
       if (fly(this, c, DT)) continue;
       c.depth += c.w.sink * DT;
       if (c.depth < c.set && c.depth < this.bottom(c.x, c.y)) continue;
+      if (c.w.nuke) { c.set = -1; blast(this, c.x, c.y, -c.depth, c.w.nuke, c.from); continue; }
       this.events.push({ k: 'under', x: c.x, y: c.y, depth: c.depth, charge: c.w.charge });
       if (!c.dud) for (const s of this.ships) {
         if (s.sunk || (s.depth < 1 && !s.cls.maxDepth)) continue;
@@ -456,6 +460,7 @@ export class World {
 
   /** Follow the last stretch of the trajectory down and see whether it meets a ship first. */
   private land(p: Shell) {
+    const nk = p.bomb ? BOMBS[p.gun.id]?.nuke : 0; if (nk) { blast(this, p.x1, p.y1, 30, nk, p.from); return; }
     const d = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) || 1, nx = (p.x1 - p.x0) / d, ny = (p.y1 - p.y0) / d, tan = Math.max(0.01, Math.tan(p.shot.fall));
     for (const s of this.ships) {
       if (s.sunk || s.id === p.from || s.depth > 1.5) continue;

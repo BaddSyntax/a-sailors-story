@@ -1,10 +1,11 @@
+import { addNukes } from './nukeloads.ts';
 import { AIR_BOMBS } from './weapons_air.ts';
 import { AIR_FLEET } from './planes_all.ts';
 
 /** Aircraft. Speeds in m/s, ranges in m, endurance in s. */
 export type Role = 'strike' | 'asw' | 'cap' | 'scout' | 'tanker';
 export interface Store { w: string; n: number }
-export interface Load { id: string; label: string; role: Role; stores: Store[] }
+export interface Load { id: string; label: string; role: Role; stores: Store[]; /** nuclear: only used on release */ nuke?: boolean }
 export interface PlaneType {
   id: string; name: string; nation: 'USA' | 'Britain' | 'Germany' | 'Japan' | 'USSR' | 'Italy' | 'France' | 'China' | 'Sweden' | 'Netherlands' | 'Canada' | 'Argentina' | 'Yugoslavia' | 'Poland'; /** first service year */ year?: number; kind: 'prop' | 'jet' | 'helo'; job: string; crew: number;
   cruise: number; max: number; climb: number; ceil: number; endurance: number; /** rad/s */ turn: number; /** toughness, 1 = single-engined fighter */ hp: number; rcs: number;
@@ -97,3 +98,4 @@ export const PLANES: Record<string, PlaneType> = {
   betty: p({ id: 'betty', name: 'G4M1 Betty', nation: 'Japan', kind: 'prop', job: 'Land-based torpedo bomber', crew: 7, cruise: 87, max: 119, climb: 7, ceil: 8800, endurance: 48000, turn: 0.18, hp: 1.3, rcs: 25, len: 20, span: 25, guns: 0.008, strafe: 0.2, heavy: true, blurb: 'Enormous range and unprotected tanks. Bettys and Nells sank Prince of Wales and Repulse in December 1941.', loads: [{ id: 'torp', label: 'Type 91 torpedo', role: 'strike', stores: [{ w: 'type91', n: 1 }] }, { id: 'scout', label: 'Search', role: 'scout', stores: [] }] }),
   ...AIR_FLEET,
 };
+addNukes(PLANES);

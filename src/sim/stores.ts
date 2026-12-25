@@ -39,12 +39,12 @@ const AVGAS: Record<string, number> = { essex: 627, shokaku: 496, nimitz: 9000, 
 export interface Aviation { gas: number; gasMax: number; ord: Record<string, number>; ordMax: Record<string, number> }
 export function aviation(c: ShipClass): Aviation | null {
   if (!c.air?.length) return null; const ord: Record<string, number> = {};
-  for (const [id, n] of c.air) { const most: Record<string, number> = {}; for (const l of PLANES[id].loads) for (const q of l.stores) most[q.w] = Math.max(most[q.w] ?? 0, q.n); for (const [k, v] of Object.entries(most)) ord[k] = Math.ceil((ord[k] ?? 0) + v * n * (BOMBS[k] ? 5 : k === 'aim54' ? 1 : k === 'agm84' ? 1 : WEAPONS[k]?.kind === 'torp' ? 2.5 : 2.5)); }
+  for (const [id, n] of c.air) { const most: Record<string, number> = {}; for (const l of PLANES[id].loads) for (const q of l.stores) if (l.nuke) { if (n) ord[q.w] = 2; } else most[q.w] = Math.max(most[q.w] ?? 0, q.n); for (const [k, v] of Object.entries(most)) ord[k] = Math.ceil((ord[k] ?? 0) + v * n * (BOMBS[k] ? 5 : k === 'aim54' ? 1 : k === 'agm84' ? 1 : WEAPONS[k]?.kind === 'torp' ? 2.5 : 2.5)); }
   const gasMax = AVGAS[c.id] ?? c.air.reduce((a, [id, n]) => a + (tank(PLANES[id]) * n * 8) / 1000, 0); return { gas: gasMax * 0.92, gasMax, ord, ordMax: { ...ord } };
 }
 export const storeName = (id: string) => (BOMBS[id]?.name ?? WEAPONS[id]?.name ?? id).replace(/ \(.*/, '');
 /** How many aircraft the ship can still fuel and arm with this load, and what runs out first. */
-export function canArm(s: Ship, t: PlaneType, l: Load): { n: number; short: string } { const v = s.avn; if (!v) return { n: 99, short: '' }; let n = Math.floor((v.gas * 1000) / tank(t)), short = 'aviation fuel'; for (const q of l.stores) { const k = Math.floor((v.ord[q.w] ?? 0) / q.n); if (k < n) { n = k; short = storeName(q.w); } } return { n, short }; }
+export function canArm(s: Ship, t: PlaneType, l: Load): { n: number; short: string } { const v = s.avn; if (!v) return { n: 99, short: '' }; let n = Math.floor((v.gas * 1000) / tank(t)), short = 'aviation fuel'; for (const q of l.stores) { const k = Math.floor((v.ord[q.w] ?? 0) / q.n); if (k < n) { n = k; short = storeName(q.w); } } return { n: l.nuke ? Math.min(1, n) : n, short }; }
 export function draw(s: Ship, t: PlaneType, l: Load, n: number) { const v = s.avn; if (!v) return; v.gas = Math.max(0, v.gas - (tank(t) * n) / 1000); for (const q of l.stores) v.ord[q.w] = Math.max(0, (v.ord[q.w] ?? 0) - q.n * n); }
 /** Fuel left in the tanks and weapons still on the racks go back below. */
 export function giveBack(s: Ship, t: PlaneType, share: number, stores: { w: string; n: number }[], n = 1) { const v = s.avn; if (!v) return; v.gas = Math.min(v.gasMax, v.gas + (tank(t) * share * n) / 1000); for (const q of stores) v.ord[q.w] = Math.min(Math.max(v.ordMax[q.w] ?? 0, q.n), (v.ord[q.w] ?? 0) + q.n * n); }

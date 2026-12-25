@@ -148,7 +148,7 @@ export class View {
       const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
       if (simDt > 0) this.screws(v, s, simDt); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
-    simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.lines.update(w, seen, simDt); this.salvos.update(w, seen, simDt); this.falling(simDt);
+    simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.lines.update(w, seen, simDt); this.salvos.update(w, seen, simDt); this.falling(simDt); this.bursts(w, simDt);
     const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
     o.bolt.value *= Math.exp(-dt * 9); if (w.weather.kind === 'storm' && Math.random() < dt * 0.05) o.bolt.value = 0.8;
     this.glare *= Math.exp(-dt * 0.9); if (this.glare > 0.02) o.bolt.value = Math.max(o.bolt.value, this.glare);
@@ -209,6 +209,11 @@ export class View {
   }
 
   /** Shot-down aircraft trail smoke until they hit the water. */
+  /** Heavy shells burst at the end of their flight and leave a dark puff that hangs there. */
+  private bursts(w: World, dt: number) {
+    if (dt <= 0 || this.mpp > 16) return; const P = this.parts, R = Math.random; let n = 0;
+    for (const p of w.tracers) { if (p.cal < 57 || p.z1 === undefined || p.t1 > w.t || p.t1 <= w.t - dt || !this.onScreen(p.x1, p.y1, 100) || n++ > 60) continue; const z = drawZ(Math.max(20, p.z1)), k = p.cal / 127; P.add(PK.FLASH, p.x1, p.y1, 2 + k * 3, 5 + k * 5, 0.12, [1, 0.78, 0.45], 0.9, { z }); for (let i = 0; i < 3; i++) P.add(PK.SMOKE, p.x1 + (R() - 0.5) * 4, p.y1 + (R() - 0.5) * 4, 1.6 + k * 1.5, 6 + k * 5 + R() * 4, 9 + R() * 8, [0.1, 0.1, 0.105], 0.65, { z, drag: 1 }); }
+  }
   private falling(dt: number) { if (dt <= 0) return; const P = this.parts; for (const q of this.wrecks) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z -= (20 + q.t * 14) * dt; if (this.mpp < 12) { P.add(PK.SMOKE, q.x, q.y, 2, 10 + Math.random() * 8, 9 + Math.random() * 6, [0.07, 0.065, 0.06], 0.6, { drag: 0.8 }); P.add(PK.FIRE, q.x, q.y, 1.6, 3, 0.3, [1, 1, 1], 0.9); } if (q.z <= 0) { P.add(PK.SPLASH, q.x, q.y, 3, 11, 3, [0.93, 0.97, 1], 1); P.add(PK.FOAM, q.x, q.y, 5, 16, 40, [0.65, 0.74, 0.76], 0.8); } } this.wrecks = this.wrecks.filter((q) => q.z > 0); }
 
   private nuke(x: number, y: number, z: number, kt: number) {

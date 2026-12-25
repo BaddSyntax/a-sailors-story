@@ -18,11 +18,11 @@ export interface Gun {
 export interface Torpedo {
   kind: 'torp'; id: string; name: string; speed: number; range: number; warhead: number; tubes: number;
   reload: number; rounds: number; wake: boolean; icon: string; size: number; train: number; engage: number; armor: number;
-  /** seeker type and acquisition range, m */ homing?: 'passive' | 'active' | 'wake'; acq?: number; /** can attack submerged boats */ asw?: boolean; /** yield in kt of the nuclear version */ nuke?: number;
+  /** seeker type and acquisition range, m */ homing?: 'passive' | 'active' | 'wake'; acq?: number; /** can attack submerged boats */ asw?: boolean; /** yield in kt of the nuclear version */ nuke?: number; /** there is no other version */ only?: 'N';
 }
 export interface DepthCharge {
   kind: 'dc'; id: string; name: string; charge: number; sink: number; tubes: number; reload: number; rounds: number;
-  /** m thrown abeam */ throw: number; /** rocket launchers: range ahead, m */ fwd?: number; /** nearest they reach, m */ near?: number; /** spread of the pattern, m */ scatter?: number; /** left in the water instead of sinking to a set depth */ mine?: 'contact' | 'influence' | 'captor'; icon: string; size: number; train: number; engage: number; armor: number;
+  /** yield in kt of a nuclear one */ nuke?: number; /** m thrown abeam */ throw: number; /** rocket launchers: range ahead, m */ fwd?: number; /** nearest they reach, m */ near?: number; /** spread of the pattern, m */ scatter?: number; /** left in the water instead of sinking to a set depth */ mine?: 'contact' | 'influence' | 'captor'; icon: string; size: number; train: number; engage: number; armor: number;
 }
 export interface Missile {
   kind: 'msl'; id: string; name: string; role: 'ssm' | 'sam' | 'asw' | 'aam' | 'arm';
