@@ -19,7 +19,7 @@ test('aircraft aboard a ship wear the marking of its navy', () => {
   assert.ok(away > 60, `${away}`); assert.equal(DRESS.as, null);
 });
 test('a nation without a marking of its own gets none, and types at home stay as they are', () => {
-  assert.equal(wearing('sh3', 'USA', 'Chile', 1990), 'sh3@none'); assert.equal(wearing('sh3', 'USA'), 'sh3'); assert.equal(wearing('ka27', 'USSR', 'Russia', 2000), 'ka27');
+  assert.equal(wearing('sh3', 'USA', 'Estonia', 1990), 'sh3@none'); assert.equal(wearing('sh3', 'USA'), 'sh3'); assert.equal(wearing('ka27', 'USSR', 'Russia', 2000), 'ka27');
   DRESS.used = []; plane('sh3@none', 'flying'); assert.deepEqual([...new Set(DRESS.used)], ['none']); DRESS.used = []; plane('sh3', 'flying'); assert.ok(DRESS.used.every((q) => q === 'star') && DRESS.used.length > 0);
 });
 test('shore-based aircraft wear the marking of the country they fly for', () => {
