@@ -1,3 +1,7 @@
+import { RACK, type Peg } from './rackbook.ts';
+import { roundsOf } from './rounds.ts';
+import { BOMBS } from '../sim/planedefs.ts';
+import { WEAPONS } from '../sim/weapons.ts';
 import * as THREE from 'three';
 import { Geo } from './geo.ts';
 import { HEAVY } from './planes_heavy.ts';
@@ -52,7 +56,16 @@ const cache = new Map<string, Geo>();
 function dressed<T>(as: Badge | undefined, f: () => T): T { DRESS.as = as ?? null; DRESS.used = []; try { return f(); } finally { DRESS.as = null; } }
 /** id: the type, or `type@marking` for one in the markings of another navy (see wearing). state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
 export function plane(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  const k = skin + state; let g = cache.get(k); if (!g) { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); cache.set(k, g); } return g;
+  const k = skin + state; let g = cache.get(k); if (!g) cache.set(k, (g = build(skin, state))); return g;
+}
+function build(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
+  let g: Geo; { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); } return g;
+}
+const stripped = new Map<string, { g: Geo; pegs: Peg[] }>();
+/** The aircraft without its weapons, and the places where they hang. */
+export function bare(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): { g: Geo; pegs: Peg[] } {
+  const k = skin + state; let b = stripped.get(k); if (b) return b; const id = skin.split('@')[0], own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); RACK.on = true; RACK.pegs = []; RACK.own = [...new Set(own)].map((w) => { const g = roundsOf(w)[0]?.model; if (!g) return [2, 0.15]; let a = 1e9, z = -1e9, r = 0; for (let i = 0; i < g.p.length; i += 3) { a = Math.min(a, g.p[i]); z = Math.max(z, g.p[i]); } const w0 = WEAPONS[w], b0 = BOMBS[w]; r = b0 ? b0.cal / 2000 : w0?.kind === 'msl' ? w0.dia / 2 : 0.225; return [z - a, r]; });
+  try { b = { g: build(skin, state), pegs: RACK.pegs }; } finally { RACK.on = false; } stripped.set(k, b); return b;
 }
 /** A missile in flight, nose forward, centred on the middle of the whole thing with its booster. The Ohka is an aircraft. */
 export const missileModel = (id: string, stage: Stage = 'whole'): Geo => (id === 'mxy7' ? plane('ohka', 'flying') : missileGeo(id, stage));

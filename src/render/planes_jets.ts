@@ -1,3 +1,4 @@
+import { peg } from './rackbook.ts';
 import { DRESS } from './airmarks.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
@@ -92,8 +93,8 @@ export function jet(o: Jet, state: string): Geo {
   for (const [x0, x1, y, z, r] of o.noz ?? []) for (const s of y ? [1, -1] : [1]) nozzle(g, x0, x1, s * y, z, r);
   // Weapons and tanks on their pylons: x, y, z, length, radius, colour.
   for (const [x, y, z, l, r, c] of o.stores ?? []) { const i0 = g.p.length; for (const s of y ? [1, -1] : [1]) {
-    if (folded && o.fold && !o.pivot && y > o.fold.y) continue; const cl = hex(c); loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK });
-    if (r < 0.25) for (const a of [0.785, 2.356]) { const C = Math.cos(a), N = Math.sin(a); for (const [f0, f1, h] of [[0.36, 0.49, 2.6], ...(r < 0.12 ? [[-0.2, -0.32, 3.2]] : [])]) for (const k of [1, -1]) { const A: V3 = [x - l * f0, s * y, z], B: V3 = [x - l * f1, s * y + k * C * r * h, z + k * N * r * h], D: V3 = [x - l * f1, s * y, z]; g.tri(A, B, D, cl, K.CANVAS); g.tri(A, D, B, cl, K.CANVAS); } }
+    if (folded && o.fold && !o.pivot && y > o.fold.y) continue; const cl = hex(c), off = peg([x, s * y, z], l, r); if (!off) loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK });
+    if (r < 0.25 && !off) for (const a of [0.785, 2.356]) { const C = Math.cos(a), N = Math.sin(a); for (const [f0, f1, h] of [[0.36, 0.49, 2.6], ...(r < 0.12 ? [[-0.2, -0.32, 3.2]] : [])]) for (const k of [1, -1]) { const A: V3 = [x - l * f0, s * y, z], B: V3 = [x - l * f1, s * y + k * C * r * h, z + k * N * r * h], D: V3 = [x - l * f1, s * y, z]; g.tri(A, B, D, cl, K.CANVAS); g.tri(A, D, B, cl, K.CANVAS); } }
     if (y > 1.2) { const w = cutAt(o.wing, Math.min(y, o.wing[o.wing.length - 1][2])); if (z + r < w[3] - 0.05 && x < w[0] + l * 0.4) { const a = Math.min(x + l * 0.16, w[0] - 0.05), b = Math.max(a - Math.max(0.9, l * 0.34), w[1] + 0.1); g.prism([[a, s * y - 0.05], [a, s * y + 0.05], [b, s * y + 0.05], [b, s * y - 0.05]], z + r * 0.8, w[3], low, low, K.CANVAS); } }
   } if (o.pivot && y > o.pivot.cut) pivoted(g, g.since(i0), o.pivot, state, [x, y]); }
   if (!folded || o.pivot) { const i0 = g.p.length, [, y] = o.mark, q = cutAt(o.wing, y), v = o.sign ?? 'star', X = q[0] + (q[1] - q[0]) * 0.45; badge(g, o.wing, X, y, 1, o.mark[2], v); if (v !== 'star' || DRESS.as) badge(g, o.wing, X, y, -1, o.mark[2], v); if (o.pivot && y > o.pivot.cut) pivoted(g, g.since(i0), o.pivot, state); }

@@ -1,3 +1,4 @@
+import { guard } from './airguard.ts';
 import { fired, mayShoot, struck } from './score.ts';
 import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
@@ -18,7 +19,7 @@ import type { Plane } from './air.ts';
 /** Anything in the air that can be tracked and shot at. */
 export interface AirObj { uid: number; kind: 'plane' | 'msl'; side: number; x: number; y: number; z: number; hdg: number; v: number; vz: number; hp: number; rcs: number; dead: boolean }
 export interface MslRun extends AirObj {
-  /** mount and round number, for a launcher whose tubes lie side by side */ out?: [number, number]; /** climbing for the last dive */ up?: boolean; /** in the last dive */ down?: boolean; /** the radar it was homing on has gone silent */ deaf?: boolean;
+  /** its target has seen it coming; share of chance that a decoy takes it */ met?: boolean; spoil?: number; /** mount and round number, for a launcher whose tubes lie side by side */ out?: [number, number]; /** climbing for the last dive */ up?: boolean; /** in the last dive */ down?: boolean; /** the radar it was homing on has gone silent */ deaf?: boolean;
   kind: 'msl'; w: Missile; from: number; t: number; run: number; phase: 'boost' | 'cruise' | 'search' | 'term'; tx: number; ty: number; /** ship id being homed on, or air uid */ tgt: number; air: boolean; nuke: boolean; nextJam: number; fooled: number; /** has pointed at its target; when it flew past */ on?: boolean; past?: number;
   /** still on its way up out of a submarine, its rocket not yet lit in the air */ swim?: Exit;
   /** aircraft steering it by radio, and the aimer's error */ ctl?: number; ex?: number; ey?: number;
@@ -183,8 +184,8 @@ function flyAt(w: World, m: MslRun, step: number) {
   const o = w.air(m.tgt); if (!o || o.dead) { m.dead = true; if (m.z > 0) w.events.push({ k: 'flak', x: m.x, y: m.y, z: m.z, size: 0.5 }); return; }
   const d = Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z), t = meet(o, m), px = o.x + Math.sin(o.hdg) * o.v * t, py = o.y + Math.cos(o.hdg) * o.v * t, L = Math.hypot(px - m.x, py - m.y, o.z - m.z) || 1, k = Math.min(1, step / L);
   m.hdg = bearing(m.x, m.y, px, py); m.x += (px - m.x) * k; m.y += (py - m.y) * k; m.vz = ((o.z - m.z) * k) / DT; m.z += (o.z - m.z) * k;
-  if (Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z) > (m.v + o.v) * DT * 1.05) return;
-  m.dead = true; let pk = m.w.pk; if (o.z < 30) pk *= 0.72; if (o.v > 550) pk *= 0.7; if (o.v > 1500) pk *= 0.55; if (o.kind === 'plane') { pk *= o.v > 200 ? 0.85 : 1; pk *= 1 - escortJam(w, o); }
+  const gap = Math.hypot(o.x - m.x, o.y - m.y, o.z - m.z); if (o.kind === 'plane') guard(w, m, o as Plane, gap); if (gap > (m.v + o.v) * DT * 1.05) return;
+  m.dead = true; let pk = m.w.pk; if (o.z < 30) pk *= 0.72; if (o.v > 550) pk *= 0.7; if (o.v > 1500) pk *= 0.55; if (o.kind === 'plane') { pk *= o.v > 200 ? 0.85 : 1; pk *= (1 - escortJam(w, o)) * (1 - (m.spoil ?? 0)); }
   if (m.nuke) { blast(w, m.x, m.y, m.z, m.w.nuke!, m.from); return; } const hit = w.rng.chance(pk); w.events.push({ k: 'flak', x: m.x, y: m.y, z: m.z, size: 1.6 }); if (hit) { struck(w.ships[m.from], m.w.id, -1); hurtAir(w, o, 2, m.from); }
 }
 const escortJam = (w: World, o: AirObj) => w.planes.reduce((a, p) => (p.side === o.side && p.type.jam && Math.hypot(p.x - o.x, p.y - o.y) < 60000 ? Math.max(a, p.type.jam) : a), 0);

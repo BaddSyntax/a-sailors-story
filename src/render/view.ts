@@ -17,7 +17,7 @@ import { hullAt } from '../sim/shipdef.ts';
 import { mountModel } from './mounts.ts';
 import { StreamLayer } from './streamlayer.ts';
 import { SalvoLayer } from './salvolayer.ts';
-import { AirLayer } from './airlayer.ts';
+import { AirLayer, drawZ } from './airlayer.ts';
 import type { AirObj } from '../sim/missiles.ts';
 import { plane } from './planes.ts';
 
@@ -264,6 +264,10 @@ export class View {
     else if (e.k === 'airkill') {
       if (!this.onScreen(e.x, e.y, 600)) return; const q = e.plane ? 1.4 : 1, vx = Math.sin(e.hdg) * e.v * 0.5, vy = Math.cos(e.hdg) * e.v * 0.5; P.add(PK.FLASH, e.x, e.y, 10 * q, 20 * q, 0.25, [1, 0.7, 0.35], 1); for (let i = 0; i < 10; i++) { const a = R() * 6.28, d = R() * 16; P.add(PK.FIRE, e.x, e.y, 1.5, 4 * q + R() * 5, 0.5 + R() * 0.5, [1, 1, 1], 1, { vx: vx * 0.4 + Math.cos(a) * d, vy: vy * 0.4 + Math.sin(a) * d, drag: 1.5 }); P.add(PK.SMOKE, e.x, e.y, 2, 9 * q + R() * 8, 9 + R() * 8, [0.08, 0.075, 0.07], 0.7, { vx: vx * 0.4 + Math.cos(a) * d * 0.7, vy: vy * 0.4 + Math.sin(a) * d * 0.7, drag: 1.4 }); }
       if (e.plane) { this.wrecks.push({ x: e.x, y: e.y, z: Math.min(900, e.z), vx, vy, t: 0 }); if (mpp < 0.6) { const col = plane(e.type, 'flying').c; for (let i = 0; i < 9; i++) P.add(PK.CASING, e.x, e.y, 0.5 + R(), 0.5 + R(), 5, [col[0] * 1.5, col[1] * 1.5, col[2] * 1.5], 1, { vx: vx + (R() - 0.5) * 40, vy: vy + (R() - 0.5) * 40, spin: (R() - 0.5) * 18, drag: 0.8 }); } }
+    } else if (e.k === 'decoy') {
+      if (!this.onScreen(e.x, e.y, 400) || mpp > 12) return; const z = drawZ(e.z), sn = Math.sin(e.hdg), cs = Math.cos(e.hdg); for (let i = 0; i < e.n; i++) { const s = i % 2 ? 1 : -1, back = 8 + i * 9, x = e.x - sn * back + cs * s * 6, y = e.y - cs * back - sn * s * 6, vx = sn * e.v * 0.45 + cs * s * 14, vy = cs * e.v * 0.45 - sn * s * 14;
+        if (e.heat) { P.add(PK.FLASH, x, y, Math.max(1.6, mpp * 3), Math.max(1, mpp * 2), 2.6, [1, 0.86, 0.6], 1, { z, vx, vy, vz: -7, drag: 0.7 }); for (let k = 0; k < 5; k++) P.add(PK.SMOKE, x, y, 0.6, 3.5 + mpp, 3 + R() * 2, [0.92, 0.92, 0.92], 0.35, { z, vx: vx * (0.25 + k * 0.15), vy: vy * (0.25 + k * 0.15), vz: -4, drag: 0.9 }); }
+        else for (let k = 0; k < 9; k++) P.add(PK.SMOKE, x + R() * 4, y + R() * 4, 0.25 + mpp * 0.3, 2 + mpp, 4 + R() * 3, [0.93, 0.95, 1], 0.5, { z, vx: vx * 0.3 + (R() - 0.5) * 9, vy: vy * 0.3 + (R() - 0.5) * 9, vz: -2 + R() * 2, drag: 1.2 }); }
     } else if (e.k === 'chaff') { if (!this.onScreen(e.x, e.y, 500) || mpp > 12) return; const a0 = R() * 6.28; for (let j = 0; j < 3; j++) { const a = a0 + j * 2.1, d = 90 + R() * 120, x = e.x + Math.cos(a) * d, y = e.y + Math.sin(a) * d; for (let i = 0; i < 7; i++) P.add(PK.SMOKE, x + (R() - 0.5) * 26, y + (R() - 0.5) * 26, 4, 17 + R() * 12, 16 + R() * 10, [0.95, 0.96, 0.98], 0.4, { drag: 1 }); P.add(PK.FLASH, x, y, 6, 12, 0.2, [1, 0.8, 0.5], 0.8); } }
     else if (e.k === 'takeoff') { if (e.jet && mpp < 2) for (let i = 0; i < 8; i++) P.add(PK.SMOKE, e.x, e.y, 1.5, 5 + R() * 5, 3 + R() * 3, [0.92, 0.93, 0.95], 0.4, { vx: (R() - 0.5) * 6, vy: (R() - 0.5) * 6 }); }
     else if (e.k === 'buoy') { P.add(PK.SPLASH, e.x, e.y, 1, 5, 1.6, [0.9, 0.95, 1], 0.85); P.add(PK.RING, e.x, e.y, 2, 12, 3, [0.85, 0.92, 0.95], 0.5); }

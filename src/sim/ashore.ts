@@ -1,3 +1,5 @@
+import { chuteStep, dropTick, falling, paraWing, sendPara, type Chute, type Para } from './airborne.ts';
+import { newPlane } from './support.ts';
 import type { Craft, CraftDef, Zone } from './landing.ts';
 import type { Shell, Ship, World } from './world.ts';
 import type { Flight, Plane } from './air.ts';
@@ -29,7 +31,7 @@ export interface Goal { name: string; x: number; y: number; ax: number; ay: numb
 export interface Squad { uid: number; kind: 'rifle' | 'tank'; x: number; y: number; hdg: number; v: number; men: number; men0: number; supp: number; st: 'move' | 'ready' | 'assault' | 'hold'; slot: number; /** time it came ashore */ t0: number; next: number; fireT: number }
 /** A ship's guns working for the troops. */
 export interface Mission { ship: number; x: number; y: number; rounds: number; fired: number; t0: number; bats: { i: number; auto: boolean; ammo: 'AP' | 'HE' | 'N'; last: number }[]; before: number }
-export interface Ground {
+export interface Ground { /** parachute troops to be had; not looked up yet when undefined */ para?: Para | null; chutes?: Chute[];
   zone: Zone; /** the side coming ashore */ side: number; sites: Site[]; goals: Goal[]; squads: Squad[]; /** objective being attacked */ cur: number; phase: 'land' | 'gather' | 'assault' | 'won'; t0: number; /** the player has told them to stay where they are */ halt: boolean; /** men lost: the landing force, the garrison */ lost: [number, number];
   missions: Mission[]; pits: { x: number; y: number; r: number }[]; said: number; slots: number;
 }
@@ -69,7 +71,7 @@ function hurt(w: World, g: Ground, s: Site, n: number) { if (s.men <= 0) return;
 
 /** Every simulation step: squads walk. Once a second everything else. */
 export function groundStep(w: World, dt: number) {
-  const g = w.ground; if (!g) return;
+  const g = w.ground; if (!g) return; chuteStep(w, dt, (x, y) => clearOf(g.zone, x, y) < 0, (s, side) => { g.zone.ashore[side] += s.men; w.landed[side] += s.men; disembark(w, side, s.x, s.y, s.hdg, s.men); });
   for (const s of g.squads) { if (s.v > 0) { s.x += Math.sin(s.hdg) * s.v * dt; s.y += Math.cos(s.hdg) * s.v * dt; } }
   if (w.tick % 10 === 0) { if (g.phase !== 'won') { advance(w, g); defend(w, g); } missions(w, g); outcome(w, g); if (w.tick % 300 === 0) { if (w.strip) siegeStaff(w); else staff(w, g); } }
 }
@@ -172,7 +174,7 @@ export function helpAt(w: World, side: number, x: number, y: number): Help[] {
 // ---- Getting there -----------------------------------------------------------------------
 /** Men a helicopter or tilt-rotor lifts. */
 export const LIFT: Record<string, number> = { mv22: 24, ch53e: 37, ch53d: 37, ch46: 17, ch47: 33, uh1n: 8, mh60s: 11, mh60r: 5, sh60: 5, seaking: 20, sh3: 16 };
-export interface Means { ship: Ship; type: string; label: string; ready: number; men: number; air: boolean; no: string | null }
+export interface Means { ship: Ship; type: string; label: string; ready: number; men: number; air: boolean; no: string | null; /** by parachute, from the airfield behind the fleet */ para?: boolean }
 /** Every way one side has of putting men ashore. */
 export function meansOf(w: World, side: number): Means[] {
   const out: Means[] = []; for (const s of w.ships) {
@@ -180,7 +182,8 @@ export function meansOf(w: World, side: number): Means[] {
     for (const a of s.air) if (LIFT[a.type]) out.push({ ship: s, type: a.type, label: PLANES[a.type].name, ready: a.ready, men: LIFT[a.type], air: true, no: none ?? (a.ready ? null : 'None ready') });
     const boats = new Map<string, number>(); for (const q of l.stock) boats.set(q.type, q.n); l.spec.davits.forEach((v, i) => boats.set(v.craft, (boats.get(v.craft) ?? 0) + (l.davit[i] ? 1 : 0)));
     for (const [type, n] of boats) { const d = CRAFT[type], rough = w.weather.wind > seaLimit(d); out.push({ ship: s, type, label: d.name, ready: n, men: d.troops, air: false, no: none ?? (rough ? `Sea too rough: force ${Math.round(w.weather.wind)}, limit ${seaLimit(d)}` : n ? null : 'All away') }); }
-  } return out;
+  } const p = paraWing(w, side), s = w.ships.find((q) => q.side === side && !q.sunk && !q.out); if (p && s) out.push({ ship: s, type: p.type, label: 'Parachute drop, ' + PLANES[p.type].name, ready: p.ready, men: p.men, air: true, para: true, no: p.ready < 1 ? 'All have jumped' : w.weather.wind > 6 ? 'Too much wind to jump' : null });
+  return out;
 }
 /** Fly troops to a landing zone. */
 export function flyTroops(w: World, s: Ship, type: string, n: number, x: number, y: number): string | null {
@@ -189,19 +192,19 @@ export function flyTroops(w: World, s: Ship, type: string, n: number, x: number,
   const load = PLANES[type].loads[0], no = launch(w, s, type, load.id, n, { x, y }); if (no) return no; const f = w.flights[w.flights.length - 1], men = Math.min(l.hold, f.size * per); l.hold -= men; f.load = { ...load, label: 'Troop lift', role: 'scout' }; f.lift = { x, y, men, per, down: 0 }; w.msg(s.side, `${s.name}: ${men} men away by ${PLANES[type].name}`, 1); return null;
 }
 /** Send troops by one means, or by all of them when `type` is left out. */
-export function sendTroops(w: World, m: Means, n: number, x: number, y: number) { return m.no ?? (m.air ? flyTroops(w, m.ship, m.type, n, x, y) : landTroops(w, m.ship, x, y, m.type)); }
+export function sendTroops(w: World, m: Means, n: number, x: number, y: number) { if (m.para && !m.no) return clearOf(w.ground!.zone, x, y) > -80 ? 'Pick a drop zone on dry land' : sendPara(w, m.ship.side, n, x, y, newPlane); return m.no ?? (m.air ? flyTroops(w, m.ship, m.type, n, x, y) : landTroops(w, m.ship, x, y, m.type)); }
 /** Men in the aircraft in place `slot` of a lift. */
 export const seats = (l: { men: number; per: number }, slot: number) => clamp(l.men - l.per * slot, 0, l.per);
 /** A troop carrier over the island: down, men out, away. True while it has that to do. */
 export function liftTick(w: World, f: Flight, p: Plane, go: (p: Plane, x: number, y: number, z: number, v: number) => void) {
-  const q = f.lift!; if (!p.men) { p.mode = 'land'; return; } const n = f.size, a = (p.slot * 6.2832) / Math.max(1, n), r = n > 1 ? 34 + n * 7 : 0, x = q.x + Math.sin(a) * r, y = q.y + Math.cos(a) * r, d = Math.hypot(x - p.x, y - p.y);
+  if (f.lift!.para) { dropTick(w, f, p, go); return; } const q = f.lift!; if (!p.men) { p.mode = 'land'; return; } const n = f.size, a = (p.slot * 6.2832) / Math.max(1, n), r = n > 1 ? 34 + n * 7 : 0, x = q.x + Math.sin(a) * r, y = q.y + Math.cos(a) * r, d = Math.hypot(x - p.x, y - p.y);
   if (d > 60 || p.z > 25) p.until = 0; go(p, d < 6 ? p.x : x, d < 6 ? p.y : y, d < 45 ? 2 : clamp(d * 0.09, 40, 300), d > 2500 ? p.type.cruise : Math.max(14, d * 0.05));
   if (d < 30 && p.z < 8) { if (!p.until) p.until = w.t + 25; else if (w.t > p.until) { const z = w.ground?.zone ?? w.zones[0]; if (z) z.ashore[p.side] += p.men; w.landed[p.side] += p.men; disembark(w, p.side, p.x, p.y, z?.hdg ?? 0, p.men); p.men = 0; q.down++; if (q.down === 1) w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')}s down, troops out`, 1); p.mode = 'land'; p.until = 0; } }
 }
 /** Has she any boat or aircraft left to land them with? */
 const canSend = (w: World, s: Ship) => s.landing!.stock.some((q) => q.n > 0) || s.landing!.davit.some(Boolean) || w.craft.some((c) => c.home === s.id) || s.air.some((a) => LIFT[a.type] && (a.ready || a.turn.length)) || w.planes.some((p) => p.flight.home === s.id && p.flight.lift);
 /** Men of one side still on their way: aboard, afloat or in the air. */
-export const coming = (w: World, g: Ground) => w.ships.reduce((a, s) => a + (s.side === g.side && !s.sunk && !s.out && s.landing && canSend(w, s) ? s.landing.hold : 0), 0) + w.craft.reduce((a, c) => a + (c.side === g.side ? c.troops : 0), 0) + w.planes.reduce((a, p) => a + (p.side === g.side && !p.dead ? p.men ?? 0 : 0), 0) + w.flights.reduce((a, f) => a + (f.side === g.side && f.lift ? Math.max(0, f.lift.men - f.lift.per * (f.size - f.left)) : 0), 0);
+export const coming = (w: World, g: Ground) => falling(g) + w.ships.reduce((a, s) => a + (s.side === g.side && !s.sunk && !s.out && s.landing && canSend(w, s) ? s.landing.hold : 0), 0) + w.craft.reduce((a, c) => a + (c.side === g.side ? c.troops : 0), 0) + w.planes.reduce((a, p) => a + (p.side === g.side && !p.dead ? p.men ?? 0 : 0), 0) + w.flights.reduce((a, f) => a + (f.side === g.side && f.lift ? Math.max(0, f.lift.men - f.lift.per * (f.size - f.left)) : 0), 0);
 
 /** Close air support: straight in, bombs on the place, and out. */
 export function supportTickAir(w: World, f: Flight, p: Plane, go: (p: Plane, x: number, y: number, z: number, v: number) => void, drop: (b: string, x: number, y: number, d: number, tof: number) => void) {
@@ -215,7 +218,7 @@ export function supportTickAir(w: World, f: Flight, p: Plane, go: (p: Plane, x: 
 function staff(w: World, g: Ground) {
   if (g.phase === 'won' || w.ships.some((s) => s.side === g.side && !s.ai)) return; const live = g.sites.filter((s) => s.men > 0 && s.goal <= g.cur + 1); if (!live.length) return;
   for (const s of w.ships) { if (s.side !== g.side || s.sunk || s.out || s.target || g.missions.some((m) => m.ship === s.id) || [...w.contacts[s.side].values()].some((c) => c.live && !w.ships[c.id].sunk && !w.ships[c.id].out && Math.hypot(c.x - s.x, c.y - s.y) < 25000)) continue; const q = live[Math.floor(w.rng.next() * live.length)]; if (callFire(w, s, q.x, q.y)) for (const a of s.air) if (a.ready > 1 && bombLoad(a.type) && !w.flights.some((f) => f.home === s.id && f.ground)) { if (!callAir(w, s, a.type, 2, q.x, q.y)) break; } }
-  const m = meansOf(w, g.side).find((q) => q.air && !q.no && q.ready > 1), p = fromShore(g.zone, g.zone.w * 0.02, -90); if (m && g.cur > 0) flyTroops(w, m.ship, m.type, Math.min(6, m.ready), p.x, p.y);
+  const m = meansOf(w, g.side).find((q) => q.air && !q.para && !q.no && q.ready > 1), p = fromShore(g.zone, g.zone.w * 0.02, -90); if (m && g.cur > 0) flyTroops(w, m.ship, m.type, Math.min(6, m.ready), p.x, p.y);
 }
 function outcome(w: World, g: Ground) {
   if (w.over >= 0 || w.strip) return; if (g.phase === 'won') { w.over = g.side; w.why = `${g.zone.name} is taken`; return; }

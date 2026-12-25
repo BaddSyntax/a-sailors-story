@@ -43,7 +43,7 @@ export function callSupport(w: World, s: Ship, type: string, loadId: string, n: 
 }
 /** Fuel a tanker can give away, kg. */
 export const GIVE: Record<string, number> = { kc135: 45000, a6: 9500, kc10: 90000, kc46: 60000, c130: 20000, il78: 60000, m4: 40000, victor: 40000, valiant: 20000, buccaneer: 5000, scimitar: 3000, a4: 2500, fa18e: 9000, a3: 9000 };
-function newPlane(w: World, f: Plane['flight'], slot: number, x: number, y: number, z: number, hdg: number): Plane {
+export function newPlane(w: World, f: Plane['flight'], slot: number, x: number, y: number, z: number, hdg: number): Plane {
   const t = PLANES[f.type]; return { uid: w.uid++, kind: 'plane', side: f.side, x, y, z, hdg, v: t.cruise, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance * 0.9, stores: f.load.stores.map((q) => ({ ...q })), mode: 'fly', until: 0, gx: x + Math.sin(hdg) * 5000, gy: y + Math.cos(hdg) * 5000, gz: z, gv: t.cruise, dip: false, passes: 0, ammo: 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 8000 : 0 };
 }
 /** Back over the airfield and out of the battle. */
