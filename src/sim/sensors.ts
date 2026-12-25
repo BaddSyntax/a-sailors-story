@@ -32,7 +32,7 @@ export function smokeBetween(w: World, ax: number, ay: number, bx: number, by: n
 /* Sighting by night after the charts D2 and D5 of Seekrieg 5: how far one ship makes out another depends on the height of the lookout, the size of the target, the clearness of the air and the moon. */
 const YD = 0.9144;
 /** Size of a target from -1, boats and surfaced submarines, over 1, destroyers, to 4, battleships. */
-export const targetSize = (o: Ship) => (o.cls.maxDepth || o.cls.full < 500 ? -1 : clamp(Math.log10(o.cls.full / 1500) * 2.45, -1, 4));
+export const targetSize = (o: Ship) => (o.cls.type === 'SS' || o.depth > 3 || o.cls.full < 500 ? -1 : clamp(Math.log10(o.cls.full / 1500) * 2.45, -1, 4));
 /** How clear the air is: 0 haze, 1 very clear, 2 exceptionally clear. */
 const clearness = (w: World) => clamp(w.weather.vis >= 24000 ? 1 + (w.weather.vis - 24000) / 16000 : (w.weather.vis - 6000) / 18000, 0, 2);
 const between = (k: number, a: number, b: number, c: number) => (k < 1 ? a + (b - a) * k : b + (c - b) * (k - 1));

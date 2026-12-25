@@ -14,7 +14,7 @@ import { craft, craftPipes, lit } from './airframe.ts';
 import type { Craft } from './airframe.ts';
 type Hung = NonNullable<Craft['stores']>[number];
 import { CRAFTS } from './crafts.ts';
-import { hungAs, missileGeo } from './missile_shapes.ts';
+import { hungAs, FLOWN, missileGeo } from './missile_shapes.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import type { Stage } from './missile_shapes.ts';
 import { DRESS } from './airmarks.ts';
@@ -68,4 +68,5 @@ export function bare(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'
   try { b = { g: build(skin, state), pegs: RACK.pegs }; } finally { RACK.on = false; } stripped.set(k, b); return b;
 }
 /** A missile in flight, nose forward, centred on the middle of the whole thing with its booster. The Ohka is an aircraft. */
-export const missileModel = (id: string, stage: Stage = 'whole'): Geo => (id === 'mxy7' ? plane('ohka', 'flying') : missileGeo(id, stage));
+export const missileModel = (id: string, stage: Stage = 'whole'): Geo => missileGeo(id, stage);
+FLOWN.mxy7 = () => plane('ohka', 'flying');

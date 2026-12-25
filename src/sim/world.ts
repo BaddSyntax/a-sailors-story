@@ -188,7 +188,7 @@ export class World {
     if (c.maxDepth) {
       s.orderDepth = clamp(s.orderDepth, 0, Math.min(c.maxDepth, this.bottom(s.x, s.y) - 8));
       const rate = (s.depth < 12 ? 0.42 : 0.5 + s.spd * 0.12) * DT;
-      s.depth = approach(s.depth, s.orderDepth, rate);
+      s.depth = approach(s.depth, /* not with an aircraft rolling or the doors open */ s.depth < 0.3 && (s.deck?.planes.some((p) => p.st === 'roll' || p.st === 'trap') || (s.landing && (s.landing.st !== 'idle' || s.landing.gate > 0))) ? 0 : s.orderDepth, rate);
       subStep(this, s);
     }
     for (const o of this.ships) if (o.id > s.id && !o.sunk && Math.abs(o.depth - s.depth) < 12) this.collide(s, o);

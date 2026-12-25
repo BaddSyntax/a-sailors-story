@@ -1,3 +1,4 @@
+import { SHAFTS_X } from '#extra/data.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -10,7 +11,7 @@ import { mesh } from './fittings.ts';
    Laid out from the number of shafts and the draft, so that every class has them. Also the turning
    aerials for ships whose builders give them none. */
 const BRONZE = hex(0xa07a3c), STEEL = hex(0x5b4038), two = (f: (s: number) => void) => { f(1); f(-1); };
-const COUNT: Record<string, number> = { typeVII: 2, gato: 2, pt109: 3, liberty: 1, toamaru: 1, kirov: 2, nanuchka: 3, osa: 3, sboat: 3, u35: 2, e11: 2, upholder: 2, typeXXI: 2, i19: 2, pegasus: 0, virginia: 0, astute: 0 };
+const COUNT: Record<string, number> = { typeVII: 2, gato: 2, pt109: 3, liberty: 1, toamaru: 1, kirov: 2, nanuchka: 3, osa: 3, sboat: 3, u35: 2, e11: 2, upholder: 2, typeXXI: 2, i19: 2, pegasus: 0, virginia: 0, astute: 0, ...SHAFTS_X };
 export const shafts = (c: ShipClass) => COUNT[c.id] ?? Number(/pump jet|paddle|side wheel/i.test(c.power) ? 0 : c.power.match(/(\d) (shaft|screw)/)?.[1] ?? 1);
 
 /** A propeller at the origin on the x axis, thrusting toward +x. `skew` sweeps the tips back round the disc. */
@@ -26,6 +27,7 @@ export function screw(r: number, n: number, hand: number, skew = 0.25, wide = 1)
 const rudder = (y: Yard, x: number, yy: number, z0: number, z1: number, l: number, col: V3) => { const o = (k: number, s: number): P2[] => [[x + l * 0.42 * k + s, yy], [x + l * 0.2 * k + s, yy + l * 0.07], [x - l * 0.55 * k + s, yy + 0.03], [x - l * 0.55 * k + s, yy - 0.03], [x + l * 0.2 * k + s, yy - l * 0.07]]; y.g.prism(o(0.8, l * 0.04), z0, z1, col, shade(col, 1.1), K.CANVAS, o(1, 0)); };
 
 export function runningGear(y: Yard) {
+  if (y.c.cushion) return;
   const { c, g } = y, L = c.L, T = c.T, n = shafts(c), spin = (x: number, yy: number, z: number, r: number, b: number, hand: number, skew: number, wide = 1) => y.spins.push({ x, y: yy, z, g: screw(r, b, hand, skew, wide), kind: 'prop', rate: hand * (r > 1.6 ? 3 : 5), face: 0, rest: 0 });
   const body = SUBS[c.id]; if (body) {
     const z = -(body.tail ?? body.axis), x = -L / 2 - 0.1, late = c.year > 1965;

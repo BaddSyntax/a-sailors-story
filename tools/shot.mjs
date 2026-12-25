@@ -23,7 +23,7 @@ const exe = [process.env.BROWSER_EXE, 'C:/Program Files/Google/Chrome/Applicatio
 const server = await createServer({ root: join(root, 'src'), configFile: join(root, 'vite.config.ts'), logLevel: 'error', cacheDir: join(tmpdir(), 'sailor-vite-' + process.pid), server: { port: 0, strictPort: false, hmr: false, watch: null } });
 await server.listen(); const port = server.httpServer.address().port, dir = mkdtempSync(join(tmpdir(), 'sailor-shot-'));
 const chrome = spawn(exe, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--mute-audio', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', `--window-size=${size.join(',')}`, 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] });
-let code = 0; const kill = setTimeout(() => { console.error('timed out'); chrome.kill(); process.exit(1); }, 110000);
+let code = 0; const kill = setTimeout(() => { console.error('timed out'); chrome.kill(); process.exit(1); }, +(process.env.SHOT_MS ?? 110000));
 try {
   const ws = await new Promise((ok, no) => { let t = ''; chrome.stderr.on('data', (d) => { t += d; const m = /ws:\/\/\S+/.exec(t); if (m) ok(m[0]); }); chrome.on('exit', () => no(new Error('browser closed: ' + t))); });
   const list = await (await fetch(`http://127.0.0.1:${new URL(ws).port}/json`)).json(), s = new WebSocket(list.find((t) => t.type === 'page').webSocketDebuggerUrl); await new Promise((r) => (s.onopen = r));
@@ -31,7 +31,7 @@ try {
   const cdp = (method, params = {}) => new Promise((r) => { wait.set(++n, r); s.send(JSON.stringify({ id: n, method, params })); });
   const run = async (expression) => { const r = (await cdp('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result; if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result.value; };
   await cdp('Runtime.enable'); await cdp('Emulation.setDeviceMetricsOverride', { width: size[0], height: size[1], deviceScaleFactor: 1, mobile: false }); await cdp('Page.navigate', { url: `http://localhost:${port}/` });
-  for (let i = 0; i < 200; i++) { if (await run('!!(window.game&&window.sheet)').catch(() => false)) break; if (errs.length) break; await new Promise((r) => setTimeout(r, 150)); }
+  for (let i = 0; i < 500; i++) { if (await run('!!(window.game&&window.sheet)').catch(() => false)) break; if (errs.length) break; await new Promise((r) => setTimeout(r, 150)); }
   if (js) { const v = await run(`(async()=>{${js}})()`); if (v !== undefined) console.log(typeof v === 'string' ? v : JSON.stringify(v)); await new Promise((r) => setTimeout(r, 400)); }
   else await run(`sheet(${JSON.stringify(shots)},${cols || Math.ceil(Math.sqrt(shots.length))})`);
   const pic = js ? (await cdp('Page.captureScreenshot', { format: 'png' })).result.data : (await run(`document.querySelector('#sh').toDataURL('image/png')`)).split(',')[1];

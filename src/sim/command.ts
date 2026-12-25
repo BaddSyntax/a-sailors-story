@@ -28,7 +28,7 @@ export function orderText(w: World, side: number, o: Order | null): string {
 
 /** AI ships carrying out an order. Returns true if it has steered the ship; false leaves her captain to fight as he sees fit. */
 export function obey(w: World, s: Ship, t: Contact | null, steer: (s: Ship, hdg: number, thr: number) => void): boolean {
-  const o = s.order; if (!o) return false; const max = s.cls.speed * KTS, dive = () => { if (s.cls.maxDepth) s.orderDepth = s.cls.year > 1950 ? 70 : w.light > 0.4 ? 12 : 0; };
+  const o = s.order; if (!o) return false; const max = s.cls.speed * KTS, dive = () => { if (s.cls.type === 'SS') s.orderDepth = s.cls.year > 1950 ? 70 : w.light > 0.4 ? 12 : 0; };
   if (o.kind === 'attack') { if (o.target >= 0 && (w.ships[o.target].sunk || w.ships[o.target].out)) { w.msg(s.side, `${s.name}: target destroyed, awaiting orders`, 1); s.order = null; return false; } if (t) return false; dive(); steer(s, bearing(s.x, s.y, o.x, o.y), 0.85); if (Math.hypot(o.x - s.x, o.y - s.y) < 2500) { o.kind = 'hold'; w.msg(s.side, `${s.name}: nothing here, searching the area`, 1); } return true; }
   if (o.kind === 'hunt') { if (t && w.ships[t.id].cls.maxDepth) return false; dive(); const age = w.t - o.t, d = Math.hypot(o.x - s.x, o.y - s.y), r = 1500 + age * 1.2; steer(s, d > r * 1.3 ? bearing(s.x, s.y, o.x, o.y) : bearing(o.x, o.y, s.x, s.y) + 1.7 * (s.id % 2 ? 1 : -1), d > 9000 ? 0.85 : s.cls.year < 1950 ? 0.42 : 0.45); return true; }
   if (o.kind === 'station') {

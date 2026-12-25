@@ -4,6 +4,7 @@ import { clearHoles } from './fittings.ts';
 import { aerials, runningGear } from './running_gear.ts';
 import { hullSonar } from './sonars.ts';
 import { HULLS_BIG } from './hulls_big.ts';
+import { HULLS_X } from '#extra/hulls.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
@@ -29,6 +30,7 @@ import { REFIT } from './refit.ts';
 
 import { HULLS_US } from './hulls_us.ts';
 import { planEntry } from './hulls_plan.ts';
+import { HULLS_CUSHION } from './hulls_cushion.ts';
 import { subEntry } from './subs_plan.ts';
 
 /** Type VIIC from the builder's general plan: a slim planked casing riding on wide saddle tanks that are nearly awash. */
@@ -71,8 +73,8 @@ function typeVII(c: ShipClass) {
 
 export interface HullModel { /** masts that carry sail, foremost first */ rigs: RigPart[]; /** paint of the guns let into the side */ side?: string; /** catalogue gear aboard */ fitted: Yard['fitted']; spins: Spin[]; flags: FlagSpot[]; sail?: SailLine; geo: Geo; paint: string; funnels: V3[] }
 const BUILD: Record<string, { f: (c: ShipClass) => Yard; paint: string; funnels: V3[] }> = {
-  typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_US,
-  ...REFIT,
+  typeVII: { f: typeVII, paint: 'uboat', funnels: [[-30, 0, 0.4]] }, ...SUBS_FLEET, ...FLEET_MOD, ...HULLS_WW1, ...HULLS_WW2B, ...HULLS_CW, ...HULLS_CV, ...HULLS_NEW, ...HULLS_LATE, ...HULLS_AMPH, ...HULLS_BIG, ...HULLS_X, ...HULLS_US,
+  ...REFIT, ...HULLS_CUSHION,
 };
 /** A flag staff drawn beside a mast gets two brackets to hold it there. */
 function gaffs(y: Yard) {

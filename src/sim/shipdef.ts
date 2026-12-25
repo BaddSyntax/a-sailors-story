@@ -1,3 +1,4 @@
+import type { ExtraNation } from '#extra/data.ts';
 import type { Hat } from './hatches.ts';
 import './weapons_subs.ts';
 import { WEAPONS } from './weapons.ts';
@@ -9,8 +10,9 @@ export interface BatteryDef { id: string; label: string; side: 'P' | 'S' | 'C'; 
 export interface RadarDef { name: string; /** km against a battleship */ range: number; h: number; fc: boolean }
 export type ShipType = 'BB' | 'CV' | 'CG' | 'CA' | 'CL' | 'DD' | 'PG' | 'PT' | 'SS' | 'AK';
 export const TYPE_NAME: Record<ShipType, string> = { BB: 'Battleship', CV: 'Aircraft carrier', CG: 'Missile cruiser', CA: 'Heavy cruiser', CL: 'Light cruiser', DD: 'Destroyer', PG: 'Missile boat', PT: 'Torpedo boat', SS: 'Submarine', AK: 'Merchant ship' };
-export type Nation = 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR' | 'Russia' | 'China' | 'Netherlands' | 'France' | 'Italy' | 'Austria-Hungary' | 'Canada' | 'Australia' | 'New Zealand' | 'India' | 'Pakistan' | 'Sweden' | 'Norway' | 'Denmark' | 'Finland' | 'Estonia' | 'Latvia' | 'Poland' | 'Spain' | 'Portugal' | 'Greece' | 'Turkey' | 'Yugoslavia' | 'Romania' | 'Bulgaria' | 'Belgium' | 'Argentina' | 'Brazil' | 'Chile' | 'Peru' | 'Colombia' | 'Venezuela' | 'Mexico' | 'Ecuador' | 'Uruguay' | 'Thailand' | 'Indonesia' | 'Malaysia' | 'Singapore' | 'Philippines' | 'South Korea' | 'North Korea' | 'Taiwan' | 'Vietnam' | 'Israel' | 'Egypt' | 'Iran' | 'Iraq' | 'Saudi Arabia' | 'Bahrain' | 'Kuwait' | 'UAE' | 'Oman' | 'Libya' | 'Algeria' | 'South Africa' | 'Nigeria' | 'Confederate States';
+export type Nation = ExtraNation | 'USA' | 'Germany' | 'Britain' | 'Japan' | 'USSR' | 'Russia' | 'China' | 'Netherlands' | 'France' | 'Italy' | 'Austria-Hungary' | 'Canada' | 'Australia' | 'New Zealand' | 'India' | 'Pakistan' | 'Sweden' | 'Norway' | 'Denmark' | 'Finland' | 'Estonia' | 'Latvia' | 'Poland' | 'Spain' | 'Portugal' | 'Greece' | 'Turkey' | 'Yugoslavia' | 'Romania' | 'Bulgaria' | 'Belgium' | 'Argentina' | 'Brazil' | 'Chile' | 'Peru' | 'Colombia' | 'Venezuela' | 'Mexico' | 'Ecuador' | 'Uruguay' | 'Thailand' | 'Indonesia' | 'Malaysia' | 'Singapore' | 'Philippines' | 'South Korea' | 'North Korea' | 'Taiwan' | 'Vietnam' | 'Israel' | 'Egypt' | 'Iran' | 'Iraq' | 'Saudi Arabia' | 'Bahrain' | 'Kuwait' | 'UAE' | 'Oman' | 'Libya' | 'Algeria' | 'South Africa' | 'Nigeria' | 'Confederate States';
 export interface ShipClass {
+  /** rides over the water on a cushion of air: no screws below, out of a torpedo's reach */ cushion?: boolean;
   id: string; name: string; cls: string; /** what to call the type, when TYPE_NAME does not fit */ role?: string; nation: Nation; era: string; type: ShipType; year: number; blurb: string;
   /** one version of a class built or refitted in several: id of the family's first version, what this one is called ("Flight IIA"), and how it differs. The first version names itself. */ batch?: [string, string, string];
   L: number; B: number; T: number; std: number; full: number; speed: number; subSpeed?: number; power: string; crew: number; range: string;

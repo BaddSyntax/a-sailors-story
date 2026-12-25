@@ -246,7 +246,9 @@ export function missileShape(key: string, stage: Stage = 'whole', n = 0): Geo {
 export const hasBooster = (id: string) => { const s = SHAPES[shapeOf(id) ?? '']; return !!s && (!!s.cut || !!s.p?.some((p) => p.drop)); };
 export const massOf = (id: string) => SHAPES[shapeOf(id) ?? '']?.kg ?? 100;
 /** The missile fired by a weapon. One that nobody has drawn is an error the tests catch (missiles.test.ts). */
-export function missileGeo(id: string, stage: Stage = 'whole', n = 0): Geo { const k = shapeOf(id); if (!k) console.error(`no drawing of missile ${id}`); return missileShape(k ?? 'aim120', stage, n); }
+/** Missiles that are aircraft, and drawn as such. */
+export const FLOWN: Record<string, () => Geo> = {};
+export function missileGeo(id: string, stage: Stage = 'whole', n = 0): Geo { if (FLOWN[id]) return FLOWN[id](); const k = shapeOf(id); if (!k) console.error(`no drawing of missile ${id}`); return missileShape(k ?? 'aim120', stage, n); }
 const SEEN = ['aim9', 'aim120', 'skyflash', 'r60', 'r73', 'r27', 'r77', 'pl12', 'rs2', 'r4'];
 /** Which missile hangs on an aircraft, told by length and radius: first from those it can carry, then from the common ones. Undefined for bombs, tanks and pods. */
 export function hungAs(l: number, r: number, carries: string[]): string | undefined {
