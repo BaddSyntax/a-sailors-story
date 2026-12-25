@@ -73,4 +73,113 @@ v_bmp2|BMP-2|USSR|1980|6.72||3.15|2.45|14.3|3|65/7@1.45|550|7|30 mm gun, guided 
 v_bmp3|BMP-3|USSR|1987|7.14||3.3|2.45|18.7|3|70/10@1.6|600|7|100 mm gun, 30 mm gun, 3 machine guns|Has the heaviest arms of any infantry vehicle. The naval infantry version keeps its guns steady in waves.
 v_bmd1|BMD-1|USSR|1969|5.4||2.63|1.97|7.5|2|70/10@1.1|500|5|73 mm gun, guided anti-tank missile, 3 machine guns|Fighting vehicle of the airborne troops. It is dropped by parachute and can lower itself on its springs.
 v_mtlb|MT-LB|USSR|1970|6.45||2.86|1.86|11.9|2|61/6@1.2|500|11|7.62 mm machine gun|Tractor for anti-tank guns that swims and crosses snow and bog. Dozens of radars, rockets and guns ride on it.
+# Tank | Tank of the First World War
+v_a7v|A7V|Germany|1918|7.34||3.1|3.3|33|18|15|35|0|57 mm gun, 6 machine guns|The only German tank to fight in the First World War. Twenty were built. It took a crew of eighteen.
+v_mark4|Mark IV (Male)|Britain|1917|8.05||4.11|2.49|28|8|6|56|0|Two 57 mm naval guns, 3 machine guns|The Admiralty began the work that led to the tank and called it a landship. Hundreds of this mark broke through at Cambrai in November 1917.
+v_whippet|Medium Mark A Whippet|Britain|1918|6.1||2.62|2.74|14|3|13|130|0|4 machine guns|Faster tank for going through a gap that the heavy tanks had made.
+v_ft17|Renault FT|France|1918|4.1|5|1.74|2.14|6.5|2|7|60|0|37 mm gun or machine gun|The first tank with a turret that turns all the way round and the engine behind the crew. Nearly every tank since has the same layout.
+# Tank | Light tank
+v_pz1|Panzer I Ausf. B|Germany|1935|4.42||2.06|1.72|5.8|2|40|170|0|2 machine guns|Small tank for training that went to war in Spain, Poland and France because there were not enough larger ones.
+v_pz2|Panzer II Ausf. F|Germany|1941|4.81||2.28|2.15|9.5|3|40|200|0|20 mm gun, machine gun|Scout tank with an anti-aircraft gun for its main weapon. Some were fitted with floats for the landing in England.
+v_pz38|Panzer 38(t)|Germany|1939|4.61||2.14|2.25|9.8|4|42|250|0|37 mm gun, 2 machine guns|Czech tank taken over in 1939. It filled two of the panzer divisions that crossed France.
+v_7tp|7TP|Poland|1937|4.56||2.4|2.3|9.9|3|37|150|0|37 mm gun, machine gun|Polish tank grown from the same British design as the T-26, and the first with a diesel engine in service.
+v_l3|L3/33|Italy|1933|3.17||1.4|1.29|3.2|2|42|125|0|2 machine guns|Two-man machine-gun carrier. It was the most numerous Italian armored vehicle when war came.
+v_scorpion|FV101 Scorpion|Britain|1973|4.79||2.24|2.1|8.1|3|80|644|0|76 mm gun, machine gun|Aluminum scout that presses on the ground more lightly than a man does. The Blues and Royals took it across the bogs of the Falklands in 1982.
+v_amx13|AMX-13|France|1953|4.88|6.36|2.51|2.35|15|3|60|400|0|75 mm gun, machine gun|Light tank for airlifting. Its gun is fixed in the upper half of the turret, and the two tip together. More than twenty-five nations bought it.
+# Tank | Infantry tank
+v_matilda|Matilda II|Britain|1939|5.61||2.59|2.51|26.9|4|26|257|0|40 mm gun, machine gun|Slow, and so thickly armored that nothing the Italians had could hurt it in 1940. Australians landed with it in Borneo in 1945.
+v_valentine|Valentine Mk III|Britain|1941|5.41||2.63|2.27|17|4|24|145|0|40 mm gun, machine gun|Reliable small tank built in England and Canada. Many were sent to Russia, and it was the first tank to swim with a DD screen.
+v_churchill|Churchill Mk VII|Britain|1944|7.65||3.25|2.74|40.7|5|20|145|0|75 mm gun, 2 machine guns|Long enough to cross wide trenches and good at climbing. It first fought in the landing at Dieppe.
+v_b1|Char B1 bis|France|1937|6.37||2.46|2.79|31.5|4|28|200|0|75 mm gun in the hull, 47 mm gun, 2 machine guns|In May 1940 it was better armed and armored than any German tank. One in the village of Stonne was hit 140 times and drove on.
+# Tank | Cavalry tank
+v_crusader|Crusader Mk II|Britain|1941|5.98||2.77|2.24|19|4|43|322|0|40 mm gun, 2 machine guns|Fast and low tank of the Eighth Army in the desert, often in the workshop.
+v_cromwell|Cromwell Mk IV|Britain|1944|6.35||2.91|2.49|28|5|64|270|0|75 mm gun, 2 machine guns|Among the fastest tanks of the war, with a detuned engine of the kind that drove the Spitfire.
+v_s35|SOMUA S35|France|1936|5.38||2.12|2.62|19.5|3|40|230|0|47 mm gun, machine gun|Cavalry tank with a cast hull bolted together from a few large pieces.
+# Tank | Medium tank
+v_firefly|Sherman Firefly|Britain|1944|5.9|7.77|2.64|2.74|33|4|40|193|0|76 mm (17-pounder) gun, machine gun|Sherman fitted with the best British anti-tank gun. It came ashore on D-Day and could knock out a Tiger.
+v_pz3|Panzer III Ausf. L|Germany|1942|5.52|6.28|2.95|2.5|22.7|5|40|155|0|50 mm gun, 2 machine guns|Main tank of the first years. For the landing in England some were sealed so that they could drive along the sea bed.
+v_pz4d|Panzer IV Ausf. D|Germany|1939|5.92||2.84|2.68|20|5|40|200|0|75 mm short gun, 2 machine guns|Began as the tank that supported the others with its short gun.
+v_pz4h|Panzer IV Ausf. H|Germany|1943|5.92|7.02|2.88|2.68|25|5|38|210|0|75 mm long gun, 2 machine guns|The most numerous German tank, built all through the war. Thin plates on the sides and turret set off shaped charges early.
+v_panther|Panther Ausf. G|Germany|1944|6.87|8.66|3.27|2.99|44.8|5|46|200|0|75 mm long gun, 2 machine guns|The German answer to the T-34, with a long gun and a single sloped plate in front.
+v_m13|M13/40|Italy|1940|4.92||2.28|2.37|14|4|32|200|0|47 mm gun, 3 machine guns|Main Italian tank in the desert.
+# Tank | Heavy tank
+v_tiger1|Tiger I|Germany|1942|6.32|8.45|3.56|3|57|5|45|195|0|88 mm gun, 2 machine guns|Fewer than 1,350 were built, but every Allied crew feared to meet it. Its gun came from the 88 mm anti-aircraft gun.
+v_tiger2|Tiger II|Germany|1944|7.38|10.29|3.76|3.09|69.8|5|41|170|0|88 mm long gun, 2 machine guns|The heaviest tank in regular service in the war. Fuel and bridges stopped more of them than enemies did.
+# Tank | Main battle tank
+v_leo1|Leopard 1|Germany|1965|6.94|9.54|3.37|2.61|42.4|4|65|600|0|105 mm gun, 2 machine guns|Light and quick rather than thickly armored. Thirteen armies bought it.
+v_leo2|Leopard 2A4|Germany|1985|7.72|9.67|3.7|2.79|55.2|4|68|550|0|120 mm smoothbore gun, 2 machine guns|Square armor and a 1,500 horsepower diesel. The most sold western tank of its generation.
+v_leo2a6|Leopard 2A6|Germany|2001|7.72|10.97|3.7|3|62.3|4|68|500|0|120 mm long smoothbore gun, 2 machine guns|Longer gun, and arrowhead armor fixed to the front of the turret. The Dutch, Canadians and Greeks use it too.
+v_centurion|Centurion Mk 5/2|Britain|1959|7.54|9.85|3.39|3.01|51.8|4|35|190|0|105 mm gun, 2 machine guns|Came too late for the Second World War and then fought in Korea, Suez, Vietnam and the Middle East. Commandos landed with it at Port Said in 1956.
+v_chieftain|Chieftain Mk 5|Britain|1974|7.52|10.8|3.5|2.89|55|4|48|500|0|120 mm gun, 2 machine guns|The driver lies back to keep the hull low. It had the heaviest gun and armor in NATO in its day. Iran bought more than Britain did.
+v_chal1|Challenger 1|Britain|1983|8.3|11.56|3.51|2.95|62|4|56|450|0|120 mm gun, 2 machine guns|Fought in Kuwait in 1991 and did not lose one to the enemy.
+v_chal2|Challenger 2|Britain|1998|8.3|11.55|3.51|3.04|64|4|59|550|0|120 mm gun, 2 machine guns|The only western tank of its time that kept a rifled gun.
+v_amx30|AMX-30B2|France|1982|6.59|9.48|3.1|2.86|37|4|65|500|0|105 mm gun, 20 mm gun, machine gun|French tank that put speed before armor. The base of launchers for Roland missiles and of the GCT gun.
+v_leclerc|Leclerc|France|1992|6.88|9.87|3.6|2.53|56.5|3|71|550|0|120 mm smoothbore gun, 2 machine guns|A machine loads the gun, so the crew is three. The Emirates bought more than four hundred.
+v_ariete|C1 Ariete|Italy|1995|7.59|9.52|3.61|2.5|54|4|65|600|0|120 mm smoothbore gun, 2 machine guns|Italian tank of a similar layout to the Leopard 2. Two hundred were built.
+v_strv103|Stridsvagn 103|Sweden|1967|7.04|8.99|3.63|2.43|39.7|3|50|390|0|105 mm gun, 3 machine guns|It has no turret. The driver aims the gun by turning and tilting the whole tank.
+v_merk1|Merkava Mk 1|Israel|1979|7.45|8.63|3.7|2.65|60|4|46|400|0|105 mm gun, 3 machine guns|The engine is in front, where it protects the crew, and a door at the back lets men and ammunition in.
+v_merk4|Merkava Mk 4|Israel|2004|7.6|9.04|3.72|2.66|65|4|64|500|0|120 mm smoothbore gun, 3 machine guns|The turret is covered with thick modules that can be changed in the field. Chains hang behind it to stop rockets.
+v_m51|M51 Super Sherman|Israel|1962|5.9|7.5|3|2.97|39|5|45|270|0|105 mm gun, 2 machine guns|Shermans from the scrapyards of the world with a new engine and a French gun.
+v_shot|Sho't Kal|Israel|1970|7.54|9.85|3.39|3.01|53.5|4|43|450|0|105 mm gun, 2 machine guns|Centurion with an American diesel. These held the Golan Heights in October 1973.
+v_pz68|Panzer 68|Switzerland|1971|6.9|9.49|3.14|2.75|39.7|4|55|350|0|105 mm gun, 2 machine guns|Swiss tank narrow enough for mountain roads and railway tunnels.
+v_tam|TAM|Argentina|1980|6.78|8.23|3.12|2.42|30.5|4|75|590|0|105 mm gun, 2 machine guns|Medium tank on the hull of the German Marder, with the engine in front.
+# Self-propelled gun | Assault gun
+v_stug3|StuG III Ausf. G|Germany|1943|5.4|6.85|2.95|2.16|23.9|4|40|155|0|75 mm gun, machine gun|Gun in a low armored box on the Panzer III hull. It destroyed more tanks than any other German vehicle.
+v_semovente|Semovente da 75/18|Italy|1942|4.92||2.2|1.85|14.4|3|38|230|0|75 mm howitzer|The best Italian armored vehicle of the desert war.
+# Self-propelled gun | Tank destroyer
+v_jagdpanther|Jagdpanther|Germany|1944|6.87|9.9|3.27|2.72|45.5|5|46|160|0|88 mm long gun, machine gun|The gun of the Tiger II in the hull of a Panther.
+v_centauro|B1 Centauro|Italy|1991|7.4|8.55|3.05|2.73|25|4|108|800|0|105 mm gun, 2 machine guns|Gun carrier on eight wheels, made to run quickly along the coasts of Italy against a landing.
+# Armored carrier | Fighting vehicle
+v_marder|Marder 1A3|Germany|1989|6.79||3.24|2.98|33.5|3|65|500|6|20 mm gun, machine gun, Milan anti-tank missile|The first western vehicle from which infantry could fight without getting out.
+v_warrior|FV510 Warrior|Britain|1988|6.34||3.03|2.79|25.4|3|75|660|7|30 mm gun, machine gun|Carries infantry beside the Challenger.
+v_vbci|VBCI|France|2008|7.6||2.98|3|25.6|2|100|750|9|25 mm gun, machine gun|Eight-wheeler that took over from the tracked AMX-10P.
+v_cv90|CV 9040|Sweden|1993|6.55||3.19|2.71|23|3|70|320|8|40 mm Bofors gun, machine gun|Carries a gun of the same caliber and make as the anti-aircraft guns of a thousand warships.
+v_ratel|Ratel 20|South Africa|1976|7.21||2.7|2.9|18.5|3|105|1000|8|20 mm gun, 3 machine guns|Fighting vehicle on wheels for the long distances of southern Africa.
+# Armored carrier | Troop carrier
+v_sd251|Sd.Kfz. 251|Germany|1939|5.8||2.1|1.75|7.8|2|53|300|10|2 machine guns|Half-track that took infantry forward with the panzers.
+v_ucarrier|Universal Carrier|Britain|1940|3.65||2.06|1.57|3.8|3|48|250|0|7.7 mm machine gun|The Bren carrier. About 113,000 were made, more than of any other armored vehicle.
+v_saracen|FV603 Saracen|Britain|1952|4.8||2.54|2.46|10.2|2|72|400|9|Machine gun|Six-wheeled carrier of the last colonial wars.
+v_fv432|FV432|Britain|1963|5.25||2.8|2.28|15.3|2|52|480|10|Machine gun|The British M113, but of steel.
+v_fuchs|TPz 1 Fuchs|Germany|1979|6.76||2.98|2.3|18.3|2|96|800|10|Machine gun|Six-wheeled carrier, also used as a laboratory for finding gas and radiation.
+v_boxer|Boxer|Germany|2011|7.88||2.99|2.37|33|3|103|1100|8|12.7 mm machine gun or 40 mm grenade launcher|The whole back half is a module that can be lifted off and changed within an hour.
+v_vab|VAB|France|1976|5.98||2.49|2.3|13|2|92/7@1.35|1000|10|12.7 mm machine gun|French carrier that has been to every place French troops were sent for forty years. Early ones swim.
+v_viking|BvS 10 Viking|Britain|2003|7.8||2.2|2.6|10.6|1|65/5@1.4|300|12|12.7 mm or 7.62 mm machine gun|Two cars joined by a steered link, on tracks for snow, bog and sand. The Royal Marines swim it ashore from landing craft.
+# Armored carrier | Scout car
+v_sd222|Sd.Kfz. 222|Germany|1938|4.8||1.95|2|4.8|3|85|300|0|20 mm gun, machine gun|Light armored car of the reconnaissance battalions.
+v_saladin|FV601 Saladin|Britain|1959|4.93|5.28|2.54|2.39|11.6|3|72|400|0|76 mm gun, 2 machine guns|Six-wheeled armored car sold to more than twenty nations.
+v_amx10rc|AMX-10 RC|France|1981|6.36|9.15|2.95|2.66|15.9|4|85|800|0|105 mm gun, machine gun|Six wheels that steer like tracks, by running one side slower than the other.
+v_ee9|EE-9 Cascavel|Brazil|1974|5.2|6.2|2.64|2.68|13.4|3|100|880|0|90 mm gun, 2 machine guns|Brazilian armored car sold across Latin America, Africa and the Middle East.
+# Tank | Light tank
+v_hago|Type 95 Ha-Go|Japan|1936|4.38||2.07|2.28|7.4|3|45|250|0|37 mm gun, 2 machine guns|Light tank that went everywhere the Japanese army and navy landed troops, from Malaya to Tarawa.
+v_zt62|Type 62|China|1963|5.55|7.9|2.86|2.25|21|4|60|500|0|85 mm gun, 2 machine guns|A Type 59 made smaller for the hills, rivers and rice fields of the south.
+v_ztq15|Type 15|China|2018|7.5|9.2|3.3|2.5|33|3|70|450|0|105 mm gun, 12.7 mm machine gun|Light tank for thin mountain air and soft ground.
+# Tank | Swimming light tank
+v_kami|Type 2 Ka-Mi|Japan|1942|7.42||2.79|2.34|12.5|5|37/9.5@1.15|170|0|37 mm gun, 2 machine guns|Built for the navy's landing troops. The floats at bow and stern drop off when it reaches the beach. It could be carried on the deck of a submarine.
+v_zt63|Type 63|China|1963|7.15|8.44|3.2|2.52|18.4|4|64/12@1.35|370|0|85 mm gun, 2 machine guns|Swimming tank of the Chinese army and navy, with room for the heavier gun that the PT-76 lacked.
+v_ztd05|ZTD-05|China|2006|9.5||3.4|2.9|26.5|4|65/25@1.75|500|0|105 mm gun, 12.7 mm machine gun|Planes over the water like a speedboat and carries the gun of a main battle tank.
+# Tank | Medium tank
+v_chiha|Type 97 Chi-Ha|Japan|1938|5.5||2.33|2.23|15.3|4|38|210|0|57 mm short gun, 2 machine guns|Main Japanese tank of the war, made to support infantry. The rail round the turret is the radio aerial.
+v_shinhoto|Type 97 Kai Shinhoto Chi-Ha|Japan|1942|5.5||2.33|2.38|15.8|5|38|210|0|47 mm gun, 2 machine guns|The Chi-Ha with a larger turret and a gun that could go through a Stuart. They fought on Saipan, Luzon and Okinawa.
+# Tank | Main battle tank
+v_type61|Type 61|Japan|1961|6.3|8.19|2.95|2.95|35|4|45|200|0|90 mm gun, 2 machine guns|First Japanese tank after the war, narrow enough for the railways.
+v_type74|Type 74|Japan|1975|6.7|9.41|3.18|2.48|38|4|53|300|0|105 mm gun, 2 machine guns|It can kneel, lean and stand up on its oil springs, to shoot over the ridges of a hilly country.
+v_type90|Type 90|Japan|1990|7.55|9.76|3.4|2.34|50.2|3|70|350|0|120 mm smoothbore gun, 2 machine guns|Heavy tank for Hokkaido, with a loading machine and a sight that follows its target.
+v_type10|Type 10|Japan|2012|7.1|9.42|3.24|2.3|44|3|70|440|0|120 mm smoothbore gun, 2 machine guns|Lighter than the Type 90, so that it can cross most Japanese bridges.
+v_zt59|Type 59|China|1959|6.2|9|3.27|2.59|36|4|50|440|0|100 mm gun, 2 machine guns, 12.7 mm machine gun|The T-54A built in China. About ten thousand were made, and many went to Pakistan, Vietnam and Africa.
+v_zt69|Type 69-II|China|1982|6.2|8.66|3.3|2.8|36.7|4|50|440|0|100 mm gun, 2 machine guns, 12.7 mm machine gun|Improved Type 59. Most were sold to Iraq and Iran and met on both sides of their war.
+v_ztz96|Type 96A|China|2006|7|9.3|3.45|2.3|42.8|3|65|400|0|125 mm smoothbore gun, 2 machine guns|The most common modern tank of the Chinese army.
+v_ztz99|Type 99A|China|2011|7.6|11|3.7|2.37|55|3|80|500|0|125 mm smoothbore gun, 2 machine guns|The heaviest Chinese tank, with a laser that can find and dazzle the sight aimed at it.
+v_k1a1|K1A1|South Korea|2001|7.48|9.71|3.6|2.25|53.2|4|65|500|0|120 mm smoothbore gun, 3 machine guns|Designed with the makers of the Abrams and shaped like a smaller one. The marines land with it.
+v_k2|K2 Black Panther|South Korea|2014|7.5|10.8|3.6|2.4|55|3|70|450|0|120 mm long smoothbore gun, 2 machine guns|Loads itself, kneels on its springs and wades rivers four meters deep. Poland has ordered a thousand.
+v_chonma|Chonma-ho|North Korea|1980|6.63|9.34|3.35|2.4|38|4|50|450|0|115 mm smoothbore gun, 2 machine guns|North Korean tank taken from the T-62.
+v_arjun|Arjun Mk 1|India|2004|7.5|10.19|3.85|2.32|58.5|4|70|450|0|120 mm gun, 2 machine guns|India worked on its own tank for thirty years and built 124 of the first mark.
+v_khalid|Al-Khalid|Pakistan|2001|7|10|3.5|2.4|46|3|65|450|0|125 mm smoothbore gun, 2 machine guns|Made in Pakistan with China. It keeps its mark by itself when target and tank both move.
+# Self-propelled gun | Tank destroyer
+v_type16|Type 16 MCV|Japan|2016|8.45||2.98|2.87|26|4|100|400|0|105 mm gun, 2 machine guns|Gun on eight wheels that can drive or fly quickly to a threatened island.
+# Armored carrier | Fighting vehicle
+v_type89|Type 89|Japan|1989|6.8||3.2|2.75|26.5|3|70|400|7|35 mm gun, machine gun, 2 anti-tank missiles|Japanese fighting vehicle, of which only sixty-eight were built.
+v_zbd04|ZBD-04A|China|2011|6.9||3.2|2.5|24|3|65|500|7|100 mm gun, 30 mm gun, machine gun|Carries the two guns of the BMP-3 in a hull with the engine in front.
+v_zbl08|ZBL-08|China|2009|8||3|2.85|21|3|100/8@1.55|800|7|30 mm gun, machine gun, anti-tank missiles|Eight-wheeler of the medium brigades. A dozen other vehicles share its hull.
+# Armored carrier | Tracked troop carrier
+v_zsd63|Type 63 (YW531)|China|1964|5.48||2.98|2.58|12.6|2|65/6@1.35|500|13|12.7 mm machine gun|First armored carrier designed in China. It fought in Vietnam from the late 1960s.
 `;

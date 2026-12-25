@@ -77,7 +77,6 @@ export function craftModel(id: string, kind = 0): Model {
     case 'ondatra': m = barge(L, B, { col: SOV, side: 1.8, draft: 1.05, aft: 5, house: [-L / 2 + 2.6, 0, 2.2, 2.6, 2], twin: true }); tank(m.load, 1.6, 0, 0.12, 0.9); break;
     case 'lcu': { m = barge(L, B, { col: GREY, side: 2.5, draft: 1.5, aft: 10, house: [-L / 2 + 5.4, -2.3, 4.6, 3, 3.6], twin: true }); m.hull.box(-L / 2 + 5, 1.9, 2.5, 6.4, 3.4, 1.9, GREY, shade(GREY, 1.1)); m.hull.cyl(-L / 2 + 6.6, 2.4, 4.4, 6, 0.5, 0.5, GREY, DARK, K.DARK, 1, 12); tank(m.load, 11, 0, 0.12); tank(m.load, 2.6, 0, 0.12); truck(m.load, -5.6, 0, 0.12); break; }
     case 'lvt4': m = swimmer(L, B, { col: hex(0x5b6666), low: 1.35, top: 1.05, nose: 0.7, tail: 0.3, open: true, turret: [0, 0, 0, 0], gun: 0 }); break;
-    case 'zbd05': m = swimmer(L, B, { col: hex(0x5b6b74), low: 1.75, top: 0.95, nose: 1.3, tail: 0.3, turret: [0.2, 0, 1.15, 0.75], gun: 2.6 }); m.hull.box(L / 2 - 0.2, 0, 0.1, 0.12, B * 0.9, 1.5, hex(0x5b6b74)); break;
     case 'lcac': m = cushion(L, B, { col: GREY, fan: 1.85, side: 2.5, cab: 3.2, open: true, load: (g) => men(g, -9.2, -7.4, 2.1, 0, 0.9) }); aboard(m, L / 2, 2, kind % 4); break;
     case 'type726': m = cushion(L, B, { col: hex(0x8b9599), fan: 2.05, side: 2.9, cab: 3.6, load: (g) => { tank(g, 4.6, 0, 0); truck(g, -4.4, 0, 0); } }); break;
     case 'lebed': m = cushion(L, B, { col: SOV, fan: 1.55, side: 1.9, cab: 2.9, load: (g) => { truck(g, 4, 0, 0, 0.95); truck(g, -2.6, 0, 0, 0.95); } }); break;
