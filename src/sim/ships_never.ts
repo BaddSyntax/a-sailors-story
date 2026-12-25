@@ -71,7 +71,7 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
   }, (m) => (guns(gone(-66.4))(m) && m.x > -36) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -129.4, 0, 6.5, 180, 140, 'ciws.P')]),
   yamato90: from(FLEET_IJN.yamato, {
     id: 'yamato90', name: 'Yamato (modernized)', cls: 'Yamato class, had she lived', role: 'Missile battleship', era: 'Cold War', year: 1990, std: 66000, full: 73000, crew: 1700, defense: 5, chaff: 8, decoys: 1, ecm: 0.5, airR: 460, air: [['sh60', 2]],
-    batch: ['yamato', 'Imagined 1990 refit', 'Launching cells in armored boxes where the 5-inch guns stood, Phalanx, Harpoon and a helicopter deck aft.'],
+    batch: ['yamato41', 'Imagined 1990 refit', 'Launching cells in armored boxes where the 5-inch guns stood, Phalanx, Harpoon and a helicopter deck aft.'],
     blurb: 'Pure imagination: suppose Yamato had not sailed for Okinawa and had been given the refit the Iowas got. Her twelve 5-inch mounts and the light guns make way for 244 launching cells, the 6.1-inch turrets for quick 5-inch guns, and the floatplanes for helicopters. The three great turrets stay.',
     radar: [r('SPS-49 air search', 460, 36), r('OPS-28 surface search', 55, 40), r('SPG-62 illuminators', 45, 24, true)],
   }, (m) => m.w === 'jp46', [at('us5_54rf', 12.8, 0, 12.6, 0, 135, 'sec'), at('us5_54rf', -47.2, 0, 11.2, 180, 135, 'sec'), ...pair('tasm61', -13, 12, 12.42, 180, 'tlam', 0, true), ...pair('sm2vls', -27, 12, 12.42, 180, 'sm2', 0, true), ...pair('phalanx', 3.4, 7.2, 10.9, 100, 'ciws', 70), ...pair('phalanx', -40.4, 8.2, 10.9, 100, 'ciws', 110), ...pair('harpoon', -54.5, 9.6, 8.9, 60, 'ssm')]),
