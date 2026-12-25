@@ -7,8 +7,8 @@ import pkg from './package.json' with { type: 'json' };
 const build = () => { try { return 1 + Number(execSync('git rev-list --count HEAD').toString()); } catch { return 0; } };
 
 // The build is a single file: game/index.html holds the script and styles, and works when opened straight from disk.
-// A folder `private` beside this file holds units that are not in this repository. `--mode private` builds them into game/ass.html, which stays on this computer; the dev server shows them unless PUBLIC is set.
-export default defineConfig(({ mode, command, isPreview }) => { const own = mode === 'private' || (command === 'serve' && !isPreview && !process.env.PUBLIC && existsSync(new URL('private/data.ts', import.meta.url))), file = own ? 'ass.html' : 'index.html'; return {
+// A folder `private` beside this file holds units that are not in this repository. `--mode private` builds them into game/ass.html, which stays on this computer; the dev server shows them unless GAME_PUBLIC is set.
+export default defineConfig(({ mode, command, isPreview }) => { const own = mode === 'private' || (command === 'serve' && !isPreview && !process.env.GAME_PUBLIC && existsSync(new URL('private/data.ts', import.meta.url))), file = own ? 'ass.html' : 'index.html'; return {
   root: 'src',
   resolve: { conditions: [...(own ? ['private'] : []), ...defaultClientConditions] },
   base: './',
