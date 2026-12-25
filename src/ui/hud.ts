@@ -33,12 +33,19 @@ export class Hud {
 
   /** Where a contact sits on screen, pinned to the edge with an arrow when it is out of view. */
   static pin(v: View, x: number, y: number) {
-    const X = v.sx(x), Y = v.sy(y), small = v.w < 1000 || v.h < 520, port = v.w <= 640 && v.h > v.w, l = port ? 45 : small ? 250 : 252, r = v.w - (port ? 45 : small ? 185 : 285), t = port ? 250 : 74, b = v.h - (port ? 300 : small ? 165 : 215); if (X > 0 && X < v.w && Y > 0 && Y < v.h) return { x: X, y: Y, off: false, a: 0 };
-    const cx = v.w / 2, cy = v.h / 2, dx = X - cx, dy = Y - cy, k = Math.min(dx > 0 ? (r - cx) / dx : dx < 0 ? (l - cx) / dx : 9e9, dy > 0 ? (b - cy) / dy : dy < 0 ? (t - cy) / dy : 9e9); return { x: cx + dx * k, y: cy + dy * k, off: true, a: Math.atan2(dy, dx) };
+    const at = v.eye ? v.proj(x, y, 8) : null, way = v.eye ? v.toward(x, y) : 0, X = v.eye ? (at?.x ?? -1) : v.sx(x), Y = v.eye ? (at?.y ?? -1) : v.sy(y), small = v.w < 1000 || v.h < 520, port = v.w <= 640 && v.h > v.w, l = port ? 45 : small ? 250 : 252, r = v.w - (port ? 45 : small ? 185 : 285), t = port ? 250 : 74, b = v.h - (port ? 300 : small ? 165 : 215); if (X > 0 && X < v.w && Y > 0 && Y < v.h) return { x: X, y: Y, off: false, a: 0 };
+    const cx = v.w / 2, cy = v.h / 2, dx = v.eye ? Math.sin(way) * 100 : X - cx, dy = v.eye ? -Math.cos(way) * 100 : Y - cy, k = Math.min(dx > 0 ? (r - cx) / dx : dx < 0 ? (l - cx) / dx : 9e9, dy > 0 ? (b - cy) / dy : dy < 0 ? (t - cy) / dy : 9e9); return { x: cx + dx * k, y: cy + dy * k, off: true, a: Math.atan2(dy, dx) };
+  }
+
+  /** Numbers along two edges for the grid lines, in nautical miles from the middle of the area. */
+  private miles(v: View) {
+    const g = this.g, px = 1852 / v.mpp, n = [1, 2, 5, 10, 20].find((q) => q * px > 56) ?? 50, m = 1852 * n; g.font = '10.5px "Segoe UI",Roboto,sans-serif'; g.fillStyle = 'rgba(200,226,230,.75)';
+    g.textAlign = 'center'; for (let i = Math.ceil((v.x - (v.w / 2) * v.mpp) / m); v.sx(i * m) < v.w; i++) { const k = i * n; g.fillText(k ? `${Math.abs(k)}${k > 0 ? 'E' : 'W'}` : '0', v.sx(i * m), 11); }
+    g.textAlign = 'left'; for (let i = Math.ceil((v.y - (v.h / 2) * v.mpp) / m); v.sy(i * m) > 0; i++) { const k = i * n; g.fillText(k ? `${Math.abs(k)}${k > 0 ? 'N' : 'S'}` : '0', 3, v.sy(i * m) - 3); }
   }
 
   draw(w: World, v: View, me: Ship | null, selected: number, watch: boolean) {
-    const g = this.g; g.clearRect(0, 0, v.w, v.h);
+    const g = this.g; g.clearRect(0, 0, v.w, v.h); if (v.grid) this.miles(v);
     if (me && !me.sunk) {
       const X = v.sx(me.x), Y = v.sy(me.y);
       if (selected >= 0) this.arcs(v, me, selected, X, Y); if (this.rings) this.circles(v, me, X, Y);

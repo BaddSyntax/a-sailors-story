@@ -5,7 +5,7 @@ interface P { x: number; y: number; z: number; vx: number; vy: number; vz: numbe
 
 /** All transient effects share one instanced draw using premultiplied alpha, so glow and smoke mix. */
 export class Particles {
-  max: number; list: P[] = []; mesh: THREE.Mesh; g: THREE.InstancedBufferGeometry; A: Float32Array; B: Float32Array; C: Float32Array; mat: THREE.ShaderMaterial;
+  max: number; /** height at which things start that do not say so themselves */ base = 0; list: P[] = []; mesh: THREE.Mesh; g: THREE.InstancedBufferGeometry; A: Float32Array; B: Float32Array; C: Float32Array; mat: THREE.ShaderMaterial;
   constructor(tex: THREE.Texture, max: number) {
     this.max = max; const g = (this.g = new THREE.InstancedBufferGeometry()), q = new THREE.PlaneGeometry(2, 2); g.index = q.index; g.setAttribute('position', q.attributes.position);
     this.A = new Float32Array(max * 4); this.B = new Float32Array(max * 4); this.C = new Float32Array(max * 4);
@@ -13,7 +13,7 @@ export class Particles {
     this.mat = new THREE.ShaderMaterial({
       /* foam and rings lie on the water and pass under ships; the rest is in the air above everything */ transparent: true, depthWrite: false, depthTest: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendEquation: THREE.AddEquation,
       uniforms: { t: { value: tex }, light: { value: new THREE.Color(1, 1, 1) }, sun: { value: new THREE.Vector2(0.5, 0.5) }, /** 1: seen from any side, with real heights; 0: the battle view from straight above */ tall: { value: 0 } },
-      vertexShader: 'uniform float tall;attribute vec4 pA,pB,pC;varying vec2 v;varying vec4 c;varying vec4 d;void main(){v=position.xy;c=pB;d=pC;float a=pC.y,s=sin(a),k=cos(a);vec2 e=position.xy*vec2(1.,pC.x==3.?.24:1.);vec2 q=vec2(e.x*k-e.y*s,e.x*s+e.y*k)*pA.w;if(tall>.5){bool flat_=pC.x>3.5&&pC.x<5.5;vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);gl_Position=projectionMatrix*viewMatrix*vec4(flat_?vec3(pA.xy+q,.06):pA.xyz+R*q.x+U*q.y,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(pA.xy+q,.04,1.);if(pC.x<3.5||(pC.x>5.5&&pC.x<6.5))gl_Position.z=-1.;}',
+      vertexShader: 'uniform float tall;attribute vec4 pA,pB,pC;varying vec2 v;varying vec4 c;varying vec4 d;void main(){v=position.xy;c=pB;d=pC;float a=pC.y,s=sin(a),k=cos(a);vec2 e=position.xy*vec2(1.,pC.x==3.?.24:1.);vec2 q=vec2(e.x*k-e.y*s,e.x*s+e.y*k)*pA.w;if(tall>.5){bool flat_=pC.x>3.5&&pC.x<5.5||pC.x>6.5;if(pC.x>1.5&&pC.x<2.5&&pA.z<=0.)q=vec2(e.x*pA.w*.5,(e.y+.8)*pA.w*1.5);vec3 R=vec3(viewMatrix[0][0],viewMatrix[1][0],viewMatrix[2][0]),U=vec3(viewMatrix[0][1],viewMatrix[1][1],viewMatrix[2][1]);gl_Position=projectionMatrix*viewMatrix*vec4(flat_?vec3(pA.xy+q,.06):pA.xyz+R*q.x+U*q.y,1.);return;}gl_Position=projectionMatrix*viewMatrix*vec4(pA.xy+q,.04,1.);if(pC.x<3.5||(pC.x>5.5&&pC.x<6.5))gl_Position.z=-1.;}',
       fragmentShader: `uniform sampler2D t;uniform vec3 light;uniform vec2 sun;varying vec2 v;varying vec4 c;varying vec4 d;
       void main(){float r=length(v),k=d.x,age=d.z,s=d.w;if(r>1.&&k!=3.)discard;vec2 u=v*(k<.5?.085:.17)+vec2(s,s*1.7);float n=texture2D(t,u).a,n2=texture2D(t,u*2.7+.3).a;vec3 col=c.rgb;float a=0.;
         if(k<.5){float e=1.-r+(n-.5)*.95+(n2-.5)*.3;a=smoothstep(.05,.95,e)*smoothstep(1.,.55,r)*c.a;float g1=texture2D(t,u+sun*.035).a;float sh=.72+clamp((n-g1)*4.,-.4,.5)+dot(v,sun)*.22;col*=sh*light;gl_FragColor=vec4(col*a,a);}
@@ -32,7 +32,7 @@ export class Particles {
   }
   add(kind: number, x: number, y: number, s0: number, s1: number, life: number, col: [number, number, number], a: number, o: { z?: number; vx?: number; vy?: number; vz?: number; spin?: number; drag?: number; rot?: number } = {}) {
     if (this.list.length >= this.max) this.list.splice(0, Math.ceil(this.max * 0.02));
-    this.list.push({ x, y, z: o.z ?? 0, vx: o.vx ?? 0, vy: o.vy ?? 0, vz: o.vz ?? 0, s0, s1, age: 0, life, kind, r: col[0], g: col[1], b: col[2], a, rot: o.rot ?? Math.random() * 6.28, spin: o.spin ?? 0, drag: o.drag ?? 0 });
+    this.list.push({ x, y, z: o.z ?? this.base, vx: o.vx ?? 0, vy: o.vy ?? 0, vz: o.vz ?? 0, s0, s1, age: 0, life, kind, r: col[0], g: col[1], b: col[2], a, rot: o.rot ?? Math.random() * 6.28, spin: o.spin ?? 0, drag: o.drag ?? 0 });
   }
   update(dt: number, wx: number, wy: number, cx: number, cy: number) {
     let n = 0; const L = this.list; let j = 0;

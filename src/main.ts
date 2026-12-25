@@ -20,8 +20,16 @@ import { Hud } from './ui/hud.ts';
 import { ICONS } from './ui/icons.ts';
 import { Sound } from './ui/audio.ts';
 import { Showroom } from './ui/showroom.ts';
+import type { Plane } from './sim/air.ts';
+import type { MslRun } from './sim/missiles.ts';
+import { eyeHeight, horizon } from './sim/sensors.ts';
 import { SensorPanel, openScope, scopesOf } from './ui/sensors.ts';
 import { AirPanel } from './ui/airpanel.ts';
+import { LOOKS, Rig } from './ui/cam3.ts';
+import type { Look3, Mark } from './ui/cam3.ts';
+import { hud3 } from './ui/hud3.ts';
+import { shotsOf } from './ui/shots.ts';
+import type { Shot } from './ui/shots.ts';
 import { AirMap } from './ui/airmap.ts';
 import { install } from './ui/debug.ts';
 import { Editor, removeSaved, saved, toSetup } from './ui/editor.ts';
@@ -68,7 +76,7 @@ snd.vol = opts.volume;
 room.ear = (k, size) => { if (k === 'gun') snd.gun(size, 120, true); else if (k === 'splash') snd.splash(size, 500); else if (k === 'missile') snd.missile(size, 120, true); else if (k === 'blast') snd.boom(size, 120, true); else snd.tube(); };
 const SPEEDS = [1, 2, 4, 8, 15, 30, 60, 120, 300];
 let panel: AirPanel | null = null, amap: AirMap | null = null, dcp: DamagePanel | null = null, stp: StoresPanel | null = null, flt: FleetPanel | null = null;
-let world: World = new World(watchBattle(4)), me: Ship | null = null, mode: 'menu' | 'play' | 'watch' | 'ency' = 'menu', paused = false, speed = 0, follow = true, sel = -1, scope: 'radar' | 'sonar' = 'radar', acc = 0, focus = 0, focusT = 0, ended = false, lastSetup: { make: (seed: number) => Setup } | null = null, targetMpp = 0.6, endedAt = 0, nukes = 0, chase = -1;
+let world: World = new World(watchBattle(4)), me: Ship | null = null, mode: 'menu' | 'play' | 'watch' | 'ency' = 'menu', paused = false, speed = 0, follow = true, sel = -1, scope: 'radar' | 'sonar' = 'radar', acc = 0, focus = 0, focusT = 0, ended = false, lastSetup: { make: (seed: number) => Setup } | null = null, targetMpp = 0.6, over = 0, endedAt = 0, nukes = 0, chase = -1;
 
 const h = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 const show = (...e: HTMLElement[]) => ui.replaceChildren(...e);
@@ -125,7 +133,7 @@ function options() {
 const ency = new Ency(room, { menu, tick: () => { snd.start(); snd.click(); }, show: (e) => show(e), drive: (id) => drive(id) });
 
 // ---- Battles -----------------------------------------------------------------------------
-function load(s: Setup) { view.clear(); view.hangarOf = -1; amap = null; world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, get ency() { return ency; }, get tut() { return tut; }, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
+function load(s: Setup) { rig = new Rig(); shot = null; view.eye = null; over = 0; view.clear(); view.hangarOf = -1; amap = null; world = new World(s); (window as unknown as { game: unknown }).game = { get world() { return world; }, view, get me() { return me; }, room, get ency() { return ency; }, get tut() { return tut; }, chase: (id: number) => { chase = id; } }; chase = -1; acc = 0; ended = false; focus = 0; focusT = 0; follow = true; log.length = 0; const f = world.ships[0]; view.x = f.x; view.y = f.y; view.preload(world); }
 const seedNow = () => (Date.now() % 1e6) | 0;
 function play(b: Pick<Brief, 'id' | 'title' | 'text' | 'player' | 'make'>) {
   tut = null; lastSetup = b; load(b.make(seedNow())); mode = 'play'; paused = false; speed = 0; sel = -1; me = world.ships.find((s) => !s.ai) ?? world.ships[0]; view.x = me.x; view.y = me.y; targetMpp = view.mpp = Math.max(0.035, (me.cls.L * 2.2) / innerWidth);
@@ -139,8 +147,45 @@ function watch() { mode = 'watch'; me = null; sel = -1; paused = false; speed = 
 
 const log: { t: number; text: string; level: number }[] = [];
 const addLog = (text: string, level: number) => { log.push({ t: performance.now(), text, level }); if (log.length > (innerHeight < 520 ? 5 : 7)) log.shift(); };
-const timeBar = () => `<div class="tc panel"><button id="slow" aria-label="Slower">−</button><button id="pause" aria-label="Pause">❚❚</button><button id="fast" aria-label="Faster">+</button><div class="clock"><span id="clk"></span><small id="wxl"></small></div></div>`;
-function bindTime() { click(ui, '#slow', () => (speed = Math.max(0, speed - 1))); click(ui, '#fast', () => (speed = Math.min(SPEEDS.length - 1, speed + 1))); click(ui, '#pause', () => (paused = !paused)); }
+const timeBar = () => `<div class="tc panel"><button id="slow" aria-label="Slower">−</button><button id="pause" aria-label="Pause">❚❚</button><button id="fast" aria-label="Faster">+</button><div class="clock"><span id="clk"></span><small id="wxl"></small></div><button id="vw" title="Overhead, 3D views, grid and map (F1 to F6, G, M)">View</button></div><div class="looks panel" id="looks" hidden>${LOOKS.map(([k, n, f]) => `<button data-v="${k}">${n}<small>${f}</small></button>`).join('')}<button id="grd">Grid 1 nm<small>G</small></button><button id="mpb">Map<small>M</small></button></div>`;
+function bindTime() { click(ui, '#slow', () => (speed = Math.max(0, speed - 1))); click(ui, '#fast', () => (speed = Math.min(SPEEDS.length - 1, speed + 1))); click(ui, '#pause', () => (paused = !paused)); click(ui, '#vw', () => { $('#looks').hidden = !$('#looks').hidden; marks(); }); $('#looks').addEventListener('click', (e) => { const b = (e.target as HTMLElement).closest('button'); if (b?.dataset.v) lookFrom(b.dataset.v as Look3); }); click(ui, '#grd', grid); click(ui, '#mpb', () => { amap?.toggle(); }); marks(); }
+// ---- 3D views ------------------------------------------------------------------------------
+/** the camera beside the ships, and the shot it follows */ let rig = new Rig(), shot: Shot | null = null, landed: Mark | null = null, landT = 0, unit3: Mark | null = null, foe3: Mark | null = null;
+const marks = () => { for (const b of document.querySelectorAll<HTMLElement>('#looks [data-v]')) b.classList.toggle('on', b.dataset.v === rig.mode); $('#grd')?.classList.toggle('on', view.grid); };
+const grid = () => { view.grid = !view.grid; marks(); };
+/** The unit the view belongs to: the aircraft or missile being followed, else what is watched, else the player's ship. */
+function unitNow(): Mark | null {
+  const c = chase >= 0 ? world.air(chase) : undefined; if (c) return { x: c.x + Math.sin(c.hdg) * c.v * acc, y: c.y + Math.cos(c.hdg) * c.v * acc, z: c.z, size: c.kind === 'plane' ? Math.max((c as Plane).type.len, (c as Plane).type.span) * 1.3 : 14, hdg: c.hdg };
+  const s = spotOf(world, me && mode === 'play' ? { k: 'ship', id: me.id } : subj); return s && { x: s.x + Math.sin(s.hdg) * s.v * acc, y: s.y + Math.cos(s.hdg) * s.v * acc, z: Math.max(0, s.z), size: s.size, hdg: s.hdg };
+}
+/** What it fights: its own target, or else the nearest enemy. */
+function foeNow(u: Mark): Mark | null {
+  const ship = (id: number): Mark | null => { const o = world.ships[id]; if (!o || o.sunk) return null; const c = me && o.side !== me.side ? world.contact(me.side, id) : null, vis = !me || (!!c && c.live && c.src === 'visual'); if (me && !c) return null; return { x: vis ? o.x + Math.sin(o.hdg) * o.spd * acc : c!.x, y: vis ? o.y + Math.cos(o.hdg) * o.spd * acc : c!.y, z: 0, size: o.cls.L, hdg: o.hdg }; }, air = (id: number): Mark | null => { const o = world.air(id); return o ? { x: o.x, y: o.y, z: o.z, size: 18, hdg: o.hdg } : null; };
+  if (me) { const p = picked(); if (p && chase < 0) return air(p.uid); const c = chase >= 0 ? world.air(chase) : undefined, id = c?.kind === 'plane' ? (c as Plane).flight.targetId : c?.kind === 'msl' && !(c as MslRun).air ? (c as MslRun).tgt : me.targetId; return ship(id) ?? ship(me.targetId); }
+  const side = spotOf(world, subj)?.side ?? 0; if (subj.k === 'ship') { const s = world.ships[subj.id], t = [s.targetId, ...s.bats.map((b) => b.targetId)].find((q) => q >= 0 && world.ships[q] && !world.ships[q].sunk); if (t !== undefined) return ship(t); const m = s.mounts.find((q) => q.air >= 0); if (m) { const a = air(m.air); if (a) return a; } }
+  if (subj.k === 'msl') { const m = world.missiles.find((q) => q.uid === subj.id); if (m) return m.air ? air(m.tgt) : ship(m.tgt); } if (subj.k === 'flight' || subj.k === 'plane') { const p = world.planes.find((q) => (subj.k === 'plane' ? q.uid : q.flight.id) === subj.id); if (p) { const t = ship(p.flight.targetId); if (t) return t; } }
+  const l = world.ships.filter((s) => s.side !== side && !s.sunk).sort((a, b) => Math.hypot(a.x - u.x, a.y - u.y) - Math.hypot(b.x - u.x, b.y - u.y)); return l.length ? ship(l[0].id) : null;
+}
+/** The next weapon on its way: this ship's own first, else anybody's on her side, else any at all when watching. */
+function nextShot(): boolean {
+  const lag = () => acc, id = me ? me.id : subj.k === 'ship' ? subj.id : subj.k === 'flight' || subj.k === 'plane' ? world.planes.find((q) => (subj.k === 'plane' ? q.uid : q.flight.id) === subj.id)?.flight.home ?? -1 : -1; let l = shotsOf(world, (f) => f === id, lag); if (!l.length) l = shotsOf(world, (f) => !me || world.ships[f]?.side === me.side, lag); if (!l.length) return false;
+  const i = shot ? l.findIndex((q) => q.o === shot!.o || q.name === shot!.name) : -1; shot = l[(i + 1) % l.length]; landed = null; landT = 0; return true;
+}
+function lookFrom(m: Look3) {
+  if (m === 'shot') { if (!nextShot()) { addLog('Nothing on its way to follow just now.', 1); return; } } else shot = null;
+  const u = unitNow(); if ((m === 'target' || m === 'back') && u && !foeNow(u)) { addLog('No target to look at.', 1); if (m === 'back') return; } if (m === 'top') { follow = true; view.eye = null; } rig.set(m, u); marks(); snd.click();
+}
+/** Place the eye for this frame. */
+function sight(dt: number) {
+  if (rig.mode === 'top' || (mode !== 'play' && mode !== 'watch')) { view.eye = null; return; } unit3 = unitNow() ?? unit3; if (!unit3) { view.eye = null; return; } foe3 = rig.mode === 'target' || rig.mode === 'back' ? foeNow(unit3) ?? (rig.mode === 'back' ? foe3 : null) : null; let u = unit3;
+  if (rig.mode === 'shot') { const q = shot?.at() ?? null; if (q) { landed = q; landT = 0; } else if ((landT += dt) > 3.2 || !landed) { if (!nextShot()) { rig.set('orbit', unit3); marks(); } } u = rig.mode === 'shot' ? q ?? shot?.at() ?? landed ?? unit3 : unit3; }
+  view.eye = rig.step(dt, u, foe3); const e = view.eye; if (!e) return; const o = rig.mode === 'free' ? e : rig.mode === 'back' ? foe3 ?? u : u; view.x = o.x; view.y = o.y;
+}
+/** Farthest the view of the sea draws back, metres to a pixel: about as far as the eye reaches from the bridge, all round. Beyond that comes the map. */
+const widest = () => { const r = Math.max(16000, me ? horizon(eyeHeight(me)) * 1.1 : 24000); return r / (Math.min(innerWidth, innerHeight) / 2); };
+function newMap(s: Ship | null) {
+  amap = new AirMap(world, s, s?.side ?? 0, panel, addLog); amap.floor = widest(); amap.grid = () => view.grid; amap.near = (x, y) => { const b = s ?? world.ships[focus], close = Math.hypot(b.x - x, b.y - y) < 9000; follow = close; chase = -1; view.mpp = targetMpp = widest() * 0.94; if (!close) { view.x = x; view.y = y; } }; ui.append(amap.el); return amap;
+}
 
 const isMine = (id: string) => { const q = WEAPONS[id]; return q.kind === 'dc' && !!q.mine; };
 let senp: SensorPanel | null = null, lando: LandOrder | null = null, shore: ShorePanel | null = null;
@@ -171,7 +216,7 @@ function gameUi() {
   show(...([...tmp.children] as HTMLElement[])); bindTime();
   const br = $('.br'), bl = $('.bl'), fit = new ResizeObserver(() => { if (!br.isConnected) return; ui.style.setProperty('--br', `${Math.max(br.offsetHeight, bl.offsetHeight)}px`); ui.style.setProperty('--bl', `${bl.offsetWidth}px`); }); fit.observe(br); fit.observe(bl); // phone portrait stacks the batteries above the helm and the action buttons, landscape sets them between
   panel = s.air.length ? new AirPanel(world, s, addLog) : null; if (panel) { ui.append(panel.el); click(ui, '#airb', () => { only(panel!); }); }
-  amap = new AirMap(world, s, s.side, panel, addLog); ui.append(amap.el); click(ui, '#mapb', () => amap!.toggle()); if (panel) { panel.map = () => amap!.toggle(); panel.look = (hangar) => { view.hangarOf = hangar ? s.id : -1; amap!.el.hidden = true; follow = true; chase = -1; targetMpp = Math.max((s.cls.L * 1.15) / innerWidth, (s.cls.L * 1.25) / innerHeight); }; }
+  const amap = newMap(s); click(ui, '#mapb', () => amap!.toggle()); if (panel) { panel.map = () => amap!.toggle(); panel.look = (hangar) => { view.hangarOf = hangar ? s.id : -1; amap!.el.hidden = true; follow = true; chase = -1; targetMpp = Math.max((s.cls.L * 1.15) / innerWidth, (s.cls.L * 1.25) / innerHeight); }; }
   dcp = new DamagePanel(world, s); ui.append(dcp.el); click(ui, '#dcb', () => only(dcp!)); flt = new FleetPanel(world, s, addLog); ui.append(flt.el); amap.fleet = flt; click(ui, '#flb', () => only(flt!)); stp = new StoresPanel(s); ui.append(stp.el); click(ui, '#stb', () => only(stp!)); if ($('#emc')) click(ui, '#emc', () => { s.radarOn = !s.radarOn; addLog(s.radarOn ? 'Radars transmitting' : 'Radar silence: harder to find, but SAMs are blind', 1); });
   foe = new FoePanel(world, s); ui.append(foe.el); click(ui, '#ti', () => only(foe!)); click(ui, '#tp', () => cycle(-1)); click(ui, '#tn', () => cycle(1)); click(ui, '#tvb', () => { tv = !tv; }); click(ui, '#tvx', () => { tv = false; }); click(ui, '#tvi', () => { tvz = Math.max(0.15, tvz / 1.4); }); click(ui, '#tvo', () => { tvz = Math.min(12, tvz * 1.4); }); flick($('#tv .hole')); flick($('#tgt'));
   addSensors(); shore = world.ground?.side === s.side ? new ShorePanel(world, s, addLog) : null; lando = s.landing && !shore ? new LandOrder(world, s, addLog, $('.br')) : null;
@@ -238,7 +283,7 @@ function steady() { if (!me) return; me.helm = null; me.waypoint = null; me.orde
 function watchUi() {
   const tmp = document.createElement('div'); tmp.innerHTML = `${timeBar()}<div class="tr panel"><canvas id="scope" width="340" height="340"></canvas><div class="tabs"><button id="rad">Radar</button><button id="son">Sonar</button><button id="snb">Sensors</button></div></div><div class="log" id="log" style="top:12px"></div><div class="watch panel"><button id="pv" aria-label="Previous unit">‹</button><button id="who" title="Damage, stores and orders (I)"></button><button id="nx" aria-label="Next unit">›</button><button id="nb">New battle</button><button id="quit">Menu</button></div>`;
   show(...([...tmp.children] as HTMLElement[])); bindTime(); look = new LookPanel(world, () => subj); ui.append(look.el);
-  click(ui, '#pv', () => aim(step(world, subj, -1))); click(ui, '#nx', () => aim(step(world, subj, 1))); click(ui, '#who', () => { focusT = 1e9; only(look!); }); click(ui, '#nb', watch); click(ui, '#quit', menu); panel = null; dcp = null; stp = null; flt = null; shore = null; scope = 'radar'; scoped = -1; addSensors(); bindScope();
+  click(ui, '#pv', () => aim(step(world, subj, -1))); click(ui, '#nx', () => aim(step(world, subj, 1))); click(ui, '#who', () => { focusT = 1e9; only(look!); }); click(ui, '#nb', watch); click(ui, '#quit', menu); panel = null; dcp = null; stp = null; flt = null; shore = null; scope = 'radar'; scoped = -1; addSensors(); bindScope(); { const m = newMap(null); m.all = true; m.pick = (id) => { aim({ k: 'ship', id }); m.el.hidden = true; }; }
 }
 /** Fire the selected battery, or every manual battery if none is selected. */
 function fire() {
@@ -247,16 +292,17 @@ function fire() {
   if (!any && sel >= 0 && s.cls.batteries[sel] && (WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w] as { fwd?: number }).fwd) addLog('Tap a submarine or a place on the sea for the rockets first.', 1); else if (!any) addLog(pa ? 'Nothing here can reach an aircraft.' : s.targetId < 0 ? 'No target. Tap an enemy first.' : 'No manual battery to fire.', 1);
 }
 function tap(px: number, py: number) {
-  if (mode === 'watch') { const q = under(world, px, py, (x, y) => ({ x: view.sx(x), y: view.sy(y), mpp: view.mpp })); if (q) { const z = targetMpp; aim(q); if (z < 3) targetMpp = z; if (look!.el.hidden) only(look!); snd.click(); } return; }
-  if (mode !== 'play' || !me || me.sunk) return; const s = me; let best = -1, bd = 34;
-  for (const c of world.contacts[s.side].values()) { const o = world.ships[c.id]; if (o.sunk || !knows(s, c)) continue; const vis = c.src === 'visual' && c.live, q = Hud.pin(view, vis ? o.x : c.x, vis ? o.y : c.y), d = Math.hypot(q.x - px, q.y - py) - (q.off ? 6 : Math.min(120, (o.cls.L * 0.4) / view.mpp)); if (d < bd) { bd = d; best = c.id; } }
-  const p = view.worldAt(px, py); if ((panel?.picking && panel.tapSea(p.x, p.y)) || (flt?.picking && flt.tapSea(p.x, p.y)) || lando?.tap(p.x, p.y)) { snd.click(); return; }
+  if (mode === 'watch') { const q = under(world, px, py, (x, y, z) => view.proj(x, y, view.eye ? Math.max(0, z) : 0)); if (q) { const z = targetMpp; aim(q); if (z < 3) targetMpp = z; if (look!.el.hidden) only(look!); snd.click(); } return; }
+  if (mode !== 'play' || !me || me.sunk) return; const s = me, P = (x: number, y: number, z = 0) => view.proj(x, y, view.eye ? Math.max(0, z) : 0) ?? { x: -1e5, y: -1e5, mpp: 1 }; let best = -1, bd = 34;
+  for (const c of world.contacts[s.side].values()) { const o = world.ships[c.id]; if (o.sunk || !knows(s, c)) continue; const vis = c.src === 'visual' && c.live, q = Hud.pin(view, vis ? o.x : c.x, vis ? o.y : c.y), d = Math.hypot(q.x - px, q.y - py) - (q.off ? 6 : Math.min(120, (o.cls.L * 0.4) / P(c.x, c.y).mpp)); if (d < bd) { bd = d; best = c.id; } }
+  const p = view.worldAt(px, py); if (view.eye && best < 0 && Math.hypot(p.x - view.eye.x, p.y - view.eye.y) > 36000 && ![...world.planes, ...world.missiles].some((o) => { const q = P(o.x, o.y, o.z); return Math.hypot(q.x - px, q.y - py) < 22; })) return; if ((panel?.picking && panel.tapSea(p.x, p.y)) || (flt?.picking && flt.tapSea(p.x, p.y)) || lando?.tap(p.x, p.y)) { snd.click(); return; }
   if (best < 0 && sel < 0 && shore?.tap(p.x, p.y, view.mpp)) { if (shore.el.hidden) only(shore); else shore.draw(); snd.click(); return; }
   // Aircraft and missiles, if nothing else is under the finger.
-  if (best < 0 && sel < 0) { let ob = -1, od = 20; for (const o of [...world.planes, ...world.missiles]) if (o.side === s.side) { const d = Math.hypot(view.sx(o.x) - px, view.sy(o.y) - py); if (d < od) { od = d; ob = o.uid; } } if (ob >= 0) { chase = ob; follow = false; snd.click(); return; } }
-  if (best < 0) { let ab = -1, ad = 22; for (const c of world.airTracks[s.side].values()) { const o = world.air(c.uid); if (!o || !c.live) continue; const d = Math.hypot(view.sx(o.x) - px, view.sy(o.y) - py); if (d < ad) { ad = d; ab = c.uid; } } if (ab >= 0) { if (sel < 0) { if (s.airPick === ab && s.targetId < 0) { if (foe!.el.hidden) only(foe!); } else setAir(ab); snd.click(); return; } s.airPick = ab; s.cls.batteries.forEach((d, i) => { const w = WEAPONS[s.cls.mounts[d.mounts[0]].w]; if (w.kind === 'msl' && w.role === 'sam') { s.bats[i].airId = ab; s.bats[i].targetId = -1; if (sel === i && !s.bats[i].auto) s.bats[i].salvo++; } }); snd.click(); return; } }
+  if (best < 0 && sel < 0) { let ob = -1, od = 20; for (const o of [...world.planes, ...world.missiles]) if (o.side === s.side) { const q = P(o.x, o.y, o.z), d = Math.hypot(q.x - px, q.y - py); if (d < od) { od = d; ob = o.uid; } } if (ob >= 0) { chase = ob; follow = false; snd.click(); return; } }
+  if (best < 0) { let ab = -1, ad = 22; for (const c of world.airTracks[s.side].values()) { const o = world.air(c.uid); if (!o || !c.live) continue; const q = P(o.x, o.y, o.z), d = Math.hypot(q.x - px, q.y - py); if (d < ad) { ad = d; ab = c.uid; } } if (ab >= 0) { if (sel < 0) { if (s.airPick === ab && s.targetId < 0) { if (foe!.el.hidden) only(foe!); } else setAir(ab); snd.click(); return; } s.airPick = ab; s.cls.batteries.forEach((d, i) => { const w = WEAPONS[s.cls.mounts[d.mounts[0]].w]; if (w.kind === 'msl' && w.role === 'sam') { s.bats[i].airId = ab; s.bats[i].targetId = -1; if (sel === i && !s.bats[i].auto) s.bats[i].salvo++; } }); snd.click(); return; } }
   if (best >= 0) { if (sel >= 0) { const b = s.bats[sel]; b.targetId = best; b.aim = null; b.airId = -1; s.targetId = best; if (!b.auto) { const q = WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w]; if (q.kind === 'msl' && q.role === 'sam' && !surfaceReach(q)) addLog('These missiles cannot be used against ships.', 1); else if (WEAPONS[s.cls.mounts[s.cls.batteries[sel].mounts[0]].w].kind === 'msl') b.salvo++; else world.fire(s, sel); } } else { setTarget(best); if (foe!.el.hidden) only(foe!); } snd.click(); }
-  else if (sel < 0 && Math.hypot(view.sx(s.x) - px, view.sy(s.y) - py) < Math.max(26, (s.cls.L * 0.45) / view.mpp) && onOwn(s, px, py)) { toggleRings(); snd.click(); }
+  else if (sel < 0 && view.eye && (() => { const q = P(s.x, s.y, s.cls.L * 0.05); return Math.hypot(q.x - px, (q.y - py) * 1.6) < Math.max(26, (s.cls.L * 0.45) / q.mpp); })()) return;
+  else if (sel < 0 && !view.eye && Math.hypot(view.sx(s.x) - px, view.sy(s.y) - py) < Math.max(26, (s.cls.L * 0.45) / view.mpp) && onOwn(s, px, py)) { toggleRings(); snd.click(); }
   else if (sel >= 0) { const b = s.bats[sel]; if (!b.auto) { b.aim = p; b.targetId = -1; } }
   else { s.waypoint = p; s.helm = null; s.orderHdg = null; const r = $('#ru') as HTMLInputElement | null; if (r) r.value = '0'; if (s.throttle < 0.1) s.throttle = 0.5; }
 }
@@ -267,16 +313,18 @@ const onOwn = (s: Ship, px: number, py: number) => { if (s.cls.L / view.mpp < 60
 // ---- Input -------------------------------------------------------------------------------
 const gl = $('#gl') as HTMLCanvasElement, ptr = new Map<number, { x: number; y: number }>(); let moved = 0, pinch = 0, slide = false, midX = 0, midY = 0; const start = { t: 0, x: 0, y: 0, vx: 0, vy: 0, follow: true, chase: -1 };
 gl.addEventListener('contextmenu', (e) => e.preventDefault());
-const zoomAt = (f: number, px: number, py: number) => { const a = view.worldAt(px, py); targetMpp = view.mpp = clamp(view.mpp * f, 0.035, 160); if (!follow) { const b = view.worldAt(px, py); view.x += a.x - b.x; view.y += a.y - b.y; } };
+const zoomAt = (f: number, px: number, py: number) => {
+  if (rig.mode !== 'top') { rig.zoom(f); return; } const top = Math.max(widest(), hud.rings ? view.mpp : 0); if (f > 1 && view.mpp >= widest() * 0.999 && amap) { over += Math.log(f); if (over > 0.22) { over = 0; amap.floor = widest(); if (amap.el.hidden) amap.from(view.x, view.y); return; } } else over = 0;
+  const a = view.worldAt(px, py); targetMpp = view.mpp = clamp(view.mpp * f, 0.035, top); if (!follow) { const b = view.worldAt(px, py); view.x += a.x - b.x; view.y += a.y - b.y; } };
 gl.addEventListener('pointerdown', (e) => { snd.start(); if (mode === 'ency') room.aimAt(e.clientX, e.clientY); gl.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); slide = e.button > 0 || e.shiftKey; if (ptr.size === 1) { moved = 0; Object.assign(start, { t: performance.now(), x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, follow, chase }); } else { moved = 99; const [a, b] = [...ptr.values()]; pinch = Math.hypot(a.x - b.x, a.y - b.y); midX = (a.x + b.x) / 2; midY = (a.y + b.y) / 2; } });
 gl.addEventListener('pointermove', (e) => {
   if (mode === 'ency') room.aimAt(e.clientX, e.clientY); const p = ptr.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y; p.x = e.clientX; p.y = e.clientY; moved += Math.abs(dx) + Math.abs(dy);
-  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (mode === 'ency') { const X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2; room.pan(X - midX, Y - midY); room.zoomBy(d / (pinch || d), X, Y); midX = X; midY = Y; } else zoomAt((pinch || d) / d, (a.x + b.x) / 2, (a.y + b.y) / 2); pinch = d; }
-  else if (moved > 8) { if (mode === 'ency') { if (slide) room.pan(dx, dy); else room.swipe(dx, dy); } else if (mode !== 'menu') { follow = false; chase = -1; view.x -= dx * view.mpp; view.y += dy * view.mpp; } }
+  if (ptr.size === 2) { const [a, b] = [...ptr.values()], d = Math.hypot(a.x - b.x, a.y - b.y); if (mode === 'ency') { const X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2; room.pan(X - midX, Y - midY); room.zoomBy(d / (pinch || d), X, Y); midX = X; midY = Y; } else { const X = (a.x + b.x) / 2, Y = (a.y + b.y) / 2; if (view.eye) rig.pan(X - midX, Y - midY, 0.83 / innerHeight); midX = X; midY = Y; zoomAt((pinch || d) / d, X, Y); } pinch = d; }
+  else if (moved > 8) { if (mode === 'ency') { if (slide) room.pan(dx, dy); else room.swipe(dx, dy); } else if (mode !== 'menu' && rig.mode !== 'top') { if (slide) rig.pan(dx, dy, 0.83 / innerHeight); else rig.drag(dx, dy); } else if (mode !== 'menu') { follow = false; chase = -1; view.x -= dx * view.mpp; view.y += dy * view.mpp; } }
 });
 const up = (e: PointerEvent) => {
   // A quick stroke to the side changes target. The view goes back to where it was.
-  const dx = e.clientX - start.x, dy = e.clientY - start.y; if (mode === 'play' && me && e.type === 'pointerup' && ptr.size === 1 && moved < 9000 && !slide && pinch === 0 && performance.now() - start.t < 330 && Math.abs(dx) > 60 && Math.abs(dx) > 2.2 * Math.abs(dy)) { ptr.delete(e.pointerId); follow = start.follow; chase = start.chase; if (!follow) { view.x = start.vx; view.y = start.vy; } cycle(dx < 0 ? 1 : -1); return; }
+  const dx = e.clientX - start.x, dy = e.clientY - start.y; if (mode === 'play' && me && !view.eye && e.type === 'pointerup' && ptr.size === 1 && moved < 9000 && !slide && pinch === 0 && performance.now() - start.t < 330 && Math.abs(dx) > 60 && Math.abs(dx) > 2.2 * Math.abs(dy)) { ptr.delete(e.pointerId); follow = start.follow; chase = start.chase; if (!follow) { view.x = start.vx; view.y = start.vy; } cycle(dx < 0 ? 1 : -1); return; }
   if (ptr.delete(e.pointerId) && !ptr.size && moved <= 8 && e.type === 'pointerup') tap(e.clientX, e.clientY); if (!ptr.size) pinch = 0; };
 gl.addEventListener('pointerup', up); gl.addEventListener('pointercancel', up);
 gl.addEventListener('wheel', (e) => { e.preventDefault(); if (mode === 'ency') room.zoomBy(Math.exp(-e.deltaY * 0.0014), e.clientX, e.clientY); else zoomAt(Math.exp(e.deltaY * 0.0012), e.clientX, e.clientY); }, { passive: false });
@@ -287,12 +335,15 @@ addEventListener('keydown', (e) => {
     const k = e.key, s = 60; if (k === '+' || k === '=') room.zoomBy(1.25); else if (k === '-') room.zoomBy(0.8); else if (k === 'ArrowLeft') room.pan(s, 0); else if (k === 'ArrowRight') room.pan(-s, 0); else if (k === 'ArrowUp') room.pan(0, s); else if (k === 'ArrowDown') room.pan(0, -s); else if (k === '0') room.glide('orbit'); else return; e.preventDefault(); return;
   }
   if (mode !== 'play' && mode !== 'watch') return; const k = e.key.toLowerCase(), s = me;
-  if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; } else if (k === 'm' && amap && mode === 'play') amap.toggle();
+  if (/^f[1-6]$/.test(k)) { e.preventDefault(); if (!e.repeat) lookFrom(LOOKS[+k[1] - 1][0]); return; } if (k === 'g' && !e.ctrlKey) { grid(); return; }
+  if (rig.mode === 'free') { const q = mode === 'watch' ? ({ w: 'arrowup', s: 'arrowdown', a: 'arrowleft', d: 'arrowright' } as Record<string, string>)[k] ?? k : k; if (rig.key(q, true)) { e.preventDefault(); return; } }
+  if (k === ' ') { paused = !paused; e.preventDefault(); } else if (k === '+' || k === '=') speed = Math.min(SPEEDS.length - 1, speed + 1); else if (k === '-') speed = Math.max(0, speed - 1); else if (k === 'c') { follow = true; chase = -1; } else if (k === 'm' && amap) amap.toggle();
   if (mode === 'watch') { if (k === 'arrowright' || k === ']') aim(step(world, subj, 1)); else if (k === 'arrowleft' || k === '[') aim(step(world, subj, -1)); else if (k === 'i') only(look!); }
   if (!s) return; const th = $('#th') as HTMLInputElement, ru = $('#ru') as HTMLInputElement;
   if (k === 'w' || k === 's') { helm!.notch(k === 'w' ? 1 : -1); } else if (k === 'a' || k === 'd') { s.waypoint = null; s.orderHdg = null; s.helm = clamp((s.helm ?? 0) + (k === 'd' ? 0.25 : -0.25), -1, 1); ru.value = String(s.helm); } else if (k === 'x') steady(); else if (k === 'f') fire(); else if (k >= '1' && k <= '9' && +k <= s.bats.length) sel = sel === +k - 1 ? -1 : +k - 1; else if (k === 'escape') sel = -1; else if (k === 'arrowright' || k === ']') cycle(1); else if (k === 'arrowleft' || k === '[') cycle(-1); else if (k === 't') tv = !tv; else if (k === 'i') only(foe!); else if (k === 'r') toggleRings();
 });
-addEventListener('resize', () => { view.resize(); hud.resize(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') paused = true; });
+addEventListener('keyup', (e) => { const k = e.key.toLowerCase(); rig.key(({ w: 'arrowup', s: 'arrowdown', a: 'arrowleft', d: 'arrowright' } as Record<string, string>)[k] ?? k, false); }); addEventListener('blur', () => { for (const k of ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'pageup', 'pagedown']) rig.key(k, false); });
+addEventListener('resize', () => { view.resize(); hud.resize(); if (amap) amap.floor = widest(); }); document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') paused = true; });
 
 // ---- Frame -------------------------------------------------------------------------------
 function endCard() {
@@ -313,7 +364,7 @@ function drain(simDt: number) {
 let uiT = 0, scoped = -1;
 function refresh(dt: number) {
   uiT += dt; const lg = $('#log'); if (lg) { const now = performance.now(), l = log.filter((q) => now - q.t < 9000); lg.replaceChildren(...l.map((q) => { const d = document.createElement('div'); d.className = 'l' + q.level; d.textContent = q.text; return d; })); }
-  tut?.tick(); panel?.tick(dt); dcp?.tick(dt); foe?.tick(dt); look?.tick(dt); stp?.tick(dt); flt?.tick(dt); shore?.tick(dt); if (mode === 'play') amap?.tick(dt); { const s = viewer(); senp?.tick(paused ? 0 : dt); if (s && scoped !== s.id) fitScope(s); if (s && $('#scope') && scopesOf(s.cls).length) { hud.scope($('#scope') as HTMLCanvasElement, world, s, scope, paused ? 0 : dt, () => { if (me) snd.ping(); }); } }
+  tut?.tick(); panel?.tick(dt); dcp?.tick(dt); foe?.tick(dt); look?.tick(dt); stp?.tick(dt); flt?.tick(dt); shore?.tick(dt); if (mode === 'play' || mode === 'watch') amap?.tick(dt); { const s = viewer(); senp?.tick(paused ? 0 : dt); if (s && scoped !== s.id) fitScope(s); if (s && $('#scope') && scopesOf(s.cls).length) { hud.scope($('#scope') as HTMLCanvasElement, world, s, scope, paused ? 0 : dt, () => { if (me) snd.ping(); }); } }
   if (uiT < 0.15) return; uiT = 0; const hh = Math.floor(world.hour), mm = Math.floor((world.hour % 1) * 60);
   $('#clk').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}  ${paused ? 'Paused' : SPEEDS[speed] + '×'}`; $('#wxl').textContent = `${world.weather.kind}, force ${world.weather.wind}`; $('#pause').classList.toggle('on', paused);
   { const n = flying(), b = $('#snb'), t = n ? `Sensors: ${n} up` : 'Sensors'; if (b) { if (b.textContent !== t) b.textContent = t; b.classList.toggle('on', !!senp && !senp.el.hidden); const any = !!senp?.any; b.style.display = any ? '' : 'none'; if (mode === 'watch') $('.tr').style.display = any ? '' : 'none'; } $('#rad')?.classList.toggle('on', scope === 'radar'); $('#son')?.classList.toggle('on', scope === 'sonar'); }
@@ -357,8 +408,8 @@ function frame(now: number) {
   const ch = chase >= 0 && mode !== 'menu' ? world.air(chase) : undefined; if (ch) { const lag = acc * ch.v; view.x = ch.x + Math.sin(ch.hdg) * lag; view.y = ch.y + Math.cos(ch.hdg) * lag; } else if (chase >= 0) { chase = -1; follow = false; }
   const sb = mode === 'watch' && subj.k !== 'ship' ? spotOf(world, subj) : null, spot = mode === 'watch' && subj.k !== 'ship' ? sb && { x: sb.x, y: sb.y, hdg: sb.hdg, spd: sb.v } : f;
   if (spot && f && follow && !ch) { const f = spot, lag = acc * f.spd, tx = f.x + Math.sin(f.hdg) * lag - (mode === 'menu' ? view.w * view.mpp * 0.22 : 0), ty = f.y + Math.cos(f.hdg) * lag, gap = Math.hypot(tx - view.x, ty - view.y), k = gap > 3000 || mode === 'play' || (!!sb && sb.v > 20 && gap < 60 + sb.v * dt * 8) ? 1 : 1 - Math.exp(-dt * (sb && sb.v > 20 ? 7 : 4)); view.x += (tx - view.x) * k; view.y += (ty - view.y) * k; view.mpp += (targetMpp - view.mpp) * (1 - Math.exp(-dt * 2.5)); }
-  aimWindow(); view.lag = acc; const own = me; view.land.side = own ? own.side : -1; view.render(world, (s) => { if (!own || s.side === own.side || world.over >= 0) return true; if (s.sunk) return true; const c = world.contact(own.side, s.id); return !!c && c.live && c.src === 'visual'; }, dt, paused ? 0 : dt * Math.min(SPEEDS[speed], 6), (o) => { if (!own || o.side === own.side) return true; const c = world.airTracks[own.side].get(o.uid); return !!c && c.live && (c.src === 'visual' || o.kind === 'msl'); });
-  if (mode === 'menu') hud.g.clearRect(0, 0, innerWidth, innerHeight); else { hud.draw(world, view, me, sel, mode === 'watch'); if (me) hud.window(world, view, me); refresh(dt); if (me) { snd.setEngine(Math.abs(me.spd) / (me.cls.speed * KTS), clamp(1.4 - view.mpp, 0, 1)); if (!ended && !tut && (world.over >= 0 || me.sunk || me.out)) { ended = true; setTimeout(() => { if (mode === 'play') endCard(); }, 3500); } } }
+  if (!hud.rings && mode !== 'menu') targetMpp = Math.min(targetMpp, widest()); sight(dt); aimWindow(); view.lag = acc; const own = me; view.land.side = own ? own.side : -1; view.render(world, (s) => { if (!own || s.side === own.side || world.over >= 0) return true; if (s.sunk) return true; const c = world.contact(own.side, s.id); return !!c && c.live && c.src === 'visual'; }, dt, paused ? 0 : dt * Math.min(SPEEDS[speed], 6), (o) => { if (!own || o.side === own.side) return true; const c = world.airTracks[own.side].get(o.uid); return !!c && c.live && (c.src === 'visual' || o.kind === 'msl'); });
+  if (mode === 'menu') hud.g.clearRect(0, 0, innerWidth, innerHeight); else { if (view.eye) hud3(hud.g, world, view, me, mode === 'watch', rig.mode === 'shot' && shot ? landT > 0 ? `${shot.name}: end of run` : shot.name : ''); else hud.draw(world, view, me, sel, mode === 'watch'); if (me) hud.window(world, view, me); refresh(dt); if (me) { snd.setEngine(Math.abs(me.spd) / (me.cls.speed * KTS), clamp(1.4 - view.mpp, 0, 1)); if (!ended && !tut && (world.over >= 0 || me.sunk || me.out)) { ended = true; setTimeout(() => { if (mode === 'play') endCard(); }, 3500); } } }
 }
 if ((import.meta as unknown as { env?: { DEV: boolean } }).env?.DEV) install(() => world);
 menu(); requestAnimationFrame(frame);

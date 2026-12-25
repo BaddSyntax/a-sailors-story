@@ -20,6 +20,8 @@ import { SalvoLayer } from './salvolayer.ts';
 import { AirLayer, drawZ } from './airlayer.ts';
 import type { AirObj } from '../sim/missiles.ts';
 import { plane } from './planes.ts';
+import { HAZE, real } from './haze.ts';
+import { ShotLayer } from './shotlayer.ts';
 
 export interface Quality { pixel: number; shadow: number; particles: number; wakes: boolean; weatherFx: boolean; brightness: number; /** waves and glitter, or a flat blue plane */ water?: boolean }
 export const QUALITY: Record<string, Quality> = {
@@ -32,12 +34,17 @@ export const QUALITY: Record<string, Quality> = {
 interface Boat { foam: THREE.Mesh; kel: THREE.Mesh; wake: WakeRibbon; scope: THREE.Mesh; run: number }
 interface Vis { boat: Boat | null; m: ShipModel; wake: WakeRibbon; kel: THREE.Mesh; skirt: THREE.Mesh; smokeAcc: number; stem: BowSea; /** height of the deck at the stem */ free: number; wash: number; /** metres run since the last bubbles */ cavAcc: number }
 
+/** An eye beside the ships instead of overhead: where it is, where it looks (radians, from north and up), its height of view, and how far off lies what it looks at. */
+export interface Eye { x: number; y: number; z: number; yaw: number; pitch: number; fov: number; d: number }
+/** The sea falls away with distance: how far a thing `d` m off has sunk for an eye `h` m up. */
+const below = (d: number, h: number) => { const o = d - 3570 * Math.sqrt(Math.max(h, 1)); return o > 0 ? (o * o) / 12742000 : 0; };
+
 const LAY = new THREE.PlaneGeometry(1, 1), TUBE = new THREE.CylinderGeometry(0.11, 0.15, 1, 10).rotateX(Math.PI / 2).translate(0, 0, 0.5);
 
 export class View {
   r: THREE.WebGLRenderer; scene = new THREE.Scene(); cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 600); x = 0; y = 0; mpp = 1; q: Quality;
   sea = new Sea(); parts: Particles; hemi = new THREE.HemisphereLight(0xffffff, 0x203040, 1); sunL = new THREE.DirectionalLight(0xffffff, 3); vis = new Map<number, Vis>(); w = 1; h = 1;
-  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; lines = new StreamLayer(this); salvos = new SalvoLayer(this); air = new AirLayer(this); land = new LandingLayer(this); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
+  overlay: THREE.Mesh; ovMat: THREE.ShaderMaterial; flash = new THREE.PointLight(0xffb060, 0, 260, 1.6); water = new THREE.Color(); lightC = new THREE.Color(); time = 0; shake = 0; /** seconds since the last simulation step */ lag = 0; lines = new StreamLayer(this); salvos = new SalvoLayer(this); air = new AirLayer(this); land = new LandingLayer(this); shots = new ShotLayer(this); /** null: the view from overhead */ eye: Eye | null = null; cam3 = new THREE.PerspectiveCamera(45, 1, 1, 120000); /** draw the grid of nautical miles */ grid = false; private pix = 0.001; private fwd = new THREE.Vector3(); private side3 = new THREE.Vector3(); glare = 0; wrecks: { x: number; y: number; z: number; vx: number; vy: number; t: number }[] = [];
   constructor(canvas: HTMLCanvasElement, q: Quality) {
     this.q = q; this.r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); this.r.localClippingEnabled = true; /* asking for errors waits for the graphics card */ this.r.debug.checkShaderErrors = !!(import.meta as { env?: { DEV?: boolean } }).env?.DEV;
     this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.shadowMap.type = THREE.PCFShadowMap; this.parts = new Particles(this.sea.tex, q.particles);
@@ -68,7 +75,7 @@ export class View {
     this.resize();
   }
   resize() { this.w = innerWidth; this.h = innerHeight; this.r.setPixelRatio(Math.min(devicePixelRatio || 1, this.q.pixel)); this.r.setSize(this.w, this.h, false); }
-  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.lines.clear(); this.salvos.clear(); this.land.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
+  clear() { for (const v of this.vis.values()) this.drop(v); this.vis.clear(); this.air.clear(); this.lines.clear(); this.salvos.clear(); this.shots.clear(); this.land.clear(); this.wrecks.length = 0; this.glare = 0; this.parts.list.length = 0; }
   private drop(v: Vis) { this.scene.remove(v.m.root, v.wake.mesh, v.kel, v.skirt); v.m.dispose(); v.wake.mesh.geometry.dispose(); v.wake.mat.dispose(); (v.kel.material as THREE.Material).dispose(); (v.skirt.material as THREE.Material).dispose(); const b = v.boat; if (b) { this.scene.remove(b.foam, b.kel, b.wake.mesh); b.wake.mesh.geometry.dispose(); b.wake.mat.dispose(); for (const m of [b.foam, b.kel, b.scope]) (m.material as THREE.Material).dispose(); } }
   sx(x: number) { return this.w / 2 + (x - this.x) / this.mpp; }
   sy(y: number) { return this.h / 2 - (y - this.y) / this.mpp; }
@@ -76,9 +83,24 @@ export class View {
   /** ship whose hangar is laid open */ hangarOf = -1;
   /** A second look at the sea in a window: its centre in the world, its scale, and its place on the screen. */ inset: { x: number; y: number; mpp: number; px: number; py: number; w: number; h: number; id: number } | null = null; private drawn = new Set<number>(); private second = false;
   private inInset(x: number, y: number, m = 0) { const q = this.inset; return !!q && Math.abs(x - q.x) < (q.w / 2) * q.mpp + m && Math.abs(y - q.y) < (q.h / 2) * q.mpp + m; }
-  /** The finer of the two scales at which this spot is being looked at. */ private near(x: number, y: number) { return this.inInset(x, y, 60) ? Math.min(this.mpp, this.inset!.mpp) : this.mpp; }
-  worldAt(px: number, py: number) { return { x: this.x + (px - this.w / 2) * this.mpp, y: this.y - (py - this.h / 2) * this.mpp }; }
-  onScreen(x: number, y: number, m = 200) { return Math.abs(x - this.x) < (this.w / 2) * this.mpp + m && Math.abs(y - this.y) < (this.h / 2) * this.mpp + m || (!this.second && this.inInset(x, y, Math.min(m, 200))); }
+  /** The finer of the two scales at which this spot is being looked at. */ private near(x: number, y: number) { const m = this.scaleAt(x, y); return this.inInset(x, y, 60) ? Math.min(m, this.inset!.mpp) : m; }
+  /** Metres to a pixel at a place. */ scaleAt(x: number, y: number, z = 0) { const e = this.eye; return e ? Math.max(0.012, Math.hypot(x - e.x, y - e.y, z - e.z) * this.pix) : this.mpp; }
+  /** Where a place shows on the screen; null if it is behind the eye. */
+  proj(x: number, y: number, z = 0): { x: number; y: number; mpp: number } | null {
+    const e = this.eye; if (!e) return { x: this.sx(x), y: this.sy(y), mpp: this.mpp }; const d = Math.hypot(x - e.x, y - e.y), p = new THREE.Vector3(x - this.x, y - this.y, z - below(d, e.z)).applyMatrix4(this.cam3.matrixWorldInverse); if (p.z > -0.5) return null; p.applyMatrix4(this.cam3.projectionMatrix); return { x: (p.x * 0.5 + 0.5) * this.w, y: (0.5 - p.y * 0.5) * this.h, mpp: this.scaleAt(x, y, z) };
+  }
+  /** Compass direction from the middle of the screen to something out of view, for a pointer at its edge. */
+  toward(x: number, y: number) { const e = this.eye!, a = Math.atan2(x - e.x, y - e.y) - e.yaw; return Math.atan2(Math.sin(a), Math.cos(a)); }
+  private aimCam(e: Eye) {
+    const c = this.cam3, k = Math.cos(e.pitch); c.fov = e.fov; c.aspect = this.w / this.h; c.near = clamp(e.d * 0.01, 0.4, 12); c.far = 130000; c.up.set(0, 0, 1); c.position.set(e.x - this.x, e.y - this.y, e.z); this.fwd.set(Math.sin(e.yaw) * k, Math.cos(e.yaw) * k, Math.sin(e.pitch)); c.lookAt(c.position.x + this.fwd.x, c.position.y + this.fwd.y, c.position.z + this.fwd.z);
+    c.updateProjectionMatrix(); c.updateMatrixWorld(); this.side3.set(Math.cos(e.yaw), -Math.sin(e.yaw), 0); this.pix = (2 * Math.tan((e.fov * DEG) / 2)) / this.h; this.mpp = clamp(e.d * this.pix, 0.03, 2.5);
+  }
+  worldAt(px: number, py: number) {
+    const e = this.eye; if (e) { const q = new THREE.Vector3((px / this.w) * 2 - 1, 1 - (py / this.h) * 2, 0.5).unproject(this.cam3).sub(this.cam3.position).normalize(), t = Math.min(40000, q.z < -1e-4 ? e.z / -q.z : 40000); return { x: e.x + q.x * t, y: e.y + q.y * t }; }
+    return { x: this.x + (px - this.w / 2) * this.mpp, y: this.y - (py - this.h / 2) * this.mpp }; }
+  onScreen(x: number, y: number, m = 200) {
+    const e = this.eye; if (e) { const dx = x - e.x, dy = y - e.y, d = Math.hypot(dx, dy); if (d < m + 60 + e.z) return true; if (d > 60000) return false; const k = Math.hypot(this.fwd.x, this.fwd.y) || 1, f = (dx * this.fwd.x + dy * this.fwd.y) / k, s = Math.abs(dx * this.side3.x + dy * this.side3.y); return Math.abs(e.pitch) > 0.9 || (f > -m && s < Math.max(0, f) * (this.w / this.h) * Math.tan((e.fov * DEG) / 2) * 1.5 + m) || (!this.second && this.inInset(x, y, Math.min(m, 200))); }
+    return Math.abs(x - this.x) < (this.w / 2) * this.mpp + m && Math.abs(y - this.y) < (this.h / 2) * this.mpp + m || (!this.second && this.inInset(x, y, Math.min(m, 200))); }
 
   private get(s: Ship): Vis {
     let v = this.vis.get(s.id); if (v) return v;
@@ -107,16 +129,18 @@ export class View {
     const flare = w.stars.reduce((m, q) => w.t < q.t0 || w.t > q.until ? m : Math.max(m, clamp(1.3 - Math.hypot(q.x - this.x, q.y - this.y) / 2100, 0, 1) * Math.min(1, (w.t - q.t0) / 1.5, (q.until - w.t) / 8)), 0) * Math.min(1, 1700 / (this.w * this.mpp * 0.5)), br = this.q.brightness * (1 + 2.2 * flare * night), si = (useMoon ? 0.10 + 0.32 * mo : 3.1 * smooth(-3 * DEG, 14 * DEG, s.alt)) * (1 - 0.85 * cl) * br, ai = lerp(0.20 + 0.14 * mo, 0.95 + 0.75 * cl, day) * br, ac = new THREE.Color(lerp(0.42, 0.80, day), lerp(0.55, 0.90, day), lerp(0.85, 1.0, day)).lerp(new THREE.Color(0.86, 0.9, 0.94), cl * 0.6 * day);
     this.sunL.color.copy(sc); this.sunL.intensity = si; this.sunL.position.copy(dir).multiplyScalar(300); this.hemi.color.copy(ac); this.hemi.groundColor.set(0x18242c); this.hemi.intensity = ai * 0.92;
     const u = this.sea.mat.uniforms; u.sun.value.copy(dir); u.sunC.value.copy(sc).multiplyScalar(si * 0.75); u.amb.value.copy(ac).multiplyScalar(ai * 1.15); u.sky.value.copy(ac).multiplyScalar(ai * 0.5); u.cloud.value = cl;
-    const dep = w.bottom(this.x, this.y); u.shallow.value = Math.exp(-dep / 28);
+    const dep = w.bottom(this.x, this.y); u.shallow.value = Math.exp(-dep / 28); u.grid.value = this.grid ? 1 : 0; const md = (v: number) => ((v % 9260) + 9260) % 9260; u.gr.value.set(md(this.x), md(this.y));
+    const e = this.eye, seeing = Math.max(500, w.weather.vis); u.tri.value = e ? 1 : 0; HAZE.uHazeK.value = u.hazeK.value = e ? 2.4 / seeing : 0;
+    if (e) { const gray = new THREE.Color(0.62, 0.68, 0.74), z = u.zen.value as THREE.Color, h = u.hor.value as THREE.Color; z.setRGB(0.13, 0.30, 0.62).lerp(gray, cl * 0.7).multiply(ac).multiplyScalar(ai * 0.72); h.setRGB(0.60, 0.72, 0.80).lerp(gray, cl * 0.7).multiply(ac).multiplyScalar(ai * 0.66).add(sc.clone().multiplyScalar(si * 0.05 * (0.4 + warm * 1.6))); HAZE.uHaze.value.copy(h); u.pix.value = this.pix; u.eye.value.set(e.x - this.x, e.y - this.y, e.z); (u.inv.value as THREE.Matrix4).copy(this.cam3.matrixWorld).setPosition(0, 0, 0).multiply(this.cam3.projectionMatrixInverse); }
     this.lightC.copy(ac).multiplyScalar(ai * 0.42).add(sc.clone().multiplyScalar(si * 0.18 * Math.max(0.3, dir.z)));
     this.water.setRGB(0.012, 0.055, 0.082).multiplyScalar(0.25 + ai + si * 0.7); this.r.toneMappingExposure = lerp(1.5, 1.0, day) * (1 + night * 0.25);
     return { dir, day };
   }
 
   render(w: World, seen: (s: Ship) => boolean, dt: number, simDt: number, seenAir: (o: AirObj) => boolean = () => true) {
-    const r = this.r, q = this.inset; this.drawn.clear(); r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); this.pass(w, seen, dt, simDt, seenAir); if (!q) return;
-    const { x, y, mpp, w: W, h: H } = this; this.second = true; this.x = q.x; this.y = q.y; this.mpp = q.mpp; this.w = q.w; this.h = q.h; r.setViewport(q.px, H - q.py - q.h, q.w, q.h); r.setScissor(q.px, H - q.py - q.h, q.w, q.h); r.setScissorTest(true);
-    this.pass(w, (s) => s.id === q.id || seen(s), 0, simDt, seenAir); this.second = false; this.x = x; this.y = y; this.mpp = mpp; this.w = W; this.h = H; r.setScissorTest(false);
+    const r = this.r, q = this.inset, eye = this.eye; real.on = !!eye; if (eye) this.aimCam(eye); this.drawn.clear(); r.setScissorTest(false); r.setViewport(0, 0, this.w, this.h); this.pass(w, seen, dt, simDt, seenAir); if (!q) return;
+    const { x, y, mpp, w: W, h: H } = this; this.second = true; this.eye = null; real.on = false; this.x = q.x; this.y = q.y; this.mpp = q.mpp; this.w = q.w; this.h = q.h; r.setViewport(q.px, H - q.py - q.h, q.w, q.h); r.setScissor(q.px, H - q.py - q.h, q.w, q.h); r.setScissorTest(true);
+    this.pass(w, (s) => s.id === q.id || seen(s), 0, simDt, seenAir); this.second = false; this.x = x; this.y = y; this.mpp = mpp; this.w = W; this.h = H; this.eye = eye; real.on = !!eye; r.setScissorTest(false);
   }
   /** Draw the sea once. In the second pass nothing moves on that has moved already. */
   private pass(w: World, seen: (s: Ship) => boolean, dt: number, step: number, seenAir: (o: AirObj) => boolean) {
@@ -125,37 +149,37 @@ export class View {
     const shx = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * this.mpp * 8 : 0, shy = this.shake > 0.01 ? (Math.random() - 0.5) * this.shake * this.mpp * 8 : 0; this.shake *= Math.exp(-dt * 7);
     this.cam.left = -W / 2 + shx; this.cam.right = W / 2 + shx; this.cam.top = H / 2 + shy; this.cam.bottom = -H / 2 + shy; this.cam.position.set(0, 0, 300); this.cam.updateProjectionMatrix();
     const force = this.q.water === false ? 0 : w.weather.wind; this.sea.mat.uniforms.plain.value = this.q.water === false ? 1 : 0; if (this.way.force !== force || this.way.dir !== w.weather.dir) this.way = seaway(force, w.weather.dir); this.seaT = (this.seaT + simDt) % 1e5; const blow = windMs(w.weather.wind);
-    this.sea.update(this.x, this.y, W, H, this.seaT, this.way);
-    const ext = Math.min(Math.hypot(W, H) / 2 + 30, 420), sh = this.q.shadow > 0 && this.mpp < 1.4 && this.sunL.intensity > 0.05; this.sunL.castShadow = sh;
+    this.sea.update(this.x, this.y, W, H, this.seaT, this.way); const eye = this.eye; this.parts.mat.uniforms.tall.value = eye ? 1 : 0;
+    const ext = eye ? clamp(eye.d * 1.3, 90, 420) : Math.min(Math.hypot(W, H) / 2 + 30, 420), sh = this.q.shadow > 0 && this.mpp < 1.4 && this.sunL.intensity > 0.05; this.sunL.castShadow = sh;
     if (sh) { const c = this.sunL.shadow.camera; c.left = c.bottom = -ext; c.right = c.top = ext; c.near = 10; c.far = 1100; this.sunL.position.copy(dir).multiplyScalar(550); c.updateProjectionMatrix(); }
     (this.scene.getObjectByName('seaShadow') as THREE.Mesh).visible = sh;
     for (const s of w.ships) {
-      const gone = s.sunk && s.sinkT > 130, px = s.cls.L / this.mpp; const see = !gone && seen(s) && this.onScreen(s.x, s.y, s.cls.L * 7) && px > 5;
+      const gone = s.sunk && s.sinkT > 130, mp = this.scaleAt(s.x, s.y), px = s.cls.L / mp, drop = eye ? below(Math.hypot(s.x - eye.x, s.y - eye.y), eye.z) : 0; const see = !gone && seen(s) && this.onScreen(s.x, s.y, s.cls.L * 7) && px > 5;
       let v = this.vis.get(s.id); if (!see) { if (v) { v.m.root.visible = v.kel.visible = v.skirt.visible = v.wake.mesh.visible = false; if (v.boat) v.boat.foam.visible = v.boat.kel.visible = v.boat.wake.mesh.visible = false; } continue; }
       simDt = this.drawn.has(s.id) ? 0 : step; this.drawn.add(s.id); v = this.get(s); const rt = v.m.root, sea = w.weather.wind, X = s.x + Math.sin(s.hdg) * s.spd * this.lag, Y = s.y + Math.cos(s.hdg) * s.spd * this.lag, foils = s.cls.foil && !s.sunk ? clamp((s.spd / (s.cls.speed * 0.5144) - 0.35) / 0.3, 0, 1) : 0, mo = motion(this.way, s.cls, X, Y, s.hdg, s.spd, this.seaT, s.depth), calm = 1 - 0.75 * foils;
-      const dive = s.depth, sk = s.sunk ? s.sinkT : 0; rt.visible = true; rt.position.set(X - this.x, Y - this.y, -dive - (sk ? Math.pow(sk / 130, 1.7) * (s.cls.T + 34) : 0) + mo.heave * calm - s.flood.reduce((a, b) => a + b, 0) * 0.14 * s.cls.T + (s.cls.foil ?? 0) * foils);
+      const dive = s.depth, sk = s.sunk ? s.sinkT : 0; rt.visible = true; rt.position.set(X - this.x, Y - this.y, -dive - (sk ? Math.pow(sk / 130, 1.7) * (s.cls.T + 34) : 0) + mo.heave * calm - s.flood.reduce((a, b) => a + b, 0) * 0.14 * s.cls.T + (s.cls.foil ?? 0) * foils - drop);
       rt.rotation.z = Math.PI / 2 - s.hdg;
       v.m.body.rotation.set(-clamp(mo.roll * calm + s.list * 0.6 + (s.rig?.heel ?? 0) + s.rudder * s.spd * 0.0035 + (sk ? (s.capsized ? Math.min(2.5, sk * 0.07) : Math.min(0.5, sk * 0.008)) * (s.list >= 0 ? 1 : -1) : 0), s.capsized ? -3.1 : -1.2, s.capsized ? 3.1 : 1.2), clamp(-mo.pitch * calm - s.trim * 0.25 + (sk ? Math.min(0.22, sk * 0.003) * (s.id % 2 ? 1 : -1) : 0), -0.4, 0.4), 0);
-      v.m.pose(s.mounts, this.mpp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : aimsOf(w, s), this.mpp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = this.mpp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) { q.im.scale.setScalar(open ? 0 : 1); q.tip?.scale.setScalar(open ? 0 : 1); } for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = this.mpp < 5 && (!s.sunk || rt.position.z + s.deck.spec.z > 0); if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.3; scorched(u, s); u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
-      if (v.m.well && s.landing) { rt.position.z -= s.landing.low; v.m.well.root.visible = this.mpp < 3 || !!s.landing.spec.ramp; v.m.well.pose(s.landing); }
+      v.m.pose(s.mounts, mp); v.m.turn(simDt, s.radarOn && s.radarOk && !s.sunk && !s.out, s.sunk || s.out ? [] : aimsOf(w, s), mp, s.sunk || s.out ? 0 : Math.max(-0.5, s.spd / (s.cls.speed * 0.5144))); if (v.m.floats && s.floats) { v.m.floats.root.visible = mp < 2.5 && !s.sunk; if (v.m.floats.root.visible) v.m.floats.pose(s.floats, simDt); } if (v.m.deck && s.deck) { const D = v.m.deck, open = this.hangarOf === s.id; if (D.hangar !== open) { D.hangar = open; v.m.hull.visible = !open; for (const q of v.m.spins) { q.im.scale.setScalar(open ? 0 : 1); q.tip?.scale.setScalar(open ? 0 : 1); } for (const g of v.m.groups) { g.base.visible = !open; if (g.barrel) g.barrel.visible = !open; if (g.lids) g.lids.visible = !open; } } D.root.visible = mp < 5 && (!s.sunk || rt.position.z + s.deck.spec.z > 0); if (D.root.visible) { D.steam?.light.copy(this.lightC); D.pose(s.deck, simDt); } } const u = v.m.u; u.uWater.value.copy(this.water); u.uDry.value = !s.sunk && dive < 0.5 ? 1 : 0; u.uWet.value = Math.max(w.weather.rain * 0.8, s.cls.maxDepth ? 0.35 : 0); u.uSnow.value = w.weather.snow * 0.7; u.uChar.value = clamp(1 - s.hp / s.maxHp, 0, 1) * 0.3; scorched(u, s); u.uLit.value = w.ships.some((o) => o.lightOn && !o.sunk && o.side !== s.side && o.targetId === s.id) ? 1.1 : s.lightOn ? 0.12 : 0;
+      if (v.m.well && s.landing) { rt.position.z -= s.landing.low; v.m.well.root.visible = mp < 3 || !!s.landing.spec.ramp; v.m.well.pose(s.landing); }
       const br = v.boat && breaks(v.m.assets.hull.sail!, dive), k = (br ? br.hull : clamp(1 - dive / 6, 0, 1)) * (s.sunk ? clamp(1 - sk / 30, 0, 1) : 1), vs = Math.abs(s.spd), wk = this.q.wakes && px > 14; v.kel.visible = wk && k > 0 && vs > 2.5; v.skirt.visible = this.q.wakes && k > 0 && px > 30;
-      if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = this.mpp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1) * (1 - 0.6 * smooth(4.5, 9, sea)); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
+      if (v.kel.visible) { const m = (v.kel.material as THREE.ShaderMaterial).uniforms, len = s.cls.L * 5.5; m.v.value = vs; m.len.value = len; m.B.value = s.cls.B; m.L.value = s.cls.L; m.light.value.copy(this.lightC); m.curve.value = -(s.rudder / (s.cls.turn / 2)) * 0.9; m.mpp.value = mp; m.k.value = k * clamp(1 - Math.abs(s.rudder) * 0.4, 0, 1) * (1 - 0.6 * smooth(4.5, 9, sea)); v.kel.position.set(rt.position.x + Math.sin(s.hdg) * s.cls.L * 0.47, rt.position.y + Math.cos(s.hdg) * s.cls.L * 0.47, 0); v.kel.rotation.z = rt.rotation.z; }
       if (v.skirt.visible) { const m = (v.skirt.material as THREE.ShaderMaterial).uniforms; m.v.value = vs * (1 + 0.3 * clamp(mo.bow / 3, -1, 1)); m.B.value = s.cls.B; m.time.value = w.t % 4000; m.light.value.copy(this.lightC); m.k.value = k; m.sea.value = clamp(sea / 9, 0, 1); v.skirt.position.set(rt.position.x, rt.position.y, 0); v.skirt.rotation.z = rt.rotation.z; }
       v.wake.mesh.visible = this.q.wakes && px > 8; v.wake.mat.uniforms.light.value.copy(this.lightC); v.wake.update(s.x + Math.sin(s.hdg) * s.spd * this.lag, s.y + Math.cos(s.hdg) * s.spd * this.lag, s.hdg, vs, w.t, s.cls.B, s.cls.L, this.x, this.y, s.sunk ? 0 : br ? br.hull : 1);
       if (v.boat && br) this.sail(v.boat, br, s, v, vs, w.t, simDt, px, wk);
       this.weather(v, s, mo.bow, simDt, px, k, foils);
-      if (v.m.rig && s.rig) { v.m.rig.root.visible = this.mpp < 4; if (v.m.rig.root.visible) v.m.sail(s.rig, simDt, Math.hypot(...felt(blow, w.weather.dir, s.hdg, s.spd))); }
-      const F = v.m.flags; F.root.visible = this.mpp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
+      if (v.m.rig && s.rig) { v.m.rig.root.visible = mp < 4; if (v.m.rig.root.visible) v.m.sail(s.rig, simDt, Math.hypot(...felt(blow, w.weather.dir, s.hdg, s.spd))); }
+      const F = v.m.flags; F.root.visible = mp < 1.3 && dive < 0.5 && !s.sunk && this.hangarOf !== s.id; if (F.root.visible && simDt > 0) F.blow(dt, ...felt(blow, w.weather.dir, s.hdg, s.spd));
       if (simDt > 0) this.screws(v, s, simDt); if (simDt > 0) this.shipSmoke(v, s, simDt, wx, wy, dive);
     }
-    simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.lines.update(w, seen, simDt); this.salvos.update(w, seen, simDt); this.falling(simDt); this.bursts(w, simDt);
-    const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
+    simDt = this.second ? 0 : step; this.land.update(w, simDt); this.air.update(w, seenAir, simDt); this.lines.update(w, seen, simDt); this.salvos.update(w, seen, simDt); this.shots.update(w, !!eye, (id) => { const s = w.ships[id]; return !s || seen(s); }); this.falling(simDt); this.bursts(w, simDt);
+    const o = this.ovMat.uniforms, fx = this.q.weatherFx; o.time.value = this.time; o.rain.value = fx ? w.weather.rain : 0; o.snow.value = fx ? w.weather.snow : 0; o.fog.value = eye ? 0 : w.weather.fog; o.mpp.value = this.mpp; o.size.value.set(W, H); o.wind.value.set(wx * 0.12, wy * 0.12); o.light.value.copy(this.lightC); const fr = (v: number) => v - Math.floor(v); o.off.value.set(fr((this.x - wx * w.t) / 2100), fr((this.y - wy * w.t) / 2100));
     o.bolt.value *= Math.exp(-dt * 9); if (w.weather.kind === 'storm' && Math.random() < dt * 0.05) o.bolt.value = 0.8;
     this.glare *= Math.exp(-dt * 0.9); if (this.glare > 0.02) o.bolt.value = Math.max(o.bolt.value, this.glare);
     this.overlay.visible = w.weather.fog + w.weather.rain + w.weather.snow > 0.01 || o.bolt.value > 0.01;
     this.flash.intensity *= Math.exp(-dt * 11);
     this.parts.mat.uniforms.light.value.copy(this.lightC).multiplyScalar(1.25); this.parts.mat.uniforms.sun.value.set(dir.x, dir.y); this.parts.update(simDt, wx, wy, this.x, this.y); this.parts.mesh.visible = this.mpp < 40;
-    this.r.render(this.scene, this.cam);
+    this.r.render(this.scene, eye ? this.cam3 : this.cam);
   }
 
   /** Spray thrown aside when the bow comes down on a sea, and green water run in over the forecastle. */
@@ -189,23 +213,23 @@ export class View {
   }
   private shipSmoke(v: Vis, s: Ship, dt: number, wx: number, wy: number, dive: number) {
     if (dive > 2) return; const sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), at = (lx: number, ly: number) => ({ x: s.x + lx * sn - ly * cs, y: s.y + lx * cs + ly * sn });
-    if (!s.sunk && !s.out && s.fuel !== 0 && this.mpp < 12) v.smokeAcc = funnelSmoke(this.parts, s.cls, v.m.assets.hull.funnels, at, v.smokeAcc, dt, { run: s.spd / (s.cls.speed * 0.5144), ask: s.throttle, over: Math.hypot(wx - sn * s.spd, wy - cs * s.spd), vx: sn * s.spd, vy: cs * s.spd, mpp: this.mpp, rich: clamp(this.q.particles / 2800, 0.4, 1.3) });
-    if (s.fires.length && this.mpp < 40) this.burning(v, s, dt, at, wx, wy);
-    if (s.smokeOn && Math.random() < dt * 5) { const p = at(-s.cls.L * 0.3, 0); this.parts.add(PK.SMOKE, p.x, p.y, 6, 80 + Math.random() * 50, 70 + Math.random() * 50, [0.75, 0.75, 0.74], 0.85, { drag: 0.5 }); }
+    if (!s.sunk && !s.out && s.fuel !== 0 && this.near(s.x, s.y) < 12) v.smokeAcc = funnelSmoke(this.parts, s.cls, v.m.assets.hull.funnels, at, v.smokeAcc, dt, { run: s.spd / (s.cls.speed * 0.5144), ask: s.throttle, over: Math.hypot(wx - sn * s.spd, wy - cs * s.spd), vx: sn * s.spd, vy: cs * s.spd, mpp: this.near(s.x, s.y), rich: clamp(this.q.particles / 2800, 0.4, 1.3) });
+    if (s.fires.length && this.near(s.x, s.y) < 40) this.burning(v, s, dt, at, wx, wy);
+    if (s.smokeOn && Math.random() < dt * 5) { const p = at(-s.cls.L * 0.3, 0); this.parts.add(PK.SMOKE, p.x, p.y, 6, 80 + Math.random() * 50, 70 + Math.random() * 50, [0.75, 0.75, 0.74], 0.85, { drag: 0.5, z: 8, vz: 0.6 }); }
   }
 
   /** Flames and smoke where it burns. A fire below shows as smoke out of the openings nearest to it, and a glow. */
   private burning(v: Vis, s: Ship, dt: number, at: (x: number, y: number) => { x: number; y: number }, wx: number, wy: number) {
-    const P = this.parts, R = Math.random, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), fl = { vx: sn * s.spd + wx * 0.25, vy: cs * s.spd + wy * 0.25 }, sm = { vx: sn * s.spd * 0.7 + wx * 0.2, vy: cs * s.spd * 0.7 + wy * 0.2, drag: 0.7 }, far = clamp(1.6 / this.mpp, 0.35, 1);
+    const P = this.parts, R = Math.random, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), fl = { vx: sn * s.spd + wx * 0.25, vy: cs * s.spd + wy * 0.25 }, sm = { vx: sn * s.spd * 0.7 + wx * 0.2, vy: cs * s.spd * 0.7 + wy * 0.2, drag: 0.7 }, far = clamp(1.6 / this.near(s.x, s.y), 0.35, 1), lift = { vz: 0, z: 0 }; Object.assign(fl, lift); Object.assign(sm, lift);
     s.fires.forEach((f) => {
       const n = (k: number) => { const e = k * dt * far; return Math.min(4, Math.floor(e) + (R() < e % 1 ? 1 : 0)); }, open = f.deck === 'open', r = 0.9 + f.size * 1.5; let x = f.x, y = f.y;
-      if (!open) [x, y] = vent(s, f.x, f.y);
+      if (!open) [x, y] = vent(s, f.x, f.y); { const z = hullAt(s.cls, clamp(x, -s.cls.L * 0.49, s.cls.L * 0.49)).z + (open ? 0.6 : 2.5); Object.assign(fl, { z, vz: 2.5 }); Object.assign(sm, { z: z + 1, vz: 3.2 }); P.base = z; }
       if (open) for (let k = n(7 + f.size * 5); k > 0; k--) { const a = R() * 6.28, q = Math.sqrt(R()) * r, p = at(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.7); P.add(PK.FIRE, p.x, p.y, 0.5 + r * 0.22, (0.7 + r * 0.55) * (0.8 + R() * 0.6), 0.35 + R() * 0.5, [1, 1, 1], 0.95, fl); }
       else if (f.size > 0.4) { for (let k = n(1.5 + f.size * 1.5); k > 0; k--) { const p = at(x + (R() - 0.5) * 3, y + (R() - 0.5)); P.add(PK.FIRE, p.x, p.y, 0.4, 0.7 + f.size * 0.4 * R(), 0.3 + R() * 0.3, [1, 0.9, 0.8], 0.75, fl); } }
       if (R() < dt * 9 * far) { const p = at(x, y); P.add(PK.FLASH, p.x, p.y, r * (open ? 3 : 1.8), r * (open ? 3.4 : 2.2), 0.3, [1, 0.42, 0.12], (open ? 0.2 : 0.16) * Math.min(1, 0.4 + f.size * 0.5), { vx: sn * s.spd, vy: cs * s.spd }); }
       // Oil and petrol burn black; paint, mattresses and doused fires smoke gray.
       const g = open && f.size > 0.8 ? 0.035 : f.size > 0.8 ? 0.06 : 0.17, e = n((open ? 1.4 : 2) + f.size * 1.6); for (let k = 0; k < e; k++) { const a = R() * 6.28, q = R() * r * 0.8, p = at(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.6); P.add(PK.SMOKE, p.x, p.y, 0.8 + r * 0.5, (4 + r * 3.4) * (0.8 + R() * 0.7), 6 + f.size * 4 + R() * 7, [g, g * 0.95, g * 0.91], Math.min(0.62, 0.32 + f.size * 0.16), sm); }
-    });
+    }); P.base = 0;
   }
 
   /** Shot-down aircraft trail smoke until they hit the water. */
@@ -214,7 +238,7 @@ export class View {
     if (dt <= 0 || this.mpp > 16) return; const P = this.parts, R = Math.random; let n = 0;
     for (const p of w.tracers) { if (p.cal < 57 || p.z1 === undefined || p.t1 > w.t || p.t1 <= w.t - dt || !this.onScreen(p.x1, p.y1, 100) || n++ > 60) continue; const z = drawZ(Math.max(20, p.z1)), k = p.cal / 127; P.add(PK.FLASH, p.x1, p.y1, 2 + k * 3, 5 + k * 5, 0.12, [1, 0.78, 0.45], 0.9, { z }); for (let i = 0; i < 3; i++) P.add(PK.SMOKE, p.x1 + (R() - 0.5) * 4, p.y1 + (R() - 0.5) * 4, 1.6 + k * 1.5, 6 + k * 5 + R() * 4, 9 + R() * 8, [0.1, 0.1, 0.105], 0.65, { z, drag: 1 }); }
   }
-  private falling(dt: number) { if (dt <= 0) return; const P = this.parts; for (const q of this.wrecks) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z -= (20 + q.t * 14) * dt; if (this.mpp < 12) { P.add(PK.SMOKE, q.x, q.y, 2, 10 + Math.random() * 8, 9 + Math.random() * 6, [0.07, 0.065, 0.06], 0.6, { drag: 0.8 }); P.add(PK.FIRE, q.x, q.y, 1.6, 3, 0.3, [1, 1, 1], 0.9); } if (q.z <= 0) { P.add(PK.SPLASH, q.x, q.y, 3, 11, 3, [0.93, 0.97, 1], 1); P.add(PK.FOAM, q.x, q.y, 5, 16, 40, [0.65, 0.74, 0.76], 0.8); } } this.wrecks = this.wrecks.filter((q) => q.z > 0); }
+  private falling(dt: number) { if (dt <= 0) return; const P = this.parts; for (const q of this.wrecks) { q.t += dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z -= (20 + q.t * 14) * dt; if (this.mpp < 12) { P.add(PK.SMOKE, q.x, q.y, 2, 10 + Math.random() * 8, 9 + Math.random() * 6, [0.07, 0.065, 0.06], 0.6, { drag: 0.8, z: q.z }); P.add(PK.FIRE, q.x, q.y, 1.6, 3, 0.3, [1, 1, 1], 0.9, { z: q.z }); } if (q.z <= 0) { P.add(PK.SPLASH, q.x, q.y, 3, 11, 3, [0.93, 0.97, 1], 1); P.add(PK.FOAM, q.x, q.y, 5, 16, 40, [0.65, 0.74, 0.76], 0.8); } } this.wrecks = this.wrecks.filter((q) => q.z > 0); }
 
   private nuke(x: number, y: number, z: number, kt: number) {
     const P = this.parts, R = Math.random, c = Math.cbrt(kt), f = 75 * Math.pow(kt, 0.4), under = z < 0, warm: [number, number, number] = [0.5, 0.42, 0.36], white: [number, number, number] = [0.9, 0.9, 0.9];
@@ -228,6 +252,10 @@ export class View {
 
   /** Turn simulation events into effects. */
   effect(e: Ev, w: World, wx = 0, wy = 0) {
+    // Seen from the side everything has its height: the muzzle, the deck where a shell strikes, the burst in the sky.
+    const zs = 'ship' in e && w.ships[e.ship] ? w.ships[e.ship] : null; this.parts.base = !this.eye ? 0 : e.k === 'muzzle' ? e.z + 1 + (e.gun.cal / 1000) * 50 * Math.sin(e.elev * DEG) * 0.8 : e.k === 'hit' ? Math.max(3, e.z) : e.k === 'explode' ? (e.dry || zs ? 7 : 1) : e.k === 'mlaunch' || e.k === 'rocket' ? (zs && !(e.k === 'mlaunch' && e.sub) ? hullAt(zs.cls, 0).z + 4 : 1) : e.k === 'flak' || e.k === 'airkill' ? Math.max(1, e.z) : e.k === 'chaff' ? 60 : e.k === 'dirt' || e.k === 'craft' ? 2 : e.k === 'takeoff' ? 12 : 0; this.draw(e, w, wx, wy); this.parts.base = 0;
+  }
+  private draw(e: Ev, w: World, wx: number, wy: number) {
     const P = this.parts, R = Math.random, mpp = 'x' in e ? this.near(e.x, e.y) : this.mpp;
     if (e.k === 'muzzle' && e.gun.rocket) {
       // Those fired at the shore and at ships are drawn by the rocket layer; one sent up at aircraft leaves a trail here.

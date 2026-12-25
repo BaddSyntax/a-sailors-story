@@ -3,6 +3,7 @@ import type { Rigging } from '../sim/rigging.ts';
 import { vent } from '../sim/fires.ts';
 import type { Ship } from '../sim/world.ts';
 import * as THREE from 'three';
+import { HAZE, HAZE_GLSL, HAZE_MIX } from './haze.ts';
 import { HatchLayer } from './hatchlayer.ts';
 import { buildHull } from './hulls.ts';
 import type { HullModel } from './hulls.ts';
@@ -45,10 +46,10 @@ const FOUR = `vec3 merdc(vec3 p,float s){vec2 u=vec2(p.x+p.z*.35,p.y*.9+p.z*.75+
 export function shipMaterial(u: ShipUniforms) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, transparent: true, side: THREE.DoubleSide, /* else every ship is drawn twice, by two programs */ forceSinglePass: true });
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, u);
+    Object.assign(s.uniforms, u, HAZE);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;uniform float uDry;`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\nvK=kind;vO=position;vON=normal;vec4 lp=vec4(position,1.);vec3 ln=normal;\n#ifdef USE_INSTANCING\nlp=instanceMatrix*lp;ln=mat3(instanceMatrix)*ln;\n#endif\nvL=lp.xyz;vLN=ln;vWZ=(modelMatrix*lp).z;if(uDry>.5&&lp.z>0.)vWZ=max(vWZ,.01);`);
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uWash,uWashB;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[12],uCutB[12];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}${FOUR}`)
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HAZE_GLSL}uniform sampler2D uAO;uniform vec4 uAORect;uniform vec3 uWater;uniform float uWaterFx,uLit,uWet,uChar,uSnow;uniform vec4 uWash,uWashB;uniform vec4 uBurn[16];uniform int uBurns;uniform vec3 uCutA[12],uCutB[12];uniform int uCuts;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;${NOISE}${FOUR}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
       for(int i=0;i<12;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
       int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));
@@ -81,7 +82,7 @@ export function shipMaterial(u: ShipUniforms) {
       diffuseColor.rgb=c;`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.28,uWet*up);`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*uLit*vec3(1.,.97,.88);`)
-      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\nif(uWaterFx>.5&&vWZ<0.){float d=-vWZ;gl_FragColor.rgb=mix(uWater,gl_FragColor.rgb*vec3(.55,.85,.9),exp(-d*.42));gl_FragColor.a=exp(-d*.17);}`);
+      .replace('#include <opaque_fragment>', `#include <opaque_fragment>\nif(uWaterFx>.5&&vWZ<0.){float d=-vWZ,sk=.17;if(!isOrthographic){d/=max(.05,abs((vec4(normalize(vViewPosition),0.)*viewMatrix).z));sk=.5;}gl_FragColor.rgb=mix(uWater,gl_FragColor.rgb*vec3(.55,.85,.9),exp(-d*.42));gl_FragColor.a=exp(-d*sk);}${HAZE_MIX}`);
   };
   return m;
 }

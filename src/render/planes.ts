@@ -3,6 +3,7 @@ import { roundsOf } from './rounds.ts';
 import { BOMBS } from '../sim/planedefs.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import * as THREE from 'three';
+import { HAZE, HAZE_GLSL, HAZE_MIX } from './haze.ts';
 import { Geo } from './geo.ts';
 import { HEAVY } from './planes_heavy.ts';
 import { JETS, jet } from './planes_jets.ts';
@@ -27,9 +28,9 @@ export type { Mark, St, Sec } from './planes_base.ts';
 export function planeMaterial() {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.08, side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // Glass lets half the samples of a pixel through, which needs no sorting.
   m.onBeforeCompile = (s) => {
-    s.uniforms.uCamo = { value: camoTable() }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
+    s.uniforms.uCamo = { value: camoTable() }; Object.assign(s.uniforms, HAZE); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
-      varying float vK;varying vec3 vP;varying vec3 vPN;float ph(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+      ${HAZE_GLSL}varying float vK;varying vec3 vP;varying vec3 vPN;float ph(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+vec2(1,1)),f.x),f.y);}
       ${camoGLSL()}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -37,7 +38,7 @@ export function planeMaterial() {
       diffuseColor.rgb*=mix(1.,mix(.72,1.,l),n*.8)*(.9+.2*ph(floor(q)))*(.84+.32*pn(vP.xy*vec2(.35,1.6)));
       float soot=smoothstep(.45,.9,pn(vec2(vP.x*.25,vP.y*3.)))*smoothstep(1.,-5.,vP.x)*smoothstep(1.8,.2,abs(vP.y));diffuseColor.rgb*=1.-.3*soot;}`)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nif(vK>9.5&&vK<99.){roughnessFactor=.12;}')
-      .replace('#include <opaque_fragment>', 'if(vK>9.5&&vK<99.)diffuseColor.a=.5;\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'if(vK>9.5&&vK<99.)diffuseColor.a=.5;\n#include <opaque_fragment>\n' + HAZE_MIX);
   }; return m;
 }
 /** Height of the body axis above the deck for aircraft that bring their own wheels. */

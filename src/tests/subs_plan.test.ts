@@ -26,6 +26,6 @@ test('minelaying boats sow a field under water as well as on top, and stop when 
 test('every one of them can fire every kind of weapon she carries', () => {
   for (const id of Object.keys(SUBPLANS)) SHIPS[id].batteries.forEach((def, i) => {
     const k = WEAPONS[SHIPS[id].mounts[def.mounts[0]].w], m = SHIPS[id].mounts[def.mounts[0]], w = sea(id, { depth: k.kind === 'gun' || /^(ssn3|regulus|r11fm|r13)/.test(k.id) || (k.kind === 'msl' && k.launcher !== 'tube' && !/tube|sub/i.test(k.name) && m.z > 0) ? 0 : 12 }), s = w.ships[0], b = s.bats[i], a = (m.face * Math.PI) / 180 + 0.1, r = k.kind === 'gun' ? 1500 : k.kind === 'msl' ? Math.max(12000, k.min * 1.5) : k.kind === 'torp' ? Math.min(2000, k.range * 0.8) : 2000; s.orderDepth = s.depth;
-    const ammo = def.mounts.reduce((q, j) => q + s.mounts[j].ammo, 0); b.aim = { x: Math.sin(a) * r, y: Math.cos(a) * r }; if (k.kind === 'msl' && k.only) b.ammo = 'N'; for (let t = 0; t < 40; t++) { w.fire(s, i); run(w, 1); } assert.ok(def.mounts.reduce((q, j) => q + s.mounts[j].ammo, 0) < ammo, `${id}: ${def.id} (${k.id}) did not fire`);
+    const ammo = def.mounts.reduce((q, j) => q + s.mounts[j].ammo, 0); b.aim = { x: Math.sin(a) * r, y: Math.cos(a) * r }; if ((k.kind === 'msl' || k.kind === 'torp') && k.only) b.ammo = 'N'; for (let t = 0; t < 40; t++) { w.fire(s, i); run(w, 1); } assert.ok(def.mounts.reduce((q, j) => q + s.mounts[j].ammo, 0) < ammo, `${id}: ${def.id} (${k.id}) did not fire`);
   });
 });

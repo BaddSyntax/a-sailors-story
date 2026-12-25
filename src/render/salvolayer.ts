@@ -29,7 +29,7 @@ export class SalvoLayer {
       // Seen from far up a rocket is thinner than a pixel, so it is drawn larger, the more so the farther off.
       const l = hot ? 1.8 : 1.1, k = Math.max(1, (v.mpp * (hot ? 9 : 4)) / l), f = Math.max(1, (v.mpp * 2.2) / 0.24); o.position.set(x - v.x, y - v.y, z); o.rotation.set(0, -Math.atan2(climb(c), Math.max(8, sp)) * 0.8, Math.atan2(c.vy, c.vx)); o.scale.set(k, Math.min(f, k), Math.min(f, k)); o.updateMatrix(); m.setMatrixAt(m.count++, o.matrix);
       if (simDt <= 0 || !hot) continue; const n = (this.puff.get(c) ?? 0) + sp * simDt, gap = Math.max(4, v.mpp * 5); let d = n; const s = Math.max(0.9, v.mpp * 1.3), lit = t < BURN;
-      while (d > gap) { d -= gap; const b = d / Math.max(1, sp); P.add(PK.SMOKE, x - c.vx * b, y - c.vy * b, s * 0.5, s * (lit ? 3.6 : 1.8), lit ? 4 + Math.random() * 3 : 1.4, [0.86, 0.86, 0.85], lit ? 0.42 : 0.17, { drag: 0.8 }); } this.puff.set(c, d);
+      while (d > gap) { d -= gap; const b = d / Math.max(1, sp); P.add(PK.SMOKE, x - c.vx * b, y - c.vy * b, s * 0.5, s * (lit ? 3.6 : 1.8), lit ? 4 + Math.random() * 3 : 1.4, [0.86, 0.86, 0.85], lit ? 0.42 : 0.17, { drag: 0.8, z }); } this.puff.set(c, d);
       if (lit) { const b = Math.max(1.2, v.mpp * 2.6); P.add(PK.FLASH, x - c.vx / Math.max(1, sp) * 1.4, y - c.vy / Math.max(1, sp) * 1.4, b, b * 1.2, 0.07, [1, 0.72, 0.36], 0.95); }
     }
     // Rockets for the shore and against ships: the same, from the launcher's rails to where the shell of a gun would fall.
@@ -38,7 +38,7 @@ export class SalvoLayer {
       const m = this.mesh(p.gun.id); if (m.count >= MAX) continue; const vx = (p.x1 - p.x0) / T, vy = (p.y1 - p.y0) / T, sp = Math.hypot(vx, vy), l = 1.2, k = Math.max(1, (v.mpp * 8) / l), f = Math.max(1, (v.mpp * 2) / p.gun.cal * 1000);
       o.position.set(x - v.x, y - v.y, drawZ(6 + 4.9 * T * T * u * (1 - u))); o.rotation.set(0, -Math.atan2(9.81 * (T / 2 - t), Math.max(8, sp)) * 0.8, Math.atan2(vy, vx)); o.scale.set(k, Math.min(f, k), Math.min(f, k)); o.updateMatrix(); m.setMatrixAt(m.count++, o.matrix);
       if (simDt <= 0) continue; const lit = t < BURN, gap = Math.max(5, v.mpp * 6), s = Math.max(0.9, v.mpp * 1.3), first = !this.puffs.has(p); let d = (this.puffs.get(p) ?? 0) + (first ? Math.min(t * sp, gap * 6) : sp * simDt); if (first) this.away(p.x0, p.y0, vx / sp, vy / sp);
-      for (let n = 0; d > gap; n++) { d -= gap; if (n > 30) { d = 0; break; } if (!lit) continue; const b = d / Math.max(1, sp); P.add(PK.SMOKE, x - vx * b, y - vy * b, s * 0.5, s * 3.4, 3 + Math.random() * 3, [0.86, 0.86, 0.85], 0.38, { drag: 0.8 }); } this.puffs.set(p, d);
+      for (let n = 0; d > gap; n++) { d -= gap; if (n > 30) { d = 0; break; } if (!lit) continue; const b = d / Math.max(1, sp); P.add(PK.SMOKE, x - vx * b, y - vy * b, s * 0.5, s * 3.4, 3 + Math.random() * 3, [0.86, 0.86, 0.85], 0.38, { drag: 0.8, z: o.position.z }); } this.puffs.set(p, d);
       if (lit) { const b = Math.max(1.2, v.mpp * 2.6); P.add(PK.FLASH, x - (vx / sp) * 1.2, y - (vy / sp) * 1.2, b, b * 1.2, 0.07, [1, 0.72, 0.36], 0.95); }
     }
     for (const m of this.map.values()) m.instanceMatrix.needsUpdate = true;
