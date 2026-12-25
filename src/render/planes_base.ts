@@ -36,11 +36,15 @@ export function loft(g: Geo, st: St[], col: (x: number, up: number) => V3, o: { 
   if (o.cap) for (const r of [rows[0], rows[rows.length - 1]]) { const m = r.reduce((a, q): V3 => [a[0] + q[0] / seg, a[1] + q[1] / seg, a[2] + q[2] / seg], [0, 0, 0] as V3), dir = r === rows[0] ? 1 : -1; for (let i = 0; i < seg; i++) { const a = r[i], b = r[(i + 1) % seg]; if (dir * (rows[0][0][0] - rows[rows.length - 1][0][0]) > 0) g.tri(m, a, b, o.cap, K.DARK); else g.tri(m, b, a, o.cap, K.DARK); } }
 }
 const CH: [number, number][] = [[0, 0], [0.03, 0.42], [0.12, 0.78], [0.35, 1], [0.71, 0.55], [0.735, 0.5], [1, 0.04]];
+/** For tools/looseair.mjs: when this is a list, every surface notes its innermost rib and the triangles it is made of. */
+export const ROOTS: { log: { a: V3; b: V3; t: number; up: V3; from: number; to: number; g: Geo }[] | null } = { log: null };
 /** Aerofoil surface: rounded leading edge, sharp trailing edge and a hinge line for the flaps. `up` is the thickness direction. */
 export function foil(g: Geo, secs: { a: V3; b: V3; t: number; up?: V3 }[], up: V3, top: V3, low: V3, hinge = true, lead?: V3) {
+  const from0 = g.p.length;
   const rows = secs.map((s) => { const u = s.up ?? up, at = (f: number, h: number): V3 => [0, 1, 2].map((i) => s.a[i] + (s.b[i] - s.a[i]) * f + u[i] * s.t * 0.5 * h) as V3; return [...CH.map(([f, h]) => at(f, h)), ...CH.slice(1).reverse().map(([f, h]) => at(f, -h * 0.7))]; });
   g.skin(rows, (_, k) => { const upper = k < 6, seg = upper ? k : 12 - k, c = upper ? top : low; return hinge && seg === 4 ? shade(c, 0.45) : seg === 0 ? lead ?? shade(c, 1.12) : seg === 5 ? shade(c, 0.94) : c; }, K.CANVAS);
   const e = rows[rows.length - 1]; for (let k = 1; k < e.length - 1; k++) g.tri(e[0], e[k], e[k + 1], top, K.CANVAS);
+  if (ROOTS.log) ROOTS.log.push({ a: secs[0].a, b: secs[0].b, t: secs[0].t, up: secs[0].up ?? up, from: from0, to: g.p.length, g });
 }
 /** Spanwise interpolation, used to cut a wing at its fold. */
 export const cutAt = (w: Sec[], y: number): Sec => { for (let i = 0; i < w.length - 1; i++) if (y <= w[i + 1][2]) { const f = (y - w[i][2]) / (w[i + 1][2] - w[i][2]); return w[i].map((v, j) => v + (w[i + 1][j] - v) * f) as Sec; } return w[w.length - 1]; };
@@ -94,13 +98,19 @@ export const SIDE = (p: V3): P2 => [p[0], p[2]], TOP = (p: V3): P2 => [p[0], p[1
 export const round = (b: Skin) => (p: V3): P2 => { const [, w, t, z, n, yc] = b.at(p[0]), Y = (p[1] - yc) / (w || 1e-6), Z = (p[2] - (t + z) / 2) / ((t - z) / 2 || 1e-6), a = Math.atan2(Math.sign(Z) * Math.pow(Math.abs(Z), n / 2), Math.sign(Y) * Math.pow(Math.abs(Y), n / 2)); return [p[0], a < -1.5708 ? a + 6.28319 : a]; };
 const TOL = 4e-4, near = (d: number) => (Math.abs(d) < TOL ? 0 : d);
 interface Vx { p: V3; n: V3; q: P2 }
+/** A window outline with its corners cut back by `r` metres, each turned in two steps. */
+export const rounded = (q: P2[], r: number): P2[] => q.flatMap((p, i) => { const a = q[(i + 3) % 4], b = q[(i + 1) % 4], to = (v: P2): P2 => { const l = Math.hypot(v[0] - p[0], v[1] - p[1]) || 1; return [p[0] + ((v[0] - p[0]) / l) * r, p[1] + ((v[1] - p[1]) / l) * r]; }, u = to(a), v = to(b); return [u, [(u[0] + v[0]) * 0.355 + p[0] * 0.29, (u[1] + v[1]) * 0.355 + p[1] * 0.29], v] as P2[]; });
+/** Glass of windows in the side of a body, a little lighter than that of cockpits, for there is only darkness behind it. */
+const PORT = hex(0x3a4b54);
 /**
+ * Side windows (seen with SIDE) get rounded corners, `corner` as a share of the shorter edge, and a frame in a darker shade of the paint round them; black squares looked like stickers.
  * Cut a window out of a skin: the part of `g` inside the convex outline `poly` becomes glass that lies exactly in the surface
  * (or is taken away with `cut`). Everything drawn in `g` before the call counts as skin, so give a body its own Geo, glaze it, then add it.
  * s: 1 port only, -1 starboard only. ok: which triangles may be cut, by their middle. rim: half width of the seal or frame round the pane.
  */
-export function glaze(g: Geo, map: (p: V3) => P2, poly: P2[], o: { s?: number; ok?: (m: V3) => boolean; cut?: boolean; col?: V3; rim?: number; rimCol?: V3; /** set with `round`: leaves alone what crosses the belly line */ seam?: boolean } = {}) {
-  let area = 0; const N = poly.length; for (let i = 0; i < N; i++) { const a = poly[i], b = poly[(i + 1) % N]; area += a[0] * b[1] - b[0] * a[1]; } const pl = area < 0 ? [...poly].reverse() : poly, t = new Geo(), glass = o.col ?? GLASS, rim = o.rim ?? 0.014, rc = o.rimCol ?? DK;
+export function glaze(g: Geo, map: (p: V3) => P2, poly: P2[], o: { s?: number; ok?: (m: V3) => boolean; cut?: boolean; col?: V3; rim?: number; rimCol?: V3; /** set with `round`: leaves alone what crosses the belly line */ seam?: boolean; corner?: number } = {}) {
+  const flank = map === SIDE && !o.cut; if (flank && poly.length === 4) { const e = poly.map((p, i) => Math.hypot(p[0] - poly[(i + 1) % 4][0], p[1] - poly[(i + 1) % 4][1])), c = o.corner ?? 0.26; if (c && Math.min(...e) > 0.08) poly = rounded(poly, Math.min(...e) * c); }
+  let area = 0; const N = poly.length; for (let i = 0; i < N; i++) { const a = poly[i], b = poly[(i + 1) % N]; area += a[0] * b[1] - b[0] * a[1]; } const pl = area < 0 ? [...poly].reverse() : poly, t = new Geo(), glass = o.col ?? (flank ? PORT : GLASS), rim = o.rim ?? (flank ? 0.017 : 0.014);
   const E = pl.map((a, i) => { const b = pl[(i + 1) % N], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return (q: P2) => ((b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])) / l; }), v3 = (l: number[], i: number): V3 => [l[i], l[i + 1], l[i + 2]];
   const fan = (l: Vx[], c: V3, k: number) => { for (let i = 1; i < l.length - 1; i++) { const a = l[0].p, b = l[i].p, d = l[i + 1].p, x = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], y = [d[0] - a[0], d[1] - a[1], d[2] - a[2]]; if (Math.hypot(x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]) > 2e-6) t.tri(a, b, d, c, k, l[0].n, l[i].n, l[i + 1].n); } };
   for (let i = 0; i < g.p.length; i += 9) {
@@ -109,7 +119,7 @@ export function glaze(g: Geo, map: (p: V3) => P2, poly: P2[], o: { s?: number; o
     let inside = V; const out: Vx[][] = [];
     for (const e of E) { const a: Vx[] = [], b: Vx[] = []; inside.forEach((u, j) => { const w = inside[(j + 1) % inside.length], du = near(e(u.q)), dw = near(e(w.q)); if (!du) { a.push(u); b.push(u); return; } (du > 0 ? a : b).push(u); if (du * dw < 0) { const f = du / (du - dw), mix = (x: number[], y: number[]) => x.map((z, r) => z + (y[r] - z) * f), x: Vx = { p: mix(u.p, w.p) as V3, n: mix(u.n, w.n) as V3, q: mix(u.q, w.q) as P2 }; a.push(x); b.push(x); } }); if (inside.some((u) => near(e(u.q)) < 0)) out.push(b); inside = a; if (a.length < 3 || !a.some((u) => near(e(u.q)) > 0)) { inside = []; break; } }
     if (inside.length < 3) { whole(); continue; } for (const l of out) fan(l, c, k); if (!o.cut) fan(inside, glass, K.GLASS);
-    if (rim > 0) inside.forEach((u, j) => { const w = inside[(j + 1) % inside.length]; if (!E.some((e) => !near(e(u.q)) && !near(e(w.q)))) return; const d = [w.p[0] - u.p[0], w.p[1] - u.p[1], w.p[2] - u.p[2]], l = Math.hypot(...d); if (l < 0.004) return; const x = [u.n[1] * d[2] - u.n[2] * d[1], u.n[2] * d[0] - u.n[0] * d[2], u.n[0] * d[1] - u.n[1] * d[0]], P = (v: Vx, h: number): V3 => [0, 1, 2].map((r) => v.p[r] + v.n[r] * 0.008 + (x[r] / l) * h) as V3; t.quad(P(u, -rim), P(w, -rim), P(w, rim), P(u, rim), rc, K.CANVAS); });
+    if (rim > 0) inside.forEach((u, j) => { const w = inside[(j + 1) % inside.length]; if (!E.some((e) => !near(e(u.q)) && !near(e(w.q)))) return; const d = [w.p[0] - u.p[0], w.p[1] - u.p[1], w.p[2] - u.p[2]], l = Math.hypot(...d); if (l < 0.004) return; const x = [u.n[1] * d[2] - u.n[2] * d[1], u.n[2] * d[0] - u.n[0] * d[2], u.n[0] * d[1] - u.n[1] * d[0]], P = (v: Vx, h: number): V3 => [0, 1, 2].map((r) => v.p[r] + v.n[r] * 0.008 + (x[r] / l) * h) as V3; t.quad(P(u, -rim), P(w, -rim), P(w, rim), P(u, rim), o.rimCol ?? (flank ? shade(c, 0.6) : DK), K.CANVAS); });
   }
   g.p = t.p; g.n = t.n; g.c = t.c; g.k = t.k;
 }

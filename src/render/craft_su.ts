@@ -2,7 +2,7 @@ import { bubble, crown, hood, register, tip } from './airframe.ts';
 import { K } from './geo.ts';
 import type { Geo } from './geo.ts';
 import type { Craft, Ctx, Fin, Paint } from './airframe.ts';
-import { lay } from './airmarks.ts';
+import { DRESS, lay } from './airmarks.ts';
 import type { Sec, St } from './planes_base.ts';
 
 /** Soviet and Russian aircraft. */
@@ -19,8 +19,10 @@ export const railed = (x: number, y: number, z: number, l = 2.9, r = 0.085, col 
 export const cap = (l: [number, number, number, number, number?][]): St[] => l.map(([x, w, t, s, q]): St => [x, w, t, 2 * s - t - 0.02, q ?? 2.2]);
 
 /** Soviet aircraft wear the star on the fin: put it there, sized to fit, on every type that has a fin and does not say otherwise. */
+/** Air forces that put their marking on the fin as well; the others have stripes there. */
+const FINNED = new Set<string>(['red', 'russia', 'none', 'china', 'nkorea', 'poland', 'czech', 'slovakia', 'ddr', 'yugo', 'bulgaria', 'belarus', 'kazakhstan']);
 export const starred = <T extends Record<string, Craft>>(all: T, skip = ''): T => { for (const [id, o] of Object.entries(all) as [string, Craft][]) { const f = o.fins?.[0], old = o.extra, m = /red|russia/.test(o.mark) ? o.mark : /red|russia/.test(o.markSide ?? '') ? o.markSide! : undefined; if (!f || !m || o.rotor || skip.split(' ').includes(id)) continue; const q = f.pts, z0 = q[0][0], z = z0 + (q[q.length - 1][0] - z0) * 0.56; let i = 0; while (q[i + 1][0] < z) i++; const k = (z - q[i][0]) / (q[i + 1][0] - q[i][0]), at = (j: 1 | 2) => q[i][j] + (q[i + 1][j] - q[i][j]) * k, r = Math.min(0.75, (at(2) - at(1)) * 0.24), cx = at(1) + (at(2) - at(1)) * 0.5, tn = Math.tan(((f.cant ?? 0) * Math.PI) / 180), th = (h: number) => { let n = 0; while (n < q.length - 2 && q[n + 1][0] < h) n++; const w = (h - q[n][0]) / (q[n + 1][0] - q[n][0]); return (q[n][3] ?? 0.16) + ((q[n + 1][3] ?? 0.16) - (q[n][3] ?? 0.16)) * w; };
-  o.extra = (g, c, s) => { old?.(g, c, s); for (const e of f.y ? [1, -1] : [1]) for (const d of [1, -1]) lay(g, m, r, [0, d, 0], (u, v, h) => [c.X(cx) - d * v, e * ((f.y ?? 0) + (z + u - z0) * tn) + d * (th(z + u) * (e * d > 0 || !e ? 0.44 : 0.36) + h + 0.008), z + u]); }; } return all; };
+  o.extra = (g, c, s) => { old?.(g, c, s); if (DRESS.as && !FINNED.has(DRESS.as)) return; for (const e of f.y ? [1, -1] : [1]) for (const d of [1, -1]) lay(g, m, r, [0, d, 0], (u, v, h) => [c.X(cx) - d * v, e * ((f.y ?? 0) + (z + u - z0) * tn) + d * (th(z + u) * (e * d > 0 || !e ? 0.44 : 0.36) + h + 0.008), z + u]); }; } return all; };
 
 /** Everything the Su-27 family shares: blended centre body, two separate engine nacelles, fins on the outer booms and the sting between the jet pipes. */
 export interface Flank { paint: Paint; mark: Craft['mark']; canard?: boolean; two?: boolean; naval?: boolean; thrust?: boolean; sting?: number; fins?: Fin[]; text?: Craft['text']; stores?: Shot[]; nose?: number; irst?: number; body?: St[]; canopy?: Craft['canopy']; badge?: [number, number]; probe?: Craft['probe']; vent?: boolean; more?: Craft['more']; gear?: Craft['gear']; extra?: Craft['extra'] }
@@ -86,12 +88,12 @@ const fence = (g: Geo, c: Ctx, l: [number, number, number, number][], h = 0.15) 
 /** Barrel fuselage with a nose intake and a plate down the middle of it, as on the early MiGs. */
 const mouth = (r: number, x = 0): NonNullable<Craft['duct']> => [{ one: true, wall: 0.93, st: [[x, r * 0.82, r * 0.82, -r * 0.82], [x + 0.35, r * 0.92, r * 0.92, -r * 0.92], [x + 0.95, r, r, -r]] }];
 /** Su-7 and Su-17: the same tube of a fuselage, two wings. */
-export const fitter = (o: { paint: Paint; mark: Craft['mark']; swing: boolean; text?: Craft['text']; stores: Shot[] }): Craft => ({
+export const fitter = (o: { paint: Paint; mark: Craft['mark']; swing: boolean; /** thin spine and no scoop at the fin, as on the first ones */ slim?: boolean; text?: Craft['text']; stores: Shot[] }): Craft => ({
   n: 9.0, paint: o.paint, mark: o.mark, badge: o.swing ? [5.3, 0.42] : [3.4, 0.42], text: o.text, probe: [[0, 0.3, 0.3, 2.6]],
   body: [[2.95, 0.68, 0.56, -0.76], [4, 0.76, 0.68, -0.8], [5.5, 0.79, 0.78, -0.82], [8, 0.8, 0.82, -0.82], [11, 0.8, 0.82, -0.82], [14, 0.78, 0.8, -0.8], [16, 0.72, 0.74, -0.7], [17, 0.62, 0.64, -0.6]], noz: [[16.95, 17.75, 0, 0.02, 0.58]],
   duct: [{ one: true, wall: 0.93, st: [[2.05, 0.54, 0.4, -0.68], [2.4, 0.6, 0.46, -0.73], [3.0, 0.69, 0.57, -0.77]] }],
-  more: [{ st: [[1.55, 0.02, -0.12, -0.16], [2.05, 0.17, 0.03, -0.31], [2.8, 0.3, 0.16, -0.44]], col: 0x3f5c48 }, { st: o.swing ? [[5.6, 0.37, 1.36, 0.5, 2.3], [7, 0.38, 1.36, 0.5, 2.3], [9, 0.36, 1.29, 0.5, 2.3], [13, 0.26, 1.14, 0.5], [15.6, 0.1, 0.86, 0.5]] : [[5.9, 0.14, 0.9, 0.6], [7, 0.18, 0.88, 0.6], [12, 0.16, 0.88, 0.6], [15.4, 0.1, 0.82, 0.5]] }],
-  canopy: o.swing ? [{ st: cap([[3.72, 0.1, 0.71, 0.68], [4.15, 0.33, 0.92, 0.7], [4.6, 0.41, 1.17, 0.72], [5.1, 0.43, 1.39, 0.73], [5.7, 0.42, 1.4, 0.75], [6.6, 0.36, 1.39, 0.85], [7.6, 0.26, 1.34, 0.9]]), frames: [4.6], solid: [[5.72, 8]], rail: 0.06, seats: [[5.27, 0]] }] : [{ st: cap([[3.55, 0.1, 0.65, 0.62], [3.95, 0.32, 0.87, 0.64], [4.35, 0.4, 1.05, 0.66], [4.95, 0.42, 1.15, 0.68], [5.6, 0.38, 1.08, 0.7], [6.3, 0.26, 0.95, 0.74], [7.0, 0.12, 0.87, 0.78]]), frames: [4.32], solid: [[5.6, 8]], rail: 0.06 }],
+  more: [{ st: [[1.55, 0.02, -0.12, -0.16], [2.05, 0.17, 0.03, -0.31], [2.8, 0.3, 0.16, -0.44]], col: 0x3f5c48 }, { st: o.swing && !o.slim ? [[5.6, 0.37, 1.36, 0.5, 2.3], [7, 0.38, 1.36, 0.5, 2.3], [9, 0.36, 1.29, 0.5, 2.3], [13, 0.26, 1.14, 0.5], [15.6, 0.1, 0.86, 0.5]] : [[5.9, 0.14, 0.9, 0.6], [7, 0.18, 0.88, 0.6], [12, 0.16, 0.88, 0.6], [15.4, 0.1, 0.82, 0.5]] }],
+  canopy: o.swing ? [{ st: cap([[3.72, 0.1, 0.71, 0.68], [4.15, 0.33, 0.92, 0.7], [4.6, 0.41, 1.17, 0.72], [5.1, 0.43, 1.39, 0.73], [5.7, 0.42, 1.4, 0.75], ...(o.slim ? [[6.8, 0.28, 1.2, 0.8], [8.4, 0.12, 0.98, 0.84]] : [[6.6, 0.36, 1.39, 0.85], [7.6, 0.26, 1.34, 0.9]]) as [number, number, number, number][]]), frames: [4.6], solid: [[5.72, 9]], rail: 0.06, seats: [[5.27, 0]] }] : [{ st: cap([[3.55, 0.1, 0.65, 0.62], [3.95, 0.32, 0.87, 0.64], [4.35, 0.4, 1.05, 0.66], [4.95, 0.42, 1.15, 0.68], [5.6, 0.38, 1.08, 0.7], [6.3, 0.26, 0.95, 0.74], [7.0, 0.12, 0.87, 0.78]]), frames: [4.32], solid: [[5.6, 8]], rail: 0.06 }],
   wing: o.swing ? [[6.6, 12.3, 0.6, -0.1, 0.4], [7.4, 12.3, 1.1, -0.1, 0.38], [8.45, 12.3, 1.66, -0.11, 0.33], [8.6, 13.1, 1.74, -0.11, 0.32], [10.05, 13.8, 2.42, -0.13, 0.26], [10.7, 13.85, 2.6, -0.13, 0.24], [10.85, 13.2, 2.72, -0.13, 0.22], [12.93, 14.05, 6.2, -0.22, 0.1], [13.4, 14.2, 6.84, -0.24, 0.04]] : [[6.2, 12.35, 0.6, -0.1, 0.42], [6.95, 12.35, 1.0, -0.1, 0.4], [8.15, 12.62, 1.6, -0.12, 0.34], [13.65, 15.55, 4.4, -0.26, 0.12], [14.15, 15.7, 4.65, -0.27, 0.05]],
   ...(o.swing ? { pivot: { x: 11.3, y: 2.6, a: 33, cut: 2.72 } } : {}),
   tail: [[14.6, 17.6, 0.6, -0.12, 0.2], [17.35, 18.42, 2.1, -0.12, 0.08], [17.7, 18.5, 2.45, -0.12, 0.04]],
@@ -100,7 +102,7 @@ export const fitter = (o: { paint: Paint; mark: Craft['mark']; swing: boolean; t
   extra: (g, c) => {
     c.hull([[17.2, 0.02, -0.1, -0.14, 2, 2.42], [17.6, 0.06, -0.06, -0.18, 2, 2.42], [18.5, 0.05, -0.07, -0.17, 2, 2.42]], undefined, true); c.surf([[2.05, 2.4, 0.42, 0, 0.02], [2.05, 2.4, 0.5, 0, 0.02]]);
     for (const [y, l] of (o.swing ? [[2.55, 1.1], [1.75, 0.5]] : [[4.0, 0.9], [2.4, 0.5]]) as [number, number][]) { const x0 = o.swing ? 8.2 + (y - 1.7) * 2.1 : 8.0 + (y - 1.6) * 1.95; for (const s of [1, -1]) for (const q of [1, -1]) { const a = c.P(x0, s * y, -0.1), b = c.P(x0 + 0.5, s * y, 0.12 + l * 0.12), d = c.P(13.3, s * y, 0.05 + l * 0.12), e = c.P(13.4, s * y, -0.15); if (q > 0) g.quad(a, e, d, b, c.top, K.CANVAS); else g.quad(b, d, e, a, c.top, K.CANVAS); } }
-    c.tube([9.3, 0.55, -0.12], [7.0, 0.98, -0.08], 0.05, 0.04, 0x2b2f31, true); if (o.swing) c.hull([[12.6, 0.1, 1.42, 1.1, 2.4], [13.4, 0.13, 1.46, 1.0, 2.4], [15.2, 0.04, 1.3, 1.0]], undefined);
+    c.tube([9.3, 0.55, -0.12], [7.0, 0.98, -0.08], 0.05, 0.04, 0x2b2f31, true); if (o.swing && !o.slim) c.hull([[12.6, 0.1, 1.42, 1.1, 2.4], [13.4, 0.13, 1.46, 1.0, 2.4], [15.2, 0.04, 1.3, 1.0]], undefined);
   },
 });
 /** Tu-16 and the Chinese H-6: engines in the wing roots, wheels folding into pods behind the wing. */
@@ -141,7 +143,7 @@ const helix = (o: { paint: Paint; nose: St[]; w?: number; glaze: NonNullable<Cra
 }; };
 /** Mi-8 and Mi-14: the same engines, gearbox, five-bladed rotor and tail boom. */
 export const TAILFLOAT = (c: Ctx) => { c.hull([[15.65, 0.04, 0.0, -0.06, 2.4], [15.85, 0.22, 0.02, -0.12, 2.6], [16.4, 0.2, 0.02, -0.12, 2.6], [16.65, 0.04, 0.02, -0.04, 2.4]]); c.tube([16.1, 0, 0.0], [16.05, 0, 1.0], 0.045, 0.045); c.tube([16.0, 0, 0.0], [15.5, 0, 0.95], 0.035, 0.035); };
-const hip = (o: { paint: Paint; mark: Craft['mark']; body: St[]; glaze: NonNullable<Craft['glaze']>; ports: Craft['ports']; panes?: Craft['panes']; text: Craft['text']; more?: Craft['more']; wing?: Sec[]; stores?: Shot[]; left?: boolean; gear: Craft['gear']; extra?: Craft['extra'] }): Craft => ({
+export const hip = (o: { paint: Paint; mark: Craft['mark']; body: St[]; glaze: NonNullable<Craft['glaze']>; ports: Craft['ports']; panes?: Craft['panes']; text: Craft['text']; more?: Craft['more']; wing?: Sec[]; stores?: Shot[]; left?: boolean; gear: Craft['gear']; extra?: Craft['extra'] }): Craft => ({
   n: 9.1, paint: o.paint, mark: o.mark, side: [12.6, 1.03, 0.3], text: o.text, glaze: o.glaze, ports: o.ports, panes: o.panes, wing: o.wing ?? [], stores: o.stores, body: o.body,
   more: [{ st: [[2.4, 0.4, 1.5, 0.9, 2.6], [3.0, 0.72, 1.76, 0.9, 2.8], [4.1, 0.78, 1.88, 0.9, 2.7], [4.5, 0.78, 2.18, 0.9, 2.6], [6.5, 0.72, 2.2, 0.9, 2.5], [7.3, 0.6, 1.98, 0.9, 2.4], [8.1, 0.5, 1.6, 0.9, 2.2], [9.6, 0.44, 1.52, 0.8, 2.1], [11.2, 0.42, 1.46, 0.6, 2.1]] }, ...(o.more ?? [])],
   duct: [{ wall: 0.84, st: [[2.3, 0.28, 1.6, 1.04, 2, 0.4], [2.65, 0.33, 1.7, 1.02, 2, 0.41], [3.6, 0.28, 1.72, 1.08, 2, 0.42]] }],
@@ -343,7 +345,7 @@ export const SOVIET = register(starred({
     extra: (_g, c) => { const pod = (x: number, y: number, z: number, b: boolean) => { c.hull([[x, 0.04, z + 0.04, z - 0.04, 2, y], [x + 0.6, 0.26, z + 0.28, z - 0.28, 2, y], [x + 3.6, 0.3, z + 0.32, z - 0.3, 2, y], [x + 5.0, 0.22, z + 0.22, z - 0.22, 2, y]], 0x8e9799, b); c.tube([x - 0.1, y, z + 0.1], [x - 0.02, y, z + 0.1], 0.2, 0.24, 0x3a4042, b); c.tube([x + 5, y, z], [x + 5.5, y, z], 0.17, 0.24, 0x3a4042, b); }; pod(20.4, 16.4, 0.95, true); c.box(21.8, 16.4, 1.2, 2.2, 0.16, 0.65, 0xb6bcbd, true); pod(29.5, 2.85, -0.2, false); c.box(31, 2.4, -0.4, 2.0, 0.5, 0.26, 0xb6bcbd); c.hull([[37.0, 0.08, 10.08, 9.78], [38.2, 0.4, 10.35, 9.5], [42.5, 0.42, 10.34, 9.5], [46.2, 0.08, 10.05, 9.8]]); c.hull([[33.5, 0.1, 2.5, 2.2], [35, 0.2, 2.6, 2.2], [38, 0.1, 2.5, 2.1]]); },
   },
   m4: {
-    n: 23.5, paint: { top: 0xb0b6b7, low: 0xb4babb }, mark: 'red', badge: [19.5, 1.2], text: [['30', 11.2, 0.1, 1.1, 0x2f4c86]], probe: [[-2.9, 0, 0.75, 5.7]],
+    n: 23.5, paint: { top: 0xb0b6b7, low: 0xb4babb }, mark: 'red', badge: [19.5, 1.2], text: [['30', 12.3, 0.1, 1.1, 0x2f4c86]], probe: [[-2.9, 0, 0.75, 5.7]],
     body: [[0, 0.1, -0.28, -0.5], [0.6, 0.62, 0.16, -1.05], [2, 1.12, 0.62, -1.5], [3.5, 1.42, 0.98, -1.68], [3.65, 1.43, 1.04, -1.69], [4.5, 1.54, 1.5, -1.72], [5.4, 1.64, 1.7, -1.74], [7, 1.72, 1.8, -1.75], [9, 1.74, 1.86, -1.76], [14, 1.75, 1.82, -1.76], [26, 1.74, 1.78, -1.74], [33, 1.55, 1.76, -1.5], [40, 1.1, 1.62, -0.8], [45, 0.68, 1.4, -0.1], [47.3, 0.48, 1.14, 0.1]],
     canopy: [], panes: [[4.68, 5.2, 0.82, 1.26, 1], [1.7, 2.3, -0.2, 0.2, 1], [8.0, 8.5, 0.4, 0.8, 2, 1.4]],
     duct: [{ rake: 0.2, wall: 0.93, st: [[14.6, 1.25, 0.8, -1.0, 3.4, 2.75], [16.5, 1.34, 0.96, -1.1, 3, 2.8], [21, 1.36, 0.9, -1.1, 2.8, 2.8], [25.4, 1.16, 0.6, -0.8, 2.6, 2.75]] }], noz: [[25.1, 26.8, 2.12, -0.1, 0.56, true], [25.1, 26.8, 3.36, -0.12, 0.56, true]],
@@ -351,7 +353,7 @@ export const SOVIET = register(starred({
     fins: [{ pts: [[1.5, 32.8, 44.8, 0.4], [2.2, 36.2, 45.0, 0.46], [9.3, 43.2, 46.8, 0.24], [9.8, 43.75, 46.9, 0.1]] }], turrets: [{ x: 47.4, z: 0.2, r: 0.36, dir: -1, h: 0.5, col: 0x6c7476 }, { x: 10.6, z: 1.8, r: 0.5, dir: -1, h: 0.2, col: 0x8e9799 }],
     more: [{ st: [[29.2, 0.05, -0.36, -0.5, 2, 26.3], [30.6, 0.42, 0.0, -0.86, 2, 26.3], [33.4, 0.42, 0.0, -0.86, 2, 26.3], [35.6, 0.05, -0.36, -0.5, 2, 26.3]], both: true }],
     gear: { h: 3.8, main: [33.0, 26.3, 0.3, 2, 1, 26.3, -0.5], more: [[11.6, 0.36, 0.62, 1, 2, 0.3, -1.5], [29.5, 0.36, 0.62, 1, 2, 0.3, -1.4]] },
-    extra: (g, c) => { c.hull([[46.4, 0.2, 1.4, 0.9], [46.9, 0.5, 1.6, 0.9, 2.3], [47.8, 0.46, 1.4, 0.7, 2.3], [48.6, 0.16, 0.95, 0.6]], 0x2b3a42); c.tube([21.5, 0, -1.7], [22.4, 0, -2.0], 0.1, 0.1, 0x5d6467); c.hull([[21.8, 0.1, -1.7, -1.9], [22.6, 0.34, -1.6, -2.06], [24.6, 0.34, -1.6, -2.06], [25.6, 0.1, -1.7, -1.86]], 0x8e9799); fence(g, c, [[21.2, 28.0, 12, 0.25], [25.6, 30.4, 18, 0.03]], 0.25); }, glaze: [[3.6, 4.55, 34, 146, 1, 6]], ports: [[6.0, 0.1, 0.42, 1, 1]],
+    extra: (g, c) => { c.hull([[46.4, 0.2, 1.4, 0.9], [46.9, 0.5, 1.6, 0.9, 2.3], [47.8, 0.46, 1.4, 0.7, 2.3], [48.6, 0.16, 0.95, 0.6]], 0x2b3a42); c.tube([21.5, 0, -1.7], [22.4, 0, -2.0], 0.1, 0.1, 0x5d6467); c.hull([[21.8, 0.1, -1.7, -1.9], [22.6, 0.34, -1.6, -2.06], [24.6, 0.34, -1.6, -2.06], [25.6, 0.1, -1.7, -1.86]], 0x8e9799); fence(g, c, [[21.2, 28.0, 12, 0.25], [25.6, 30.4, 18, 0.03]], 0.25); }, glaze: [[3.6, 4.55, 34, 146, 1, 6]], ports: [[6.0, 0.1, 0.28, 1, 1]],
   },
   an12: {
     n: 15.8, paint: { top: 0x9ca5a8, low: 0xb0b8ba }, mark: 'red', badge: [14, 0.9], side: [22, 0.4, 0.8], text: [['19', 7.6, 0.6, 0.9, 0xa8262a]],
@@ -465,7 +467,7 @@ export const SOVIET = register(starred({
     gear: { h: 2.3, main: [4.3, 2.6, 0.5, 1, 1, 2.6, -0.7], tail: [12.4, 0.24] }, mast: [[2.55, 0.88, 0.85, 13.1, 2.9]], extra: (g, c) => { void g; c.hull([[3.3, 0.06, -1.1, -1.22], [3.45, 0.2, -0.96, -1.36], [3.7, 0.225, -0.935, -1.385], [7.2, 0.225, -0.935, -1.385], [8.5, 0.07, -1.09, -1.23]], 0x5b6264); c.box(8.0, 0, -1.55, 0.6, 0.03, 0.78, 0x5b6264); c.box(8.0, 0, -1.175, 0.6, 0.78, 0.03, 0x5b6264); for (const x of [4.4, 6.4]) c.box(x, 0, -1.0, 0.16, 0.4, 0.2, 0x4b5939); },
   },
   mbr2: {
-    n: 6.1, paint: { top: 0x4a5a45, mid: 0x4a5a45, low: 0x8fb0c2, line: -0.1 }, ...WAR, badge: [7.0, 0.68], side: [8.7, 0.1, 0.5], text: [['7', 3.7, 0.24, 0.7, 0xd2d4d0]],
+    n: 6.1, paint: { top: 0x4a5a45, mid: 0x4a5a45, low: 0x8fb0c2, line: -0.1 }, ...WAR, badge: [7.0, 0.68], side: [8.7, 0.1, 0.5], text: [['7', 4.8, 0.24, 0.7, 0xd2d4d0]],
     body: [[0, 0.16, 0.42, 0.05], [0.12, 0.4, 0.56, -0.3], [0.5, 0.56, 0.66, -0.6, 2.2], [1.1, 0.7, 0.7, -0.84, 2.4], [2.1, 0.8, 0.74, -1.02, 2.5], [4.2, 0.86, 0.86, -1.15, 2.6], [5.2, 0.86, 0.87, -1.19, 2.6], [5.3, 0.85, 0.87, -0.99, 2.6], [7.4, 0.7, 0.86, -0.87, 2.5], [9.3, 0.55, 0.85, -0.7, 2.4], [9.45, 0.54, 0.85, -0.56, 2.3], [10.8, 0.4, 0.84, -0.27, 2.2], [12.5, 0.18, 0.66, 0.12], [13.4, 0.05, 0.48, 0.34]],
     canopy: [{ st: hood(2.18, 2.55, 3.35, 4.3, 0.5, 1.1, 0.72, 0.86), frames: [2.32, 2.55, 2.95, 3.35], rail: 0.12, solid: [[3.36, 5]] }], turrets: [{ x: 1.0, z: 0.64, r: 0.4, dir: 1, guns: 1, h: 0.3 }, { x: 8.5, z: 0.76, r: 0.5, dir: -1, guns: 1, h: 0.56 }],
     wing: [[3.35, 7.1, 0.6, 0.55, 0.52], [3.4, 6.65, 1.6, 0.62, 0.48], [3.75, 6.2, 6.9, 0.98, 0.28], ...tip(3.86, 6.0, 8.2, 1.07, 0.2, 9.5, 0.6, 1.14)], tail: [[11.45, 13.1, 0.05, 1.86, 0.16], ...tip(11.55, 13.1, 2.4, 1.86, 0.1, 2.95, 0.5)], fins: [{ pts: [[0.7, 10.7, 13.42, 0.16], [1.1, 11.1, 13.45, 0.16], [2.0, 11.65, 13.3, 0.14], [2.8, 12.15, 13.02, 0.1], [3.2, 12.5, 12.78, 0.06]] }],
