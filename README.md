@@ -41,6 +41,7 @@ Open `game/index.html` in a browser. The whole game is in that one file.
 
     npm install
     npm run dev         # live version at http://localhost:5173
+    npm run play        # the built game at http://localhost:4173, with the Fiction units
     npm test            # simulation tests
     npm run typecheck
     npm run build       # writes game/index.html
