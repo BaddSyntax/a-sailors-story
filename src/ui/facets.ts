@@ -88,7 +88,7 @@ export const FACETS: Record<string, Facet[]> = {
   Ships: [
     { key: 'arms', label: 'Any weapons', opts: ARM_OPTS, of: shipArms }, { key: 'air', label: 'Any aircraft', opts: AIR, of: shipAir }, { key: 'size', label: 'Any size', opts: tons.opts, of: (id) => [tons.at(SHIPS[id].std)] },
     { key: 'speed', label: 'Any speed', opts: pace.opts, of: (id) => [pace.at(Math.max(SHIPS[id].speed, SHIPS[id].subSpeed ?? 0))] }, { key: 'power', label: 'Any engines', opts: POWER, of: (id) => [powerOf(SHIPS[id])] }, { key: 'armor', label: 'Any armor', opts: mm.opts, of: (id) => [mm.at(SHIPS[id].belt)] },
-    { key: 'batch', label: 'With or without flights', opts: ['Has flights or batches'], of: (id) => (batchOf(SHIPS[id]) ? ['Has flights or batches'] : []) }, { key: 'fate', label: 'Real and hypothetical', opts: REAL, of: (id) => fate(shipFate(id)) },
+    { key: 'batch', label: 'With or without flights', opts: ['Has flights or batches'], of: (id) => (batchOf(SHIPS[id]) ? ['Has flights or batches'] : []) }, { key: 'fate', label: 'Real and hypothetical', opts: [...REAL, 'From fiction'], of: (id) => fate(shipFate(id)) },
   ],
   Aircraft: [
     { key: 'arms', label: 'Any weapons', opts: PLOAD, of: (id) => planeArms(PLANES[id]) }, { key: 'base', label: 'Any base', opts: BASE, of: (id) => planeBase(PLANES[id]) }, { key: 'power', label: 'Any engines', opts: Object.values(JET), of: (id) => [JET[PLANES[id].kind]] },

@@ -161,11 +161,13 @@ export class View {
   private weather(v: Vis, s: Ship, up: number, dt: number, px: number, k: number, foils: number) {
     const b = v.stem, u = v.m.u.uWash.value, c = s.cls; if (k < 0.5 || s.sunk || foils > 0.5) { u.z = 0; return; } const hit = b.step(dt, up, v.free, s.spd, c.L); v.wash = (v.wash + dt) % 4000;
     const show = clamp(b.level / 0.35, 0, 1); u.set(c.L * 0.5 - b.run, v.free, show, v.wash); if (show > 0) v.m.u.uWashB.value.set(c.L * 0.5 - b.tail, (hullAt(c, c.L * 0.22).z - v.free) / (c.L * 0.24), c.L * 0.46, b.level); if (hit < 0.06 || this.mpp > 3 || px < 60) return;
-    const P = this.parts, R = Math.random, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), w = clamp(c.B * 0.055, 0.35, 1.6), n = Math.round((6 + hit * 34) * clamp(this.q.particles / 2200, 0.45, 1.3) * clamp(1.4 / this.mpp, 0.4, 1)), white: [number, number, number] = [0.4, 0.42, 0.42];
+    const P = this.parts, R = Math.random, sn = Math.sin(s.hdg), cs = Math.cos(s.hdg), w = clamp(c.B * 0.055, 0.35, 1.6), n = Math.round((6 + hit * 34 + Math.max(0, hit - 1) * 40) * clamp(this.q.particles / 2200, 0.45, 1.3) * clamp(1.4 / this.mpp, 0.4, 1)), white: [number, number, number] = [0.4, 0.42, 0.42];
     for (const side of [1, -1]) for (let i = 0; i < n; i++) {
-      const f = R(), lx = c.L * (0.48 - f * 0.09), ly = side * (hullAt(c, lx, true).hb + 0.4), out = side * (1.5 + 6 * hit * (0.3 + R())), on = s.spd * (0.6 + 0.35 * R()), x = s.x + lx * sn - ly * cs, y = s.y + lx * cs + ly * sn, V = { vx: on * sn - out * cs, vy: on * cs + out * sn, drag: 1.1 };
-      if (i % 4) P.add(PK.SMOKE, x, y, w * 0.8, w * (1.8 + 5 * hit * R()), 1 + R() * 1.3 + hit * 0.9, white, 0.45 + 0.35 * hit, V); else P.add(PK.SPLASH, x, y, w * 0.4, w * (0.9 + 1.3 * hit), 0.8 + R() * 0.6, white, 0.35, V);
+      const f = R(), lx = c.L * (0.48 - f * 0.09), ly = side * (hullAt(c, lx, true).hb + 0.4), out = side * (1.5 + 8 * hit * (0.3 + R())), on = s.spd * (0.6 + 0.35 * R()), x = s.x + lx * sn - ly * cs, y = s.y + lx * cs + ly * sn, V = { vx: on * sn - out * cs, vy: on * cs + out * sn, drag: 1.1 };
+      if (i % 4) P.add(PK.SMOKE, x, y, w * 0.8, w * (1.8 + 6.5 * hit * R()), 1 + R() * 1.3 + hit * 0.9, white, 0.45 + 0.35 * hit, V); else P.add(PK.SPLASH, x, y, w * 0.4, w * (0.9 + 1.3 * hit), 0.8 + R() * 0.6, white, 0.35, V);
     }
+    // Driven under: the whole forecastle goes white, and the cloud blows back over the ship.
+    if (hit > 0.95) for (let i = 0; i < n; i++) { const lx = c.L * (0.5 - R() * 0.1), ly = (R() - 0.5) * 2 * hullAt(c, lx, true).hb, on = s.spd * (0.5 + 0.3 * R()); P.add(i % 3 ? PK.SMOKE : PK.SPLASH, s.x + lx * sn - ly * cs, s.y + lx * cs + ly * sn, w * 1.2, w * (3 + 4 * R()) * hit, 1.4 + R() * 1.4, white, 0.55, { vx: on * sn, vy: on * cs, drag: 0.6 }); }
     for (const side of [1, -1]) P.add(PK.FOAM, s.x + c.L * 0.4 * sn - side * c.B * 0.42 * cs, s.y + c.L * 0.4 * cs + side * c.B * 0.42 * sn, w * 1.5, w * (3 + 4 * hit), 5 + 5 * hit, [0.72, 0.8, 0.82], 0.6);
   }
 

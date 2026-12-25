@@ -7,7 +7,7 @@ import { breaks, SCOPE_DEPTH } from '../render/boatwaves.ts';
 import { kelvinMaterial, skirtMaterial, WakeRibbon } from '../render/sea.ts';
 import { openScope, scopesOf, screensOf } from '../ui/sensors.ts';
 
-const boats = Object.values(SHIPS).filter((c) => c.maxDepth);
+const boats = Object.values(SHIPS).filter((c) => c.type === 'SS');
 
 test('water is laid down before solid things, so it never shows on an aircraft', () => {
   const t = new THREE.Texture(); for (const m of [kelvinMaterial(t), skirtMaterial(t), new WakeRibbon(t).mat]) { assert.equal(m.transparent, false); assert.equal(m.blending, THREE.CustomBlending); assert.equal(m.depthWrite, false); assert.equal(m.blendSrcAlpha, THREE.OneFactor); }

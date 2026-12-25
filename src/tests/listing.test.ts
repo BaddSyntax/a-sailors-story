@@ -13,5 +13,5 @@ test('American ships run by hull number, the rest by name', () => {
 });
 test('American ships built since 1920 have their numbers', () => { const no = all.filter((c) => c.nation === 'USA' && c.year >= 1920 && /^USS /.test(c.name) && !hullNo(c) && !/\d/.test(c.name)); assert.deepEqual(no.map((c) => c.id), []); });
 test('units that never served are in the game and say so', () => {
-  const l = listed(); for (const id of l.ships) { assert.ok(SHIPS[id], id); assert.match(listName(SHIPS[id]), /, (never built|never finished|prototype only)$/); } for (const id of l.planes) assert.ok(PLANES[id], id); assert.equal(shipFate('iowa'), undefined);
+  const l = listed(); for (const id of l.ships) { assert.ok(SHIPS[id], id); assert.match(listName(SHIPS[id]), /, (never built|never finished|prototype only|from fiction)$/); } for (const id of l.planes) assert.ok(PLANES[id], id); assert.equal(shipFate('iowa'), undefined);
 });

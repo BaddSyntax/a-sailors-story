@@ -9,12 +9,12 @@ import { mountModel } from '../render/mounts.ts';
 type Pts = number[]; const Q = 0.25, DEG = Math.PI / 180;
 /** Points spread over the triangles of a ship, only where a mount stands: every triangle is first held against a grid of the places that matter. */
 function gather(p: ArrayLike<number>, d: number, use: Uint8Array): Float32Array {
-  let out = new Float32Array(1 << 16), k = 0; const cell = (v: number) => Math.max(0, Math.min(399, Math.floor(v) + 200)), wide = (v: number) => Math.max(0, Math.min(99, Math.floor(v) + 50));
+  let out = new Float32Array(1 << 16), k = 0; const cell = (v: number) => Math.max(0, Math.min(519, Math.floor(v) + 260)), wide = (v: number) => Math.max(0, Math.min(179, Math.floor(v) + 90));
   for (let i = 0; i < p.length; i += 9) {
     const ax = p[i], ay = p[i + 1], az = p[i + 2], ux = p[i + 3] - ax, uy = p[i + 4] - ay, uz = p[i + 5] - az, vx = p[i + 6] - ax, vy = p[i + 7] - ay, vz = p[i + 8] - az;
-    const x0 = cell(Math.min(ax, ax + ux, ax + vx)), x1 = cell(Math.max(ax, ax + ux, ax + vx)), y0 = wide(Math.min(ay, ay + uy, ay + vy)), y1 = wide(Math.max(ay, ay + uy, ay + vy)); let hit = false; for (let a = x0; a <= x1 && !hit; a++) for (let b = y0; b <= y1; b++) if (use[a * 100 + b]) { hit = true; break; } if (!hit) continue;
+    const x0 = cell(Math.min(ax, ax + ux, ax + vx)), x1 = cell(Math.max(ax, ax + ux, ax + vx)), y0 = wide(Math.min(ay, ay + uy, ay + vy)), y1 = wide(Math.max(ay, ay + uy, ay + vy)); let hit = false; for (let a = x0; a <= x1 && !hit; a++) for (let b = y0; b <= y1; b++) if (use[a * 180 + b]) { hit = true; break; } if (!hit) continue;
     const n = Math.max(1, Math.ceil(Math.hypot(ux, uy, uz) / d)), m = Math.max(1, Math.ceil(Math.hypot(vx, vy, vz) / d)), big = (n + 1) * (m + 1) * 3; if (k + big > out.length) { const o = new Float32Array(Math.max(out.length * 2, k + big)); o.set(out); out = o; }
-    for (let a = 0; a <= n; a++) { const s = a / n; for (let b = 0; b <= m; b++) { const t = b / m; if (s + t > 1.0001) break; const x = ax + ux * s + vx * t, y = ay + uy * s + vy * t; if (!use[cell(x) * 100 + wide(y)]) continue; out[k] = x; out[k + 1] = y; out[k + 2] = az + uz * s + vz * t; k += 3; } }
+    for (let a = 0; a <= n; a++) { const s = a / n; for (let b = 0; b <= m; b++) { const t = b / m; if (s + t > 1.0001) break; const x = ax + ux * s + vx * t, y = ay + uy * s + vy * t; if (!use[cell(x) * 180 + wide(y)]) continue; out[k] = x; out[k + 1] = y; out[k + 2] = az + uz * s + vz * t; k += 3; } }
   }
   return out.subarray(0, k);
 }
@@ -50,12 +50,12 @@ const vox = (x: number, y: number, z: number) => `${Math.round(x * 2)},${Math.ro
 /** With `quick`, mounts are looked at as they lie at rest, not trained. */
 export function fits(c: ShipClass, quick = false): Fit[] {
   const h = buildHull(c), out: Fit[] = [], ms = c.mounts.map((m, i) => ({ m, i, b: m.z > 0 && !isCase(m.w) ? body(m.w, h.paint) : null })).filter((q) => q.b?.pts.length) as { m: MountDef; i: number; b: Body }[];
-  const use = new Uint8Array(40000); for (const { m, b } of ms) { const r = (quick ? b.r : Math.max(b.r, b.gr)) + 0.5; for (let i = Math.floor(m.x - r); i <= Math.floor(m.x + r); i++) for (let j = Math.floor(m.y - r); j <= Math.floor(m.y + r); j++) if (Math.abs(i) < 200 && Math.abs(j) < 50) use[(i + 200) * 100 + j + 50] = 1; }
+  const use = new Uint8Array(520 * 180); for (const { m, b } of ms) { const r = (quick ? b.r : Math.max(b.r, b.gr)) + 0.5; for (let i = Math.floor(m.x - r); i <= Math.floor(m.x + r); i++) for (let j = Math.floor(m.y - r); j <= Math.floor(m.y + r); j++) if (Math.abs(i) < 260 && Math.abs(j) < 90) use[(i + 260) * 180 + j + 90] = 1; }
   const parts = [gather(h.geo.p, 0.3, use)]; for (const s of h.spins) { if (s.kind === 'prop') continue; const a = s.kind === 'search' ? 0 : s.rest - s.face, ca = Math.cos(a), sa = Math.sin(a), g = spread(s.g.p, 0.3), o = new Float32Array(g.length); for (let i = 0; i < g.length; i += 3) { o[i] = s.x + g[i] * ca - g[i + 1] * sa; o[i + 1] = s.y + g[i] * sa + g[i + 1] * ca; o[i + 2] = s.z + g[i + 2]; } parts.push(o); }
   // Sorted into squares of 2 m, so that each mount reads only what stands near it.
-  const NX = 200, NY = 50, sq = (x: number, y: number) => (Math.floor(x / 2) + 100) * NY + Math.floor(y / 2) + 25, from = new Uint32Array(NX * NY + 1); for (const p of parts) for (let i = 0; i < p.length; i += 3) from[sq(p[i], p[i + 1]) + 1]++; for (let i = 0; i < NX * NY; i++) from[i + 1] += from[i];
+  const NX = 260, NY = 90, sq = (x: number, y: number) => (Math.floor(x / 2) + 130) * NY + Math.floor(y / 2) + 45, from = new Uint32Array(NX * NY + 1); for (const p of parts) for (let i = 0; i < p.length; i += 3) from[sq(p[i], p[i + 1]) + 1]++; for (let i = 0; i < NX * NY; i++) from[i + 1] += from[i];
   const pts = new Float32Array(from[NX * NY] * 3), put = from.slice(); for (const p of parts) for (let i = 0; i < p.length; i += 3) { const k = put[sq(p[i], p[i + 1])]++ * 3; pts[k] = p[i]; pts[k + 1] = p[i + 1]; pts[k + 2] = p[i + 2]; }
-  const around = (x: number, y: number, r: number, z0: number, z1: number) => { const o: Pts = [], rr = r * r; for (let i = Math.floor((x - r) / 2); i <= Math.floor((x + r) / 2); i++) for (let j = Math.floor((y - r) / 2); j <= Math.floor((y + r) / 2); j++) { const c = (i + 100) * NY + j + 25; for (let k = from[c] * 3, e = from[c + 1] * 3; k < e; k += 3) { const z = pts[k + 2]; if (z <= z0 || z >= z1) continue; const u = pts[k] - x, v = pts[k + 1] - y; if (u * u + v * v < rr) o.push(u, v, z); } } return o; };
+  const around = (x: number, y: number, r: number, z0: number, z1: number) => { const o: Pts = [], rr = r * r; for (let i = Math.floor((x - r) / 2); i <= Math.floor((x + r) / 2); i++) for (let j = Math.floor((y - r) / 2); j <= Math.floor((y + r) / 2); j++) { const c = (i + 130) * NY + j + 45; for (let k = from[c] * 3, e = from[c + 1] * 3; k < e; k += 3) { const z = pts[k + 2]; if (z <= z0 || z >= z1) continue; const u = pts[k] - x, v = pts[k + 1] - y; if (u * u + v * v < rr) o.push(u, v, z); } } return o; };
   const add = (q: { m: MountDef; i: number }, kind: Fit['kind'], n: number, what: string) => out.push({ ship: c.id, i: q.i, w: q.m.w, kind, n, what });
   for (const q of ms) {
     const { m, b } = q, bot = m.z + b.low, a0 = -(m.stow ?? m.face) * DEG, l = around(m.x, m.y, Math.max(b.r, 0.5) + 0.4, bot - 40, m.z + 14);

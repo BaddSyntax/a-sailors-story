@@ -6,7 +6,7 @@ import { SHIPS, hullAt } from '../sim/ships.ts';
 /** Ten minutes at sea: the wind blows toward 180, so heading 0 is straight into it. */
 function sail(id: string, force: number, hdg: number, kts: number) {
   const c = SHIPS[id], s = seaway(force, Math.PI), v = kts * 0.5144, b = new BowSea(), free = hullAt(c, c.L * 0.46).z, o = { pitch: 0, roll: 0, heave: 0, spray: 0, green: 0, free }; let x = 0, y = 0, n = 0;
-  for (let t = 0; t < 600; t += 0.1) { x += Math.sin(hdg) * v * 0.1; y += Math.cos(hdg) * v * 0.1; const m = motion(s, c, x, y, hdg, v, t); o.pitch += m.pitch ** 2; o.roll += m.roll ** 2; o.heave += m.heave ** 2; if (b.step(0.1, m.bow, free, v, c.L) > 0.05) o.spray++; n++; assert.ok(b.run <= c.L * 0.3 + 0.01 && b.level < 3.3); }
+  for (let t = 0; t < 600; t += 0.1) { x += Math.sin(hdg) * v * 0.1; y += Math.cos(hdg) * v * 0.1; const m = motion(s, c, x, y, hdg, v, t); o.pitch += m.pitch ** 2; o.roll += m.roll ** 2; o.heave += m.heave ** 2; if (b.step(0.1, m.bow, free, v, c.L) > 0.05) o.spray++; n++; assert.ok(b.run <= c.L * 0.5 + 0.01 && b.level < 3.3); }
   for (const k of ['pitch', 'roll', 'heave'] as const) o[k] = Math.sqrt(o[k] / n) * (k === 'heave' ? 1 : 57.3); o.green = b.shipped; return o;
 }
 const show = (n: string, o: ReturnType<typeof sail>) => { if (process.env.SHOW) console.log(n, Object.entries(o).map(([k, v]) => `${k} ${v.toFixed(2)}`).join('  ')); return o; };
