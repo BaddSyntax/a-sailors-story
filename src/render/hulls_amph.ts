@@ -187,7 +187,7 @@ function missileShip(c: ShipClass) {
   const funnel = (x: number, s: number, z: number, h: number) => { y.offset(s, () => { lean(slab(x - 5, x + 5, 3.2, 3.2, 0.9), slab(x - 3.6, x + 3, 2.2, 2.2, 0.7), z, z + h); stack(y, x - 0.4, 0, z + h - 0.2, z + h + 2.6, 2.6, 1.9, 2, 0.4); }); }; funnel(-24, -3, 22.4, 7); funnel(12.4, 4.6, U, 9.4);
   y.fit('spq9b', 38, 0, 38.2); g.cyl(17.6, -7.6, U, 19.4, 0.9, 0.8, S, p.roof, K.STEEL, 1, 14); y.fit('wsc6', 17.6, -7.6, 19.4); two((s) => { y.fit('slq32', 34, s * 11.9, 21.3, s * 1.5708); y.fit('srboc', 27, s * 9.6, 24.9, s * 0.7); y.fit('nulka', 23.4, s * 10.4, 21.3, s * 0.9); canisters(y, [16, 17.6, 19.2], 13.2, U); });
   y.boat(-28, -11.6, U + 0.3, 10, 3); y.boat(-28, 11.6, U + 0.3, 10, 3); raise(y, -19.4, 10, U, 2.2, 2.2, 1.6); y.crane(-19.4, 10, U + 1.6, 2.4, -34, 10.6, 21.6);
-  sideNo(y, '26', 78, 9, 4); return finish(y, [-24, 38, 2.4], { water: 84, n: 20, keep: [[-70, 0, 38], [73, 0, 6]] });
+  sideNo(y, '26', 78, 9, 4); return finish(y, [36.4, 45, 2.4], { water: 84, n: 20, keep: [[-70, 0, 38], [73, 0, 6]] });
 }
 /** Deckhouse of the missile ship: four walls leaning in over the bridge, each with one big eight-sided radar face. */
 function radarHouse(y: Yard) {

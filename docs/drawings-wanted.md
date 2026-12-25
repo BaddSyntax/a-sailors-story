@@ -31,4 +31,23 @@ Units for which no side or top drawing was at hand. A clear side view helps most
 
 ## Aircraft
 
-- Fw 190 torpedo version, A6M3, Ka-27PS, Sea Harrier FA.2, Ka-15, Ka-27, Ka-29, Ka-31, Ka-52, SH-2, Bo 105, Alouette III, Lama, CH-46, CH-54, HH-52, HH-65, Mi-4, Z-9, Z-19, Cyclone, Wildcat, Fl 282, QH-50, MQ-8B, Atlantic, E-8, EP-3, Voyager, Sentinel, Argus, Il-14, Il-18, Il-20, AG600, KJ-200, KJ-600, Y-9, Y-20, Electra, nearly all First World War types
+Every aircraft has now been compared with a drawing where one could be found. These had none, or one too poor to measure. A side view and a plan view, wheels up, are the most useful.
+
+**No drawing at all**
+
+- United States: A-12 Avenger II, AH-1W, AH-1Z, AH-56, AH-64, B-1R, BM-2, CH-46, CH-47, CH-53D, CH-53E, CH-54, E-2D, EA-18G, EC-121, F-111B, F-20, F-35C, F5D, F6D, F8U-3, HH-52, L-188 Electra, Learjet 35, MH-60R, MH-60S, MQ-4C, MQ-8B, MQ-25, MV-22, OH-58D, P2Y, RAH-66, S-2E, SB2U, SBC-4, SBU, SH-2, SH-3, SH-34, SH-60, UH-1N, X-32B, X-47B, XB-70, XF-108, XF5U, XFY-1, YF-12, YF-17, YF-23
+- Britain: Bombay, Empire flying boat, Felixstowe F.2A, Gannet AEW.3, Hampden, Lightning, London, Lynx, Lysander, Merlin, P.1154, Peto, Sea King (and AEW), Seafox, Sentinel, Short 184, Singapore, Skyraider AEW, Sopwith 1½ Strutter, Baby, Camel, Cuckoo and Pup, Southampton, SSZ airship, Tornado F.3, Voyager, Warwick, Wasp, Wessex, Whirlwind helicopter, Wildcat HMA
+- USSR and Russia: A-40, An-12PP, An-22, An-26, An-124, Be-200, Il-14, Il-18, Il-20, Ka-15, Ka-25, Ka-27, Ka-29, Ka-31, Ka-52, Mi-1, Mi-2, Mi-4, Mi-6, Mi-8TV, Mi-14PL, Mi-24D, Mi-26, Mi-28, MiG-29K, Orlyonok, Su-47, Tu-91, Tu-126, Tu-160, Yak-44
+- China: AG600, H-6, H-6M, J-15, JL-9, JL-10, KJ-200, KJ-500, KJ-600, KJ-2000, Y-7, Y-8Q, Y-9, Y-20, Z-8, Z-9, Z-10, Z-19, Z-20
+- Germany: Brandenburg W.12 and W.29, Fi 156, Fl 282, Friedrichshafen FF 33, Fw 58, Fw 189, He 50, He 59, Ho 229, Ju 86P, Ju 388L, Me 264, Bo 105, German navy Tornado
+- France: Alouette III, Lama, Atlantic, Besson MB.411, Bloch 174, GL-812, GL-832, Latecoere 302 and 523, Levasseur PL.7 and PL.101, LeO H-257, Panther, Super Frelon
+- Italy: AB 212, Ca.133, Ca.135, Ca.310, Ca.313, RS.14, S.55X, SM.75, SM.82
+- Japan: E9W1, Ki-57
+- Others: Argus, Caribou, Fokker T.VIII-W, Martin 167F, NH90, ST-21, Wedgetail
+
+**Only one view found, or a poor one**
+
+- Side and plan wanted: A-4M, TA-4J, C-141B, CH-53K, Lincoln, P-8, E-6B, KC-46, UH-1H, UH-1Y, Gazelle, HH-65, Puma, Cyclone, AH-1J, QH-50, RQ-4, VC10, Do 217K-2, E-3, F4B, P-3, Tu-95RTs, Tu-128, Tu-142, Tu-22, J-20, Q-5
+- Side wanted: E-1 Tracer, E-2C, Sea Harrier FA.2, F-15E, Yak-38 with the lift door shut, B-57, E-8 with the radar canoe, F6U, F9F-6, F4U-1, RF-8G, TSR.2, Shark, Vildebeest, Hart, Hawker Fury, Harrier GR, Seafire, Su-33, Su-35, J-7, Su-57, MiG-15, La-9, Il-2, SOC and OS2U on floats
+- Plan wanted: S-3, MQ-9, F3D, OV-1, OV-10, A-1, B-47, EF-111, B-23, F-94, F2F, P-35, Vampire, HU-16, TriStar, HUP and HO4S without rotors, F7F, Fw 200, Il-38, Javelin, Draken, Lansen, Attacker, D.501, D.510, Loire 210, Potez 452, B-534, D.376, Z.1007, MC.200, MBR-2, Tu-2, Tu-4, Pe-2, Il-28T, I-16, MiG-3, Su-27, Su-34, Mi-14PS, D4Y3, He 114, Me 323, Bf 109T, Me 410, G3M, Ki-102, Ju 188, He 219, J1N
+- Any clear drawing: Ohka, E11A, G5N, P-1 (Kawasaki), Potez 63.11, LN.401, Ro.37, Ba.65, P.24, A-4B/C/Q, Canberra B.6 and B.62, Tempest V, Meteor F.8, Mirage 2000C, Buccaneer S.1, Jaguar, HS-2L, M.9, NC-4, Fairey IIIC, FBA
