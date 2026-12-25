@@ -2,7 +2,7 @@ import { bubble, crown, hood, register, tip } from './airframe.ts';
 import { K } from './geo.ts';
 import type { Geo } from './geo.ts';
 import type { Craft, Ctx, Fin, Paint } from './airframe.ts';
-import { lay } from './airmarks.ts';
+import { DRESS, lay } from './airmarks.ts';
 import type { Sec, St } from './planes_base.ts';
 
 /** Soviet and Russian aircraft. */
@@ -19,8 +19,10 @@ export const railed = (x: number, y: number, z: number, l = 2.9, r = 0.085, col 
 export const cap = (l: [number, number, number, number, number?][]): St[] => l.map(([x, w, t, s, q]): St => [x, w, t, 2 * s - t - 0.02, q ?? 2.2]);
 
 /** Soviet aircraft wear the star on the fin: put it there, sized to fit, on every type that has a fin and does not say otherwise. */
+/** Air forces that put their marking on the fin as well; the others have stripes there. */
+const FINNED = new Set<string>(['red', 'russia', 'none', 'china', 'nkorea', 'poland', 'czech', 'slovakia', 'ddr', 'yugo', 'bulgaria', 'belarus', 'kazakhstan']);
 export const starred = <T extends Record<string, Craft>>(all: T, skip = ''): T => { for (const [id, o] of Object.entries(all) as [string, Craft][]) { const f = o.fins?.[0], old = o.extra, m = /red|russia/.test(o.mark) ? o.mark : /red|russia/.test(o.markSide ?? '') ? o.markSide! : undefined; if (!f || !m || o.rotor || skip.split(' ').includes(id)) continue; const q = f.pts, z0 = q[0][0], z = z0 + (q[q.length - 1][0] - z0) * 0.56; let i = 0; while (q[i + 1][0] < z) i++; const k = (z - q[i][0]) / (q[i + 1][0] - q[i][0]), at = (j: 1 | 2) => q[i][j] + (q[i + 1][j] - q[i][j]) * k, r = Math.min(0.75, (at(2) - at(1)) * 0.24), cx = at(1) + (at(2) - at(1)) * 0.5, tn = Math.tan(((f.cant ?? 0) * Math.PI) / 180), th = (h: number) => { let n = 0; while (n < q.length - 2 && q[n + 1][0] < h) n++; const w = (h - q[n][0]) / (q[n + 1][0] - q[n][0]); return (q[n][3] ?? 0.16) + ((q[n + 1][3] ?? 0.16) - (q[n][3] ?? 0.16)) * w; };
-  o.extra = (g, c, s) => { old?.(g, c, s); for (const e of f.y ? [1, -1] : [1]) for (const d of [1, -1]) lay(g, m, r, [0, d, 0], (u, v, h) => [c.X(cx) - d * v, e * ((f.y ?? 0) + (z + u - z0) * tn) + d * (th(z + u) * (e * d > 0 || !e ? 0.44 : 0.36) + h + 0.008), z + u]); }; } return all; };
+  o.extra = (g, c, s) => { old?.(g, c, s); if (DRESS.as && !FINNED.has(DRESS.as)) return; for (const e of f.y ? [1, -1] : [1]) for (const d of [1, -1]) lay(g, m, r, [0, d, 0], (u, v, h) => [c.X(cx) - d * v, e * ((f.y ?? 0) + (z + u - z0) * tn) + d * (th(z + u) * (e * d > 0 || !e ? 0.44 : 0.36) + h + 0.008), z + u]); }; } return all; };
 
 /** Everything the Su-27 family shares: blended centre body, two separate engine nacelles, fins on the outer booms and the sting between the jet pipes. */
 export interface Flank { paint: Paint; mark: Craft['mark']; canard?: boolean; two?: boolean; naval?: boolean; thrust?: boolean; sting?: number; fins?: Fin[]; text?: Craft['text']; stores?: Shot[]; nose?: number; irst?: number; body?: St[]; canopy?: Craft['canopy']; badge?: [number, number]; probe?: Craft['probe']; vent?: boolean; more?: Craft['more']; gear?: Craft['gear']; extra?: Craft['extra'] }

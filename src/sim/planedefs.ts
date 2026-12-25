@@ -2,6 +2,7 @@ import type { ExtraNation } from '#extra/data.ts';
 import { addNukes } from './nukeloads.ts';
 import { AIR_BOMBS } from './weapons_air.ts';
 import { AIR_FLEET } from './planes_all.ts';
+import { TUPOLEV_AIR } from './planes_world.ts';
 
 /** Aircraft. Speeds in m/s, ranges in m, endurance in s. */
 export type Role = 'strike' | 'asw' | 'cap' | 'scout' | 'tanker';
@@ -97,6 +98,6 @@ export const PLANES: Record<string, PlaneType> = {
   condor: p({ id: 'condor', name: 'Fw 200C Condor', nation: 'Germany', kind: 'prop', job: 'Maritime patrol bomber', crew: 5, cruise: 84, max: 100, climb: 4, ceil: 6000, endurance: 42000, turn: 0.13, hp: 2, rcs: 40, len: 23.5, span: 32.8, radar: 30000, guns: 0.008, strafe: 0.4, heavy: true, blurb: 'Airliner pressed into war service. It shadowed convoys for the U-boats and bombed stragglers from low level.', loads: [{ id: 'scout', label: 'Search', role: 'scout', stores: [] }, { id: 'bomb', label: '4 × SC 250 bombs', role: 'strike', stores: [{ w: 'sc250', n: 4 }] }, { id: 'hs293', label: '2 × Hs 293 glide bomb', role: 'strike', stores: [{ w: 'hs293', n: 2 }] }] }),
   do217: p({ id: 'do217', name: 'Do 217K-2', nation: 'Germany', kind: 'prop', job: 'Guided-weapon bomber', crew: 4, cruise: 115, max: 143, climb: 6, ceil: 9500, endurance: 21000, turn: 0.16, hp: 1.7, rcs: 25, len: 17, span: 24.8, guns: 0.01, strafe: 0.3, heavy: true, blurb: 'The first aircraft to sink a warship with guided weapons. Its Fritz X bombs broke the battleship Roma in two and nearly did the same to Warspite and Savannah.', loads: [{ id: 'fritzx', label: '2 × Fritz X guided bomb', role: 'strike', stores: [{ w: 'fritzx', n: 2 }] }, { id: 'hs293', label: '2 × Hs 293 glide bomb', role: 'strike', stores: [{ w: 'hs293', n: 2 }] }, { id: 'scout', label: 'Search', role: 'scout', stores: [] }] }),
   betty: p({ id: 'betty', name: 'G4M1 Betty', nation: 'Japan', kind: 'prop', job: 'Land-based torpedo bomber', crew: 7, cruise: 87, max: 119, climb: 7, ceil: 8800, endurance: 48000, turn: 0.18, hp: 1.3, rcs: 25, len: 20, span: 25, guns: 0.008, strafe: 0.2, heavy: true, blurb: 'Enormous range and unprotected tanks. Bettys and Nells sank Prince of Wales and Repulse in December 1941.', loads: [{ id: 'torp', label: 'Type 91 torpedo', role: 'strike', stores: [{ w: 'type91', n: 1 }] }, { id: 'scout', label: 'Search', role: 'scout', stores: [] }] }),
-  ...AIR_FLEET,
+  ...AIR_FLEET, ...TUPOLEV_AIR,
 };
 addNukes(PLANES);

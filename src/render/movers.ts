@@ -8,8 +8,8 @@ import { swayed } from './planes_base.ts';
 
 const cache = new Map<string, Mover[]>();
 /** Everything on an aircraft that goes round in flight: rotors, tail rotors, propellers and radar dishes. */
-export function movers(id: string): Mover[] {
-  let l = cache.get(id); if (l) return l; l = [...rotors(id), ...plane(id, 'flying').movers]; const d = DOMES[id]; if (d) { const g = new Geo(); d.build(g); l.push({ g, x: d.x, y: 0, z: d.z, axis: 'z', rate: -0.63, blades: 0, r: 0 }); } cache.set(id, l); return l;
+export function movers(skin: string): Mover[] {
+  let l = cache.get(skin); if (l) return l; const id = skin.split('@')[0]; l = [...rotors(id), ...plane(skin, 'flying').movers]; const d = DOMES[id]; if (d) { const g = new Geo(); d.build(g); l.push({ g, x: d.x, y: 0, z: d.z, axis: 'z', rate: -0.63, blades: 0, r: 0 }); } cache.set(skin, l); return l;
 }
 /** How far a part turns in one picture. Blades never jump so far that they seem to stand still or run backwards. */
 export const swing = (m: Mover, dt: number) => { const a = m.rate * dt; if (!m.blades) return a; const top = (6.2832 / m.blades) * 0.31; return Math.max(-top, Math.min(top, a)); };
@@ -22,7 +22,7 @@ export const moverGeo = (m: Mover) => { let g = built.get(m); if (!g) built.set(
 /** The turning parts of one flying aircraft, to hang on its body. */
 export class Movers {
   parts: { o: THREE.Mesh; m: Mover; a: number }[] = []; /** how far the wings are back, and the engines forward, 0 to 1, and where they are going */ back = 0; goal = 0;
-  constructor(id: string, to: THREE.Object3D, mat: THREE.Material) {
+  constructor(/** type, or type@marking */ id: string, to: THREE.Object3D, mat: THREE.Material) {
     for (const m of movers(id)) {
       const o = new THREE.Mesh(moverGeo(m), mat); o.position.set(m.x, m.y, m.z); attitude(m, 0, o.quaternion); o.castShadow = m.r > 3 || !m.blades; o.receiveShadow = !m.blades; to.add(o); this.parts.push({ o, m, a: 0 });
       if (m.blades) { const b = new THREE.Mesh(circle, blur); b.scale.setScalar(m.r); b.position.set(m.x, m.y, m.z); if (m.tip) { b.position.set(0, 0, 0); b.scale.setScalar(m.r); o.add(b); continue; } if (m.axis === 'x') b.rotation.y = Math.PI / 2; if (m.axis === 'y') b.rotation.x = Math.PI / 2 + (m.tilt ?? 0); to.add(b); }
