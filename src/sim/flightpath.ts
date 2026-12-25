@@ -2,10 +2,10 @@
 import type { Missile } from './weapons.ts';
 
 /** Thrown out by gas before the motor lights: Russian and Chinese drums, and a few Western launchers. */
-const COLD = /^(san6s?|san9|rifm8?|hhq9[ru]?|redut|seaceptor|haegung|yj21)$/;
+const COLD = /^(san6s?|san9|rifm8?|hhq9[ru]?|redut|seaceptor|haegung|yj21|hyunmoo|navvab)$/;
 export const coldLaunch = (id: string) => COLD.test(id);
 /** A turbojet or turbofan takes over from the booster: hot air behind it, no smoke and no flame to speak of. */
-const JET = /^(harpoon(13|sub)?|agm84|tasm(16|61|cap)?|mst(vpt)?|tasm7|mk57mst|sealance|lrasm|nsm|jsm|uran|kh35|kalibr|uksk|yj18u?|otomat1?|rbs15|rb15|ssm1b|asm2|yj83k?|yj62|haeseong|hf2|gabriel5|regulus|stormshadow|jassm|seaeagle|kh59|kh101|ssn3[stcf]?|bazalt|granit24|ssn19|marte)$/;
+const JET = /^(harpoon(13|sub)?|agm84|tasm(16|61|cap)?|mst(vpt)?|tasm7|mk57mst|sealance|lrasm|nsm|jsm|uran|kh35|kalibr|uksk|yj18u?|otomat1?|rbs15|rb15|ssm1b|asm2|yj83k?|yj62|haeseong|hf2|gabriel5|regulus|stormshadow|jassm|seaeagle|atmaca|noor|mdcn|kh59|kh101|ssn3[stcf]?|bazalt|granit24|ssn19|marte)$/;
 /** A ramjet: a small clear flame. */
 const RAM = /^(ssn22p?|oniks|ssn26q|brahmos|tsirkon|yj12s?|hf3|kh31[ap]|yj91|asm3|talos7?|seadart)$/;
 export const engineOf = (id: string): 'jet' | 'ramjet' | 'rocket' => (JET.test(id) ? 'jet' : RAM.test(id) ? 'ramjet' : 'rocket');

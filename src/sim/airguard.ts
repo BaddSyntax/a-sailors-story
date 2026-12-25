@@ -14,7 +14,7 @@ export function selfDefence(t: PlaneType): Guard {
   if (FOIL.test(t.id)) return { flares: 0, chaff: t.id === 'mosquito' ? 12 : 30 }; if (STEALTH.test(t.id) || NONE.test(t.job)) return { flares: 0, chaff: 0 };
   const y = t.year ?? (t.kind === 'prop' ? 0 : 1975); if (!KEPT.test(t.id) && (y < 1966 || y > 2100 || (t.kind === 'prop' && y < 1975))) return { flares: 0, chaff: 0 }; const n = t.span > 25 ? 60 : t.kind === 'helo' ? 30 : 32; return { flares: n, chaff: n };
 }
-const HEAT = /^(aim9x?|aim9b|r60|r73|r3s|r23|asraam|magic|mica|redtop|firestreak|pl5|pl8|pl10|ram|searam|sadral|simbad|tetral|gibka|san3|hhq10[se]?|umkhonto|aim26)$/, PICTURE = /^(aim9x|asraam|pl10|sadral|simbad|tetral|ram|searam|hhq10[se]?|r73|mica|umkhonto)$/, OWN = /^(sm6|aster|aim120|meteor|r77|r37|aim54|pl12|pl15|hhq9|seaceptor|barak8|san6|cdome|redut)/;
+const HEAT = /^(aim9x?|aim9b|r60|r73|r3s|r23|asraam|magic|mica|redtop|firestreak|pl5|pl8|pl10|ram|searam|sadral|simbad|tetral|gibka|san3|hhq10[se]?|umkhonto|aim26)$/, PICTURE = /^(aim9x|asraam|pl10|sadral|simbad|tetral|ram|searam|hhq10[se]?|r73|mica|umkhonto|micavl)$/, OWN = /^(sm6|micavl|tc2n|aster|aim120|meteor|r77|r37|aim54|pl12|pl15|hhq9|seaceptor|barak8|san6|cdome|redut)/;
 export const homesOnHeat = (m: Missile) => HEAT.test(m.id);
 /** Share of missiles that go for the decoy. Seekers that see a picture, or carry a radar of their own, are hard to fool. */
 export const spoils = (m: Missile) => (homesOnHeat(m) ? (PICTURE.test(m.id) ? 0.15 : 0.5) : m.id === 'seacat' || m.id === 'seacat3' || m.id === 'talos7' ? 0 : OWN.test(m.id) ? 0.14 : 0.3);

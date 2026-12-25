@@ -271,4 +271,15 @@ umkhonto|Umkhonto-IR vertical launcher|South Africa|2006||90|90|||0|Heat-seeking
 gabriel5|Gabriel 5, canister launcher|Israel|2020||||||0|Turbojet missile that is hard to fool with decoys, a new design that keeps only the old name.|Sa'ar 6 class, Finland, Singapore as Blue Spear
 hf3|Hsiung Feng III, twin canisters|Taiwan|2007||||||0|Ramjet missile that flies at more than twice the speed of sound. Two small boosters strapped to its sides help it off the rail and then drop away.|Cheng Kung class frigates, Tuo Chiang class corvettes
 hf2|Hsiung Feng II, twin box launcher|Taiwan|1993||||||0|Subsonic missile with both a radar and a heat-image seeker, so that jamming one is not enough.|Cheng Kung, Kang Ding and missile boat classes
+aster30q|Aster 30 in one eight-cell Sylver A50 module|France|2002||90|90|||0|The deeper module for the long booster. Frigates have two or four of them side by side.|Horizon and FREMM types, Formidable class, Amiral Ronarc'h class
+micavl|VL MICA in upright canisters|France|2012||90|90|||0|The air-to-air missile of French fighters, fired straight up out of its shipping box. It comes with a radar or a heat seeker.|Khareef and Falaj 2 classes, Sigma and Gowind types
+mdcn|MdCN in one eight-cell Sylver A70 module|France|2015||90|90|||0|Naval cruise missile made to strike targets a thousand kilometres inland. First fired in anger at Syria in April 2018. That it can find a ship is a liberty of the game.|FREMM frigates of France, Suffren class
+sm2q|RIM-66 Standard SM-2MR in one Mark 41 module|USA|1998||90|90|||0|A single module of eight cells, for frigates that have only one or two.|Capitán Prat and Hobart classes, Taiwan, Canada
+atmaca|Atmaca in quadruple canisters|Turkey|2021|||||||Turkish sea skimmer that takes the place of Harpoon. A data link lets the ship change its target on the way.|Istanbul and Ada classes, Barbaros refit
+noor|Noor or Ghader in twin canisters|Iran|2004|||||||Copied from the Chinese C-802 and then stretched for more range. In 2020 one hit an Iranian support ship by mistake during an exercise.|Kaman, Moudge and Alvand classes
+tc2n|Sea Sword II in upright cells|Taiwan|2021||90|90|||0|The Taiwanese fighter missile on a booster, with its own radar seeker.|Later Tuo Chiang class corvettes, Yushan
+hhq16q|HHQ-16 in one eight-cell module|China|2008||90|90|||0|The same missile as in the frigates of the Type 054A, eight at a time.|Pakistani and Thai frigates, Type 054A from 2008
+sayyad|Sayyad-3 in six upright cells|Iran|2022||90|90|||0|Long missile of the kind used by Iranian batteries ashore, set in the deck of a twin-hulled corvette. Range and seeker are estimates.|Shahid Soleimani class
+navvab|Navvab in upright cells|Iran|2022||90|90|||0|Short-range missile thrown out cold, much like the Russian Tor. All figures are estimates.|Shahid Soleimani and Moudge classes
+hyunmoo|Hyunmoo 4-4 in upright tubes|South Korea|2022||90|90|||0|The only ballistic missile at sea with an ordinary warhead, meant to break into bunkers ashore. That it can be aimed at a ship is a liberty of the game, and its figures are estimates.|Dosan Ahn Changho class
 `;

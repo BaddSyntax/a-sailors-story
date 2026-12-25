@@ -11,6 +11,7 @@ import { NOSE, stride, walker, type Leg } from '#extra/rigs.ts';
 import { MERDC, abrams, hmmwv, lvtp7 } from './tracks.ts';
 import { HOLDS } from '#extra/holds.ts';
 import { ART, vehicle } from './vehicles.ts';
+import { hover } from './hovercraft.ts';
 import { AMPH, CRAFT, GATE, LAND, berthOf, fromShore, shoreAt, wade } from '../sim/landing.ts';
 import type { Inside, Amph, Craft, Landing, Zone } from '../sim/landing.ts';
 import { hullAt } from '../sim/ships.ts';
@@ -79,7 +80,7 @@ export function craftModel(id: string, kind = 0): Model {
     case 'lvt4': m = swimmer(L, B, { col: hex(0x5b6666), low: 1.35, top: 1.05, nose: 0.7, tail: 0.3, open: true, turret: [0, 0, 0, 0], gun: 0 }); break;
     case 'lcac': m = cushion(L, B, { col: GREY, fan: 1.85, side: 2.5, cab: 3.2, open: true, load: (g) => men(g, -9.2, -7.4, 2.1, 0, 0.9) }); aboard(m, L / 2, 2, kind % 4); break;
     case 'type726': m = cushion(L, B, { col: hex(0x8b9599), fan: 2.05, side: 2.9, cab: 3.6, load: (g) => { tank(g, 4.6, 0, 0); truck(g, -4.4, 0, 0); } }); break;
-    case 'lebed': m = cushion(L, B, { col: SOV, fan: 1.55, side: 1.9, cab: 2.9, load: (g) => { truck(g, 4, 0, 0, 0.95); truck(g, -2.6, 0, 0, 0.95); } }); break;
+    case 'lebed': case 'tsaplya': case 'gus': case 'srn6': case 'bh7': m = byAir(id); break;
     default: if (d.walks) { const q = walker(id); m = { hull: q.hull, load: new Geo(), ramp: null, fans: [], fan: null, dry: d.low!, legs: q.legs }; } else m = tractor(d.low!, kind % 4);
   }
   models.set(key, m); return m;
@@ -93,6 +94,11 @@ function tractor(low: number, kind: number): Model {
 function aboard(m: Model, h: number, z: number, kind: number) {
   const run = (g: Geo, x: number, y: number, t0: number, v: number): Cargo => ({ g, shown: true, path: [[x, y, z], [h - 1.5, y, z], [h + 2.8, y, 0.05], [h + 30, y * 1.6, 0.05], [700, y * 9, 0.05]], t0, v }); m.cargo = kind % 2 ? [0, 1, 2, 3].map((i) => run(hmmwv(MERDC[(i + kind) % 4], (i + kind) % 3 === 0), i < 2 ? 3.4 : -2.6, i % 2 ? -1.75 : 1.75, 2 + i * 5, 5)) : [run(abrams(MERDC[kind]), -0.4, 0, 2, 4)];
   const g = new Geo(); g.box(1.9, 0, -0.16, 3.9, 7.2, 0.16, GREY, shade(DECK, 1.5), K.DECK); for (const y of [-2.6, -1, 1, 2.6]) g.box(1.9, y, 0, 3.7, 0.5, 0.05, shade(GREY, 0.8), shade(GREY, 0.8), K.GRATE); m.ramp = { g, x: h - 0.75, z: z - 0.05, shut: -1.42, down: 0.5 };
+}
+
+/** Hovercraft drawn in a file of their own. What stands in the hold drives out over the bow door. */
+function byAir(id: string): Model {
+  const q = hover(id)!, m: Model = { hull: q.hull, load: new Geo(), ramp: q.ramp ?? null, fans: q.air, fan: q.screw, dry: 0 }; if (q.hold) { const { z, xs, end } = q.hold, low = CRAFT.btr60.low!; m.cargo = xs.map((x, i) => { const g = new Geo(); g.add(craftModel('btr60').hull, 0, 0, low); return { g, shown: false, path: [[x, 0, z], [end - 1.5, 0, z], [end + 3, 0, 0.05], [end + 30, i ? -8 : 8, 0.05], [700, i ? -90 : 90, 0.05]] as V3[], t0: 2 + i * 6, v: 4 }; }); } return m;
 }
 
 const geos = new Map<string, THREE.BufferGeometry>(), built = (k: string, g: Geo) => { let q = geos.get(k); if (!q) geos.set(k, (q = g.build())); return q; };
@@ -180,7 +186,7 @@ export class WellLayer {
       const p = new Geo(), h = H - z0 - 0.1; p.box(0, 0, 0, 0.35, w * 2, h, shade(GREY, 0.95), GREY); for (let i = 0; i <= 8; i++) p.box(-0.26, -w + 0.2 + ((2 * w - 0.4) * i) / 8, 0, 0.2, 0.2, h, GREY); for (let i = 1; i < 12; i++) p.box(0.2, 0, (h * i) / 12, 0.08, w * 1.8, 0.1, shade(GREY, 0.6)); this.gate = mesh(p, this.room); this.gate.position.set(X(z0) + 0.1, 0, z0); this.tilt = -Math.atan((X(z0) - X(H)) / (H - z0)); this.cut = [new THREE.Vector3(-L - 2, -d.half, z0 - 0.05), new THREE.Vector3(d.x + 1.2, d.half, H)];
     } else {
       // The whole shell of the bow opens: a floor and a roof close off the space, a frame stands at the hinges.
-      const xa = d.flat ? d.x : d.x - 7, lo = z0 - 0.3, hi = d.top + 0.45, side = (x: number, z: number) => { const a = hullAt(c, x), b = hullAt(c, x, true), k = Math.min(1, Math.max(0, z / a.z)); return Math.max(0.01, b.hb + (a.hb - b.hb) * k); }, xs = Array.from({ length: 12 }, (_, i) => xa + ((L - 0.02 - xa) * i) / 11);
+      const xa = d.flat ? d.x : d.x - 7, lo = z0 - 0.3, hi = d.top + 0.45, side = (x: number, z: number) => { const a = hullAt(c, x), b = hullAt(c, x, true), k = Math.min(1, Math.max(0, z / a.z)); return Math.max(0.01, Math.min(d.flat ? w + 0.05 : 99, b.hb + (a.hb - b.hb) * k)); }, tip = d.flat ? xa + 0.6 : L - 0.02, xs = Array.from({ length: 12 }, (_, i) => xa + ((tip - xa) * i) / 11);
       for (const [z, col] of [[lo, hex(0x4d4538)], [hi, steel]] as [number, V3][]) for (let i = 0; i < 11; i++) g.quad([xs[i], -side(xs[i], z), z], [xs[i + 1], -side(xs[i + 1], z), z], [xs[i + 1], side(xs[i + 1], z), z], [xs[i], side(xs[i], z), z], col, K.DECK);
       for (const s of [1, -1]) { g.quad([xa, s * w, lo], [xa, s * side(xa, lo), lo], [xa, s * side(xa, hi), hi], [xa, s * w, hi], face, K.STEEL); g.quad([xa, s * w, lo], [end, s * w, lo], [end, s * w, hi], [xa, s * w, hi], face, K.STEEL); for (let x = xa - 5; x > end; x -= 8) g.box(x, s * (w - 0.1), H - 0.9, 1.2, 0.15, 0.25, LAMP, LAMP, K.CANVAS); } g.quad([end, -w, lo], [xa, -w, lo], [xa, w, lo], [end, w, lo], hex(0x5b4e3a), K.DECK); g.quad([end, -w, hi], [xa, -w, hi], [xa, w, hi], [end, w, hi], shade(steel, 0.8), K.STEEL); g.quad([end, -w, lo], [end, w, lo], [end, w, hi], [end, -w, hi], shade(steel, 0.6), K.STEEL);
       const p = new Geo(), h = H - z0 + 0.3; p.box(0, 0, 0, 0.25, w * 2 - 0.1, h, shade(GREY, 0.95), GREY); for (let i = 1; i < 9; i++) p.box(-0.15, 0, (h * i) / 9, 0.08, w * 1.8, 0.09, shade(GREY, 0.6)); this.gate = mesh(p, this.room); this.gate.position.set(xa + 0.2, 0, lo + 0.1);

@@ -171,6 +171,105 @@ dedalo22 de105_35 2 uk47mm 2
 foudre14 fr100_45 8 fr65_50 4
 orlitsa15 ru75_50 8
 santaelena15 de88_45 2
+bazan02 us5_54 1 sm2c 1 essm 2 harpoon 2 mk32 2 us20 2
+colon12 us5_54 1 sm2c 1 essm 2 harpoon 2 mk32 2 us25m2 2
+hobart17 us5_62 1 sm2c 1 essm 2 harpoon 2 mk32 2 us25m2 2 phalanx 1
+nansen06 it76sr 1 essm 1 nsm 2 mk32 2 us50s 4
+absalon05 us5_62 1 oe35m 2 essm56 4 harpoon 2 mk32 2 us50s 4
+huitfeldt11 it76sr 2 oe35m 1 sm2c 1 essm56 2 harpoon 2 mk32 2 us50s 2
+forbin10 it76sr 2 aster30 1 aster15 1 mm40 2 fr20 4 stingray 2
+adoria07 it76sr 3 aster30 1 aster15 1 otomat 2 il25 2 stingray 2
+aquitaine12 it76sr 1 aster15q 2 mdcn 2 mm40 2 fr20 2 stingray 2
+alsace21 it76sr 1 aster30 1 mm40 2 fr20 2 stingray 2
+bergamini13 it127_64 1 aster30q 2 it76sr 1 otomat 2 il25 2 stingray 2
+vfasan13 it76sr 2 aster30q 2 otomat 2 il25 2 stingray 2
+ronarch25 it76sr 1 aster30q 2 mm40 2 fr20 2 stingray 2
+bwurttemberg19 it127_64 1 ram 2 harpoon 2 de27 4 us50s 4
+braunschweig08 it76sr 1 ram 2 rbs15 2 de27 2
+visby09 se57 1 rbs15 2
+revel22 it127_64 1 it76sr 1 il25 2
+bandenere24 it127_64 1 it76sr 1 il25 2 aster30q 2 otomat 2 stingray 2
+mistral06 simbad 2 fr20 2
+canberra14 us25m2 3
+anadolu23 phalanx 2 ram 1 us25m2 1
+trieste24 it76sr 3 il25 2
+dokdo07 goalkeeper 2 ram 1
+osumi98 phalanx 2
+type075 cn1130 2 hhq10 2
+albion03 phalanx 2 uk20b 4
+largsbay06 uk30b 4
+rotterdam98 goalkeeper 2 us20 4
+dewitt07 goalkeeper 2 us50s 4
+galicia98 us20 4
+endurance00 it76sr 1 simbad 2 us25m2 2
+makassar07 uk40s 1 us20 4 simbad 2
+yushan23 it76sr 1 haegung 2 phalanx 2 us20 2
+cheonwangbong14 it40t 1 haegung 2 us50s 4
+canterbury07 us25m2 1 us50s 2
+gren18 ak630 2 palma 1
+tianzhushan cn37a 1
+shardul07 bm14 2 ak630 4
+jeongjo24 us5_62 1 sm2c 1 ram 1 sm2q 2 hyunmoo 1 redshark 1 phalanx 1 haeseong 2 mk32 2
+qinhuangdao15 cn76 1 yj83 2 hhq10 1 ru30t 2 mk32 2
+gremyashchiy20 ru100a 1 uksk 1 redut 1 ak630 2 paket 2
+glasgow28 us5_62 1 mst24 1 seaceptor 1 phalanx 2 uk30b 2
+venturer27 us57 1 uk40s 2 seaceptor 1
+constellation29 us57 1 sm2c 1 ram 1 nsm 2 us50s 2
+tamandare26 it76sr 1 seaceptor 1 uk30b 1 mm40t 2 us50s 2 mk32 2
+holland12 it76sr 1 uk30b 1 us50s 2
+meteoro11 us76_62 1 us25m2 2 us50s 2
+tyne03 uk20b 1
+forth18 uk30b 1 us50s 2
+amazonas12 uk30b 1 us25m2 2
+skjold10 it76sr 1 nsm 2 us50s 2
+rasmussen08 us76_62 1 us50s 2
+hamina98 se57 1 umkhonto 1 rbs15 4 us50s 2
+rauma90 uk40s 1 rbs15 4 us50s 2
+roussen05 us76_62 1 ram 1 uk30b 2 mm40 2
+mytishchi18 ru76_59 1 uksk 1 ak630 2
+bykov18 ru76_59 1 gibka 1 us50s 2
+djebel02 ru76_59 1 ak630 1 noor 2
+saryu13 us76_62 1 ak630 2
+otago10 us25m2 1 us50s 2
+dewolf21 us25m2 1 us50s 2
+bertholf08 us57 1 phalanx 1 us50s 2
+webber12 us25m2 1 us50s 4
+vulcano21 il25 4
+chevallier23 uk40s 2 simbad 2
+aotearoa20 us25m2 4
+uraga97 us76_62 1 us50s 2
+awaji17 us20 1
+amatola06 us76_62 1 oe35d 1 umkhonto 1 mm40 2 uk20b 2 stingray 2
+erradii16 it127_64 1 rbs15 4 umkhonto 1 uk20b 2 stingray 2 de27 2
+formidable07 it76sr 1 aster30 1 harpoon 2 us25m2 2 stingray 2
+independence17 it76sr 1 micavl 1 us25m2 1 us50s 2
+diponegoro07 us76_62 1 tetral 2 mm40t 2 uk20b 2 stingray 2
+martadinata17 it76sr 1 micavl 1 oe35m 1 mm40 2 uk20b 2 stingray 2
+lekiu99 se57 1 seawolfvl 1 mm40 2 uk30b 2 stingray 2
+kedah06 us76_62 1 de27 1 us50s 2
+heybeliada11 it76sr 1 ram 1 harpoon 2 mk32 2 us50s 2
+istanbul24 it76sr 1 essm 1 tr35 1 atmaca 4 us25m2 2 mk32 2
+babur23 it76sr 1 micavl 1 tr35 1 yj83 2 us25m2 2 mk32 2
+zulfiquar09 cn76 1 hhq7 1 cn730 2 yj83 2 fqf2500 2 mk32 2
+tughril22 cn76 1 hhq16 1 cn1130 2 yj12s 2 fqf2500 2 mk32 2
+nilgiri25 it127_64 1 barak8 4 brahmos 1 ak630 2 rbu6000 2 mk32 2
+bhumibol19 it76sr 1 essm 1 phalanx 1 harpoon 2 uk30b 2 mk32 2
+joserizal20 it76sr 1 haeseong 2 simbad 2 uk30b 1 mk32 2
+miguelmalvar25 it76sr 1 micavl 1 tr35 1 haeseong 2 mk32 2
+saar5_94 phalanx 1 barak1 4 harpoon 2 us25m2 2 mk32 2
+saar6_20 it76sr 1 cdome 1 barak8 2 gabriel5 2 us25m2 2 mk32 2
+baynunah11 it76sr 1 ram 1 essm56 1 mm40 2 de27 2
+falaj13 it76sr 1 mm40t 2 micavl 1 us50s 2
+elfateh17 it76sr 1 micavl 2 mm40 2 fr20 2 stingray 2
+shamikh13 us76_62 1 micavl 1 mm40 2 uk30b 2
+jubail22 it76sr 1 micavl 2 oe35m 1 harpoon 2 mk32 2 us50s 2
+jamaran10 us76_62 1 uk40s 1 noor 2 sm1mk22 1 uk20b 2 mk32 2
+soleimani22 uk30b 1 navvab 2 sayyad 1 noor 2 uk20b 4
+choehyon25 it127_64 1 redut 1 hyunmoo 1 kashtan 1 ak630 2 uran 2 ru533t2 2
+tuochiang14 us76_62 1 phalanx 1 hf2 4 us50s 2 mk32 2
+barroso08 uk45_55 1 uk40s 1 mm40t 2 mk32 2
+dinhtien11 ru76_59 1 palma 1 ak630 2 uran 2
+delpilar11 us76_62 1 us25m2 2 us50s 4
 arizona us14_45tr 4 us5_51c 20 us3_50 4 ukt1b -2
 nevada us14_45tr 2 us14_45t 2 us5_51c 20 ukt1b -2
 newmexico us14_50tr 4 us5_51c 16 us3_50 4 ukt1b -2
@@ -1970,6 +2069,43 @@ malta uk45_4t 8 uk40x 2 uk40s 4
 habakkuk uk45_4t 20 uk40x 10
 ulyanovsk ssn19 1 san9 4 kashtan 8 ak630 4
 cgn42 us5_54 2 sm2mk26 2 harpoon 2 tasm 2 phalanx 2 mk32 2
+sna_suffren f21 -1 sm39 -1
+my_abdulrahman blackshark -1 sm39 -1
+ch_ohiggins blackshark -1 sm39 -1
+ins_kalvari17 sut -1 sm39 -1
+bra_riachuelo f21 -1 sm39 -1
+gr_papanikolis blackshark -1 harpoonsub -1
+rok_sonwonil k731 -1 harpoonsub -1
+pt_tridente blackshark -1 harpoonsub -1
+tr_pirireis dm2a4 -1 harpoonsub -1
+sg_invincible blackshark -1
+il_dolphin dm2a4 -1 harpoonsub -1
+il_tanin dm2a4 -1 harpoonsub -1
+sg_archer blackshark -1 tp42 -1
+jds_harushio grx2 -1 harpoonsub -1
+jds_oyashio98 grx2 -1 harpoonsub -1
+jds_soryu grx2 -1 harpoonsub -1
+jds_taigei grx2 -1 harpoonsub -1
+rok_changho k761 -1 harpoonsub -1 hyunmoo -1
+ru_dolgorukiy fizik -1 bulava -1
+ru_vladimir fizik -1 bulava -1
+ru_kronshtadt fizik -1 kalibr -1
+cn_shang yu6 -1
+cn_shangb yu6 -1 yj18 -1
+cn_jin yu6 -1 jl2 -1
+cn_song yu6 -1 yj83 -1
+cn_yuan yu6 -1 yj18 -1
+cn_yuanc yu6 -1 yj18 -1
+pk_hangor yu6 -1 yj83 -1
+pk_khalid f17 -1 sm39 -1
+ins_arihant varun -1 k15 -1
+es_isaacperal dm2a4 -1 harpoonsub -1
+ir_ghadir t533ir -1
+ir_fateh t533ir -1
+kp_sango ru5356 -1
+ca_victoria mk48 -1
+tw_haikun mk48 -1 harpoonsub -1
+sg_challenger tp42 -1
 rboat us21s -1 us3_50 1
 uss_s38 us21s -1 us4_50s 1
 tarpon mk14b -1 mk14s -1 us3_50 1 us20sub 2
