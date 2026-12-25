@@ -43,7 +43,7 @@ export const CUTS = 12;
 const FOUR = `vec3 merdc(vec3 p,float s){vec2 u=vec2(p.x+p.z*.35,p.y*.9+p.z*.75+(p.y>0.?.0:.3))+s*vec2(17.3,9.1);u.x*=.8;float a=vn(u*.95+vec2(vn(u*2.)*.6))*.75+vn(u*2.+5.)*.25,w=fwidth(a)+.006,b=vn(u*1.1+31.),v=fwidth(b)+.006;
   vec3 c=mix(vec3(.058,.082,.038),vec3(.105,.066,.042),smoothstep(.5-w,.5+w,a));float d=abs(a-.5);c=mix(c,vec3(.37,.30,.19),smoothstep(.045+w,.045-w,d)*smoothstep(.55-v,.55+v,b));return mix(c,vec3(.013),smoothstep(.05+w,.05-w,abs(a-.44))*smoothstep(.42+v,.42-v,b));}`;
 export function shipMaterial(u: ShipUniforms) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, transparent: true, side: THREE.DoubleSide });
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.05, transparent: true, side: THREE.DoubleSide, /* else every ship is drawn twice, by two programs */ forceSinglePass: true });
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u);
     s.vertexShader = s.vertexShader.replace('#include <common>', `#include <common>\nattribute float kind;varying float vK;varying vec3 vL;varying vec3 vLN;varying float vWZ;varying vec3 vO,vON;uniform float uDry;`)

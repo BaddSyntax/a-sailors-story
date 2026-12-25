@@ -330,10 +330,11 @@ function targetCard(s: Ship) {
   put(tvn, name); const inAir = world.shells.filter((q) => q.from === s.id && q.tgt === o.id && q.gun.cal > 60), eta = inAir.length ? Math.max(0, Math.min(...inAir.map((q) => q.t1)) - world.t) : 0, ms = world.missiles.filter((m) => m.from === s.id && !m.air && m.tgt === o.id).length, ts = world.torps.filter((q) => q.from === s.id && q.aliveT > 0).length;
   put(tvf, !o.target && !c.live ? 'Contact lost' : [inAir.length ? `Shells land in ${Math.ceil(eta)} s` : '', ms ? `${ms} missile${ms > 1 ? 's' : ''} on the way` : '', ts ? `${ts} torpedo${ts > 1 ? 'es' : ''} running` : '', fall && world.t - fallT < 25 ? fall : ''].filter(Boolean).slice(0, 2).join('. ') || (st[0] ?? 'No damage to be seen'));
 }
-let last = performance.now(), fps = 60;
+let last = performance.now(), fps = 60, warm = false;
 function frame(now: number) {
   requestAnimationFrame(frame); const dt = Math.min(0.1, (now - last) / 1000); last = now; fps += (1 / Math.max(dt, 0.001) - fps) * 0.05; (window as unknown as { fps: number }).fps = fps;
   if (mode === 'ency') { hud.g.clearRect(0, 0, innerWidth, innerHeight); ency.frame(dt); return; }
+  if (!view.ready) return; if (!warm && mode === 'menu' && now > 1500) { warm = true; setTimeout(() => { if (mode === 'menu') room.warm('iowa'); }, 600); }
   let sim = 0; if (!paused) { acc += dt * SPEEDS[speed]; const t0 = performance.now(); while (acc >= DT) { world.step(); acc -= DT; sim += DT; if (performance.now() - t0 > 14) { acc = 0; break; } } }
   drain(paused ? 0 : dt);
   let f: Ship | null = me;

@@ -110,4 +110,5 @@ export const SORTS: Record<string, [string, (id: string) => number][]> = {
 };
 const known = new Map<string, Set<string>>();
 /** Whether an entry (its bare id) has a choice. Worked out once and kept. */
-export function fits(kind: string, f: Facet, id: string, want: string): boolean { const k = `${kind}|${f.key}|${id}`; let s = known.get(k); if (!s) known.set(k, (s = new Set(f.of(id)))); return s.has(want); }
+export function valuesOf(kind: string, f: Facet, id: string): Set<string> { const k = `${kind}|${f.key}|${id}`; let s = known.get(k); if (!s) known.set(k, (s = new Set(f.of(id)))); return s; }
+export const fits = (kind: string, f: Facet, id: string, want: string): boolean => valuesOf(kind, f, id).has(want);

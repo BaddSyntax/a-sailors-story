@@ -1,3 +1,5 @@
+import { readCarries } from '../sim/carry.ts';
+import { CARRIES } from '../sim/carries.ts';
 import { pathWords, surfaceReach } from '../sim/flightpath.ts';
 import { packOf } from '../sim/cells.ts';
 /* What the encyclopedia shows on a weapon page: the mount, facts about it (sim/mountinfo.ts), and what it fires (render/rounds.ts). */
@@ -28,7 +30,8 @@ const INFO: ((id: string) => Partial<MountInfo> | undefined) | null = (id) => MO
 export type Arm = Weapon | (Bomb & { kind: 'bomb' });
 /** Every weapon there is, ship and air, with the bombs. */
 export const ARMS: Record<string, Arm> = { ...Object.fromEntries(Object.values(BOMBS).map((b) => [b.id, { ...b, kind: 'bomb' as const }])), ...WEAPONS };
-export const shipsWith = (id: string): [ShipClass, number][] => Object.values(SHIPS).map((c): [ShipClass, number] => [c, c.mounts.filter((m) => m.w === id).length]).filter((q) => q[1]);
+const carried = readCarries(CARRIES);
+export const shipsWith = (id: string): [ShipClass, number][] => (carried.get(id) ?? []).filter((q) => SHIPS[q[0]]).map(([c, n]) => [SHIPS[c], Math.abs(n)]);
 export const planesWith = (id: string) => Object.values(PLANES).filter((p) => p.loads.some((l) => l.stores.some((s) => s.w === id)));
 
 /** Where a weapon came from, when it is not from the first navy here that carried it. */
@@ -45,7 +48,7 @@ export function infoOf(id: string): MountInfo {
 }
 export function armType(q: Arm): string {
   if (q.kind === 'gun') return q.cal >= 200 ? 'Heavy gun' : q.cal >= 100 ? 'Medium gun' : 'Light and anti-aircraft gun';
-  if (q.kind === 'torp') return shipsWith(q.id).length ? shipsWith(q.id).some(([c]) => c.mounts.some((m) => m.w === q.id && m.z > 0)) ? 'Torpedo tubes' : 'Submerged torpedo tubes' : 'Air-dropped torpedo';
+  if (q.kind === 'torp') return carried.has(q.id) ? carried.get(q.id)!.some((k) => k[1] > 0) ? 'Torpedo tubes' : 'Submerged torpedo tubes' : 'Air-dropped torpedo';
   if (q.kind === 'dc') return q.mine ? 'Mine' : 'Depth charge or mortar'; if (q.kind === 'bomb') return q.rocket ? 'Rocket' : 'Bomb';
   return { ssm: 'Anti-ship missile', sam: 'Anti-aircraft missile', asw: 'Anti-submarine missile', aam: 'Air-to-air missile', arm: 'Anti-radar missile' }[q.role];
 }

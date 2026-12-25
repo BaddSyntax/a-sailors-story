@@ -1,7 +1,7 @@
 import { planeFate, shipFate } from '../sim/unbuilt.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import { batchOf } from '../sim/batches.ts';
-import { FACETS, SORTS, fits, sortOfShip } from './facets.ts';
+import { FACETS, SORTS, fits, sortOfShip, valuesOf } from './facets.ts';
 import { className } from '../sim/classnames.ts';
 import { byName, listName } from '../sim/listing.ts';
 import { PLANES, type PlaneType } from '../sim/planedefs.ts';
@@ -26,7 +26,9 @@ export const ENTRIES: Entry[] = [
 ].map((e) => ({ ...e, find: e.find.toLowerCase() }));
 
 /** Ships by name, American ones by hull number; everything else by name. */
-const order = (a: Entry, b: Entry) => a.kind === 'Ships' && b.kind === 'Ships' ? byName(SHIPS[a.id], SHIPS[b.id]) : a.name.localeCompare(b.name);
+let rank: Map<Entry, number> | null = null; const words = new Intl.Collator();
+const place = (e: Entry) => (rank ??= new Map([...ENTRIES].sort((a, b) => a.kind === 'Ships' && b.kind === 'Ships' ? byName(SHIPS[a.id], SHIPS[b.id]) : a.kind === b.kind ? words.compare(a.name, b.name) : a.kind < b.kind ? -1 : 1).map((q, i) => [q, i]))).get(e)!;
+const order = (a: Entry, b: Entry) => place(a) - place(b);
 type Key = 'kind' | 'era' | 'nation' | 'type';
 const LABEL: Record<Exclude<Key, 'kind'>, string> = { era: 'All eras', nation: 'All nations', type: 'All types' };
 /** Choices last while the game is open, so leaving an entry does not lose your place. */
@@ -53,7 +55,7 @@ export function filterBar(el: HTMLElement, id: string, open: (id: string) => voi
     const hits = matches(pick), here = hits.some((e) => e.id === id);
     el.querySelectorAll<HTMLElement>('[data-k]').forEach((b) => b.classList.toggle('on', b.dataset.k === pick.kind));
     el.querySelectorAll<HTMLSelectElement>('[data-f]').forEach((s) => { const k = s.dataset.f as 'era' | 'nation' | 'type', n = new Map<string, number>(); for (const e of matches(pick, k)) n.set(e[k], (n.get(e[k]) ?? 0) + 1); const vals = [...n.keys()]; vals.sort((a, b) => k === 'era' ? ERAS.indexOf(a) - ERAS.indexOf(b) : a.localeCompare(b)); s.replaceChildren(opt('', LABEL[k], !pick[k]), ...vals.map((v) => opt(v, `${v} (${n.get(v)})`, pick[k] === v))); if (pick[k] && !n.has(pick[k])) s.append(opt(pick[k], `${pick[k]} (0)`, true)); s.classList.toggle('set', !!pick[k]); });
-    const far = FACETS[pick.kind] ?? []; el.querySelectorAll<HTMLSelectElement>('[data-m]').forEach((s) => { const f = far.find((q) => q.key === s.dataset.m); if (!f) { s.hidden = true; return; } const on = pick.more[f.key] ?? '', left = matches(pick, f.key); s.replaceChildren(opt('', f.label, !on), ...f.opts.map((v) => [v, left.filter((e) => fits(pick.kind, f, bare(e), v)).length] as const).filter(([v, n]) => n || v === on).map(([v, n]) => opt(v, `${v} (${n})`, v === on))); s.classList.toggle('set', !!on); });
+    const far = FACETS[pick.kind] ?? []; el.querySelectorAll<HTMLSelectElement>('[data-m]').forEach((s) => { const f = far.find((q) => q.key === s.dataset.m); if (!f) { s.hidden = true; return; } const on = pick.more[f.key] ?? ''; if (!deep && f.key !== 'fate') return; const n = new Map<string, number>(); for (const e of matches(pick, f.key)) for (const v of valuesOf(pick.kind, f, bare(e))) n.set(v, (n.get(v) ?? 0) + 1); s.replaceChildren(opt('', f.label, !on), ...f.opts.map((v) => [v, n.get(v) ?? 0] as const).filter(([v, n]) => n || v === on).map(([v, n]) => opt(v, `${v} (${n})`, v === on))); s.classList.toggle('set', !!on); });
     const set = far.filter((f) => f.key !== 'fate' && pick.more[f.key]).length ; $('.mor').textContent = (deep ? 'Fewer filters' : 'More filters') + (set ? ` (${set} set)` : ''); $('.mor').classList.toggle('on', set > 0); $('.deep').hidden = !deep; $('.clr').hidden = !narrowed();
     const by = SORTS[pick.kind]?.find((s) => s[0] === pick.sort)?.[1], going = by ? (a: Entry, b: Entry) => by(bare(a)) - by(bare(b)) || order(a, b) : order; $<HTMLSelectElement>('.srt').replaceChildren(opt('', 'Sorted by name', !pick.sort), ...(SORTS[pick.kind] ?? []).map(([n]) => opt(n, `Sorted by ${n.toLowerCase()}`, pick.sort === n)));
     names.replaceChildren(...(here ? [] : [opt('', hits.length ? 'Choose…' : 'Nothing matches', true)])); const groups = new Map<string, HTMLOptGroupElement>();

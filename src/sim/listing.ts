@@ -26,10 +26,11 @@ const series = (h: string) => { const [a] = h.split('-'); return /^CV(?!E)/.test
 type Named = Pick<ShipClass, 'id' | 'name' | 'nation' | 'year'>;
 /** What a ship is called wherever one is picked or shown: "1944 USS Iowa (BB-61)", "1941 HMS Hood". */
 export const listName = (c: Named) => { const n = c.name.replace(/ \([^)]*\)$/, ''), h = NO[c.id], f = shipFate(c.id); return `${c.year} ${n}${h ? ` (${h})` : ''}${f ? `, ${f}` : ''}`; };
+const words = new Intl.Collator(undefined, { numeric: true });
 const bare = (n: string) => n.replace(/^[A-Z]{2,5} (?=\p{L})/u, '');
 /** By name, whatever the prefix; American ships after the rest, by hull number, those without one last. */
 export function byName(a: Named, b: Named): number {
   const ua = a.nation === 'USA', ub = b.nation === 'USA'; if (ua !== ub) return ua ? 1 : -1;
   if (ua) { const x = NO[a.id], y = NO[b.id]; if (!x !== !y) return x ? -1 : 1; if (x && y) { const d = series(x).localeCompare(series(y)) || +x.split('-')[1] - +y.split('-')[1]; if (d) return d; } }
-  return bare(a.name).localeCompare(bare(b.name), undefined, { numeric: true }) || a.year - b.year;
+  return words.compare(bare(a.name), bare(b.name)) || a.year - b.year;
 }
