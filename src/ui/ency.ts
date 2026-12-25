@@ -1,4 +1,4 @@
-import { FATE, madeUp, planeFate, shipFate, type Fate } from '../sim/unbuilt.ts';
+import { LOCAL, FATE, madeUp, planeFate, shipFate, type Fate } from '../sim/unbuilt.ts';
 import { serviceText } from '../sim/service.ts';
 import { ENTRIES, KINDS, filterBar, gearSection, gearType } from './filters.ts';
 import { ARMS, armType, figures, holes, infoOf, kg, km, paintOf, planesWith, roundsOf, shipsWith } from './arms.ts';
@@ -66,7 +66,7 @@ export class Ency {
   private testing = innerWidth > 1100 && innerHeight > 640;
   /** Buttons to fire the weapons, work the aircraft and craft, and damage the ship. */
   private tests() {
-    const o = this.room.orders, el = this.$('.tst'); this.$('#tt').hidden = !o.length; this.$('#fire').hidden = !o.some(([q]) => q.startsWith('fire')); this.$('#tt').classList.toggle('on', this.testing); el.hidden = !this.testing || !o.length; const rows: [string, string][] = [['load', 'Load'], ['fire', 'Fire'], ['self', 'Under attack'], ['chute', 'Troops'], ['wing', this.id === 'p:mv22' ? 'Rotors' : 'Wings'], ['air', 'Aircraft'], ['land', 'Craft'], ['sea', 'Sea'], ['dive', 'Depth'], ['hurt', 'Damage']];
+    const o = this.room.orders, el = this.$('.tst'); this.$('#tt').hidden = !o.length; this.$('#fire').hidden = !o.some(([q]) => q.startsWith('fire')); this.$('#tt').classList.toggle('on', this.testing); el.hidden = !this.testing || !o.length; const rows: [string, string][] = [['shape', 'Shape'], ['load', 'Load'], ['fire', 'Fire'], ['self', 'Under attack'], ['chute', 'Troops'], ['wing', this.id === 'p:mv22' ? 'Rotors' : 'Wings'], ['air', 'Aircraft'], ['land', 'Craft'], ['sea', 'Sea'], ['dive', 'Depth'], ['hurt', 'Damage']];
     el.innerHTML = rows.map(([k, n]) => { const b = o.filter(([q]) => q.startsWith(k) || (k === 'hurt' && q === 'mend')); return b.length ? `<div><b>${n}</b>${b.map(([q, l]) => `<button data-t="${q}"${q === 'mend' ? ' id="mend"' : ''}>${esc(b.length === 1 && q === 'fire:' ? 'Fire the weapon' : l)}</button>`).join('')}</div>` : ''; }).join('') + '<i id="tst"></i>';
   }
   private lit() { const sc = this.$('#sc'); sc.hidden = !this.id.startsWith('p:'); sc.classList.toggle('on', this.room.same); const q = this.$('#snr'); q.hidden = this.room.sonar === null; q.textContent = this.room.sonarName; q.classList.toggle('on', !!this.room.sonar); const h = this.$('#hg'); h.hidden = this.room.hangar === null; h.classList.toggle('on', !!this.room.hangar); const v = this.$('#wl'); v.hidden = this.room.well === null; v.classList.toggle('on', !!this.room.well); this.page!.querySelectorAll<HTMLElement>('[data-v]').forEach((b) => b.classList.toggle('on', b.dataset.v === this.room.mode)); }
@@ -107,7 +107,7 @@ export class Ency {
       + part('Carried by', by.map(([s, n]) => row(`${n} ×`, link(s.id, listName(s)))));
   }
   private weapon(id: string) {
-    const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id).filter(([s]) => !madeUp(s.id)), planes = planesWith(id);
+    const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id).filter(([s]) => !madeUp(s.id)), planes = planesWith(id).filter((p) => LOCAL || !madeUp(p.id, true));
     return title(q.name, `${armType(q)}, ${i.nation}, ${i.year}${i.designation !== q.name ? '. ' + i.designation : ''}`, i.description ?? '')
       + (rs.length ? `<h3>What it fires</h3><div class="rds">${rs.map((r, n) => `<button data-r="${n}">${esc(r.name)}<small>${esc(r.kind)}, ${kg(r.mass)}</small></button>`).join('')}</div>` : '') + part('Figures', figures(id).map(([a, b]) => row(a, esc(b))))
       + (gun.length ? `<h3>Penetration</h3><table class="pen"><tr><th>Range</th><th>Side</th><th>Deck</th><th>Strikes at</th><th>Flight</th></tr>${gun.map((g) => `<tr><td>${g.range / 1000} km</td><td>${Math.round(g.belt)} mm</td><td>${Math.round(g.deck)} mm</td><td>${Math.round(g.v)} m/s</td><td>${Math.round(g.tof)} s</td></tr>`).join('')}</table>` : '')

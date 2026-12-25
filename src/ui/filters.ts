@@ -1,4 +1,4 @@
-import { madeUp, planeFate, shipFate } from '../sim/unbuilt.ts';
+import { LOCAL, madeUp, planeFate, shipFate } from '../sim/unbuilt.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import { batchOf } from '../sim/batches.ts';
 import { FACETS, SORTS, FICTION, fits, sortOfShip, valuesOf } from './facets.ts';
@@ -20,13 +20,15 @@ const planeType = (p: PlaneType) => p.kind === 'helo' ? 'Helicopter' : /patrol|r
 export const KINDS: Record<string, [string, string]> = { Ships: ['class', 'classes'], Aircraft: ['aircraft', 'aircraft'], Vehicles: ['vehicle', 'vehicles'], Weapons: ['weapon', 'weapons'], Radars: ['radar', 'radars'], 'Fire control': ['director', 'directors'], Electronics: ['system', 'systems'] };
 export const gearSection = (g: Gear) => g.kind === 'radar' ? 'Radars' : g.kind === 'director' ? 'Fire control' : 'Electronics';
 export const gearType = (g: Gear) => g.kind === 'radar' ? (/three|phased|volume/i.test(g.job) ? 'Three-dimensional and phased array' : /height/i.test(g.job) ? 'Height finding' : /air/i.test(g.job) && !/^surface/i.test(g.job) ? 'Air search' : /surface|boat|horizon/i.test(g.job) ? 'Surface search' : 'Target finding') : g.kind === 'director' ? (/gun|battery|anti-aircraft|mm/i.test(g.job) ? 'Gun director' : 'Missile guidance') : { sonar: 'Sonar', ew: 'Electronic warfare and decoys', nav: 'Navigation and homing', comms: 'Communications' }[g.kind];
+const bare = (e: { id: string; kind: string }) => (e.kind === 'Ships' ? e.id : e.id.slice(2));
+const invented = (e: { id: string; kind: string }) => (e.kind === 'Vehicles' && !!VEHICLES[bare(e)].fiction) || ((e.kind === 'Ships' || e.kind === 'Aircraft') && madeUp(bare(e), e.kind === 'Aircraft'));
 export const ENTRIES: Entry[] = [
   ...Object.values(SHIPS).map((s) => ({ id: s.id, name: listName(s) + (batchOf(s) ? `, ${batchOf(s)![1]}` : ''), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: sortOfShip(s), year: service(s)[0], last: service(s)[1], find: `${listName(s)}, ${batchOf(s)?.[1] ?? ''} ${className(s)} ${s.name} ${s.cls} ${s.role ?? ''} ${sortOfShip(s)} ${TYPE_NAME[s.type]}${shipFate(s.id) ? ' hypothetical' : ''}` })),
   ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: planeFate(p.id) ? `${p.name}, ${planeFate(p.id)}` : p.name, kind: 'Aircraft', era: p.year ? eraOf(p.year) : p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[2] : ERAS[3], nation: p.nation, type: planeType(p), year: p.year ?? 0, find: `${p.name}${planeFate(p.id) ? `, ${planeFate(p.id)} hypothetical` : ''} ${p.job}` })),
   ...Object.entries(VEHICLES).map(([id, v]) => ({ id: 'c:' + id, name: CRAFT[id].name + (v.fiction ? ', from fiction' : ''), kind: 'Vehicles', era: eraOf(v.year), nation: v.nation, type: v.type, year: v.year, find: `${CRAFT[id].name}${v.fiction ? ', from fiction' : ''} ${v.job} ${v.type}` })),
   ...Object.values(ARMS).map((w) => { const i = infoOf(w.id), type = armType(w); return { id: 'w:' + w.id, name: w.name, kind: 'Weapons', era: eraOf(i.year), nation: i.nation, type, year: i.year, find: `${w.name} ${i.designation} ${type}` }; }),
   ...Object.values(GEARS).map((g) => ({ id: 'g:' + g.id, name: g.name, kind: gearSection(g), era: eraOf(g.year), nation: g.nation, type: gearType(g), year: g.year, find: `${g.name} ${g.job} ${gearType(g)}` })),
-].map((e) => ({ ...e, find: e.find.toLowerCase() }));
+].filter((e) => LOCAL || !invented(e)).map((e) => ({ ...e, find: e.find.toLowerCase() }));
 
 /** Ships by name, American ones by hull number; everything else by name. */
 let rank: Map<Entry, number> | null = null; const words = new Intl.Collator();
@@ -41,16 +43,14 @@ const pick: Choice & { more: Record<string, string> } = { kind: 'Ships', era: ''
 let wide = false;
 /** The further filters are open. */
 let deep = false;
-const bare = (e: Entry) => (e.kind === 'Ships' ? e.id : e.id.slice(2));
-const fiction = (e: Entry) => (e.kind === 'Vehicles' && !!VEHICLES[bare(e)].fiction) || (e.kind === 'Ships' || e.kind === 'Aircraft') && madeUp(bare(e), e.kind === 'Aircraft');
-export const matches = (f: Choice, skip?: string) => ENTRIES.filter((e) => (skip === 'fate' || fiction(e) === (f.more?.fate === FICTION)) && (['kind', 'era', 'nation', 'type'] as Key[]).every((k) => k === skip || !f[k] || e[k] === f[k]) && (!f.from || (e.last ?? e.year) >= f.from) && (!f.to || (e.year > 0 && e.year <= f.to)) && f.q.toLowerCase().split(/\s+/).every((t) => e.find.includes(t)) && Object.entries(f.more ?? {}).every(([k, v]) => { if (!v || k === skip) return true; const q = FACETS[e.kind]?.find((x) => x.key === k); return !q || fits(e.kind, q, bare(e), v); }));
+export const matches = (f: Choice, skip?: string) => ENTRIES.filter((e) => (skip === 'fate' || invented(e) === (f.more?.fate === FICTION)) && (['kind', 'era', 'nation', 'type'] as Key[]).every((k) => k === skip || !f[k] || e[k] === f[k]) && (!f.from || (e.last ?? e.year) >= f.from) && (!f.to || (e.year > 0 && e.year <= f.to)) && f.q.toLowerCase().split(/\s+/).every((t) => e.find.includes(t)) && Object.entries(f.more ?? {}).every(([k, v]) => { if (!v || k === skip) return true; const q = FACETS[e.kind]?.find((x) => x.key === k); return !q || fits(e.kind, q, bare(e), v); }));
 const clear = () => { pick.era = pick.nation = pick.type = pick.q = ''; pick.from = pick.to = 0; pick.more = {}; };
 const narrowed = () => !!(pick.era || pick.nation || pick.type || pick.q || pick.from || pick.to || Object.values(pick.more).some(Boolean));
 
 /** Filters, a name dropdown, and a short list once the choice is narrow enough to read. */
 export function filterBar(el: HTMLElement, id: string, open: (id: string) => void) {
   const cur = ENTRIES.find((e) => e.id === id)!; if (pick.kind !== cur.kind) { pick.kind = cur.kind; pick.type = pick.sort = ''; pick.more = {}; }
-  if (!matches(pick).some((e) => e.id === id)) { clear(); if (fiction(cur)) pick.more.fate = FICTION; }
+  if (!matches(pick).some((e) => e.id === id)) { clear(); if (invented(cur)) pick.more.fate = FICTION; }
   const facet = (want: (f: { key: string }) => boolean) => (FACETS[pick.kind] ?? []).filter(want).map((f) => `<select data-m="${f.key}" aria-label="${f.label.replace(/^Any /, '')}"></select>`).join('');
   el.innerHTML = `<div class="fl2">${Object.keys(KINDS).map((k) => `<button data-k="${k}">${k}</button>`).join('')}</div><div class="yrs"><input type="number" data-y="from" placeholder="Start year" aria-label="Start year"><input type="number" data-y="to" placeholder="End year" aria-label="End year"></div><select data-f="nation" aria-label="Nation"></select><select data-f="type" aria-label="Type"></select><input type="search" placeholder="Search" aria-label="Search by name or class">${facet((f) => f.key === 'fate')}<button class="mor"></button><div class="deep">${facet((f) => f.key !== 'fate')}<select class="srt" aria-label="Sort"></select></div><button class="clr">Clear filters</button><div class="go2"><button class="pv" aria-label="Previous">‹</button><select class="nm2" aria-label="Choose one to view"></select><button class="nx" aria-label="Next">›</button><button class="flt" aria-label="Filters">Filter</button></div><div class="cnt"></div><div class="hits"></div>`;
   const $ = <T extends HTMLElement>(s: string) => el.querySelector(s) as T, search = $<HTMLInputElement>('input[type=search]'), names = $<HTMLSelectElement>('.nm2'); search.value = pick.q;
