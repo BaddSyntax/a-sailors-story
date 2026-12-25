@@ -20,6 +20,7 @@ import { DeckShow } from './deckshow.ts';
 import { LandShow } from './landshow.ts';
 import { craftModel, stowedGeo } from '../render/landinglayer.ts';
 import { shifterOf, stride } from '#extra/rigs.ts';
+import { toward } from './toward.ts';
 import { AirShow } from './airshow.ts';
 import { bare, missileModel, plane, planeMaterial } from '../render/planes.ts';
 import type { Stage } from '../render/missile_shapes.ts';
@@ -177,7 +178,7 @@ export class Showroom {
     if (this.id.endsWith(':turn')) { this.want = to; return; } const { s, at } = this.shifts!, last1 = s.shapes.length - 1; this.shape = at; this.want = to; const ps = s.pose(this.shape), all = new Geo(); for (const k of new Set([0, last1])) for (const q of s.pose(k)) all.add(q.g.moved(q.m), 0, 0, s.lowest(last1) - s.lowest(k));
     const ms = this.stage(`c:${this.id.split(':')[1]}:turn`, [[all, 0, 0, 0, 0], ...ps.map((q): Part => [q.g, 0, 0, 0, 0])]), low = s.lowest(last1); ms[0].visible = false; for (const q of ms) q.matrixAutoUpdate = false; let last = this.t;
     const set = () => { const up = low - s.lowest(this.shape); s.pose(this.shape).forEach((q, i) => { ms[i + 1].matrix.copy(q.m); ms[i + 1].matrix.elements[14] += up; ms[i + 1].matrixWorldNeedsUpdate = true; }); }; this.still = set; set();
-    this.work = (t) => { const d = Math.min(0.1, t - last) / 4.5; last = t; if (this.shape === this.want) return; this.shape = this.want > this.shape ? Math.min(1, this.shape + d) : Math.max(0, this.shape - d); set(); };
+    this.work = (t) => { const d = Math.min(0.1, t - last) / 4.5; last = t; if (this.shape === this.want) return; this.shape = toward(this.shape, this.want, d); set(); };
   }
   /** Holds the change at one moment, for checking the artwork. */
   freeze(t: number) { this.change(0); this.shape = this.want = t; this.still?.(); }
