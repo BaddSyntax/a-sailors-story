@@ -28,7 +28,7 @@ wasp7|Malta runs|1942|spitfire:47 wildcat:20||Spitfires for Malta, flown off fro
 wasp7|Before the war|1941|wildcat:27 vindicator:34|a|
 independence22|As first planned|1943|hellcat:12 dauntless:9 avenger:9||The dive bombers were soon left out.
 independence22|Night group|1944|hellcat:19 avenger:8||Night Air Group 41 of USS Independence.
-saipan|Jets|1948|fh1:16||VF-17A, the first jet squadron to qualify on a carrier.
+saipan|Jets|1948|fh1:16||Fighter Squadron 17A, the first jet squadron to qualify on a carrier.
 saipan|Trainer|1947|bearcat:18 avenger:12|a|
 midway|After the war|1947|corsair:64 helldiver:64|a|
 midway|Neptune trials|1949|p2:3 bearcat:24 corsair:24 a1:24|ta|Neptunes could take off with a bomb but not land again.
