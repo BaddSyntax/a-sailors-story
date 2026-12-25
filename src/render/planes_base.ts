@@ -127,7 +127,7 @@ function skirt(t: Geo, C: Skin, B: Skin) {
 }
 /** A raised canopy: its own shell in paint, with panes let into it, and the opening under it cut out of the body. `body` must hold only skin at this point. */
 export function canopy(g: Geo, body: Geo, st: St[], rows: Row[], o: { paint: V3; /** the upper part, if painted otherwise */ roof?: V3; glass?: V3; gap?: number; seg?: number; sub?: number; floor: number; inset?: number; from?: number; to?: number; on?: St[] }) {
-  const t = new Geo(), B = onBody(st), a = o.from ?? rows[0][0], z = o.to ?? rows[rows.length - 1][1], k = o.inset ?? 0.84; loft(t, st, (_, up) => (o.roof && up > -0.2 ? o.roof : o.paint), { seg: o.seg ?? 20, sub: o.sub ?? 3 }); if (o.on) skirt(t, B, onBody(o.on)); panes(t, st, rows, { gap: o.gap, col: o.glass });
+  const t = new Geo(), B = onBody(st), a = o.from ?? rows[0][0], z = o.to ?? rows[rows.length - 1][1], k = o.inset ?? 0.84; loft(t, st, (_, up) => (o.roof && up > -0.2 ? o.roof : o.paint), { seg: o.seg ?? 20, sub: o.sub ?? 3 }); if (o.on) skirt(t, B, onBody(o.on)); panes(t, st, rows, { gap: o.gap, col: o.glass, rim: 0.011, rimCol: hex(0x15181a) });
   for (let i = 0; i < 4; i++) { const p = a + ((z - a) * i) / 4, q = a + ((z - a) * (i + 1)) / 4, W = (x: number) => Math.max(0.05, B.at(x)[1] * k); glaze(body, TOP, [[p, -W(p)], [q, -W(q)], [q, W(q)], [p, W(p)]], { cut: true, rim: 0, ok: (m) => m[2] > o.floor }); g.quad([p, -W(p) - 0.12, o.floor], [q, -W(q) - 0.12, o.floor], [q, W(q) + 0.12, o.floor], [p, W(p) + 0.12, o.floor], hex(0x1c2123), K.CANVAS); }
   g.add(t);
 }
@@ -138,8 +138,14 @@ export const noseSlope = ([a, b]: St[]): number => (b[1] - a[1] + (b[2] - b[3] -
 /** Round off a nose given as a point and one station behind it: two more stations on a parabola between them. */
 export const blunt = (st: St[]): St[] => { const [a, b] = st, m = (f: number): St => { const k = Math.sqrt(f); return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * k, a[2] + (b[2] - a[2]) * k, a[3] + (b[3] - a[3]) * k, b[4], b[5]]; }; return [a, m(0.08), m(0.35), ...st.slice(1)]; };
 /** The usual raised cockpit from a few numbers: glass from the first row to the last, a man in each seat with his head just under the glass, and his panel ahead of him. seats: x, y. */
+/** A windscreen stands on a broad foot. Tables taken from side views run it out to a point, which looks like a soap bubble: here it gets the width a real one has, without a change to its outline from the side. */
+export function windscreen(st: St[], rows: Row[], on?: St[]): St[] {
+  const f = rows[0], B = onBody(st), wF = B.at(f[1])[1], x0 = st[0][0], len = Math.abs(f[1] - x0); if (len < 0.25 || len > 2.6 || st[0][1] > wF * 0.45 || Math.abs(f[0] - x0) > 0.4) return st; const D = on && onBody(on), d = Math.sign(f[1] - x0);
+  const at = (x: number): St => { const [, w, t, b, n, y] = B.at(x), u = Math.min(1, Math.abs(x - x0) / len), want = wF * (0.56 + 0.44 * Math.pow(u, 0.75)); return [x, Math.max(w, Math.min(want, D ? D.at(x)[1] * 0.97 : want)), t, b, Math.max(n, 2.35), y]; };
+  return [...[0, 0.12, 0.35, 0.65, 1].map((u) => at(x0 + d * len * u)), ...st.filter((q) => (q[0] - f[1]) * d > 0.04)];
+}
 export function office(g: Geo, body: Geo, st: St[], rows: Row[], seats: P2[], o: { paint: V3; roof?: V3; glass?: V3; gap?: number; seg?: number; sub?: number; helmet?: number; suit?: number; head?: number; from?: number; to?: number; inset?: number; on?: St[] }) {
-  const B = onBody(st), tops = seats.map(([x]) => B.at(x)[2]), low = Math.min(...tops) - 0.98 - (o.head ?? 0.07); canopy(g, body, st, rows, { ...o, floor: low - 0.06 });
+  st = windscreen(st, rows, o.on); const B = onBody(st), tops = seats.map(([x]) => B.at(x)[2]), low = Math.min(...tops) - 0.98 - (o.head ?? 0.07); canopy(g, body, st, rows, { ...o, floor: low - 0.06 });
   seats.forEach(([x, y], i) => { const z = tops[i] - 0.93 - (o.head ?? 0.07); crew(g, x, y, z, o); if (y >= 0) { const q = Math.min(x + 0.62, Math.max(...st.map((v) => v[0])) - 0.34), f = B.at(q + 0.32), top = Math.min(z + 0.52, f[2] - 0.07, B.at(q)[2] - 0.07); if (q > x + 0.3 && top > z + 0.12) dash(g, q, Math.min(1.5, B.at(q)[1] * 1.55, f[1] * 2.1), z + 0.05, top, 0.32); } });
 }
 /** Propeller blade: narrow root, broad middle, rounded tip, twisted along its length. `w` is the widest chord as a part of the radius, `hand` -1 turns the other way. */
