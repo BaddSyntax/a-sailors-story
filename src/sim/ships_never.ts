@@ -64,10 +64,10 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
     blurb: 'While the Navy argued over what the after turret should give way to, one reader of its journal went further than the Harrier ship: a flight deck slanting out over the port side with a steam catapult and arresting wires, so that Hornets could fly from a battleship. It never got past sketches.',
   }, (m) => guns(gone(-66.4))(m) && !(m.y > 0 && m.x < 0) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -50, -5.6, 10.9, 110, 100, 'ciws.S')]),
   iowatinian: from(iowa84, {
-    id: 'iowatinian', name: 'USS Iowa (Marine deck)', cls: 'Iowa class, assault battleship', role: 'Assault battleship', year: 1987, std: 49500, full: 58500, crew: 1950, defense: 4, deckBeam: 19, air: [['ch46', 6], ['av8b', 6], ['ah1w', 2]],
+    id: 'iowatinian', name: 'USS Iowa (Marine deck)', cls: 'Iowa class, assault battleship', role: 'Assault battleship', year: 1987, std: 49500, full: 58500, crew: 1950, defense: 4, deckBeam: 20.4, air: [['ch46', 6], ['av8b', 6], ['ah1w', 2]],
     batch: ['iowa', 'Marine flight deck', 'A broad flat flight deck and a hangar for helicopters and Harriers in place of the after turret, with no launching cells.'],
     blurb: 'The simplest of the ideas for putting Marines aboard a battleship: take away the after turret, carry a wide flat deck from the after tower to the stern, and put a hangar and landing craft beneath it. This one follows a large display model that carries the name USS Tinian.',
-  }, (m) => (guns(gone(-66.4))(m) && m.x > -36) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -129.4, 0, 7.4, 180, 140, 'ciws.P')]),
+  }, (m) => (guns(gone(-66.4))(m) && m.x > -36) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -129.4, 0, 6.5, 180, 140, 'ciws.P')]),
   montanaias: from(montana84, {
     id: 'montanaias', name: 'USS Montana (assault ship)', cls: 'Montana class, assault ship', role: 'Interdiction assault ship', year: 1990, std: 63000, full: 73500, crew: 2100, defense: 5, deckBeam: 21.4, air: [['av8b', 12], ['ch46', 4], ['sh60', 2]],
     batch: ['montana', 'Assault ship', 'A flight deck with two ski jumps over a long hangar in place of both after turrets; launching cells amidships.'],
@@ -101,9 +101,9 @@ export const NEVER_DECKS: Record<string, DeckSpec> = {
   iowacv: { z: 12.6, lane: -3, lanes: [-9, 1, 6, 12], half: 8, edge: [[-134, -10], [-129, -14], [-108, -17.5], [-61, -17.5], [-61, 9.3], [-16, 14], [-4, 17], [-6, 32.2], [-61, 24], [-120, 15.1], [-129, 13.6], [-134, 10]], walls: [{ x: -30, y: 0, l: 58, w: 18 }, { x: -8.5, y: 0, l: 9, w: 26 }],
     launch: [{ x: -84, y: 12.4, r: 0.15, run: 77, cat: true, waist: true }], land: { x: -100, y: 10, r: 0.15, run: 74 }, wires: [-13, -7, -1, 5], wireHalf: 7.5, rota: 80, helo: [{ x: -96, y: -9.2, r: 0, t: 'sh60' }], park: [{ x: -119, y: -8, r: 0, t: 'fa18' }], lifts: [{ x: -71, y: -8.6, l: 18, w: 12 }],
     hangar: { z: 6.9, x0: -127, x1: -61, half: 13, rows: [-6, 6], lane: 0, step: 17.6, r: 0 } },
-  iowatinian: { z: 12.6, lane: 11, lanes: [12, 8, -3, 0, -12], edge: [[-125, -9], [-117, -14], [-96, -19], [-40, -19], [-40, -11.4], [-59, -11.4], [-59, 11.4], [-40, 11.4], [-40, 19], [-96, 19], [-117, 14], [-125, 9]], sto: true, walls: [{ x: -49, y: 0, l: 19, w: 22 }],
-    launch: [{ x: -114, y: 11.4, r: 0, run: 72 }], land: { x: -112, y: 0, r: 0, run: 48 }, pads: [{ x: -78, y: 9, r: 0, t: 'av8b' }, { x: -98, y: 9, r: 0, t: 'av8b' }], lifts: [{ x: -68.4, y: -7, l: 15.6, w: 11 }],
-    helo: [[-113, -4, 'ch46'], [-90, -9, 'ch46']].map(([x, y, t]) => ({ x: x as number, y: y as number, r: 0, t: t as string })), park: [{ x: -50, y: -15.4, r: 0, t: 'av8b' }], hangar: { z: 6.9, x0: -118, x1: -59, half: 13, rows: [-6, 6], lane: 0, step: 15, r: 0 } },
+  iowatinian: { z: 12.6, lane: 11, lanes: [12, 8, -3, 0, -12], edge: [[-125, -9], [-117, -14], [-96, -20.4], [-40, -20.4], [-40, -11.4], [-59, -11.4], [-59, 11.4], [-40, 11.4], [-40, 20.4], [-96, 20.4], [-117, 14], [-125, 9]], sto: true, walls: [{ x: -49, y: 0, l: 19, w: 22 }],
+    launch: [{ x: -98, y: 15.9, r: 0, run: 56 }], land: { x: -112, y: 0, r: 0, run: 48 }, pads: [{ x: -78, y: 9, r: 0, t: 'av8b' }, { x: -98, y: 9, r: 0, t: 'av8b' }], lifts: [{ x: -68.4, y: -7, l: 15.6, w: 11 }],
+    helo: [[-113, -4, 'ch46'], [-90, -9, 'ch46']].map(([x, y, t]) => ({ x: x as number, y: y as number, r: 0, t: t as string })), park: [{ x: -50, y: -15.8, r: 0, t: 'av8b' }], hangar: { z: 6.9, x0: -118, x1: -59, half: 13, rows: [-6, 6], lane: 0, step: 15, r: 0 } },
   iowa62: { z: 12.6, lane: 3, lanes: [5, 0, -4], edge: [[-134, -8], [-130, -12], [-112, -15.4], [-59, -16.6], [-59, 16.6], [-112, 15.4], [-130, 12], [-134, 8]], launch: [{ x: -124, y: 0, r: 0, run: 58 }], land: { x: -118, y: 0, r: 0, run: 50 }, park: [], lifts: [{ x: -69, y: 0, l: 15.6, w: 9.4 }],
     helo: [[-88, 8, 'ch46'], [-88, -8, 'ch46'], [-117, 0, 'ch46']].map(([x, y, t]) => ({ x: x as number, y: y as number, r: 0, t: t as string })), hangar: { z: 6.9, x0: -128, x1: -59, half: 13, rows: [-6, 6], lane: 0, step: 15, r: 0 } },
 };

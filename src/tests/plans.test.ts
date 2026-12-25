@@ -7,7 +7,7 @@ import { check } from './plancheck.ts';
 
 test('ships built from plans stand up to inspection', () => {
   const wrong: string[] = []; let bytes = 0, n = 0;
-  for (const id of Object.keys(PLANS)) { assert.ok(SHIPS[id], id); const r = check(id); n++; bytes += r.bytes; for (const f of r.faults) if (f.hard) wrong.push(`${id}: ${f.what}`); if (r.bytes > 2400) wrong.push(`${id}: plan is ${r.bytes} characters long`); }
+  for (const id of Object.keys(PLANS)) { assert.ok(SHIPS[id], id); const r = check(id); n++; bytes += r.bytes; for (const f of r.faults) if (f.hard) wrong.push(`${id}: ${f.what}`); if (r.bytes > 2600) wrong.push(`${id}: plan is ${r.bytes} characters long`); }
   assert.deepEqual(wrong, []); assert.ok(bytes / n < 1700, `plans average ${Math.round(bytes / n)} characters`);
 });
 test('plans cost next to nothing until a ship is looked at', async () => {

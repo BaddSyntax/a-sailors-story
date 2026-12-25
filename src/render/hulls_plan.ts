@@ -330,6 +330,7 @@ export function planHull(c: ShipClass): Yard {
   const keep: [number, number, number][] = [[L * 0.43, 0, L * 0.04], ...busy]; for (const m of c.mounts) if (m.z > 0) keep.push([m.x, m.y, WEAPONS[m.w].size * 1.2 + 0.8]); for (const s of l.solids) { const w = Math.max(s.h0, s.h1), n = Math.ceil((s.x1 - s.x0) / 2); for (let i = 0; i <= n; i++) for (let v = -w; v <= w + 0.1; v += Math.max(1.2, w)) keep.push([s.x0 + ((s.x1 - s.x0) * i) / n, s.y + v, 1.9]); }
   // Nothing stands in the way of helicopters, on the spot or between it and the hangar.
   for (const q of p.parts) if (q[0] === 'p') { const x = X(q[1]), r = (q[2] ?? 7) + 1, s = p.air && !p.fd ? shedOf(p.id) : undefined, to = s ? (s.door ?? s.lift! + 6) : x; for (let v = x; v <= Math.max(x, to); v += 3) keep.push([v, 0, v === x ? r : 5.5]); }
+  if (p.paint === 'yacht') y.g.k.forEach((v, i) => { if (v === K.HULL || v === K.STEEL) y.g.k[i] = K.GLOSS; });
   y.clutter(-L * 0.47, L * 0.4, Math.round(L / 3), keep); const fs = L > 130 ? 3 : L > 70 ? 2 : 1.4, f = p.flag ?? [2, y.z(-L * 0.48) + fs * 1.75], fx = p.flag ? X(f[0]) : Math.max(X(2), y.skinY(-L / 2, y.z(-L * 0.48))[1] + 0.5) /* on the deck, however far the stern is cut away */; y.flag(c.nation, fx, f[1], fs); if (f[0] < 6) y.g.tube([fx, 0, y.z(fx) - 0.05], [fx, 0, Math.max(y.z(fx) + 0.5, f[1] - fs * 1.4 + 0.1)], 0.08, 0.07, y.p.steel, 5); return y;
 }
 /** Landing circle and line on a helicopter deck. */

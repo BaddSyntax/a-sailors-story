@@ -52,7 +52,7 @@ export function shipMaterial(u: ShipUniforms) {
       .replace('#include <color_fragment>', `#include <color_fragment>
       for(int i=0;i<12;i++){if(i>=uCuts)break;if(all(greaterThan(vL,uCutA[i]))&&all(lessThan(vL,uCutB[i])))discard;}
       int k=int(vK+.5);float px=max(fwidth(vL.x),fwidth(vL.y));
-      if(k>10&&k<20){vec3 an=abs(vON);vec2 q=an.x>max(an.y,an.z)?vO.yz:an.y>an.z?vO.xz:vO.xy;float cs=k==13?.1:k==12?.17:.24;vec2 f=fract(q/cs);float w=max(fwidth(q.x),fwidth(q.y))/cs;if(w>.5?mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5:k==12?f.y>.5&&fract(q.x/.9)>.07:f.x>.3&&f.y>.3)discard;}vec3 c=k>=20?merdc(vO,float(k-20))*clamp(diffuseColor.g/.092,.3,1.3):diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
+      if(k>10&&k<14){vec3 an=abs(vON);vec2 q=an.x>max(an.y,an.z)?vO.yz:an.y>an.z?vO.xz:vO.xy;float cs=k==13?.1:k==12?.17:.24;vec2 f=fract(q/cs);float w=max(fwidth(q.x),fwidth(q.y))/cs;if(w>.5?mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<.5:k==12?f.y>.5&&fract(q.x/.9)>.07:f.x>.3&&f.y>.3)discard;}vec3 c=k>=20?merdc(vO,float(k-20))*clamp(diffuseColor.g/.092,.3,1.3):diffuseColor.rgb;float up=smoothstep(.5,.9,vLN.z);
       float big=fbm(vL.xy*.09+vL.z*.31),fine=fbm(vL.xy*.9+vL.z);
       if(k==1||k==7||k==9){vec2 pq=k==9?vL.yx:vL.xy;float w=k==7?.13:.17;float r=pq.y/w,id=floor(r),L=7.3,s=pq.x/L+h1(id)*7.,sid=floor(s);
         float near=1.-smoothstep(.05,.22,px);
