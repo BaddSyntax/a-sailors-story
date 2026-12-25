@@ -206,7 +206,7 @@ export class Pen {
   /** Flat aerial that looks along +x. */
   panel(x: number, y: number, z: number, w: number, h: number, t: Tint = 1, face: Tint = 0.85) { this.box(x - 0.08, y, z - h / 2, 0.16, w, h, t); this.box(x + 0.005, y, z - h * 0.45, 0.02, w * 0.92, h * 0.9, face); return this; }
   /** Outrigger with its foot on the ground, both sides. */
-  jack(x: number, y: number, z: number) { this.box2(x, y - 0.18, z - 0.08, 0.16, 0.5, 0.16, 0.7); for (const e of [1, -1]) { this.tube([x, e * y, z], [x, e * y, 0.06], 0.06, 0.05, 0.75, 7); this.cyl(x, e * y, 0, 0.07, 0.2, 0.6, 0.9, 8); } return this; }
+  jack(x: number, y: number, z: number) { if (BARE.on) return this; this.box2(x, y - 0.18, z - 0.08, 0.16, 0.5, 0.16, 0.7); for (const e of [1, -1]) { this.tube([x, e * y, z], [x, e * y, 0.06], 0.06, 0.05, 0.75, 7); this.cyl(x, e * y, 0, 0.07, 0.2, 0.6, 0.9, 8); } return this; }
 }
 
 /** One vehicle: its paint and how it is drawn. */

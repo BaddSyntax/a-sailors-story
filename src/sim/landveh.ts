@@ -3,11 +3,12 @@ import type { Vehicle } from './vehicles.ts';
 import { BOOK_ARMS } from './landveh_arms.ts';
 import { BOOK_TANKS } from './landveh_tanks.ts';
 import { BOOK_CARS } from './landveh_cars.ts';
+import { BOOK_GUNS } from './landveh_guns.ts';
 
 /* Tanks, trucks, launchers and guns of the armies and coast defences, from one line each:
    id|name|nation|year|length of hull|length with gun or load|width|height|tons|crew|km/h|range km|troops|weapons|text
    A line that starts with # gives the type of all that follow, and what they are for. Metres. Speed of one that swims: road/water@draft. */
-const book = `${BOOK_TANKS}\n${BOOK_CARS}\n${BOOK_ARMS}`;
+const book = `${BOOK_TANKS}\n${BOOK_CARS}\n${BOOK_ARMS}\n${BOOK_GUNS}`;
 
 /** What can be measured on the model. */
 export interface Size { len: number; long: number; beam: number; h: number }
