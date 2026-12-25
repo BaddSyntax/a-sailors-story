@@ -3,7 +3,7 @@ import { newPlane } from './support.ts';
 import type { Craft, CraftDef, Zone } from './landing.ts';
 import type { Shell, Ship, World } from './world.ts';
 import type { Flight, Plane } from './air.ts';
-import type { Gun } from './weapons.ts';
+import type { Gun, Missile } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { BOMBS, PLANES } from './planedefs.ts';
 import { CRAFT, clearOf, fromShore, landTroops, seaLimit } from './landing.ts';
@@ -140,6 +140,22 @@ export function groundHit(w: World, p: Shell) {
   w.events.push({ k: 'dirt', x: p.x1, y: p.y1, cal: p.bomb ? Math.max(150, R * 6) : cal }); blow(w, g, p.x1, p.y1, R, p.ap ? 0.5 : clamp(cal / 500, 0, 0.8)); if (!light) { g.pits.push({ x: p.x1, y: p.y1, r: R * 0.16 }); if (g.pits.length > 220) g.pits.shift(); } if (w.strip) stripHit(w, p, R); return true;
 }
 
+/** Cruise missiles that can be given a place on land instead of a ship. */
+const LAND = /^(tasm|mst|mk57mst|kalibr|uksk|cps|brahmos|yj18|otomat|nsm|harpoon13)/;
+export const landAttack = (m: Missile) => m.role === 'ssm' && LAND.test(m.id);
+/** Is there land of the island under this place? */
+export const onIsland = (w: World, x: number, y: number) => !!w.ground && clearOf(w.ground.zone, x, y) < 0;
+/** A cruise missile comes down on the place it was sent to. */
+export function strikeHit(w: World, x: number, y: number, q: Missile) {
+  const g = w.ground!, R = 7 * Math.cbrt(q.warhead); w.events.push({ k: 'dirt', x, y, cal: Math.max(200, R * 6) }); blow(w, g, x, y, R, 0.8); g.pits.push({ x, y, r: R * 0.16 }); if (g.pits.length > 220) g.pits.shift(); if (w.strip) stripHit(w, { x1: x, y1: y, ap: false, bomb: true, gun: { cal: 500, mass: q.warhead * 1.5 } } as Shell, R);
+}
+const strikers = (s: Ship) => s.cls.batteries.map((d, i) => ({ i, d, q: WEAPONS[s.cls.mounts[d.mounts[0]].w] })).filter((b): b is typeof b & { q: Missile } => b.q.kind === 'msl' && landAttack(b.q) && b.d.mounts.some((m) => s.mounts[m].hp > 0 && s.mounts[m].ammo > 0));
+/** Send `n` cruise missiles at a place on the island. Returns the reason if it cannot be done. */
+export function callMissile(w: World, s: Ship, x: number, y: number, id: string, n = 2): string | null {
+  const g = w.ground; if (!g) return 'Nobody ashore to support'; if (s.sunk || s.out) return 'The ship is lost'; const b = strikers(s).find((q) => q.q.id === id); if (!b) return 'None left'; const d = Math.hypot(x - s.x, y - s.y); if (d > b.q.range) return 'Out of range'; if (d < b.q.min) return 'Too near for it';
+  const own = near(g.squads, x, y).d; if (own < 260) return `Own troops ${Math.round(own)} m from there`; const t = s.bats[b.i]; t.auto = false; t.targetId = -1; t.airId = -1; t.aim = { x, y }; t.salvo = Math.min(n, rounds(s, [b])); w.msg(s.side, `${s.name}: missiles for a target ashore, ${(d / 1852).toFixed(1)} nm`, 1); return null;
+}
+
 // ---- Fire support ------------------------------------------------------------------------
 const gunBats = (s: Ship) => s.cls.batteries.map((d, i) => ({ i, d, g: WEAPONS[s.cls.mounts[d.mounts[0]].w] })).filter((q): q is typeof q & { g: Gun } => q.g.kind === 'gun' && q.g.cal >= 76 && q.d.mounts.some((m) => s.mounts[m].hp > 0 && s.mounts[m].ammo > 0));
 const rounds = (s: Ship, bats: { i: number }[]) => bats.reduce((a, q) => a + s.cls.batteries[q.i].mounts.reduce((b, m) => b + s.mounts[m].ammo, 0), 0);
@@ -167,11 +183,12 @@ const bombLoad = (type: string) => PLANES[type].loads.find((l) => l.role === 'st
 export function callAir(w: World, s: Ship, type: string, n: number, x: number, y: number): string | null {
   const g = w.ground, l = bombLoad(type); if (!g || !l) return 'No bombs for it'; const own = near(g.squads, x, y).d; if (own < 170) return `Own troops ${Math.round(own)} m from there`; const no = launch(w, s, type, l.id, n, { x, y }); if (no) return no; w.flights[w.flights.length - 1].ground = { x, y }; return null;
 }
-export interface Help { ship: Ship; kind: 'guns' | 'air'; type: string; label: string; ready: number; /** why not */ no: string | null }
+export interface Help { ship: Ship; kind: 'guns' | 'air' | 'msl'; type: string; label: string; ready: number; /** why not */ no: string | null }
 /** Everything of one side that can hit a place on the island, best first. */
 export function helpAt(w: World, side: number, x: number, y: number): Help[] {
   const out: Help[] = []; for (const s of w.ships) {
     if (s.side !== side || s.sunk || s.out) continue; const all = gunBats(s), d = Math.hypot(x - s.x, y - s.y), busy = w.ground?.missions.some((m) => m.ship === s.id); for (const id of new Set(all.map((q) => q.g.id))) { const b = all.filter((q) => q.g.id === id), g = b[0].g; out.push({ ship: s, kind: 'guns', type: id, label: g.name, ready: rounds(s, b), no: busy ? 'Firing now' : g.maxRange > d * 1.02 ? null : `${((d - g.maxRange) / 1852).toFixed(1)} nm out of range` }); }
+    for (const b of strikers(s)) out.push({ ship: s, kind: 'msl', type: b.q.id, label: b.q.name.replace(/[,(].*/, '').trim(), ready: rounds(s, [b]), no: d > b.q.range ? 'Out of range' : d < b.q.min ? 'Too near for it' : null });
     for (const a of s.air) if (bombLoad(a.type)) out.push({ ship: s, kind: 'air', type: a.type, label: PLANES[a.type].name, ready: a.ready, no: a.ready ? null : 'None ready' });
   } return out.sort((a, b) => (a.no ? 1 : 0) - (b.no ? 1 : 0) || (a.kind === 'guns' ? 0 : 1) - (b.kind === 'guns' ? 0 : 1) || (a.kind === 'guns' ? (WEAPONS[b.type] as Gun).cal - (WEAPONS[a.type] as Gun).cal : 0));
 }

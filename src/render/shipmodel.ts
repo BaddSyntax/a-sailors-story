@@ -1,3 +1,4 @@
+import { numbered } from './repaint.ts';
 import { RigLayer, scrapRigs } from './riglayer.ts';
 import type { Rigging } from '../sim/rigging.ts';
 import { vent } from '../sim/fires.ts';
@@ -14,7 +15,8 @@ import { Flags } from './flagcloth.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { DEG, wrap } from '../sim/math.ts';
 import { SHIPS, hullAt } from '../sim/ships.ts';
-import { isCase } from '../sim/shipplan.ts';
+import { PLANS, isCase } from '../sim/shipplan.ts';
+import { hullNo } from '../sim/listing.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { specOf } from '../sim/deck.ts';
 import { GEAR } from '../sim/floatgear.ts';
@@ -137,10 +139,12 @@ function skirtGeo(c: ShipClass) {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('s', new THREE.Float32BufferAttribute(s, 2)); g.setIndex(ix); return g;
 }
 
+/** The number the class's own ship wears. */
+const ownNo = (c: ShipClass) => { const n = PLANS[c.id]?.num; return hullNo(c) ?? (typeof n === 'string' ? n : n?.[0]) ?? PLANS[c.id]?.fd?.num ?? ''; };
 export function classAssets(r: THREE.WebGLRenderer, c: ShipClass) {
-  let a = assets.get(c.id);
-  if (!a) { const hull = buildHull(c), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), use: 0, skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: (s.tip?.body ?? s.g).build(), tip: s.tip?.head.build() })), tris: hull.geo.p.length / 9 }; }
-  else assets.delete(c.id); assets.set(c.id, a); /* the last one asked for stands last */
+  const key = c.no === undefined ? c.id : `${c.id}#${c.no}`; let a = assets.get(key);
+  if (!a) { const hull = numbered(ownNo(c), c.no, () => buildHull(SHIPS[c.id] ?? c)), geo = hull.geo.build(); a = { hull, geo, ao: bakeAO(r, geo, c), use: 0, skirt: skirtGeo(c), spins: hull.spins.filter((s) => s.g.p.length).map((s) => ({ s, geo: (s.tip?.body ?? s.g).build(), tip: s.tip?.head.build() })), tris: hull.geo.p.length / 9 }; }
+  else assets.delete(key); assets.set(key, a); /* the last one asked for stands last */
   return a;
 }
 export const allClasses = () => Object.values(SHIPS);

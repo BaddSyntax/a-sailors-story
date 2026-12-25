@@ -26,6 +26,8 @@ const series = (h: string) => { const [a] = h.split('-'); return /^CV(?!E)/.test
 type Named = Pick<ShipClass, 'id' | 'name' | 'nation' | 'year'>;
 /** What a ship is called wherever one is picked or shown: "1944 USS Iowa (BB-61)", "1941 HMS Hood". */
 export const listName = (c: Named) => { const n = c.name.replace(/ \([^)]*\)$/, ''), h = NO[c.id], f = shipFate(c.id); return `${c.year} ${n}${h ? ` (${h})` : ''}${f ? `, ${f}` : ''}`; };
+/** By year, then name: how classes are listed wherever one is picked. */
+export const byYear = (a: Named, b: Named) => a.year - b.year || words.compare(bare(a.name), bare(b.name));
 const words = new Intl.Collator(undefined, { numeric: true });
 const bare = (n: string) => n.replace(/^[A-Z]{2,5} (?=\p{L})/u, '');
 /** By name, whatever the prefix; American ships after the rest, by hull number, those without one last. */

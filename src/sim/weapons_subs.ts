@@ -93,6 +93,12 @@ sow('minexvi', 'Mk XVI mine, casing rails', 145, 50, 'contact', 'Britain', 1933,
 sow('minejp88', 'Type 88 mine, stern tubes', 180, 42, 'contact', 'Japan', 1928, 'Moored contact mine for submarines. Fields laid off Australia and in the Java Sea sank several ships early in 1942.', 'KRS type');
 sow('minepltm', 'PLT mine, stern tubes', 230, 20, 'contact', 'USSR', 1933, 'Moored contact mine with its anchor in one long case that slid out of a tube in the stern.', 'Leninets class');
 sow('mineep36', 'EP-36 mine, chutes', 300, 20, 'contact', 'USSR', 1936, 'Lay in chutes through the ballast tanks amidships and dropped out of the bottom of the boat.', 'K class');
+sow('minemk12', 'Mk 12 mine, torpedo tubes', 525, 24, 'influence', 'USA', 1942, 'Ground mine with a magnetic needle, made to the size of a torpedo tube. Two went in the place of one torpedo.', 'American fleet submarines');
+sow('minemk57', 'Mk 57 mine, torpedo tubes', 154, 24, 'influence', 'USA', 1964, 'Moored mine for submarines, with a case of glass-reinforced plastic. Two went in the place of one torpedo.', 'American and allied submarines');
+sow('mineslmm', 'Mk 67 mobile mine, torpedo tubes', 230, 16, 'influence', 'USA', 1983, 'An old Mk 37 torpedo with a mine for a warhead. It swims several miles into a harbor and lies down on the bottom, so the boat can stay outside.', 'American attack submarines');
+sow('minetmb', 'TMB mine, torpedo tubes', 580, 24, 'influence', 'Germany', 1939, 'Ground mine for shallow water, short enough that three would lie in one torpedo tube. The boats laid them off British harbors in the first winter of the war.', 'Type II, VII and IX');
+sow('minemkii', 'A Mk II mine, torpedo tubes', 340, 24, 'influence', 'Britain', 1942, 'Ground mine made to be dropped by aircraft or pushed out of a 21-inch torpedo tube.', 'British and allied submarines');
+sow('minemdt', 'MDT mine, torpedo tubes', 1100, 24, 'influence', 'USSR', 1950, 'Heavy ground mine in the shape of a short torpedo. Two went in the place of one torpedo.', 'Soviet, Russian and Chinese submarines');
 sow('sidecharge', 'X-craft side charge', 1700, 2, 'influence', 'Britain', 1942, 'Two tonnes of explosive shaped to the side of the boat and let go from inside. A clock set it off after the crew had crept away.', 'X-craft and XE-craft');
 
 

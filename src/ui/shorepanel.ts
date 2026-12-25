@@ -1,6 +1,6 @@
 import type { Ship, World } from '../sim/world.ts';
 import type { Means, Site } from '../sim/ashore.ts';
-import { POSTS, callAir, callFire, coming, garrison, groundText, helpAt, meansOf, sendTroops, stopFire, strength } from '../sim/ashore.ts';
+import { POSTS, callAir, callFire, callMissile, coming, garrison, groundText, helpAt, meansOf, sendTroops, stopFire, strength } from '../sim/ashore.ts';
 import { clearOf } from '../sim/landing.ts';
 
 const nm = (d: number) => `${(d / 1852).toFixed(1)} nm`;
@@ -19,7 +19,7 @@ export class ShorePanel {
   private click(e: Event) {
     const b = (e.target as HTMLElement).closest('button'); if (!b) return; const { w, s } = this, g = w.ground!, k = b.dataset.k, v = +(b.dataset.v ?? 0), p = this.at; let no: string | null = null;
     if (k === 'close') this.el.hidden = true; else if (k === 'n') this.n = Math.max(1, Math.min(12, this.n + v)); else if (k === 'halt') { g.halt = !g.halt; this.log(g.halt ? 'To the troops: hold at the assault position' : 'To the troops: attack when ready', 1); } else if (k === 'goal') { const q = g.goals[g.cur]; this.at = { x: q.x, y: q.y }; this.look(q.x, q.y); } else if (k === 'men') { const q = g.squads[0]; if (q) this.look(q.x, q.y); }
-    else if (k === 'help' && p) { const h = helpAt(w, s.side, p.x, p.y)[v]; if (h) no = h.kind === 'guns' ? callFire(w, h.ship, p.x, p.y, h.type) : callAir(w, h.ship, h.type, 2, p.x, p.y); } else if (k === 'stop') stopFire(w, w.ships[v]); else if (k === 'send' && p) { const m = this.means[v]; if (m) no = sendTroops(w, m, this.n, p.x, p.y); }
+    else if (k === 'help' && p) { const h = helpAt(w, s.side, p.x, p.y)[v]; if (h) no = h.kind === 'guns' ? callFire(w, h.ship, p.x, p.y, h.type) : h.kind === 'msl' ? callMissile(w, h.ship, p.x, p.y, h.type) : callAir(w, h.ship, h.type, 2, p.x, p.y); } else if (k === 'stop') stopFire(w, w.ships[v]); else if (k === 'send' && p) { const m = this.means[v]; if (m) no = sendTroops(w, m, this.n, p.x, p.y); }
     if (no) this.log(no, 2); this.html = ''; this.draw();
   }
   draw() {

@@ -16,6 +16,7 @@ import { radarHorizon, radarUp, smokeBetween } from './sensors.ts';
 import { cloudEcho, fireChaff, jamming, knows, seduced } from './ew.ts';
 import { ignite } from './fires.ts';
 import { missileHit, missilePoints, blast } from './damage.ts';
+import { landAttack, onIsland, strikeHit } from './ashore.ts';
 import type { Plane } from './air.ts';
 
 /** Anything in the air that can be tracked and shot at. */
@@ -23,6 +24,7 @@ export interface AirObj { uid: number; kind: 'plane' | 'msl'; side: number; x: n
 export interface MslRun extends AirObj {
   /** its target has seen it coming; share of chance that a decoy takes it */ met?: boolean; spoil?: number; /** mount and round number, for a launcher whose tubes lie side by side */ out?: [number, number]; /** climbing for the last dive */ up?: boolean; /** in the last dive */ down?: boolean; /** the radar it was homing on has gone silent */ deaf?: boolean;
   kind: 'msl'; w: Missile; from: number; t: number; run: number; phase: 'boost' | 'cruise' | 'search' | 'term'; tx: number; ty: number; /** ship id being homed on, or air uid */ tgt: number; air: boolean; nuke: boolean; nextJam: number; fooled: number; /** has pointed at its target; when it flew past */ on?: boolean; past?: number;
+  /** sent to a place on land, and blind to ships */ land?: boolean;
   /** still on its way up out of a submarine, its rocket not yet lit in the air */ swim?: Exit;
   /** aircraft steering it by radio, and the aimer's error */ ctl?: number; ex?: number; ey?: number;
 }
@@ -31,7 +33,7 @@ export interface AirTrack { uid: number; t: number; firstT: number; src: 'visual
 export const mountPos = (w: World, s: Ship, mi: number) => { const m = s.cls.mounts[mi]; return w.toWorld(s, m.x, m.y); };
 
 export function launchMissile(w: World, s: Ship, m: Missile, x: number, y: number, z: number, hdg: number, tgt: { x: number; y: number; id: number; air?: boolean }, nuke = false, v0 = 30, swim?: Exit, out?: [number, number]): MslRun {
-  const r: MslRun = { uid: w.uid++, kind: 'msl', side: s.side, x, y, z, hdg, v: v0, vz: 0, hp: 0.6, rcs: m.rcs, dead: false, w: m, from: s.id, t: 0, run: 0, phase: 'boost', tx: tgt.x, ty: tgt.y, tgt: tgt.id, air: !!tgt.air, nuke: nuke && !!m.nuke, nextJam: 0, fooled: 0 };
+  const r: MslRun = { uid: w.uid++, kind: 'msl', side: s.side, x, y, z, hdg, v: v0, vz: 0, hp: 0.6, rcs: m.rcs, dead: false, w: m, from: s.id, t: 0, run: 0, phase: 'boost', tx: tgt.x, ty: tgt.y, tgt: tgt.id, air: !!tgt.air, ...(tgt.id < 0 && !tgt.air && landAttack(m) && onIsland(w, tgt.x, tgt.y) ? { land: true } : {}), nuke: nuke && !!m.nuke, nextJam: 0, fooled: 0 };
   if (out) r.out = out; if (swim) { r.swim = swim; r.vz = swim === 'hatch' ? 24 : 3; if (z >= 0) w.events.push({ k: 'breach', x, y, len: m.len }); } w.missiles.push(r); if (!swim) w.events.push({ k: 'mlaunch', x, y, dir: hdg, len: m.len, ship: s.id, vls: m.launcher === 'vls', sub: s.depth > 2 }); s.shots++; fired(s, m.id, tgt.air ? -1 : tgt.id); return r;
 }
 /** Can this launcher be used against something in the air at distance `d`? A missile with its own seeker may be sent over the horizon at a target somebody else is holding. */
@@ -57,8 +59,8 @@ export function missileBattery(w: World, s: Ship, bi: number) {
     if (idle || m.load > 0 || b.wait > 0) continue;
     const own = WEAPONS[md.w] as Missile, k = (md.rounds ?? own.rounds) - m.ammo, out = exitOf(s.cls, md), hat = hats ? hatOf(md, hats, k) : -1;
     if (hats) { /* the hatch has to be open first */ if (m.cell !== hat) { m.cell = hat; m.open = 0; } m.open = Math.min(1, m.open + DT / (mw.ballistic ? 4 : 2.2)); if (m.open < 1) return; }
-    const [cx, cy] = hats ? [hats[hat].x - md.x, hats[hat].y - md.y] : cellOf(own.id, k), p = out === 'tube' || out === 'burn' ? w.toWorld(s, s.cls.L / 2 + 3, 0) : w.toWorld(s, md.x + cx, md.y + cy), h = out === 'tube' || out === 'burn' ? s.hdg : mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
-    if (!hats) m.cell = lids ? lidOf(own.id, k) : k; const nk = b.ammo === 'N' && nukesLeft(s, bi) > 0; m.ammo--; if (nk) spentNuke(s, bi); m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
+    const [cx, cy] = hats ? [hats[hat].x - md.x, hats[hat].y - md.y] : cellOf(md.w, k), p = out === 'tube' || out === 'burn' ? w.toWorld(s, s.cls.L / 2 + 3, 0) : w.toWorld(s, md.x + cx, md.y + cy), h = out === 'tube' || out === 'burn' ? s.hdg : mw.launcher === 'vls' || mw.launcher === 'tube' ? brg : mw.train ? s.hdg + m.brg : s.hdg + face;
+    if (!hats) m.cell = lids ? lidOf(md.w, k) : k; const nk = b.ammo === 'N' && nukesLeft(s, bi) > 0; m.ammo--; if (nk) spentNuke(s, bi); m.recoil = 1; b.wait = mw.gap; b.salvo--; b.lastFire = w.t; s.lastFired = w.t;
     m.load = mw.reload && m.ammo % mw.tubes === 0 ? mw.reload : mw.gap;
     launchMissile(w, s, mw, p.x, p.y, out ? -s.depth + (out === 'hatch' ? 2 : md.z) : below ? 0 : md.z, h, { x: tx, y: ty, id, air: !!o }, nk, out ? (out === 'hatch' ? 1 : 9) : 30, out ?? undefined, out || hats || mw.launcher === 'vls' ? undefined : [mi, k]);
     if (!sam || w.t - b.saidT > 40) w.msg(s.side, `${s.name}: ${mw.name.replace(/[,(].*/, '').trim()} away${nk ? ', NUCLEAR' : ''}`, nk ? 2 : sam ? 0 : 1); b.saidT = w.t; return;
@@ -148,6 +150,7 @@ export function moveMissiles(w: World) {
     const d = Math.hypot(m.tx - m.x, m.ty - m.y); let hdg = bearing(m.x, m.y, m.tx, m.ty), z = q.alt;
     if (m.phase === 'boost') { z = Math.max(q.alt, 120); if (m.t > 5) m.phase = 'cruise'; }
     if (q.role === 'asw') { if (d < step * 1.5) { drop(w, m); m.dead = true; continue; } }
+    else if (m.land) { if (d < 1500) z = Math.max(4, d * 0.09); if (d < step * 1.5) { m.dead = true; if (m.nuke) blast(w, m.tx, m.ty, 0, q.nuke!, m.from); else strikeHit(w, m.tx, m.ty, q); continue; } }
     else if (m.phase === 'cruise' && d < (q.alt > 5000 ? 60000 : q.seek * 1.15)) m.phase = 'search';
     const way = q.command || q.role === 'asw' ? 'skim' : approachOf(q);
     if (m.phase === 'search') { z = way === 'hilo' ? Math.max(q.term, 120) : q.alt; if (d < step * 2) { m.tx = m.x + Math.sin(m.hdg) * 30000; m.ty = m.y + Math.cos(m.hdg) * 30000; } if (w.tick % 5 === 0) { const s = seekShip(w, m); if (s) { m.phase = 'term'; m.tgt = s.id; m.nextJam = w.t + 2; } } }

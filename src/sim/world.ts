@@ -37,6 +37,7 @@ import type { Deck } from './deck.ts';
 import { newFloats } from './floats.ts';
 import type { Floats } from './floats.ts';
 import { assignAA, fireAA } from './aa.ts';
+import { outfit } from './outfit.ts';
 import { autoStar, layField, mineTick, newMine, torpedoDefense } from './undersea.ts';
 import type { FieldDef, Mine, Star } from './undersea.ts';
 import { groundHit, newGround } from './ashore.ts';
@@ -90,7 +91,7 @@ export interface Setup {
   /** A shore, and troops to be put on it. */ beach?: ZoneDef;
   /** Aircraft on the airstrip of the island, held by the side that does not land there. That side needs at least one ship. */ strip?: StripDef;
   /** Harmless aircraft going round in circles, to practise on. */ drones?: Drone[];
-  ships: { cls: string; name?: string; side: number; x: number; y: number; hdg: number; speed?: number; /** share of full bunkers at the start */ fuel?: number; /** share of the usual air group aboard */ air?: number; /** the battle was fought before she had any */ radar?: false; /** how wild the shooting is: 1 is a trained crew, more is worse */ crew?: number; /** not at battle stations for this many minutes, or until somebody hits her or a ship near her */ asleep?: number; ai?: boolean; /** practice target: lies still and never fights back */ target?: boolean; depth?: number; lay?: Ship['lay'] }[];
+  ships: { cls: string; name?: string; side: number; x: number; y: number; hdg: number; speed?: number; /** share of full bunkers at the start */ fuel?: number; /** share of the usual air group aboard */ air?: number; /** the battle was fought before she had any */ radar?: false; /** how wild the shooting is: 1 is a trained crew, more is worse */ crew?: number; /** not at battle stations for this many minutes, or until somebody hits her or a ship near her */ asleep?: number; ai?: boolean; /** practice target: lies still and never fights back */ target?: boolean; depth?: number; lay?: Ship['lay']; /** what is in her launchers or torpedo room, if not the usual: see shiploads.ts */ load?: string; /** air group, as numbered in wings.ts */ wing?: number }[];
 }
 export const DT = 0.1;
 
@@ -110,7 +111,7 @@ export class World {
   constructor(s: Setup) {
     this.rng = new Rng(s.seed); this.hour = this.hour0 = s.hour; this.moon = s.moon; this.weather = s.weather; this.baseDepth = s.depth; this.title = s.title; this.survive = s.survive; this.prize = s.prize ?? []; this.dim = s.dim ?? 1;
     s.ships.forEach((d, i) => {
-      const c = d.radar === false ? { ...SHIPS[d.cls], radar: [] } : SHIPS[d.cls], maxHp = hullPoints(c.std), wing = d.air === undefined ? c.air : c.air?.map(([t, n]) => [t, Math.round(n * d.air!)] as [string, number]).filter((q) => q[1] > 0);
+      const c0 = outfit(SHIPS[d.cls], d), c = d.radar === false ? { ...c0, radar: [] } : c0, maxHp = hullPoints(c.std), wing = d.air === undefined ? c.air : c.air?.map(([t, n]) => [t, Math.round(n * d.air!)] as [string, number]).filter((q) => q[1] > 0);
       this.ships.push({
         rig: newRigging(c), id: i, cls: c, name: d.name ?? c.name, side: d.side, ai: d.ai ?? true, target: !!d.target, crew: d.crew ?? 1, wake: (d.asleep ?? 0) * 60, x: d.x, y: d.y, hdg: d.hdg, spd: (d.speed ?? c.speed * 0.6) * KTS, rudder: 0,
         throttle: (d.speed ?? c.speed * 0.6) / c.speed, orderHdg: d.hdg, waypoint: null, helm: null, depth: d.depth ?? 0, orderDepth: d.depth ?? 0, energy: 1, breath: 1, snort: false, fuel: plant(c).bunkers * (d.fuel ?? 0.85), avn: aviation(c), fuelSaid: 1,

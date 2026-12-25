@@ -1,3 +1,4 @@
+import { hullText } from './repaint.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -26,6 +27,7 @@ export const pipes = (y: Yard, at: [number, number, number][], z0: number, z1: n
 export function middles(text: string, w: number, t: number, gap: number) { const l = [...text].map((c) => (c === '1' ? t : w)), n = l.reduce((a, b) => a + b, 0) + gap * (l.length - 1); let x = -n / 2; return l.map((v) => { const m = x + v / 2; x += v + gap; return m; }); }
 /** Hull number on both bows, reading the right way round from either side. */
 export function sideNo(y: Yard, text: string, x: number, z: number, h: number, ink: V3 = PALE) {
+  text = hullText(text, (c) => 'DF0123456789'.includes(c)); if (!text) return;
   const seg: Record<string, string> = { D: 'abcdef', F: 'aefg', '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' }, w = h * 0.6, t = h * 0.17, at = middles(text, w, t, h * 0.26);
   const put = (d: number, dz: number, col: V3, o: number) => two((s) => [...text].forEach((ch, i) => { const cx = x - s * (at[i] + d), P = (X: number, Z: number): V3 => { const a = hullAt(y.c, X), b = hullAt(y.c, X, true); return [X, s * (b.hb + (a.hb - b.hb) * Math.min(1, Math.max(0, (Z - 0.5) / (a.z - 0.5))) + o), Z]; }, bar = (u: number, v: number, l: number, k: number) => { const X = cx - s * u, Z = z + v + dz, q = [P(X - l / 2, Z - k / 2), P(X + l / 2, Z - k / 2), P(X + l / 2, Z + k / 2), P(X - l / 2, Z + k / 2)]; if (s > 0) y.g.quad(q[3], q[2], q[1], q[0], col, K.CANVAS); else y.g.quad(q[0], q[1], q[2], q[3], col, K.CANVAS); };
     for (const q of seg[ch]) { if (q === 'a') bar(0, h / 2 - t / 2, w, t); else if (q === 'd') bar(0, -h / 2 + t / 2, w, t); else if (q === 'g') bar(0, 0, w, t); else bar(ch === '1' ? 0 : (q === 'b' || q === 'c' ? 1 : -1) * (w / 2 - t / 2), (q === 'b' || q === 'f' ? 1 : -1) * h / 4, t, h / 2); } }));

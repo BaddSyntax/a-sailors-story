@@ -1,4 +1,5 @@
 /** Fittings common to Soviet and Chinese ships: raked blocks cut from a side profile, marks and openings that lie on the hull plating, rails for missile trolleys. */
+import { hullText } from './repaint.ts';
 import * as THREE from 'three';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
@@ -24,6 +25,7 @@ export function patch(y: Yard, x0: number, x1: number, z0: number, z1: number, s
 }
 /** Hull number on both bows that lies on the plating. `x` is the middle of the number. */
 export function hullNo(y: Yard, text: string, x: number, z: number, h: number, flare: number, nose = false, ink: V3 = INK) {
+  text = hullText(text, (c) => '0123456789'.includes(c)); if (!text) return;
   const seg: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' }, w = h * 0.58, t = h * 0.17, at = middles(text, w, t, h * 0.28);
   const put = (d: number, dz: number, col: V3, out: number) => two((s) => [...text].forEach((ch, i) => { const cx = x - s * (at[i] + d), bar = (u: number, v: number, l: number, k: number) => patch(y, cx - s * u - l / 2, cx - s * u + l / 2, z + v + dz - k / 2, z + v + dz + k / 2, s, flare, col, { nose, out });
     for (const q of seg[ch]) { if (q === 'a') bar(0, h / 2 - t / 2, w, t); else if (q === 'd') bar(0, -h / 2 + t / 2, w, t); else if (q === 'g') bar(0, 0, w, t); else bar(ch === '1' ? 0 : (q === 'b' || q === 'c' ? 1 : -1) * (w / 2 - t / 2), (q === 'b' || q === 'f' ? 1 : -1) * h / 4, t, h / 2); } }));

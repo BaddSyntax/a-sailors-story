@@ -3,6 +3,7 @@ import { planeFate, shipFate, type Fate } from '../sim/unbuilt.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/shipdef.ts';
 import { batchOf } from '../sim/batches.ts';
+import { byName } from '../sim/listing.ts';
 import { PLANS } from '../sim/shipplan.ts';
 import { SUBPLANS } from '../sim/subplan.ts';
 import { SHEDS } from '../sim/sheds.ts';
@@ -40,6 +41,9 @@ export function sortOfShip(c: ShipClass): string {
   if (t === 'PT' || has(/torpedo (boat|hydro)/, r)) return 'Torpedo boat'; if (has(/missile (test|range)/, r)) return 'Other naval ship'; if (has(/missile/, r)) return 'Missile boat'; if (has(/gun ?boat|gunboat/, r)) return 'Gunboat'; if (t === 'PG' && !r) return 'Missile boat';
   if (has(/tender|repair|oiler|tanker|replenish|support|stores|ammunition|tug|salvage|rescue|buoy|hospital/, r)) return 'Tender and supply ship'; return t === 'AK' ? 'Other naval ship' : t === 'PG' ? 'Patrol ship and submarine chaser' : TYPE_NAME[t];
 }
+const MAIN: [string, RegExp][] = [['Submarine', /submarine$/i], ['Carrier', /carrier/i], ['Battleship', /battleship|ironclad|battlecruiser|monitor|coast defence/i], ['Cruiser', /cruiser/i], ['Destroyer', /^(missile )?destroyer$/i], ['Frigate', /frigate|escort|corvette/i], ['Patrol craft', /torpedo boat|missile boat|gunboat|patrol/i], ['Civilian', /cargo|tanker|container|passenger|sealift/i]];
+/** The few main types; everything finer is a kind within one of them. */
+export const mainOf = (sort: string) => MAIN.find(([, r]) => r.test(sort))?.[0] ?? 'Support';
 /** Ids of the weapons aboard, read off the plan where there is one, because working out every mount of a thousand ships takes seconds. */
 export function armsOf(c: ShipClass): string[] { const p = PLANS[c.id], s = SUBPLANS[c.id]; return p ? p.guns.map((g) => g[0]) : s ? [...s.torp.map((t) => t[0]), ...(s.guns ?? []).map((g) => g[0]), ...(s.mines ? [s.mines.w] : [])] : [...new Set(c.mounts.map((m) => m.w))]; }
 const ARM_OPTS = ['Guns of 12 inches and more', 'Guns of 8 to 11 inches', 'Guns of 5 to 7.9 inches', 'Guns of 3 to 4.9 inches', 'Torpedoes', 'Anti-ship missiles', 'Anti-aircraft missiles', 'Anti-submarine missiles', 'Vertical launchers', 'Close-in defence guns', 'Depth charges and mortars', 'Mines', 'Nuclear weapons'];
@@ -108,9 +112,10 @@ FACETS.Vehicles = STORIES ? [{ key: 'fate', label: REAL_LABEL, opts: [REAL[0], F
 const GEARED: Facet[] = [{ key: 'reach', label: 'Any range', opts: km.opts, of: (id) => (GEARS[id].range ? [km.at(GEARS[id].range!)] : []) }, { key: 'moves', label: 'Any mounting', opts: [...Object.values(MOVES), 'Fixed'], of: (id) => [MOVES[GEARS[id].move] ?? 'Fixed'] }];
 for (const k of ['Radars', 'Fire control', 'Electronics']) FACETS[k] = GEARED;
 
+let ranks: Map<string, number> | null = null; const nameRank = (id: string) => (ranks ??= new Map(Object.values(SHIPS).sort(byName).map((c, i) => [c.id, i]))).get(id) ?? 0;
 /** Ways to sort a section: what it is called and the number to go by, largest first unless it is a year. */
 export const SORTS: Record<string, [string, (id: string) => number][]> = {
-  Ships: [['Year', (id) => SHIPS[id].year], ['Displacement', (id) => -SHIPS[id].std], ['Length', (id) => -SHIPS[id].L], ['Speed', (id) => -Math.max(SHIPS[id].speed, SHIPS[id].subSpeed ?? 0)], ['Crew', (id) => -SHIPS[id].crew]],
+  Ships: [['Name', (id) => nameRank(id)], ['Displacement', (id) => -SHIPS[id].std], ['Length', (id) => -SHIPS[id].L], ['Speed', (id) => -Math.max(SHIPS[id].speed, SHIPS[id].subSpeed ?? 0)], ['Crew', (id) => -SHIPS[id].crew]],
   Aircraft: [['Length', (id) => -PLANES[id].len], ['Speed', (id) => -PLANES[id].max], ['Ceiling', (id) => -PLANES[id].ceil], ['Endurance', (id) => -PLANES[id].endurance]],
   Vehicles: [['Year', (id) => VEHICLES[id].year], ['Length', (id) => -CRAFT[id].len], ['Speed', (id) => -CRAFT[id].kts], ['Troops', (id) => -CRAFT[id].troops]],
   Weapons: [['Range', (id) => -shot(ARMS[id])]], Radars: [['Year', (id) => GEARS[id].year], ['Range', (id) => -(GEARS[id].range ?? 0)]],

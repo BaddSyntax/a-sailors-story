@@ -1,3 +1,4 @@
+import { hullText } from './repaint.ts';
 import { K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
@@ -20,6 +21,7 @@ const SOVDECK = hex(0x74483c);
 
 /** Pennant number painted on the ship's side, reading the right way round from either beam. */
 function sideNo(y: Yard, text: string, x: number, z: number, h: number) {
+  text = hullText(text, (c) => 'DF0123456789'.includes(c)); if (!text) return;
   const seg: Record<string, string> = { D: 'abcdef', F: 'aefg', '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' }, w = h * 0.6, t = h * 0.16, ink = hex(0x15171a);
   both((s) => [...text].forEach((ch, i) => { const cx = x - s * (i - (text.length - 1) / 2) * (w + h * 0.28), bar = (u: number, v: number, l: number, k: number) => { const X = cx - s * u, a = hullAt(y.c, X), b = hullAt(y.c, X, true), Z = z + v, f = Math.min(1, Z / a.z); y.g.box(X, s * (b.hb + (a.hb - b.hb) * f + 0.03), Z - k / 2, l, 0.1, k, ink, ink, K.CANVAS); };
     for (const q of seg[ch]) { if (q === 'a') bar(0, h / 2 - t / 2, w, t); else if (q === 'd') bar(0, -h / 2 + t / 2, w, t); else if (q === 'g') bar(0, 0, w, t); else bar((q === 'b' || q === 'c' ? 1 : -1) * (w / 2 - t / 2), (q === 'b' || q === 'f' ? 1 : -1) * h / 4, t, h / 2); } }));

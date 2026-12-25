@@ -1,4 +1,7 @@
 import type { ShipClass } from './shipdef.ts';
+import { SHIPS } from './ships.ts';
+import { batchOf } from './batches.ts';
+import { shipFate } from './unbuilt.ts';
 
 /** What the class is usually called, where that is not simply the start of `cls`. */
 const TITLE: Record<string, string> = {
@@ -10,3 +13,9 @@ const TITLE: Record<string, string> = {
 };
 /** Name of the class, without the word "class": "Oliver Hazard Perry", "Type 42". */
 export const className = (c: ShipClass) => TITLE[c.id] ?? c.cls.replace(/ class\b.*$/, '');
+let titles: Map<string, string> | null = null;
+/** A class as it is listed: "1991 Arleigh Burke, Flight I". Where two would read the same, the ship tells them apart. */
+export function classTitle(c: ShipClass): string {
+  if (!titles) { titles = new Map(); const seen = new Map<string, ShipClass[]>(); for (const s of Object.values(SHIPS)) { const b = batchOf(s), n = className(s), f = shipFate(s.id), t = `${s.year} ${n}${b && !n.includes(b[1]) ? `, ${b[1]}` : ''}${f ? `, ${f}` : ''}`; seen.set(t, [...(seen.get(t) ?? []), s]); } for (const [t, l] of seen) for (const s of l) titles.set(s.id, l.length > 1 ? `${t} (${s.name.replace(/ \([^)]*\)$/, '')})` : t); }
+  return titles.get(c.id) ?? `${c.year} ${className(c)}`;
+}

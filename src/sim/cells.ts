@@ -30,6 +30,8 @@ export const CELLS: Record<string, [number, number][]> = {
 };
 /** Evolved Sea Sparrows lie four to a cell of the common launchers. */
 export const packOf = (id: string) => (id === 'essm' || id === 'mk57' ? 4 : 1);
+/** A launcher part of whose cells hold something else is called "missile@launcher:from-to". */
+export const partOf = (id: string) => { const m = /^(\w+)@(\w+):(\d+)-(\d+)$/.exec(id); return m ? { w: m[1], old: m[2], a: +m[3], b: +m[4] } : null; };
 /** Which cell, and so which hatch, round number `k` comes out of; every cell in turn. */
 export const lidOf = (id: string, k: number) => (CELLS[id] ? Math.floor(k / packOf(id)) % CELLS[id].length : 0);
 export const cellOf = (id: string, k: number): [number, number] => { const c = CELLS[id]; if (!c) return [0, 0]; const [x, y] = c[lidOf(id, k)]; if (packOf(id) === 1) return [x, y]; const q = k % 4; return [x + (q < 2 ? 0.15 : -0.15), y + (q % 2 ? 0.15 : -0.15)]; };

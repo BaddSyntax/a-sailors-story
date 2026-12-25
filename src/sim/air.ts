@@ -1,3 +1,4 @@
+import { tankage } from './fits.ts';
 import { shaken } from './aa.ts';
 import type { Guard } from './airguard.ts';
 import type { Stick } from './airborne.ts';
@@ -26,7 +27,7 @@ export interface Flight { id: number; side: number; home: number; type: string; 
 /** Standing orders: what the ship keeps in the air or on deck without being asked. */
 export interface Standing { /** fighters on station */ cap: number; /** fighters manned on deck, for launch in minutes */ alert: number; aew: boolean; asw: boolean; scout: boolean; tank: boolean; /** patrol station, metres east and north of the ship */ capX: number; capY: number; next: number; /** turn into the wind by itself whenever flying needs it */ wind: boolean; need: number; back: number | null }
 export const PREP = 120;
-export interface Plane extends AirObj { kind: 'plane'; /** how badly flak has shaken the crew, and when that was reckoned */ shake?: number; shakeT?: number; type: PlaneType; flight: Flight; slot: number; fuel: number; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; /** rolling off the deck of this ship after missing the wires */ bolt?: number; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number; /** troops aboard, and at the start */ men?: number; men0?: number; /** those who have jumped */ stick?: Stick; /** flares and foil left */ guard?: Guard; /** coming down on a runway ashore: 1 final approach, 2 on the ground */ down?: number }
+export interface Plane extends AirObj { kind: 'plane'; /** how badly flak has shaken the crew, and when that was reckoned */ shake?: number; shakeT?: number; type: PlaneType; flight: Flight; slot: number; fuel: number; /** drop tanks still under the wings */ tanks?: boolean; stores: Store[]; mode: 'climb' | 'fly' | 'run' | 'dive' | 'egress' | 'land' | 'tank'; /** kg a tanker can still give */ gas?: number; tanker?: number; /** plugged in */ hose?: boolean; /** rolling off the deck of this ship after missing the wires */ bolt?: number; until: number; gx: number; gy: number; gz: number; gv: number; dip: boolean; passes: number; /** seconds of gunfire left */ ammo: number; /** sonobuoys left */ buoys: number; /** troops aboard, and at the start */ men?: number; men0?: number; /** those who have jumped */ stick?: Stick; /** flares and foil left */ guard?: Guard; /** coming down on a runway ashore: 1 final approach, 2 on the ground */ down?: number }
 /** `heard` is the last boat this buoy picked up, when, and how far off. */
 export interface Buoy { n: number; x: number; y: number; side: number; t0: number; until: number; range: number; heard: { id: number; t: number; d: number } | null }
 /** What a ship has in the hangar and on deck. */
@@ -35,6 +36,12 @@ export interface AirGroup { type: string; ready: number; turn: number[] }
 export const air = (s: Ship, type: string) => s.air.find((a) => a.type === type);
 export const flights = (w: World, s: Ship) => w.flights.filter((f) => f.home === s.id && !f.base);
 const prop = (s: Ship) => s.cls.year < 1950;
+/** Tankers and transports fly without drop tanks; everything else that can carry them takes them along. */
+const tanked = (t: PlaneType, role: string) => tankage(t.id) > 0 && role !== 'tanker' && role !== 'para';
+/** Share of the usual time in the air that full tanks add. A little is lost to their drag. */
+const extra = (t: PlaneType) => Math.min(0.9, (tankage(t.id) * 0.78) / (t.gas ?? 3500) * 0.8);
+/** Empty tanks, and all tanks once there is a fight, are let go. What was in them is lost. */
+export function dropTanks(p: Plane) { if (!p.tanks) return; p.tanks = undefined; p.fuel = Math.min(p.fuel, p.type.endurance); }
 
 /** Why nothing can fly right now, or null. */
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
@@ -65,7 +72,7 @@ export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0 &
 
 function spawn(w: World, s: Ship, f: Flight, q?: { x: number; y: number; r: number; h: number; v: number }, base = s.deck?.spec.z ?? 0) {
   const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; if (!s.deck || !swift(s.deck)) s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
-  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: q && q.h > 2 ? base + q.h : helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: q && q.h > 2 ? q.v + s.spd : helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0, men: f.lift ? seats(f.lift, slot) : undefined });
+  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: q && q.h > 2 ? base + q.h : helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: q && q.h > 2 ? q.v + s.spd : helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance * (1 + (tanked(t, f.load.role) ? extra(t) : 0)), tanks: tanked(t, f.load.role) || undefined, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0, men: f.lift ? seats(f.lift, slot) : undefined });
   w.events.push({ k: 'takeoff', x: p.x, y: p.y, jet: t.kind === 'jet' });
 }
 
@@ -174,7 +181,7 @@ function intercept(w: World, p: Plane): boolean {
   if (!best) { if (f.phase === 'attack') f.phase = 'station'; return false; } const o = best, d = Math.hypot(o.x - p.x, o.y - p.y), tof = d / Math.max(t.max, 1), px = o.x + Math.sin(o.hdg) * o.v * Math.min(tof, 90), py = o.y + Math.cos(o.hdg) * o.v * Math.min(tof, 90), off = Math.abs(wrap(bearing(p.x, p.y, o.x, o.y) - p.hdg));
   go(p, px, py, Math.max(60, o.z), d > 60000 ? t.cruise * 1.2 : t.max);
   if (w.t > p.until && off < 0.9) { for (const id of p.stores.filter((s) => s.n > 0 && isAAM(s.w)).sort((a, b) => (WEAPONS[b.w] as Missile).range - (WEAPONS[a.w] as Missile).range).map((s) => s.w)) { const m = WEAPONS[id] as Missile; if (!has(p, (s) => s === id) || d > m.range * 0.8 || d < m.min) continue; if (inFlight(w, p.side, o.uid, true) >= (o.kind === 'msl' ? 1 : 2)) break; take(p, (s) => s === id); const r = launchMissile(w, w.ships[f.home], m, p.x, p.y, p.z, p.hdg, { x: o.x, y: o.y, id: o.uid, air: true }, false, p.v); r.side = p.side; p.until = w.t + 5; break; } }
-  if (d < 600 && Math.abs(o.z - p.z) < 900 && t.guns && p.ammo > 0 && o.kind === 'plane') { p.ammo--; const v = o as Plane, hc = w.ships[f.home].cls, /* radar plots and fighter directors made each sortie count, and only the US Navy had them working well, from 1943 */ fd = hc.year > 1950 || (hc.nation === 'USA' && hc.year >= 1943) ? 1 : 0.42, k = t.guns * fd * (v.type.guns > 0.02 ? 0.8 : 1.5) * clamp(p.v / 120, 0.6, 1.2); if (w.rng.chance(k * 1.5)) hurtAir(w, o, w.rng.range(0.4, 1.6), f.home); else if (v.type.guns && w.rng.chance(v.type.guns * 0.35)) hurtAir(w, p, w.rng.range(0.3, 1.2), v.flight.home); w.tracers.push({ x0: p.x, y0: p.y, x1: o.x, y1: o.y, t0: w.t, t1: w.t + 0.5, cal: 13 }); }
+  if (d < 600 && Math.abs(o.z - p.z) < 900 && t.guns && p.ammo > 0 && o.kind === 'plane') { p.ammo--; dropTanks(p); dropTanks(o as Plane); const v = o as Plane, hc = w.ships[f.home].cls, /* radar plots and fighter directors made each sortie count, and only the US Navy had them working well, from 1943 */ fd = hc.year > 1950 || (hc.nation === 'USA' && hc.year >= 1943) ? 1 : 0.42, k = t.guns * fd * (v.type.guns > 0.02 ? 0.8 : 1.5) * clamp(p.v / 120, 0.6, 1.2); if (w.rng.chance(k * 1.5)) hurtAir(w, o, w.rng.range(0.4, 1.6), f.home); else if (v.type.guns && w.rng.chance(v.type.guns * 0.35)) hurtAir(w, p, w.rng.range(0.3, 1.2), v.flight.home); w.tracers.push({ x0: p.x, y0: p.y, x1: o.x, y1: o.y, t0: w.t, t1: w.t + 0.5, cal: 13 }); }
   if (t.kind === 'jet' && !has(p, isAAM) && d > 20000) p.mode = 'land';
   return true;
 }
@@ -257,7 +264,7 @@ function standing(w: World, s: Ship) {
 export function movePlanes(w: World) {
   for (const s of w.ships) if (s.deck && !s.sunk) deckStep(w, s, (type) => !!deckState(w, s, PLANES[type]), (f, p) => spawn(w, s, f, p)); else if (s.floats && !s.sunk) floatStep(w, s, (type) => !!deckState(w, s, PLANES[type]), (f, p) => spawn(w, s, f, p, 0));
   for (const p of w.planes) {
-    if (p.dead) continue; if (p.bolt !== undefined) { if (w.ships[p.bolt].sunk) p.bolt = undefined; else continue; } p.fuel -= DT; if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
+    if (p.dead) continue; if (p.bolt !== undefined) { if (w.ships[p.bolt].sunk) p.bolt = undefined; else continue; } p.fuel -= DT; if (p.tanks && (p.fuel < p.type.endurance || p.mode === 'run' || p.mode === 'dive' || p.mode === 'egress')) dropTanks(p); if (p.fuel <= 0) { p.dead = true; w.msg(p.side, `${p.type.name.replace(/^\S+ /, '')} ran out of fuel`, 1); continue; }
     const t = p.type, helo = t.kind === 'helo', L = Math.hypot(p.gx - p.x, p.gy - p.y), want = L > 1 ? bearing(p.x, p.y, p.gx, p.gy) : p.hdg, err = wrap(want - p.hdg), turn = t.turn * (t.kind === 'jet' ? 1 : clamp(90 / Math.max(40, p.v), 0.5, 1.4));
     p.hdg = wrap(p.hdg + clamp(err, -turn * DT, turn * DT)); const vmin = helo ? 0 : t.kind === 'jet' ? (p.mode === 'land' && p.until === -1 && jumps(w.ships[p.flight.home]?.deck, t.id) ? 32 : 65) : 40; let v = Math.max(vmin, p.gv); if (helo && L < 300) v = Math.min(v, L * 0.15 + (p.mode === 'land' ? w.ships[p.flight.home]?.spd ?? 0 : 0));
     p.v = approach(p.v, v, (helo ? 3 : t.kind === 'jet' ? 9 : 4) * DT); const steep = p.mode === 'dive' ? 110 : t.climb * (p.gz < p.z ? 2 : 1); p.vz = approach(p.vz, clamp((p.gz - p.z) * 0.2, -steep, steep), 40 * DT); p.z = Math.max(p.down ? 2 : 5, p.z + p.vz * DT); p.x += Math.sin(p.hdg) * p.v * DT; p.y += Math.cos(p.hdg) * p.v * DT;

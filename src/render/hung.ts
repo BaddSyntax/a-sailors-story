@@ -5,6 +5,8 @@ import { swayed } from './planes_base.ts';
 import { bare } from './planes.ts';
 import { roundsOf } from './rounds.ts';
 import type { Peg } from './rackbook.ts';
+import { FITS } from '../sim/fits.ts';
+import { dropTank, stow, tankSize } from './planefit.ts';
 
 /** One weapon on an aircraft: which, where its middle is, and whether it lies out of sight in the bomb bay. A pod or rack stays when it is empty. */
 export interface Hung { w: string; x: number; y: number; z: number; r: number; l: number; bay?: boolean; /** rockets in one pod */ pod?: number; /** upper end of its pylon, when the drawing has none there */ py?: number }
@@ -36,12 +38,14 @@ const POD: Record<string, number> = { hydra: 19, ffar: 19, zuni: 4, s5: 16, s8: 
 const podOf = (w: string, n: number) => POD[w] ?? (BOMBS[w]?.rocket && BOMBS[w].cal < 100 ? 19 : BOMBS[w]?.rocket && n >= 8 ? 4 : 0);
 const cache = new Map<string, Hung[]>();
 /** Where everything in a load hangs, in the order in which it is let go: outermost first, left and right in turn. */
-export function hang(id: string, stores: Store[]): Hung[] {
-  const key = id + '|' + stores.map((s) => s.w + s.n).join(','), old = cache.get(key); if (old) return old; const { g, pegs } = bare(id, 'flying'), t = PLANES[id], feel = new Feel(g), out: Hung[] = [], free: Peg[] = [...pegs], half = t.span / 2, jet = t.kind === 'jet';
+export function hang(id: string, stores: Store[], /** with drop tanks, which take their places first */ tanks = false): Hung[] {
+  const key = id + (tanks ? '+|' : '|') + stores.map((s) => s.w + s.n).join(','), old = cache.get(key); if (old) return old; const { g, pegs } = bare(id, 'flying'), t = PLANES[id], feel = new Feel(g), out: Hung[] = [], free: Peg[] = [...pegs], half = t.span / 2, jet = t.kind === 'jet';
   const items = stores.filter((s) => s.n > 0).map((s) => ({ ...s, ...sizeOf(s.w), msl: WEAPONS[s.w]?.kind === 'msl', aam: WEAPONS[s.w]?.kind === 'msl' && (WEAPONS[s.w] as { role: string }).role === 'aam' })).sort((a, b) => +a.aam - +b.aam || b.r * b.l - a.r * a.l);
   const slung = (x: number, y: number, r: number): Peg | null => { const z = feel.under(x, y); return z === null ? null : { x, y, z: z - r - (jet ? 0.2 : 0.08), l: 0, r }; }, clear = (q: Peg, r: number) => ![...out, ...free].some((o) => Math.abs(o.y - q.y) < (o.r + r) * 1.15 && Math.abs(o.x - q.x) < 2.2 && Math.abs(o.z - q.z) < 0.9);
+  if (tanks) for (const [y0, litres] of FITS[id]?.tanks ?? []) { const { r, l } = tankSize(litres), near = pegs.find((q) => Math.abs(Math.abs(q.y) - y0) < 0.35), c = y0 > 0.5 ? feel.chord(y0) : null, x = near?.x ?? (c ? c[1] - (c[1] - c[0]) * 0.45 : t.len * 0.02), z = feel.under(x, y0); for (const s of y0 ? [1, -1] : [1]) out.push({ w: 'tank:' + litres, x, y: s * y0, z: (z ?? -0.5) - r - (jet ? 0.22 : 0.06), r, l, py: (z ?? -0.5) + 0.05 }); for (let i = free.length - 1; i >= 0; i--) if (Math.abs(Math.abs(free[i].y) - y0) < r + free[i].r) free.splice(i, 1); }
+  const inside = items.filter((q) => inBay(id, q.w)), nest = inside.length ? stow(id, inside) : [];
   for (const it of items) {
-    if (inBay(id, it.w)) { const rows = Math.min(3, Math.max(1, Math.floor(0.9 / (it.r * 2.3)))), n = it.n; for (let i = 0; i < n; i++) { const x = 0.02 * t.len + ((Math.floor(i / rows) % 6) - 2) * Math.min(it.l * 0.3, 0.9), y = ((i % rows) - (rows - 1) / 2) * it.r * 2.3; out.push({ w: it.w, x, y, z: (feel.under(x, 0) ?? -0.8) + it.r, r: it.r, l: it.l, bay: true }); } continue; }
+    if (inBay(id, it.w)) { for (const [x, y, z] of nest[inside.indexOf(it)]) out.push({ w: it.w, x, y, z, r: it.r, l: it.l, bay: true }); continue; }
     const pods = podOf(it.w, it.n), sets = pods ? Math.max(1, Math.ceil(it.n / pods)) : it.n, r = pods ? Math.max(0.12, it.r * (pods > 7 ? 5 : 2.6)) : it.r, l = pods ? it.l * 1.08 : it.l;
     const score = (q: Peg) => (q.f === it.w ? 0 : 0.4) + Math.abs(q.l - l) / l + Math.abs(q.r - r) / r * 0.5 + (it.aam ? 0 : Math.abs(q.y) * 0.02), fit = free.filter((q) => (q.r > 0.1 || r < 0.13 || !jet) && q.r > r * 0.38 && (it.aam || Math.abs(q.y) < half * 0.9)).sort((a, b) => score(a) - score(b) || Math.abs(a.y) - Math.abs(b.y) || b.y - a.y);
     // An odd number wants the middle; pairs do without it.
@@ -63,11 +67,11 @@ export function hang(id: string, stores: Store[]): Hung[] {
 /** Round pod with open tubes in front, for rockets. */
 function pod(g: Geo, q: Hung, x: number, y: number) { const c = hex(0x6a7164), n = 12, d = shade(c, 0.25); g.tube([x - q.l / 2, y, q.z], [x + q.l / 2, y, q.z], q.r, q.r, c, n); g.tube([x + q.l / 2, y, q.z], [x + q.l / 2 + 0.01, y, q.z], q.r * 0.9, q.r * 0.9, d, n); }
 /** What is left of a load, drawn on the aircraft. `used` counts how many of each have gone, `k` is how far swing wings are back. */
-export function drawHung(id: string, stores: Store[], used: Record<string, number>, k = 0): Geo {
+export function drawHung(id: string, stores: Store[], used: Record<string, number>, k = 0, tanks: 'none' | 'on' | 'gone' = 'none', /** bay doors open, so that what is inside shows */ open = false): Geo {
   const g = new Geo(), gone = { ...used }, wing = bare(id, 'flying').g.movers.filter((m) => m.wing && !m.wing.ride).map((m) => m.wing!), grey = hex(0x8b9396); const at = (x: number, y: number): [number, number] => { const v = wing.find((q) => Math.sign(q.y) === Math.sign(y)), cut = pivotCut(id); if (!v || !k || !cut || Math.abs(y) < cut) return [x, y]; const [dx, dy] = swayed({ ...v, ride: [x, y] }, k); return [x + dx, y + dy]; };
-  for (const q of hang(id, stores)) {
-    const [x, y] = at(q.x, q.y); if (q.py && Math.abs(q.y) > 0.4) g.box(x, y, q.z + q.r * 0.4, Math.min(1.4, q.l * 0.4), 0.08, q.py - q.z - q.r * 0.4, grey, grey, K.CANVAS); if (q.pod) { pod(g, q, x, y); gone[q.w] = Math.max(0, (gone[q.w] ?? 0) - q.pod); continue; }
-    if ((gone[q.w] ?? 0) > 0) { gone[q.w]--; continue; } if (q.bay) continue; const m = roundsOf(q.w)[0]?.model; if (!m) continue; const c = sizeOf(q.w).c; g.add(m, x - c[0], y - c[1], q.z - c[2]);
+  for (const q of hang(id, stores, tanks !== 'none')) {
+    const [x, y] = at(q.x, q.y); if (q.py && Math.abs(q.y) > 0.4) g.box(x, y, q.z + q.r * 0.4, Math.min(1.4, q.l * 0.4), 0.08, q.py - q.z - q.r * 0.4, grey, grey, K.CANVAS); if (q.w.startsWith('tank:')) { if (tanks === 'on') g.add(dropTank(+q.w.slice(5)), x, y, q.z); continue; } if (q.pod) { pod(g, q, x, y); gone[q.w] = Math.max(0, (gone[q.w] ?? 0) - q.pod); continue; }
+    if ((gone[q.w] ?? 0) > 0) { gone[q.w]--; continue; } if (q.bay && !open) continue; const m = roundsOf(q.w)[0]?.model; if (!m) continue; const c = sizeOf(q.w).c; g.add(m, x - c[0], y - c[1], q.z - c[2]);
   }
   return g;
 }
@@ -75,4 +79,4 @@ const cuts = new Map<string, number>();
 /** How far out the swinging part of a wing begins, or 0. */
 function pivotCut(id: string) { let c = cuts.get(id); if (c === undefined) { c = 1e9; for (const m of bare(id, 'flying').g.movers) if (m.wing && !m.wing.ride) for (let i = 1; i < m.g.p.length; i += 3) c = Math.min(c, Math.abs(m.g.p[i])); cuts.set(id, (c = c > 1e8 ? 0 : c + 0.3)); } return c; }
 /** The next weapon of a kind to go, given how many went before. */
-export function nextOff(id: string, stores: Store[], w: string, used: number): Hung | undefined { let n = used; for (const q of hang(id, stores)) { if (q.w !== w) continue; if (q.pod) { if (n < q.pod) return q; n -= q.pod; } else if (n-- === 0) return q; } return undefined; }
+export function nextOff(id: string, stores: Store[], w: string, used: number, tanks = false): Hung | undefined { let n = used; for (const q of hang(id, stores, tanks)) { if (q.w !== w) continue; if (q.pod) { if (n < q.pod) return q; n -= q.pod; } else if (n-- === 0) return q; } return undefined; }

@@ -1,3 +1,4 @@
+import { hullText } from './repaint.ts';
 import { K, hex } from './geo.ts';
 import type { Geo, V3 } from './geo.ts';
 import type { NumOpt, Plan } from '../sim/shipplan.ts';
@@ -34,7 +35,7 @@ export function numStyle(p: Plan, o: NumOpt, text: string, free: (x: number) => 
 }
 /** The number on both bows, and on the quarters where that was the custom, lying on the plating and reading the right way round from either beam. */
 export function hullNumber(g: Geo, p: Plan, skin: (x: number, z: number) => [number, number], free: (x: number) => number) {
-  if (!p.num) return; const [text, o] = typeof p.num === 'string' ? [p.num, {}] as [string, NumOpt] : p.num, s = numStyle(p, o, text, free);
+  if (!p.num) return; const [own, o] = typeof p.num === 'string' ? [p.num, {}] as [string, NumOpt] : p.num, text = hullText(own, (c) => c in GLYPH); if (!text) return; const s = numStyle(p, o, text, free);
   const put = (x: number, z: number, h: number, shadow: boolean) => { for (const k of [1, -1]) for (const [du, dv, out, col] of [...(shadow ? [[h * 0.075, -h * 0.065, 0.06, SHADE]] : []), [0, 0, 0.1, s.ink]] as [number, number, number, V3][]) paintText(g, text, h, col, (u, v) => { const X = x - k * (u + du), Z = z + v + dv, [y, xx] = skin(X, Z); return [xx, k * (y + out), Z]; }); };
   put(s.x, s.z, s.h, s.shadow); if (s.stern) { const x = -p.dim[0] * 0.5 + Math.max(p.dim[0] * 0.05, textWidth(text, s.stern) / 2 + 1.6); put(x, Math.max(s.stern * 0.6 + 0.4, Math.min(free(x) * 0.6, p.fd?.sides === 'hull' ? (p.fd.flare ?? p.fd.z - 6) - 0.2 - s.stern / 2 : 99)), s.stern, s.shadow && s.stern > 1.3); }
 }

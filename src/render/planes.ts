@@ -19,21 +19,26 @@ import { hungAs, FLOWN, missileGeo } from './missile_shapes.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import type { Stage } from './missile_shapes.ts';
 import { DRESS } from './airmarks.ts';
+import { LEVEL } from './planes_base.ts';
+import { FITS } from '../sim/fits.ts';
 import type { Badge } from './airmarks.ts';
 
 export { insignia } from './planes_base.ts';
 export type { Mark, St, Sec } from './planes_base.ts';
 
 /** Painted metal with panel lines, exhaust grime and a little wear. */
-export function planeMaterial() {
+/** `bays` makes one that can be cut open below, where its bomb bays are (`userData.bays`: front, back, middle, half width; `roofs` their tops). */
+export function planeMaterial(bays = false) {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.08, side: THREE.DoubleSide, alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor }); // Glass lets half the samples of a pixel through, which needs no sorting.
+  if (bays) m.defines = { ...m.defines, BAYS: 1 }; if (bays) m.userData = { bays: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) }, roofs: { value: [0, 0, 0, 0, 0, 0] } };
   m.onBeforeCompile = (s) => {
-    s.uniforms.uCamo = { value: camoTable() }; Object.assign(s.uniforms, HAZE); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
+    s.uniforms.uCamo = { value: camoTable() }; if (bays) { s.uniforms.uBay = m.userData.bays; s.uniforms.uRoof = m.userData.roofs; } Object.assign(s.uniforms, HAZE); s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float kind;varying float vK;varying vec3 vP;varying vec3 vPN;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvP=position;vPN=normal;vK=kind;');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>
       ${HAZE_GLSL}varying float vK;varying vec3 vP;varying vec3 vPN;float ph(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
       float pn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(ph(i),ph(i+vec2(1,0)),f.x),mix(ph(i+vec2(0,1)),ph(i+vec2(1,1)),f.x),f.y);}
-      ${camoGLSL()}`)
+      ${camoGLSL()}${bays ? '\nuniform vec4 uBay[6];uniform float uRoof[6];' : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
+${bays ? 'for(int i=0;i<6;i++){vec4 b=uBay[i];if(vP.x<b.x&&vP.x>b.y&&abs(vP.y-b.z)<b.w&&vP.z<uRoof[i])discard;}' : ''}
       if(vK>99.)diffuseColor.rgb=camo(diffuseColor.rgb,int(vK-99.5),vP);if(!gl_FrontFacing&&(vK>4.2&&vK<4.8||vK>99.&&abs(fract(vK)-.3)<.1))diffuseColor.rgb=vec3(.022,.026,.028);else if(vK<9.5||vK>99.){float px=max(fwidth(vP.x),fwidth(vP.y)),n=1.-smoothstep(.05,.22,px);vec2 q=vP.xy/vec2(1.35,.95);q.x+=floor(q.y)*.37;float l=min(smoothstep(0.,.018+px*.6,.5-abs(fract(q.x)-.5)),smoothstep(0.,.025+px*.8,.5-abs(fract(q.y)-.5)));
       diffuseColor.rgb*=mix(1.,mix(.72,1.,l),n*.8)*(.9+.2*ph(floor(q)))*(.84+.32*pn(vP.xy*vec2(.35,1.6)));
       float soot=smoothstep(.45,.9,pn(vec2(vP.x*.25,vP.y*3.)))*smoothstep(1.,-5.,vP.x)*smoothstep(1.8,.2,abs(vP.y));diffuseColor.rgb*=1.-.3*soot;}`)
@@ -59,16 +64,25 @@ function kept<T>(m: Map<string, T>, k: string, n: number, make: () => T): T { le
 function dressed<T>(as: Badge | undefined, f: () => T): T { DRESS.as = as ?? null; DRESS.used = []; try { return f(); } finally { DRESS.as = null; } }
 /** id: the type, or `type@marking` for one in the markings of another navy (see wearing). state: parked on deck, folded for stowage, running up on deck, or flying with the wheels up. */
 export function plane(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
-  return kept(cache, skin + state, 80, () => build(skin, state));
+  return kept(cache, skin + state, 80, () => gunned(skin, state, build(skin, state)));
 }
+/** Adds the guns from the table; set by planefit.ts, which needs the finished shape to find where the barrels end. */
+export const BARRELS: { add?: (g: Geo, id: string) => void } = {};
+/** The plain shape in flight, without the guns of the table and without touching what is kept. */
+export const shapeOf = (id: string): Geo => { const o = RACK.on; RACK.on = false; try { return build(id, 'flying'); } finally { RACK.on = o; } };
+/** On its wheels with the tail down an aircraft is tilted, and only what its own drawing has can be shown. */
+const tilted = (id: string) => !!(PROPS[id]?.tailwheel || CRAFTS[id]?.gear?.tail);
+function gunned(skin: string, state: string, g: Geo): Geo { const id = skin.split('@')[0]; if (FITS[id]?.guns && (state === 'flying' || !tilted(id))) BARRELS.add?.(g, id); return g; }
 function build(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): Geo {
   let g: Geo; { const [id, as] = skin.split('@') as [string, Badge | undefined]; g = dressed(as, () => CRAFTS[id] ? craft(as ? { ...armed(id), mark: as, markSide: as, markLow: as, flash: undefined, text: undefined } : armed(id), state) : JETS[id] || HEAVY[id] ? jet(JETS[id] ?? HEAVY[id], state) : HELOS[id] ? helo(HELOS[id], state) : propPlane(PROPS[id], state)); } return g;
 }
+/** Flying with the wheels down; null for one whose wheels never move. */
+export function wheelsDown(skin: string): Geo | null { const up = bare(skin, 'flying').g; LEVEL.on = true; let g: Geo; try { stripped.delete(skin + 'run'); g = bare(skin, 'run').g; } finally { LEVEL.on = false; stripped.delete(skin + 'run'); } const low = (q: Geo) => { let z = 9; for (let i = 2; i < q.p.length; i += 3) z = Math.min(z, q.p[i]); return z; }; return low(g) < low(up) - 0.25 ? g : null; }
 const stripped = new Map<string, { g: Geo; pegs: Peg[] }>();
 /** The aircraft without its weapons, and the places where they hang. */
 export function bare(skin: string, state: 'parked' | 'folded' | 'run' | 'flying'): { g: Geo; pegs: Peg[] } {
   return kept(stripped, skin + state, 40, () => { const id = skin.split('@')[0], own = (PLANES[id]?.loads ?? []).flatMap((l) => l.stores.map((q) => q.w)); RACK.on = true; RACK.pegs = []; RACK.own = [...new Set(own)].map((w) => { const g = roundsOf(w)[0]?.model; if (!g) return [2, 0.15]; let a = 1e9, z = -1e9, r = 0; for (let i = 0; i < g.p.length; i += 3) { a = Math.min(a, g.p[i]); z = Math.max(z, g.p[i]); } const w0 = WEAPONS[w], b0 = BOMBS[w]; r = b0 ? b0.cal / 2000 : w0?.kind === 'msl' ? w0.dia / 2 : 0.225; return [z - a, r]; });
-  try { return { g: build(skin, state), pegs: RACK.pegs }; } finally { RACK.on = false; } });
+  try { return { g: gunned(skin, state, build(skin, state)), pegs: RACK.pegs }; } finally { RACK.on = false; } });
 }
 /** A missile in flight, nose forward, centred on the middle of the whole thing with its booster. The Ohka is an aircraft. */
 export const missileModel = (id: string, stage: Stage = 'whole'): Geo => missileGeo(id, stage);

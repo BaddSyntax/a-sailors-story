@@ -1,3 +1,4 @@
+import { hullText } from './repaint.ts';
 import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
@@ -39,6 +40,7 @@ const NUM: Record<string, number[][]> = {
 };
 /** Hull number on both sides, white with a black shadow, lying on the plating and reading the right way round from either beam. */
 export function hullNo(y: Yard, text: string, x: number, z: number, h: number, shadow = true) {
+  text = hullText(text, (c) => c in NUM); if (!text) return;
   const w = h * 0.56, t = h * 0.15, gap = h * 0.3, put = (dx: number, dz: number, col: V3, out: number) => two((s) => [...text].forEach((ch, i) => { const x0 = (i - (text.length - 1) / 2) * (w + gap) - w / 2; for (const l of NUM[ch]) for (let k = 0; k + 3 < l.length; k += 2) {
     const P = (j: number): P2 => [x0 + t / 2 + l[j] * (w - t), -h / 2 + t / 2 + l[j + 1] * (h - t)], a = P(k), b = P(k + 2), d = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / d, uz = (b[1] - a[1]) / d, e = t * 0.36, q = (o: P2, m: number, n: number): V3 => { const v = plating(y, x - s * (o[0] + ux * m - uz * n + dx), z + o[1] + uz * m + ux * n + dz, out); return [v[0], s * v[1], v[2]]; };
     const A = q(a, -e, -t / 2), B = q(b, e, -t / 2), C = q(b, e, t / 2), D = q(a, -e, t / 2); y.g.quad(A, B, C, D, col, K.CANVAS); } }));

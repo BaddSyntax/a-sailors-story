@@ -12,6 +12,7 @@ import { MEDIUM } from './mounts_medium.ts';
 import { VLS } from './mounts_vls.ts';
 import { MSL } from './mounts_msl.ts';
 import { ASW } from './mounts_asw.ts';
+import { CELLS, partOf } from '../sim/cells.ts';
 import { SHEETS } from './mounts_sheets.ts';
 import { open } from './opening.ts';
 import { elevLimits } from '../sim/elevation.ts';
@@ -57,6 +58,8 @@ export function barrel(len: number, r0: number, r1: number, col: V3, bag = 0, br
 
 const cache = new Map<string, MountModel>();
 export function mountModel(id: string, nation: string): MountModel {
+  // One launcher drawn once, whoever's missiles are in which cells: the part with the first cell brings the frame.
+  const q = partOf(id); if (q) { const m = mountModel(q.old, nation); return { ...m, base: q.a ? new Geo() : m.base, cells: CELLS[id] }; }
   const key = id + nation; let m = cache.get(key); if (m) { cache.delete(key); cache.set(key, m); return m; } if (cache.size > 160) cache.delete(cache.keys().next().value!); const p = PAINT[nation] ?? PAINT.USA;
   m = (SHEETS[id] ?? MODERN[id] ?? RAILS[id] ?? LIGHT[id] ?? HOUSES[id] ?? TURRETS[id] ?? MEDIUM[id] ?? VLS[id] ?? MSL[id] ?? ASW[id])?.(p) ?? modernMount(id, p) ?? { ...plain(id, p), plain: true }; if (FIT[id] && !m.plain) m = fit(p, m, FIT[id]); if (m.barrel) m = open(m, ...elevLimits(id)); if (id === 'us155') m = ags(p, m); cache.set(key, m); return m;
 }
