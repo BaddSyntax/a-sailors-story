@@ -185,7 +185,6 @@ const fit = (w: World, l: Landing, type: string) => (!l.only || l.only === type)
 function shipSecond(w: World, s: Ship) {
   const l = s.landing!; if (l.st === 'idle') return; const own = mine(w, s), d = l.spec.dock, R = w.t;
   /* tractors follow each other out closely */ if (l.lane >= 0 && !own.some((c) => c.uid === l.lane && (c.st === 'dock' || (c.st === 'out' && !(c.def.swims && R - c.t0 > 5))))) l.lane = -1;
-  /* told to dive: nobody else goes out, and those outside are called in, so that she can shut herself */ if (s.orderDepth > 0.3 && l.st !== 'close') { l.home = true; if (l.st === 'open') l.st = 'close'; }
   if (l.st === 'open') { if (s.spd < 3.4 * KTS && l.gate >= 1 && Math.abs(l.low - l.trim) < 0.02) { l.st = 'work'; l.next = R; l.type = ''; } return; }
   if (l.st === 'close') { if (l.gate <= 0 && l.low <= 0.01) { l.st = 'idle'; l.home = false; l.goal = null; } return; }
   // One kind of craft at a time makes a wave: they form up together and go in together.

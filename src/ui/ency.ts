@@ -1,4 +1,4 @@
-import { LOCAL, FATE, madeUp, planeFate, shipFate, type Fate } from '../sim/unbuilt.ts';
+import { FATE, madeUp, planeFate, shipFate, type Fate } from '../sim/unbuilt.ts';
 import { serviceText } from '../sim/service.ts';
 import { ENTRIES, KINDS, filterBar, gearSection, gearType } from './filters.ts';
 import { ARMS, armType, figures, holes, infoOf, kg, km, paintOf, planesWith, roundsOf, shipsWith } from './arms.ts';
@@ -107,7 +107,7 @@ export class Ency {
       + part('Carried by', by.map(([s, n]) => row(`${n} ×`, link(s.id, listName(s)))));
   }
   private weapon(id: string) {
-    const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id).filter(([s]) => !madeUp(s.id)), planes = planesWith(id).filter((p) => LOCAL || !madeUp(p.id, true));
+    const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id).filter(([s]) => !madeUp(s.id)), planes = planesWith(id);
     return title(q.name, `${armType(q)}, ${i.nation}, ${i.year}${i.designation !== q.name ? '. ' + i.designation : ''}`, i.description ?? '')
       + (rs.length ? `<h3>What it fires</h3><div class="rds">${rs.map((r, n) => `<button data-r="${n}">${esc(r.name)}<small>${esc(r.kind)}, ${kg(r.mass)}</small></button>`).join('')}</div>` : '') + part('Figures', figures(id).map(([a, b]) => row(a, esc(b))))
       + (gun.length ? `<h3>Penetration</h3><table class="pen"><tr><th>Range</th><th>Side</th><th>Deck</th><th>Strikes at</th><th>Flight</th></tr>${gun.map((g) => `<tr><td>${g.range / 1000} km</td><td>${Math.round(g.belt)} mm</td><td>${Math.round(g.deck)} mm</td><td>${Math.round(g.v)} m/s</td><td>${Math.round(g.tof)} s</td></tr>`).join('')}</table>` : '')

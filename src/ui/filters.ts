@@ -1,4 +1,4 @@
-import { LOCAL, madeUp, planeFate, shipFate } from '../sim/unbuilt.ts';
+import { madeUp, planeFate, shipFate } from '../sim/unbuilt.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import { batchOf } from '../sim/batches.ts';
 import { FACETS, SORTS, FICTION, fits, sortOfShip, valuesOf } from './facets.ts';
@@ -28,7 +28,7 @@ export const ENTRIES: Entry[] = [
   ...Object.entries(VEHICLES).map(([id, v]) => ({ id: 'c:' + id, name: CRAFT[id].name + (v.fiction ? ', from fiction' : ''), kind: 'Vehicles', era: eraOf(v.year), nation: v.nation, type: v.type, year: v.year, find: `${CRAFT[id].name}${v.fiction ? ', from fiction' : ''} ${v.job} ${v.type}` })),
   ...Object.values(ARMS).map((w) => { const i = infoOf(w.id), type = armType(w); return { id: 'w:' + w.id, name: w.name, kind: 'Weapons', era: eraOf(i.year), nation: i.nation, type, year: i.year, find: `${w.name} ${i.designation} ${type}` }; }),
   ...Object.values(GEARS).map((g) => ({ id: 'g:' + g.id, name: g.name, kind: gearSection(g), era: eraOf(g.year), nation: g.nation, type: gearType(g), year: g.year, find: `${g.name} ${g.job} ${gearType(g)}` })),
-].filter((e) => LOCAL || !invented(e)).map((e) => ({ ...e, find: e.find.toLowerCase() }));
+].map((e) => ({ ...e, find: e.find.toLowerCase() }));
 
 /** Ships by name, American ones by hull number; everything else by name. */
 let rank: Map<Entry, number> | null = null; const words = new Intl.Collator();

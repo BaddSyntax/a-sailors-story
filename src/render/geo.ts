@@ -14,6 +14,8 @@ export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y
 export class Geo {
   movers: Mover[] = [];
   p: number[] = []; n: number[] = []; c: number[] = []; k: number[] = [];
+  /** A copy, turned and moved by a matrix. */
+  moved(m: { elements: ArrayLike<number> }): Geo { const o = new Geo(), e = m.elements; o.c = [...this.c]; o.k = [...this.k]; for (let i = 0; i < this.p.length; i += 3) { const a = this.p[i], b = this.p[i + 1], c = this.p[i + 2], u = this.n[i], v = this.n[i + 1], w = this.n[i + 2]; o.p.push(e[0] * a + e[4] * b + e[8] * c + e[12], e[1] * a + e[5] * b + e[9] * c + e[13], e[2] * a + e[6] * b + e[10] * c + e[14]); o.n.push(e[0] * u + e[4] * v + e[8] * w, e[1] * u + e[5] * v + e[9] * w, e[2] * u + e[6] * v + e[10] * w); } return o; }
   /** Takes out what was drawn since point `i` (an earlier `p.length`), as a model of its own. */
   since(i: number): Geo { const g = new Geo(); g.p = this.p.splice(i); g.n = this.n.splice(i); g.c = this.c.splice(i); g.k = this.k.splice(i / 3); return g; }
 

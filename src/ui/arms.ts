@@ -1,3 +1,4 @@
+import { CARRIES_X } from '#extra/data.ts';
 import { readCarries } from '../sim/carry.ts';
 import { CARRIES } from '../sim/carries.ts';
 import { pathWords, surfaceReach } from '../sim/flightpath.ts';
@@ -30,7 +31,7 @@ const INFO: ((id: string) => Partial<MountInfo> | undefined) | null = (id) => MO
 export type Arm = Weapon | (Bomb & { kind: 'bomb' });
 /** Every weapon there is, ship and air, with the bombs. */
 export const ARMS: Record<string, Arm> = { ...Object.fromEntries(Object.values(BOMBS).map((b) => [b.id, { ...b, kind: 'bomb' as const }])), ...WEAPONS };
-const carried = readCarries(CARRIES);
+const carried = readCarries(CARRIES + CARRIES_X);
 export const shipsWith = (id: string): [ShipClass, number][] => (carried.get(id) ?? []).filter((q) => SHIPS[q[0]]).map(([c, n]) => [SHIPS[c], Math.abs(n)]);
 export const planesWith = (id: string) => Object.values(PLANES).filter((p) => p.loads.some((l) => l.stores.some((s) => s.w === id)));
 
