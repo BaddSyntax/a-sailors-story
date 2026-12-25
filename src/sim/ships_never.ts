@@ -57,17 +57,17 @@ export const FLEET_NEVER: Record<string, ShipClass> = {
     id: 'iowaias', name: 'USS Iowa (assault ship)', cls: 'Iowa class, Interdiction Assault Ship', role: 'Interdiction assault ship', year: 1989, std: 50000, full: 59000, crew: 1900, defense: 5, deckBeam: 20.4, air: [['av8b', 12], ['sh60', 2]],
     batch: ['iowa', 'Assault ship, 1980s proposal', 'V-shaped flight deck with two ski jumps, a hangar for twelve Harriers and 320 launching cells in place of the after turret.'],
     blurb: 'Offered in the early 1980s as the second step after the refit the Iowas did get. The after turret goes; a flight deck shaped like a V runs up both sides of the after tower and ends in two ski jumps, and 320 launching cells fill the space between. Twelve Harriers, five hundred Marines and six 16-inch guns in one ship. The plan was dropped in 1984.',
-  }, (m) => guns(gone(-66.4))(m) || (m.w === 'phalanx' && m.x > 0), cells(-68.4, 9.74)),
+  }, (m) => guns(gone(-66.4))(m) || (m.w === 'phalanx' && m.x > 0), cells(-68.4, 12.64)),
   iowacv: from(iowa84, {
     id: 'iowacv', name: 'USS Iowa (angled deck)', cls: 'Iowa class, battlecarrier study', role: 'Battlecarrier', year: 1988, std: 50000, full: 59500, crew: 2200, defense: 3, deckBeam: 32.2, air: [['fa18', 8], ['sh60', 2]],
     batch: ['iowa', 'Angled deck, 1981 idea', 'A slanting flight deck with one catapult and arresting wires, for Hornets, in place of the after turret.'],
     blurb: 'While the Navy argued over what the after turret should give way to, one reader of its journal went further than the Harrier ship: a flight deck slanting out over the port side with a steam catapult and arresting wires, so that Hornets could fly from a battleship. It never got past sketches.',
   }, (m) => guns(gone(-66.4))(m) && !(m.y > 0 && m.x < 0) || (m.w === 'phalanx' && m.x > 0), [at('phalanx', -50, -5.6, 10.9, 110, 100, 'ciws.S')]),
   montanaias: from(montana84, {
-    id: 'montanaias', name: 'USS Montana (assault ship)', cls: 'Montana class, assault ship', role: 'Interdiction assault ship', year: 1990, std: 63000, full: 73500, crew: 2100, defense: 5, deckBeam: 21.4, air: [['av8b', 12], ['sh60', 2]],
-    batch: ['montana', 'Assault ship', 'The Harrier deck and 320 cells proposed for the Iowas, in place of both after turrets.'],
-    blurb: 'Nobody drew this one: it is the assault ship that was offered for the Iowas, carried over to a Montana. Two turrets come out aft instead of one, so she still has six 16-inch guns forward, with thicker armor under them than any Iowa.',
-  }, (m) => (guns(gone(-48.2, -69.6))(m) && (m.x > 0 || !m.w.startsWith('us5'))) || (m.w === 'phalanx' && m.x > 0) || (m.w === 'harpoon' && m.x > 0), cells(-66, 9.74)),
+    id: 'montanaias', name: 'USS Montana (assault ship)', cls: 'Montana class, assault ship', role: 'Interdiction assault ship', year: 1990, std: 63000, full: 73500, crew: 2100, defense: 5, deckBeam: 21.4, air: [['av8b', 12], ['ch46', 4], ['sh60', 2]],
+    batch: ['montana', 'Assault ship', 'A flight deck with two ski jumps over a long hangar in place of both after turrets; launching cells amidships.'],
+    blurb: 'Nobody drew this one: it is the assault ship that was offered for the Iowas, carried over to a Montana. Two turrets come out aft instead of one, which leaves room for a hangar eighty metres long under a deck without a gap. Her launching cells stay amidships, and illuminators for Standard missiles stand where the after directors were.',
+  }, (m) => (guns(gone(-48.2, -69.6))(m) && (m.x > 0 || !m.w.startsWith('us5'))) || (m.w === 'phalanx' && m.x > 0) || m.w === 'sm2c' || (m.w.startsWith('tasm') && m.x > -5), []),
   longbeach80: from(longbeach, {
     id: 'longbeach80', name: 'USS Long Beach (Aegis)', cls: 'Long Beach, Aegis conversion', role: 'Aegis cruiser', year: 1984, std: 15600, full: 17300, crew: 900, airR: 460, defense: 9, ecm: 0.45, noise: 1,
     batch: ['longbeach61', 'Aegis conversion, 1976 plan', 'A new superstructure with SPY-1 radar, two Mk 26 launchers and an 8-inch gun.'],
@@ -88,11 +88,11 @@ const inner = (x0: number, x1: number, hs: number, ht: number, apex: number, w: 
 const vee = (x0: number, x1: number, apex: number, w: number, out: number, z: number): DeckSpec => { const m = (w + out) / 2 + 0.1; return {
   z, lane: m, lanes: [m - 1.6, 0, -m, 8, -8], edge: inner(x0, x1, 10, 14, apex, w, out), sto: true, ramp: [x1 - 20, x1, 3.6], walls: [{ x: (apex + x1 + 14) / 2, y: 0, l: x1 + 14 - apex, w: 2 * w - 0.6 }],
   pads: [{ x: apex - 15, y: -12.4, r: 0, t: 'av8b' }, { x: apex + 12, y: -m, r: 0, t: 'av8b' }], launch: [{ x: x0 + 20, y: m, r: 0, run: x1 - x0 - 22 }], land: { x: x0 + 12, y: 0, r: 0, run: 46 },
-  lifts: [{ x: apex - 10.4, y: 0, l: 15.2, w: 9.8 }, { x: apex - 28, y: 0, l: 15.2, w: 9.8 }], helo: [{ x: x0 + 13.6, y: -8, r: 0, t: 'sh60' }], park: [apex + 34, apex + 50].filter((x) => x < x1 - 8).map((x) => ({ x, y: -m, r: 0, t: 'av8b' })),
+  lifts: [{ x: apex - 10.4, y: 0, l: 15.2, w: 9.8 }, { x: apex - 28, y: 0, l: 15.2, w: 9.8 }], helo: [{ x: x0 + 13.6, y: -8, r: 0, t: 'sh60' }], park: [apex + 29].filter((x) => x < x1 - 28).map((x) => ({ x, y: -m, r: 0, t: 'av8b' })),
   hangar: { z: 6.9, x0: x0 + 6, x1: apex - 0.5, half: 12, rows: [-6, 6], lane: 0, step: 14.4, r: 0 } }; };
 /** Flight decks of these ships. */
 export const NEVER_DECKS: Record<string, DeckSpec> = {
-  iowaias: vee(-134, -17.4, -80.6, 10.6, 20.4, 12.6), montanaias: vee(-139, -19, -78.4, 11, 21.4, 12.8),
+  iowaias: vee(-134, -17.4, -80.6, 10.6, 20.4, 12.6), montanaias: { ...vee(-139, -19, -53.4, 11, 21.4, 12.8), pads: [{ x: -96, y: -12.4, r: 0, t: 'av8b' }, { x: -64, y: -16.3, r: 0, t: 'av8b' }], park: [-48, -80].map((x) => ({ x, y: -16.3, r: 0, t: 'av8b' })), helo: [{ x: -125.4, y: -8, r: 0, t: 'sh60' }] },
   iowacv: { z: 12.6, lane: -3, lanes: [-9, 1, 6, 12], half: 8, edge: [[-134, -10], [-129, -14], [-108, -17.5], [-61, -17.5], [-61, 9.3], [-16, 14], [-4, 17], [-6, 32.2], [-61, 24], [-120, 15.1], [-129, 13.6], [-134, 10]], walls: [{ x: -30, y: 0, l: 58, w: 18 }, { x: -8.5, y: 0, l: 9, w: 26 }],
     launch: [{ x: -84, y: 12.4, r: 0.15, run: 77, cat: true, waist: true }], land: { x: -100, y: 10, r: 0.15, run: 74 }, wires: [-13, -7, -1, 5], wireHalf: 7.5, rota: 80, helo: [{ x: -96, y: -9.2, r: 0, t: 'sh60' }], park: [{ x: -119, y: -8, r: 0, t: 'fa18' }], lifts: [{ x: -71, y: -8.6, l: 18, w: 12 }],
     hangar: { z: 6.9, x0: -127, x1: -61, half: 13, rows: [-6, 6], lane: 0, step: 17.6, r: 0 } },

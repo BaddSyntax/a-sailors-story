@@ -16,11 +16,11 @@ const mk26 = (x: number, z: number, face: number, asroc: number): MountDef[] => 
 
 export const FLEET_USF: Record<string, ShipClass> = {
   longbeach61: from(longbeach, {
-    id: 'longbeach61', name: 'USS Long Beach', year: 1961, std: 14200, full: 15540, crew: 1107, ecm: 0.2, chaff: 0, decoys: 0, defense: 4, airR: 420,
-    batch: ['longbeach61', 'As completed', 'Talos aft, Terrier forward, no guns at all, and flat fixed radars on the four walls of the tower.'],
-    blurb: 'The first cruiser driven by nuclear power and the first with nothing but missiles. President Kennedy, unhappy at a warship without guns, had two old 5-inch mounts put in the next year.',
+    id: 'longbeach61', name: 'USS Long Beach', year: 1963, std: 14200, full: 15540, crew: 1107, ecm: 0.2, chaff: 0, decoys: 0, defense: 4, airR: 420,
+    batch: ['longbeach61', '1960s', 'Talos aft, Terrier forward, two old 5-inch guns amidships and flat fixed radars on the four walls of the tower.'],
+    blurb: 'The first cruiser driven by nuclear power. She was finished in 1961 with nothing but missiles; President Kennedy, unhappy at a warship without guns, had two old 5-inch mounts put in amidships the next year.',
     radar: [r('SPS-10 surface search', 42, 40), r('SPG-55 guidance', 38, 36, true)],
-  }, ['sm2er', 'tasm', 'harpoon', 'phalanx', 'us5_38s'], [at(on('terrier', 79, 0, 0, 0, 150, 'terrier'), 7.4), at(on('terrier', 52.4, 0, 0, 0, 145, 'terrier'), 10.2), at(on('talos', -78, 0, 0, 180, 150, 'talos'), 6.3)]),
+  }, ['sm2er', 'tasm', 'harpoon', 'phalanx'], [at(on('terrier', 79, 0, 0, 0, 150, 'terrier'), 7.4), at(on('terrier', 52.4, 0, 0, 0, 145, 'terrier'), 10.2), at(on('talos', -78, 0, 0, 180, 150, 'talos'), 6.3)]),
   elliot: from(spruance, {
     id: 'elliot', name: 'USS Elliot', cls: 'Spruance class, as built', year: 1979, std: 5770, full: 7800, crew: 296, air: [['sh2', 1]], ecm: 0.25, chaff: 24, defense: 1, tow: undefined,
     batch: ['elliot', 'As built', 'An ASROC box before the bridge, two guns and little else: people asked where the weapons were.'],

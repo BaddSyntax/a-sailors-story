@@ -50,7 +50,7 @@ test('nimitz: deflectors, wires and tractors', () => {
 test('every ship with a flight deck or hangar puts on a show', () => {
   for (const id of [...Object.keys(DECKS), ...Object.keys(SHEDS).filter((k) => SHIPS[k] && DeckShow.fits(k))]) {
     const D = show(id), d = D.w.ships[0].deck!, seen = new Set<string>(), at = new Map<number, string>(); let first = 99, lift = false;
-    for (let i = 0; i < 2400; i++) { D.step(0.1); for (const p of d.planes) { const k = `${p.x} ${p.y} ${p.h} ${p.low} ${p.running}`; if (at.has(p.id) && at.get(p.id) !== k) first = Math.min(first, i / 10); at.set(p.id, k); seen.add(p.st); } if (d.lifts.some((l) => l.who >= 0)) { lift = true; /* the doors are opening */ first = Math.min(first, i / 10); } if (first < 99 && lift && seen.has('roll') && seen.has('trap') && i > 100) break; }
+    for (let i = 0; i < /* a big straight deck moves its whole park forward first */ 3200; i++) { D.step(0.1); for (const p of d.planes) { const k = `${p.x} ${p.y} ${p.h} ${p.low} ${p.running}`; if (at.has(p.id) && at.get(p.id) !== k) first = Math.min(first, i / 10); at.set(p.id, k); seen.add(p.st); } if (d.lifts.some((l) => l.who >= 0)) { lift = true; /* the doors are opening */ first = Math.min(first, i / 10); } if (first < 99 && lift && seen.has('roll') && seen.has('trap') && i > 100) break; }
     assert.ok(first < 5, `${id}: first movement after ${first} s`); assert.ok(lift || /* Audacity had neither lift nor hangar */ !d.spec.lifts.length, `${id}: nothing goes to or from the hangar`); assert.ok(seen.has('roll') && seen.has('trap'), `${id}: takes off and lands`);
   }
 });

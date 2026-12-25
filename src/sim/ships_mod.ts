@@ -48,7 +48,7 @@ export const FLEET3: Record<string, ShipClass> = {
     L: 219.9, B: 22.3, T: 7.3, std: 15111, full: 16602, speed: 30.5, power: '80,000 shp, 2 reactors, 2 shafts', crew: 958, range: 'Unlimited by fuel', belt: 0, deck: 0, turret: 0, tds: 0.1, hull: lbHull, citadel: [-60, 60], superstr: [-66, 48, 6, 20], eye: 32, top: 50, turn: 900, accel: 0.07,
     radar: [{ name: 'SPS-67 surface search', range: 50, h: 44, fc: false }, { name: 'SPG-49 fire control', range: 45, h: 36, fc: true }], airR: 370, sonar: { active: 9000, passive: 15000 }, ecm: 0.42, chaff: 40, decoys: 4, defense: 5, noise: 1, searchlights: 0, smoke: false,
     mounts: [
-      one('sm2er', 79, 0, 7.4, 0, 150, 'smf'), one('sm2er', 52.4, 0, 10.2, 0, 145, 'smf'), ...two('tasm', -76, 3.6, 6.8, 90, 180, 'tlam'), ...two('harpoon', -61.6, 2.2, 14.5, 90, 180, 'ssm'), one('asroc', -7.8, 0, 9.7, 90, 180, 'asroc'),
+      one('sm2er', 79, 0, 7.4, 0, 150, 'smf'), one('sm2er', 52.4, 0, 10.2, 0, 145, 'smf'), ...two('tasm', -76, 4.9, 6.8, 90, 180, 'tlam'), ...two('harpoon', -61.6, 2.2, 14.5, 90, 180, 'ssm'), one('asroc', -7.8, 0, 9.7, 90, 180, 'asroc'),
       ...pair('us5_38s', -22, 8.6, 6.9, 90, 80, 'gun'), ...pair('phalanx', -56.6, 4.2, 14.5, 120, 120, 'ciws'), ...two('mk32', 45, 8, 6.75, 90, 70, 'tt'),
     ],
   }, { ...US, smf: 'Standard SM-2ER', gun: '5" guns' }),

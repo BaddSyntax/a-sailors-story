@@ -12,12 +12,16 @@ const HATS: Record<string, Record<string, Hat[]>> = {
   severodvinsk: { oniks: pairs([-1.6, -5.9], 2.2, 1.28), kalibr: pairs([-10.2, -14.5], 2.2, 1.28) },
   charlie: { ssn7: pairs([37.2, 33.8, 30.35, 26.9], 2.8, 1.5, 1.6, 0.56) },
   kentucky56: { polarisa1: pairs(Array.from({ length: 8 }, (_, i) => +(-97.6 - i * 3.5).toFixed(1)), 2.4, 1.2).map((h) => ({ ...h, cut: 'd' as const })) },
+  /* twelve in the deck ahead of the island, where the run to the ski jump begins to rise */ kuznetsov: { ssn19: pairs([81.5, 86.4, 91.3, 96.2, 101.1, 106], 1.75, 1.35, 2.05) },
+  ulyanovsk: { ssn19: pairs([80.5, 85.4, 90.3, 95.2, 100.1, 105], 1.75, 1.35, 2.05) },
   oscar2: { granit24: pairs([34.35, 25.2, 16.05, 6.9, -2.25, -11.4], 6.56, 1.84, 4.38, 0.7) },
 };
 /** Covers over ballistic missile tubes. The tube is round but the cover seldom is: American and British ones run out square to the hinge, Russian, French and Chinese ones are squares with rounded corners. The first boats with tubes in the sail had round ones. */
 export const cutOf = (id: string): Hat['cut'] => (/^(ssbn|ethanallen|ohio|kentucky56)/.test(id) ? 'd' : /^su_(zulu5|golf|golf1|hotel)$/.test(id) || !SLBM[id] ? undefined : 'q');
 /** Point `q` radians round the edge of a cover with a radius of 1, its hinge towards +y. */
 export function rimAt(cut: Hat['cut'], q: number): [number, number] { const f = (t: number, e: number) => Math.sign(t) * Math.abs(t) ** e, c = Math.cos(q), s = Math.sin(q), e = cut === 'q' ? 0.3 : cut && s > 0 ? 0.35 : 1; return [f(c, e) * (cut === 'q' ? 1.06 : 1), f(s, e)]; }
+/** Covers in the flight deck of a carrier. */
+export const deckHats = (id: string): Hat[] => HATS[id]?.ssn19 ?? [];
 export const hatsOf = (c: ShipClass, m: MountDef): Hat[] | undefined => m.hats ?? HATS[c.id]?.[m.w]?.filter((h) => !m.y || Math.sign(h.y) === Math.sign(m.y));
 /** Which hatch the `k`th missile of a mount leaves by. */
 export const hatOf = (m: MountDef, hats: Hat[], k: number) => { const n = m.rounds ?? (WEAPONS[m.w] as Missile).rounds; return Math.min(hats.length - 1, Math.floor(k / Math.max(1, Math.ceil(n / hats.length)))); };

@@ -17,11 +17,11 @@ const side = (p: P2[], s: number): P2[] => p.map(([a, b]): P2 => [a, b * s]);
 const box = (x0: number, x1: number, y0: number, y1: number): P2[] => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
 /** Conning tower, pilot house, fire control tower and foremast of the last fast battleships, d metres ahead of where they stand in Iowa. */
-export function tower(y: Slip, d: number, o = { air: 'sk', main: 'mk38', sec: 'mk37' }) {
+export function tower(y: Slip, d: number, o: { air: string; main: string; sec: string; /** on top of the conning tower, if not the same as at the sides */ fore?: string } = { air: 'sk', main: 'mk38', sec: 'mk37' }) {
   const { g, p } = y;
   // Bridge: the tall armoured conning tower with the narrow pilot house wrapped round it.
   y.house(oval(5 + d, 25.4 + d, 5.4, 4.4, 5), 13, 15.4, { win: [[1.3, 75]] }); y.house(oval(5.4 + d, 29 + d, 4.2, 3.9, 4.6), 15.4, 17.9, { win: [[1.2, 125]], over: 0 } as object); g.cyl(24.4 + d, 0, 10.9, 19.2, 3.5, 2.8, p.steel, p.roof, K.STEEL, 1, 26); y.mark(disc(24.4 + d, 0, 3.4, 2.7), 19.2); for (const a of [-0.9, -0.45, 0, 0.45, 0.9]) y.pane(24.4 + d + Math.cos(a) * 3.53, Math.sin(a) * 2.83, 18.3, 0.7, 0.18, a, DK); g.cyl(26 + d, 0, 19.2, 20.3, 0.35, 0.3, p.steel, p.roof); g.cyl(23.2 + d, 0, 19.2, 20, 0.8, 0.8, p.steel, p.roof);
-  y.plat(oct(-7.4 + d, 9.2 + d, 6.4, 5.6, 2.2), 17.2, { rail: 'open' }); y.seat(o.sec, 18.4 + d, 0, 19.3, 1.7);
+  y.plat(oct(-7.4 + d, 9.2 + d, 6.4, 5.6, 2.2), 17.2, { rail: 'open' }); if (o.fore) y.seat(o.fore, 18.4 + d, 0, 20.4, 1.1); else y.seat(o.sec, 18.4 + d, 0, 19.3, 1.7);
   two((s) => { g.cyl(-1.2 + d, s * 6.2, 13, 19, 1.6, 1.6, p.steel, p.roof, K.DECK, 1, 18); y.fit(o.sec, -1.2 + d, s * 6.2, 19, -s * Math.PI / 2); y.lamp(-6.6 + d, s * 4.6, 18.4, 0.6); y.lamp(5.4 + d, s * 4.4, 18.2, 0.6); });
   // Fire control tower.
   g.prism(oval(2.6 + d, 10.1 + d, 2.3, 2.9, 2.9), 13, 32.4, p.steel, p.roof, K.DECK, oval(4.4 + d, 9.9 + d, 1.7, 2.3, 2.3)); y.mark(oval(4.4 + d, 9.9 + d, 1.7, 2.3, 2.3), 32.4); y.plat(oval(2 + d, 13.2 + d, 3.4, 3.2, 3.2), 24.8, { rail: 'solid' }); y.house(oval(6.4 + d, 12.6 + d, 2.9, 2.9, 2.9), 24.8, 24.9, { rail: 'none', plain: true }); y.plat(oval(2.6 + d, 13.2 + d, 2.8, 2.9, 2.9), 29.2, { rail: 'open' }); y.plat(oval(3.8 + d, 12.6 + d, 3.3, 3.1, 3.1), 32.4, { rail: 'none' });
