@@ -27,8 +27,9 @@ import { AXIS_THIRD_AIR } from './planes_axis3.ts';
 import { EAST_THIRD_AIR } from './planes_su3.ts';
 import { WEST_THIRD_AIR } from './planes_eu3.ts';
 import { GREAT_WAR_TWO_AIR } from './planes_ww3.ts';
+import { US_FOURTH_AIR } from './planes_us4.ts';
 import { NEAR_AIR } from './planes_near.ts';
 import { PLANES_X } from '#extra/planes.ts';
 
 /** Aircraft whose models are in src/render/craft_*.ts. */
-export const AIR_FLEET: Record<string, PlaneType> = { ...US_WW2_AIR, ...US_JET_AIR, ...US_HELO_AIR, ...US_AF_AIR, ...UK_JET_AIR, ...UK_WW2_AIR, ...FRANCE_WW2_AIR, ...NATO_AIR, ...AXIS_AIR, ...JAPAN_AIR, ...ITALY_AIR, ...SOVIET_AIR, ...CHINA_AIR, ...US_MORE_AIR, ...COMMON_AIR, ...JAPAN_MORE_AIR, ...GERMAN_MORE_AIR, ...ITALY_MORE_AIR, ...FRANCE_MORE_AIR, ...EAST_MORE_AIR, ...GREAT_WAR_AIR, ...SOUTH_AIR, ...US_THIRD_AIR, ...UK_THIRD_AIR, ...AXIS_THIRD_AIR, ...EAST_THIRD_AIR, ...WEST_THIRD_AIR, ...GREAT_WAR_TWO_AIR, ...NEAR_AIR, ...PLANES_X };
+export const AIR_FLEET: Record<string, PlaneType> = { ...US_WW2_AIR, ...US_JET_AIR, ...US_HELO_AIR, ...US_AF_AIR, ...UK_JET_AIR, ...UK_WW2_AIR, ...FRANCE_WW2_AIR, ...NATO_AIR, ...AXIS_AIR, ...JAPAN_AIR, ...ITALY_AIR, ...SOVIET_AIR, ...CHINA_AIR, ...US_MORE_AIR, ...US_FOURTH_AIR, ...COMMON_AIR, ...JAPAN_MORE_AIR, ...GERMAN_MORE_AIR, ...ITALY_MORE_AIR, ...FRANCE_MORE_AIR, ...EAST_MORE_AIR, ...GREAT_WAR_AIR, ...SOUTH_AIR, ...US_THIRD_AIR, ...UK_THIRD_AIR, ...AXIS_THIRD_AIR, ...EAST_THIRD_AIR, ...WEST_THIRD_AIR, ...GREAT_WAR_TWO_AIR, ...NEAR_AIR, ...PLANES_X };

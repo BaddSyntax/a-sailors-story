@@ -36,7 +36,7 @@ export class AirLayer {
   }
   /** What is left under the wings: drawn again when something has gone, or the wings have swung. */
   private hang(a: AV, p: Plane) {
-    const k = a.mv?.swings && !a.mv.parts.some((q) => q.m.tip) ? Math.round(a.mv.back * 4) / 4 : 0, l = p.flight.load.stores, used: Record<string, number> = {}; for (const s of l) used[s.w] = s.n - (p.stores.find((q) => q.w === s.w)?.n ?? 0); const has = p.type.id + '/' + l.map((s) => s.w + s.n + '-' + used[s.w]).join() + k; if (a.has === has) return; a.has = has; if (a.arms) { a.g.remove(a.arms); a.arms = undefined; } if (!l.length || !PLANES[p.type.id]) return;
+    const k = a.mv?.swings && !a.mv.parts.some((q) => q.m.tip) ? Math.round(a.mv.back * 4) / 4 : 0, l = p.flight.load.stores, used: Record<string, number> = {}; for (const s of l) used[s.w] = s.n - (p.stores.find((q) => q.w === s.w)?.n ?? 0); const has = p.type.id + '/' + p.flight.load.id + l.map((s) => s.w + s.n + '-' + used[s.w]).join() + k; if (a.has === has) return; a.has = has; if (a.arms) { a.g.remove(a.arms); a.arms = undefined; } if (!l.length || !PLANES[p.type.id]) return;
     const g = this.build(has, () => drawHung(p.type.id, l, used, k)); if (!g) return; a.arms = new THREE.Mesh(g, this.mat); a.arms.castShadow = true; a.g.add(a.arms);
   }
   private men: THREE.InstancedMesh[] = [];

@@ -1,4 +1,5 @@
-import { peg } from './rackbook.ts';
+import { peg, RACK } from './rackbook.ts';
+import { missileGeo } from './missile_shapes.ts';
 import { DRESS } from './airmarks.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
@@ -15,7 +16,7 @@ export interface Pod { st: St[]; rake?: number; /** fan face visible inside */ f
 export interface Jet {
   /** national marking, a star if left out */ sign?: Mark; top: number; low: number; body: St[]; radome?: [number, number]; /** more bodies of revolution on the centre line */ more?: St[][]; canopy: St[]; glass?: number; /** stretches of the canopy that are glazed, all of it if left out */ lights?: [number, number][]; frames: number[]; /** panes, if the frames alone do not say it */ rows?: Row[]; /** seats: x, y */ seats?: P2[]; /** colour of the canopy frame */ frame?: number; wing: Sec[]; swept?: Sec[]; tail: Sec[]; fold?: Fold; mark: [number, number, number];
   fins: { y: number; root?: FinSt; tip?: FinSt; pts?: FinSt[]; cant?: number; t?: number; col?: number; band?: number }[];
-  nac?: { st: St[]; dark?: boolean }[]; pods?: Pod[]; noz?: [number, number, number, number, number][]; stores?: [number, number, number, number, number, number][];
+  nac?: { st: St[]; dark?: boolean }[]; pods?: Pod[]; noz?: [number, number, number, number, number][]; /** as in airframe.ts, with the shape of a pod or missile at the end */ stores?: [number, number, number, number, number, number, string?][];
   /** marking on the side: x, y, z, radius */ side?: [number, number, number, number]; /** lettering: text, x of its middle, y, z, height, colour */ text?: [string, number, number, number, number, number][];
   /** wheels: nose x, main x, main y, tyre radius, height of the body axis above the deck, nose tyre radius, bicycle gear with outriggers at (x, y) */ gear?: { nx: number; mx: number; my: number; r: number; h: number; nr?: number; twin?: boolean; out?: [number, number, number] };
   /** wings that swing back in flight */ pivot?: Swing; /** has an afterburner */ burner?: boolean; /** where the exhaust leaves (x, y, z, radius) when it is not one of `noz`; both sides if y is not 0 */ pipes?: [number, number, number, number][];
@@ -92,8 +93,8 @@ export function jet(o: Jet, state: string): Geo {
   }
   for (const [x0, x1, y, z, r] of o.noz ?? []) for (const s of y ? [1, -1] : [1]) nozzle(g, x0, x1, s * y, z, r);
   // Weapons and tanks on their pylons: x, y, z, length, radius, colour.
-  for (const [x, y, z, l, r, c] of o.stores ?? []) { const i0 = g.p.length; for (const s of y ? [1, -1] : [1]) {
-    if (folded && o.fold && !o.pivot && y > o.fold.y) continue; const cl = hex(c), off = peg([x, s * y, z], l, r); if (!off) loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK });
+  for (const [x, y, z, l, r, c, f] of o.stores ?? []) { const i0 = g.p.length; for (const s of y ? [1, -1] : [1]) {
+    if (folded && o.fold && !o.pivot && y > o.fold.y) continue; const cl = hex(c), off = peg([x, s * y, z], l, r, f) || !!f; if (f && !RACK.on) g.add(missileGeo(f, 'boost', 7), x, s * y, z); else if (!off) loft(g, [[x + l / 2, 0.01, z, z], [x + l * 0.38, r * 0.75, z + r * 0.75, z - r * 0.75], [x + l * 0.25, r, z + r, z - r], [x - l * 0.35, r, z + r, z - r], [x - l / 2, r * 0.5, z + r * 0.5, z - r * 0.5]].map(([a, b, c2, d]): St => [a, b, c2, d, 2, y]), () => cl, { seg: 8, sub: 1, side: s, cap: DK });
     if (r < 0.25 && !off) for (const a of [0.785, 2.356]) { const C = Math.cos(a), N = Math.sin(a); for (const [f0, f1, h] of [[0.36, 0.49, 2.6], ...(r < 0.12 ? [[-0.2, -0.32, 3.2]] : [])]) for (const k of [1, -1]) { const A: V3 = [x - l * f0, s * y, z], B: V3 = [x - l * f1, s * y + k * C * r * h, z + k * N * r * h], D: V3 = [x - l * f1, s * y, z]; g.tri(A, B, D, cl, K.CANVAS); g.tri(A, D, B, cl, K.CANVAS); } }
     if (y > 1.2) { const w = cutAt(o.wing, Math.min(y, o.wing[o.wing.length - 1][2])); if (z + r < w[3] - 0.05 && x < w[0] + l * 0.4) { const a = Math.min(x + l * 0.16, w[0] - 0.05), b = Math.max(a - Math.max(0.9, l * 0.34), w[1] + 0.1); g.prism([[a, s * y - 0.05], [a, s * y + 0.05], [b, s * y + 0.05], [b, s * y - 0.05]], z + r * 0.8, w[3], low, low, K.CANVAS); } }
   } if (o.pivot && y > o.pivot.cut) pivoted(g, g.since(i0), o.pivot, state, [x, y]); }
@@ -183,10 +184,10 @@ export const JETS: Record<string, Jet> = {
     wing: intruderWing(-0.72), fold: { y: 3.73, how: 'up', ang: 108 },
     tail: [w(-5.3, -7.95, 0.2, 1.0, 0.24), w(-5.65, -7.99, 0.5, 1, 0.22), w(-7.29, -8.45, 2.9, 1, 0.1), w(-7.53, -8.5, 3.12, 1, 0.05)],
     fins: [{ y: 0, pts: [[-4.7, -8.95, 1.2], [-5.2, -8.88, 1.5], [-6.2, -8.5, 3.1]] }],
-    stores: [[0.6, 2.4, -0.55, 4.6, 0.33, 0xc9cbc6], [0.4, 3.95, -0.55, 4.6, 0.33, 0xc9cbc6], [0.6, 0, -1.13, 4.6, 0.33, 0xc9cbc6]],
+    stores: [[0.6, 2.4, -0.5, 5.4, 0.33, 0xc9cbc6, 'tank300'], [0.4, 3.95, -0.45, 4.75, 0.26, 0xc9cbc6, 'alq99'], [0.6, 0, -1.13, 4.75, 0.26, 0xc9cbc6, 'alq99']],
     side: [-2.5, 0.7, 0.42, 0.36], text: [['NAVY', -4.6, 0.52, 0.7, 0.36, INK], ['604', 7.7, 0.9, 0.04, 0.4, INK]], gear: { nx: 6.6, mx: 0.25, my: 1.66, r: 0.46, h: 1.95, nr: 0.26 },
     // The tail-tip receiver fairing is what tells a Prowler from an Intruder.
-    extra: (g, c) => { refuel(g, 7.35, 0.25, c.top); loft(g, [[-6.05, 0.05, 3.5, 3.2], [-6.3, 0.26, 3.82, 3.05, 3], [-7.1, 0.3, 3.92, 3.0, 3.4], [-8.2, 0.28, 3.93, 3.0, 3.4], [-8.75, 0.22, 3.9, 3.04, 3.4]], () => shade(c.low, 1.02), { seg: 14, sub: 2, cap: DK }); mirror((s) => { for (const z of [2.0, 2.6]) g.tube([-6.8, s * 0.12, z], [-7.8, s * 0.12, z], 0.08, 0.05, c.low, 6); for (const [y, x] of [[2.4, 3.0], [3.95, 2.8]]) for (const a of [0, 1.571]) g.tube([x, s * y - Math.cos(a) * 0.36, -0.55 - Math.sin(a) * 0.36], [x, s * y + Math.cos(a) * 0.36, -0.55 + Math.sin(a) * 0.36], 0.05, 0.05, DK, 4); }); },
+    extra: (g, c) => { refuel(g, 7.35, 0.25, c.top); loft(g, [[-6.05, 0.05, 3.5, 3.2], [-6.3, 0.26, 3.82, 3.05, 3], [-7.1, 0.3, 3.92, 3.0, 3.4], [-8.2, 0.28, 3.93, 3.0, 3.4], [-8.75, 0.22, 3.9, 3.04, 3.4]], () => shade(c.low, 1.02), { seg: 14, sub: 2, cap: DK }); mirror((s) => { for (const z of [2.0, 2.6]) g.tube([-6.8, s * 0.12, z], [-7.8, s * 0.12, z], 0.08, 0.05, c.low, 6); }); },
   },
   sharrier: {
     pipes: [[0.53, 1.1, -0.13, 0.25], [-1.37, 0.86, -0.2, 0.25]], top: 0x46525c, low: 0x5a6670, radome: [6.15, 0x1d2226], mark: [-2.0, 2.6, 0.36], sign: 'roundel', glass: 0x2a3a42,

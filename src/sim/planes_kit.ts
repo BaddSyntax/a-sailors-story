@@ -14,6 +14,8 @@ export const fleet = (t: Record<string, Spec>): Record<string, PlaneType> => Obj
 /** "aim7*4 aim9*2" */
 const parse = (t: string): Store[] => t.split(/\s+/).filter(Boolean).map((q) => { const [w, n] = q.split('*'); return { w, n: Number(n ?? 1) }; });
 export const load = (id: string, label: string, role: Role, stores = ''): Load => ({ id, label, role, stores: parse(stores) });
+/** The same load with pods or tanks: "alq99@0,3.3 tank480@2.35", each at so many metres from the middle, on both sides. */
+export const withPods = (l: Load, t: string): Load => ({ ...l, carry: t.split(' ').map((q) => { const [w, y] = q.split('@'); return [w, y.split(',').map(Number)] as [string, number[]]; }) });
 export const cap = (stores = '', label = 'Combat air patrol') => load('cap', label, 'cap', stores);
 export const strike = (id: string, label: string, stores: string) => load(id, label, 'strike', stores);
 export const asw = (stores: string, label = 'Submarine hunt') => load('asw', label, 'asw', stores);
