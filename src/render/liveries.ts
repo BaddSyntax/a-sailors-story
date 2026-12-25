@@ -283,8 +283,8 @@ attacker: pakistan metal 1951-1964
 tornadogr: iron nato83 1983-; italy greys 1982-; saudi tornado 1986-
 tornadoms: italy greys 1982-
 tornadof3: italy ~- 1995-2004; saudi - 1989-2006
-tornadoids: italy nato83 1982-; iron nato83 1983-; saudi tornado 1986-
-tornadoecr: italy greys 1998-; iron nato83 1990-
+tornadoids: italy nato83 1982-; saudi tornado 1986-
+tornadoecr: italy greys 1998-
 eftyphoon: iron ~- 2003-; italy ~- 2004-; spain ~- 2003-; austria - 2007-; saudi - 2009-; oman - 2017-; kuwait ~- 2021-; qatar - 2022-
 voyager: anzac ~- 2011- KC-30A; saudi ~- 2011-; uae ~- 2013-; singapore ~- 2018-; aero ~- 2018- A330 Phénix; skorea ~- 2018-; dutch ~- 2020- MMF
 wedgetail: anzac ~- 2009-; turkey ~- 2014-; skorea ~- 2011-
@@ -398,12 +398,12 @@ strutter: francew olive 1916-; belgium olive 1917-
 sopbaby: norway olive 1917-
 short184: sun grey 1916-; aero olive; greece olive 1918-
 fbah: italy olive 1915-; rafc grey 1915-
-l39: czech warsaw 1974-; czech-new greys 1990s-; ukraine warsaw 1992-; iraq sandgreen 1975-; syria sandgreen 1979-; libya sandgreen 1978-; algeria sandplain 1987-; egypt redwhite 1991-; hungary warsaw 1993-2009; slovakia warsaw 1993-; romania warsaw 1981-; bulgaria warsaw 1986-; thailand greys 1994-; vietnam light 1980-; ethiopia sandgreen 1983-; nigeria jungle 1986-; yemen sandplain 1999-; cuba warsaw 1982-; belarus warsaw 1992-; kazakhstan greys 1992-; ddr light 1977-1990; usaf redwhite private
+l39: czech-new greys 1990s-; ukraine warsaw 1992-; iraq sandgreen 1975-; syria sandgreen 1979-; libya sandgreen 1978-; algeria sandplain 1987-; egypt redwhite 1991-; hungary warsaw 1993-2009; slovakia warsaw 1993-; romania warsaw 1981-; bulgaria warsaw 1986-; thailand greys 1994-; vietnam light 1980-; ethiopia sandgreen 1983-; nigeria jungle 1986-; yemen sandplain 1999-; cuba warsaw 1982-; belarus warsaw 1992-; kazakhstan greys 1992-; ddr light 1977-1990; usaf redwhite private
 supertucano: colombia ~grey 2006-; chile greys 2009-; ecuador jungle 2010-; indonesia greys 2012-; philippines ~grey 2020-; nigeria greys 2021-; lebanon ~grey 2017-; angola jungle 2013-; usaf ~grey 2020-; portugal ~grey 2025-
 fa50: philippines ~grey 2015- FA-50PH; iraq ~grey 2017- T-50IQ; indonesia blues 2013- T-50I; thailand greys 2018- T-50TH; poland ~grey 2023- FA-50GF; malaysia ~grey 2026- FA-50M
 kfir: colombia greys 1989-; ecuador jungle 1982-2014; srilanka greys 1996-; lowvis sandgreen 1985-1989 F-21A
 cheetah: ecuador jungle 2010-
-tiger: aero green 2009-; anzac green 2004-; spain green 2005-
+tiger: iron green 2005-; anzac green 2004-; spain green 2005-
 a129: turkey green 2014- T129 Atak; philippines green 2022- T129B
 ec725: brazil brazil 2010-; malaysia ~grey 2012-; indonesia green 2016-; thailand green 2012-; kuwait sandplain 2019-; singapore ~grey 2021-; hungary ~green 2023-
 saab105: austria redwhite 1970-2020
