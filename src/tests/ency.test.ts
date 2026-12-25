@@ -8,16 +8,18 @@ import { WEAPONS } from '../sim/weapons.ts';
 import { BOMBS, PLANES } from '../sim/planedefs.ts';
 import { GEARS } from '../sim/gear.ts';
 import { SHIPS } from '../sim/ships.ts';
+import { CRAFT } from '../sim/landing.ts';
+import { VEHICLES } from '../sim/vehicles.ts';
 
 const none = { era: '', nation: '', type: '', q: '' };
 test('every ship, aircraft, weapon and piece of gear has one entry, in a known section', () => {
   const ids = ENTRIES.map((e) => e.id); assert.equal(new Set(ids).size, ids.length, 'ids are unique'); const has = new Set(ids);
-  for (const k in SHIPS) assert.ok(has.has(k), k); for (const k in PLANES) assert.ok(has.has('p:' + k), k); for (const k of [...Object.keys(WEAPONS), ...Object.keys(BOMBS)]) assert.ok(has.has('w:' + k), k); for (const k in GEARS) assert.ok(has.has('g:' + k), k);
-  assert.equal(ids.length, Object.keys(SHIPS).length + Object.keys(PLANES).length + Object.keys(WEAPONS).length + Object.keys(BOMBS).length + Object.keys(GEARS).length, 'no weapon and bomb share an id');
+  for (const k in SHIPS) assert.ok(has.has(k), k); for (const k in PLANES) assert.ok(has.has('p:' + k), k); for (const k of [...Object.keys(WEAPONS), ...Object.keys(BOMBS)]) assert.ok(has.has('w:' + k), k); for (const k in GEARS) assert.ok(has.has('g:' + k), k); for (const k in CRAFT) assert.ok(has.has('c:' + k), k);
+  assert.equal(ids.length, Object.keys(SHIPS).length + Object.keys(PLANES).length + Object.keys(WEAPONS).length + Object.keys(BOMBS).length + Object.keys(GEARS).length + Object.keys(CRAFT).length, 'no weapon and bomb share an id');
   for (const e of ENTRIES) assert.ok(KINDS[e.kind] && e.name && e.era && e.nation && e.type, e.id);
 });
 test('each entry is found by its own filters and by typing its name', () => {
-  for (const e of ENTRIES) { const more = madeUp(e.id.replace(/^p:/, ''), e.kind === 'Aircraft') && e.kind !== 'Weapons' ? { fate: 'Fiction' } : undefined, f = { kind: e.kind, era: e.era, nation: e.nation, type: e.type, q: '', more }; assert.ok(matches(f).includes(e), e.id); if (more) assert.ok(!matches({ ...none, kind: e.kind, q: e.name }).includes(e), `${e.id} shows without asking for fiction`); assert.ok(matches({ ...none, more, kind: e.kind, q: e.name }).includes(e), `${e.id}: search for ${e.name}`); }
+  for (const e of ENTRIES) { const more = (e.kind === 'Vehicles' ? VEHICLES[e.id.slice(2)].fiction : madeUp(e.id.replace(/^p:/, ''), e.kind === 'Aircraft') && e.kind !== 'Weapons') ? { fate: 'Fiction' } : undefined, f = { kind: e.kind, era: e.era, nation: e.nation, type: e.type, q: '', more }; assert.ok(matches(f).includes(e), e.id); if (more) assert.ok(!matches({ ...none, kind: e.kind, q: e.name }).includes(e), `${e.id} shows without asking for fiction`); assert.ok(matches({ ...none, more, kind: e.kind, q: e.name }).includes(e), `${e.id}: search for ${e.name}`); }
   for (const k in KINDS) assert.ok(matches({ ...none, kind: k }).length, k);
 });
 test('every weapon page has something to show', () => {

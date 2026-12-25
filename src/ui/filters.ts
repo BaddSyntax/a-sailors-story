@@ -8,19 +8,22 @@ import { PLANES, type PlaneType } from '../sim/planedefs.ts';
 import { GEARS, type Gear } from '../sim/gear.ts';
 import { service } from '../sim/service.ts';
 import { ARMS, armType, infoOf } from './arms.ts';
+import { CRAFT } from '../sim/landing.ts';
+import { VEHICLES } from '../sim/vehicles.ts';
 
-/** One entry of the encyclopedia, with what it can be filtered by. Ids start with "p:" for aircraft, "w:" for weapons and "g:" for radars, directors and electronics; ships have none. */
+/** One entry of the encyclopedia, with what it can be filtered by. Ids start with "p:" for aircraft, "w:" for weapons, "c:" for landing craft and vehicles, and "g:" for radars, directors and electronics; ships have none. */
 export interface Entry { id: string; name: string; kind: string; era: string; nation: string; type: string; year: number; find: string; /** last year in commission, for ships */ last?: number }
 const ERAS = ['Before 1906', 'First World War', 'Second World War', 'Cold War', 'Modern'], eraOf = (y: number) => ERAS[y < 1906 ? 0 : y < 1920 ? 1 : y < 1950 ? 2 : y < 1992 ? 3 : 4];
 const lateProp = new Set(['e2', 'p3', 'tu95', 'il38']);
 const planeType = (p: PlaneType) => p.kind === 'helo' ? 'Helicopter' : /patrol|reconn|submarine/i.test(p.job) ? 'Patrol' : /scout|airborne|electronic|tanker/i.test(p.job) ? 'Scout and support' : /fighter/i.test(p.job) ? 'Fighter' : 'Bomber and attack';
 /** The sections, with the word to count them by. */
-export const KINDS: Record<string, [string, string]> = { Ships: ['class', 'classes'], Aircraft: ['aircraft', 'aircraft'], Weapons: ['weapon', 'weapons'], Radars: ['radar', 'radars'], 'Fire control': ['director', 'directors'], Electronics: ['system', 'systems'] };
+export const KINDS: Record<string, [string, string]> = { Ships: ['class', 'classes'], Aircraft: ['aircraft', 'aircraft'], Vehicles: ['vehicle', 'vehicles'], Weapons: ['weapon', 'weapons'], Radars: ['radar', 'radars'], 'Fire control': ['director', 'directors'], Electronics: ['system', 'systems'] };
 export const gearSection = (g: Gear) => g.kind === 'radar' ? 'Radars' : g.kind === 'director' ? 'Fire control' : 'Electronics';
 export const gearType = (g: Gear) => g.kind === 'radar' ? (/three|phased|volume/i.test(g.job) ? 'Three-dimensional and phased array' : /height/i.test(g.job) ? 'Height finding' : /air/i.test(g.job) && !/^surface/i.test(g.job) ? 'Air search' : /surface|boat|horizon/i.test(g.job) ? 'Surface search' : 'Target finding') : g.kind === 'director' ? (/gun|battery|anti-aircraft|mm/i.test(g.job) ? 'Gun director' : 'Missile guidance') : { sonar: 'Sonar', ew: 'Electronic warfare and decoys', nav: 'Navigation and homing', comms: 'Communications' }[g.kind];
 export const ENTRIES: Entry[] = [
   ...Object.values(SHIPS).map((s) => ({ id: s.id, name: listName(s) + (batchOf(s) ? `, ${batchOf(s)![1]}` : ''), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: sortOfShip(s), year: service(s)[0], last: service(s)[1], find: `${listName(s)}, ${batchOf(s)?.[1] ?? ''} ${className(s)} ${s.name} ${s.cls} ${s.role ?? ''} ${sortOfShip(s)} ${TYPE_NAME[s.type]}${shipFate(s.id) ? ' hypothetical' : ''}` })),
   ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: planeFate(p.id) ? `${p.name}, ${planeFate(p.id)}` : p.name, kind: 'Aircraft', era: p.year ? eraOf(p.year) : p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[2] : ERAS[3], nation: p.nation, type: planeType(p), year: p.year ?? 0, find: `${p.name}${planeFate(p.id) ? `, ${planeFate(p.id)} hypothetical` : ''} ${p.job}` })),
+  ...Object.entries(VEHICLES).map(([id, v]) => ({ id: 'c:' + id, name: CRAFT[id].name + (v.fiction ? ', from fiction' : ''), kind: 'Vehicles', era: eraOf(v.year), nation: v.nation, type: v.type, year: v.year, find: `${CRAFT[id].name}${v.fiction ? ', from fiction' : ''} ${v.job} ${v.type}` })),
   ...Object.values(ARMS).map((w) => { const i = infoOf(w.id), type = armType(w); return { id: 'w:' + w.id, name: w.name, kind: 'Weapons', era: eraOf(i.year), nation: i.nation, type, year: i.year, find: `${w.name} ${i.designation} ${type}` }; }),
   ...Object.values(GEARS).map((g) => ({ id: 'g:' + g.id, name: g.name, kind: gearSection(g), era: eraOf(g.year), nation: g.nation, type: gearType(g), year: g.year, find: `${g.name} ${g.job} ${gearType(g)}` })),
 ].map((e) => ({ ...e, find: e.find.toLowerCase() }));
@@ -39,7 +42,7 @@ let wide = false;
 /** The further filters are open. */
 let deep = false;
 const bare = (e: Entry) => (e.kind === 'Ships' ? e.id : e.id.slice(2));
-const fiction = (e: Entry) => (e.kind === 'Ships' || e.kind === 'Aircraft') && madeUp(bare(e), e.kind === 'Aircraft');
+const fiction = (e: Entry) => (e.kind === 'Vehicles' && !!VEHICLES[bare(e)].fiction) || (e.kind === 'Ships' || e.kind === 'Aircraft') && madeUp(bare(e), e.kind === 'Aircraft');
 export const matches = (f: Choice, skip?: string) => ENTRIES.filter((e) => (skip === 'fate' || fiction(e) === (f.more?.fate === FICTION)) && (['kind', 'era', 'nation', 'type'] as Key[]).every((k) => k === skip || !f[k] || e[k] === f[k]) && (!f.from || (e.last ?? e.year) >= f.from) && (!f.to || (e.year > 0 && e.year <= f.to)) && f.q.toLowerCase().split(/\s+/).every((t) => e.find.includes(t)) && Object.entries(f.more ?? {}).every(([k, v]) => { if (!v || k === skip) return true; const q = FACETS[e.kind]?.find((x) => x.key === k); return !q || fits(e.kind, q, bare(e), v); }));
 const clear = () => { pick.era = pick.nation = pick.type = pick.q = ''; pick.from = pick.to = 0; pick.more = {}; };
 const narrowed = () => !!(pick.era || pick.nation || pick.type || pick.q || pick.from || pick.to || Object.values(pick.more).some(Boolean));

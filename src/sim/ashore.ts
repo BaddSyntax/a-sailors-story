@@ -59,7 +59,7 @@ export function disembark(w: World, side: number, x: number, y: number, hdg: num
   let i = 0; if (tank && men > 12) { add('tank', 4, i++); men -= 4; } const n = Math.max(1, Math.round(men / SQUAD)); for (let k = 0; k < n; k++) add('rifle', men / n, i++);
 }
 /** What a craft carries besides men. */
-export const bringsTank = (d: CraftDef) => ['lcac', 'lcu', 'lcm8', 'lcm9', 'lebed', 'type726'].includes(d.id);
+export const bringsTank = (d: CraftDef) => !!d.tank || ['lcac', 'lcu', 'lcm8', 'lcm9', 'lebed', 'type726'].includes(d.id);
 
 /** Where a squad stands in the line at the assault position. */
 function place(g: Ground, s: Squad, order: number, n: number) {

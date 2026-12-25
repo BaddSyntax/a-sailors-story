@@ -12,6 +12,8 @@ import { byName, listName } from '../sim/listing.ts';
 import { GEARS } from '../sim/gear.ts';
 import type { Gear } from '../sim/gear.ts';
 import { PLANES } from '../sim/planedefs.ts';
+import { AMPH, CRAFT } from '../sim/landing.ts';
+import { VEHICLES } from '../sim/vehicles.ts';
 import { KTS } from '../sim/math.ts';
 import { buildHull } from '../render/hulls.ts';
 
@@ -55,8 +57,8 @@ export class Ency {
     // Choosing from the list starts afresh; stepping through weapons or radars keeps the way back to the ship.
     filterBar(this.$('.list'), id, (i) => { this.host.tick(); if (!/^[wg]:/.test(i)) this.trail = []; this.open(i); });
     const k = id.slice(0, 2), q = id.slice(2), info = this.$('.info'), back = this.trail.at(-1), room = this.room; let body: string;
-    if (k === 'p:') { room.showPlane(q); body = this.plane(q); } else if (k === 'w:') { room.showWeapon(q); body = this.weapon(q); } else if (k === 'g:') { const g = GEARS[q]; room.showSet(q, paintOf(g.nation, g.year)); body = this.gear(g); } else { room.show(id); body = this.ship(SHIPS[id]); }
-    room.view('orbit'); if (k === 'w:' || k === 'g:') { room.az = -0.75; room.el = 0.34; } this.lit(); info.innerHTML = (back ? `<button class="bk" data-b="1">‹ Back to ${esc(ENTRIES.find((e) => e.id === back.id)?.name ?? '')}</button>` : '') + body; info.scrollTop = scroll; this.tests(); this.loads();
+    if (k === 'p:') { room.showPlane(q); body = this.plane(q); } else if (k === 'c:') { room.showCraft(q); body = this.vehicle(q); } else if (k === 'w:') { room.showWeapon(q); body = this.weapon(q); } else if (k === 'g:') { const g = GEARS[q]; room.showSet(q, paintOf(g.nation, g.year)); body = this.gear(g); } else { room.show(id); body = this.ship(SHIPS[id]); }
+    room.view('orbit'); if (k === 'w:' || k === 'g:' || k === 'c:') { room.az = -0.75; room.el = 0.34; } this.lit(); info.innerHTML = (back ? `<button class="bk" data-b="1">‹ Back to ${esc(ENTRIES.find((e) => e.id === back.id)?.name ?? '')}</button>` : '') + body; info.scrollTop = scroll; this.tests(); this.loads();
     if (fresh) this.host.show(this.page!); this.hint(); this.tags(); if (k === 'g:') this.carriers(q);
   }
   /** Marks the load that hangs on the aircraft. */
@@ -98,6 +100,11 @@ export class Ency {
     return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + never(planeFate(id)) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
       + part('Loads', c.loads.map((l, i) => `<tr><td><button class="fw" data-t="load:${i}">Fit</button>${esc(l.label)}${l.stores.length ? '<br>' + l.stores.map((s) => `${dim(s.n + ' ×')} ${link('w:' + s.w, ARMS[s.w].name)}`).join('<br>') : ''}</td></tr>`))
       + part('Carried by', Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id) && (!madeUp(s.id) || madeUp(id, true))).sort(byName).map((s) => row(`${s.air!.find((a) => a[0] === id)![1]} ×`, link(s.id, listName(s)))));
+  }
+  private vehicle(id: string) {
+    const v = VEHICLES[id], d = CRAFT[id], by = Object.entries(AMPH).filter(([s, a]) => SHIPS[s] && (a.stock.some(([t]) => t === id) || a.davits.some((q) => q.craft === id)) && (!madeUp(s) || v.fiction)).map(([s, a]) => [SHIPS[s], a.stock.reduce((n, [t, k]) => n + (t === id ? k : 0), 0) + a.davits.filter((q) => q.craft === id).length] as const).sort((a, b) => byName(a[0], b[0]));
+    return title(d.name, `${v.job}, ${v.nation}, ${v.year}`, v.blurb) + (v.fiction ? never('from fiction') : '') + table([row('Length', d.len + ' m'), row('Width', d.beam + ' m'), ...(v.tons ? [row('Weight', v.tons + ' t')] : []), ...(v.legs ? [row('Legs', String(v.legs))] : []), row(d.swims ? 'Speed afloat' : 'Speed', Math.round(d.kts) + ' kts'), row('Range', d.km + ' km'), row('Troops', String(d.troops)), ...(v.arms ? [row('Weapons', esc(v.arms))] : [])])
+      + part('Carried by', by.map(([s, n]) => row(`${n} ×`, link(s.id, listName(s)))));
   }
   private weapon(id: string) {
     const q = ARMS[id], i = infoOf(id), rs = roundsOf(id), gun = q.kind === 'gun' ? holes(q) : [], ships = shipsWith(id).filter(([s]) => !madeUp(s.id)), planes = planesWith(id);

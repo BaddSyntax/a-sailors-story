@@ -8,6 +8,8 @@ import { SHEDS } from '../sim/sheds.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { PLANES, type PlaneType } from '../sim/planedefs.ts';
 import { GEARS } from '../sim/gear.ts';
+import { CRAFT } from '../sim/landing.ts';
+import { VEHICLES } from '../sim/vehicles.ts';
 import { ARMS, type Arm } from './arms.ts';
 
 /** Further things to filter the encyclopedia by, for each section: what it is called, its choices in order, and which of them an entry has. */
@@ -101,6 +103,7 @@ export const FACETS: Record<string, Facet[]> = {
     { key: 'launch', label: 'Any launcher', opts: Object.values(LAUNCH), of: (id) => { const q = ARMS[id]; return q.kind === 'msl' ? [LAUNCH[q.launcher]] : []; } }, { key: 'nuke', label: 'Any warhead', opts: ['Can be nuclear'], of: (id) => { const q = ARMS[id]; return 'nuke' in q && q.nuke ? ['Can be nuclear'] : []; } },
   ],
 };
+FACETS.Vehicles = [{ key: 'fate', label: REAL_LABEL, opts: [REAL[0], FICTION], of: (id) => [VEHICLES[id].fiction ? FICTION : REAL[0]] }];
 const GEARED: Facet[] = [{ key: 'reach', label: 'Any range', opts: km.opts, of: (id) => (GEARS[id].range ? [km.at(GEARS[id].range!)] : []) }, { key: 'moves', label: 'Any mounting', opts: [...Object.values(MOVES), 'Fixed'], of: (id) => [MOVES[GEARS[id].move] ?? 'Fixed'] }];
 for (const k of ['Radars', 'Fire control', 'Electronics']) FACETS[k] = GEARED;
 
@@ -108,6 +111,7 @@ for (const k of ['Radars', 'Fire control', 'Electronics']) FACETS[k] = GEARED;
 export const SORTS: Record<string, [string, (id: string) => number][]> = {
   Ships: [['Year', (id) => SHIPS[id].year], ['Displacement', (id) => -SHIPS[id].std], ['Length', (id) => -SHIPS[id].L], ['Speed', (id) => -Math.max(SHIPS[id].speed, SHIPS[id].subSpeed ?? 0)], ['Crew', (id) => -SHIPS[id].crew]],
   Aircraft: [['Length', (id) => -PLANES[id].len], ['Speed', (id) => -PLANES[id].max], ['Ceiling', (id) => -PLANES[id].ceil], ['Endurance', (id) => -PLANES[id].endurance]],
+  Vehicles: [['Year', (id) => VEHICLES[id].year], ['Length', (id) => -CRAFT[id].len], ['Speed', (id) => -CRAFT[id].kts], ['Troops', (id) => -CRAFT[id].troops]],
   Weapons: [['Range', (id) => -shot(ARMS[id])]], Radars: [['Year', (id) => GEARS[id].year], ['Range', (id) => -(GEARS[id].range ?? 0)]],
 };
 const known = new Map<string, Set<string>>();

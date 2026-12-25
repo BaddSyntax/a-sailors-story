@@ -16,6 +16,8 @@ import { DEG, wrap } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { DeckShow } from './deckshow.ts';
 import { LandShow } from './landshow.ts';
+import { craftModel, stowedGeo } from '../render/landinglayer.ts';
+import { stride } from '../render/walkers.ts';
 import { AirShow } from './airshow.ts';
 import { bare, missileModel, plane, planeMaterial } from '../render/planes.ts';
 import type { Stage } from '../render/missile_shapes.ts';
@@ -161,6 +163,11 @@ export class Showroom {
     const row = rs.length > 1 && long < 2 && !!m, n0 = parts.length, tot = box.reduce((a, e) => a + e.b[0] - e.a[0], 0) + long * 0.35 * (rs.length - 1); let x = mx - tot / 2; const spots: Spot[] = [];
     rs.forEach((r, i) => { const e = box[i], l = e.b[0] - e.a[0], px = row ? x - e.a[0] : mx - (e.a[0] + e.b[0]) / 2; if (!row) y -= e.b[1]; const py = row ? y - wide / 2 : y; parts.push([r.model, px, py, low - e.a[2], 0]); spots.push({ i, name: r.name, at: new THREE.Vector3(px + (e.a[0] + e.b[0]) / 2, py + (m ? e.a[1] : 0), low + (m ? 0 : e.b[2] - e.a[2])) }); if (row) x += l + long * 0.35; else y += e.a[1] - room; });
     const ms = this.stage(key, parts); this.spots = spots; if (!WEAPONS[id]) return; /* bombs have no launcher to fire them from */ const p = this.p!, pivot = new THREE.Group(), here = m ? new THREE.Vector3() : new THREE.Vector3(mx, 0, low + 0.6); p.add(pivot); for (const q of ms.slice(0, n0)) if (q.parent === p) pivot.add(q); this.range = new TestRange(loneRig(id, p, pivot, m, ms.filter((_, i) => i < n0 && own[i].is === 'gun'), ms.filter((_, i) => i < n0 && own[i].is === 'lid'), low, this.dim.L, here), this.tex); this.range.ear = this.ear; this.scene.add(this.range.root); }
+  /** A landing craft or vehicle on the floor. Walkers walk on the spot. */
+  showCraft(id: string) {
+    const key = 'c:' + id; if (this.id === key) return; const m = craftModel(id, 0), legs = m.legs ?? []; if (!legs.length) { this.stage(key, [[stowedGeo(id, 0), 0, 0, 0, 0]]); return; }
+    const ms = this.stage(key, [[m.hull, 0, 0, 0, 0], ...legs.map((l): Part => [l.g, l.x, l.y, l.z, 0])]).slice(1); for (const q of ms) q.rotation.order = 'ZXY'; this.work = (t) => { const go = Math.max(0, Math.min(1, Math.sin(t * 0.5) * 4 + 2)); legs.forEach((l, i) => { const [a, b] = stride(l, t * 0.55, go); ms[i].rotation.set(b, 0, a); }); };
+  }
   /** A page for a radar or director: aerials go round, directors look slowly from side to side. */
   showSet(id: string, paint: string) {
     const key = 'G:' + id; if (this.id === key) return; const d = GEARS[id], m = gearModel(id, paint), h = d.move === 'track' ? headOf(id, m) : null, ms = this.stage(key, [[m.base, 0, 0, 0, 0], ...(h ? [[h.body, 0, 0, m.tz, 0] as Part, [h.head, h.x, 0, m.tz + h.z, 0] as Part] : m.top ? [[m.top, 0, 0, m.tz, 0] as Part] : [])]), top = ms[1], head = h ? ms[2] : null; if (!top) return; let last = this.t; if (head) head.rotation.order = 'ZYX';
