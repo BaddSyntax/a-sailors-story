@@ -40,7 +40,7 @@ const on = (a: Q, b: Q, d: Q, e: Q, f: number, t: number, up = 0.015): Q => [0, 
 const boom = (c: Ctx, x: number, z: number, L: number, k: number) => { c.tube([x, 0, z], [x + L * 0.82, 0, z + L * 0.82 * k], 0.2, 0.17, 0x9aa3a6); c.tube([x + L * 0.82, 0, z + L * 0.82 * k], [x + L, 0, z + L * k], 0.08, 0.07, 0x9aa3a6); const a = x + L * 0.62, b = z + L * 0.62 * k; c.surf([[a, a + 0.75, 0.1, b, 0.08], [a + 0.25, a + 0.85, 1.05, b + 0.6, 0.05]]); c.hull([[x - 1.2, 0.1, z + 0.5, z + 0.2], [x - 0.4, 0.5, z + 0.7, z - 0.12, 2.4], [x + 0.9, 0.42, z + 0.8, z - 0.2, 2.4], [x + 2, 0.1, z + 0.6, z + 0.2]]); };
 
 /** Camera ball under the nose, with its window. */
-const ball = (c: Ctx, x: number, z: number, r: number) => { c.hull([[x - r, r * 0.1, z + r * 0.1, z - r * 0.1], [x - r * 0.7, r * 0.72, z + r * 0.72, z - r * 0.72], [x, r, z + r, z - r], [x + r * 0.7, r * 0.72, z + r * 0.72, z - r * 0.72], [x + r, r * 0.1, z + r * 0.1, z - r * 0.1]], 0x4a5256); c.tube([x, 0, z], [x - r * 1.02, 0, z - r * 0.1], r * 0.42, r * 0.42, 0x14181a); };
+export const ball = (c: Ctx, x: number, z: number, r: number) => { c.hull([[x - r, r * 0.1, z + r * 0.1, z - r * 0.1], [x - r * 0.7, r * 0.72, z + r * 0.72, z - r * 0.72], [x, r, z + r, z - r], [x + r * 0.7, r * 0.72, z + r * 0.72, z - r * 0.72], [x + r, r * 0.1, z + r * 0.1, z - r * 0.1]], 0x4a5256); c.tube([x, 0, z], [x - r * 1.02, 0, z - r * 0.1], r * 0.42, r * 0.42, 0x14181a); };
 
 /** F-111: side-by-side cockpit, long flat nose, swing wing high on a broad body, engines side by side in the tail. */
 export const vark = (o: { paint: Craft['paint']; mark: Craft['mark']; tail: string; ink: number; raven?: boolean; stores?: Shot[] }): Craft => ({
