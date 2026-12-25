@@ -12,7 +12,7 @@ export const shade = (c: V3, k: number): V3 => [c[0] * k, c[1] * k, c[2] * k];
 /** A part that turns, built round its own axis and placed on the aircraft. `rate` in rad/s; blades 0 for a radar dish. */
 export interface Mover { g: Geo; x: number; y: number; z: number; axis: 'x' | 'y' | 'z'; rate: number; blades: number; r: number; /** the axis leans this far (radians) round the fore-and-aft line, as on a canted tail rotor */ tilt?: number; /** nose-up lean of the axis (radians), for an aircraft sitting on its tail wheel */ pitch?: number; /** a wing that swings back: its pivot, and the angle (radians) when it is all the way back. `ride` is the place of a store that goes with the wing but keeps pointing ahead. Drawn in the axes of the aircraft. */ wing?: { x: number; y: number; a: number; ride?: [number, number] }; /** an engine that tips over: its hinge, and the angle (radians) when it points ahead */ tip?: { x: number; z: number; a: number } }
 export class Geo {
-  movers: Mover[] = [];
+  movers: Mover[] = []; /** where in `p` pieces of deck paint begin, see deckpaint.ts */ paint: number[] = [];
   p: number[] = []; n: number[] = []; c: number[] = []; k: number[] = [];
   /** A copy, turned and moved by a matrix. */
   moved(m: { elements: ArrayLike<number> }): Geo { const o = new Geo(), e = m.elements; o.c = [...this.c]; o.k = [...this.k]; for (let i = 0; i < this.p.length; i += 3) { const a = this.p[i], b = this.p[i + 1], c = this.p[i + 2], u = this.n[i], v = this.n[i + 1], w = this.n[i + 2]; o.p.push(e[0] * a + e[4] * b + e[8] * c + e[12], e[1] * a + e[5] * b + e[9] * c + e[13], e[2] * a + e[6] * b + e[10] * c + e[14]); o.n.push(e[0] * u + e[4] * v + e[8] * w, e[1] * u + e[5] * v + e[9] * w, e[2] * u + e[6] * v + e[10] * w); } return o; }

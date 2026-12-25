@@ -21,6 +21,7 @@ gun('us57_45', '6 pdr/45 Hotchkiss', { cal: 57, len: 45, mass: 2.7, v0: 683, max
 gun('ru12_40t', '12"/40 Obukhov twin', { cal: 305, len: 40, mass: 331.7, v0: 792, maxElev: 15, maxRange: 14600, rof: 0.7, barrels: 2, rounds: 120, size: 5.6, armor: 254 });
 gun('ru6_45t', '6"/45 Canet twin', { cal: 152.4, len: 45, mass: 41.4, v0: 792, maxElev: 15, maxRange: 11500, rof: 3, barrels: 2, rounds: 360, size: 3, armor: 152 });
 gun('ru6_45', '6"/45 Canet single', { cal: 152.4, len: 45, mass: 41.4, v0: 792, maxElev: 20, maxRange: 11500, rof: 4, barrels: 1, rounds: 200, size: 2.4 });
+gun('de15_48tc', '15 cm TbtsK C/36 twin casemate', { cal: 149.1, len: 48, mass: 45.3, v0: 835, maxElev: 37, maxRange: 21950, rof: 7, barrels: 2, rounds: 230, size: 3.8, armor: 30 });
 gun('ru120_50c', '120 mm/50 Vickers casemate', { cal: 120, len: 50, mass: 29, v0: 792, maxElev: 20, maxRange: 13700, rof: 7, barrels: 1, rounds: 250, size: 2.3, armor: 127 });
 gun('ru75_50', '75 mm/50 Canet single', { cal: 75, len: 50, mass: 4.9, v0: 823, maxElev: 20, maxRange: 7900, rof: 12, barrels: 1, rounds: 300, size: 1.5 });
 gun('ru75_50c', '75 mm/50 Canet in a gunport', { cal: 75, len: 50, mass: 4.9, v0: 823, maxElev: 15, maxRange: 7000, rof: 12, barrels: 1, rounds: 300, size: 1.5 });

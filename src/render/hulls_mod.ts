@@ -1,6 +1,7 @@
 import { deckText } from './repaint.ts';
 import { K, hex, shade } from './geo.ts';
 import type { Geo, P2, V3 } from './geo.ts';
+import { pad, stripe } from './deckpaint.ts';
 import { PAINT } from './mounts.ts';
 import { glaze, slab } from './hulls_escort.ts';
 import { sovremennyy, udaloy } from './hulls_rus.ts';
@@ -10,14 +11,14 @@ import type { ShipClass } from '../sim/ships.ts';
 import { Yard, mountsBase } from './yard.ts';
 import { plane } from './planes.ts';
 import { mesh } from './fittings.ts';
-import { DECKS, JBD, wireEnd } from '../sim/deck.ts';
+import { DECKS, JBD, shielded, wireEnd } from '../sim/deck.ts';
 
 const BOOT = hex(0x1b1d1f), RED = hex(0x6a3029), WHITE = hex(0xc3c7c5), DK = hex(0x17191b), GLASS = hex(0x27343b);
 const both = (f: (s: number) => void) => { f(1); f(-1); };
 const flat = (pts: P2[], z: number): V3[] => pts.map(([a, b]) => [a, b, z]);
 /** Painted line on a deck. */
-export const line = (g: Geo, a: P2, b: P2, z: number, w: number, col: V3 = WHITE) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * w / 2, ny = (dx / l) * w / 2; const [p, q, r, s] = flat([[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny]], z); g.quad(p, q, r, s, col, K.CANVAS); };
-export const circle = (g: Geo, x: number, y: number, z: number, r: number, w: number, col: V3 = WHITE) => { for (let i = 0; i < 36; i++) { const a = (i / 36) * 6.2832, b = ((i + 1) / 36) * 6.2832, q = (t: number, k: number): V3 => [x + Math.cos(t) * k, y + Math.sin(t) * k, z]; g.quad(q(a, r - w), q(a, r), q(b, r), q(b, r - w), col, K.CANVAS); } };
+export const line = (g: Geo, a: P2, b: P2, z: number, w: number, col: V3 = WHITE) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * w / 2, ny = (dx / l) * w / 2; const [p, q, r, s] = flat([[a[0] - nx, a[1] - ny], [b[0] - nx, b[1] - ny], [b[0] + nx, b[1] + ny], [a[0] + nx, a[1] + ny]], z); stripe(g, p, q, r, s, col); };
+export const circle = (g: Geo, x: number, y: number, z: number, r: number, w: number, col: V3 = WHITE) => { for (let i = 0; i < 36; i++) { const a = (i / 36) * 6.2832, b = ((i + 1) / 36) * 6.2832, q = (t: number, k: number): V3 => [x + Math.cos(t) * k, y + Math.sin(t) * k, z]; stripe(g, q(a, r - w), q(a, r), q(b, r), q(b, r - w), col); } };
 /** Open lattice tower with cross-bracing, tapering from half-width w0 to w1. */
 export function lattice(y: Yard, x: number, yy: number, z0: number, z1: number, w0: number, w1: number, n = 4, lean = 0, col = shade(y.p.steel, 0.95)) {
   const g = y.g, at = (k: number, sx: number, sy: number): V3 => { const w = w0 + (w1 - w0) * k; return [x + lean * k + sx * w, yy + sy * w, z0 + (z1 - z0) * k]; }, C = [[1, 1], [-1, 1], [-1, -1], [1, -1]];
@@ -33,7 +34,7 @@ export function dish(y: Yard, x: number, yy: number, z: number, r: number, rot =
 export function panel(y: Yard, x: number, yy: number, z: number, w: number, h: number, tilt = 0.25, rot = 0, col = shade(y.p.steel, 0.62)) { const long = w / h > 1.5; mesh(y, x, yy, z - 0.7, w, h, { rot, col, tilt: Math.abs(tilt), bow: w * (long ? 0.13 : 0.04), cut: long ? 0.35 : 0.06, horn: long, back: 0.25 }); }
 export const whip = (y: Yard, x: number, yy: number, z: number, h: number, lean = 0) => y.g.tube([x, yy, z], [x, yy + lean, z + h], 0.07, 0.03, y.p.dark, 4);
 export const pit = (y: Yard, x: number, yy: number, z: number, r: number) => { y.g.cyl(x, yy, z, z + 0.9, r, r, DK, null, K.DARK, 1, 16); y.g.cyl(x, yy, z + 0.9, z + 0.95, r * 0.86, r * 0.86, hex(0x0a0a0b), hex(0x08080a), K.DARK, 1, 16); };
-export function heliDeck(y: Yard, x: number, z: number, r: number, col: V3 = WHITE) { const g = y.g; circle(g, x, 0, z, r, 0.25, col); line(g, [x - r * 1.5, 0], [x + r * 1.3, 0], z, 0.22, col); line(g, [x, -r], [x, r], z, 0.18, col); }
+export function heliDeck(y: Yard, x: number, z: number, r: number, col: V3 = WHITE) { pad(y.g, x, z, r, col); }
 export function crt(y: Yard, x: number, yy: number, z: number) { y.g.box(x, yy, z, 1.3, 1.3, 0.9, y.p.steel, shade(y.p.roof, 1.1)); for (let i = 0; i < 6; i++) y.g.tube([x - 0.45 + (i % 3) * 0.45, yy - 0.2, z + 0.8], [x - 0.45 + (i % 3) * 0.45, yy + (i > 2 ? 0.7 : -0.7), z + 1.7], 0.09, 0.09, y.p.dark, 6); }
 const boats = (y: Yard, x: number, yy: number, z: number, l = 8) => { y.boat(x, yy, z + 0.3, l, 2.3, true); both((s) => y.g.tube([x + s * l * 0.33, yy * 0.86, z], [x + s * l * 0.33, yy, z + 2.6], 0.14, 0.11, y.p.steel, 5)); };
 /** Hull number painted on the deck edge plating. */
@@ -48,7 +49,7 @@ export function sideDigits(g: Geo, d: string, x: number, at: (x: number) => numb
 /** Catapult tracks, the pits of their blast deflectors and the sheaves of the arresting wires, from the deck rules. */
 export function catapults(g: Geo, id: string) {
   const s = DECKS[id], Z = s.z;
-  for (const t of s.launch) { if (!t.cat) continue; const C = Math.cos(t.r), N = Math.sin(t.r), q = (d: number, w: number): P2 => [t.x + C * d - N * w, t.y + N * d + C * w], a = q(4.5, 0), b = q(t.run - 1, 0); line(g, a, b, Z + 0.016, 2.6, hex(0x565b5e)); line(g, a, b, Z + 0.02, 1.3, hex(0x2c2f31)); line(g, a, b, Z + 0.03, 0.22, hex(0x86898a)); line(g, q(-JBD.d - JBD.l / 2, -JBD.w / 2 - 0.2), q(-JBD.d - JBD.l / 2, JBD.w / 2 + 0.2), Z + 0.012, JBD.l + 0.4, DK); }
+  for (const t of s.launch) { if (!t.cat && !shielded(t)) continue; const C = Math.cos(t.r), N = Math.sin(t.r), q = (d: number, w: number): P2 => [t.x + C * d - N * w, t.y + N * d + C * w], a = q(4.5, 0), b = q(t.run - 1, 0); if (t.cat) { line(g, a, b, Z + 0.016, 2.6, hex(0x565b5e)); line(g, a, b, Z + 0.02, 1.3, hex(0x2c2f31)); line(g, a, b, Z + 0.03, 0.22, hex(0x86898a)); } if (shielded(t)) line(g, q(-JBD.d - JBD.l / 2, -JBD.w / 2 - 0.2), q(-JBD.d - JBD.l / 2, JBD.w / 2 + 0.2), Z + 0.012, JBD.l + 0.4, DK); }
   const l = s.land, C = Math.cos(l.r), N = Math.sin(l.r); for (const d of s.wires ?? []) for (const k of [1, -1]) g.box(l.x + C * d - N * k * (wireEnd(s, d, k) + 0.4), l.y + N * d + C * k * (wireEnd(s, d, k) + 0.4), Z, 1.4, 0.8, 0.15, DK, hex(0x5c6163), K.STEEL, l.r);
 }
 

@@ -155,6 +155,22 @@ mahan98 us5_54 1 sm2b 1 vlasroc8 1 sm2vls 1 tasm16 1 harpoon 2 phalanx 2 mk32 2
 lucas us5_62 1 sm2c 1 sm6 1 essm 1 mst 2 asrocm 1 phalanx 1 mk32 2
 ohperry sm1mr 1 harpoon13 1 us76_62 1 mk32 2
 roark us5_54 1 asroc 1 mk32f 2 bpdms 1
+wakamiya14 jp8_40 2 uk47mm 2
+notoro24 jp12_45 2 jp8_40 4
+kamoi33 jp14_50 2 jp8_40 4
+mizuho39 jp127hl 3 jp25t 6
+akitsushima42 jp127hl 2 jp25t 4
+kamikawa39 jp15_45s 2 jp25t 2
+langley37 us5_51 4
+wright21 us5_51 2 us3_50 4
+engadine15 uk4_40 2 uk47mm 2
+benmychree15 uk4_40 2 uk12pdr 2 uk47mm 2
+miraglia27 it102_45 4 it20t 4
+europa15 it76_50 2
+dedalo22 de105_35 2 uk47mm 2
+foudre14 fr100_45 8 fr65_50 4
+orlitsa15 ru75_50 8
+santaelena15 de88_45 2
 arizona us14_45tr 4 us5_51c 20 us3_50 4 ukt1b -2
 nevada us14_45tr 2 us14_45t 2 us5_51c 20 ukt1b -2
 newmexico us14_50tr 4 us5_51c 16 us3_50 4 ukt1b -2
@@ -1098,7 +1114,7 @@ doorman48 uk40s 12
 mayo25 uk40s 8
 minasgerais us40q 3
 arromanches
-gzeppelin de15_48t 8 de105_65 6 de37 8 de20q 1
+gzeppelin de15_48tc 8 de105_65 6 de37 8 de20q 1
 bearn fr155_50c 8 fr75_50 6 fr37s 8 fr13q 2
 aquila it135_45 8 it65_64 12 it20t 8
 cdgaulle aster15q 4 sadral 2
@@ -1310,6 +1326,7 @@ zibo cn130 1 hhq9u 3 yj18u 1 cn1130 1 hhq10 1 mk32 2
 hainan64 cn57t 2 cn25t 2 rbu1200 4 bmb 2 rurail 2
 shandong hhq10 4 cn1130 3 rbu6000 2
 fujian hhq10 4 cn1130 4
+type004 hhq10 4 cn1130 4
 izumo24 phalanx 2 searam 2
 pohang84 us76_62 1 uk30 2 exocet1 2 jprail 2
 chungnam us5_62 1 haegung 2 phalanx 1 haeseong 2 mk32 2

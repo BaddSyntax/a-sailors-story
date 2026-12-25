@@ -56,7 +56,7 @@ export const PLANS_YACHTS: Plan[] = [
     id: 'octopus', name: 'Octopus', cls: 'Octopus', nation: 'USA', type: 'AK', role: 'Private expedition yacht', year: 2003, paint: 'yacht', side: 0x1d2a44, coat: [0x9a7f5c, 0x24272a, 0x5a2620], dim: [126.2, 21, 5.8], t: [7600, 8850], kts: 19, power: '19,200 hp, 8 diesels, 2 screws', crew: 63, range: '12,500 nm at 12.5 kts',
     blurb: 'Built for Paul Allen of Microsoft, with a floodable dock, two submarines and hangars for helicopters. She found the wreck of Musashi in 2015 and the bell of Hood the same summer.',
     hull: { form: 'mod', z: [0, 5, 12, 5.2, 14, 7.6, 66, 8, 100, 11.4], bow: 'raked', rake: 9, stern: 'transom', ent: 0.5, run: 0.3, full: 2.3, sd: 0.86, sw: 0.74, plank: true, ports: 1 },
-    parts: [['q', 'tier', 26, 82, { w: 0.98, h: 3, rake: 3, l: 2 }], ['q', 'tier', 30, 79, { w: 0.95, h: 3, rake: 3, l: 5 }], ['q', 'tier', 36, 76, { w: 0.9, h: 3, rake: 4, l: 6 }], ['q', 'tier', 44, 71, { w: 0.74, h: 2.8, rake: 4, l: 5 }], ['f', 42, 26, 5, 5, { cap: 'flat', rake: 1, y: 0.4, col: 0xe2e2dc }], ['m', 57, 38, 'tower', { r: 1.6, yards: [33, 4] }], ['g', 'wsc6', 50, 0.34], ['g', 'wsc6', 63, 0.34], ['p', 15, 8], ['p', 91, 5.4], ['q', 'crane', 27, 27, { y: 0.7, top: 19, to: [-9] }]],
+    parts: [['q', 'tier', 26, 82, { w: 0.98, h: 3, rake: 3, l: 2 }], ['q', 'tier', 30, 79, { w: 0.95, h: 3, rake: 3, l: 5 }], ['q', 'tier', 36, 76, { w: 0.9, h: 3, rake: 4, l: 6 }], ['q', 'tier', 44, 71, { w: 0.74, h: 2.8, rake: 4, l: 5 }], ['f', 42, 26, 5, 5, { cap: 'flat', rake: 1, y: 0.4, col: 0xe2e2dc }], ['m', 57, 38, 'tower', { r: 1.6, yards: [33, 4] }], ['g', 'wsc6', 50, 0.34], ['g', 'wsc6', 63, 0.34], ['p', 19.6, 6.6], ['p', 91, 5.4], ['q', 'crane', 27, 27, { y: 0.7, top: 19, to: [-9] }]],
     guns: [],
   },
   {

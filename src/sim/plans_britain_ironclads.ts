@@ -70,6 +70,7 @@ export const PLANS_BRITAIN_IRONCLADS: Plan[] = [
   {
     id: 'arkroyal14', name: 'HMS Ark Royal (1914)', cls: 'Ark Royal', nation: 'Britain', type: 'AK', role: 'Seaplane carrier', year: 1915, dim: [111.6, 15.5, 5.7], t: [7080, 7450], kts: 11, power: '3,000 ihp, 1 shaft, triple expansion', crew: 180,
     blurb: 'First ship built from the keel up to carry aircraft, with a hangar in the hold and steam cranes to swing seaplanes out. Her machines spotted for the guns at the Dardanelles; as Pegasus she served through the next war too.',
+    air: [['short184', 3], ['sopbaby', 3]],
     hull: { z: [0, 6.8, 30, 6.8, 30, 6, 100, 6.8], rake: 0.4, bow: 'plumb', stern: 'counter', over: 3.4, sd: 0.4, form: 'cr', ports: 2, plank: true },
     parts: [['h', 9.4, 28, 0.62, 2.6, { deck: 1, rail: 2 }], ['f', 25, 21, 2.6, 2.6, { base: 0.8 }], ['m', 9, 24.6, 'pole', { yards: [], gaff: 5 }], ['h', 32.4, 41, 0.7, 3.6, { deck: 1, rail: 2 }], ['b', 33.4, 40, 0.64, 'open', 1, { top: 13 }], ['m', 32.8, 39.6, 'pole', { yards: [20.6, 5] }], ['m', 42.4, 18, 'pole', { yards: [] }], ['h', 46, 59, 0.5, 0.9], ['k', 62.6, 0.6, 7, 12, 0.3], ['o', [14, 21], 0.86, 9, 2.4], ['v', [27.4, 29.6, 38.4], 0.44, 0.6], ['w', 95, 0.6]],
     guns: [['uk12pdr', [96, 4], 0.24, 0.1]], labels: { main: '12 pounder guns' },

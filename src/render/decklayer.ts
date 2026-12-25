@@ -14,7 +14,7 @@ import type { Bay } from './liftbay.ts';
 import { SHEDS } from '../sim/sheds.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import { box, foot, meets } from '../sim/footprint.ts';
-import { JBD, TUG, hitch, hook, newDeck, overSide, seat, wireEnd } from '../sim/deck.ts';
+import { JBD, TUG, hitch, hook, newDeck, overSide, seat, shielded, wireEnd } from '../sim/deck.ts';
 import { hullAt } from '../sim/shipdef.ts';
 import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
@@ -80,7 +80,7 @@ export class DeckLayer {
   private gear(d: Deck, z: number, dt: number) {
     const sp = d.spec, o = this.o; this.clock += dt;
     sp.launch.forEach((t, i) => {
-      if (!t.cat) return; const c = Math.cos(t.r), s = Math.sin(t.r), v = d.jbd[i], up = v * v * (3 - 2 * v); o.position.set(t.x - c * JBD.d, t.y - s * JBD.d, z + 0.03); o.rotation.set(0, up * 0.88, t.r); this.put('jbd', () => cached('jbd', deflector), 1);
+      const shield = shielded(t); if (!shield && !t.cat) return; const c = Math.cos(t.r), s = Math.sin(t.r), v = d.jbd[i], up = v * v * (3 - 2 * v); if (shield) { o.position.set(t.x - c * JBD.d, t.y - s * JBD.d, z + 0.03); o.rotation.set(0, up * 0.88, t.r); this.put('jbd', () => cached('jbd', deflector), 1); } if (!t.cat) return;
       // Steam: a little from the slot while an aircraft waits, then wisps all along it as the piston goes by.
       const age = d.now - d.shot[i], S = this.steam!, puff = (x: number, a: number, seed: number, k: number) => { if (a < 0 || a > 6) return; const j = Math.sin(seed * 12.9898 + i) * 43758.5453, r = j - Math.floor(j), life = 2.6 + r * 3.2, f = a / life; if (f < 1) S.add(t.x + c * x - 3.4 * a, t.y + s * x + (r - 0.5) * (0.5 + a * 0.8), z + 0.25 + a * (0.35 + r * 0.5), 0.8 + a * (1.1 + r), k * (0.35 + 0.65 * r) * Math.min(1, a * 5) * (1 - f) ** 1.5); };
       if (age >= 0 && age < 8) for (let n = 0; n < 44; n++) { const x = 5 + (n / 43) * (t.run - 8); puff(x, age - Math.sqrt((2 * x) / 26), n + 1, 0.6); }

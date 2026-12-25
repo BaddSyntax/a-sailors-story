@@ -12,6 +12,7 @@ export const PLANS_RUSSIA10: Plan[] = [
   {
     id: 'nikolai16', name: 'Imperator Nikolai I (1916)', cls: 'Imperator Alexandr I class', nation: 'Russia', type: 'AK', role: 'Seaplane carrier', year: 1916, dim: [118.4, 15.9, 7.1], t: [8200, 9240], kts: 15, power: '5,100 ihp, 1 shaft, triple expansion', crew: 339, range: '3,000 nm at 12 kts',
     blurb: 'A British-built liner with a canvas-roofed hangar aft for eight flying boats. In February 1916 her Shchetinin boats and those of her sister sank the collier Irmingard in Zonguldak harbor, the biggest ship that aircraft sank in that war.',
+    air: [['m9', 8]],
     hull: { z: [0, 6.4, 30, 5.8, 70, 5.8, 100, 8], rake: 1.4, bow: 'plumb', stern: 'counter', over: 2.4, form: 'cr', ports: 2, plank: true, full: 2.6, flare: 1, sw: 0.3 },
     parts: [['h', 29, 72, 0.78, 2.5, { deck: 1, rail: 2 }], ['h', 31, 70, 0.6, 2.3], ['b', 63, 70.6, 0.6, 'open', 1, { top: 15.4 }], ['h', 13, 25, 0.8, 4.2], ['f', 52, 21, 3.6, 3.2, { rake: 0.8 }], ['m', 80, 35, 'pole', { rake: 2, yards: [28, 3], gaff: 7 }], ['m', 26.6, 34, 'pole', { rake: 2, yards: [], gaff: 7 }], ['k', 27.4, 0.62, 8, 5], ['o', [34, 41, 48, 57], 0.84, 8.5, 5], ['v', [47, 56.6, 60], 0.3, 0.6], ['w', 94, 0.6]],
     guns: [['ru120_45', 88, 0.44, 0.05], ['ru120_45', 77.6, 0.72, 0.05], ['ru120_45', 5, 0.42, 0.05], ['ru75_50', [73.6, 29.6], 0.8, 0.05], ['ru75_50', 9.6, 0.5, 0.05]],
@@ -19,8 +20,9 @@ export const PLANS_RUSSIA10: Plan[] = [
   {
     id: 'rumyniya', name: 'Rumyniya', cls: 'Rumyniya class', nation: 'Russia', type: 'AK', role: 'Seaplane carrier', year: 1917, dim: [109, 12.8, 5.6], t: [3150, 4500], kts: 18, power: '6,500 ihp, 2 shafts, triple expansion', crew: 250, range: '3,000 nm at 12 kts',
     blurb: 'A fast Romanian mail steamer lent to the Black Sea Fleet in 1916. She carried up to seven flying boats on her quarterdeck and swung them over the side with cargo booms, and her four six-inch guns made her a fair match for a small cruiser.',
+    air: [['m9', 7]],
     hull: { z: [0, 6, 26, 5.4, 72, 5.4, 100, 7.4], rake: 0.6, bow: 'plumb', stern: 'counter', over: 4, form: 'cr', ports: 2, plank: true },
-    parts: [['h', 29.6, 77.4, 0.72, 2.5, { deck: 1, rail: 2 }], ['b', 61.4, 69.4, 0.6, 'fly', 1, { top: 13.6 }], ['h', 60.6, 70, 0.44, 2.2], ['f', 50.4, 20.4, 3.4, 2.9, { rake: 0.8 }], ['m', 30.4, 38, 'pole', { yards: [], gaff: 9 }], ['m', 79, 40, 'pole', { yards: [], gaff: 5 }], ['h', 8, 24, 0.5, 1], ['o', [36, 43.4, 55.6], 0.84, 8.5, 2.6], ['v', [36, 46, 56.4], 0.24, 0.7], ['w', 94, 0.6]],
+    parts: [['h', 29.6, 77.4, 0.72, 2.5, { deck: 1, rail: 2 }], ['b', 61.4, 69.4, 0.6, 'fly', 1, { top: 13.6 }], ['h', 60.6, 70, 0.44, 2.2], ['f', 50.4, 20.4, 3.4, 2.9, { rake: 0.8 }], ['m', 30.4, 38, 'pole', { yards: [], gaff: 9 }], ['m', 79, 40, 'pole', { yards: [], gaff: 5 }], ['h', 8, 24, 0.5, 1], ['k', 27.4, 0.6, 7, -7, 0.9], ['o', [36, 43.4, 55.6], 0.84, 8.5, 2.6], ['v', [36, 46, 56.4], 0.24, 0.7], ['w', 94, 0.6]],
     guns: [['ru6_45', 87.4, 0, 0.1], ['ru6_45', 4, 0, 0.1], ['ru6_45', 73, 0.8, 0.05], ['ru75_50', [82, 27], 0.7, 0.05]],
   },
   {

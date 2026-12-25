@@ -13,7 +13,7 @@ import { buildHull } from '../render/hulls.ts';
 const alone = (cls: string, speed = 12) => new World({ title: '', seed: 5, hour: 12, moon: 0.5, weather: makeWeather('clear', 3, Math.PI), depth: 4000, ships: [{ cls, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed }] });
 test('catapults and cranes in the rules stand where the hull models have them', () => {
   for (const c of Object.values(SHIPS)) {
-    if (!c.air?.some(([t]) => PLANES[t].float)) continue; const h = buildHull(c), k = h.spins.filter((s) => s.kind === 'cat'), r = h.spins.filter((s) => s.kind === 'crane'), g = GEAR[c.id]; assert.ok(g, c.id); assert.equal(g.cats.filter((q) => q.on === undefined).length, k.length, c.id); assert.equal(g.cranes.length, r.length, c.id);
+    if (!c.air?.some(([t]) => PLANES[t].float)) continue; const h = buildHull(c), k = h.spins.filter((s) => s.kind === 'cat'), r = h.spins.filter((s) => s.kind === 'crane'), g = GEAR[c.id]; assert.ok(g, c.id); /* a ship without catapults has places on deck instead */ if (!g.wet || k.length) assert.equal(g.cats.filter((q) => q.on === undefined).length, k.length, c.id); assert.equal(g.cranes.length, r.length, c.id);
     k.forEach((s, i) => assert.ok(Math.hypot(s.x - g.cats[i].x, s.y - g.cats[i].y, s.z + 1.13 - g.cats[i].z) < 0.05, c.id)); r.forEach((s, i) => assert.ok(Math.hypot(s.x - g.cranes[i].x, s.y - g.cranes[i].y, s.z - g.cranes[i].z) < 0.05, c.id));
     for (const q of g.cats) if (q.on !== undefined) { const m = c.mounts[q.on]; assert.ok(Math.hypot(m.x - q.x, m.y - q.y) < 0.05 && q.z > m.z + 3, c.id + ' turret catapult'); assert.ok(h.spins.some((s) => s.kind === 'ride' && s.on === q.on), c.id + ' beam on the turret'); }
   }

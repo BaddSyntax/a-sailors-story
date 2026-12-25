@@ -1,3 +1,4 @@
+import { trim } from './deckpaint.ts';
 import type { RigPart } from './riglayer.ts';
 import { settle } from './directors.ts';
 import { clearHoles } from './fittings.ts';
@@ -88,4 +89,4 @@ function gaffs(y: Yard) {
 function stepped(y: Yard, f: () => void) {
   if (!y.rigs.length) return f(); y.rigs.sort((a, b) => b.x - a.x); const m0 = y.rigs[0]; if (!m0.sprit && y.boom) { m0.sprit = y.boom; for (const k of [0.45, 0.75, 1]) { const z = m0.z0 + (m0.top - m0.z0) * k; m0.g.tube(y.boom, [m0.lean(z) + 0.7, 0, z], 0.03, 0.03, [0.024, 0.02, 0.016], 3, 0, false); } } const g = y.g, n = g.k.length; for (const r of y.rigs) for (const k of ['p', 'n', 'c', 'k'] as const) for (const v of r.g[k]) g[k].push(v); const m = g.k.length - n; f(); g.p.splice(n * 3, m * 3); g.n.splice(n * 3, m * 3); g.c.splice(n * 3, m * 3); g.k.splice(n, m);
 }
-export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); hullSonar(y); runningGear(y); stepped(y, () => aerials(y)); clearHoles(y.g); stepped(y, () => { gaffs(y); settle(y.spins, y.g.p); }); return { rigs: y.rigs, fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };
+export const buildHull = (c: ShipClass): HullModel => { const b = BUILD[c.id] ?? planEntry(c.id) ?? subEntry(c.id)!; const y = b.f(c); trim(y.g); hullSonar(y); runningGear(y); stepped(y, () => aerials(y)); clearHoles(y.g); stepped(y, () => { gaffs(y); settle(y.spins, y.g.p); }); return { rigs: y.rigs, fitted: y.fitted, spins: y.spins, flags: y.flags, sail: y.sail, geo: y.g, side: (b as { side?: string }).side, paint: b.paint, funnels: b.funnels }; };

@@ -1,3 +1,4 @@
+import { floorOf, stripe } from './deckpaint.ts';
 import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
@@ -9,7 +10,7 @@ import { gearModel } from './gearkit.ts';
 import type { ShipClass } from '../sim/ships.ts';
 import { PLANS, at, deckZ, isCase, layoutOf, linesOf, shedOf, stepsOf } from '../sim/shipplan.ts';
 import { hullNumber } from './hullnum.ts';
-import { flightDeck } from './flatdeck.ts';
+import { flightDeck, drawn } from './flatdeck.ts';
 import { formOf } from '../sim/hullform.ts';
 import type { Station } from '../sim/hullform.ts';
 import { doors, falls, gate } from './hulls_amph.ts';
@@ -316,7 +317,7 @@ export function planHull(c: ShipClass): Yard {
       case 't': for (const s of mine) { g.cyl((s.x0 + s.x1) / 2, s.y, s.z0 - 0.3, s.z1, s.h0, s.h0, y.p.steel, y.p.roof, K.DECK, 1, 20); if (s.h0 > 1.6 && !y.swept((s.x0 + s.x1) / 2, s.y + s.h0 - 0.1, s.z1)) ringRail(y, (s.x0 + s.x1) / 2, s.y, s.z1, s.h0 - 0.1, s.h0 - 0.1, 14); } break;
       case 'r': for (const a of q[1]) two((s) => { const x = X(a), Y = s * q[2] * B; if (cross(x, Y, top(x, Y), top(x, Y) + 1, 0.9)) return; y.raft(x, Y, top(x, Y)); busy.push([x, Y, 1.3]); }); break;
       case 'w': y.breakwater(X(q[1]), Math.min(6, y.hb(X(q[1])) * 0.75), q[2] ?? (L > 130 ? 1.2 : 0.7)); break;
-      case 'p': { const x = X(q[1]), r = q[2] ?? 7, z = top(x, 0) + 0.03; ringPaint(y, x, z, r);
+      case 'p': { const x = X(q[1]);
         if (p.air && !p.fd) { const s = shedOf(p.id); if (s.door !== undefined) for (const v of s.ys) { const w = s.w!, h = s.h!, c = shade(y.p.steel, 0.86); y.g.box(s.door - 0.03, v, s.z, 0.12, w, h, c, c, K.STEEL); for (let k = 0.5; k < h - 0.1; k += 0.5) y.g.box(s.door - 0.09, v, s.z + k, 0.05, w - 0.1, 0.06, shade(c, 0.8), shade(c, 0.8), K.STEEL); } else if (s.lift) y.g.box(s.lift, 0, s.z - 0.02, 12.4, 6.2, 0.05, shade(y.p.roof, 0.85), shade(y.p.roof, 0.85), K.DECK); }
         break; }
       case 'y': rig(y, X(q[1]), top(X(q[1]), y.hb(X(q[1])) * 0.42), q[2], q[3], q[4], q[5]); break;
@@ -328,18 +329,33 @@ export function planHull(c: ShipClass): Yard {
     }
   };
   l.items.forEach(({ q, U, oy }, k) => { if (!oy) { part(q, k, U, 0); return; } const low = Object.create(l) as typeof l; low.top = (x, yy, below) => l.top(x, yy + oy, below); y.layout = low; y.isl = 2.6; y.offset(oy, () => part(q, k, U, oy)); y.layout = l; y.isl = undefined; });
+  for (const q of p.parts) if (q[0] === 'p') ringPaint(y, p, X(q[1]), q[2] ?? 7, (x, yy) => Math.max(l.top(x, yy, p.fd ? p.fd.z - 1.5 : 999), y.z(x)));
   if (p.fd) { flightDeck(y, p, l, y.sideCol); const m = l.items.filter((q) => q.oy && q.q[0] === 'm').map((q) => q.q as [string, number, number])[0], [fx, fz] = p.flag ?? (m ? [m[1] - 35 / L, m[2] * 0.72 + p.fd.z * 0.28] : [Math.max(1.5, p.fd.port[0] + 70 / L), p.fd.z + 3]); if (!p.flag && m) y.offset(p.fd.isle![0], () => { y.flag(c.nation, X(fx), fz, 2.6); for (const d of [-2.6, 0.6]) y.g.tube([X(m[1]), 0, fz + d], [X(fx), 0, fz + d], 0.07, 0.06, y.p.steel, 5); }); else { if (!p.flag) g.tube([X(fx), 0, p.fd.z - 1.6], [X(fx), 0, fz], 0.08, 0.07, y.p.steel, 5); y.flag(c.nation, X(fx), fz, 2.4); } return y; }
   // Closed gate or bow doors of a landing ship, and her davits.
   const land = AMPH[c.id]; if (land) { if (land.dock?.at === 'stern') gate(y, land.dock.x + L / 2); else if (land.dock) doors(y); falls(y, (x) => y.z(x)); }
   // Deck fittings on whatever deck is left clear.
   const keep: [number, number, number][] = [[L * 0.43, 0, L * 0.04], ...busy]; for (const m of c.mounts) if (m.z > 0) keep.push([m.x, m.y, WEAPONS[m.w].size * 1.2 + 0.8]); for (const s of l.solids) { const w = Math.max(s.h0, s.h1), n = Math.ceil((s.x1 - s.x0) / 2); for (let i = 0; i <= n; i++) for (let v = -w; v <= w + 0.1; v += Math.max(1.2, w)) keep.push([s.x0 + ((s.x1 - s.x0) * i) / n, s.y + v, 1.9]); }
   // Nothing stands in the way of helicopters, on the spot or between it and the hangar.
-  for (const q of p.parts) if (q[0] === 'p') { const x = X(q[1]), r = (q[2] ?? 7) + 1, s = p.air && !p.fd ? shedOf(p.id) : undefined, to = s ? (s.door ?? s.lift! + 6) : x; for (let v = x; v <= Math.max(x, to); v += 3) keep.push([v, 0, v === x ? r : 5.5]); }
+  for (const q of p.parts) if (q[0] === 'p') { const x = X(q[1]), r = (q[2] ?? 7) + 1, s = p.air && !p.fd ? shedOf(p.id) : undefined, to = s ? (s.door ?? s.lift! + 6) : x; for (let v = x; v <= Math.max(x, to); v += 3) keep.push([v, 0, v === x ? r : 5.5]); for (const u of [-1, -0.4, 0.4, 1]) for (const v of [-0.75, 0.75]) keep.push([x + u * r, v * r, r * 0.5]); }
   if (p.paint === 'yacht') y.g.k.forEach((v, i) => { if (v === K.HULL || v === K.STEEL) y.g.k[i] = K.GLOSS; });
   y.clutter(-L * 0.47, L * 0.4, Math.round(L / 3), keep); const fs = L > 130 ? 3 : L > 70 ? 2 : 1.4, f = p.flag ?? [2, y.z(-L * 0.48) + fs * 1.75], fx = p.flag ? X(f[0]) : Math.max(X(2), y.skinY(-L / 2, y.z(-L * 0.48))[1] + 0.5) /* on the deck, however far the stern is cut away */; y.flag(c.nation, fx, f[1], fs); if (f[0] < 6) y.g.tube([fx, 0, y.z(fx) - 0.05], [fx, 0, Math.max(y.z(fx) + 0.5, f[1] - fs * 1.4 + 0.1)], 0.08, 0.07, y.p.steel, 5); return y;
 }
 /** Landing circle and line on a helicopter deck. */
-function ringPaint(y: Yard, x: number, z: number, r: number) { const w = hex(0xc9c9c2), g = y.g, n = 40; for (let i = 0; i < n; i++) { const q = (j: number, k: number): V3 => [x + Math.cos((j / n) * 6.2832) * k, Math.sin((j / n) * 6.2832) * k, z]; g.quad(q(i, r - 0.25), q(i, r), q(i + 1, r), q(i + 1, r - 0.25), w, K.DECK); } g.box(x, 0, z - 0.02, r * 2.2, 0.25, 0.025, w, w, K.DECK); g.box(x, 0, z - 0.02, 0.25, r * 1.4, 0.026, w, w, K.DECK); }
+/** Navies that mark a landing spot the American way, and the British. */
+const RING_US = /^(USA|Japan|Taiwan|South Korea|Philippines|Thailand|Spain|Greece|Turkey|Portugal|Mexico|Colombia)$/, RING_UK = /^(Britain|Australia|New Zealand|Canada|India|Netherlands|Pakistan|Malaysia|Singapore|Bangladesh|Brunei|Chile|Brazil|South Africa|Nigeria)$/, RING_SU = /^(USSR|Russia|Ukraine|Bulgaria|Poland|China|North Korea|Vietnam|Romania)$/;
+/** The landing spot of a helicopter: ring, lines and border, all kept on the plating and off houses, whatever size the plan asks for. */
+function ringPaint(y: Yard, p: Plan, x: number, r0: number, top: (x: number, yy: number) => number) {
+  const w = hex(0xc9c9c2), g = y.g, L = p.dim[0], z0 = top(x, 0), floor = floorOf(g, x - 24, x + 24, -20, 20), deck = (u: number, v: number) => floor(u, v, z0 + 0.45, 0.95), on = (u: number, v: number) => Math.abs(top(u, v) - z0) < 0.5 && !Number.isNaN(deck(u, v)) && Math.abs(v) < drawn(y, u, L), ok = (u: number, v: number) => on(u, v) && on(u, v + Math.sign(v) * 0.3) && on(u - 0.3, v) && on(u + 0.3, v), at = (u: number, v: number): V3 => [u, v, (deck(u, v) || top(u, v)) + 0.04];
+  let xf = x, xa = x; while (xf < x + 18 && ok(xf + 0.25, 0)) xf += 0.25; while (xa > x - 18 && ok(xa - 0.25, 0)) xa -= 0.25; const wide = (u: number) => { let v = 0; while (v < 14 && ok(u, v + 0.2) && ok(u, -v - 0.2)) v += 0.2; return v; };
+  let R = Math.min(r0, xf - x - 0.3, x - xa - 0.3); const waist = Math.min(...[-0.6, -0.3, 0, 0.3, 0.6].map((k) => wide(x + k * R))); R = Math.min(R, waist - 0.35); if (R < 1.6) return;
+  const line = (a: P2, b: P2, t = 0.25) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / 0.9)), ux = ((b[0] - a[0]) / l || 0), uy = ((b[1] - a[1]) / l || 0), nx = (-uy * t) / 2, ny = (ux * t) / 2; for (let i = 0; i < n; i++) { const c = (k: number): P2 => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k], u = c(i / n), v = c((i + 1) / n), q: P2[] = [[u[0] - nx, u[1] - ny], [v[0] - nx, v[1] - ny], [v[0] + nx, v[1] + ny], [u[0] + nx, u[1] + ny]]; if (q.every(([e, f]) => ok(e, f))) stripe(g, at(...q[0]), at(...q[1]), at(...q[2]), at(...q[3]), w); } }, ring = (r: number, t = 0.25) => { const n = 48; for (let i = 0; i < n; i++) { const q = (j: number, k: number): V3 => at(x + Math.cos((j / n) * 6.2832) * k, Math.sin((j / n) * 6.2832) * k); stripe(g, q(i, r - t), q(i, r), q(i + 1, r), q(i + 1, r - t), w); } };
+  // The border of the landing area, a hand's breadth inside the edge of the deck.
+  const navy = !/yacht|civil|liner/.test(p.paint ?? ''), lo = Math.max(xa, x - R * 1.9), hi = Math.min(xf, x + R * 1.7), e = (u: number) => Math.min(wide(u), R * 1.8) - 0.1; if (navy) { const n = Math.max(3, Math.ceil((hi - lo) / 1.5)); for (let i = 0; i < n; i++) { const a = lo + ((hi - lo) * i) / n, b = lo + ((hi - lo) * (i + 1)) / n; for (const s of [1, -1]) if (Math.abs(e(a) - e(b)) < 0.8) line([a, s * e(a)], [b, s * e(b)], 0.2); } for (const u of [lo, hi]) line([u, -e(u)], [u, e(u)], 0.2); }
+  if (RING_US.test(p.nation) && navy) { ring(R); line([lo, 0], [hi, 0], 0.3); line([x, -R], [x, R], 0.25); }
+  else if (RING_UK.test(p.nation) && navy) { ring(R * 0.8); line([lo, 0], [x - R * 0.8, 0]); line([x + R * 0.8, 0], [hi, 0]); line([x, -e(x)], [x, e(x)], 0.3); }
+  else if (RING_SU.test(p.nation) && navy) { ring(R, 0.4); for (const k of [0, 1, 2, 3]) { const c = Math.cos((k * Math.PI) / 2), s = Math.sin((k * Math.PI) / 2); line([x + c * R * 0.35, s * R * 0.35], [x + c * R * 0.95, s * R * 0.95], 0.4); } }
+  else { ring(R); const h = R * 0.5; for (const s of [1, -1]) line([x - h, s * h * 0.62], [x + h, s * h * 0.62], 0.4); line([x, -h * 0.62], [x, h * 0.62], 0.4); }
+}
 /** The ship's own colours with the side of the hull in place of the upper works, for shields let into it. */
 function sidePaint(p: Plan) { const own = paintOf(p), key = `${own}:${p.side ?? p.nation}`; if (!PAINT[key]) { const s = hex(p.side ?? OLD[p.paint ?? '']?.side ?? SIDE[p.nation] ?? 0x7a8488); PAINT[key] = { ...PAINT[own], steel: s, roof: shade(s, 0.9) }; } return key; }
 export const planEntry = (id: string): Entry | undefined => { const p = PLANS[id]; if (!p) return undefined; return { f: planHull, paint: paintOf(p), side: p.flush && sidePaint(p), funnels: [...p.parts.map((q) => ({ q, U: p.dim[1] / 2, oy: 0 })), ...(p.fd?.isle?.[1] ?? []).map((q) => ({ q, U: 1, oy: p.fd!.isle![0] }))].flatMap(({ q, U, oy }): V3[] => (q[0] === 'f' ? (q[5]?.y ? (q[5].side ? [q[5].side] : [1, -1]) : [0]).map((s): V3 => [at(p, q[1]) - (q[5]?.rake ?? 0), s * (q[5]?.y ?? 0) * U + oy + (q[5]?.tilt ? Math.sign(oy || s) * Math.tan((q[5].tilt * Math.PI) / 180) * 8 : 0), q[5]?.down !== undefined ? q[5].down - 0.4 : q[2] + 0.4]) : q[0] === 'm' && q[3] === 'mack' ? [[at(p, q[1]), oy, (q[4]?.at ?? q[2]) + 1.5]] : [])) }; };

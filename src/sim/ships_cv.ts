@@ -33,7 +33,7 @@ export const FLEET_CV: Record<string, ShipClass> = {
   kiev: build({
     id: 'kiev', name: 'Kiev', cls: 'Project 1143 Krechyet', nation: 'USSR', era: 'Cold War', type: 'CV', year: 1977,
     blurb: 'Half missile cruiser, half aircraft carrier. Officially a "heavy aircraft-carrying cruiser", so that she could pass the Turkish Straits.',
-    L: 273, B: 32.7, T: 9.5, std: 30530, full: 41370, speed: 32, power: '200,000 shp, 4 shafts', crew: 1612, range: '13,500 nm at 18 kts', air: [['yak38', 12], ['ka27', 16], ['ka25', 2]],
+    L: 273, B: 32.7, T: 9.5, std: 30530, full: 41370, speed: 32, power: '200,000 shp, 4 shafts', crew: 1612, range: '13,500 nm at 18 kts', air: [['yak38', 12], ['ka25', 20]],
     belt: 0, deck: 20, turret: 5, tds: 0.3, hull: kievHull, citadel: [-72, 72], superstr: [-132, 56, 14, 20], eye: 34, top: 56, turn: 900, accel: 0.07, deckBeam: 31,
     radar: [r('Volga surface search', 48, 44), r('Argument targeting', 70, 34, true)], airR: 330, sonar: { active: 12000, passive: 15000 }, tow: { name: 'Vega variable-depth sonar', gain: 1.6, max: 16 }, ecm: 0.42, chaff: 48, decoys: 8, defense: 7, noise: 1, searchlights: 2, smoke: false,
     mounts: [...both('bazalt', 86.5, 5.9, 0.1, 3, 180, 'bazalt', true), ...both('bazalt', 59.8, 7.8, 0.05, 3, 180, 'bazalt', true), at('san3', 62, 0, 17.5, 0, 140, 'shtorm'), at('san3', -28, ISL, 20.5, 180, 130, 'shtorm'), at('ru76t', 88, 0, 17.55, 0, 145, 'g76'), at('ru76t', -42, ISL - 2.2, 16.7, 180, 120, 'g76'), on('san4', 54.4, 10.8, 0.1, -70, 110, 'osa'), at('san4', -42, -18, 13.9, 110, 110, 'osa'), on('rbu6000', 121.8, 0, 0.1, 0, 150, 'rbu'), on('rbu6000', 109.4, 0, 0.1, 0, 150, 'rbu'),
