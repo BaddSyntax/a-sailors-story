@@ -2,6 +2,7 @@ import { outfit, type Outfit } from '../sim/outfit.ts';
 import { sisterLabel, sistersOf } from '../sim/sisters.ts';
 import { loadsOf } from '../sim/shiploads.ts';
 import { wingsOf } from '../sim/wings.ts';
+import { liveriesOf } from '../render/liveries.ts';
 import { FITS } from '../sim/fits.ts';
 import { partOf } from '../sim/cells.ts';
 import { WEAPONS } from '../sim/weapons.ts';
@@ -66,17 +67,18 @@ export class Ency {
     // Choosing from the list starts afresh; stepping through weapons or radars keeps the way back to the ship.
     filterBar(this.$('.list'), id, (i) => { this.host.tick(); if (!/^[wg]:/.test(i)) this.trail = []; this.open(i); });
     const k = id.slice(0, 2), q = id.slice(2), info = this.$('.info'), back = this.trail.at(-1), room = this.room; let body: string;
-    if (k === 'p:') { room.showPlane(q); body = this.plane(q); } else if (k === 'c:') { room.showCraft(q); body = this.vehicle(q); } else if (k === 'w:') { room.showWeapon(q); body = this.weapon(q); } else if (k === 'g:') { const g = GEARS[q]; room.showSet(q, paintOf(g.nation, g.year)); body = this.gear(g); } else { if (this.fitted !== id) { this.fitted = id; this.fit = {}; } room.show(id, this.fit); body = this.ship(outfit(SHIPS[id], this.fit)); if (body.includes('class="gs"')) body = body.replace('<!--red-->', '<div class="dm"><span class="gs">Red</span>: worked out for the game, not from a source.</div>'); }
+    if (k === 'p:') { if (this.fitted !== id) { this.fitted = id; this.as = ''; } room.showPlane(q + (this.as ? '@' + this.as : '')); body = this.plane(q); } else if (k === 'c:') { room.showCraft(q); body = this.vehicle(q); } else if (k === 'w:') { room.showWeapon(q); body = this.weapon(q); } else if (k === 'g:') { const g = GEARS[q]; room.showSet(q, paintOf(g.nation, g.year)); body = this.gear(g); } else { if (this.fitted !== id) { this.fitted = id; this.fit = {}; } room.show(id, this.fit); body = this.ship(outfit(SHIPS[id], this.fit)); if (body.includes('class="gs"')) body = body.replace('<!--red-->', '<div class="dm"><span class="gs">Red</span>: worked out for the game, not from a source.</div>'); }
     room.view('orbit'); if (k === 'w:' || k === 'g:' || k === 'c:') { room.az = -0.75; room.el = 0.34; } this.lit(); info.innerHTML = (back ? `<button class="bk" data-b="1">‹ Back to ${esc(ENTRIES.find((e) => e.id === back.id)?.name ?? '')}</button>` : '') + body; info.scrollTop = scroll; this.tests(); this.loads();
     if (fresh) this.host.show(this.page!); this.hint(); this.tags(); if (k === 'g:') this.carriers(q);
   }
   /** What was chosen for the ship on show: which of the class, her launchers, her air group. */
-  private fit: Outfit = {}; private fitted = '';
+  private fit: Outfit = {}; private fitted = ''; /** country whose paint the aircraft on show wears, '' for the maker's own */ private as = '';
   private choices(c: ShipClass) {
     const base = SHIPS[c.id], sis = sistersOf(base), loads = loadsOf(base), wings = wingsOf(base), sel = (k: string, label: string, o: [string, string][], v: string) => (o.length > 1 ? `<label>${label}<select data-c="${k}">${o.map(([a, t]) => `<option value="${esc(a)}"${a === v ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select></label>` : '');
     const note = loads.find((l) => l.id === (this.fit.load ?? ''))?.note, w = wings[this.fit.wing ?? 0], s = sel('name', 'Ship', sis.map((q) => [q.name, sisterLabel(q)]), c.name.replace(/ \([^)]*\)$/, '')) + sel('load', 'Weapons aboard', loads.map((l) => [l.id, l.name]), this.fit.load ?? '') + (note ? dim(esc(note)) : '') + sel('wing', 'Air group', wings.map((q, i) => [String(i), `${q.year && !q.name.includes(String(q.year)) ? q.year + ' ' : ''}${q.name}${q.trial ? ' (never embarked)' : ''}`]), String(this.fit.wing ?? 0)) + (w?.note ? dim(esc(w.note)) : ''); return s ? `<div class="fit">${s}</div>` : '';
   }
-  private choose(k: string, v: string) { const f = { ...this.fit }; if (k === 'wing') { if (+v) f.wing = +v; else delete f.wing; } else if (k === 'load') { if (v) f.load = v; else delete f.load; } else f.name = v; this.fit = f; const r = this.room, keep = { az: r.az, el: r.el, zoom: r.zoom, mode: r.mode }, at = r.at.clone(); this.open(this.id, false, this.$('.info').scrollTop); Object.assign(r, keep); r.at.copy(at); this.lit(); }
+  private flyers(id: string) { const l = liveriesOf(id); return l.length > 1 ? `<div class="fit"><label>Flown by<select data-c="as">${l.map((q) => `<option value="${esc(q.key)}"${q.key === this.as ? ' selected' : ''}>${esc(q.name + (q.years ? ` (${q.years})` : ''))}</option>`).join('')}</select></label></div>` : ''; }
+  private choose(k: string, v: string) { if (k === 'as') { this.as = v; const r = this.room, keep = { az: r.az, el: r.el, zoom: r.zoom, mode: r.mode }; this.open(this.id, false, this.$('.info').scrollTop); Object.assign(r, keep); this.lit(); return; } const f = { ...this.fit }; if (k === 'wing') { if (+v) f.wing = +v; else delete f.wing; } else if (k === 'load') { if (v) f.load = v; else delete f.load; } else f.name = v; this.fit = f; const r = this.room, keep = { az: r.az, el: r.el, zoom: r.zoom, mode: r.mode }, at = r.at.clone(); this.open(this.id, false, this.$('.info').scrollTop); Object.assign(r, keep); r.at.copy(at); this.lit(); }
   /** Marks the load that hangs on the aircraft. */
   private loads() { const at = this.room.show2?.load ?? -1; this.page!.querySelectorAll<HTMLElement>('.info [data-t^="load:"]').forEach((b) => { const on = b.dataset.t === 'load:' + at; b.classList.toggle('on', on); b.textContent = on ? 'Fitted' : 'Fit'; }); }
   private testing = innerWidth > 1100 && innerHeight > 640;
@@ -115,7 +117,7 @@ export class Ency {
   }
   private plane(id: string) {
     const c = PLANES[id], k = (v: number) => `${Math.round(v / KTS)} kts`;
-    return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + never(planeFate(id)) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
+    return title(c.name, `${c.job}, ${c.nation}`, c.blurb) + never(planeFate(id)) + this.flyers(id) + table([row('Length', c.len + ' m'), row(c.kind === 'helo' ? 'Rotor' : 'Span', c.span + ' m'), row('Crew', String(c.crew)), row('Cruise', k(c.cruise)), row('Maximum speed', k(c.max)), row('Ceiling', c.ceil.toLocaleString() + ' m'), row('Endurance', (c.endurance / 3600).toFixed(1) + ' h'), ...(c.radar ? [row('Radar', Math.round(c.radar / 1000) + ' km')] : []), ...(c.sonar ? [row('Sonar', Math.round(c.sonar / 1000) + ' km')] : [])])
       + part('Guns', FITS[id]?.guns?.map((g) => row(`${g.n * (g.both ? 2 : 1)} ×`, esc(g.name) + `<br>${dim(g.def ? 'defensive' + (g.aim === 'turret' ? ' turret' : '') : g.aim === 'side' ? 'out of the side' : 'offensive')}`)) ?? []) + part('Drop tanks', FITS[id]?.tanks?.map(([y, l]) => row(`${y ? 2 : 1} ×`, `${l.toLocaleString()} litres`)) ?? [])
       + part('Loads', c.loads.map((l, i) => `<tr><td><button class="fw" data-t="load:${i}">Fit</button>${esc(l.label)}${l.stores.length ? '<br>' + l.stores.map((s) => `${dim(s.n + ' ×')} ${link('w:' + s.w, ARMS[s.w].name)}`).join('<br>') : ''}</td></tr>`))
       + part('Carried by', Object.values(SHIPS).filter((s) => s.air?.some((a) => a[0] === id) && (!madeUp(s.id) || madeUp(id, true))).sort(byName).map((s) => row(`${s.air!.find((a) => a[0] === id)![1]} ×`, link(s.id, listName(s)))));

@@ -1,3 +1,4 @@
+import { liveriesOf } from '../render/liveries.ts';
 import { madeUp, planeFate, shipFate } from '../sim/unbuilt.ts';
 import { SHIPS, TYPE_NAME } from '../sim/ships.ts';
 import { batchOf } from '../sim/batches.ts';
@@ -25,7 +26,7 @@ const bare = (e: { id: string; kind: string }) => (e.kind === 'Ships' ? e.id : e
 const invented = (e: { id: string; kind: string }) => (e.kind === 'Vehicles' && !!VEHICLES[bare(e)].fiction) || ((e.kind === 'Ships' || e.kind === 'Aircraft') && madeUp(bare(e), e.kind === 'Aircraft'));
 export const ENTRIES: Entry[] = [
   ...Object.values(SHIPS).map((s) => ({ id: s.id, name: classTitle(s), kind: 'Ships', era: eraOf(s.year), nation: s.nation, type: mainOf(sortOfShip(s)), sub: sortOfShip(s), year: service(s)[0], last: service(s)[1], find: `${classTitle(s)}, ${listName(s)}, ${sistersOf(s).map(sisterLabel).join(' ')} ${batchOf(s)?.[1] ?? ''} ${className(s)} ${s.name} ${s.cls} ${s.role ?? ''} ${sortOfShip(s)} ${TYPE_NAME[s.type]}${shipFate(s.id) ? ' hypothetical' : ''}` })),
-  ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: planeFate(p.id) ? `${p.name}, ${planeFate(p.id)}` : p.name, kind: 'Aircraft', era: p.year ? eraOf(p.year) : p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[2] : ERAS[3], nation: p.nation, type: planeType(p), year: p.year ?? 0, find: `${p.name}${planeFate(p.id) ? `, ${planeFate(p.id)} hypothetical` : ''} ${p.job}` })),
+  ...Object.values(PLANES).map((p) => ({ id: 'p:' + p.id, name: planeFate(p.id) ? `${p.name}, ${planeFate(p.id)}` : p.name, kind: 'Aircraft', era: p.year ? eraOf(p.year) : p.kind === 'prop' && !lateProp.has(p.id) ? ERAS[2] : ERAS[3], nation: p.nation, type: planeType(p), year: p.year ?? 0, find: `${p.name}${planeFate(p.id) ? `, ${planeFate(p.id)} hypothetical` : ''} ${p.job} ${liveriesOf(p.id).slice(1).map((q) => q.name).join(' ')}` })),
   ...Object.entries(VEHICLES).map(([id, v]) => ({ id: 'c:' + id, name: CRAFT[id].name + (v.fiction ? ', from fiction' : ''), kind: 'Vehicles', era: eraOf(v.year), nation: v.nation, type: v.type, year: v.year, find: `${CRAFT[id].name}${v.fiction ? ', from fiction' : ''} ${v.job} ${v.type}` })),
   ...Object.values(ARMS).map((w) => { const i = infoOf(w.id), type = armType(w); return { id: 'w:' + w.id, name: w.name, kind: 'Weapons', era: eraOf(i.year), nation: i.nation, type, year: i.year, find: `${w.name} ${i.designation} ${type}` }; }),
   ...Object.values(GEARS).map((g) => ({ id: 'g:' + g.id, name: g.name, kind: gearSection(g), era: eraOf(g.year), nation: g.nation, type: gearType(g), year: g.year, find: `${g.name} ${g.job} ${gearType(g)}` })),
