@@ -1,4 +1,3 @@
-import type * as THREE from 'three';
 import { BOMBS, PLANES } from '../sim/planedefs.ts';
 import { WEAPONS } from '../sim/weapons.ts';
 import { Geo, hex, K, shade } from './geo.ts';
@@ -77,4 +76,3 @@ const cuts = new Map<string, number>();
 function pivotCut(id: string) { let c = cuts.get(id); if (c === undefined) { c = 1e9; for (const m of bare(id, 'flying').g.movers) if (m.wing && !m.wing.ride) for (let i = 1; i < m.g.p.length; i += 3) c = Math.min(c, Math.abs(m.g.p[i])); cuts.set(id, (c = c > 1e8 ? 0 : c + 0.3)); } return c; }
 /** The next weapon of a kind to go, given how many went before. */
 export function nextOff(id: string, stores: Store[], w: string, used: number): Hung | undefined { let n = used; for (const q of hang(id, stores)) { if (q.w !== w) continue; if (q.pod) { if (n < q.pod) return q; n -= q.pod; } else if (n-- === 0) return q; } return undefined; }
-export type Mesh = THREE.Mesh;
