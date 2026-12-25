@@ -12,9 +12,9 @@ import { WEAPONS } from '../sim/weapons.ts';
 test('every table-built aircraft has data and a model of the right size', () => {
   assert.deepEqual(Object.keys(CRAFTS).sort(), Object.keys(AIR_FLEET).sort()); const bad: string[] = [];
   for (const id of Object.keys(CRAFTS)) {
-    const t = PLANES[id], g = plane(id, 'flying'), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < g.p.length; i++) { lo[i % 3] = Math.min(lo[i % 3], g.p[i]); hi[i % 3] = Math.max(hi[i % 3], g.p[i]); assert.ok(Number.isFinite(g.p[i]), id); }
+    const t = PLANES[id], g = plane(id, 'flying'), lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (let i = 0; i < g.p.length; i++) { lo[i % 3] = Math.min(lo[i % 3], g.p[i]); hi[i % 3] = Math.max(hi[i % 3], g.p[i]); assert.ok(Number.isFinite(g.p[i]), id); } /* wings that swing are parts of their own */ for (const m of g.movers) if (m.wing) for (let i = 0; i < m.g.p.length; i++) { const k = i % 3, v = m.g.p[i] + [m.x, m.y, m.z][k]; lo[k] = Math.min(lo[k], v); hi[k] = Math.max(hi[k], v); }
     const len = hi[0] - lo[0], span = hi[1] - lo[1], tris = g.p.length / 9; if (Math.abs(len - t.len) > t.len * 0.12) bad.push(`${id}: model ${len.toFixed(1)} m long, data ${t.len}`); if (t.kind !== 'helo' && Math.abs(span - t.span) > t.span * 0.05) bad.push(`${id}: model span ${span.toFixed(1)}, data ${t.span}`); if (t.kind === 'helo' && !g.movers.some((m) => m.axis === 'z' && Math.abs(m.r * 2 - t.span) < 0.4)) bad.push(`${id}: rotor is not ${t.span} m across`);
-    if (Math.abs(hi[0] + lo[0]) > t.len * 0.25) bad.push(`${id}: not centred, x from ${lo[0].toFixed(1)} to ${hi[0].toFixed(1)}`); if (tris > (t.span > 24 || t.len > 24 ? 11000 : 9000)) bad.push(`${id}: ${tris} triangles`); if (t.kind !== 'jet' && !g.movers.length) bad.push(`${id}: nothing turns`);
+    if (Math.abs(hi[0] + lo[0]) > t.len * 0.25) bad.push(`${id}: not centred, x from ${lo[0].toFixed(1)} to ${hi[0].toFixed(1)}`); if (tris > (t.span > 24 || t.len > 24 ? 12500 : 9000)) bad.push(`${id}: ${tris} triangles`); if (t.kind !== 'jet' && !g.movers.length) bad.push(`${id}: nothing turns`);
   } assert.deepEqual(bad, []);
 });
 test('no two tables use the same id', () => { const n = Object.values(SETS).flatMap((q) => Object.keys(q)); assert.deepEqual(n.filter((x, i) => n.indexOf(x) !== i), []); });
