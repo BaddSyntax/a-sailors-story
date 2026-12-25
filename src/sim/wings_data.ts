@@ -59,7 +59,7 @@ kittyhawk|Desert Storm|1991|f14:20 fa18:20 a6:14 s3:8 ea6:4 e2:4 sh3:6|a|
 kittyhawk|Haiti, Army helicopters|1994|ch47:15 mh60s:40|a|Army and special forces helicopters in place of her own wing. MH-60S stands in for the Army Black Hawk.
 kittyhawk|Iraq|2003|f14:10 fa18:36 s3:8 ea6:4 e2:4 sh60:8||
 enterprise65|First Vietnam cruise|1965|f4:24 a4:52 a5:6 a3:6 e1:4|a|
-enterprise65|First Tomcats|1974|f14:24 a7:24 a6:12 a5:6 ea6:4 e2:4 sh3:6||VF-1 and VF-2 brought the Tomcat to sea.
+enterprise65|First Tomcats|1974|f14:24 a7:24 a6:12 a5:6 ea6:4 e2:4 sh3:6||Fighter Squadrons 1 and 2 brought the Tomcat to sea.
 enterprise65|Iran|1988|f14:24 a7:24 a6:12 s3:10 ea6:4 e2:4 sh3:6||CVW-11, Operation Praying Mantis.
 enterprise65|Afghanistan|2001|f14:20 fa18:36 s3:8 ea6:4 e2:4 sh60:8|a|
 enterprise65|Last cruise|2012|fa18e:24 fa18:24 ea6:4 e2:4 sh60:8|a|
