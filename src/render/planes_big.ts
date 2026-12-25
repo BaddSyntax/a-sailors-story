@@ -3,6 +3,8 @@ import type { Geo, P2, V3 } from './geo.ts';
 import { DK, GLASS, SIDE, WHITE, airscrew, blunt, bulkhead, cabinFloor, crew, dash, glaze, lift, loft, mirror, onBody, panes } from './planes_base.ts';
 import type { Row, Sec, St } from './planes_base.ts';
 import { dome } from './planes_dome.ts';
+import { peg } from './rackbook.ts';
+import { pane } from './planes_prop.ts';
 import type { Jet, Pod } from './planes_jets.ts';
 
 /** Patrol aircraft, bombers and tankers, each measured from its own three-view drawing. Metres from the middle of the aircraft; z = 0 is the fuselage axis. */
@@ -125,18 +127,29 @@ export const BIG: Record<string, Jet> = {
     pods: [{ wall: 0.88, st: [[-0.4, 1.42, -0.12, -1.9, 5, 3.75], [-1.6, 1.62, 0.1, -2.15, 4.5, 3.75], [-5, 1.66, 0.15, -2.25, 4, 3.75], [-8.6, 1.6, 0.05, -2.1, 3.4, 3.75], [-10.4, 1.42, -0.2, -1.85, 3, 3.75]] }],
     extra: (g, c) => { cockpit(g, BONE, 16.95, 15.5, 0.56, c.top, 6, { side: 1.05 }); g.box(16.05, 0, 0.98, 0.16, 0.5, 0.7, DK, DK, K.CANVAS); g.tube([-20.4, 0, 2.9], [-22.3, 0, 2.95], 0.34, 0.06, c.top, 12, K.CANVAS); g.tube([-15.6, 0, 2.9], [-20.4, 0, 2.9], 0.08, 0.34, c.top, 12, K.CANVAS); mirror((s) => { for (const y of [2.95, 4.5]) { g.tube([-10.2, s * y, -1.25], [-11.2, s * y, -1.25], 0.7, 0.68, hex(0x4a4845), 16, K.STEEL); g.tube([-11.2, s * y, -1.25], [-12.1, s * y, -1.25], 0.68, 0.54, hex(0x5a5855), 16, K.STEEL); g.tube([-12.11, s * y, -1.25], [-12.12, s * y, -1.25], 0.48, 0.48, DK, 14, K.DARK); } g.box(-0.37, s * 3.75, -1.85, 0.12, 0.14, 1.1, c.top, c.top, K.CANVAS); const A: V3 = [17.6, s * 0.95, 0.05], B: V3 = [16.6, s * 1.9, -0.45], D: V3 = [16.0, s * 1.9, -0.45], E: V3 = [16.4, s * 0.95, 0.05]; g.quad(A, B, D, E, c.top, K.CANVAS); g.quad(E, D, B, A, c.top, K.CANVAS); }); g.tube([22.2, 0, -0.08], [22.9, 0, -0.08], 0.03, 0.015, DK, 5); },
   },
-  tu22m: {
-    burner: true, top: 0xaab3b6, low: 0xd0d3cf, radome: [15.6, 0xdcdcd4], body: FIRE, canopy: [], frames: [], mark: [0, 12.5, 0.8], sign: 'red',
-    wing: [w(3.25, -8.45, 1.2, -0.3, 0.9), w(1.95, -8.5, 2.4, -0.32, 0.85), w(-1.2, -8.5, 4.5, -0.36, 0.7), w(-4.0, -8.5, 6.4, -0.4, 0.55), w(-4.5, -8.55, 6.9, -0.41, 0.5), w(-6.9, -9.15, 16.3, -0.6, 0.24), w(-7.5, -9.2, 17.1, -0.62, 0.1)], pivot: { x: -5.4, y: 6.15, a: 50, cut: 6.9 }, tail: [w(-11.9, -17.75, 1.3, -0.4, 0.42), w(-12.8, -18.1, 2.4, -0.42, 0.38), w(-17.3, -20.45, 5.4, -0.5, 0.16), w(-18.0, -20.75, 5.72, -0.5, 0.07)],
+  tu22m: backfire('M3'), tu22m2: backfire('M2'), tu22m0: backfire('M0'), tu22m3m: backfire('M3M'),
+};
+/** Tu-22M: M0 with the main wheels in pods behind the wing and no tail guns, M2 with upright intakes, a refuelling probe and two guns, M3 with raked wedge intakes and one gun, M3M with new aerials. */
+function backfire(v: 'M0' | 'M2' | 'M3' | 'M3M'): Jet {
+  const old = v === 'M0' || v === 'M2', stub = (q: Sec[]) => (v === 'M0' ? q.map((s, i): Sec => (i > 4 ? [s[0], s[1] + 0.05, s[2] - 1.35, s[3], s[4]] : s)) : q);
+  return {
+    burner: true, top: 0xaab3b6, low: 0xd0d3cf, radome: [15.6, 0xdcdcd4], body: FIRE, text: [[v === 'M3' ? '42' : v === 'M3M' ? '55' : v === 'M2' ? '17' : '1', 11.6, 1.08, -0.35, 0.8, 0xa8262a]], canopy: [], frames: [], mark: [0, 12.5, 0.8], sign: 'red',
+    wing: stub([w(3.25, -8.45, 1.2, -0.3, 0.9), w(1.95, -8.5, 2.4, -0.32, 0.85), w(-1.2, -8.5, 4.5, -0.36, 0.7), w(-4.0, -8.5, 6.4, -0.4, 0.55), w(-4.5, -8.55, 6.9, -0.41, 0.5), w(-6.9, -9.15, 16.3, -0.6, 0.24), w(-7.5, -9.2, 17.1, -0.62, 0.1)]), pivot: { x: -5.4, y: 6.15, a: 50, cut: 6.9 }, tail: [w(-11.9, -17.75, 1.3, -0.4, 0.42), w(-12.8, -18.1, 2.4, -0.42, 0.38), w(-17.3, -20.45, 5.4, -0.5, 0.16), w(-18.0, -20.75, 5.72, -0.5, 0.07)],
     fins: [{ y: 0, pts: [[-1.8, -18.4, 1.35], [-10.8, -18.7, 3.1], [-12.6, -18.9, 3.9], [-17.8, -20.0, 7.0], [-19.0, -20.3, 7.5]], t: 0.5 }],
     // Raked box intakes: the top lip leads the bottom one by four metres.
-    pods: [{ rake: 3.6, wall: 0.93, st: [[6.4, 0.62, 1.1, -1.02, 9, 1.78], [3, 0.7, 1.16, -1.1, 8, 1.7], [-3, 0.76, 1.2, -1.1, 6, 1.6], [-10, 0.82, 1.2, -1.06, 4.5, 1.5], [-16, 0.88, 1.24, -0.75, 3, 1.25], [-17.6, 0.88, 1.2, -0.6, 2.2, 1.08]] }], noz: [[-17.5, -18.8, 1.05, 0.3, 0.84]],
+    pods: [{ rake: old ? 0.7 : 3.6, wall: 0.93, st: [old ? [5.3, 0.6, 1.02, -0.98, 9, 1.84] : [6.4, 0.62, 1.1, -1.02, 9, 1.78], [3, 0.7, 1.16, -1.1, 8, old ? 1.76 : 1.7], [-3, 0.76, 1.2, -1.1, 6, 1.6], [-10, 0.82, 1.2, -1.06, 4.5, 1.5], [-16, 0.88, 1.24, -0.75, 3, 1.25], [-17.6, 0.88, 1.2, -0.6, 2.2, 1.08]] }], noz: [[-17.5, -18.8, 1.05, 0.3, 0.84]],
     extra: (g, c) => {
-      cockpit(g, FIRE, 15.55, 14.0, 0.55, c.top, 6); blob(g, 15.3, 12.6, 0, -1.4, 0.4, shade(c.low, 0.8), { h: 0.3 }); g.box(-18.9, 0, 2.2, 1.0, 0.7, 0.9, shade(c.top, 0.9), shade(c.top, 0.9), K.CANVAS); g.tube([-19.4, 0, 2.55], [-20.6, 0, 2.55], 0.07, 0.05, DK, 6); blob(g, -18.8, -19.9, 0, 3.15, 0.34, shade(c.low, 0.85));
+      const B = onBody(FIRE); for (const s of [1, -1]) for (const [a, z] of [[13.75, 12.95], [12.75, 12.0]]) pane(g, B, [[a, 0.72], [z, 0.72], [z, 1.04], [a, 1.04]], s, hex(0x20292e));
+      // The older intake stands off the body behind a plate, as on the Phantom.
+      if (old) mirror((s) => { g.prism([[6.9, s * 1.16], [6.9, s * 1.2], [3.2, s * 1.24], [3.2, s * 1.16]], -0.95, 1.0, c.top, c.low, K.CANVAS); });
+      if (v === 'M2') { g.tube([21.0, 0, 0.0], [15.9, 0, 0.52], 0.12, 0.17, shade(c.top, 0.92), 8); g.tube([22.2, 0, -0.02], [21.0, 0, 0.0], 0.06, 0.09, DK, 7); }
+      if (v === 'M0') mirror((s) => loft(g, [[-3.0, 0.1, 0.0, -0.5, 2, 4.6], [-4.2, 0.55, 0.25, -0.95, 2.4, 4.6], [-8.0, 0.6, 0.25, -1.0, 2.4, 4.6], [-10.6, 0.36, 0.05, -0.75, 2.2, 4.6], [-12.0, 0.05, -0.25, -0.4, 2, 4.6]], () => c.top, { seg: 14, sub: 2, side: s }));
+      if (v === 'M3M') { blob(g, 12.4, 10.6, 0, 1.45, 0.3, shade(c.low, 0.8), { h: 0.26 }); blob(g, 2.5, 0.5, 0, 1.55, 0.3, shade(c.low, 0.9), { h: 0.3 }); mirror((s) => blob(g, 17.6, 16.4, s * 0.62, -0.45, 0.16, shade(c.low, 0.8))); }
+      cockpit(g, FIRE, 15.55, 14.0, 0.55, c.top, 6); blob(g, 15.3, 12.6, 0, -1.4, 0.4, shade(c.low, 0.8), { h: 0.3 }); g.box(-18.9, 0, 2.2, 1.0, 0.7, 0.9, shade(c.top, 0.9), shade(c.top, 0.9), K.CANVAS); for (const y of v === 'M2' ? [0.2, -0.2] : v === 'M0' ? [] : [0]) g.tube([-19.4, y, 2.55], [-20.6, y, 2.55], 0.07, 0.05, DK, 6); blob(g, -18.8, -19.9, 0, 3.15, 0.34, shade(c.low, 0.85));
       // Kh-22 under each glove.
-      mirror((s) => { const y = s * 3.7, z = -1.35, m = hex(0xc9ccc8); g.tube([5.2, y, z], [3.4, y, z], 0.05, 0.42, hex(0x3a3f42), 14, K.CANVAS); g.tube([3.4, y, z], [-4.6, y, z], 0.44, 0.44, m, 14, K.CANVAS); g.tube([-4.6, y, z], [-5.6, y, z], 0.44, 0.3, m, 14, K.CANVAS); g.prism([[0.2, y], [-3.4, y + 1.35], [-4.2, y + 1.35], [-4.2, y - 1.35], [-3.4, y - 1.35]], z - 0.04, z + 0.04, m, m, K.CANVAS); g.box(-4.7, y, z + 0.4, 1.3, 0.06, 0.4, m, m, K.CANVAS); g.box(-2.6, y, z + 0.4, 3.6, 0.2, 0.55, c.low, c.low, K.CANVAS); });
+      if (v !== 'M0') mirror((s) => { const y = s * 3.7, z = -1.35; if (peg([-0.2, y, z], 11.65, 0.45)) return; const m = hex(0xc9ccc8); g.tube([5.2, y, z], [3.4, y, z], 0.05, 0.42, hex(0x3a3f42), 14, K.CANVAS); g.tube([3.4, y, z], [-4.6, y, z], 0.44, 0.44, m, 14, K.CANVAS); g.tube([-4.6, y, z], [-5.6, y, z], 0.44, 0.3, m, 14, K.CANVAS); g.prism([[0.2, y], [-3.4, y + 1.35], [-4.2, y + 1.35], [-4.2, y - 1.35], [-3.4, y - 1.35]], z - 0.04, z + 0.04, m, m, K.CANVAS); g.box(-4.7, y, z + 0.4, 1.3, 0.06, 0.4, m, m, K.CANVAS); g.box(-2.6, y, z + 0.4, 3.6, 0.2, 0.55, c.low, c.low, K.CANVAS); });
     },
-  },
-};
+  };
+}
 /** Flying boom under the tail of a tanker, stowed. */
 function boom(g: Geo, c: C) { g.tube([-12.6, 0, -1.1], [-19.0, 0, 0.42], 0.24, 0.17, shade(c.top, 0.85), 9); g.tube([-19.0, 0, 0.42], [-20.6, 0, 0.8], 0.09, 0.09, DK, 7); mirror((s) => { const A: V3 = [-16.9, 0, -0.1], B: V3 = [-17.5, s * 1.0, 0.6], D: V3 = [-18.2, s * 1.0, 0.75], E: V3 = [-18.0, 0, 0.15]; g.quad(A, B, D, E, c.top, K.CANVAS); g.quad(E, D, B, A, c.top, K.CANVAS); }); blob(g, -10.6, -13.8, 0, -1.05, 0.5, c.low, { h: 0.35 }); }
