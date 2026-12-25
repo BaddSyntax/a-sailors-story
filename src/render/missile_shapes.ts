@@ -14,7 +14,7 @@ interface Pod { at: number[]; d: number; b: St[]; drop?: boolean; open?: boolean
 /** Box intakes and fairings standing on the skin. */
 interface Duct { at: number[]; d: number; x: number; to: number; w: number; h: number; col?: string; blind?: boolean }
 interface Shape { kg: number; b: St[]; /** body that is not round, in place of b: x, half width, top, bottom, squareness */ q?: [number, number, number, number, number, string?][]; f?: Fin[]; p?: Pod[]; k?: Duct[]; /** where the booster comes off */ cut?: number; /** half width for the record, when the body is not round */ r?: number }
-export type Stage = /** all of it, wings out */ 'whole' | /** as launched, wings folded */ 'boost' | /** booster gone */ 'cruise';
+export type Stage = /** all of it, wings out */ 'whole' | /** as launched, wings folded */ 'boost' | /** booster gone */ 'cruise' | /** what falls away */ 'booster';
 
 const fin = (at: number[], x: number, c: number, t: number, R: number, w: number, o: Partial<Fin> = {}): Fin => ({ at, x, c, t, R, w, ...o });
 const pop = { pop: true };
@@ -221,19 +221,20 @@ function bodyCol(s: Shape): V3 { const a: [number, string?][] = s.q ? s.q.map((q
 const cache = new Map<string, Geo>();
 /** The missile a weapon fires. `n` is the number of facets round the body: fewer for one of many hung under an aircraft. */
 export function missileShape(key: string, stage: Stage = 'whole', n = 0): Geo {
-  const id = `${key}/${stage}/${n}`, old = cache.get(id); if (old) return old; const g = new Geo(), s = SHAPES[key], L = sizeOf(key).l, h = L / 2, end = stage === 'cruise' && s.cut ? s.cut : 1e9, main = bodyCol(s), small = n > 0, seg = n || (sizeOf(key).d > 0.6 ? 14 : 12), gone = (x: number) => x >= end - 1e-6;
-  if (s.b.length) { const b: St[] = []; for (const q of s.b) { if (q[0] >= end) { if (!b.length || b[b.length - 1][0] < end) b.push(q[0] === end ? q : [end, b[b.length - 1][1]]); break; } b.push(q); } lathe(g, h, small ? b.filter((q, i) => !(i && i < b.length - 2 && b[i + 1][0] - q[0] < 0.1 && b[i + 1][0] > q[0] && q[0] > 0.5)) : b, 0, 0, seg, small ? 'plain' : 'motor'); }
-  if (s.q) { const M = small ? 8 : 12, q = s.q.filter((u, i, a) => u[0] < end || (u[0] === end && a[i - 1]?.[0] < end)), rows = q.map(([x, w, t, b, e]) => Array.from({ length: M }, (_, k): V3 => { const a = ((k + 0.5) / M) * 6.283185, c = Math.cos(a), d = Math.sin(a), f = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / e); return [h - x, f(c) * w, (t + b) / 2 + (f(d) * (t - b)) / 2]; })); g.skin(rows, (i) => COL[q[i][5] ?? 'F'], K.CANVAS); const r = rows[rows.length - 1], c: V3 = [r[0][0], 0, (q[q.length - 1][2] + q[q.length - 1][3]) / 2]; for (let k = 0; k < M; k++) g.tri(c, r[(k + 1) % M], r[k], COL.D, K.CANVAS); const a = rows[0], m: V3 = [a[0][0] + q[0][1] * 0.6, 0, (q[0][2] + q[0][3]) / 2]; for (let k = 0; k < M; k++) g.tri(m, a[k], a[(k + 1) % M], COL[q[0][5] ?? 'F'], K.CANVAS); }
+  const id = `${key}/${stage}/${n}`, old = cache.get(id); if (old) return old; const g = new Geo(), s = SHAPES[key], L = sizeOf(key).l, h = L / 2, off = stage === 'booster', end = (stage === 'cruise' || off) && s.cut ? s.cut : 1e9, main = bodyCol(s), small = n > 0, seg = n || (sizeOf(key).d > 0.6 ? 14 : 12), gone = (x: number) => (off ? x < end - 1e-6 : x >= end - 1e-6);
+  if (off && s.cut && s.b.length) { const i = s.b.findIndex((q) => q[0] >= end); if (i > 0) lathe(g, h, [s.b[i][0] > end ? [end, s.b[i - 1][1], 'S'] : s.b[i], ...s.b.slice(s.b[i][0] > end ? i : i + 1)], 0, 0, seg, 'motor'); }
+  if (!off && s.b.length) { const b: St[] = []; for (const q of s.b) { if (q[0] >= end) { if (!b.length || b[b.length - 1][0] < end) b.push(q[0] === end ? q : [end, b[b.length - 1][1]]); break; } b.push(q); } lathe(g, h, small ? b.filter((q, i) => !(i && i < b.length - 2 && b[i + 1][0] - q[0] < 0.1 && b[i + 1][0] > q[0] && q[0] > 0.5)) : b, 0, 0, seg, small ? 'plain' : 'motor'); }
+  if (!off && s.q) { const M = small ? 8 : 12, q = s.q.filter((u, i, a) => u[0] < end || (u[0] === end && a[i - 1]?.[0] < end)), rows = q.map(([x, w, t, b, e]) => Array.from({ length: M }, (_, k): V3 => { const a = ((k + 0.5) / M) * 6.283185, c = Math.cos(a), d = Math.sin(a), f = (v: number) => Math.sign(v) * Math.abs(v) ** (2 / e); return [h - x, f(c) * w, (t + b) / 2 + (f(d) * (t - b)) / 2]; })); g.skin(rows, (i) => COL[q[i][5] ?? 'F'], K.CANVAS); const r = rows[rows.length - 1], c: V3 = [r[0][0], 0, (q[q.length - 1][2] + q[q.length - 1][3]) / 2]; for (let k = 0; k < M; k++) g.tri(c, r[(k + 1) % M], r[k], COL.D, K.CANVAS); const a = rows[0], m: V3 = [a[0][0] + q[0][1] * 0.6, 0, (q[0][2] + q[0][3]) / 2]; for (let k = 0; k < M; k++) g.tri(m, a[k], a[(k + 1) % M], COL[q[0][5] ?? 'F'], K.CANVAS); }
   const rad = (x: number) => { if (!s.b.length) return (s.r ?? 0.2) * 0.85; let i = 0; while (i < s.b.length - 2 && s.b[i + 1][0] <= x) i++; const a = s.b[i], b = s.b[i + 1]; return b[0] === a[0] ? b[1] : a[1] + ((b[1] - a[1]) * Math.min(1, Math.max(0, x - a[0]) / (b[0] - a[0]))); };
   for (const f of s.f ?? []) {
-    if (gone(f.x) || (stage === 'boost' && f.pop)) continue; const col = f.col ? COL[f.col] : main, r = f.r ?? Math.min(rad(f.x), rad(f.x + f.c)) * 0.92, t = f.thick ?? Math.min(0.035, (f.R - r) * 0.05 + 0.005);
+    if (gone(f.x) || (stage === 'boost' && f.pop) || (off && !s.cut)) continue; const col = f.col ? COL[f.col] : main, r = f.r ?? Math.min(rad(f.x), rad(f.x + f.c)) * 0.92, t = f.thick ?? Math.min(0.035, (f.R - r) * 0.05 + 0.005);
     for (const a of f.at) {
       const A = (a * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A), q = (x: number, o: number, e: number): V3 => [h - x, (f.y ?? 0) + C * o - S * e, (f.z ?? 0) + S * o + C * e], u = f.thick ? 0.8 : 0.5, side = (e: number): V3[] => [q(f.x, r, e), q(f.x + f.w, f.R, e * u), q(f.x + f.w + f.t, f.R, e * u), q(f.x + f.c, r, e)], p = side(t / 2), m = side(-t / 2);
       g.quad(p[0], p[1], p[2], p[3], col, K.CANVAS); g.quad(m[3], m[2], m[1], m[0], col, K.CANVAS); if (!small || f.thick) for (let i = 0; i < 3; i++) g.quad(p[i], m[i], m[i + 1], p[i + 1], shade(col, 0.88), K.CANVAS);
     }
   }
-  for (const p of s.p ?? []) if (!(p.drop && stage === 'cruise') && !gone(p.b[0][0])) for (const a of p.at) { const A = (a * Math.PI) / 180; lathe(g, h, small ? p.b.filter((q, i) => !i || (q[1] > 0.95 * Math.max(...p.b.map((u) => u[1])) || i === p.b.length - 1)) : p.b, Math.cos(A) * p.d, Math.sin(A) * p.d, small ? 4 : p.n ?? 8, p.open ? 'open' : 'plain'); }
-  for (const k of s.k ?? []) for (const a of k.at) {
+  for (const p of s.p ?? []) if (off ? p.drop || (s.cut && !gone(p.b[0][0])) : !(p.drop && stage === 'cruise') && !gone(p.b[0][0])) for (const a of p.at) { const A = (a * Math.PI) / 180; lathe(g, h, small ? p.b.filter((q, i) => !i || (q[1] > 0.95 * Math.max(...p.b.map((u) => u[1])) || i === p.b.length - 1)) : p.b, Math.cos(A) * p.d, Math.sin(A) * p.d, small ? 4 : p.n ?? 8, p.open ? 'open' : 'plain'); }
+  if (!off) for (const k of s.k ?? []) for (const a of k.at) {
     const A = (a * Math.PI) / 180, C = Math.cos(A), S = Math.sin(A), col = k.col ? COL[k.col] : main, w = k.w / 2, q = (x: number, o: number, e: number): V3 => [h - x, C * o - S * e, S * o + C * e], d1 = k.d + k.h, back = k.to - Math.min((k.to - k.x) * 0.45, k.h * 3), nose = k.blind ? Math.min((k.to - k.x) * 0.3, k.h * 2) : k.h * 0.35;
     g.quad(q(k.x + nose, d1, -w), q(k.x + nose, d1, w), q(back, d1, w), q(back, d1, -w), col, K.CANVAS); g.quad(q(back, d1, -w), q(back, d1, w), q(k.to, k.d, w * 0.6), q(k.to, k.d, -w * 0.6), col, K.CANVAS);
     for (const e of [w, -w]) { g.quad(q(k.x, k.d, e), q(back, k.d, e), q(back, d1, e), q(k.x + nose, d1, e), shade(col, 0.95), K.CANVAS); g.tri(q(back, k.d, e), q(k.to, k.d, e * 0.6), q(back, d1, e), shade(col, 0.95), K.CANVAS); }
@@ -241,6 +242,8 @@ export function missileShape(key: string, stage: Stage = 'whole', n = 0): Geo {
   }
   cache.set(id, g); return g;
 }
+/** Whether something falls away once the missile is up to speed. */
+export const hasBooster = (id: string) => { const s = SHAPES[shapeOf(id) ?? '']; return !!s && (!!s.cut || !!s.p?.some((p) => p.drop)); };
 export const massOf = (id: string) => SHAPES[shapeOf(id) ?? '']?.kg ?? 100;
 /** The missile fired by a weapon. One that nobody has drawn is an error the tests catch (missiles.test.ts). */
 export function missileGeo(id: string, stage: Stage = 'whole', n = 0): Geo { const k = shapeOf(id); if (!k) console.error(`no drawing of missile ${id}`); return missileShape(k ?? 'aim120', stage, n); }

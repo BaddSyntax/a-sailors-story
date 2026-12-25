@@ -28,4 +28,8 @@ export const CELLS: Record<string, [number, number][]> = {
   essm56: grid(2, 6, 1.3, 0.42), mk48vls: grid(8, 2, 0.95, 1.5), mk57: grid(4, 1, 1.02, 1), mk57sm2: grid(4, 1, 1.02, 1), mk57mst: grid(4, 1, 1.02, 1), mk57asr: grid(4, 1, 1.02, 1), seaceptor: grid(8, 4, 0.62, 0.62), seawolfvl: grid(8, 4, 0.62, 0.62), aster15q: at([0.72, -0.72], 4, 0.65), uksk: grid(4, 2, 1.1, 1.1, 0.1), shtilvl: grid(6, 2, 0.95, 0.95), hhq16: deal(grid(8, 4, 0.95, 0.95, 0.2)), barak1: grid(4, 2, 0.6, 0.6), barak8: grid(4, 2, 0.8, 0.8), brahmos: grid(4, 2, 1.1, 1.1, 0.1),
   hhq9r: ring(6, 0.82), rifm8: ring(1, 0.9), hhq9u: deal(grid(4, 4, 1.15, 1.05)), yj18u: grid(4, 4, 1.15, 1.05), haegung: grid(4, 2, 0.8, 0.8), redshark: grid(4, 2, 0.8, 0.8),
 };
-export const cellOf = (id: string, k: number): [number, number] => { const c = CELLS[id]; return c ? c[k % c.length] : [0, 0]; };
+/** Evolved Sea Sparrows lie four to a cell of the common launchers. */
+export const packOf = (id: string) => (id === 'essm' || id === 'mk57' ? 4 : 1);
+/** Which cell, and so which hatch, round number `k` comes out of; every cell in turn. */
+export const lidOf = (id: string, k: number) => (CELLS[id] ? Math.floor(k / packOf(id)) % CELLS[id].length : 0);
+export const cellOf = (id: string, k: number): [number, number] => { const c = CELLS[id]; if (!c) return [0, 0]; const [x, y] = c[lidOf(id, k)]; if (packOf(id) === 1) return [x, y]; const q = k % 4; return [x + (q < 2 ? 0.15 : -0.15), y + (q % 2 ? 0.15 : -0.15)]; };

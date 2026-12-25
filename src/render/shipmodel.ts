@@ -137,7 +137,7 @@ export const allClasses = () => Object.values(SHIPS);
 
 interface MountGeo { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null; lid: THREE.BufferGeometry | null; /** simpler forms, made when first seen from afar; `mid` for light guns once their finest parts are under a pixel */ far?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null }; mid?: { base: THREE.BufferGeometry; barrel: THREE.BufferGeometry | null } }
 const doorGeo = new WeakMap<Door, THREE.BufferGeometry>();
-interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; /** doors over a gun at rest */ doors: THREE.InstancedMesh[]; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: 0 | 1 | 2 }
+interface MountGroup { base: THREE.InstancedMesh; barrel: THREE.InstancedMesh | null; lids: THREE.InstancedMesh | null; /** doors over a gun at rest */ doors: THREE.InstancedMesh[]; model: MountModel; idx: number[]; size: number; geo: MountGeo; far: 0 | 1 | 2; /** how far each lid stands open */ ajar?: Float32Array }
 
 /** Vertical cells, deck boxes and fixed tubes are part of the ship. Only trainable mounts turn. */
 export const fixedMount = (w: string) => { const q = WEAPONS[w]; return q.kind !== 'gun' && !q.train; };
@@ -206,7 +206,7 @@ const D = g.model.doors!; g.idx.forEach((mi, i) => { const d = this.c.mounts[mi]
       }
       if (g.lids && g.lids.visible) {
         const { cells, hinge, lidZ } = g.model, n = cells!.length;
-        g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], a = -(fix ? (d.stow ?? d.face) * DEG : s.brg), ca = Math.cos(a), sa = Math.sin(a); for (let k = 0; k < n; k++) { const open = (s.cell ?? -1) % n === k && s.cell! >= 0 ? Math.min(1, s.recoil * 3) : 0; const X = cells![k][0] + hinge!, Y = cells![k][1]; this.q.position.set(d.x + X * ca - Y * sa, d.y + X * sa + Y * ca, d.z + (lidZ ?? 0.03)); this.q.rotation.set(0, open * 1.75, a); this.q.updateMatrix(); g.lids!.setMatrixAt(i * n + k, this.q.matrix); } });
+        g.idx.forEach((mi, i) => { const d = this.c.mounts[mi], s = ms[mi], a = -(fix ? (d.stow ?? d.face) * DEG : s.brg), ca = Math.cos(a), sa = Math.sin(a); const now = (g.ajar ??= new Float32Array(g.idx.length * n)); for (let k = 0; k < n; k++) { const to = (s.cell ?? -1) % n === k && s.cell! >= 0 ? s.open ?? Math.min(1, s.recoil * 3) : 0, open = (now[i * n + k] = Math.max(to, now[i * n + k] - 0.03)); const X = cells![k][0] + hinge!, Y = cells![k][1]; this.q.position.set(d.x + X * ca - Y * sa, d.y + X * sa + Y * ca, d.z + (lidZ ?? 0.03)); this.q.rotation.set(0, open * 1.75, a); this.q.updateMatrix(); g.lids!.setMatrixAt(i * n + k, this.q.matrix); } });
         g.lids.instanceMatrix.needsUpdate = true;
       }
       g.base.instanceMatrix.needsUpdate = true; if (g.barrel) g.barrel.instanceMatrix.needsUpdate = true;
