@@ -4,6 +4,8 @@ import { SHIPS } from './ships.ts';
 type Batch = NonNullable<ShipClass['batch']>;
 /** Flights, batches, groups and refits of classes whose entries are not plans, or were written before plans had the field: id: [family, name, how it differs]. */
 export const BATCHES: Record<string, Batch> = {
+  sejong: ['sejong', 'Batch I', '128 cells, more than any other destroyer of her day, and two Lynx.'],
+  bengbu: ['bengbu', '056', 'The patrol version, without the towed sonar.'],
   arleighburke: ['arleighburke', 'Flight I', 'No hangar: a deck to land a helicopter on, Harpoon amidships and 90 launching cells.'],
   spruance: ['elliot', 'Vertical launchers', 'The ASROC box gave way to 61 cells for Tomahawk; Phalanx, Harpoon and a towed array came as well.'], bunkerhill: ['ticonderoga', 'Vertical launchers', '122 cells in place of two twin-arm launchers, so Tomahawk as well as Standard.'],
   perry: ['ohperry', 'Long hull', 'Stern drawn out by eight feet to take the gear that hauls down a Seahawk.'], knox: ['roark', '1980s', 'Phalanx on the stern and a raised bulwark on a bow that had always been too wet.'],

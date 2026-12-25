@@ -4,7 +4,7 @@ export type Fate = 'never built' | 'never finished' | 'prototype only' | 'from f
 const LIST: Record<'ships' | 'planes', Record<Fate, string>> = {
   ships: {
     'never built': 'yamato90 bubnov16 montana montana84 h44 iowa58 kentucky56 iowa62 iowaias iowacv iowatinian montanaias longbeach80 sanantoniobmd illinois42 lcsmmc lcsffgx scs74 vss78 arsenal97 csgn76 zumwaltcps g3 n3 incomparable cc1five tillman kii no13 a150 alsace lyon l20 oclass d1047 cvv cva01 malta habakkuk cgn42 la_sealance',
-    'never finished': 'gzeppelin mackensen17 ibuki43 aquila lion38 cc1 sodak20 cva58 tosa amagi23 normandie14 caracciolo yorck h39 soyuz kronshtadt stalingrad ulyanovsk',
+    'never finished': 'gzeppelin mackensen17 ibuki43 aquila lion38 cc1 sodak20 cva58 tosa amagi23 normandie14 caracciolo yorck h39 soyuz kronshtadt stalingrad ulyanovsk glasgow28 venturer27 constellation29 tw_haikun',
     'prototype only': '',
     'from fiction': MADE_UP.ships,
   },
