@@ -35,6 +35,8 @@ function parties(s: Ship, f: Fire) { const c = s.cls, men = clamp(Math.sqrt(c.cr
 /** Aircraft standing about, which can be lost without upsetting the lifts and the tractors. */
 const still = (p: DeckPlane) => !p.plan && p.bolt < 0 && (p.st === 'spot' || p.st === 'hangar' || p.st === 'ready' || p.st === 'spread' || p.st === 'wait') && (p.low === 0 || p.low === 1);
 const beside = (s: Ship, x: number, y: number, low: number, r: number) => { const d = carrier(s); return d ? d.planes.filter((p) => still(p) && p.low === low && Math.hypot(p.x - x, (p.y - y) * (low ? 0.6 : 1)) < r) : []; };
+/** On a crowded deck the men push the nearest ones clear and strip the bombs off the rest, so that a full park is little more dangerous than a loose one. */
+const thin = (s: Ship, low: number) => (low ? 1 : Math.min(1, CROWD / Math.max(1, s.deck!.planes.filter((p) => p.low < 0.5).length))), CROWD = 7;
 /** Kilograms of bombs, torpedoes or missiles hanging under it. Aircraft being got ready in the hangar are armed as well. */
 export function warload(w: World, s: Ship, p: DeckPlane) {
   const f = p.flight >= 0 ? w.flights.find((q) => q.id === p.flight) : undefined, l = f?.load ?? (p.busy > w.t && s.cls.year < 1960 ? PLANES[p.type].loads.find((q) => q.role === 'strike') : w.flights.find((q) => q.home === s.id && q.type === p.type && q.left > 0)?.load);
@@ -104,7 +106,7 @@ export const strewn = (s: Ship, t: { x: number; y: number; r: number }, from: nu
 
 /** A shell, bomb or missile bursts among aircraft. `kg` is the weight of what burst. */
 export function amongAircraft(w: World, s: Ship, x: number, y: number, low: number, r: number, kg: number, B: Blasts) {
-  let n = 0; const p0 = clamp(0.12 + kg / 500, 0.12, 0.5); for (const p of beside(s, x, y, low, r)) if (w.rng.chance(p0)) { const load = warload(w, s, p), at = { x: p.x, y: p.y }; if (!lose(w, s, p)) continue; n++; ignite(w, s, at.x, at.y, 0.35, low ? 'inside' : 'open', true); if (load > 60 && w.rng.chance(0.3 * touchy(s.cls))) burst(w, s, at.x, at.y, low, load, B); }
+  let n = 0; const near = beside(s, x, y, low, r), p0 = clamp(0.12 + kg / 500, 0.12, 0.5) * thin(s, low); for (const p of near) if (w.rng.chance(p0)) { const load = warload(w, s, p), at = { x: p.x, y: p.y }; if (!lose(w, s, p)) continue; n++; ignite(w, s, at.x, at.y, 0.35, low ? 'inside' : 'open', true); if (load > 60 && w.rng.chance(0.3 * thin(s, low) * touchy(s.cls))) burst(w, s, at.x, at.y, low, load, B); }
   if (n) w.msg(s.side, `${s.name}: ${n} aircraft destroyed ${low ? 'in the hangar' : 'on deck'}`, 2);
 }
 /** Its bombs go off: more damage, a hole in the deck, and burning fuel thrown over the neighbours. */
@@ -130,7 +132,7 @@ export function burnTick(w: World, s: Ship, hands: number, dt: number, B: Blasts
   jettison(w, s, dt);
   // What stands in the flames: aircraft with their fuel and bombs, ready ammunition, torpedoes and missiles in their launchers.
   const calm = 1 - 0.8 * Math.min(1, s.jet); let gone = 0, low = 0; for (const f of [...s.fires]) {
-    if (d) for (const p of beside(s, f.x, f.y, f.deck === 'open' ? 0 : 1, reachOf(f) + 2)) { if (!R.chance(0.011 * Math.min(2.5, f.size) * dt)) continue; const load = warload(w, s, p), x = p.x, y = p.y, l = p.low; if (!lose(w, s, p)) continue; gone++; low += l; ignite(w, s, x, y, 0.35, f.deck, true); f.fuel += 60; if (load > 60 && R.chance(0.75 * touchy(c) * calm)) burst(w, s, x, y, l, load, B); }
+    const near = d ? beside(s, f.x, f.y, f.deck === 'open' ? 0 : 1, reachOf(f) + 2) : [], share = d ? thin(s, f.deck === 'open' ? 0 : 1) : 1; for (const p of near) { if (!R.chance(0.011 * share * Math.min(2.5, f.size) * dt)) continue; const load = warload(w, s, p), x = p.x, y = p.y, l = p.low; if (!lose(w, s, p)) continue; gone++; low += l; ignite(w, s, x, y, 0.35, f.deck, true); f.fuel += 60; if (load > 60 && R.chance(0.75 * share * touchy(c) * calm)) burst(w, s, x, y, l, load, B); }
     if (f.deck === 'open' && !s.magFlooded) for (const [i, m] of c.mounts.entries()) { const t = s.mounts[i], q = WEAPONS[m.w]; if (m.z <= 0 || t.ammo <= 0 || t.hp <= -1 || q.kind === 'dc' || Math.hypot(m.x - f.x, m.y - f.y) > reachOf(f)) continue; if (!R.chance((q.kind === 'torp' ? 0.0007 : 0.0004) * f.size * calm * dt)) continue; cook(w, s, i, f, B); }
   }
   s.burnt += gone; if (gone && (s.burnt >= 4 || w.t - s.lostSaid > 40)) { s.lostSaid = w.t; w.msg(s.side, `${s.name}: ${s.burnt} aircraft ${low ? 'in the hangar' : 'on deck'} caught fire`, 2); s.burnt = 0; }

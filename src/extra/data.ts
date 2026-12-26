@@ -8,6 +8,9 @@ export const MADE_UP = { ships: '', planes: '' };
 export const CRAFTS_X: CraftRow[] = [];
 export const AMPH_X: Record<string, Amph> = {};
 export const VEHICLES_X: Record<string, Vehicle> = {};
+/** As CAPS in sim/deckcaps.ts. */
+export const CAPS_X: Record<string, [number, number]> = {
+};
 /** Deck outlines, as in footprint.ts. */
 export const SLICES_X: Record<string, [number[], number[]]> = {};
 /** Weapons by ship, as in carries.ts. */

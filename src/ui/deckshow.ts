@@ -5,7 +5,7 @@ import type { ShipModel } from '../render/shipmodel.ts';
 import { plane, planeMaterial } from '../render/planes.ts';
 import { Movers } from '../render/movers.ts';
 import { launch, recall } from '../sim/air.ts';
-import { specOf } from '../sim/deck.ts';
+import { specOf, free0 } from '../sim/deck.ts';
 import { GEAR } from '../sim/floatgear.ts';
 import { AMPH } from '../sim/landing.ts';
 import { SHIPS } from '../sim/ships.ts';
@@ -41,11 +41,11 @@ export class DeckShow {
   private sent = new Map<string, number>(); private whirl = 0;
   /** Send up the next flight once the last is down. */
   private order() {
-    const w = this.w, s = w.ships[0]; if ((s.deck?.spec.launch.length ?? 0) >= 6) { this.crowd(); return; } if (w.flights.length) { if (this.up < 0 && w.flights.every((f) => f.left === 0) && w.flights.some((f) => f.phase !== 'home')) this.up = w.t; if (this.up >= 0 && w.t - this.up > 6) { for (const q of w.flights) recall(w, q); this.up = -1; } return; }
+    const w = this.w, s = w.ships[0]; if ((s.deck?.spec.launch.length ?? 0) >= 6) { this.crowd(); return; } if (w.flights.length) { /* one that cannot get out does not keep the others up for ever */ if (this.up < 0 && (w.flights.every((f) => f.left === 0) || (w.planes.some((p) => !p.dead) && w.t - Math.max(...w.flights.map((f) => f.t0)) > 170)) && w.flights.some((f) => f.phase !== 'home')) this.up = w.t; if (this.up >= 0 && w.t - this.up > 6) { for (const q of w.flights) recall(w, q); this.up = -1; } return; }
     // Turned round quickly here, so that the show goes on.
     for (const g of s.air) g.turn = g.turn.map((q) => Math.min(q, w.t + 40)); for (const p of s.deck?.planes ?? []) p.busy = Math.min(p.busy, w.t + 40);
     const t = s.air.filter((g) => g.ready > 0), k = this.turn++; this.up = -1; if (!t.length) return; const big = s.deck && !s.deck.spec.small, helo = t.filter((g) => PLANES[g.type].kind === 'helo'), fixed = t.filter((g) => PLANES[g.type].kind !== 'helo');
-    if (!big) { this.send(t[k % t.length].type, 1); return; } if (k === 0 && s.deck!.spec.launch.length) { /* those parked at the front can go at once */ const x = s.deck!.spec.launch[0].x, on = s.deck!.planes.filter((p) => p.st === 'spot' && fixed.some((g) => g.type === p.type)), full = on.filter((p) => on.filter((o) => o.type === p.type).length > 2), q = (/* all of the flight, not just its leader */ full.length ? full : on).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (q) fixed.unshift(...fixed.splice(fixed.findIndex((g) => g.type === q.type), 1)); }
+    if (!big) { this.send(t[k % t.length].type, 1); return; } if (k === 0 && s.deck!.spec.launch.length) { /* those parked at the front can go at once */ const x = s.deck!.spec.launch[free0(s.deck!)].x, on = s.deck!.planes.filter((p) => p.st === 'spot' && fixed.some((g) => g.type === p.type)), full = on.filter((p) => on.filter((o) => o.type === p.type).length > 2), q = (/* all of the flight, not just its leader */ full.length ? full : on).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x))[0]; if (q) fixed.unshift(...fixed.splice(fixed.findIndex((g) => g.type === q.type), 1)); }
     const early = k === 0 && s.deck!.spec.wires ? fixed.find((g) => PLANES[g.type].kind === 'prop') : undefined; if (early) this.send(early.type, 1);
     if (fixed.length) this.send(fixed[k % fixed.length].type, s.deck!.spec.pads ? 4 : /* one catapult takes its time */ s.deck!.spec.wires && s.deck!.spec.launch.length < 2 ? 2 : 3); if (helo.length && (k % 2 === 0 || !fixed.length)) this.send(helo[(k >> 1) % helo.length].type, 1);
   }
