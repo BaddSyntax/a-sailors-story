@@ -12,13 +12,13 @@ import { CAPS } from '../src/sim/deckcaps.ts';
 import { work } from '../src/sim/footprint.ts';
 
 function fly(id) {
-  const w = new World({ title: '', seed: 11, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 20 }] }), s = w.ships[0], d = s.deck; let up = 0, down = 0, bad = 0;
+  const w = new World({ title: '', seed: 11, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: 20 }] }), s = w.ships[0], d = s.deck; let up = 0, down = 0, bad = 0; const off = new Set();
   const deck = d.planes.filter((p) => p.low < 0.5).length, kinds = s.air.filter((g) => g.ready > 0).slice(0, 4); for (const g of kinds) { const t = PLANES[g.type]; launch(w, s, g.type, (t.loads.find((l) => l.role === 'cap') ?? t.loads[0]).id, kinds.length > 1 ? 2 : 4, { x: 9000, y: 9000 }); } for (const f of w.flights) f.prep = 4;
   for (let i = 0; i < 1500 / DT; i++) {
-    w.over = -1; w.step(); for (const e of w.events) { if (e.k === 'takeoff') up++; if (e.k === 'landed') down++; } w.events.length = 0; if (i % 10) continue; if (w.t > 600) for (const f of w.flights) if (f.phase !== 'home') recall(w, f);
+    w.over = -1; w.step(); for (const e of w.events) { if (e.k === 'takeoff') { up++; for (const p of w.planes) off.add(p.type.id); } if (e.k === 'landed') down++; } w.events.length = 0; if (i % 10) continue; if (w.t > 600) for (const f of w.flights) if (f.phase !== 'home') recall(w, f);
     const l = d.planes.filter((p) => p.low < 0.5 && p.st !== 'hangar'); for (const p of l) { if (p.h < 0.5 && p.st === 'move' && !aboard(d.spec, p.type, p.x, p.y, p.r)) bad++; const over = p.h >= 1 && (PLANES[p.type].kind === 'helo' || !!d.spec.pads); for (const q of l) if (q !== p && (over || (p.h < 6.5 && q.h < 6.5)) && (over || p.id < q.id) && meets(foot(p.type, !p.folded || over), p.x, p.y, p.r, foot(q.type, !q.folded), q.x, q.y, q.r)) bad++; }
   }
-  return { deck, up, down, bad, store: d.spec.store?.length ?? 0 };
+  return { deck, up, down, bad, off, store: d.spec.store?.length ?? 0 };
 }
 /** The show in the encyclopedia: is it ever quiet, does everything happen, and how much work is it? */
 let why = '';
@@ -29,7 +29,7 @@ function show(id) {
 }
 const part = +(process.argv[2] ?? 0), parts = +(process.argv[3] ?? 1);
 for (const id of Object.keys(DECKS).filter((_, i) => i % parts === part)) {
-  if (!SHIPS[id]?.air) continue; const go = (cap) => { CAPS[id] = cap; forget(); return fly(id); }, base = go([0, 0]), full = go([999, 1]), good = (q) => (why = '', true) && !q.bad && q.up >= Math.max(4, Math.ceil(base.up * 0.75)) && q.down >= Math.min(base.down, Math.max(1, Math.ceil(base.down * 0.6))) && show(id);
+  if (!SHIPS[id]?.air) continue; const go = (cap) => { CAPS[id] = cap; forget(); return fly(id); }, base = go([0, 0]), full = go([999, 1]), good = (q) => (why = '', true) && !q.bad && /* every kind gets into the air */ [...base.off].every((t) => q.off.has(t)) && q.up >= Math.max(4, Math.ceil(base.up * 0.75)) && q.down >= Math.min(base.down, Math.max(1, Math.ceil(base.down * 0.6))) && show(id);
   if (good(full)) { console.log(`ok ${id} ${full.deck} (${base.deck})`); continue; } let best = null, was = `${why}; up ${full.up}/${base.up} down ${full.down}/${base.down} bad ${full.bad}`;
   for (const files of DECKS[id].fwd?.length && full.deck > base.deck ? [1, 0] : [0]) { let last = -1; const top = files ? full.deck : go([999, 0]).deck; for (const k of [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1, 0]) { const n = Math.floor(top * k); if (n === last || (best && n <= best.deck && !files)) continue; last = n; const q = go([n, files]); if (good(q)) { if (!best || q.deck > best.deck) best = { deck: q.deck, cap: [n, files] }; break; } } }
   /* the usual park, if that is the fuller deck of the two */ if (best && best.deck < base.deck && good(go([0, 0]))) best = { deck: base.deck, cap: [0, 0] };
