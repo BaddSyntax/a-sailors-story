@@ -9,7 +9,7 @@ import { BOMBS, PLANES } from './planedefs.ts';
 import { CRAFT, clearOf, fromShore, landTroops, seaLimit } from './landing.ts';
 import { launch } from './air.ts';
 import { hurtAir } from './missiles.ts';
-import { siegeStaff, stripHit } from './airfield.ts';
+import { parked, siegeStaff, stripHit } from './airfield.ts';
 import { bearing, clamp, DEG, wrap } from './math.ts';
 
 /* The fight for an island: who holds what, how the troops go forward, and the fire they call for.
@@ -26,6 +26,13 @@ export const POSTS: Record<SiteKind, Post> = {
   hq: { name: 'Command post', men: 26, hard: 0.26, range: 450, every: 0, bite: 0.027 },
 };
 export interface Site { id: number; kind: SiteKind; x: number; y: number; /** the way it looks, compass */ face: number; /** which objective it guards */ goal: number; men: number; men0: number; /** 0 fighting, 1 heads down */ supp: number; next: number; /** last time it was hit */ hitT: number }
+/** Things on the island worth destroying that do not shoot back. `r`: radius, m; `hp`: about how many five-inch shells close by. */
+export type WorkKind = 'fuel' | 'hangar' | 'tower' | 'radar' | 'depot' | 'barracks';
+export const WORKS: Record<WorkKind, { name: string; r: number; hp: number; /** size of the explosion when it goes */ bang: number; gone: string }> = {
+  fuel: { name: 'Fuel tank', r: 10, hp: 1.6, bang: 5, gone: 'is burning' }, hangar: { name: 'Hangar', r: 14, hp: 4, bang: 2, gone: 'is wrecked' }, tower: { name: 'Control tower', r: 5, hp: 2.2, bang: 1.5, gone: 'is down' },
+  radar: { name: 'Radar station', r: 6, hp: 1.4, bang: 1.5, gone: 'is off the air' }, depot: { name: 'Ammunition depot', r: 9, hp: 4.5, bang: 9, gone: 'has blown up' }, barracks: { name: 'Barracks', r: 12, hp: 2.4, bang: 1.5, gone: 'is wrecked' },
+};
+export interface Work { id: number; kind: WorkKind; x: number; y: number; /** the way its front looks, compass */ face: number; hp: number; hp0: number; /** when it was destroyed */ t: number }
 /** An objective, and the place short of it where the troops line up. */
 export interface Goal { name: string; x: number; y: number; ax: number; ay: number; /** direction of the attack */ dir: number; held: boolean }
 export interface Squad { uid: number; kind: 'rifle' | 'tank'; x: number; y: number; hdg: number; v: number; men: number; men0: number; supp: number; st: 'move' | 'ready' | 'assault' | 'hold'; slot: number; /** time it came ashore */ t0: number; next: number; fireT: number }
@@ -33,7 +40,7 @@ export interface Squad { uid: number; kind: 'rifle' | 'tank'; x: number; y: numb
 export interface Mission { ship: number; x: number; y: number; rounds: number; fired: number; t0: number; bats: { i: number; auto: boolean; ammo: 'AP' | 'HE' | 'N'; last: number }[]; before: number }
 export interface Ground { /** parachute troops to be had; not looked up yet when undefined */ para?: Para | null; chutes?: Chute[];
   zone: Zone; /** the side coming ashore */ side: number; sites: Site[]; goals: Goal[]; squads: Squad[]; /** objective being attacked */ cur: number; phase: 'land' | 'gather' | 'assault' | 'won'; t0: number; /** the player has told them to stay where they are */ halt: boolean; /** men lost: the landing force, the garrison */ lost: [number, number];
-  missions: Mission[]; pits: { x: number; y: number; r: number }[]; said: number; slots: number;
+  /** a practice island: taking it, or failing to, ends nothing */ drill?: boolean; /** no aircraft yet: a depot instead of an airstrip */ bare?: boolean; works?: Work[]; missions: Mission[]; pits: { x: number; y: number; r: number }[]; said: number; slots: number;
 }
 export const SQUAD = 26;
 const alive = (g: Ground, i: number) => g.sites.filter((s) => s.goal === i && s.men > 0);
@@ -53,6 +60,27 @@ export function newGround(w: World, z: Zone): Ground {
   return { zone: z, side: z.side, sites, goals, squads: [], cur: 0, phase: 'land', t0: w.t, halt: false, lost: [0, 0], missions: [], pits: [], said: -999, slots: 0 };
 }
 
+/** A practice island gets what is usually worth attacking: a fuel farm, an ammunition depot, barracks, and if aircraft exist an airfield with hangars, tower and radar. */
+export function addWorks(g: Ground, year: number) {
+  const z = g.zone, l: Work[] = [], q = g.goals[2], put = (kind: WorkKind, x: number, y: number, face = z.hdg + Math.PI) => { const hp = WORKS[kind].hp; l.push({ id: l.length, kind, x, y, face: wrap(face), hp, hp0: hp, t: -1 }); }, at = (kind: WorkKind, a: number, i: number) => { const p = fromShore(z, a, -i); put(kind, p.x, p.y); }, W = z.w, D = z.deep;
+  g.drill = true; if (year < 1914) { g.bare = true; q.name = 'the magazines'; } g.works = l;
+  if (year >= 1900) for (let i = 0; i < 6; i++) at('fuel', W * 0.23 + (i % 3) * 36, D * 0.41 + Math.floor(i / 3) * 40);
+  for (let i = 0; i < 4; i++) at('depot', (g.bare ? W * 0.06 - 31 : -W * 0.2) + (i % 2) * 62, D * (g.bare ? 0.55 : 0.6) + Math.floor(i / 2) * 70); for (let i = 0; i < 6; i++) at('barracks', W * 0.1 + (i % 3) * 44, D * 0.735 + Math.floor(i / 3) * 46);
+  if (!g.bare) { const h = z.hdg + Math.PI / 2, on = (a: number, b: number): [number, number] => [q.x + Math.sin(h) * a - Math.cos(h) * b, q.y + Math.cos(h) * a + Math.sin(h) * b]; for (const a of [-250, -205, -160]) put('hangar', ...on(a, -87), h - Math.PI / 2); put('tower', ...on(-90, -84), h - Math.PI / 2); if (year >= 1938) at('radar', -W * 0.15, D * 0.45); }
+  // A few guns to look after the fuel. Before there were aircraft nobody had anything against them.
+  const f = fromShore(z, W * 0.23 + 36, -D * 0.41 - 20), kinds: [SiteKind, number, number][] = [['bunker', 0, -80], ['aa', -95, 10], ['aa', 95, 10]]; for (const [kind, a, b] of kinds) { const p = POSTS[kind]; g.sites.push({ id: g.sites.length, kind, x: f.x + Math.cos(z.hdg) * a + Math.sin(z.hdg) * b, y: f.y - Math.sin(z.hdg) * a + Math.cos(z.hdg) * b, face: wrap(z.hdg + Math.PI), goal: 2, men: p.men, men0: p.men, supp: 0, next: 5, hitT: -99 }); }
+  if (g.bare) g.sites = g.sites.filter((s) => s.kind !== 'aa').map((s, id) => ({ ...s, id }));
+  /* some defence, but one that a single landing ship can beat with a little gunfire */ let n = 0; g.sites = g.sites.filter((s) => s.goal > 0 || n++ % 2 === 0).map((s, id) => { const men = Math.max(3, Math.round(s.men0 * 0.6)); return { ...s, id, men, men0: men }; });
+  // Nobody digs in on top of them.
+  for (const s of g.sites) for (const k of l) { const r = WORKS[k.kind].r + 16, d = Math.hypot(s.x - k.x, s.y - k.y); if (d < r) { s.x = k.x + ((s.x - k.x) / (d || 1)) * r; s.y = k.y + ((s.y - k.y) / (d || 1)) * r; } }
+}
+/** A blast close to the works. What burns or blows up takes its neighbours along. */
+function batter(w: World, g: Ground, x: number, y: number, R: number) {
+  if (R < 5) return; for (const k of g.works ?? []) {
+    if (k.hp <= 0) continue; const q = WORKS[k.kind], d = Math.max(0, Math.hypot(k.x - x, k.y - y) - q.r), reach = R * (k.kind === 'fuel' || k.kind === 'radar' ? 0.85 : 0.6); if (d > reach) continue; k.hp -= Math.min(6, (R / 30) ** 2) * (1 - d / reach) * (d < 1 ? 1.6 : 1); if (k.hp > 0) continue;
+    k.hp = 0; k.t = w.t; w.events.push({ k: 'explode', x: k.x, y: k.y, size: q.bang, ship: -1, dry: true }); w.msg(g.side, `${q.name} ${q.gone}`, 1); if (k.kind === 'fuel' || k.kind === 'depot') blow(w, g, k.x, k.y, k.kind === 'fuel' ? 34 : 62, 0.2);
+  }
+}
 /** Men, and sometimes a tank, come off a craft or an aircraft. */
 export function disembark(w: World, side: number, x: number, y: number, hdg: number, men: number, tank = false) {
   const g = w.ground; if (!g || side !== g.side || men <= 0) return; const add = (kind: Squad['kind'], n: number, i: number) => { const s = (i - 1) * 22; g.squads.push({ uid: w.uid++, kind, x: x + Math.cos(hdg) * s + Math.sin(hdg) * 14, y: y - Math.sin(hdg) * s + Math.cos(hdg) * 14, hdg, v: 0, men: n, men0: n, supp: 0, st: 'move', slot: g.slots++, t0: w.t, next: 0, fireT: -99 }); };
@@ -79,7 +107,7 @@ export function groundStep(w: World, dt: number) {
 function advance(w: World, g: Ground) {
   g.squads = g.squads.filter((s) => s.men >= 1); const all = g.squads, goal = g.goals[g.cur], foes = alive(g, g.cur); if (!all.length) return; if (g.phase === 'land') { g.phase = 'assault'; g.t0 = w.t; w.msg(g.side, 'First troops ashore', 1); }
   if (!foes.length) {
-    goal.held = true; if (g.cur === g.goals.length - 1) { g.phase = 'won'; for (const s of all) { s.st = 'hold'; s.v = 0; } return; }
+    goal.held = true; if (g.cur === g.goals.length - 1) { g.phase = 'won'; if (g.drill) w.msg(g.side, `${g.zone.name} is yours`, 2); for (const s of all) { s.st = 'hold'; s.v = 0; } return; }
     g.cur++; g.phase = 'gather'; g.t0 = w.t; all.forEach((s, i) => { s.slot = i; }); g.slots = all.length; w.msg(g.side, `Troops ashore: ${goal.name} taken. Moving up to the assault position for ${g.goals[g.cur].name}`, 1);
   }
   if (g.phase === 'gather') {
@@ -126,7 +154,7 @@ function wreck(w: World, c: Craft) { if (c.hp > 0) return; w.events.push({ k: 'c
 
 /** A blast on the ground, `R` metres across its deadly radius. `dig`: how well it reaches men under cover. */
 function blow(w: World, g: Ground, x: number, y: number, R: number, dig: number, both = true) {
-  if (both) for (const s of g.sites) { if (s.men <= 0) continue; const d = Math.hypot(s.x - x, s.y - y), P = POSTS[s.kind]; if (d < R * 3.2) { s.supp = Math.min(1, s.supp + 0.75 * (1 - d / (R * 3.2))); s.hitT = w.t; } if (d < R) { const near = 1 - d / R, direct = d < R * 0.22 ? 2.2 : 0; hurt(w, g, s, s.men0 * near * Math.min(1, P.hard * (0.8 + dig)) * (0.7 + direct)); } }
+  if (both) batter(w, g, x, y, R); if (both) for (const s of g.sites) { if (s.men <= 0) continue; const d = Math.hypot(s.x - x, s.y - y), P = POSTS[s.kind]; if (d < R * 3.2) { s.supp = Math.min(1, s.supp + 0.75 * (1 - d / (R * 3.2))); s.hitT = w.t; } if (d < R) { const near = 1 - d / R, direct = d < R * 0.22 ? 2.2 : 0; hurt(w, g, s, s.men0 * near * Math.min(1, P.hard * (0.8 + dig)) * (0.7 + direct)); } }
   for (const s of g.squads) { const d = Math.hypot(s.x - x, s.y - y), r = R + 8; if (d < r * 2.6) s.supp = Math.min(1, s.supp + 0.4 * (1 - d / (r * 2.6))); if (d < r * (s.kind === 'tank' ? 0.25 : 1)) { const n = s.men0 * (both ? 0.34 : s.v > 0 ? 0.1 : 0.05) * (1 - d / r) * (s.kind === 'tank' ? 3 : 1); lose(g, s, n); if (both && w.t - g.said > 20) { g.said = w.t; w.msg(g.side, 'Check fire! Shells are falling on our own troops', 2); } } }
 }
 /** A nuclear burst over or near the island. */
@@ -243,11 +271,12 @@ function staff(w: World, g: Ground) {
   const m = meansOf(w, g.side).find((q) => q.air && !q.para && !q.no && q.ready > 1), p = fromShore(g.zone, g.zone.w * 0.02, -90); if (m && g.cur > 0) flyTroops(w, m.ship, m.type, Math.min(6, m.ready), p.x, p.y);
 }
 function outcome(w: World, g: Ground) {
-  if (w.over >= 0 || w.strip) return; if (g.phase === 'won') { w.over = g.side; w.why = `${g.zone.name} is taken`; return; }
+  if (w.over >= 0 || w.strip || g.drill) return; if (g.phase === 'won') { w.over = g.side; w.why = `${g.zone.name} is taken`; return; }
   const left = strength(g) + coming(w, g); if (left < Math.max(40, garrison(g, g.cur) * 0.4)) { w.over = 1 - g.side; w.why = `Too few troops left to take ${g.zone.name}`; }
 }
 /** One line on how the fight ashore is going. */
 export function groundText(w: World, g: Ground) {
+  const wk = g.works?.length ? ` Targets destroyed: ${g.works.filter((k) => k.hp <= 0).length} of ${g.works.length}.` : ''; if (g.drill) { const q = g.goals[g.cur], men = Math.round(strength(g)); return `${g.phase === 'won' ? 'The island is taken.' : !g.squads.length ? coming(w, g) ? 'Nobody ashore yet.' : 'No troops ashore.' : g.phase === 'assault' ? `${men} men attacking ${q.name}, ${Math.round(garrison(g, g.cur))} defenders left.` : `${men} men, moving up to ${q.name}.`}${w.strip ? ` Runway ${w.strip.closed ? 'out of action' : w.strip.holes > 0.05 ? 'damaged' : 'intact'}, ${parked(w.strip).length} aircraft parked.` : ''}${wk}`; }
   if (w.strip) return `${w.strip.closed ? 'Runway out of action' : w.strip.holes > 0.05 ? `Runway damaged, ${Math.round(w.strip.holes * 200)}% of what would close it` : 'Runway intact'}. ${w.strip.air.reduce((a, q) => a + q.ready + q.turn.length, 0)} aircraft on the ground, ${w.strip.burnt} burnt`;
   const q = g.goals[g.cur], men = Math.round(strength(g)); if (g.phase === 'won') return 'The island is taken'; if (!g.squads.length) return coming(w, g) ? 'Nobody ashore yet' : 'No troops left'; if (g.phase === 'assault') return `${men} men attacking ${q.name}, ${Math.round(garrison(g, g.cur))} defenders left`; const r = g.squads.filter((s) => s.st === 'ready').length; return `${men} men: ${r} of ${g.squads.length} squads in position for ${q.name}`;
 }

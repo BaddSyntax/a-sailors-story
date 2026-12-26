@@ -107,7 +107,7 @@ export interface Landing {
 }
 /** A stretch of shore. (x, y) is the middle of the waterline and `hdg` points inland. */
 export interface Zone { x: number; y: number; hdg: number; w: number; name: string; side: number; ashore: [number, number]; /** depth of the land behind the beach, m */ deep: number; /** an island, with sea all round and a garrison */ isle: boolean; coast?: [number, number][] }
-export interface ZoneDef { x: number; y: number; hdg: number; w?: number; name?: string; side: number; /** men to put ashore, and minutes to do it in */ need?: number; minutes?: number; /** make it an island this deep, m, held by the other side */ isle?: number }
+export interface ZoneDef { x: number; y: number; hdg: number; w?: number; name?: string; side: number; /** men to put ashore, and minutes to do it in */ need?: number; minutes?: number; /** make it an island this deep, m, held by the other side */ isle?: number; /** a practice island for this year: fuel tanks, depots and hangars on it, and no victory or defeat over it */ drill?: number }
 
 export function newLanding(id: string): Landing | null {
   const spec = AMPH[id]; if (!spec) return null;

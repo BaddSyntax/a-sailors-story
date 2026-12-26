@@ -3,16 +3,19 @@ import assert from 'node:assert/strict';
 import { testDrive } from '../sim/testdrive.ts';
 import { World } from '../sim/world.ts';
 import { SHIPS } from '../sim/ships.ts';
+import { clearOf, newZone } from '../sim/landing.ts';
+import { WORKS, callFire, meansOf, sendTroops } from '../sim/ashore.ts';
+import { parked } from '../sim/airfield.ts';
 
 test('every ship can be taken for a test drive among a dozen targets, submarines too', () => {
   for (const id of Object.keys(SHIPS)) {
-    const s = testDrive(id, 7), t = s.ships.slice(1); assert.ok(t.length >= 12, `${id}: ${t.length} targets`); assert.ok(new Set(t.map((q) => SHIPS[q.cls].type)).size >= 4, `${id}: too much alike`);
+    const s = testDrive(id, 7), t = s.ships.filter((q) => q.side === 1); assert.ok(t.length >= 12, `${id}: ${t.length} targets`); assert.ok(new Set(t.map((q) => SHIPS[q.cls].type)).size >= 4, `${id}: too much alike`);
     if (SHIPS[id].year >= 1914) assert.ok(t.filter((q) => SHIPS[q.cls].type === 'SS').length >= 2, `${id}: submarines`);
     for (const a of s.ships) for (const b of s.ships) if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > (SHIPS[a.cls].L + SHIPS[b.cls].L) / 2 + 100, `${id}: ${a.cls} on top of ${b.cls}`);
   }
 });
 const far = (w: World, a: number, b: number) => Math.hypot(w.ships[a].x - w.ships[b].x, w.ships[a].y - w.ships[b].y);
-const near = (w: World, sub = false) => w.ships.slice(1).filter((s) => !s.sunk && !s.out && (s.cls.type === 'SS') === sub).sort((a, b) => far(w, 0, a.id) - far(w, 0, b.id))[0];
+const near = (w: World, sub = false) => w.ships.filter((s) => s.side === 1 && !s.sunk && !s.out && (s.cls.type === 'SS') === sub).sort((a, b) => far(w, 0, a.id) - far(w, 0, b.id))[0];
 test('she starts stopped, and the targets lie still and never fire at her', () => {
   for (const id of ['bunkerhill', 'fletcher', 'nimitz', 'iowa']) {
     const w = new World(testDrive(id, 11)), at = w.ships.map((s) => [s.x, s.y]), me = w.ships[0]; assert.equal(me.spd, 0); assert.equal(me.throttle, 0);
@@ -38,4 +41,23 @@ test('targets defend themselves against missiles', () => {
 test('every ship since the 1920s has aircraft to practise on, and they keep circling', () => {
   for (const id of Object.keys(SHIPS)) if (SHIPS[id].year >= 1925) assert.ok(testDrive(id, 5).drones!.length >= 2, `${id}: ${testDrive(id, 5).drones!.length} kinds of aircraft`);
   const w = new World(testDrive('fletcher', 5)), n = w.planes.length; for (let i = 0; i < 12000; i++) w.step(); assert.equal(w.planes.length, n); for (const p of w.planes) { const d = p.flight.drone!; assert.ok(Math.hypot(p.x - d.x, p.y - d.y) < d.r * 2.2, `${p.type.name} strayed`); }
+});
+
+test('off every ship lies an island to attack, clear of the targets, with nobody on it who flies or fires at ships', () => {
+  const Z = new Map<string, number>(); for (const id of Object.keys(SHIPS)) {
+    const s = testDrive(id, 3), z = newZone(s.beach!); for (const q of s.ships) assert.ok(clearOf(z, q.x, q.y) > (q.depth ? 2800 : 900), `${id}: ${q.cls} too close to the island`);
+    assert.equal(!!s.strip, SHIPS[id].year >= 1914, `${id}: airfield`); assert.ok(s.ships.filter((q) => q.side === 0).length <= 2); if (s.strip) Z.set(s.strip.nation, 1);
+  }
+  assert.ok(Z.size > 4, 'the same air force everywhere');
+  const w = new World(testDrive('fletcher', 11)), g = w.ground!, n = parked(w.strip!).length; assert.ok(n >= 10); for (const k of ['fuel', 'hangar', 'tower', 'radar', 'depot', 'barracks']) assert.ok(g.works!.some((q) => q.kind === k), k); for (const k of ['bunker', 'trench', 'gun', 'aa', 'hq']) assert.ok(g.sites.some((q) => q.kind === k), k);
+  for (const k of g.works!) for (const s of g.sites) assert.ok(Math.hypot(k.x - s.x, k.y - s.y) > WORKS[k.kind].r + 4, `${s.kind} on the ${k.kind}`); for (const k of g.works!) for (const q of parked(w.strip!)) assert.ok(Math.hypot(k.x - q.x, k.y - q.y) > WORKS[k.kind].r + 5, `aircraft in the ${k.kind}`);
+  for (let i = 0; i < 6000; i++) w.step(); assert.equal(w.over, -1); assert.equal(w.ships[0].hp, w.ships[0].maxHp); assert.equal(parked(w.strip!).length, n); assert.ok(w.flights.every((f) => !f.strip));
+});
+test('guns set the fuel tanks of the island on fire, and one takes its neighbours along', () => {
+  const w = new World(testDrive('iowa', 7)), g = w.ground!, f = g.works!.find((k) => k.kind === 'fuel')!; assert.equal(callFire(w, w.ships[0], f.x, f.y), null); for (let i = 0; i < 3000; i++) w.step(); assert.ok(g.works!.filter((k) => k.kind === 'fuel' && k.hp <= 0).length >= 3, 'still standing'); assert.equal(w.over, -1);
+});
+test('troops go ashore on the practice island, from ships of their own and by parachute, and taking it ends nothing', () => {
+  const w = new World(testDrive('wasp', 7)), g = w.ground!, z = g.zone, at = [z.x + Math.sin(z.hdg) * 300, z.y + Math.cos(z.hdg) * 300]; let sent = 0; for (const m of meansOf(w, 0)) if (!sendTroops(w, m, 4, at[0], at[1])) sent++; assert.ok(sent >= 2);
+  for (let i = 0; i < 12000 && !g.goals[0].held; i++) w.step(); assert.ok(g.goals[0].held, 'the beach was not taken'); for (const s of g.sites) s.men = 0; for (let i = 0; i < 9000 && g.phase !== 'won'; i++) w.step(); assert.equal(g.phase, 'won'); for (let i = 0; i < 100; i++) w.step(); assert.equal(w.over, -1);
+  const d = new World(testDrive('fletcher', 7)); assert.ok(meansOf(d, 0).some((m) => m.para), 'no parachute troops'); assert.ok(meansOf(d, 0).some((m) => !m.air), 'no landing ship to help her');
 });

@@ -14,7 +14,7 @@ export interface Chute { x: number; y: number; z: number; vx: number; vy: number
 export interface Stick { men: number; up: number; x: number; y: number; hdg: number }
 /** The parachute troops a landing force can call for. */
 export function paraWing(w: World, side: number): Para | null {
-  const g = w.ground; if (!g || g.side !== side || w.strip) return null; if (g.para === undefined) { const s = w.ships.find((q) => q.side === side), y = s?.cls.year ?? 0, n = s?.cls.nation === 'Russia' ? 'USSR' : s?.cls.nation ?? '', l = (WINGS[n] ?? WINGS.other).filter((q) => q[0] <= y + (y < 1946 ? 3 : 0)).pop(); g.para = l ? { type: l[1], ready: l[2], men: jumpers(l[1]) } : null; } return g.para;
+  const g = w.ground; if (!g || g.side !== side || (w.strip && !w.strip.still)) return null; if (g.para === undefined) { const s = w.ships.find((q) => q.side === side), y = s?.cls.year ?? 0, n = s?.cls.nation === 'Russia' ? 'USSR' : s?.cls.nation ?? '', l = (WINGS[n] ?? WINGS.other).filter((q) => q[0] <= y + (y < 1946 ? 3 : 0)).pop(); g.para = l ? { type: l[1], ready: l[2], men: jumpers(l[1]) } : null; } return g.para;
 }
 /** Send transports from the airfield behind the fleet to drop their men on a place. */
 export function sendPara(w: World, side: number, n: number, x: number, y: number, make: (w: World, f: Flight, slot: number, x: number, y: number, z: number, h: number) => Plane): string | null {

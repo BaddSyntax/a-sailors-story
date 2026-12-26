@@ -40,7 +40,7 @@ import { assignAA, fireAA } from './aa.ts';
 import { outfit } from './outfit.ts';
 import { autoStar, layField, mineTick, newMine, torpedoDefense } from './undersea.ts';
 import type { FieldDef, Mine, Star } from './undersea.ts';
-import { groundHit, newGround } from './ashore.ts';
+import { addWorks, groundHit, newGround } from './ashore.ts';
 import { newStrip, stripOver, stripTick } from './airfield.ts';
 import type { Strip, StripDef } from './airfield.ts';
 import type { Ground } from './ashore.ts';
@@ -123,7 +123,7 @@ export class World {
         air: (wing ?? []).map(([type, n]) => ({ type, ready: n, turn: [] })), deck: newDeck(c.id, wing), floats: newFloats(c.id, wing), std: { cap: 0, alert: 0, aew: false, asw: false, scout: false, tank: false, capX: 0, capY: 0, next: 0, wind: true, need: 0, back: null }, airAuto: false, airPick: -1, airKills: 0, nextLaunch: 0, nextLand: 0, chaff: c.chaff ?? 0, chaffT: -999, jamOn: false, alarmT: -999, towOut: false, tow: 0, decoys: c.decoys ?? 0, laying: false, sweepOut: false, swept: 0, cleared: 0, huntT: 0, hardT: 0, torpKills: 0, starT: 0, lay: d.lay ?? null, landing: newLanding(c.id),
       });
     });
-    if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) { this.ground = newGround(this, this.zones[0]); if (s.strip) this.strip = newStrip(this, s.strip); } if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
+    if (s.beach) { this.zones.push(newZone(s.beach)); if (s.beach.isle) { this.ground = newGround(this, this.zones[0]); if (s.beach.drill) addWorks(this.ground, s.beach.drill); if (s.strip) this.strip = newStrip(this, s.strip); } if (s.beach.need) this.landGoal = { side: s.beach.side, need: s.beach.need, minutes: s.beach.minutes }; }
     if (s.flag) this.flag = s.flag; for (const k of [0, 1]) { this.fields[k] = airfield(this, k); const mine = this.ships.filter((q) => q.side === k), me = mine.find((q) => !q.ai), l = s.support?.[k] ?? (me ? defaultSupport(me.cls.nation, me.cls.year) : []); this.aiSupport[k] = !!s.support?.[k]; for (const [type, n] of l) this.support.push({ side: k, type, ready: n, turn: [], flag: flagOf((s.support?.[k] || !me ? mine : [me]).map((q) => q.cls), type) }); }
     this.release = !!s.nukes; if (s.nukes) for (const q of this.ships) if (q.ai) q.bats.forEach((b, i) => { const k = WEAPONS[q.cls.mounts[q.cls.batteries[i].mounts[0]].w]; if (k.kind === 'msl' && nukesLeft(q, i) > 0) b.ammo = 'N'; });
     for (const q of s.drones ?? []) addDrones(this, q);

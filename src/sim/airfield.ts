@@ -10,9 +10,9 @@ import { bearing, clamp, wrap } from './math.ts';
 
 /* An airstrip on an island that fights ships by itself: its aircraft take off from the strip, land on it again and are
    armed for the next flight. Shells and bombs tear up the runway, which is filled in again in time, and burn what is parked beside it. */
-export interface StripDef { /** whose aircraft these are, and the year of their markings */ nation: string; year: number; air: SupportList }
+export interface StripDef { /** whose aircraft these are, and the year of their markings */ nation: string; year: number; air: SupportList; /** for practice: they stay where they are parked, and the battle does not end with them */ still?: boolean }
 export interface Strip {
-  side: number; flag: { nation: string; year: number }; /** middle of the runway and the way it runs, compass */ x: number; y: number; hdg: number; air: { type: string; ready: number; turn: number[] }[]; /** how many there were */ n0: number; burnt: number;
+  /** nobody flies from here */ still?: boolean; side: number; flag: { nation: string; year: number }; /** middle of the runway and the way it runs, compass */ x: number; y: number; hdg: number; air: { type: string; ready: number; turn: number[] }[]; /** how many there were */ n0: number; burnt: number;
   /** how far the runway is torn up: closed above 0.5, beyond repair at 1.6 */ holes: number; closed: boolean; next: number; order: number; seen: number;
 }
 export const RUNWAY = { l: 940, w: 30 };
@@ -22,7 +22,7 @@ export function newStrip(w: World, d: StripDef): Strip {
   const g = w.ground!, q = g.goals[2], h = wrap(g.zone.hdg + Math.PI / 2);
   // Nobody digs in where the aircraft stand.
   for (const s of g.sites) { const dx = s.x - q.x, dy = s.y - q.y, a = dx * Math.sin(h) + dy * Math.cos(h), b = -dx * Math.cos(h) + dy * Math.sin(h); if (Math.abs(a) < 500 && Math.abs(b) < 95) { const m = (b < 0 ? -1 : 1) * (b < 0 ? 125 : 100) - b; s.x -= Math.cos(h) * m; s.y += Math.sin(h) * m; } }
-  return { side: 1 - g.side, flag: { nation: d.nation, year: d.year }, x: q.x, y: q.y, hdg: h, air: d.air.map(([type, n]) => ({ type, ready: n, turn: [] })), n0: d.air.reduce((a, [, n]) => a + n, 0), burnt: 0, holes: 0, closed: false, next: 20, order: 30, seen: 0 };
+  return { still: d.still, side: 1 - g.side, flag: { nation: d.nation, year: d.year }, x: q.x, y: q.y, hdg: h, air: d.air.map(([type, n]) => ({ type, ready: n, turn: [] })), n0: d.air.reduce((a, [, n]) => a + n, 0), burnt: 0, holes: 0, closed: false, next: 20, order: 30, seen: 0 };
 }
 /** From metres along the runway and to the left of it to the map. */
 export const onStrip = (s: Strip, a: number, b: number) => ({ x: s.x + Math.sin(s.hdg) * a - Math.cos(s.hdg) * b, y: s.y + Math.cos(s.hdg) * a + Math.sin(s.hdg) * b });
@@ -63,7 +63,7 @@ export function stripTick(w: World) {
   const s = w.strip; if (!s || w.over >= 0) return; for (const g of s.air) { const n = g.turn.filter((t) => t <= w.t).length; if (n) { g.ready += n; g.turn = g.turn.filter((t) => t > w.t); } }
   if (s.holes < 1.6) s.holes = Math.max(0, s.holes - 0.00025); const shut = s.holes > (s.closed ? 0.3 : 0.5); if (shut !== s.closed) { s.closed = shut; w.msg(1 - s.side, shut ? 'The runway is cratered: nothing can fly from the airstrip' : 'The airstrip is working again', 2); w.msg(s.side, shut ? 'Runway out of action' : 'Runway repaired', 2); }
   const l = mine(w, s); if (!s.closed && w.t >= s.next && w.weather.vis > 900 && w.weather.wind < 9 && !w.planes.some((p) => p.flight.strip && p.down === 1 && Math.hypot(p.x - s.x, p.y - s.y) < 2500)) { const f = l.find((q) => q.left > 0); if (f) takeOff(w, s, f); }
-  if (s.closed || w.t < s.order || l.some((f) => f.left > 0)) return; s.order = w.t + 12;
+  if (s.still || s.closed || w.t < s.order || l.some((f) => f.left > 0)) return; s.order = w.t + 12;
   const foes = [...w.contacts[s.side].values()].filter((c) => !w.ships[c.id].sunk && !w.ships[c.id].out && w.ships[c.id].depth < 3 && w.t - c.t < 500).sort((a, b) => w.ships[b.id].cls.full - w.ships[a.id].cls.full), up = (r: Role) => l.filter((f) => f.load.role === r && f.phase !== 'home'), dark = w.light < 0.35;
   const have = (r: Role, ok: (t: PlaneType) => boolean = () => true) => s.air.filter((g) => g.ready > 0 && ok(PLANES[g.type]) && PLANES[g.type].loads.some((q) => q.role === r)).sort((a, b) => b.ready - a.ready)[0], jet = PLANES[s.air[0].type].kind === 'jet';
   const cap = have('cap', (t) => t.job.includes('ighter')), foe = w.enemies(w.ships.find((q) => q.side === s.side)!)[0], way = foe ? bearing(s.x, s.y, foe.x, foe.y) : 0;
@@ -74,7 +74,7 @@ export function stripTick(w: World) {
 }
 /** Has one side had enough? */
 export function stripOver(w: World) {
-  const s = w.strip; if (!s || w.over >= 0) return; const foes = w.ships.filter((q) => q.side !== s.side), left = stripAir(w, s), name = w.ground!.zone.name;
+  const s = w.strip; if (!s || s.still || w.over >= 0) return; const foes = w.ships.filter((q) => q.side !== s.side), left = stripAir(w, s), name = w.ground!.zone.name;
   if (s.holes >= 1.6) { w.over = 1 - s.side; w.why = `The airstrip on ${name} is destroyed`; } else if (!left) { w.over = 1 - s.side; w.why = `No aircraft left on ${name}`; } else if (foes.every((q) => q.sunk || q.out)) { w.over = s.side; w.why = `${name} has driven off the enemy`; }
   else if (w.t > 7200 && foes.every((q) => q.ai)) { const a = left / s.n0, b = foes.reduce((n, q) => n + (q.sunk || q.out ? 0 : (q.cls.full * q.hp) / q.maxHp), 0) / foes.reduce((n, q) => n + q.cls.full, 0); w.over = a > b ? s.side : 1 - s.side; w.why = a > b ? `${name} is still flying` : `${name} has lost too many aircraft`; }
 }

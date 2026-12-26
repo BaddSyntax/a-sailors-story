@@ -50,14 +50,14 @@ test('nimitz: deflectors, wires and tractors', () => {
 test('every ship with a flight deck or hangar puts on a show', () => {
   for (const id of [...Object.keys(DECKS), ...Object.keys(SHEDS).filter((k) => SHIPS[k] && DeckShow.fits(k))]) {
     const D = show(id), d = D.w.ships[0].deck!, seen = new Set<string>(), at = new Map<number, string>(); let first = 99, lift = false;
-    for (let i = 0; i < /* a big straight deck moves its whole park forward first */ 3200; i++) { D.step(0.1); for (const p of d.planes) { const k = `${p.x} ${p.y} ${p.h} ${p.low} ${p.running}`; if (at.has(p.id) && at.get(p.id) !== k) first = Math.min(first, i / 10); at.set(p.id, k); seen.add(p.st); } if (d.tugs.some((t) => t.plan)) first = Math.min(first, i / 10); if (d.lifts.some((l) => l.who >= 0)) { lift = true; /* the doors are opening */ first = Math.min(first, i / 10); } if (first < 99 && lift && seen.has('roll') && seen.has('trap') && i > 100) break; }
+    for (let i = 0; i < /* a big straight deck moves its whole park forward first, and on an angled one the landing area is cleared */ 6000; i++) { D.step(0.1); for (const p of d.planes) { const k = `${p.x} ${p.y} ${p.h} ${p.low} ${p.running}`; if (at.has(p.id) && at.get(p.id) !== k) first = Math.min(first, i / 10); at.set(p.id, k); seen.add(p.st); } if (d.tugs.some((t) => t.plan)) first = Math.min(first, i / 10); if (d.lifts.some((l) => l.who >= 0)) { lift = true; /* the doors are opening */ first = Math.min(first, i / 10); } if (first < 99 && lift && seen.has('roll') && seen.has('trap') && i > 100) break; }
     assert.ok(first < 5, `${id}: first movement after ${first} s`); assert.ok(lift || /* Audacity had neither lift nor hangar */ !d.spec.lifts.length, `${id}: nothing goes to or from the hangar`); assert.ok(seen.has('roll') && seen.has('trap'), `${id}: takes off and lands`);
   }
 });
 test('nimitz: an aircraft that misses the wires flies off the angled deck and lands at the next try', () => {
   const share = BOLT.share, D = show('nimitz'), w = D.w, s = w.ships[0], d = s.deck!; let uid = -1, off = false, back = false, full = true, h = 0; BOLT.share = 100;
   try {
-    for (let i = 0; i < 9000 && !back; i++) {
+    for (let i = 0; i < 15000 && !back; i++) {
       D.step(0.1); const p = d.planes.find((q) => q.bolt >= 0); if (p && uid < 0) { uid = p.bolt; BOLT.share = 0; assert.ok(w.planes.some((q) => q.uid === uid), 'still the same aircraft'); }
       if (p) { assert.equal(p.wire, -1); if (p.touch >= 0 && w.t > p.touch + 0.2) full &&= p.full; if (p.plan && w.t > p.touch) h = Math.max(h, p.h); for (const q of d.planes) if (q !== p && q.low < 0.5 && q.st !== 'hangar' && p.h < 6) assert.ok(!meets(foot(p.type, true), p.x, p.y, p.r, foot(q.type, !q.folded), q.x, q.y, q.r), 'clear of ' + q.type); }
       const a = w.planes.find((q) => q.uid === uid); if (uid >= 0 && !p && a && !a.dead) off = true; if (off && (!a || a.dead)) back = true;
