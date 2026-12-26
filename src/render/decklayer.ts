@@ -16,7 +16,7 @@ import { PLANES } from '../sim/planedefs.ts';
 import { box, foot, meets } from '../sim/footprint.ts';
 import { JBD, TUG, hitch, hook, newDeck, overSide, seat, shielded, wireEnd } from '../sim/deck.ts';
 import { hullAt } from '../sim/shipdef.ts';
-import { Puffs, bar, deflector, flameGeo, flameMat, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
+import { Puffs, bar, deflector, flameGeo, flameMat, gate, pusher, rotorBlade, tailDown, tractor } from './deckgear.ts';
 import { JETS } from './planes_jets.ts';
 import type { Deck, DeckPlane } from '../sim/deck.ts';
 import { wearing } from './airmarks.ts';
@@ -78,7 +78,7 @@ export class DeckLayer {
   private rod(k: string, geo: () => THREE.BufferGeometry, a: [number, number, number], b: [number, number, number], dim = 1) { const o = this.o, x = b[0] - a[0], y = b[1] - a[1], h = Math.hypot(x, y), l = Math.hypot(h, b[2] - a[2]); if (l < 0.02) return; o.position.set(...a); o.rotation.set(0, -Math.atan2(b[2] - a[2], h), Math.atan2(y, x)); o.scale.set(l, 1, 1); this.put(k, geo, dim); o.scale.set(1, 1, 1); }
   /** Catapults, wires, tractors and the men who push. */
   private gear(d: Deck, z: number, dt: number) {
-    const sp = d.spec, o = this.o; this.clock += dt;
+    const sp = d.spec, o = this.o; this.clock += dt; sp.rails?.forEach((q, i) => { if (!q.door) return; const [x, w, h] = q.door, e = d.rails[i].open; if (e > 0.99) return; o.position.set(x, q.y, z + q.z + h * e); o.rotation.set(0, 0, 0); o.scale.set(1, w * 2, h * (1 - e)); this.put('gate', () => cached('gate', gate), 1); o.scale.set(1, 1, 1); });
     sp.launch.forEach((t, i) => {
       const shield = shielded(t); if (!shield && !t.cat) return; const c = Math.cos(t.r), s = Math.sin(t.r), v = d.jbd[i], up = v * v * (3 - 2 * v); if (shield) { o.position.set(t.x - c * JBD.d, t.y - s * JBD.d, z + 0.03); o.rotation.set(0, up * 0.88, t.r); this.put('jbd', () => cached('jbd', deflector), 1); } if (!t.cat) return;
       // Steam: a little from the slot while an aircraft waits, then wisps all along it as the piston goes by.
@@ -116,6 +116,7 @@ export class DeckLayer {
   private tails = new Map<number, number>();
   /** Tail-wheel aircraft sit nose up. The tail rises as the take-off run gathers speed and comes down as they slow after landing: the lean to take off, and how that moves the middle of the aircraft. */
   private lift(p: DeckPlane, dt: number) {
+    if (p.st === 'rail') return { a: p.tilt ?? 0, x: 0, z: 0 };
     const t = tailDown(p.type); if (!t || (p.st !== 'roll' && p.st !== 'trap')) { this.tails.delete(p.id); return FLAT; } const f = Math.max(0, Math.min(1, (p.v - 7) / 15)), to = p.h > 0.05 ? 1 : f * f * (3 - 2 * f); let k = this.tails.get(p.id) ?? (p.st === 'trap' ? 1 : 0); k += Math.max(-0.5 * dt, Math.min(0.9 * dt, to - k)); this.tails.set(p.id, k);
     const a = t.a * k, c = Math.cos(a), n = Math.sin(a), h = lift0(p.type) + t.z; return { a, x: t.x - t.x * c - h * n - 1.95 * (Math.sin(t.a) - Math.sin(t.a - a)), z: h + t.x * n - h * c };
   }
@@ -131,6 +132,7 @@ export class DeckLayer {
     });
     if (this.hall) { const on = !this.hangar && (sp.lifts.some((l) => overSide(sp, l)) || this.wells.some((w) => w.in.visible)); this.hall.visible = on; if (on) { const G = this.bay!.gates, shuts = !!this.c.maxDepth; if (shuts) { let k = 0; sp.lifts.forEach((l, i) => { if (!overSide(sp, l)) return; const q = d.lifts[i], busy = q.who >= 0 || (q.low > 0.01 && q.low < 0.99); this.doors[k] = Math.max(0, Math.min(1, (this.doors[k] ?? 0) + (busy ? dt : -dt) / 3)); k++; }); } this.bay!.cuts.forEach(([a, b], i) => { if (n >= CUTS) return; const k = shuts ? G.indexOf(i) : -1, open = k < 0 ? 1 : this.doors[k]; if (open < 0.01) return; u.uCutA.value[n].set(...a); u.uCutB.value[n].set(...b); /* the door runs up into the wall above */ if (k >= 0) u.uCutB.value[n].z = a[2] + (b[2] - a[2]) * open; n++; }); } } for (const [a, b] of this.cuts) if (n < CUTS) { u.uCutA.value[n].set(a[0], a[1], a[2]); u.uCutB.value[n++].set(b[0], b[1], b[2]); } u.uCuts.value = n; let bay = 0;
     for (const p of d.planes) {
+      if (p.st === 'rail') { if (!this.hangar && !this.peek) { const i = d.rails.findIndex((q) => q.who === p.id); if (i >= 0 && (sp.rails![i].t || d.rails[i].open > 0.05)) this.one({ ...p, low: 0 }, sp.z + 0.02, dt); } continue; }
       if (this.hangar) { if (p.low < 0.02 || p.hid) continue; this.one(p, h.z + 0.1 + (1 - p.low) * 6, dt); continue; }
       if (this.peek && p.low > 0.98) { /* until it comes out, each stands behind its own door */ const X = p.x, Y = p.y, R = p.r; if (p.st === 'hangar' && sp.lifts[0].door === undefined) { if (this.rows > 1) { const i = bay++; p.x = sp.lifts[0].x + Math.floor(i / this.rows) * h.step; p.y = ((i % this.rows) - (this.rows - 1) / 2) * 3.9; } } else if (sp.lifts[0].door !== undefined) { const k = d.planes.indexOf(p), i = p.lift >= 0 ? p.lift : k; if (i >= sp.lifts.length || (p.lift < 0 && d.planes.some((o) => o !== p && o.lift === i && o.low > 0.02))) continue; const q = seat(sp, i, p.type), b = foot(p.type, true).b, a = SHEDS[this.c.id].door! + 0.4 - Math.min(...b.map(([x, k]) => x - k)); p.x = Math.max(q.x, a); p.y = q.y; p.r = q.r; } this.one(p, h.z + 0.02, dt); p.x = X; p.y = Y; p.r = R; continue; }
       const w = this.wells[p.lift]; if (p.low > 0.98 && !(this.stocked && this.hall?.visible ? p.st !== 'hangar' || (!p.hid && !sp.lifts.some((l) => meets(foot(p.type, true), p.x, p.y, p.r, box(l.l / 2, l.w / 2), l.x, l.y, 0, 0.3)) && this.wells.some((o) => Math.abs((o.cut[0].x + o.cut[1].x) / 2 - p.x) < 17)) : w && (w.open > 0.02 || overSide(sp, sp.lifts[p.lift])) && (p.st !== 'hangar' || !w.plate) && Math.abs((w.cut[0].x + w.cut[1].x) / 2 - p.x) < 22)) continue; this.one(p, sp.z + 0.02 - dipAt(sp, p.x) - p.low * (w?.depth ?? sp.z - h.z), dt);

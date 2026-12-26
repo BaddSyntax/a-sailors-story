@@ -15,7 +15,7 @@ import type { DepthCharge, Gun, Missile, Torpedo } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { approach, bearing, clamp, DEG, KTS, wrap } from './math.ts';
 import { windMs } from './weather.ts';
-import { swift, canLand, deckStep, deckTick, jumps, trap } from './deck.ts';
+import { swift, canLand, deckStep, deckTick, jumps, trap, railed } from './deck.ts';
 import { deckBurns } from './fires.ts';
 import type { DeckPlane } from './deck.ts';
 import { fetch, floatStep, waterside } from './floats.ts';
@@ -45,8 +45,8 @@ export function dropTanks(p: Plane) { if (!p.tanks) return; p.tanks = undefined;
 
 /** Why nothing can fly right now, or null. */
 export function deckState(w: World, s: Ship, t: PlaneType): string | null {
-  if (!t.float && (s.depth > 0.5 || s.orderDepth > 0.5)) return 'Submerged';
-  if (s.fire > 0 && deckBurns(s)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility';
+  const rail = railed(s.deck?.spec, t.id), deep = Math.max(0.5, rail?.deep ?? 0); if (!t.float && (s.depth > deep || s.orderDepth > deep)) return 'Submerged';
+  if (s.fire > 0 && deckBurns(s)) return 'Deck on fire'; if (Math.abs(s.list) > 0.12) return 'List is too great'; if (w.weather.wind >= (t.kind === 'helo' ? 7 : 9)) return 'Too rough to fly'; if (w.weather.vis < 900) return 'No visibility'; if (rail) return null;
   if (t.kind === 'helo' || jumps(s.deck, t.id)) return null; if (t.float) return s.depth > 0.5 || s.orderDepth > 0.5 ? 'Submerged' : w.weather.wind > 6 ? 'Sea too rough to recover it' : w.light < 0.4 ? 'Daylight only' : null;
   /* a deck as long as a runway ashore, and there was only ever one on paper, needs no wind */ if ((s.deck?.spec.launch[0]?.run ?? 0) > 400) return null;
   const wd = windMs(w.weather.wind), over = s.spd - Math.cos(wrap(w.weather.dir - s.hdg)) * wd; return over < (prop(s) ? 12 : 7) ? 'Needs wind over the deck: speed up or turn into the wind' : null;
@@ -72,7 +72,7 @@ export function recall(w: World, f: Flight) { f.phase = 'home'; if (f.left > 0 &
 
 function spawn(w: World, s: Ship, f: Flight, q?: { x: number; y: number; r: number; h: number; v: number }, base = s.deck?.spec.z ?? 0) {
   const t = PLANES[f.type], helo = t.kind === 'helo', p = q ? w.toWorld(s, q.x, q.y) : w.toWorld(s, helo ? -s.cls.L * 0.42 : t.float ? -s.cls.L * 0.3 : s.cls.L * 0.35, 0), slot = f.size - f.left; f.left--; if (!s.deck || !swift(s.deck)) s.nextLaunch = w.t + (helo ? 25 : prop(s) ? 14 : 11);
-  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: q && q.h > 2 ? base + q.h : helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: q && q.h > 2 ? q.v + s.spd : helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance * (1 + (tanked(t, f.load.role) ? extra(t) : 0)), tanks: tanked(t, f.load.role) || undefined, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0, men: f.lift ? seats(f.lift, slot) : undefined });
+  w.planes.push({ uid: w.uid++, kind: 'plane', side: s.side, x: p.x, y: p.y, z: q && (q.h > 2 || q.h < -2) ? base + q.h - s.depth : helo ? 10 : 18, hdg: wrap(s.hdg - (q ? q.r : 0)), v: q && (q.h > 2 || q.h < -2) ? q.v + s.spd : helo ? 5 : prop(s) ? 45 : 75, vz: 0, hp: t.hp, rcs: t.rcs, dead: false, type: t, flight: f, slot, fuel: t.endurance * (1 + (tanked(t, f.load.role) ? extra(t) : 0)), tanks: tanked(t, f.load.role) || undefined, stores: f.load.stores.map((q) => ({ ...q })), mode: 'climb', until: w.t + (helo ? 6 : 14), gx: 0, gy: 0, gz: 0, gv: 0, dip: false, passes: 0, ammo: t.kind === 'jet' ? 8 : 18, buoys: t.buoys ?? 0, gas: f.load.role === 'tanker' ? GIVE[t.id] ?? 0 : 0, men: f.lift ? seats(f.lift, slot) : undefined });
   w.events.push({ k: 'takeoff', x: p.x, y: p.y, jet: t.kind === 'jet' });
 }
 

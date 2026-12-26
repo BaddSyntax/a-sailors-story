@@ -5,7 +5,7 @@ import type { ShipModel } from '../render/shipmodel.ts';
 import { plane, planeMaterial } from '../render/planes.ts';
 import { Movers } from '../render/movers.ts';
 import { launch, recall } from '../sim/air.ts';
-import { specOf, free0 } from '../sim/deck.ts';
+import { specOf, free0, railed } from '../sim/deck.ts';
 import { GEAR } from '../sim/floatgear.ts';
 import { AMPH } from '../sim/landing.ts';
 import { SHIPS } from '../sim/ships.ts';
@@ -58,7 +58,7 @@ export class DeckShow {
       if (p.mode === 'land' && d > 900 && !this.near.has(p.uid)) { this.near.add(p.uid); const q = w.toWorld(s, -1500 - this.near.size % 4 * 250, 0); p.x = q.x; p.y = q.y; p.z = 120; p.hdg = s.hdg; p.v = Math.min(p.v, p.type.cruise * 0.6); }
       if (d > 900) continue; seen.add(p.uid); let v = this.pool.get(p.uid);
       if (!v) { const id = p.type.id, g = new THREE.Group(); const c = this.m.c, skin = skinFor(id, c); let q = this.geo.get(skin); if (!q) this.geo.set(skin, (q = plane(skin, 'flying').build())); const b = new THREE.Mesh(q, this.mat); b.castShadow = true; g.add(b); this.root.add(g); this.pool.set(p.uid, (v = { g, mv: new Movers(skin, g, this.mat) })); }
-      v.g.position.set(dx * sh + dy * ch, -dx * ch + dy * sh, Math.max(p.z, floor)); v.g.rotation.set(0, 0, s.hdg - p.hdg); v.mv.turn(dt * 2);
+      v.g.position.set(dx * sh + dy * ch, -dx * ch + dy * sh, Math.max(p.z, railed(s.deck?.spec, p.type.id) ? 3 : floor)); v.g.rotation.set(0, 0, s.hdg - p.hdg); v.mv.turn(dt * 2);
     }
     for (const [k, v] of this.pool) if (!seen.has(k)) { this.root.remove(v.g); this.pool.delete(k); }
   }

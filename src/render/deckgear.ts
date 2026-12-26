@@ -20,6 +20,8 @@ export function man(g: Geo, x: number, y: number, z: number, col: V3, sits = fal
   const leg = hex(0x3c4046), skin = hex(0xb98f72), h = sits ? 0 : 0.82; if (sits) for (const s of [1, -1]) g.box(x + 0.22, y + s * 0.1, z, 0.5, 0.15, 0.16, leg, leg, K.CANVAS); else for (const s of [1, -1]) g.tube([x + s * 0.16, y + s * 0.09, z], [x, y + s * 0.09, z + h], 0.07, 0.09, leg, 5, K.CANVAS);
   const t = push ? 0.22 : 0; g.tube([x, y, z + h], [x + t, y, z + h + 0.58], 0.17, 0.19, col, 7, K.CANVAS); for (const s of [1, -1]) g.tube([x + t, y + s * 0.2, z + h + 0.5], push ? [x + t + 0.5, y + s * 0.18, z + h + 0.52] : [x + 0.2, y + s * 0.24, z + h + (sits ? 0.2 : 0.02)], 0.06, 0.05, col, 5, K.CANVAS); g.tube([x + t, y, z + h + 0.6], [x + t + 0.02, y, z + h + 0.84], 0.11, 0.1, skin, 7, K.CANVAS); g.tube([x + t, y, z + h + 0.73], [x + t, y, z + h + 0.9], 0.135, 0.09, col, 7, K.CANVAS);
 }
+/** Shutter across the mouth of a tunnel, one metre by one, to be stretched. */
+export function gate(): Geo { const g = new Geo(), S = hex(0x5b6b7d); g.box(0, 0, 0, 0.4, 1, 1, S, S); for (const z of [0.18, 0.4, 0.62, 0.84]) g.box(0.24, 0, z, 0.12, 1, 0.03, shade(S, 0.7)); return g; }
 /** Blast deflector lying flat behind its hinge, which is the origin. Turned up about y. */
 export function deflector(): Geo {
   const g = new Geo(), n = 6, w = JBD.w / n; for (let i = 0; i < n; i++) { const y = -JBD.w / 2 + w * (i + 0.5); g.box(-JBD.l / 2, y, -0.1, JBD.l, w - 0.08, 0.12, shade(GREY, 0.8), GREY, K.DECK); for (const k of [0.3, 0.6]) g.box(-JBD.l * k, y, 0.02, 0.05, w - 0.3, 0.012, DK, DK, K.CANVAS); g.box(-JBD.l + 0.12, y, 0.02, 0.24, w - 0.1, 0.012, hex(0xb7a03a), hex(0xb7a03a), K.CANVAS); }
