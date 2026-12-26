@@ -1,3 +1,5 @@
+import { allIn, ramped, toHelo, type Stick } from './boarding.ts';
+import { seats } from './ashore.ts';
 import type { Ship, World } from './world.ts';
 import { DT } from './world.ts';
 import { PLANES } from './planedefs.ts';
@@ -38,7 +40,7 @@ type St = 'spot' | 'move' | 'wait' | 'hangar' | 'lift' | 'spread' | 'ready' | 'r
 export interface DeckPlane {
   id: number; type: string; x: number; y: number; r: number; /** 0 flight deck, 1 hangar */ low: number; /** height above the deck */ h: number; v: number; st: St; goal: 'spot' | 'launch' | 'lift' | 'hangar'; plan: Plan | null; /** waiting since, and when to look for a way again */ since: number; retry: number; until: number;
   /** parking place on the deck, or hangar slot of an escort */ spot: number; slot: number; /** place in the hangar that is kept for it */ bed?: { x: number; y: number }; /** nose down on a launcher, radians */ tilt?: number; /** no room in the hangar that can be seen: on a lower one, or taken apart */ hid?: boolean; track: number; lift: number; flight: number; busy: number; folded: boolean; alert: boolean; running: boolean; seq: number;
-  /** place in the landing area it was called from, and when it last found no way out of it */ was?: number; shy?: number; /** engines at full power */ full: boolean; /** wire caught, from the stern */ wire: number; /** first touch, on landing */ touch: number; /** missed the wires: the aircraft in the air it goes back to being */ bolt: number; /** wanted below, since */ away: number; /** what the last search looked for in vain */ fail: '' | 'launch' | 'spot' | 'lift'; /** when it last looked, and what for in vain with the deck as it was */ tried: number; vain: string[];
+  /** place in the landing area it was called from, and when it last found no way out of it */ was?: number; shy?: number; /** men going aboard */ stick?: Stick; /** engines at full power */ full: boolean; /** wire caught, from the stern */ wire: number; /** first touch, on landing */ touch: number; /** missed the wires: the aircraft in the air it goes back to being */ bolt: number; /** wanted below, since */ away: number; /** what the last search looked for in vain */ fail: '' | 'launch' | 'spot' | 'lift'; /** when it last looked, and what for in vain with the deck as it was */ tried: number; vain: string[];
 }
 /** A tow tractor. come: on its way to an aircraft; on: hooked to its nose gear */
 export interface Tug { x: number; y: number; r: number; plan: Plan | null; job: number; st: 'idle' | 'come' | 'on'; until: number; retry: number; since: number; home: number; /** has moved its aircraft */ done: boolean; /** looked for a way home in vain this often */ miss: number }
@@ -142,7 +144,7 @@ export function newDeck(id: string, air: [string, number][] | undefined): Deck |
 }
 
 /** Does this type start from a launcher of its own and nowhere else? */
-export const railed = (s: DeckSpec | undefined, type: string) => s?.rails?.find((q) => q.t === type);
+export const railed = (s: DeckSpec | undefined, type: string) => s?.rails?.find((q) => q.t === type || (q.first === type && !!s.hangar.nest));
 /** Where an aircraft stands `u` metres along a launcher. */
 function railPose(p: DeckPlane, q: Rail, u: number) { const h = (v: number) => q.z - q.drop * (Math.max(0, v) / q.l) ** 1.8, a = h(u + 5), b = h(u - 5); p.x = q.x + Math.cos(q.r) * u; p.y = q.y + Math.sin(q.r) * u; p.r = q.r; p.h = q.drop ? Math.max((a + b) / 2, h(u)) : q.z; p.tilt = Math.atan2(b - a, 10); }
 /** Brings one up from below on to launcher i. */
@@ -415,10 +417,14 @@ const rolling = (d: Deck, p: DeckPlane) => !isHelo(p) && (!jumps(d, p.type) || p
 const walled = (d: Deck, p: DeckPlane, k: number) => { const t = d.spec.launch[k], f = foot(p.type, true), l = d.planes.filter((q) => q !== p && q.st === 'spot' && !q.plan && q.low < 0.5); for (let e = 0; e < t.run; e += 2.5) { const x = t.x + Math.cos(t.r) * e, y = t.y + Math.sin(t.r) * e; if (l.some((q) => meets(f, x, y, t.r, foot(q.type, !q.folded), q.x, q.y, q.r, GAP))) return true; } return false; };
 /** Is somebody on the way up by a lift in the middle of this run, who will want to get out there? */
 const comes = (d: Deck, p: DeckPlane, k: number) => { const t = d.spec.launch[k], m = t.run / 2; return d.planes.some((o) => o !== p && o.flight >= 0 && o.lift >= 0 && o.goal !== 'hangar' && d.lifts[o.lift]?.who === o.id && (o.st === 'lift' || o.st === 'wait' || (o.st === 'move' && o.low > 0.5)) && (() => { const q = d.spec.lifts[o.lift]; return meets(box(m, 6), t.x + Math.cos(t.r) * m, t.y + Math.sin(t.r) * m, t.r, box(q.l / 2, q.w / 2), q.x, q.y, 0); })()); };
+/** Where men come out on deck: the side of the island next to the helicopter, the door of a hangar on deck, or the nearest lift. */
+function exit(d: Deck, p: DeckPlane): [number, number] {
+  const back = ramped(p.type) ? PLANES[p.type].len * 0.5 + 4 : 0, x = p.x - Math.cos(p.r) * back, y = p.y - Math.sin(p.r) * back, l = (d.spec.walls ?? []).map((q): [number, number] => [clamp(x, q.x - q.l / 2 + 1, q.x + q.l / 2 - 1), y > q.y ? q.y + q.w / 2 : q.y - q.w / 2]); if (!l.length) for (const q of d.spec.lifts) l.push([q.door ?? q.x, q.y]); return l.sort((a, b) => Math.hypot(a[0] - x, a[1] - y) - Math.hypot(b[0] - x, b[1] - y))[0] ?? [x + 12, 0];
+}
 function toLaunch(w: World, d: Deck, p: DeckPlane, landing: boolean, f: Flight | null = null): boolean {
   const mine = () => { if (f) { p.flight = f.id; p.alert = false; } };
   /* one of the packed helicopters rolls out to a landing spot first */ if (isHelo(p) && p.spot >= STORE) { const k = freeSpots(d, p).filter((i) => clear(d, p, foot(p.type, true), spotAt(d, i).x, spotAt(d, i).y, spotAt(d, i).r, w.t)); if (!k.length || d.planes.some((q) => q !== p && isHelo(q) && (q.goal === 'spot' || q.goal === 'lift') && (q.st === 'wait' || q.st === 'move'))) return false; hold(w, p, 'spot'); p.spot = k[0]; return true; }
-  if (isHelo(p)) { if (!clear(d, p, foot(p.type, true), p.x, p.y, p.r, w.t)) return false; p.st = 'spread'; p.goal = 'launch'; p.until = w.t + 16; p.folded = false; p.running = true; mine(); return true; }
+  if (isHelo(p)) { if (!clear(d, p, foot(p.type, true), p.x, p.y, p.r, w.t)) return false; p.st = 'spread'; p.goal = 'launch'; p.until = w.t + 16; p.folded = false; p.running = true; mine(); p.stick = undefined; if (f?.lift && !f.lift.para) { const n = d.planes.filter((q) => q !== p && q.flight === f.id).length; p.stick = { n: Math.round(seats(f.lift, f.size - f.left + n)), t0: w.t + 4, way: toHelo(exit(d, p), p.x, p.y, p.r, p.type, PLANES[p.type].len) }; p.until = Math.max(p.until, p.stick.t0 + allIn(p.stick) + 2); } return true; }
   /* no room to turn round where it stands: after two minutes in vain it may be pushed back or sideways out of its place */ const back = !!f && d.tugs.length > 3 && !d.spec.fwd && w.t - f.t0 - (f.prep ?? 0) > 120 && Math.floor(w.t / 5) % 2 === 0;
   const v = jumps(d, p.type); return ask(w, d, p, 'launch', () => tracks(d, p.type, landing).map((k): Aim => { const t: { x: number; y: number; r: number } = v && k < 100 ? d.spec.pads![k] : d.spec.launch[k % 100]; return { x: t.x, y: t.y, r: t.r, o: { power: !back, wideEnd: true, shove: back }, ok: () => (!f || f.left > 0) && tracks(d, p.type, d.landing).includes(k) && !(!v && d.spec.launch[k].cat && walled(d, p, k)) && !(!v && comes(d, p, k)), go: (q) => { mine(); p.spot = -1; p.track = k; p.goal = 'launch'; p.running = true; if (v) d.sent++; start(d, p, q); } }; }));
 }

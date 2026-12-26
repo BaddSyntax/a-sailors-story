@@ -49,7 +49,8 @@ export function testDrive(id: string, seed: number): Setup {
   };
   const start = rng.next() * 360; let subs = 0;
   // The island lies ahead to one side, its beach towards the ship: near enough for her guns to reach the airfield, far enough not to be in the way.
-  const way = (rng.next() < 0.5 ? 40 : -40) * DEG, off = clamp(near * 0.4, 5500, 9000), beach: ZoneDef = { x: Math.sin(way) * off, y: Math.cos(way) * off, hdg: way, w: 4600, isle: 3400, side: 0, name: 'Practice Island', drill: me.year }, zone = newZone(beach), help = lander(me), by = help && fromShore(zone, way > 0 ? -1500 : 1500, 4300);
+  // A ship that carries troops lies close in: with doors in the bow right in front of the beach, else a short run off it.
+  const amph = AMPH[id], bow = amph?.dock?.at === 'bow', side0 = rng.next() < 0.5 ? 40 : -40, way = bow ? 0 : side0 * DEG, ZW = 4600, lie = bow ? me.L / 2 + 220 + (amph.dock!.run ?? 0) : 1400, off = amph ? lie - clearOf(newZone({ x: 0, y: 0, hdg: way, w: ZW, isle: 3400, side: 0 }), -Math.sin(way) * 4000, -Math.cos(way) * 4000) + 4000 : clamp(near * 0.4, 5500, 9000), beach: ZoneDef = { x: Math.sin(way) * off, y: Math.cos(way) * off, hdg: way, w: ZW, isle: 3400, side: 0, name: 'Practice Island', drill: me.year }, zone = newZone(beach), help = lander(me), by = help && fromShore(zone, way > 0 ? -1500 : 1500, 4300);
   MIX.forEach((types, i) => {
     const c = find(types); if (!c) return; used.add(c.id);
     // The golden angle spreads them round the compass. The last three lie far off if the ship has missiles to reach them.

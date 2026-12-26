@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { testDrive } from '../sim/testdrive.ts';
 import { World } from '../sim/world.ts';
 import { SHIPS } from '../sim/ships.ts';
-import { clearOf, newZone } from '../sim/landing.ts';
+import { AMPH, clearOf, landTroops, newZone } from '../sim/landing.ts';
 import { WORKS, callFire, meansOf, sendTroops } from '../sim/ashore.ts';
 import { parked } from '../sim/airfield.ts';
 
@@ -26,6 +26,9 @@ test('she starts stopped, and the targets lie still and never fire at her', () =
     if (id !== 'nimitz') { assert.ok(me.shots > 0, `${id} fired nothing`); const all = [...me.foes.values()].reduce((a, q) => a + q.fired, 0); assert.ok(all > 0); assert.ok(w.strikes.some((k) => k.by === 0), `${id} hit nothing in fifteen minutes`); }
   }
 });
+test('landing ships start close to the beach, old target ships with it leave them alone, and the first men are soon ashore', () => {
+  for (const id of ['ropucha', 'austin', 'miura']) { const w = new World(testDrive(id, 5)), s = w.ships[0], z = w.zones[0]; assert.ok(clearOf(z, s.x, s.y) < 1600, `${id}: too far out`); assert.equal(landTroops(w, s, z.x, z.y), null); for (let i = 0; i < 7200; i++) w.step(); assert.equal(s.hp, s.maxHp, `${id}: shot at`); assert.ok(z.ashore[0] > 0, `${id}: nobody ashore`); }
+});
 test('on automatic, only the chosen target is engaged, and nothing at all without one', () => {
   const w = new World(testDrive('iowa', 3)), me = w.ships[0], t = near(w); me.bats.forEach((b) => (b.auto = true)); me.targetId = -1;
   for (let i = 0; i < 600; i++) w.step(); assert.equal(me.shots, 0, 'fired without a target'); assert.equal(w.planes.length, w.flights.reduce((a, f) => a + f.size, 0), 'shot at an aircraft nobody chose');
@@ -45,7 +48,7 @@ test('every ship since the 1920s has aircraft to practise on, and they keep circ
 
 test('off every ship lies an island to attack, clear of the targets, with nobody on it who flies or fires at ships', () => {
   const Z = new Map<string, number>(); for (const id of Object.keys(SHIPS)) {
-    const s = testDrive(id, 3), z = newZone(s.beach!); for (const q of s.ships) assert.ok(clearOf(z, q.x, q.y) > (q.depth ? 2800 : 900), `${id}: ${q.cls} too close to the island`);
+    const s = testDrive(id, 3), z = newZone(s.beach!); for (const q of s.ships) assert.ok(clearOf(z, q.x, q.y) > (q === s.ships[0] && AMPH[id] ? SHIPS[id].L / 2 + 90 : q.depth ? 2800 : 900), `${id}: ${q.cls} too close to the island`);
     assert.equal(!!s.strip, SHIPS[id].year >= 1914, `${id}: airfield`); assert.ok(s.ships.filter((q) => q.side === 0).length <= 2); if (s.strip) Z.set(s.strip.nation, 1);
   }
   assert.ok(Z.size > 4, 'the same air force everywhere');

@@ -74,7 +74,7 @@ export class Showroom {
   private rough() { this.now = !this.look3.water ? null : this.way && this.land && this.way.force > 2 ? seaway(2, this.way.dir) : this.way; this.pool.way(this.now); this.pool.deck(null); if (this.m) { this.m.u.uWash.value.z = 0; if (!this.range?.damaged) { this.m.body.rotation.set(0, 0, 0); if (!this.land) this.m.root.position.z = 0; } if (this.air) { this.air.root.position.z = 0; this.air.root.rotation.set(0, 0, 0); } } }
   /** Move the ship on her sea and let the flags fly. A damaged one already lies as the test range has put her, and the sea lifts her from there. */
   /** What she is making for: all she has, unless landing craft are in the water. */
-  private get best() { const c = this.m!.c; if (this.rig && this.aloft) return Math.max(0, sailing(this.rig, 0)); if (this.line?.out && !this.land?.busy) return this.line.kind === 'dip' ? 0 : Math.min(c.speed, c.tow!.max * 0.8) * 0.5144; return this.land?.busy ? LandShow.SPEED : (this.kts >= 0 ? this.kts : this.down ? c.subSpeed ?? c.speed : c.speed) * 0.5144; }
+  private get best() { const c = this.m!.c; if (this.rig && this.aloft) return Math.max(0, sailing(this.rig, 0)); /* she lies still off the beach */ if (this.land && !this.down && !this.deep) return 0; if (this.line?.out) return this.line.kind === 'dip' ? 0 : Math.min(c.speed, c.tow!.max * 0.8) * 0.5144; return (this.kts >= 0 ? this.kts : this.down ? c.subSpeed ?? c.speed : c.speed) * 0.5144; }
   /** how far she is under, and how far she means to go, m */ private deep = 0; private down = 0;
   /** Deep enough to cover the highest thing on her. The eye goes along with her. */
   dive(on: boolean) {
@@ -207,7 +207,7 @@ export class Showroom {
   /** Slide the model under the pointer. */
   pan(dx: number, dy: number) {
     this.idle = 0; this.goal = null; const e = this.cam.matrixWorld.elements, k = this.wpp, d = this.dim; this.at.x -= (e[0] * dx - e[4] * dy) * k; this.at.y -= (e[1] * dx - e[5] * dy) * k; this.at.z -= (e[2] * dx - e[6] * dy) * k;
-    this.at.set(Math.max(-d.L * 0.55, Math.min(d.L * 0.55, this.at.x)), Math.max(-d.B, Math.min(d.B, this.at.y)), Math.max(-d.B, Math.min(d.top * 1.1, this.at.z)));
+    /* as far as the beach, where there is one */ const far = this.land ? 520 : 0, side = this.land ? 300 : 0; this.at.set(Math.max(-d.L * 0.55 - far, Math.min(d.L * 0.55 + far, this.at.x)), Math.max(-d.B - side, Math.min(d.B + side, this.at.y)), Math.max(-d.B, Math.min(d.top * 1.1, this.at.z)));
   }
   /** Zoom by a factor, keeping what is under (px, py) where it is. */
   zoomBy(f: number, px = this.mid[0], py = this.mid[1]) { const z = Math.max(0.08, Math.min(40, this.zoom * f)), k = 1 - z / this.zoom, dx = (px - this.mid[0]) * k, dy = (py - this.mid[1]) * k; this.zoom = z; this.pan(dx, dy); }

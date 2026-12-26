@@ -88,7 +88,7 @@ export function autoSam(w: World, s: Ship) {
 
 /** With nothing in the air and no anti-ship missiles left, a ship may send anti-aircraft missiles at an enemy in sight, but keeps half of them. */
 function pinch(w: World, s: Ship, bi: number, mw: Missile) {
-  const b = s.bats[bi], reach = surfaceReach(mw); b.targetId = -1; b.aim = null; if (!reach || s.tight || s.cls.mounts.some((d, i) => { const q = WEAPONS[d.w]; return q.kind === 'msl' && q.role === 'ssm' && s.mounts[i].hp > 0 && s.mounts[i].ammo > 0; }) || [...w.airTracks[s.side].values()].some((c) => { const o = w.air(c.uid); return c.live && o && o.side !== s.side; })) return;
+  const b = s.bats[bi], reach = surfaceReach(mw); b.targetId = -1; b.aim = null; if (!reach || /* a target of a test drive only defends itself */ s.target || s.tight || s.cls.mounts.some((d, i) => { const q = WEAPONS[d.w]; return q.kind === 'msl' && q.role === 'ssm' && s.mounts[i].hp > 0 && s.mounts[i].ammo > 0; }) || [...w.airTracks[s.side].values()].some((c) => { const o = w.air(c.uid); return c.live && o && o.side !== s.side; })) return;
   const left = s.cls.batteries[bi].mounts.reduce((a, i) => a + s.mounts[i].ammo, 0), all = s.cls.batteries[bi].mounts.reduce((a, i) => a + (s.cls.mounts[i].rounds ?? mw.rounds), 0); if (left <= all / 2) return; let best = -1, bd = Math.min(reach, 30000);
   for (const c of w.contacts[s.side].values()) { const o = w.ships[c.id]; if (o.sunk || o.out || o.depth > 1 || (!s.ai && c.id !== s.targetId) || !knows(s, c) || w.t - c.t > 25 || w.t - c.firstT < 15 || o.cls.full < 150 || inFlight(w, s.side, o.id, false, c.x, c.y) >= 2) continue; const d = Math.hypot(c.x - s.x, c.y - s.y); if (d > mw.min && d < bd) { bd = d; best = c.id; } }
   if (best >= 0) { b.targetId = best; b.salvo = 1; }
