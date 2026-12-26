@@ -13,11 +13,14 @@ export const radarHorizon = (h: number) => 4120 * Math.sqrt(Math.max(0, h));
 
 /** Radar working and switched on. */
 export const radarUp = (s: Ship) => s.radarOk && s.radarOn && !s.sunk;
+/** Only the island of a big ship is out of the water: a small target, but her radar works. */
+export const islandUp = (s: Ship) => !!s.cls.semi && s.depth > 1 && s.depth < s.cls.top - 8;
 /** Range at which a ship's warning receivers pick up another ship's radar: well beyond the range of the radar itself. */
 export const esmRange = (w: World, s: Ship, o: Ship) => (s.cls.year < 1950 || s.depth > 1 || o.depth > 1 || !(radarUp(o) || jamming(w, o)) || !(s.cls.ecm || s.cls.maxDepth) ? 0 : 1.2 * (radarHorizon(s.cls.top) + radarHorizon(o.cls.top)));
 
-export const eyeHeight = (s: Ship) => (s.depth > 1 ? (s.depth < 14 ? 1 : 0) : s.cls.eye);
-export const topHeight = (s: Ship) => (s.depth > 1 ? (s.depth < 14 ? 0.8 : 0) : s.cls.top);
+/** Height above the water of something this high on her: a big ship that dives keeps her island out for a long way, a boat only a mast. */
+export const eyeHeight = (s: Ship) => (s.cls.semi ? Math.max(0, s.cls.eye - s.depth) : s.depth > 1 ? (s.depth < 14 ? 1 : 0) : s.cls.eye);
+export const topHeight = (s: Ship) => (s.cls.semi ? Math.max(0, s.cls.top - s.depth) : s.depth > 1 ? (s.depth < 14 ? 0.8 : 0) : s.cls.top);
 
 /** Total smoke opacity along a line of sight. */
 export function smokeBetween(w: World, ax: number, ay: number, bx: number, by: number) {
@@ -66,6 +69,7 @@ export function visualRange(w: World, s: Ship, o: Ship) {
   const eye = eyeHeight(s), top = topHeight(o);
   if (!eye || !top) return 0;
   const geo = horizon(eye) + horizon(top);
+  if (o.depth > 1 && islandUp(o)) return Math.min(geo, w.weather.vis * 0.35 * Math.max(0.1, w.light));
   if (o.depth > 1) return Math.min(geo, (snorting(o) ? 3000 : 1700) * w.light * Math.max(0.15, 1 - w.weather.wind * 0.12)); // a periscope and its feather, or a snorkel and its exhaust
   const size = Math.sqrt(o.cls.L / 250), day = w.weather.vis * Math.sqrt(size) * (o.cls.type === 'SS' ? 0.6 : 1), dusk = clamp((w.light - 0.27) / 0.6, 0, 1); if (dusk >= 1) return Math.min(geo, day);
   const dark = Math.min(day, nightRange(w, s, o)); return Math.min(geo, Math.max(dark + (day - dark) * dusk * dusk, Math.min(glareRange(w, o), w.weather.vis * 1.4)));
@@ -80,12 +84,12 @@ const blindFire = (s: Ship) => radarUp(s) && s.cls.radar.some((r) => r.fc);
 export const sighted = (w: World, s: Ship, c: Contact) => s.cls.year >= 1950 || w.t - (c.eyes[s.id] ?? -999) < 20;
 
 export function radarRange(w: World, s: Ship, o: Ship) {
-  if (!radarUp(s) || s.depth > 1 || (o.depth > 1 && !snorting(o))) return 0;
-  if (o.depth > 1) return s.cls.year < 1943 ? 0 : (s.cls.year > 1950 ? 9000 : 3500) * clamp(1.2 - w.weather.wind * 0.18, 0, 1); // the head of a snorkel, lost among the waves in any sea
+  if (!radarUp(s) || (s.depth > 1 && !islandUp(s)) || (o.depth > 1 && !snorting(o) && !islandUp(o))) return 0;
+  if (o.depth > 1 && !islandUp(o)) return s.cls.year < 1943 ? 0 : (s.cls.year > 1950 ? 9000 : 3500) * clamp(1.2 - w.weather.wind * 0.18, 0, 1); // the head of a snorkel, lost among the waves in any sea
   let best = 0; const jam = s.cls.year > 1950 ? clearRadar(w, s.side, s.x, s.y) : 1;
   for (const r of s.cls.radar) {
     const clutter = 1 - w.weather.rain * 0.2 - Math.max(0, w.weather.wind - 4) * (o.cls.full < 5000 ? 0.06 : 0.015);
-    best = Math.max(best, Math.min(r.range * 1000 * clamp(Math.pow(o.cls.full / 45000, 0.22), 0.25, 1.05) * clutter * jam, radarHorizon(r.h) + radarHorizon(o.cls.top)));
+    best = Math.max(best, Math.min(r.range * 1000 * clamp(Math.pow((islandUp(o) ? 1500 : o.cls.full) / 45000, 0.22), 0.25, 1.05) * clutter * jam, radarHorizon(Math.max(1, r.h - s.depth)) + radarHorizon(topHeight(o))));
   }
   return best;
 }
@@ -122,8 +126,8 @@ function updateAir(w: World) {
     const map = w.airTracks[side]; for (const c of map.values()) c.live = false;
     for (const o of all) {
       if (o.side === side || o.dead || o.z < 0) continue; let src: 'visual' | 'radar' | null = null; const big = Math.pow(o.rcs / 3, 0.25), vis = Math.min(w.weather.vis, 18000 * Math.pow(o.rcs / 8, 0.3)) * Math.max(0.06, w.light);
-      for (const s of w.ships) { if (s.side !== side || s.sunk || s.depth > 1) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(s.cls.eye) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (radarUp(s) && d < airRadar(s) * 1000 * big * (o.kind === 'plane' ? jam[s.id] : 1) && d < airHorizon(s.cls.top, o)) src = 'radar'; }
-      if (!src) for (const p of w.planes) { if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(vis, 9000)) { src = 'visual'; break; } if (p.type.radar && (p.type.job === 'Airborne early warning' || p.type.job.includes('ighter')) && d < p.type.radar * big * (o.z < 200 ? 0.6 : 1) && d < airHorizon(p.z, o)) { src = 'radar'; break; } }
+      for (const s of w.ships) { if (s.side !== side || s.sunk || (s.depth > 1 && !islandUp(s))) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < vis && d < horizon(eyeHeight(s)) + horizon(Math.max(1, o.z))) { src = 'visual'; break; } if (radarUp(s) && d < airRadar(s) * 1000 * big * (o.kind === 'plane' ? jam[s.id] : 1) && d < airHorizon(topHeight(s), o)) src = 'radar'; }
+      if (!src) for (const p of w.planes) { if (p.side !== side || p.dead || p.z < 0) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); if (d < Math.min(vis, 9000)) { src = 'visual'; break; } if (p.type.radar && (p.type.job === 'Airborne early warning' || p.type.job.includes('ighter')) && d < p.type.radar * big * (o.z < 200 ? 0.6 : 1) && d < airHorizon(p.z, o)) { src = 'radar'; break; } }
       if (!src && w.strip?.side === side) { const d = Math.hypot(o.x - w.strip.x, o.y - w.strip.y); if (d < vis || (w.strip.flag.year >= 1942 && d < Math.min(120000, airHorizon(45, o)))) src = d < vis ? 'visual' : 'radar'; }
       const old = map.get(o.uid); if (!src) { if (old && w.t - old.t > 20) map.delete(o.uid); continue; } if (!old && o.kind === 'msl' && w.t > 1 && (o as MslRun).w.role !== 'sam' && (o as MslRun).w.role !== 'aam') vampire(w, side, o); map.set(o.uid, { uid: o.uid, t: w.t, firstT: old?.firstT ?? w.t, src, live: true });
     }
@@ -132,7 +136,7 @@ function updateAir(w: World) {
 }
 /** Range at which an aircraft finds a ship, by eye or by radar. */
 function planeSees(w: World, p: World['planes'][number], o: Ship): 'visual' | 'radar' | null {
-  const d = Math.hypot(o.x - p.x, o.y - p.y), size = Math.sqrt(o.cls.L / 250), low = Math.max(20, p.z); if (o.depth > 14) return null;
+  const d = Math.hypot(o.x - p.x, o.y - p.y), size = Math.sqrt(o.cls.L / 250), low = Math.max(20, p.z); if (islandUp(o)) return d < Math.min(horizon(low) + horizon(topHeight(o)), w.weather.vis * 0.7 * Math.max(0.08, w.light)) ? 'visual' : p.type.radar && d < Math.min(p.type.radar * 0.5, horizon(low) + horizon(topHeight(o))) ? 'radar' : null; if (o.depth > 14) return null;
   if (o.depth > 1) return d < (snorting(o) ? 4000 : 1800) * w.light && p.z < 1500 ? 'visual' : snorting(o) && p.type.radar && d < Math.min(p.type.radar * 0.1, 12000) * clamp(1.2 - w.weather.wind * 0.18, 0, 1) ? 'radar' : null; if (d > horizon(low) + horizon(o.cls.top)) return null;
   if (d < Math.min(w.weather.vis, 34000 * size) * Math.max(0.08, Math.pow(w.light, 0.8)) * (w.weather.cloud > 0.8 && p.z > 2000 ? 0.7 : 1)) return 'visual'; return p.type.radar && d < p.type.radar * clamp(Math.pow(o.cls.full / 8000, 0.25), 0.2, 1.3) ? 'radar' : null;
 }
@@ -165,7 +169,7 @@ export function updateContacts(w: World) {
       if (w.strip?.side === side && o.depth < 1 && !src) { const q = coastWatch(w, w.strip, o.x, o.y, o.cls.top); if (q) { src = q; err = 150; link = true; } }
       if (!src) for (const s of w.ships) { if (s.side !== side || s.sunk) continue; const d = Math.hypot(o.x - s.x, o.y - s.y); if (d < esmRange(w, s, o)) { own.push(s.id); link ||= linked(s); src = 'esm'; err = Math.min(err, 300 + d * 0.05); } }
       for (const p of w.planes) {
-        if (p.side !== side || p.dead) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { link = true; if (q === 'visual' && p.flight.home >= 0) eyes[p.flight.home] = w.t; if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
+        if (p.side !== side || p.dead || p.z < 0) continue; const d = Math.hypot(o.x - p.x, o.y - p.y); const q = planeSees(w, p, o); if (q) { link = true; if (q === 'visual' && p.flight.home >= 0) eyes[p.flight.home] = w.t; if (src !== 'visual') src = q; if (err > 1000) err = 1e9; err = Math.min(err, q === 'visual' ? d * 0.006 + 20 : d * 0.004 + 60); if (q === 'visual' && err < 60) break; continue; }
         if (p.dip && p.type.sonar && o.depth > 2 && d < dipRange(p, o)) { link = true; src ??= 'sonar'; err = Math.min(err, 40 + d * 0.02); }
       }
       if (o.depth > 2) for (const b of w.buoys) { const d = Math.hypot(o.x - b.x, o.y - b.y); if (b.side === side && w.t - b.t0 > 20 && d < b.range * Math.min(1.4, Math.sqrt(shipNoise(o)) + 0.25)) { b.heard = { id: o.id, t: w.t, d }; if (src && src !== 'sonar') continue; link = true; src = 'sonar'; err = Math.min(err, 80 + d * 0.04); } }

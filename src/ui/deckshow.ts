@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import type { ShipModel } from '../render/shipmodel.ts';
 import { plane, planeMaterial } from '../render/planes.ts';
 import { Movers } from '../render/movers.ts';
-import { launch, recall } from '../sim/air.ts';
-import { specOf, free0, railed } from '../sim/deck.ts';
+import { deckState, launch, recall } from '../sim/air.ts';
+import { specOf, free0, newDeck, railed } from '../sim/deck.ts';
 import { GEAR } from '../sim/floatgear.ts';
 import { AMPH, clearOf, fromShore } from '../sim/landing.ts';
 import { LIFT, flyTroops } from '../sim/ashore.ts';
@@ -24,6 +24,8 @@ export class DeckShow {
     this.m = m; if (m.deck) m.deck.stocked = true; const c = m.c; this.w = new World({ title: '', seed: 7, hour: 12, moon: 0.5, weather: makeWeather('clear', 4, Math.PI), depth: 4000, ships: [{ cls: c.id, side: 0, x: 0, y: 0, hdg: 0, ai: false, speed: c.id in AMPH ? 0 : specOf(c.id) ? c.speed * 0.9 : c.speed * 0.4 }], beach: c.id in AMPH ? shoreOf(c) : undefined }); if (this.w.ground) { const z = this.w.zones[0]; this.at = fromShore(z, -z.w * 0.3, -70); quiet(this.w, -z.w * 0.3, 210); this.shore = new Shore(z, false); this.root.add(this.shore.root); this.hold = this.w.ships[0].landing!.hold; /* she stays where she is */ this.w.ships[0].std.wind = false; } const d = this.w.ships[0].deck; if (d && !d.spec.small) d.rota = d.tugs.length ? 40 : 55;
   }
   get speed() { return this.w.ships[0].spd; }
+  /** how far down she is on show, m. Everybody goes below first; when she is up again the deck is as it was */ private deep = 0;
+  set under(m: number) { const s = this.w.ships[0]; if (s.deck && this.deep > 0.4 && m <= 0.4) { this.w.planes.length = 0; this.w.flights.length = 0; for (const g of s.air) { g.ready += g.turn.length; g.turn.length = 0; } for (const [t, n] of this.m.c.air!) { const g = s.air.find((q) => q.type === t); if (g) g.ready = n; } s.deck = newDeck(s.cls.id, s.cls.air); } this.deep = m; }
   /** where the troops land that go by air, off a landing ship */ private at: { x: number; y: number } | null = null; private shore: Shore | null = null; private hold = 0;
   /** Is this flight still on its way to land men, or doing so? */
   private lifting(f: Flight) { return !!f.lift && f.phase !== 'home' && (f.left > 0 || this.w.planes.some((p) => p.flight === f && !p.dead && p.mode !== 'land')); }
@@ -41,7 +43,7 @@ export class DeckShow {
   private crowd() {
     const w = this.w, s = w.ships[0], d = s.deck!; for (const g of s.air) g.turn = g.turn.map((q) => Math.min(q, w.t + 25)); for (const p of d.planes) p.busy = Math.min(p.busy, w.t + 25);
     /* home again as soon as the last of them is off, as long as not too many circle overhead */ const down = w.planes.filter((p) => !p.dead && p.mode === 'land').length; let room = 5 - down; for (const f of w.flights) if (f.left === 0 && f.phase !== 'home') { const n = w.planes.filter((p) => p.flight === f && !p.dead).length; if (n > room && down > 0) continue; recall(w, f); room -= n; }
-    const wait = w.flights.filter((f) => f.left > 0), has = (h: boolean) => wait.filter((f) => (PLANES[f.type].kind === 'helo') === h), top = (t: string) => d.planes.filter((p) => p.type === t && p.st === 'spot' && p.low < 0.5 && p.flight < 0).length, pick = (h: boolean) => { const l = s.air.filter((g) => g.ready > 0 && (PLANES[g.type].kind === 'helo') === h && !w.flights.some((f) => f.type === g.type && f.left > 0)); /* those that stand ready on deck, then everybody in turn */ return l.sort((a, b) => Number(top(b.type) > 0) - Number(top(a.type) > 0) || (this.sent.get(a.type) ?? 0) - (this.sent.get(b.type) ?? 0))[0]; };
+    const wait = w.flights.filter((f) => f.left > 0), has = (h: boolean) => wait.filter((f) => (PLANES[f.type].kind === 'helo') === h), top = (t: string) => d.planes.filter((p) => p.type === t && p.st === 'spot' && p.low < 0.5 && p.flight < 0).length, pick = (h: boolean) => { const l = s.air.filter((g) => g.ready > 0 && !deckState(w, s, PLANES[g.type]) && (PLANES[g.type].kind === 'helo') === h && !w.flights.some((f) => f.type === g.type && f.left > 0)); /* those that stand ready on deck, then everybody in turn */ return l.sort((a, b) => Number(top(b.type) > 0) - Number(top(a.type) > 0) || (this.sent.get(a.type) ?? 0) - (this.sent.get(b.type) ?? 0))[0]; };
     if (has(false).length < 4) { const g = pick(false); if (g) { this.sent.set(g.type, ++this.turn); this.send(g.type, 2); } } if (!has(true).length && w.t > this.whirl) { const g = pick(true); if (g) { this.whirl = w.t + 70; this.sent.set(g.type, ++this.turn); this.send(g.type, 1); } }
   }
   private sent = new Map<string, number>(); private whirl = 0;
@@ -56,7 +58,7 @@ export class DeckShow {
     if (fixed.length) this.send(fixed[k % fixed.length].type, s.deck!.spec.pads ? 4 : /* one catapult takes its time */ s.deck!.spec.wires && s.deck!.spec.launch.length < 2 ? 2 : 3); if (helo.length && (k % 2 === 0 || !fixed.length)) this.send(helo[(k >> 1) % helo.length].type, 1);
   }
   step(dt: number) {
-    const w = this.w, s = w.ships[0]; /* time runs faster while there is nothing to see, up to the moment something moves */ const quick = w.t - this.still > 9 ? 6 : 1; this.acc = Math.min(this.acc + dt * 2 * quick, 0.6 * quick); while (this.acc >= DT) { this.acc -= DT; w.over = -1; w.step(); if (quick > 1 && w.t - this.still < 2) this.acc = 0; w.events.length = 0; s.fuel = Math.max(s.fuel, 1); if (w.tick % 10 === 0) { if (this.auto) this.order(); this.liven(); } }
+    const w = this.w, s = w.ships[0]; /* time runs faster while there is nothing to see, up to the moment something moves */ const quick = w.t - this.still > 9 ? 6 : 1; this.acc = Math.min(this.acc + dt * 2 * quick, 0.6 * quick); while (this.acc >= DT) { this.acc -= DT; w.over = -1; s.depth = s.orderDepth = this.deep; w.step(); s.depth = this.deep; if (quick > 1 && w.t - this.still < 2) this.acc = 0; w.events.length = 0; s.fuel = Math.max(s.fuel, 1); if (w.tick % 10 === 0) { if (this.auto) this.order(); this.liven(); } }
     if (s.deck) this.m.deck?.pose(s.deck, dt * 2); if (s.floats) this.m.floats?.pose(s.floats, dt * 2); this.shore?.step(w, dt * 2); const seen = new Set<number>(), ch = Math.cos(s.hdg), sh = Math.sin(s.hdg), floor = s.floats ? 2 : (s.deck?.spec.z ?? 10) + 2.4;
     for (const p of w.planes) {
       const dx = p.x - s.x, dy = p.y - s.y, d = Math.hypot(dx, dy); if (p.dead || p.bolt !== undefined) continue;
@@ -64,7 +66,7 @@ export class DeckShow {
       if (p.mode === 'land' && d > 900 && !this.near.has(p.uid)) { this.near.add(p.uid); const q = w.toWorld(s, -1500 - this.near.size % 4 * 250, 0); p.x = q.x; p.y = q.y; p.z = 120; p.hdg = s.hdg; p.v = Math.min(p.v, p.type.cruise * 0.6); }
       if (d > 900) continue; seen.add(p.uid); let v = this.pool.get(p.uid);
       if (!v) { const id = p.type.id, g = new THREE.Group(); const c = this.m.c, skin = skinFor(id, c); let q = this.geo.get(skin); if (!q) this.geo.set(skin, (q = plane(skin, 'flying').build())); const b = new THREE.Mesh(q, this.mat); b.castShadow = true; g.add(b); this.root.add(g); this.pool.set(p.uid, (v = { g, mv: new Movers(skin, g, this.mat) })); }
-      v.g.position.set(dx * sh + dy * ch, -dx * ch + dy * sh, Math.max(p.z, /* over the beach it goes right down */ this.shore && clearOf(w.zones[0], p.x, p.y) < 20 ? 0 : railed(s.deck?.spec, p.type.id) ? 3 : floor)); v.g.rotation.set(0, 0, s.hdg - p.hdg); v.mv.turn(dt * 2);
+      v.g.position.set(dx * sh + dy * ch, -dx * ch + dy * sh, Math.max(p.z, p.z < 0 ? p.z : /* over the beach it goes right down */ this.shore && clearOf(w.zones[0], p.x, p.y) < 20 ? 0 : railed(s.deck?.spec, p.type.id) ? 3 : floor)); v.g.rotation.set(0, 0, s.hdg - p.hdg); v.mv.turn(dt * 2);
     }
     for (const [k, v] of this.pool) if (!seen.has(k)) { this.root.remove(v.g); this.pool.delete(k); }
   }

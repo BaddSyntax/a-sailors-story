@@ -46,7 +46,7 @@ const HALL = hex(0xa9b1b0), FLOOR = hex(0x565e61), ROOF = hex(0x8d9696), LAMP: V
 const cache = new Map<string, Bay>();
 export function bayOf(c: ShipClass, sp: DeckSpec, h: Geo): Bay { let b = cache.get(c.id); if (!b) cache.set(c.id, (b = make(c, sp, h))); return b; }
 function make(c: ShipClass, sp: DeckSpec, h: Geo): Bay {
-  const H = sp.hangar, hall = new Geo(), steel = new Geo(), z0 = H.z, z1 = roofOf(sp), cuts: [V3, V3][] = [], gates: number[] = [], edge = sp.lifts.filter((q) => overSide(sp, q)), well = sp.lifts.filter((q) => q.door === undefined && !overSide(sp, q));
+  const H = sp.hangar, hall = new Geo(), steel = new Geo(), z0 = H.z, z1 = roofOf(sp), cuts: [V3, V3][] = [], gates: number[] = [], edge = sp.lifts.filter((q) => overSide(sp, q)), well = sp.lifts.filter((q) => q.door === undefined && q.bay === undefined && !overSide(sp, q));
   const xa = Math.min(H.x0, ...well.map((q) => q.x - q.l / 2 - 0.4), ...edge.map((q) => q.x - q.l / 2 - 2)), xb = Math.max(H.x1, ...well.map((q) => q.x + q.l / 2 + 0.4), ...edge.map((q) => q.x + q.l / 2 + 2)), W = Math.max(H.half + 0.6, ...well.map((q) => Math.abs(q.y) + q.w / 2 + 0.3));
   /* narrower where the hull is */ const lim = (x: number) => { const a = hullAt(c, x), b = hullAt(c, x, true); return Math.max(2, Math.min(W, a.z > z0 + 0.5 ? b.hb + (a.hb - b.hb) * Math.min(1, z0 / a.z) - 0.35 : Math.max(a.hb, W) )); };
   const doors = edge.map((q) => ({ q, s: Math.sign(q.y), ...doorOf(sp, q) })), xs = [...new Set([xa, xb, ...Array.from({ length: 24 }, (_, i) => xa + ((xb - xa) * (i + 0.5)) / 24), ...well.flatMap((q) => [q.x - q.l / 2, q.x + q.l / 2]), ...doors.flatMap((d) => [d.x0, d.x1])].map((v) => +v.toFixed(3)))].sort((a, b) => a - b);

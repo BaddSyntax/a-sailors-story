@@ -69,10 +69,16 @@ export class HangarView {
     if (this.flat) { const h = specOf(c.id)!.hangar; this.boxes = [[[-c.L, -200, h.z + 0.03], [c.L, 200, 400]]]; } else this.boxes = opening(c);
   }
   /** Middle of what is to be seen, and how much of it there is, m. */
-  get focus() { const b = this.flat ? [specOf(this.m.c.id)!.hangar].map((h) => [h.x0, h.x1, h.z])[0] : [Math.min(...this.holds.map((h) => h.x0)), Math.max(...this.holds.map((h) => h.x1)), this.holds[0].z]; const wide = this.flat ? 0 : Math.max(...this.holds.map((h) => Math.abs(h.y) + h.half)) * 1.5; return { x: (b[0] + b[1]) / 2, z: b[2] + 1, span: Math.max(b[1] - b[0], wide), flat: this.flat }; }
+  get focus() { const b = this.flat ? [specOf(this.m.c.id)!.hangar].map((h) => (this.at ? [h.nest!.x0, h.nest!.x1 + 60, h.nest!.z] : [h.x0, h.x1, h.z]))[0] : [Math.min(...this.holds.map((h) => h.x0)), Math.max(...this.holds.map((h) => h.x1)), this.holds[0].z]; const wide = this.flat ? 0 : Math.max(...this.holds.map((h) => Math.abs(h.y) + h.half)) * 1.5; return { x: (b[0] + b[1]) / 2, z: b[2] + 1, span: Math.max(b[1] - b[0], wide), flat: this.flat }; }
+  /** What can be laid open one after another: the hangar, and one more below it on a ship that has two. */
+  get names(): string[] { return this.flat && specOf(this.m.c.id)!.hangar.nest ? ['Hangar', 'Lower hangar'] : ['Hangar']; }
+  /** which of them */ at = 0;
+  /** The next one down. False when there is none, and it can be closed. */
+  next() { if (!this.on || this.at + 1 >= this.names.length) return false; this.level(this.at + 1); return true; }
+  private level(n: number) { this.at = n; if (!this.flat) return; const h = specOf(this.m.c.id)!.hangar; this.boxes[0][0][2] = (n ? h.nest!.z : h.z) + 0.03; if (this.m.deck) this.m.deck.low = n > 0; }
   get open() { return this.on; }
   set open(v: boolean) {
-    if (v === this.on) return; this.on = v; const d = this.m.deck; this.room.visible = v && !this.flat; if (v && !this.own && !this.flat) this.build(); if (d) { d.cuts = v ? this.boxes : []; d.peek = v && !this.flat; d.rows = d.peek ? abreast(this.m.c) : 1; d.keel = v; d.hangar = v && this.flat; } else if (this.m.floats) this.m.floats.open = v ? (x, y, z) => !GEAR[this.m.c.id].shed && this.over(x, y, z) : null; if (!d) this.m.u.uCuts.value = 0; this.m.flags.root.children.forEach((f) => { f.visible = !v || !this.over(f.position.x, f.position.y, f.position.z); });
+    if (v === this.on) return; this.on = v; this.level(0); const d = this.m.deck; this.room.visible = v && !this.flat; if (v && !this.own && !this.flat) this.build(); if (d) { d.cuts = v ? this.boxes : []; d.peek = v && !this.flat; d.rows = d.peek ? abreast(this.m.c) : 1; d.keel = v; d.hangar = v && this.flat; } else if (this.m.floats) this.m.floats.open = v ? (x, y, z) => !GEAR[this.m.c.id].shed && this.over(x, y, z) : null; if (!d) this.m.u.uCuts.value = 0; this.m.flags.root.children.forEach((f) => { f.visible = !v || !this.over(f.position.x, f.position.y, f.position.z); });
   }
   private over(x: number, y: number, z: number, r = 0.4) { return this.boxes.some(([a, b]) => x > a[0] - r && x < b[0] + r && y > a[1] - r && y < b[1] + r && z > a[2] + 0.5 - (a[2] > this.holds[0]?.z + 0.1 ? 0.7 : 0) && z < b[2] + r); }
   private build() {

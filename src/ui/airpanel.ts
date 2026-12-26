@@ -2,7 +2,7 @@ import type { Ship, World } from '../sim/world.ts';
 import { wrap } from '../sim/math.ts';
 import { PLANES } from '../sim/planedefs.ts';
 import type { Role } from '../sim/planedefs.ts';
-import { air, deckState, flights, launchStrike, recall } from '../sim/air.ts';
+import { air, deckState, flights, launchStrike, recall, submerge } from '../sim/air.ts';
 import { canArm } from '../sim/stores.ts';
 
 /** Launch orders: pick aircraft, load and number, then a target ship or a patch of sea. */
@@ -22,6 +22,7 @@ export class AirPanel {
     const b = (e.target as HTMLElement).closest('button'); if (!b) return; const k = b.dataset.k, v = b.dataset.v ?? '', s0 = this.s;
     if (k === 'type') this.pick(v); else if (k === 'n') this.n = Math.max(1, Math.min(18, this.n + +v)); else if (k === 'close') this.el.hidden = true; else if (k === 'area') { this.picking = !this.picking; } else if (k === 'ship') this.area = null; else if (k === 'esc') this.escort = !this.escort; else if (k === 'wind') { const s = this.s; s.waypoint = null; s.helm = null; s.orderHdg = wrap(this.w.weather.dir + Math.PI); s.throttle = 1; const th = document.querySelector('#th') as HTMLInputElement | null; if (th) th.value = '1'; } else if (k === 'auto') this.s.airAuto = !this.s.airAuto;
     else if (k === 'std') { const q = s0.std, jet = s0.cls.year > 1950, step = jet ? 2 : 4; if (v === 'cap') q.cap = (q.cap + step) % (step * 4); else if (v === 'alert') q.alert = (q.alert + step) % (step * 3); else { const z = v as 'aew' | 'asw' | 'scout' | 'tank'; q[z] = !q[z]; } q.next = 0; s0.airAuto = false; } else if (k === 'awind') { s0.std.wind = !s0.std.wind; } else if (k === 'look') { this.hangar = v === '1'; this.look(this.hangar); } else if (k === 'map') this.map();
+    else if (k === 'wet') { const f = this.w.flights.find((q) => q.id === +v); if (f) submerge(this.w, f); }
     else if (k === 'recall') { const f = this.w.flights.find((q) => q.id === +v); if (f) recall(this.w, f); }
     else if (k === 'go') { const err = launchStrike(this.w, this.s, this.type, this.load, this.n, this.area ?? (this.s.targetId >= 0 ? { id: this.s.targetId } : {}), this.canEscort() && this.escort ? (this.s.cls.year > 1950 ? 2 : 6) : 0); this.log(err ?? 'Launch order given', err ? 2 : 1); }
     this.draw();
@@ -41,6 +42,6 @@ export class AirPanel {
       <div class="row"><button data-k="n" data-v="-1" aria-label="Fewer">−</button><b>${this.n}</b><button data-k="n" data-v="1" aria-label="More">+</button><button data-k="ship" class="${this.area || this.picking ? '' : 'on'}">Target ship</button><button data-k="area" class="${this.area || this.picking ? 'on' : ''}">${this.picking ? 'Tap the sea…' : 'Pick area'}</button></div>
       <div class="row"><span>${tgt}</span>${this.canEscort() ? `<button data-k="esc" class="${this.escort ? 'on' : ''}" aria-pressed="${this.escort}">Escort</button>` : ''}<button data-k="go" class="go" ${air(s, this.type)?.ready ? '' : 'disabled'}>Launch</button></div>${hold ? `<div class="row"><span class="hold">${hold}</span>${hold.startsWith('Needs') ? '<button data-k="wind">Into the wind</button>' : ''}</div>` : ''}
       ${this.standing()}
-      <div class="fl">${flights(w, s).map((f) => { const n = w.planes.filter((p) => p.flight === f).length; return `<div>${n + f.left} × ${PLANES[f.type].name.replace(/^\S+ /, '')}<small>${f.left ? (w.t < f.t0 + (f.prep ?? 0) ? 'briefing and arming' : `${f.left} on deck`) : f.phase === 'form' ? 'forming up' : f.phase === 'out' ? 'outbound' : f.phase === 'attack' ? 'attacking' : f.phase === 'station' ? 'on station' : 'returning'}</small>${f.phase === 'home' ? '' : `<button data-k="recall" data-v="${f.id}">Recall</button>`}</div>`; }).join('') || '<small>No aircraft up</small>'}</div>`;
+      <div class="fl">${flights(w, s).map((f) => { const n = w.planes.filter((p) => p.flight === f).length; return `<div>${n + f.left} × ${PLANES[f.type].name.replace(/^\S+ /, '')}<small>${f.left ? (w.t < f.t0 + (f.prep ?? 0) ? 'briefing and arming' : `${f.left} on deck`) : f.phase === 'form' ? 'forming up' : f.phase === 'out' ? 'outbound' : f.phase === 'attack' ? 'attacking' : f.phase === 'station' ? 'on station' : 'returning'}</small>${f.phase === 'home' ? '' : `<button data-k="recall" data-v="${f.id}">Recall</button>${PLANES[f.type].dives && n ? `<button data-k="wet" data-v="${f.id}">${f.deep === undefined ? 'Go under water' : 'Come up'}</button>` : ''}`}</div>`; }).join('') || '<small>No aircraft up</small>'}</div>`;
   }
 }

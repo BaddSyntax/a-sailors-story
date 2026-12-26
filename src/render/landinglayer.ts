@@ -12,7 +12,7 @@ import { MERDC, abrams, hmmwv, lvtp7 } from './tracks.ts';
 import { HOLDS } from '#extra/holds.ts';
 import { ART, vehicle } from './vehicles.ts';
 import { hover } from './hovercraft.ts';
-import { AMPH, CRAFT, GATE, LAND, berthOf, fromShore, shoreAt, wade } from '../sim/landing.ts';
+import { AMPH, CRAFT, GATE, LAND, berthOf, fromShore, shoreAt, sunken, wade } from '../sim/landing.ts';
 import type { Inside, Amph, Craft, Landing, Zone } from '../sim/landing.ts';
 import { hullAt } from '../sim/ships.ts';
 import type { ShipClass } from '../sim/ships.ts';
@@ -249,6 +249,7 @@ export class LandingLayer {
     for (const z of w.zones) { let m = this.shores.get(z); if (!m) { m = new THREE.Mesh(z.isle ? isleGround(z) : beach(z), this.mat); m.frustumCulled = false; m.renderOrder = -9; v.scene.add(m); this.shores.set(z, m); } m.position.set(z.x - v.x, z.y - v.y, 0); }
     this.isle.update(w, dt); const s = this.set; s.light.value.copy(v.lightC); s.u.uWater.value.copy(v.water); s.begin(dt); for (const c of w.craft) if (v.mpp < 3 && (this.side < 0 || c.seen[this.side] || w.over >= 0) && v.onScreen(c.x, c.y, 120)) {
       s.put(c.uid, c.def.id, craftPose(w, c, c.x + Math.sin(c.hdg) * c.v * v.lag - v.x, c.y + Math.cos(c.hdg) * c.v * v.lag - v.y, Math.PI / 2 - c.hdg), dt);
+      /* air that comes up from one walking below */ if (sunken(c) && dt > 0 && Math.random() < dt * 1.2) v.parts.add(PK.FOAM, c.x + (Math.random() - 0.5) * 5, c.y + (Math.random() - 0.5) * 5, 0.8, 3.5, 3.5, [0.75, 0.84, 0.86], 0.35);
       if (c.hp < c.def.hp * 0.55 && dt > 0 && Math.random() < dt * 3) v.parts.add(PK.SMOKE, c.x, c.y, 1, 8, 8, [0.09, 0.085, 0.08], 0.6, { drag: 1 });
     } s.end();
   }
@@ -256,5 +257,5 @@ export class LandingLayer {
 /** How a craft is drawn: ramp, load, and whether it stands on the beach. */
 export function craftPose(w: World, c: Craft, x: number, y: number, rot: number, full = c.troops > 0): Pose {
   let dry = false, rise = 0; const g = c.def.low ? Math.max(14, c.def.low * 4) : 5; if (c.def.inland) for (const z of w.zones) { const dx = c.x - z.x, dy = c.y - z.y, sn = Math.sin(z.hdg), cs = Math.cos(z.hdg), a = dx * cs - dy * sn; if (Math.abs(a) < z.w / 2) { const off = -(dx * sn + dy * cs) - shoreAt(z, a); if (off < 2) dry = true; if (off < g - 2) rise = Math.max(rise, Math.min(1, (g - 2 - off) / g)); } }
-  const quiet = c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist'; const l = w.ships[c.home]?.landing, e = l ? wade(l, c) : null; return { x, y, z: e ? e.z : c.z, kind: c.slot % 4, ...(e ? { pitch: e.pitch, wet: e.wet } : c.def.low && rise > 0 && rise < 1 ? { pitch: (c.st === 'back' ? 0.12 : -0.12) * Math.sin(rise * Math.PI) } : {}), rise, rot, v: c.v, ramp: c.st === 'ashore', full, ashore: dry, quiet };
+  const quiet = sunken(c) || c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist'; const l = w.ships[c.home]?.landing, e = l ? wade(l, c) : null; return { x, y, z: e ? e.z : c.z, kind: c.slot % 4, ...(e ? { pitch: e.pitch, wet: e.wet } : c.def.low && rise > 0 && rise < 1 ? { pitch: (c.st === 'back' ? 0.12 : -0.12) * Math.sin(rise * Math.PI) } : {}), rise, rot, v: c.v, ramp: c.st === 'ashore', full, ashore: dry, quiet };
 }

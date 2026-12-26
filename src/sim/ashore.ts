@@ -7,7 +7,7 @@ import type { Gun, Missile } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
 import { BOMBS, PLANES } from './planedefs.ts';
 import { PACE, ramped } from './boarding.ts';
-import { CRAFT, clearOf, fromShore, landTroops, seaLimit, settled, shoreAt, toShore } from './landing.ts';
+import { CRAFT, clearOf, fromShore, landTroops, seaLimit, settled, shoreAt, sunken, toShore } from './landing.ts';
 import { launch } from './air.ts';
 import { hurtAir } from './missiles.ts';
 import { parked, siegeStaff, stripHit } from './airfield.ts';
@@ -159,7 +159,7 @@ function defend(w: World, g: Ground) {
     }
   }
 }
-function nearCraft(w: World, g: Ground, s: Site, range: number) { let b: Craft | null = null, d = range; for (const c of w.craft) { if (c.side !== g.side || c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist') continue; const e = Math.hypot(c.x - s.x, c.y - s.y) + (c.troops ? 0 : 900); if (e < d) { d = e; b = c; } } return b; }
+function nearCraft(w: World, g: Ground, s: Site, range: number) { let b: Craft | null = null, d = range; for (const c of w.craft) { if (c.side !== g.side || sunken(c) || c.st === 'out' || c.st === 'dock' || c.st === 'lower' || c.st === 'hoist') continue; const e = Math.hypot(c.x - s.x, c.y - s.y) + (c.troops ? 0 : 900); if (e < d) { d = e; b = c; } } return b; }
 function wreck(w: World, c: Craft) { if (c.hp > 0) return; w.events.push({ k: 'craft', x: c.x, y: c.y, len: c.def.len, dead: true }); w.msg(c.side, `${c.def.name} lost to fire from the shore${c.troops ? ` with ${c.troops} men` : ''}`, 2); w.drowned[c.side] += c.troops; c.troops = 0; const i = w.craft.indexOf(c), l = w.ships[c.home]?.landing; if (i >= 0) w.craft.splice(i, 1); if (l?.lane === c.uid) l.lane = -1; }
 
 /** A blast on the ground, `R` metres across its deadly radius. `dig`: how well it reaches men under cover. */

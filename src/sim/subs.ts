@@ -7,6 +7,12 @@ import { clamp, KTS } from './math.ts';
 
 /** Periscope depth, m. */
 export const PERISCOPE = 12;
+/** Depth at which she can still see and breathe: periscope depth for a boat, and only the island above water for a big ship that dives. */
+export const awash = (c: ShipClass) => c.semi ?? PERISCOPE;
+/** The depth a first order to dive takes her to: out of sight from the surface, and clear of the bottom. 0 where there is not water enough. */
+export function firstDive(c: ShipClass, bottom: number) { const max = Math.min(c.maxDepth ?? 0, room(c, bottom)), want = c.type === 'SS' ? Math.min((c.maxDepth ?? 0) * 0.6, c.year > 1950 ? 70 : 40) : c.top + 5, deep = Math.min(max, Math.ceil(want / 10) * 10); return deep < (c.semi ? awash(c) + 5 : c.T) ? 0 : deep; }
+/** How far down she may go over a bottom this deep: a big ship reaches a long way below her own waterline. */
+export const room = (c: ShipClass, bottom: number) => Math.max(0, bottom - (c.semi ? c.T + 5 : 8));
 export const nuclear = (c: ShipClass) => !!c.maxDepth && (c.battery ?? 0) >= 1e9;
 /** Boats with a snorkel: German ones from 1944, most others from the late forties. */
 export const hasSnort = (c: ShipClass) => !!c.maxDepth && !nuclear(c) && c.year >= (c.nation === 'Germany' ? 1944 : 1947);

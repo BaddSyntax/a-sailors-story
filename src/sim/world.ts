@@ -46,7 +46,7 @@ import type { Strip, StripDef } from './airfield.ts';
 import type { Ground } from './ashore.ts';
 import { craftHit, landLimit, landingStep, newLanding, newZone, shelve, shootCraft } from './landing.ts';
 import type { Craft, Landing, Zone, ZoneDef } from './landing.ts';
-import { subLimit, subStep } from './subs.ts';
+import { room, subLimit, subStep } from './subs.ts';
 
 export interface MountState { /** relative bearing, rad clockwise from bow */ brg: number; elev: number; load: number; hp: number; ammo: number; recoil: number; onTarget: boolean; /** air object it is shooting at */ air: number; /** last launcher cell used */ cell: number; /** how far the hatch over that cell is open, 0 to 1 */ open: number }
 export interface BatteryState {
@@ -75,7 +75,7 @@ export type Ev =
   | { k: 'splash'; x: number; y: number; cal: number; from: number } | { k: 'hit'; x: number; y: number; z: number; cal: number; ship: number; pen: boolean }
   | { k: 'explode'; x: number; y: number; size: number; ship: number; /** on deck: no water thrown up */ dry?: boolean } | { k: 'under'; x: number; y: number; depth: number; charge: number } | { k: 'launch'; x: number; y: number } | { k: 'rocket'; x: number; y: number; dir: number; ship: number; /** not the first of its salvo */ small: boolean } | { k: 'plop'; x: number; y: number; r: number } | { k: 'buoy'; x: number; y: number }
   | { k: 'mlaunch'; x: number; y: number; dir: number; len: number; ship: number; vls: boolean; sub: boolean } | { k: 'breach'; x: number; y: number; len: number } | { k: 'flak'; x: number; y: number; z: number; size: number } | { k: 'chaff'; x: number; y: number; ship: number } | { k: 'decoy'; x: number; y: number; z: number; hdg: number; v: number; heat: boolean; n: number }
-  | { k: 'airkill'; x: number; y: number; z: number; hdg: number; v: number; plane: boolean; type: string } | { k: 'takeoff'; x: number; y: number; jet: boolean } | { k: 'landed'; uid: number } | { k: 'nuke'; x: number; y: number; z: number; kt: number }
+  | { k: 'airkill'; x: number; y: number; z: number; hdg: number; v: number; plane: boolean; type: string } | { k: 'takeoff'; x: number; y: number; jet: boolean } | { k: 'plunge'; x: number; y: number; /** coming out of the water, not going in */ up: boolean } | { k: 'landed'; uid: number } | { k: 'nuke'; x: number; y: number; z: number; kt: number }
   | { k: 'dirt'; x: number; y: number; cal: number } | { k: 'craft'; x: number; y: number; len: number; dead: boolean } | { k: 'sunk'; ship: number } | { k: 'msg'; side: number; text: string; level: 0 | 1 | 2 } | { k: 'ping'; x: number; y: number; ship: number };
 
 export interface Setup {
@@ -190,7 +190,7 @@ export class World {
     s.hdg = wrap(s.hdg + (s.spd / (c.turn / 2)) * s.rudder * DT);
     s.x += Math.sin(s.hdg) * s.spd * DT; s.y += Math.cos(s.hdg) * s.spd * DT;
     if (c.maxDepth) {
-      s.orderDepth = clamp(s.orderDepth, 0, Math.min(c.maxDepth, this.bottom(s.x, s.y) - 8));
+      s.orderDepth = clamp(s.orderDepth, 0, Math.min(c.maxDepth, room(c, this.bottom(s.x, s.y))));
       const rate = (s.depth < 12 ? 0.42 : 0.5 + s.spd * 0.12) * DT;
       s.depth = approach(s.depth, /* not with an aircraft rolling or the doors open */ s.depth < 0.3 && (s.deck?.planes.some((p) => p.st === 'roll' || p.st === 'trap') || (s.landing && (s.landing.st !== 'idle' || s.landing.gate > 0))) ? 0 : s.orderDepth, rate);
       subStep(this, s);

@@ -1,7 +1,7 @@
 import type { Contact, Ship, World } from '../sim/world.ts';
 import type { Role } from '../sim/planedefs.ts';
 import { PLANES } from '../sim/planedefs.ts';
-import { flights, recall, redirect } from '../sim/air.ts';
+import { flights, recall, redirect, submerge } from '../sim/air.ts';
 import type { Flight } from '../sim/air.ts';
 import { DEG, KTS } from '../sim/math.ts';
 import type { AirPanel } from './airpanel.ts';
@@ -57,6 +57,7 @@ export class AirMap {
     if (k === 'in') this.zoom(0.7, innerWidth / 2, innerHeight / 2); else if (k === 'out') this.zoom(1.43, innerWidth / 2, innerHeight / 2); else if (k === 'own') { const o = this.base(); this.x = o.x; this.y = o.y; }
     else if (k === 'close') this.el.hidden = true; else if (k === 'tgt') { this.target = +v; if (s) s.targetId = +v; } else if (k === 'fl') this.flight = this.flight === +v ? -1 : +v; else if (k === 'ops') this.panel?.toggle();
     else if (k === 'recall') { const f = this.w.flights.find((q) => q.id === this.flight); if (f) recall(this.w, f); }
+    else if (k === 'wet') { const f = this.w.flights.find((q) => q.id === this.flight); if (f) submerge(this.w, f); }
     else if (k === 'ships' && p) { this.fleet!.give('move', p); }
     else if (k === 'shore' && p) { this.fleet!.openAt(this.target >= 0 ? { id: this.target, x: p.x, y: p.y } : p); this.el.hidden = true; }
     else if (k === 'send' && p) { const f = this.w.flights.find((q) => q.id === this.flight); if (f) { redirect(this.w, f, p); this.log(`${SHORT(f.type)} flight sent to ${this.hex ? hexName(this.hex.c, this.hex.r) : 'the target'}`, 1); } }
@@ -104,7 +105,7 @@ export class AirMap {
       const act = ([['strike', 'Strike'], ['scout', 'Search'], ['asw', 'Hunt submarines']] as [Role, string][]).filter(([r]) => can(r)).map(([r, n]) => `<button data-k="role" data-v="${r}">${n}</button>`); if (can('cap')) act.push('<button data-k="cap">CAP station</button>'); if (this.flight >= 0) act.push('<button data-k="send">Send flight here</button>'); if (this.fleet && command(w, this.fleet.s).length) act.push('<button data-k="ships">Send ships here</button>'); if (this.fleet && w.support.some((q) => q.side === side)) act.push('<button data-k="shore">Shore aircraft</button>'); if (act.length) out.push(`<div class="row wrap">${act.join('')}</div>`);
     } else out.push(this.all ? '<small>Tap a ship to watch it. Zoom in to go back to the sea.</small>' : '<small>Tap a hex or a contact to give orders for it. Lighter hexes have been searched in the last hour.</small>');
     const mine = this.me ? [...flights(w, this.me), ...w.flights.filter((f) => f.side === side && f.base)] : w.flights.filter((f) => f.side === side); if (this.me?.air.length) out.push('<button data-k="ops">Flight operations</button>');
-    for (const f of mine.slice(0, 9)) { const ps = w.planes.filter((q) => q.flight === f && !q.dead), on = f.id === this.flight, fuel = ps.length ? Math.min(...ps.map((q) => q.fuel)) / 60 : 0; out.push(`<button data-k="fl" data-v="${f.id}" class="${on ? 'on' : ''}">${ps.length + f.left} ${SHORT(f.type)}<small>${f.load.label}, ${f.left && !ps.length ? (w.t < f.t0 + (f.prep ?? 0) ? 'briefing' : 'on deck') : PHASE[f.phase]}${ps.length ? `, ${Math.round(fuel)} min fuel` : ''}</small></button>`); if (on && f.phase !== 'home' && !this.all) out.push('<button data-k="recall">Recall this flight</button>'); }
+    for (const f of mine.slice(0, 9)) { const ps = w.planes.filter((q) => q.flight === f && !q.dead), on = f.id === this.flight, fuel = ps.length ? Math.min(...ps.map((q) => q.fuel)) / 60 : 0; out.push(`<button data-k="fl" data-v="${f.id}" class="${on ? 'on' : ''}">${ps.length + f.left} ${SHORT(f.type)}<small>${f.load.label}, ${f.left && !ps.length ? (w.t < f.t0 + (f.prep ?? 0) ? 'briefing' : 'on deck') : PHASE[f.phase]}${ps.length ? `, ${Math.round(fuel)} min fuel` : ''}</small></button>`); if (on && f.phase !== 'home' && !this.all) out.push('<button data-k="recall">Recall this flight</button>' + (PLANES[f.type].dives && ps.length ? `<button data-k="wet">${f.deep === undefined ? 'Go under water' : 'Come up'}</button>` : '')); }
     const t = out.join(''); if (t !== this.html) { this.html = t; this.info.innerHTML = t; }
   }
 }
