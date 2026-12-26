@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { World } from '../sim/world.ts';
 import type { AirObj, MslRun } from '../sim/missiles.ts';
 import type { Plane } from '../sim/air.ts';
-import { bare, missileModel, planeMaterial } from './planes.ts';
+import { bare, missileModel, nozzles, planeMaterial } from './planes.ts';
 import { drawHung, hang } from './hung.ts';
 import { tankage } from '../sim/fits.ts';
 import { dropTank } from './planefit.ts';
@@ -48,6 +48,16 @@ export class AirLayer {
     const l = w.ground?.chutes ?? [], v = this.v; if (!l.length || v.mpp > 4) { for (const m of this.men) m.visible = false; return; } if (!this.men.length) this.men = [jumper(), canopy()].map((g) => { const m = new THREE.InstancedMesh(g.build(), this.mat, 700); m.frustumCulled = false; m.castShadow = true; v.scene.add(m); return m; });
     const n = Math.min(700, l.length), o = new THREE.Object3D(); for (let i = 0; i < n; i++) { const c = l[i], f = Math.max(0.03, Math.min(1, (c.t - 1) / 1.2)); o.position.set(c.x - v.x, c.y - v.y, 1.9 + drawZ(c.z) - drawZ(0)); o.rotation.set(0, 0, i * 1.7); o.scale.setScalar(1); o.updateMatrix(); this.men[0].setMatrixAt(i, o.matrix); o.scale.set(f, f, 0.3 + 0.7 * f); o.updateMatrix(); this.men[1].setMatrixAt(i, o.matrix); } for (const m of this.men) { m.count = n; m.visible = true; m.instanceMatrix.needsUpdate = true; }
   }
+  /** Roostertails: a jet that goes over 500 mph (224 m/s) within some ten metres of the sea throws up a fan of spray behind each engine, highest when it is lowest, and leaves a white streak on the water. */
+  private plume(p: Plane, id: string, x0: number, y0: number, gone: number) {
+    const v = this.v, P = v.parts, R = Math.random, k = Math.min(1, Math.max(0, (14 - p.z) / 4)) * Math.min(1, Math.max(0, (p.v - 205) / 25)); if (k <= 0 || gone > 400) return;
+    let e = this.pipes.get(id); if (!e) { const l = nozzles(id); e = l.length ? [...new Map(l.map((q) => [Math.round(q.y * 2), { x: q.x, y: q.y }])).values()] : [{ x: -p.type.len * 0.4, y: 0 }]; this.pipes.set(id, e); }
+    const s = Math.sin(p.hdg), c = Math.cos(p.hdg), n = Math.min(real.on ? 48 : 14, Math.max(1, Math.round(gone / Math.max(1.5, v.mpp * 4.5)))), w = Math.max(1, v.mpp * 1.3);
+    for (const q of e) for (let i = 0; i < n; i++) { const f = (i + R()) / n, back = q.x + 2 - p.z * 0.4, X = x0 + (p.x - x0) * f + back * s - q.y * c, Y = y0 + (p.y - y0) * f + back * c + q.y * s, side = (R() - 0.5) * 6 + Math.sign(q.y) * 2.2, on = p.v * (0.08 + 0.1 * R()), up = R() ** 0.7;
+      /* the fan itself: fine drops thrown up and to the sides, thinning out as they rise */ P.add(PK.SMOKE, X, Y, 0.35 * w, (1.8 + 3.6 * up) * w, 1.1 + 1.3 * up, [0.9, 0.95, 0.98], (0.52 - 0.22 * up) * k, { z: 0.4, vx: on * s - side * c, vy: on * c + side * s, vz: (5 + 25 * up) * k, drag: 1.7 });
+      /* the streak it leaves on the water */ if (i % 3 === 0) P.add(PK.FOAM, X + (R() - 0.5) * 2.5, Y + (R() - 0.5) * 2.5, 1.4 * w, 4.6 * w, 4 + R() * 3, [0.8, 0.88, 0.9], 0.4 * k); }
+  }
+  private pipes = new Map<string, { x: number; y: number }[]>();
   clear() { for (const m of this.men) { this.v.scene.remove(m); m.geometry.dispose(); } this.men = []; for (const q of this.junk) this.v.scene.remove(q.m); this.junk = []; for (const a of this.map.values()) this.v.scene.remove(a.g); this.map.clear(); }
   update(w: World, seen: (o: AirObj) => boolean, simDt: number) {
     const v = this.v, P = v.parts, near = v.mpp < 1.6, stamp = v.time;
@@ -61,7 +71,7 @@ export class AirLayer {
       a.hdg = o.hdg; const mv = Math.hypot(o.x - a.x, o.y - a.y);
       if (simDt > 0 && mv > 0.5) {
         if (swim) { P.add(PK.SMOKE, o.x, o.y, 0.8, 3.5, 1.6, [0.93, 0.95, 0.96], 0.4, { drag: 1 }); a.x = o.x; a.y = o.y; } else if (o.kind === 'msl') { const m = o as MslRun, eng = engineOf(m.w.id), boost = m.t < 4 || (eng === 'rocket' && (m.air || m.w.speed > 500)), gap = Math.max(boost ? 5 : 9, v.mpp * 7), n = Math.min(14, Math.floor(mv / gap)); if (v.mpp < 30 && mv < 4000 && (boost || eng !== 'jet')) for (let i = 0; i <= n; i++) { const f = (i + Math.random()) / (n + 1), x = a.x + (o.x - a.x) * f, y = a.y + (o.y - a.y) * f, s = Math.max(boost ? 2.2 : 0.8, v.mpp * 1.6); P.add(PK.SMOKE, x, y, s * 0.5, s * (boost ? 4.5 : 2.2), boost ? 9 + Math.random() * 8 : 1.8, [0.86, 0.86, 0.85], boost ? 0.42 : 0.16, { drag: 0.6, z: o.z }); } if (boost || eng === 'ramjet') { const b = Math.max(boost ? 1.6 : 0.9, v.mpp * 2.5); P.add(PK.FLASH, o.x - Math.sin(o.hdg) * m.w.len * 0.6, o.y - Math.cos(o.hdg) * m.w.len * 0.6, b, b * 1.2, 0.06, [1, 0.7, 0.35], 0.9, { z: o.z }); } a.x = o.x; a.y = o.y; }
-        else { const p = o as Plane; if (near && p.hp < p.type.hp * 0.75) P.add(PK.SMOKE, o.x, o.y, 1.2, 7, 7, [0.1, 0.1, 0.1], 0.5, { z: o.z }); if (near && p.dip && Math.random() < 0.35) { const h = Math.random() * 6.283; P.add(PK.FOAM, o.x + Math.cos(h) * 6, o.y + Math.sin(h) * 6, 1, 3, 1.4, [0.82, 0.9, 0.92], 0.3, { vx: Math.cos(h) * 5, vy: Math.sin(h) * 5 }); } if (near && p.dip) P.add(PK.RING, o.x + (Math.random() - 0.5) * 4, o.y + (Math.random() - 0.5) * 4, 3, 13, 1, [0.8, 0.88, 0.9], 0.18); a.x = o.x; a.y = o.y; }
+        else { const p = o as Plane; if (o.z < 14 && o.v > 200 && v.mpp < 6) this.plume(p, id, a.x, a.y, mv); if (near && p.hp < p.type.hp * 0.75) P.add(PK.SMOKE, o.x, o.y, 1.2, 7, 7, [0.1, 0.1, 0.1], 0.5, { z: o.z }); if (near && p.dip && Math.random() < 0.35) { const h = Math.random() * 6.283; P.add(PK.FOAM, o.x + Math.cos(h) * 6, o.y + Math.sin(h) * 6, 1, 3, 1.4, [0.82, 0.9, 0.92], 0.3, { vx: Math.cos(h) * 5, vy: Math.sin(h) * 5 }); } if (near && p.dip) P.add(PK.RING, o.x + (Math.random() - 0.5) * 4, o.y + (Math.random() - 0.5) * 4, 3, 13, 1, [0.8, 0.88, 0.9], 0.18); a.x = o.x; a.y = o.y; }
       }
     };
     for (const p of w.planes) if (p.bolt === undefined) { /* the Ohka is gone from under its bomber */ const gone = p.type.id === 'g4m2e' && !p.stores.some((q) => q.n > 0), a = gone ? this.map.get(p.uid) : undefined; if (a && !a.bare) { v.scene.remove(a.g); this.map.delete(p.uid); } const home = p.flight.flag ?? w.ships[p.flight.home]?.cls, id = gone ? 'betty' : p.type.id; each(p, id, p.type.len, p.flight.flag ? wearing(id, p.type.nation, home?.nation, home?.year) : skinFor(id, w.ships[p.flight.home]?.cls)); const b = gone ? this.map.get(p.uid) : undefined; if (b) b.bare = true; } for (const m of w.missiles) each(m, m.w.id, m.w.len);
