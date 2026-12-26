@@ -20,7 +20,7 @@ export class ShotLayer {
   update(w: World, on: boolean, mine: (from: number) => boolean) {
     this.clear(); if (!on) return; const v = this.v; if (!this.shells) this.make(); const S = this.shells!, L = this.lines;
     for (const p of w.shells) {
-      const t = w.t + v.lag - p.t0; if (t < 0 || p.gun.rocket || S.count >= SHELLS) continue; const q = shellAt(p, t); if (!v.onScreen(q.x, q.y, 50)) continue; const px = v.scaleAt(q.x, q.y, q.z), cal = p.gun.cal / 1000, b = Math.max(cal, px * (cal > 0.2 ? 2.4 : 1.5));
+      const t = w.t + v.lag - p.t0; if (t < 0 || p.gun.rocket || S.count >= SHELLS) continue; const q = shellAt(p, t); if (!v.onScreen(q.x, q.y, 50)) continue; const px = v.scaleAt(q.x, q.y, q.z), cal = p.gun.cal / 1000, b = Math.max(cal, px * (cal > 0.2 ? 2.4 : 1.5)); if (p.gun.bolt) { if (L.count < LINES) { this.lay(L, q.x, q.y, q.z, q.vx, q.vy, q.vz, Math.max(26, b * 9), b * 1.6); L.setColorAt(L.count - 1, this.c.setRGB(...p.gun.bolt)); } continue; }
       this.lay(S, q.x, q.y, q.z, q.vx, q.vy, q.vz, Math.max(cal * 3.6, b * 3), b);
       if (px > cal * 0.4 && L.count < LINES) { const sp = Math.hypot(q.vx, q.vy, q.vz) || 1, l = Math.min(sp * 0.06, 40); this.lay(L, q.x - (q.vx / sp) * l * 0.5, q.y - (q.vy / sp) * l * 0.5, q.z - (q.vz / sp) * l * 0.5, q.vx, q.vy, q.vz, l, b * 0.6); L.setColorAt(L.count - 1, this.c.setRGB(0.9, 0.5, 0.2)); }
     }

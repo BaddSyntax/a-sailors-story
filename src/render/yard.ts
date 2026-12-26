@@ -19,6 +19,7 @@ export interface Spin { x: number; y: number; z: number; g: Geo; kind: 'search' 
 
 /** Kit of ship fittings shared by every class, so new ships are mostly a list of parts. */
 export class Yard {
+  /** draws her own drive: no shafts, screws or rudders are added */ driven = false;
   /** drawn with every aerial she carried: nothing is added at the masthead */ exact = false;
   /** masts with yards and sails, kept apart from the hull */ rigs: RigPart[] = []; /** end of the jib-boom */ boom?: V3;
   g = new Geo(); flags: FlagSpot[] = []; r: Rng; c: ShipClass; p: Paint; deckKind: number; deck: V3; /** optional deck colour along the ship */ deckAt?: (x: number) => [V3, number]; hullKind = K.HULL as number; spins: Spin[] = []; /** catalogue gear aboard */ fitted: { id: string; x: number; y: number; z: number }[] = []; /** deck breaks to keep sharp, m from amidships */ steps: number[] = []; /** hollow of the bow sections as built */ flareB = 1; /** reversed bow whose foot, not its deck, ends at the stated length */ tuck = false; /** submarines: where the sea breaks on the tower */ sail?: SailLine; /** key of the paint scheme */ paint: string;

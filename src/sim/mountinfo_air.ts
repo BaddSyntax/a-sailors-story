@@ -117,6 +117,13 @@ gbu24|USA|1983|Laser-guided 2,000 lb bomb with large wings for release from low 
 jdam|USA|1998|Ordinary bomb with a tail that steers by satellite and gyroscope.
 quicksink|USA|2024|JDAM with a cheap seeker that puts it beside a moving ship below the waterline.
 gbu39|USA|2006|Small gliding bomb, four to a rack.
+gbu53|USA|2020|Small gliding bomb, four to a rack, with a radar, a heat camera and a laser seeker in one nose. It can follow a moving vehicle or boat through cloud.
+gbu38|USA|2004|The satellite-guided tail on a 500 lb bomb.
+mk82r|USA|1964|Mk 82 with four plates at the tail that spring open and hold it back, so a low aircraft is well clear when it goes off.
+blu27|USA|1965|Thin tank of 100 gallons of thickened petrol, dropped low.
+cbu97|USA|1992|Lets go ten cylinders that spin and throw forty discs, each of which looks for the heat of an engine and fires a slug down at it.
+cbu100|USA|1990|The Rockeye with a covering that holds out longer in a deck fire, for use from ships.
+crv7|Canada|1973|Canadian rocket with a much stronger motor than the American one of the same size, nineteen to a pod. It flies flatter and hits harder.
 rs82|USSR|1937|Fin-steadied rocket fired from rails under the wings of fighters and attack aircraft.
 rs132|USSR|1938|Larger aircraft rocket, father of the Katyusha.
 ohkawh|Japan|1945|Armour-piercing warhead in the nose of the Ohka.
@@ -170,6 +177,12 @@ aim47|USA|1963|Very large Falcon for the F-108 and F-12 interceptors, faster tha
 aamn10|USA|1963|The Navy's Eagle, a two-stage missile for the slow Missileer fighter. It was canceled in 1960 or 1961 before a full round had flown; figures are those that were planned.
 air2|USA|1957|Unguided rocket with a 1.5 kiloton warhead for breaking up bomber formations. The game treats it as a very large blast against aircraft only.
 stormshadow|Britain|2002|Stealthy cruise missile with a warhead in two stages for hardened targets. It hit the submarine and landing ship in dock at Sevastopol in 2023.
+aim92|USA|1986|The shoulder-fired missile on a helicopter, two to a tube launcher.
+asm135|USA|1985|Climbs out of the air to hit a satellite. An F-15A shot one down at 555 km in September 1985, the only time it was used on a real target. The game has no satellites, and against aircraft it is close to useless.
+irist|Germany|2005|Short-range missile of several European air forces, with a motor that can turn its exhaust. It can also hit another missile.
+slam|USA|1990|Harpoon with the television seeker of a Maverick and a satellite receiver, steered onto its aim point from another aircraft.
+slamer|USA|2000|SLAM with folding wings and a sharp warhead that goes through concrete. It flies nearly three times as far.
+jsow|USA|1999|Gliding bomb with wings that fold out and a heat seeker. It has no motor, so it goes as far as its height allows.
 jassm|USA|2003|Stealthy cruise missile for bombers and fighters, and the base of the LRASM.
 alarm|Britain|1991|Radar killer that can climb, hang under a parachute and wait for a radar to be switched on again.
 brimstone|Britain|2005|Small missile with a millimetre radar seeker, first made against tanks and later used against fast boats.

@@ -1,3 +1,4 @@
+import { SLBM_X } from '#extra/data.ts';
 import type { MountDef, ShipClass } from './shipdef.ts';
 import type { Missile } from './weapons.ts';
 import { WEAPONS } from './weapons.ts';
@@ -34,7 +35,7 @@ export function exitOf(c: ShipClass, m: MountDef): Exit | null {
   return m.z < -1 ? (w.burn ? 'burn' : 'tube') : null;
 }
 /** Ballistic missiles of the boats that are written as plans. */
-export const SLBM: Record<string, string> = { ssbn598: 'polarisa1', ethanallen: 'polarisa2', ssbn616: 'polarisa2', ssbn640: 'tridentc4', ohio: 'tridentc4', ohio_d5: 'tridentd5', ssbn_resolution: 'polarisa3', ssbn_vanguard: 'tridentd5', snle_redoutable: 'm1', snle_inflexible: 'm4', snle_triomphant: 'm45', su_zulu5: 'r11fm', su_golf1: 'r13', su_golf: 'r21', su_hotel: 'r21', su_yankee: 'r27u', su_yankee2: 'r31', su_delta1: 'r29', su_delta2: 'r29', su_delta3: 'r29r', su_delta4: 'r29rm', su_typhoon: 'r39', cn_xia: 'jl1' };
+export const SLBM: Record<string, string> = { ssbn598: 'polarisa1', ethanallen: 'polarisa2', ssbn616: 'polarisa2', ssbn640: 'tridentc4', ohio: 'tridentc4', ohio_d5: 'tridentd5', ssbn_resolution: 'polarisa3', ssbn_vanguard: 'tridentd5', snle_redoutable: 'm1', snle_inflexible: 'm4', snle_triomphant: 'm45', su_zulu5: 'r11fm', su_golf1: 'r13', su_golf: 'r21', su_hotel: 'r21', su_yankee: 'r27u', su_yankee2: 'r31', su_delta1: 'r29', su_delta2: 'r29', su_delta3: 'r29r', su_delta4: 'r29rm', su_typhoon: 'r39', cn_xia: 'jl1', ...SLBM_X };
 /** American boats of the 1960s with a pair of nuclear torpedoes. */
 export const ASTOR = /^(skipjack|thresher|sturgeon|skate|ethanallen|lafayette|washington)$/;
 /** American attack boats that kept SUBROC aboard. */

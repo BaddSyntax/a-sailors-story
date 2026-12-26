@@ -33,7 +33,7 @@ function wallsOf(p: Plan, l: Layout, mounts: { x: number; y: number; z: number; 
 export function specFrom(p: Plan, l: Layout, mounts: { x: number; y: number; z: number; r: number }[]): DeckSpec {
   const f = p.fd!, edge = outline(p), Z = f.z, walls = wallsOf(p, l, mounts), lifts = f.lifts.map(([x, y, len, w, cut]) => ({ x: +X(p, x).toFixed(2), y, l: len, w, ...(cut ? { cut } : {}) })), air = airOf(p) ?? [], x0 = Math.min(...edge.map((q) => q[0])), x1 = Math.max(...edge.map((q) => q[0])), fixed = air.filter(([t]) => PLANES[t].kind !== 'helo'), helos = air.filter(([t]) => PLANES[t].kind === 'helo');
   const longest = Math.max(10, ...air.map(([t]) => size(t).n - size(t).a)), broad = Math.max(4, ...fixed.map(([t]) => size(t).w)), [ha, hb, half, hz] = f.hangar, n = Math.max(1, Math.min(4, Math.floor((half * 2 - 0.6) / (Math.min(broad, 4.4) * 2 + 0.5)))), rows = even(n, -half + Math.min(broad, 4.4) + 0.4, half - Math.min(broad, 4.4) - 0.4).map((v) => +v.toFixed(1));
-  const hangar = { z: hz, x0: X(p, ha), x1: X(p, hb), half, rows, lane: n % 2 ? (n > 1 ? (rows[0] + rows[1]) / 2 : 0) : 0, step: +(longest + 0.4).toFixed(1), r: 0 };
+  const hangar = { z: hz, x0: X(p, ha), x1: X(p, hb), half, rows, lane: n % 2 ? (n > 1 ? (rows[0] + rows[1]) / 2 : 0) : 0, step: +(longest + 0.4).toFixed(1), r: 0, ...(f.annex ? { annex: { x1: X(p, f.annex[0]), half: f.annex[1] } } : {}) };
   const base = { z: Z, edge, walls, lifts, hangar, ...(f.ramp ? { ramp: [X(p, f.ramp[0]), X(p, f.ramp[1]), f.ramp[2]] as [number, number, number] } : {}) }, s = f.angle ? angled(p, f, base, fixed, helos) : straight(p, f, base, fixed, x0, x1); return { ...s, ...f.spec };
 }
 type Base = Pick<DeckSpec, 'z' | 'edge' | 'lifts' | 'hangar'> & { walls: NonNullable<DeckSpec['walls']> };

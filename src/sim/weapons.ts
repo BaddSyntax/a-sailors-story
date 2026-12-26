@@ -13,6 +13,7 @@ export interface Gun {
   casing: boolean; ap: boolean; /** furthest range the crew will open fire on a surface target */ engage: number;
   rounds: number; icon: string; /** mount radius, m */ size: number; /** mount armor face, mm */ armor: number;
   /** fires rockets, not shells */ rocket?: boolean;
+  /** its shots are glowing bolts of this colour */ bolt?: [number, number, number];
   /** a laser: burns no ammunition and needs clear air */ beam?: boolean;
 }
 export interface Torpedo {

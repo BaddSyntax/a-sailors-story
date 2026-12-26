@@ -419,6 +419,7 @@ lcsfreedom us57 1 ram 1 us30 2
 lcsmmc us76_62 1 sm2d 1 essm 1 harpoon 2 ram 1
 mmscsaud us57 1 essm 1 nsm 2 searam 1
 lcsindependence us57 1 nsm 2 searam 1 us30 2
+lcsindependence10 us57 1 searam 1
 lcsffgx us57 1 sm2d 1 essm 1 nsm 2 searam 1 us30 2
 scs74 phalanx 2
 vss78 harpoon 2 phalanx 2

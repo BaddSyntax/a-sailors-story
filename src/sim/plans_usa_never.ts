@@ -23,15 +23,21 @@ const freedom: Plan = {
   guns: [['us57', 83.4, 0, 0.05], ['ram', 30.6, 0, 0.1], ['us30', 48.6, 0.62, 0.1]], air: [['mh60r', 1], ['mq8b', 1]],
 };
 const independence: Plan = {
-  id: 'lcsindependence', name: 'USS Gabrielle Giffords', cls: 'Independence class', nation: 'USA', type: 'PG', role: 'Littoral combat ship', year: 2019, dim: [127.6, 31.6, 4.5], t: [2307, 3104], kts: 44, power: '83,000 hp, 2 gas turbines and 2 diesels, 4 waterjets', crew: 78, range: '4,300 nm at 18 kts', num: ['10', { z: 6.5, h: 1.7, x: 88 }],
+  id: 'lcsindependence', name: 'USS Gabrielle Giffords', cls: 'Independence class', nation: 'USA', type: 'PG', role: 'Littoral combat ship', year: 2019, dim: [127.6, 31.6, 4.5], t: [2307, 3104], kts: 44, power: '83,000 hp, 2 gas turbines and 2 diesels, 4 waterjets', crew: 78, range: '4,300 nm at 18 kts', num: ['10', { z: 7.6, h: 1.7, x: 93 }],
   batch: ['lcsindependence', 'As built, with NSM', 'A 57 mm gun, SeaRAM, two 30 mm guns and, since 2019, eight Naval Strike Missiles on the foredeck.'],
   blurb: 'Austal\'s littoral combat ship is an aluminum trimaran that grew out of a fast ferry. The three hulls carry a flight deck as wide as a much larger ship\'s, over a mission bay that runs nearly the full width. In 2019 she took the first Naval Strike Missiles to the Pacific.',
-  smooth: 1, hull: { z: [0, 7.8, 100, 8.8], rake: 11, bow: 'raked', stern: 'transom', ports: 0, ent: 0.52, run: 0.12, full: 1.35, sd: 0.94, sw: 0.86, tri: [0.36, 3.6, 0, 40, 2.6], plank: false },
+  smooth: 1, hull: { z: [0, 7.8, 100, 8.8], rake: 11, bow: 'raked', stern: 'transom', ports: 0, ent: 0.52, run: 0.12, full: 1.35, sd: 0.94, sw: 0.86, tri: [0.36, 3.6, 0, 40, 2.6], plank: false, wedge: 1 },
   parts: [
-    ['p', 14, 7], ['h', 31, 62, 0.78, 6.4, { lean: 1.4, ch: 3 }], ['b', 56, 63.6, 0.52, 'mod', 1, { top: 17 }], ['h', 41, 55.6, 0.44, 3, { lean: 0.8 }], ['f', 36.6, 16.4, 5, 5, { cap: 'box', y: 0.44 }], ['h', 47, 52, 0.22, 4.4, { lean: 0.5 }], ['m', 48.4, 32, 'pole', { yards: [27, 2.6] }], ['g', 'sps77', 50.4, 0, 0.3],
-    ['g', 'sps73', 59.6, 0, 0.6], ['g', 'cnsat', 43, 0.24, 0.2],
+    ['p', 17.6, 5.3], ['h', 35, 64.6, 0.66, 6.5, { own: 1 }], ['h', 47.1, 59.6, 0.25, 3.5, { lean: 1.1, ch: 1.6 }], ['h', 54.4, 57, 0.1, 2.2, { lean: 0.4 }], ['f', 50.6, 20.9, 2.6, 4.4, { cap: 'box' }], ['m', 55.6, 35.2, 'lattice', { yards: [28.6, 4, 31.6, 1.6] }],
+    ['g', 'sps77', 53.8, 0, 27.4], ['g', 'sps73', 60.6, 0, 0.5], ['g', 'cnsat', 55.2, 0.41, 0.3],
   ],
-  guns: [['us57', 78.6, 0, 0.05], ['nsm', 70.4, 0.1, 0.1, { face: 0, rounds: 4 }], ['searam', 34, 0, 0.1], ['us30', 46, 0.6, 0.1]], air: [['mh60r', 1], ['mq8b', 2]],
+  guns: [['us57', 81.6, 0, 0.05], ['nsm', 71, 0.09, 0.1, { face: 0, rounds: 4 }], ['searam', 38.4, 0, 0.1], ['us30', 43.4, 0.42, 0.1]], air: [['mh60r', 1], ['mq8b', 2]],
+};
+const independence10: Plan = {
+  ...independence, id: 'lcsindependence10', name: 'USS Independence', year: 2010, t: [2307, 2784], crew: 75, num: ['2', { z: 7.6, h: 1.7, x: 93 }],
+  batch: ['lcsindependence', 'As built, 2010', 'The first of the class with one 57 mm gun, SeaRAM on the hangar and no anti-ship missiles.'],
+  blurb: 'First of the wide aluminum trimarans, built at Mobile in Alabama from the lines of an Australian car ferry. She made over 44 knots on trials. The mission bay under the flight deck was meant to change its gear in a few days, which never worked as promised, and she was paid off in 2021 after eleven years.',
+  guns: [['us57', 81.6, 0, 0.05], ['searam', 38.4, 0, 0.1]],
 };
 
 /** Four flat arrays looking out from the corners of the deckhouse. */
@@ -56,12 +62,12 @@ const mmsc: Plan = {
 const austal: Plan = {
   ...independence, id: 'lcsffgx', name: 'Austal FFG(X)', cls: 'Independence class', role: 'Guided missile frigate', year: 2020, dim: [139, 31.6, 4.6], t: [2900, 3500], kts: 32, power: '50,000 hp, gas turbine and diesels, waterjets', crew: 130, num: undefined,
   batch: ['lcsindependence', 'Austal\'s frigate, 2019', 'Lengthened to 139 m, with 32 vertical cells, sixteen anti-ship missiles, a towed sonar and a slower, thriftier engine room.'],
-  blurb: 'Austal lengthened its trimaran for the U.S. Navy\'s frigate competition of 2017 to 2020. It kept the great flight deck and gained the 32 launching cells the Navy asked for, with anti-ship missiles behind the hangar. The prize went to an Italian design instead.',
+  blurb: 'Austal lengthened its trimaran for the U.S. Navy\'s frigate competition of 2017 to 2020. It kept the great flight deck and gained the 32 launching cells the Navy asked for, with anti-ship missiles on the hangar roof. The prize went to an Italian design instead.',
   parts: [
-    ['p', 15, 7], ['h', 31, 64, 0.78, 6.4, { lean: 1.4, ch: 3 }], ['b', 57.6, 65, 0.56, 'mod', 1, { top: 17.6 }], ['h', 42, 57, 0.5, 4, { lean: 0.8 }], ['f', 38, 16.4, 5, 5, { cap: 'box', y: 0.44 }], ['h', 48, 54, 0.32, 5, { lean: 0.5 }], ['m', 49.4, 35, 'pole', { yards: [30, 2.6] }], ['g', 'spy6', 51.6, 0, 0.2],
-    ['g', 'sps73', 61, 0, 0.6], ['g', 'cnsat', 44, 0.3, 0.2],
+    ['p', 17.6, 5.3], ['h', 33, 63.6, 0.66, 7, { own: 1 }], ['h', 45, 59, 0.34, 4, { lean: 1.1, ch: 1.6 }], ['h', 52.6, 57, 0.16, 4, { lean: 0.6 }], ['f', 48, 22, 3, 5, { cap: 'box' }], ['m', 54.4, 37, 'pole', { yards: [32.6, 3] }], ['g', 'spy6', 55.6, 0, 0.2],
+    ['g', 'sps73', 60, 0, 0.6], ['g', 'cnsat', 50, 0.42, 0.2],
   ],
-  guns: [['us57', 82, 0, 0.05], ['sm2d', 75.6, 0, 0.05], ['essm', 71.4, 0, 0.05], ['nsm', 27.6, 0.3, 0.05], ['searam', 34.4, 0, 0.1], ['us30', 46, 0.62, 0.1]],
+  guns: [['us57', 82, 0, 0.05], ['sm2d', 75.6, 0, 0.05], ['essm', 71.4, 0, 0.05], ['nsm', 41, 0.36, 0.05], ['searam', 36, 0, 0.1], ['us30', 48, 0.46, 0.1]],
 };
 
 const scs: Plan = {
@@ -109,4 +115,4 @@ const csgn: Plan = {
   guns: [['us8_71', 74.6, 0, 0.1], ['sm2mk26', [82.6, 20.4], 0, 0.1], ['harpoon', [44.4, 46.6], 0.34, 0.1], ['phalanx', 48.8, 0.5, 0.1], ['mk32', 30, 0.86]], air: [['sh60', 2]],
 };
 
-export const PLANS_USA_NEVER: Plan[] = [freedom, freedomMMC, mmsc, independence, austal, scs, vss, arsenal, csgn];
+export const PLANS_USA_NEVER: Plan[] = [freedom, freedomMMC, mmsc, independence, independence10, austal, scs, vss, arsenal, csgn];

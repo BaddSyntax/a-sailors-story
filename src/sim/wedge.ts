@@ -1,0 +1,2 @@
+/** The Independence class seen from above and from the side: share of the length from the stern, half width and height of the deck edge, half width and height of the knuckle below it, m. */
+export const WEDGE = [[0, 13.5, 10.3, 15.8, 2.7], [0.348, 13.5, 10.3, 15.8, 2.7], [0.352, 12.4, 10.3, 15.8, 2.7], [0.54, 12.3, 10.3, 15.8, 2.9], [0.575, 10.4, 10.3, 13.2, 3.7], [0.635, 5.9, 10.3, 7.9, 3.8], [0.655, 5.3, 10.3, 6.6, 3.8], [0.855, 2.6, 10.3, 3.1, 5.4], [0.95, 1.2, 8.3, 1.5, 6.3], [0.985, 0.5, 7.5, 0.6, 6.7], [1, 0.05, 7.2, 0.06, 7]];

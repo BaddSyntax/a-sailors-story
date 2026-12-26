@@ -176,7 +176,7 @@ export class World {
   }
 
   private move(s: Ship) {
-    const c = s.cls, vmax = this.maxSpeed(s);
+    const c = s.cls, vmax = this.maxSpeed(s); if (c.hover) { s.spd = s.rudder = 0; s.waypoint = null; s.hdg = wrap(s.hdg + c.hover * s.steering * DT); return; }
     if (s.waypoint) {
       if (Math.hypot(s.waypoint.x - s.x, s.waypoint.y - s.y) < Math.max(80, c.L * 0.8)) { s.waypoint = null; s.orderHdg = s.hdg; } else s.orderHdg = bearing(s.x, s.y, s.waypoint.x, s.waypoint.y);
     }
@@ -195,7 +195,7 @@ export class World {
       s.depth = approach(s.depth, /* not with an aircraft rolling or the doors open */ s.depth < 0.3 && (s.deck?.planes.some((p) => p.st === 'roll' || p.st === 'trap') || (s.landing && (s.landing.st !== 'idle' || s.landing.gate > 0))) ? 0 : s.orderDepth, rate);
       subStep(this, s);
     }
-    for (const o of this.ships) if (o.id > s.id && !o.sunk && Math.abs(o.depth - s.depth) < 12) this.collide(s, o);
+    for (const o of this.ships) if (o.id > s.id && !o.sunk && !o.cls.hover && Math.abs(o.depth - s.depth) < 12) this.collide(s, o);
   }
 
   private collide(a: Ship, b: Ship) {

@@ -3,6 +3,7 @@ import { Geo, K, hex, shade } from './geo.ts';
 import type { P2, V3 } from './geo.ts';
 import { PAINT } from './mounts.ts';
 import type { Entry } from './kit.ts';
+import { wedgeHouse, wedgeHull } from './hull_wedge.ts';
 import { BOOT, DK, GLASS, RED, TEAK, two } from './kit.ts';
 import { platform } from './fittings.ts';
 import { Yard } from './yard.ts';
@@ -56,6 +57,7 @@ class PlanYard extends Yard {
   }
   private draw(o: ReturnType<typeof linesOf>) {
     const { c, g, plan: p } = this, L = c.L, T = c.T, side = p.side !== undefined ? hex(p.side) : OLD[p.paint ?? ''] ? hex(OLD[p.paint!].side) : p.year > 1955 ? shade(this.p.steel, 0.92) : hex(SIDE[p.nation] ?? 0x7a8488), old = p.year < 1906; this.sideCol = side;
+    if (p.hull.wedge) { wedgeHull(this, { side, boot: BOOT, bottom: RED }); this.tackle(o, this.skinY); hullNumber(g, p, this.skinY, (x) => this.z(x)); return; }
     const F = formOf(p), { st, cuts } = F, E = 0.0004, zb = deckZ(o.z, 1), X = (s: { x: number }, z: number) => F.X(s, z), X0 = (s: { x: number; z: number }) => F.X(s, s.z), ring = (s: Station, q: number): V3[] => F.ring(s, q), hollow = o.bow === 'clipper' || o.bow === 'raked' ? 1.5 : 1; this.rakeB = o.bow === 'ram' ? 0 : o.rake; this.stemX = L / 2 - F.stem(zb); if (o.twin) this.twinY = F.ty; this.tailX = X({ x: -L / 2 }, -0.4); this.turnOf = (x) => F.bilge(x); this.skinHalf = (x, z) => F.half(x, z);
     const bottom = p.coat?.[2] !== undefined ? hex(p.coat[2]) : old ? hex(0x5d2f26) : RED, boot = p.coat?.[1] !== undefined ? hex(p.coat[1]) : p.paint === 'victorian' || p.paint === 'white' ? bottom : BOOT, segs: (typeof st)[] = []; let cur: typeof st = []; for (const s of st) { cur.push(s); if (cuts.some((q) => Math.abs(s.t - (q - E)) < 1e-6)) { segs.push(cur); cur = []; } } segs.push(cur);
     for (const q of segs) for (const s of [1, -1]) g.skin(q.map((a) => ring(a, s)), (_, k) => (k < 7 ? bottom : k === 7 ? boot : side), K.HULL, false);
@@ -300,7 +302,7 @@ export function planHull(c: ShipClass): Yard {
     const { g } = y, kin = l.items.flatMap((k) => (k.oy === oy ? [k.q] : [])); y.kin = kin; // the island is drawn on a shifted piece, and its masts carry its own radars
     const mine = l.solids.filter((s) => s.part === i).map((s) => (oy ? { ...s, y: s.y - oy, bites: s.bites?.map(([u, v, r]): [number, number, number] => [u, v - oy, r]) } : s)), roof = (x: number, yy: number) => Math.max(l.top(x, yy + oy, p.fd && !oy ? p.fd.z - 1.5 : 999), y.z(x)), top = (x: number, yy: number) => { const z = roof(x, yy), s = l.solids.find((v) => v.style === 'fly' && Math.abs(v.z1 - z) < 0.01 && x >= v.x0 && x <= v.x1); if (!s) return z; /* round the chart house of a flying bridge lies the deck of its wings */ const w = s.x1 - s.x0; return x < s.x0 + w * 0.16 || x > s.x1 - w * 0.16 || Math.abs(yy + oy - s.y) > s.h0 * 0.58 ? z - Math.min(2.4, (s.z1 - s.z0) * 0.5) + 0.06 : z; };
     switch (q[0]) {
-      case 'h': { const o = q[5] ?? {}; for (const s of mine) if (!(o.r === 2 && o.rail === 0 && p.year < 1950 && s.z1 - s.z0 < 1.3 && gallery(y, l, s))) block(y, s, { tall: o.glass === 2, r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail }); if (p.year < 1950 && !p.fd) for (const s of mine) posts(y, l, s); break; }
+      case 'h': { const o = q[5] ?? {}; if (o.own) { const s = mine[0]; wedgeHouse(y, s.x0, s.x1, s.z0, s.z1, Math.max(s.h0, s.h1)); break; } for (const s of mine) if (!(o.r === 2 && o.rail === 0 && p.year < 1950 && s.z1 - s.z0 < 1.3 && gallery(y, l, s))) block(y, s, { tall: o.glass === 2, r: o.r, ch: o.ch, lean: o.lean, deck: o.deck, rail: o.rail }); if (p.year < 1950 && !p.fd) for (const s of mine) posts(y, l, s); break; }
       case 'x': paddles(y, X(q[1]), q[2], q[3], q[4]); break;
       case 'b': { if (q[4] === 'fly') { flying(y, mine[0]); break; } const o = q[6] ?? {}, r = ['open', 'usdd', 'ijn', 'fr', 'it'].includes(q[4]) || o.r ? 1 : 0; mine.forEach((s, k) => block(y, s, { r: o.r ?? r, ch: o.ch, lean: o.lean, rail: ['turm', 'it', 'fr', 'pagoda'].includes(q[4]) && k && k < mine.length - 1 ? 0 : k === mine.length - 1 ? 1 : 2, next: mine[k + 1] })); crown(y, mine, q[4]); break; }
       case 'f': { const [, a, t, len, w, o = {}] = q; if (o.down !== undefined) { for (const s of mine) downcast(y, X(a), Math.sign(s.y), (o.y ?? 1) * y.c.B / 2, t, o.down, len, w, o.rake ?? 0); break; } for (const s of mine) if (!s.round) block(y, s, { rail: 0, ch: 0.6 }); for (const s of mine.filter((k) => k.round && k.z1 === t)) { funnel(y, X(a), s.y, s.z0, t, len, w, o); for (const u of o.to ?? []) trunk(y, X(u), l.top(X(u), 0, s.z0 + 3), X(a) - (o.rake ?? 0) * 0.3 + Math.sign(X(u) - X(a)) * len * 0.12, s.z0 + (t - s.z0) * 0.5, len, w); } break; }
